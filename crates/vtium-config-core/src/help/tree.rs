@@ -1,0 +1,91 @@
+//! Where the command line's tree meets the code: each leaf of the command
+//! tree, bound by its path to the command whose function runs it. The
+//! command line walks the tree to a node, and this binding says what runs
+//! there. A test checks that every leaf is bound, that no node with
+//! children is, and that each command is bound by a leaf.
+//!
+//! Each function still reads the words after its command's name, its
+//! subcommand words included, as it did before the tree, so a command
+//! line runs as it always has.
+//!
+//! References:
+//! - ADR-1407 D1, "Where it lives": each node's function is bound in
+//!   vtium-config-core, in a match on the node's path that a test checks
+//!   covers every leaf.
+
+use super::Command;
+
+/// The command whose function runs the command tree's node `id`, for a
+/// leaf of the tree; none for a node with children, or an id the tree
+/// lacks.
+pub fn runs(id: &str) -> Option<Command> {
+    Some(match id {
+        "flow" => Command::Flow,
+        "diff" => Command::Diff,
+        "install" => Command::Install,
+        "get" => Command::Get,
+        "set" => Command::Set,
+        "revert" => Command::Revert,
+        "new" => Command::New,
+        "rule.add" | "rule.set" | "rule.move" | "rule.rm" => Command::Rule,
+        "head.add" | "head.set" | "head.rm" | "head.active" => Command::Head,
+        "look.add" | "look.set" | "look.rm" => Command::Look,
+        "draft.list" | "draft.new" | "draft.switch" | "draft.rename" | "draft.rm" => Command::Draft,
+        "history" => Command::History,
+        "restore" => Command::Restore,
+        "library.list" | "library.add.look" | "library.add.head" | "library.add.rule"
+        | "library.take.look" | "library.take.head" | "library.take.rule" | "library.rm.look"
+        | "library.rm.head" | "library.rm.rule" => Command::Library,
+        "edit" => Command::Edit,
+        "fonts" => Command::Fonts,
+        "check" => Command::Check,
+        "new-frit" => Command::NewFrit,
+        "tui" => Command::Tui,
+        "remove-frit" => Command::RemoveFrit,
+        "activate" => Command::Activate,
+        "deactivate" => Command::Deactivate,
+        "active" => Command::Active,
+        "preview" => Command::Preview,
+        "use-frit" => Command::UseFrit,
+        "apply" => Command::Apply,
+        "report" => Command::Report,
+        "update" => Command::Update,
+        "activate-shipped" => Command::ActivateShipped,
+        "completion" => Command::Completion,
+        "complete" => Command::Complete,
+        _ => return None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use vtium_config_widgets::contract;
+
+    use super::*;
+
+    /// Every leaf of the tree runs a function, and the function is its top
+    /// command's; a node with children runs none; and every command is run
+    /// by some leaf, so the tree and the commands cover each other.
+    ///
+    /// References:
+    /// - ADR-1407 D1, "The checks": a node with neither children nor a
+    ///   function fails.
+    #[test]
+    fn every_leaf_and_no_other_node_runs_a_function() {
+        let mut ran = Vec::new();
+        for node in contract::commands() {
+            let bound = runs(node.id);
+            assert_eq!(node.is_leaf(), bound.is_some(), "{}", node.id);
+            if let Some(c) = bound {
+                let top = node.id.split('.').next().unwrap_or_default();
+                assert_eq!(c.name(), top, "{}", node.id);
+                ran.push(c);
+            }
+        }
+        for c in Command::ALL {
+            assert!(ran.contains(&c), "no leaf runs {c:?}");
+        }
+        assert_eq!(runs("library.take"), None);
+        assert_eq!(runs("no.such.node"), None);
+    }
+}

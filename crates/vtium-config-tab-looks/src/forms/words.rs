@@ -40,6 +40,15 @@ pub fn delete_question(name: &str, terminals: &[String]) -> String {
     }
 }
 
+/// The question before Esc throws away the changes in the font set form:
+/// a new font set's, or those to the font set `editing` that Edit opened.
+pub fn throw_away(editing: Option<&str>) -> String {
+    match editing {
+        None => "Throw away the new font set?".to_owned(),
+        Some(name) => format!("Throw away your changes to the font set {name}?"),
+    }
+}
+
 /// `r` on the built-in look `name`, which vtium-config never deletes.
 pub fn cannot_delete_built_in(name: &str) -> String {
     format!(
@@ -112,9 +121,10 @@ pub fn new_set_taken_back(name: &str) -> String {
     format!("The new font set {name} is taken back out of the configuration.")
 }
 
-/// Why `r` cannot remove a font built into vtium.
-pub fn cannot_remove_built_in(name: &str) -> String {
-    format!("{name} is a font built into vtium, not a font set, so it cannot be removed.")
+/// Why `r` cannot remove a font set that ships with vtium, on the message
+/// line. F1 opens the refusal of `remove-frit`, which names the set's file.
+pub fn cannot_remove_shipped_set(name: &str) -> String {
+    format!("{name} ships with vtium, so it cannot be removed. [F1] says more.")
 }
 
 /// Why `r` cannot remove a font set that is neither installed nor added.

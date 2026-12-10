@@ -20,24 +20,20 @@
 //! what the console kept, or that no reply came: font operations are off
 //! (`allow-font-ops`), or the terminal is not vtium.
 
-use std::fs::{File, OpenOptions};
+use std::fs::OpenOptions;
 use std::io::{self, Read, Write};
-use std::os::fd::AsFd;
+use std::os::fd::{AsFd, BorrowedFd};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
-use rustix::termios::{
-    OptionalActions, QueueSelector, SpecialCodeIndex, Termios, tcflush, tcgetattr, tcsetattr,
-};
-use vtium_platform::calloop::signals::{Signal, Signals};
+use vtium_config_terminal::query::XTVERSION;
+use vtium_config_terminal::raw::{Timed, ask};
+use vtium_config_terminal::reply::Reply;
+// The raw-mode guard and the wait, which `use-frit` asks its batches with,
+// at the paths they had in this module.
+pub use vtium_config_terminal::raw::{Raw, WAIT, deadline};
 
 use crate::frit::{RESERVED, valid_name};
-
-/// How long the reply is waited for.
-pub const WAIT: Duration = Duration::from_secs(1);
-
-/// The most bytes read while the reply is looked for.
-const READ_MAX: usize = 4096;
 
 /// What the terminal answered the query.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -53,55 +49,30 @@ pub enum Answer {
 /// named vtium. Every terminal of the VT100 line answers DA1, and replies
 /// come in the order of the requests, so no reply comes after DA1's.
 pub fn is_vtium(tty: &mut (impl Read + Write), deadline: Instant) -> io::Result<bool> {
-    use vtium_config_widgets::input::Reply;
-    let replies = ask(tty, b"\x1b[>q", deadline)?;
-    Ok(replies
-        .iter()
-        .any(|r| matches!(r, Reply::Version(v) if v.starts_with("vtium("))))
+    let answers = ask(tty, XTVERSION, deadline)?;
+    Ok(answers
+        .version()
+        .is_some_and(vtium_config_terminal::reply::is_vtium))
 }
 
-/// Writes `requests` and DA1 to `tty`, already raw, and reads until DA1's
-/// reply or `deadline`: the replies that came before DA1's. Every terminal
-/// of the VT100 line answers DA1, and replies come in the order of the
-/// requests, so a reply that has not come before DA1's will not come.
-pub fn ask(
-    tty: &mut (impl Read + Write),
-    requests: &[u8],
-    deadline: Instant,
-) -> io::Result<Vec<vtium_config_widgets::input::Reply>> {
-    use vtium_config_widgets::input::{Decoder, Input, Reply};
-    tty.write_all(requests)?;
-    tty.write_all(b"\x1b[c")?;
-    tty.flush()?;
-    let mut decoder = Decoder::default();
-    let mut replies = Vec::new();
-    let mut buf = [0u8; 256];
-    let mut read = 0usize;
-    while now() < deadline && read < READ_MAX {
-        let n = match tty.read(&mut buf) {
-            Ok(n) => n,
-            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-            Err(e) => return Err(e),
-        };
-        read = read.saturating_add(n);
-        for input in decoder.feed(buf.get(..n).unwrap_or_default()) {
-            match input {
-                Input::Reply(Reply::Attributes) => return Ok(replies),
-                Input::Reply(r) => replies.push(r),
-                Input::Key(_) => {}
-            }
-        }
+/// Asks the terminal on `tty`, already raw, whether it is vtium, and when
+/// it is, to switch to `name`, each within the wait and each read ending
+/// at its deadline. `None` when the terminal is not vtium. A terminal that
+/// hung up ends the reading with an error, before the deadline.
+fn ask_console(tty: BorrowedFd<'_>, name: &str) -> io::Result<Option<Answer>> {
+    if !is_vtium(&mut Timed::new(tty, deadline()), deadline())? {
+        return Ok(None);
     }
-    Ok(replies)
+    switch(&mut Timed::new(tty, deadline()), name, deadline()).map(Some)
 }
 
 /// Asks the terminal behind `tty`, already raw, for `name`, and reads the
 /// reply to the query until DA1's reply or `deadline`.
 pub fn switch(tty: &mut (impl Read + Write), name: &str, deadline: Instant) -> io::Result<Answer> {
-    use vtium_config_widgets::input::Reply;
     let request = format!("\x1b]50;{name}\x1b\\\x1b]50;?\x1b\\");
-    let replies = ask(tty, request.as_bytes(), deadline)?;
-    Ok(replies
+    let answers = ask(tty, request.as_bytes(), deadline)?;
+    Ok(answers
+        .replies
         .into_iter()
         .find_map(|r| match r {
             Reply::Font(name) => Some(Answer::Named(name)),
@@ -110,58 +81,13 @@ pub fn switch(tty: &mut (impl Read + Write), name: &str, deadline: Instant) -> i
         .unwrap_or(Answer::Silent))
 }
 
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the reply's wait is bounded in time (ADR-1200 D5)"
-)]
+#[cfg(test)]
+use std::time::Duration;
+
+#[cfg(test)]
+#[expect(clippy::disallowed_methods, reason = "a test bounds the wait in time")]
 fn now() -> Instant {
     Instant::now()
-}
-
-/// The end of a wait of [`WAIT`] from now.
-pub fn deadline() -> Instant {
-    now().checked_add(WAIT).unwrap_or_else(now)
-}
-
-/// A terminal in raw mode, each read waiting at most a tenth of a second,
-/// until it drops: the input left unread is dropped and the mode before
-/// put back. Meanwhile the signals that end the command are held, and act
-/// once it has dropped.
-pub struct Raw<'a> {
-    tty: &'a File,
-    saved: Termios,
-    /// Released after `drop` puts the mode back, as a field.
-    _held: Signals,
-}
-
-impl<'a> Raw<'a> {
-    pub fn new(tty: &'a File) -> io::Result<Raw<'a>> {
-        let held = Signals::new(&[
-            Signal::SIGTERM,
-            Signal::SIGHUP,
-            Signal::SIGINT,
-            Signal::SIGQUIT,
-        ])
-        .map_err(io::Error::other)?;
-        let saved = tcgetattr(tty.as_fd())?;
-        let mut raw = saved.clone();
-        raw.make_raw();
-        raw.special_codes[SpecialCodeIndex::VMIN] = 0;
-        raw.special_codes[SpecialCodeIndex::VTIME] = 1;
-        tcsetattr(tty.as_fd(), OptionalActions::Now, &raw)?;
-        Ok(Raw {
-            tty,
-            saved,
-            _held: held,
-        })
-    }
-}
-
-impl Drop for Raw<'_> {
-    fn drop(&mut self) {
-        let _ = tcflush(self.tty.as_fd(), QueueSelector::IFlush);
-        let _ = tcsetattr(self.tty.as_fd(), OptionalActions::Now, &self.saved);
-    }
 }
 
 /// The frits' directory, or why vtium-config knows of none: the commands
@@ -419,14 +345,7 @@ pub fn command(words: &[String], frits: &Path, out: &mut dyn Write, err: &mut dy
             return fail(err, &crate::words::use_frit_needs_console(e));
         }
     };
-    let answer = Raw::new(&tty).and_then(|_raw| {
-        let deadline = now().checked_add(WAIT).unwrap_or_else(now);
-        if !is_vtium(&mut &tty, deadline)? {
-            return Ok(None);
-        }
-        let deadline = now().checked_add(WAIT).unwrap_or_else(now);
-        switch(&mut &tty, name, deadline).map(Some)
-    });
+    let answer = Raw::new(&tty).and_then(|_raw| ask_console(tty.as_fd(), name));
     match answer {
         Ok(None) => {
             let _ = writeln!(out, "{}", crate::words::use_frit_not_a_console(name));
@@ -603,6 +522,20 @@ mod tests {
             Answer::Named("tiny".into())
         );
         assert_eq!(t.written, b"\x1b]50;tiny\x1b\\\x1b]50;?\x1b\\\x1b[c");
+    }
+
+    // A console that hangs up ends use-frit's reading at once, with the
+    // hangup as the error, where the reads of a plain file would go on
+    // until the deadline. A socket whose peer has shut down its writing
+    // stands in for the console: it reads empty at once, and takes writes.
+    #[test]
+    fn a_console_that_hangs_up_ends_the_reading_before_the_deadline() {
+        let (tty, peer) = std::os::unix::net::UnixStream::pair().unwrap();
+        peer.shutdown(std::net::Shutdown::Write).unwrap();
+        let began = now();
+        let error = ask_console(tty.as_fd(), "tiny").unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::UnexpectedEof);
+        assert!(began.elapsed() < WAIT / 2, "the reading ended early");
     }
 
     #[test]

@@ -206,6 +206,47 @@ pub fn system_shipped_record() -> PathBuf {
     record
 }
 
+/// One of this machine's files that vtium-config reads or writes outside
+/// the folders the command line names, such as the journal's socket:
+/// `path` itself, or in a test build the path a test lays the machine
+/// out at (`test_machine_path`), so a test never reaches this machine's
+/// file.
+///
+/// References:
+/// - ADR-1515: code that only tests name stays out of the shipped build.
+pub fn machine_file(path: &Path) -> PathBuf {
+    #[cfg(any(test, feature = "test-hooks"))]
+    let path = &test_machine_path(path);
+    path.to_path_buf()
+}
+
+/// The vtium.conf whose switch lets a macro play live, and the trust it
+/// is read under: the installed [`vtium_settings::CONF_FILE`], under
+/// root's check, whatever `--configdir` names, so a folder of the
+/// person's choice cannot lift the lock. A test build reads the
+/// vtium.conf where the test lays the machine out (`test_machine_path`),
+/// which the test's own user owns, so a test's result never depends on
+/// this machine's vtium.conf.
+///
+/// References:
+/// - ADR-1208 D5: the lock is read from the installed vtium.conf.
+/// - ADR-1515: code that only tests name stays out of the shipped build.
+pub fn live_lock() -> (PathBuf, vtium_settings::Trust) {
+    let conf = PathBuf::from(vtium_settings::CONF_FILE);
+    #[cfg(any(test, feature = "test-hooks"))]
+    {
+        let at = test_machine_path(&conf);
+        if at != conf
+            && let Some(dir) = at.parent()
+        {
+            let me = rustix::process::geteuid().as_raw();
+            let trust = vtium_settings::Trust::running_as(me).below(dir);
+            return (at, trust);
+        }
+    }
+    (conf, vtium_settings::Trust::ROOT)
+}
+
 /// The places of the batch `places`, each read at `at` of it, as a test
 /// build reads them.
 #[cfg(any(test, feature = "test-hooks"))]

@@ -1,6 +1,8 @@
 //! The label finder: where a label is on the screen, and the keys a person
-//! presses to reach it. `Click "LABEL"` and `Click Mouse "LABEL"` both
-//! find their label here, and the use-case runner calls the same code.
+//! presses to reach it. `Click "LABEL"`, `Click Mouse "LABEL"` and
+//! `Choose "LABEL"` find their label here, and the use-case runner calls
+//! the same code. `Choose` passes over the menus and tabs of the top row,
+//! which name places to go to rather than things to choose.
 //!
 //! The finder looks in this order: the items of an open
 //! menu, the buttons of the action bar, the menus and tabs of the top row,
@@ -8,9 +10,12 @@
 //! a menu item matches when its label equals LABEL. An item's trailing
 //! `…` is no part of its name, so `Save` names `Save…`. A line or a box
 //! of the viewer matches when it begins with LABEL as whole words, after
-//! the marks before its first word, such as `▸` or `●`. A word ends at a
-//! space or a stop such as `,`, `:` or `…`, so `cullet-mono` does not
-//! begin `cullet-mono-bold`. The first place
+//! the marks before its first word, such as `▸` or `●`. While a list box
+//! is open over the viewer, `Choose` looks only in an open menu and on
+//! the action bar, and then among the list box's choices
+//! ([`Screen::list_box`]), the rows marked ● or ○ (`marked`). A word
+//! ends at a space or a stop such as `,`, `:` or `…`, so `cullet-mono`
+//! does not begin `cullet-mono-bold`. The first place
 //! that holds a match decides, and two matches there are an error that
 //! names both.
 //!
@@ -24,6 +29,8 @@
 //!   the order of the places, equal labels and lines that begin with the
 //!   label, two matches, and the keys that reach each place.
 //! - ADR-1206 D4: the one layout function and its places.
+//! - ADR-1516 D3: `Choose` and `Choose … For` resolve their labels
+//!   through the finder that `Click` uses.
 
 use ratatui_core::backend::TestBackend;
 use ratatui_core::layout::Rect;
@@ -42,6 +49,7 @@ use crate::view;
 struct Cell {
     symbol: String,
     reversed: bool,
+    underlined: bool,
 }
 
 /// The screen as the view draws it for the App's state.
@@ -73,10 +81,12 @@ impl Screen {
                             Cell {
                                 symbol: " ".to_owned(),
                                 reversed: false,
+                                underlined: false,
                             },
                             |c| Cell {
                                 symbol: c.symbol().to_owned(),
                                 reversed: c.modifier.contains(Modifier::REVERSED),
+                                underlined: c.modifier.contains(Modifier::UNDERLINED),
                             },
                         )
                     })
@@ -150,6 +160,75 @@ impl Screen {
             .collect()
     }
 
+    /// The choices the viewer's row `y` shows marked ● and ○: one ● on
+    /// the choice set now and ○ on each other one, as a line that steps
+    /// through its choices with Left and Right shows them. `None` for a
+    /// row that shows no ● or no ○. The row ends at its first `│`, where a
+    /// pane beside it begins, so a pane's own marks count for nothing.
+    pub fn choices(&self, y: u16) -> Option<Vec<Choice>> {
+        let v = self.viewer;
+        let cells = self.cells.get(usize::from(y))?;
+        let mut out: Vec<Choice> = Vec::new();
+        for (x, s) in self.row_from(y, v.x, v.width) {
+            match s {
+                "│" => break,
+                "●" | "○" => out.push(Choice {
+                    chosen: s == "●",
+                    cursor: false,
+                    text: String::new(),
+                }),
+                _ => {
+                    if let Some(c) = out.last_mut() {
+                        c.text.push_str(s);
+                        c.cursor |= !s.trim().is_empty()
+                            && cells.get(usize::from(x)).is_some_and(|c| c.underlined);
+                    }
+                }
+            }
+        }
+        for c in &mut out {
+            c.text = c.text.trim().to_owned();
+        }
+        let chosen = out.iter().filter(|c| c.chosen).count();
+        (chosen == 1 && out.len() > 1).then_some(out)
+    }
+
+    /// Whether the row `y` shows a character in reverse video between the
+    /// columns `x` and `x + width`.
+    fn reversed_in(&self, y: u16, x: u16, width: u16) -> bool {
+        self.cells.get(usize::from(y)).is_some_and(|row| {
+            row.iter()
+                .skip(usize::from(x))
+                .take(usize::from(width))
+                .any(|c| c.reversed && !c.symbol.trim().is_empty())
+        })
+    }
+
+    /// The list box open in the viewer: the box whose inside holds the
+    /// highlight, a row in reverse video, with the text of each row
+    /// inside it. A list box draws its choices in a box over the lines
+    /// of the tab, and its highlight is the one row in reverse video, so
+    /// no other box of the viewer holds one.
+    pub fn list_box(&self) -> Option<Listed> {
+        self.boxes().into_iter().find_map(|b| {
+            let x = b.area.x.saturating_add(1);
+            let width = b.area.width.saturating_sub(2);
+            let inside = b.area.y.saturating_add(1)..b.area.bottom().saturating_sub(1);
+            let highlight = inside.clone().find(|&y| self.reversed_in(y, x, width))?;
+            let rows = inside
+                .map(|y| {
+                    let text: String = self
+                        .row_from(y, x, width)
+                        .into_iter()
+                        .map(|(_, s)| s)
+                        .collect();
+                    (y, text)
+                })
+                .collect();
+            Some(Listed { rows, highlight })
+        })
+    }
+
     /// The highlighted box of the viewer, in heavy lines, as the Flow tab
     /// draws the box under its cursor: its left column, its top row and
     /// its right column.
@@ -209,6 +288,28 @@ impl Screen {
             .map_or(x, |(i, _)| *i);
         (start, line.into_iter().map(|(_, s)| s).collect())
     }
+}
+
+/// One choice of a line that shows its choices marked ● and ○.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Choice {
+    /// Whether the choice is the one set now, marked ●.
+    pub chosen: bool,
+    /// Whether the cursor that Left and Right move is on the choice,
+    /// drawn underlined, on a line where Enter sets the choice under it.
+    pub cursor: bool,
+    /// The choice's words.
+    pub text: String,
+}
+
+/// A list box as the screen shows it: each row inside its box, by the
+/// row of the screen it is on, and the row of its highlight. The rows
+/// hold the choices, each marked ● or ○, and the grey rows a choice
+/// shows under itself, which the highlight never sits on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listed {
+    pub rows: Vec<(u16, String)>,
+    pub highlight: u16,
 }
 
 /// A box drawn in the viewer.
@@ -306,6 +407,13 @@ pub fn begins(text: &str, label: &str) -> bool {
     }
 }
 
+/// Whether the row `text` of a list box is a choice, marked ● or ○,
+/// rather than a row the list box draws under a choice, which begins
+/// with the words it shows, indented.
+pub(super) fn marked(text: &str) -> bool {
+    matches!(text.trim_start().chars().next(), Some('●' | '○'))
+}
+
 /// The column where the text of a line starts after its marks.
 fn text_start(line: &[(u16, &str)]) -> Option<u16> {
     let mut seen_mark = false;
@@ -332,6 +440,41 @@ fn named(text: &str) -> &str {
 /// Finds `label` on `app`'s screen: in an open menu, on the action bar,
 /// on the top row, then in the viewer.
 pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
+    look(app, screen, label, Among::Everything)?.ok_or_else(|| words::no_label(label))
+}
+
+/// The places a search for a label reaches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Among {
+    /// Every place a click reaches.
+    Everything,
+    /// Every place but the menus and tabs of the top row, where `Choose`
+    /// looks: those name places to go to, so a tab's name there never
+    /// hides a line of the viewer that begins with the same words.
+    Choices,
+    /// The items of an open menu and the buttons of the action bar, the
+    /// places a key reaches while a list box over the viewer takes the
+    /// rest.
+    Pressed,
+    /// The lines and boxes of the viewer alone, where a label scrolls
+    /// into sight. What the action bar offers can follow the highlighted
+    /// line, so a scroll never stops on a button that a line far down the
+    /// list brought.
+    Viewer,
+}
+
+/// Finds `label` among the places `among` names, in the finder's order:
+/// `None` where none holds it, and an error where the first place that
+/// holds it holds it twice.
+pub(super) fn look(
+    app: &App,
+    screen: &Screen,
+    label: &str,
+    among: Among,
+) -> Result<Option<Found>, String> {
+    if among == Among::Viewer {
+        return one(viewer_hits(screen, label), label, words::VIEWER);
+    }
     let shown = view::layout(app);
     let places = shown.frame.places();
     // the items of an open menu, its submenu first
@@ -365,7 +508,7 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
             )
         });
         if let Some(found) = one(hits, label, words::OPEN_MENU)? {
-            return Ok(found);
+            return Ok(Some(found));
         }
     }
     // the buttons of the action bar, those More holds included
@@ -395,7 +538,7 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
         });
     }
     if let Some(found) = one(hits, label, words::ACTION_BAR)? {
-        return Ok(found);
+        return Ok(Some(found));
     }
     // the menus and tabs of the top row
     let mut hits = Vec::new();
@@ -420,15 +563,16 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
             });
         }
     }
-    if let Some(found) = one(hits, label, words::TOP_ROW)? {
-        return Ok(found);
+    if among == Among::Everything
+        && let Some(found) = one(hits, label, words::TOP_ROW)?
+    {
+        return Ok(Some(found));
     }
     // the lines and boxes of the viewer
-    let hits = viewer_hits(screen, label);
-    if let Some(found) = one(hits, label, words::VIEWER)? {
-        return Ok(found);
+    if among == Among::Pressed {
+        return Ok(None);
     }
-    Err(words::no_label(label))
+    one(viewer_hits(screen, label), label, words::VIEWER)
 }
 
 /// The lines and boxes of the viewer that begin with `label`. A row inside
@@ -472,7 +616,7 @@ pub fn viewer_hits(screen: &Screen, label: &str) -> Vec<Found> {
 
 /// The one match of a place, `None` for none, and an error that names
 /// both for two.
-fn one(mut hits: Vec<Found>, label: &str, place: &str) -> Result<Option<Found>, String> {
+pub(super) fn one(mut hits: Vec<Found>, label: &str, place: &str) -> Result<Option<Found>, String> {
     match hits.len() {
         0 => Ok(None),
         1 => Ok(hits.pop()),
@@ -497,6 +641,13 @@ mod tests {
         assert!(!begins("Size 11 pt", "11 pt"));
         assert!(!begins("cullet-mono-bold", "cullet-mono"));
         assert!(begins("Save…", "Save"));
+    }
+
+    #[test]
+    fn a_list_box_s_choice_is_marked_and_a_row_under_it_is_not() {
+        assert!(marked(" ● terminus"));
+        assert!(marked(" ○ cullet-mono"));
+        assert!(!marked("     card0 eDP-1"));
     }
 
     #[test]

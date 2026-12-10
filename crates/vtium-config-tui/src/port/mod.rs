@@ -142,7 +142,8 @@ pub trait Port {
 
 /// A second source of events beside the terminal: the macro player.
 pub trait Source {
-    /// The TUI rests: every effect has its answer and no reply is due.
+    /// The TUI rests: every effect has its answer, every question put to
+    /// the font helper included, and no reply is due.
     /// Returns what the source does next.
     fn rested(&mut self, app: &App) -> Next;
     /// A key or a click came from the terminal. Returns the line for the
@@ -338,6 +339,7 @@ pub fn drive_with(
                             None => Ok(()),
                         };
                         let mut later = Vec::new();
+                        let mut asked = Vec::new();
                         let mut watching = crate::save::trial::Watching::default();
                         let mut watch = |line: Option<&str>| {
                             watched(
@@ -349,10 +351,12 @@ pub fn drive_with(
                                     painter: &mut painter,
                                     decoder: &mut decoder,
                                     later: &mut later,
+                                    asked: &mut asked,
                                 },
                             )
                         };
                         let mut done = machine.save_watched(&name, &plan, &mut before, &mut watch);
+                        queue.extend(asked);
                         for wake in later {
                             match wake {
                                 Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
@@ -414,6 +418,7 @@ pub fn drive_with(
                             None => Ok(()),
                         };
                         let mut later = Vec::new();
+                        let mut asked = Vec::new();
                         let mut watching = crate::save::trial::Watching::default();
                         let mut watch = |line: Option<&str>| {
                             watched(
@@ -425,10 +430,12 @@ pub fn drive_with(
                                     painter: &mut painter,
                                     decoder: &mut decoder,
                                     later: &mut later,
+                                    asked: &mut asked,
                                 },
                             )
                         };
                         let mut done = machine.preview(&name, &text, &mut before, &mut watch);
+                        queue.extend(asked);
                         for wake in later {
                             match wake {
                                 Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
@@ -466,9 +473,10 @@ pub fn drive_with(
                     }
                     // the font helper's steps answer through `back`, from
                     // a thread of their own where they take long, so the
-                    // loop goes on reading keys
-                    Effect::Cell { font, height } => machine.cell(font, height, &back),
-                    Effect::Picture(shot) => machine.picture(shot, &back),
+                    // loop goes on reading keys; each step's question
+                    // stays open until the step lets go of its way back
+                    Effect::Cell { font, height } => machine.cell(font, height, &back.ask()),
+                    Effect::Picture(shot) => machine.picture(shot, &back.ask()),
                     // update never draws, so the loop draws the TUI's own
                     // screen at the shot's grid into the shot
                     Effect::ScreenPicture(mut shot) => {
@@ -479,7 +487,7 @@ pub fn drive_with(
                             cell_px: None,
                         };
                         shot.screen = view::screen_at(&app, size);
-                        machine.picture(shot, &back);
+                        machine.picture(shot, &back.ask());
                     }
                     Effect::Specimen {
                         font,
@@ -487,13 +495,13 @@ pub fn drive_with(
                         max,
                         display,
                         cards,
-                    } => machine.specimen(font, height, (max, display), cards, &back),
-                    Effect::Summary { font, height } => machine.summary(font, height, &back),
+                    } => machine.specimen(font, height, (max, display), cards, &back.ask()),
+                    Effect::Summary { font, height } => machine.summary(font, height, &back.ask()),
                     Effect::Pointers { theme, size, max } => {
-                        machine.pointers(theme, size, max, &back);
+                        machine.pointers(theme, size, max, &back.ask());
                     }
-                    Effect::Sources(fonts) => machine.sources(fonts, &back),
-                    Effect::Describe(paths) => machine.describe(paths, &back),
+                    Effect::Sources(fonts) => machine.sources(fonts, &back.ask()),
+                    Effect::Describe(paths) => machine.describe(paths, &back.ask()),
                     // History's versions are read by the card that builds
                     // them
                     Effect::Desk(Op::Versions) => {}
@@ -538,35 +546,52 @@ pub fn drive_with(
                 }
             }
         }
+        let fixing = fix.as_ref().is_some_and(|f| !f.over());
         let playing: Option<&mut dyn Source> = match fix.as_mut() {
             Some(f) if !f.over() => Some(f),
             _ => source.as_deref_mut(),
         };
-        // the source plays its next step once the TUI rests
+        // the source plays its next step once the TUI rests: no reply of
+        // the terminal is due, and every question put to the font helper
+        // has its answer, which a port that cannot be woken waits for here
         if let Some(s) = playing
             && !app.awaiting()
         {
-            match s.rested(&app) {
-                Next::Event(event) => {
-                    queue.extend(app.event(event));
+            let settled = back.settled();
+            // a fix the person asked for says on the message row that it
+            // waits for the font helper, and the line goes once it starts;
+            // the screen is drawn again before the wait
+            if fixing && app.fix_waits(!settled) {
+                continue;
+            }
+            if !settled {
+                if !back.wakes() {
+                    back.wait();
                     continue;
                 }
-                Next::Pause(after) => {
-                    if !port.arm_step(after) {
+            } else {
+                match s.rested(&app) {
+                    Next::Event(event) => {
+                        queue.extend(app.event(event));
                         continue;
                     }
-                }
-                // a fix that ended leaves the turn to the source
-                Next::Idle if fix.as_ref().is_some_and(Playing::over) => {
-                    fix = None;
-                    continue;
-                }
-                Next::Idle => {}
-                Next::Leave(status) => {
-                    return Ok(Left {
-                        status,
-                        line: app.farewell(),
-                    });
+                    Next::Pause(after) => {
+                        if !port.arm_step(after) {
+                            continue;
+                        }
+                    }
+                    // a fix that ended leaves the turn to the source
+                    Next::Idle if fix.as_ref().is_some_and(Playing::over) => {
+                        fix = None;
+                        continue;
+                    }
+                    Next::Idle => {}
+                    Next::Leave(status) => {
+                        return Ok(Left {
+                            status,
+                            line: app.farewell(),
+                        });
+                    }
                 }
             }
         }
@@ -612,6 +637,8 @@ struct WatchedBy<'a> {
     decoder: &'a mut Decoder,
     /// The wakes that wait for the step's end.
     later: &'a mut Vec<Wake>,
+    /// What a resize asks of the terminal, which goes once the step ends.
+    asked: &'a mut Vec<Effect>,
 }
 
 /// The loop's watch on Save's privileged step: hands Save what `line`,
@@ -619,9 +646,10 @@ struct WatchedBy<'a> {
 /// `apply` runs, reads the terminal without waiting, and draws the screen.
 /// Esc or Ctrl+C, or a signal that ends the TUI, ends the trial while it
 /// runs, and once `k` kept it waits for `apply` to end; a resize
-/// redraws at the new size; other keys are dropped, since a key meant for
-/// the trial's VT is no answer to the TUI; and the other wakes wait in
-/// `later`.
+/// redraws at the new size, and what it asks of the terminal waits in
+/// `asked`, since the watch reads no reply; other keys are dropped, since
+/// a key meant for the trial's VT is no answer to the TUI; and the other
+/// wakes wait in `later`.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows
@@ -642,7 +670,7 @@ fn watched(
                 Wake::Bytes(bytes) => by.decoder.push(&bytes),
                 Wake::Resize => {
                     let size = by.port.size();
-                    let _ = by.app.event(Event::Resize(size));
+                    by.asked.extend(by.app.event(Event::Resize(size)));
                 }
                 Wake::Signal(n) => {
                     if watching.ends_on(n) {

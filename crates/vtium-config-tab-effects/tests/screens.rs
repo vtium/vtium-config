@@ -354,7 +354,7 @@ fn a_color_map_s_detail_gives_its_state_and_its_trust() {
 // A shader's facts beside the list give its dialect, its license and the
 // paths it runs on: the package's scanlines on both paths, once active
 // where it is not. A shader in Ghostty's dialect has no header, and vtium
-// does not read it yet.
+// translates it for the GPU path.
 #[test]
 fn a_shader_s_facts_give_its_dialect_license_and_paths() {
     check_screen(
@@ -374,8 +374,8 @@ fn a_shader_s_facts_give_its_dialect_license_and_paths() {
                 "large",
                 &[
                     "Shader shader-03.glsl",
-                    "Ghostty's, which vtium does",
-                    words::RUNS_NOWHERE,
+                    words::dialect(Dialect::Ghostty),
+                    words::GHOSTTY_RUNS_INACTIVE,
                 ],
             ),
         ],

@@ -32,7 +32,7 @@ The terminal's replies are untrusted input. The crate forbids unsafe code and de
 
 `cargo test -p vtium-config-widgets` runs the crate's tests. vtium-config's scenario walk, in its `tests/scenarios/`, drives the rebuilt TUI through every key in every state.
 
-The test `the_compiled_tables_match_the_tsvs` in `tests/contract.rs` reads ADR-1403's two tables, and fails when `src/contract/text.rs` differs from what they give. `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test contract` writes `text.rs` again.
+The test `the_compiled_tables_match_the_tsvs` in `tests/contract.rs` reads ADR-1403's two tables and ADR-1407's command tree and its options, and fails when `src/contract/text.rs` differs from what they give. The command tree is vtium-config's commands, one node for each word a person types, and the command line walks it to find what to run. `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test contract` writes `text.rs` again.
 
 `tests/keys_page.rs` writes the site's page of the TUI's screens and keys, `docs/reference/vtium-config-keys.md`, from the same two tables. It fails when the page differs from them, and `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test keys_page` writes the page again.
 

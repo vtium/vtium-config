@@ -8,6 +8,8 @@ file etc/vtium.conf
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -15,17 +17,17 @@ frit mono
     source=bdf:ROOT/fonts/mono.bdf
 
 1. Go to the Looks tab.
-2. Choose New look.
+2. Choose New.
 3. Erase the name.
 4. Type big.
 5. Press Enter.
 6. Set Font set to mono.
 7. Press Esc.
-8. Press u to use the look.
+8. Press u.
 at the look in use
 check console draws mono
 check screen shows "Keep this look?"
-9. Press Enter to keep it.
+9. Press Enter to keep.
 note Save's review opens, and the terminal console uses big in the draft.
 10. Press Esc.
 at the review left
@@ -35,7 +37,7 @@ check console draws vtium-builtin
 11. Press q to quit.
 at the quit question
 check screen shows "[s] Save, then quit"
-12. Press q to quit, the draft keeps them.
+12. Press q to quit.
 at the end
 check exited 0
 check draft look big font-name mono

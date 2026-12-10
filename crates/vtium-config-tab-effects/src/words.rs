@@ -418,7 +418,7 @@ pub const D_NONE: &str = "none";
 pub const fn dialect(dialect: Dialect) -> &'static str {
     match dialect {
         Dialect::Vtium => "vtium's own format",
-        Dialect::Ghostty => "Ghostty's, which vtium does not read yet",
+        Dialect::Ghostty => "Ghostty's, which vtium translates",
     }
 }
 
@@ -436,10 +436,17 @@ pub const fn shader_runs(p: Paths, active: bool) -> &'static str {
     }
 }
 
-/// Where a shader runs that vtium does not read: one in Ghostty's dialect,
-/// whose header does not read, hidden by another of its name, in the
-/// person's own folder or failing the trust rule.
+/// Where a shader runs that vtium does not read: one whose header does not
+/// read, hidden by another of its name, in the person's own folder or
+/// failing the trust rule.
 pub const RUNS_NOWHERE: &str = "nowhere: vtium does not read it";
+
+/// Where a shader in Ghostty's dialect runs, once it is active: on the GPU
+/// path, on a GPU that offers desktop OpenGL. The CPU path leaves it out.
+pub const GHOSTTY_RUNS: &str = "on desktop OpenGL GPUs";
+
+/// Where a shader in Ghostty's dialect runs while it is not active.
+pub const GHOSTTY_RUNS_INACTIVE: &str = "on desktop OpenGL GPUs, once active";
 
 /// The label in a shader's detail of its line of help.
 pub const D_HELP: &str = "Does";

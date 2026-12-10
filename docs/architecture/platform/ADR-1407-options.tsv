@@ -1,0 +1,112 @@
+node	option	value	kind	form	means
+flow	--json	-	-	-	print one JSON object, whose version field is 1, in place of the text
+install	--force	-	-	-	install a draft that no connected keyboard can type into, without asking
+install	--overwrite	-	-	-	install a draft made before the installed file last changed, over that change
+set	--unset	KEY	key	own	put a setting back to its default
+set	--dry-run	-	-	-	show the change without saving it
+set	--install	-	-	-	install the draft after the change
+revert	--dry-run	-	-	-	say how many lines would be lost, and change nothing
+new	--dry-run	-	-	-	say how many lines would be lost, and change nothing
+rule.add	--before	N	rule	-	put the new rule just before rule N
+rule.add	--dry-run	-	-	-	show the change without saving it
+rule.add	--install	-	-	-	install the draft after the change
+rule.set	--selector	S	rule-text	-	change only the rule's MATCH, to S
+rule.set	--target	T	rule-text	-	change only the rule's TARGET, to T
+rule.set	--dry-run	-	-	-	show the change without saving it
+rule.set	--install	-	-	-	install the draft after the change
+rule.move	--before	M	rule	-	move the rule to just before rule M
+rule.move	--last	-	-	-	move the rule to the end of [rules]
+rule.move	--dry-run	-	-	-	show the change without saving it
+rule.move	--install	-	-	-	install the draft after the change
+rule.rm	--dry-run	-	-	-	show the change without saving it
+rule.rm	--install	-	-	-	install the draft after the change
+head.add	--look	L	look	-	make the head use the look L
+head.add	--dry-run	-	-	-	show the change without saving it
+head.add	--install	-	-	-	install the draft after the change
+head.set	--name	NEW	new-name	-	rename the head to NEW, with every rule that sends to it
+head.set	--look	L	look	-	make the head use the look L
+head.set	--consoles	N	number	-	give the head N consoles, from 1 to 50, of which it shows one at a time
+head.set	--login	CMD	text	-	run CMD on the head's consoles in place of vtium.conf's login
+head.set	--when-display-lost	V	text	-	what the head's sessions do when it loses its last display: keep, hangup, or hangup DURATION
+head.set	--isolated	yes|no	choice	-	with yes, Ctrl-Alt-F<n> on the head's keyboards reaches its session, and no roaming device types into it
+head.set	--switch-on-enter	yes|no	choice	-	with yes, Enter on the head's own keyboard switches to the head's VT from another VT
+head.set	--dry-run	-	-	-	show the change without saving it
+head.set	--install	-	-	-	install the draft after the change
+head.rm	--dry-run	-	-	-	show the change without saving it
+head.rm	--install	-	-	-	install the draft after the change
+look.add	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
+look.add	--size	PT	number	-	set font-size, the font size in points; 0 picks a size to suit each display
+look.add	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it
+look.add	--min-cell	WxH	cell	-	set min-cell, the smallest cell the look's font draws in; below it vtium uses the next font
+look.add	--engine	E	text	-	set font-engine: freetype, pango, psf, unifont or 8x16
+look.add	--hinting	H	text	-	set font-hinting: light or full
+look.add	--line-spacing	PCT	number	-	set font-line-spacing, the space added between lines, in percent of the text height
+look.add	--ligatures	L	text	-	set font-ligatures: on draws a font's ligatures, and off draws each character alone
+look.add	--display-depth	D	text	-	set display-depth: auto, 1, gray4, gray16 or color
+look.add	--display-dpi	DPI	number	-	set display-dpi, the pixel density that turns points into pixels
+look.add	--login-image	FILE	file	-	set login-image, a PNG or JPEG picture shown at each login prompt
+look.add	--login-image-fit	FIT	text	-	set login-image-fit: contain, cover, stretch, none or banner
+look.add	--login-image-rows	N	number	-	set login-image-rows, a banner's height in text rows
+look.add	--login-image-position	P	text	-	set login-image-position, where the picture sits, from top-left to bottom-right
+look.add	--login-image-scale	PCT	number	-	set login-image-scale, a background's size in percent of the size its fit gives
+look.add	--palette	NAME	text	-	set palette, the color scheme: a built-in palette's name or a palette file's
+look.add	--pointer-theme	PATH	dir	-	set pointer-theme, the SVG file or cursor theme folder the pointer is drawn from
+look.add	--smooth-scroll	S	text	-	set smooth-scroll: on or off
+look.add	--partial-row	P	text	-	set partial-row, what the pixel lines above the text show: history, blank or fade
+look.add	--vtlook	NAME	text	-	set vtlook, the file of frame filters the look applies, such as amber
+look.add	--dry-run	-	-	-	show the change without saving it
+look.add	--install	-	-	-	install the draft after the change
+look.set	--name	NEW	new-name	-	rename the look to NEW, with every head that uses it
+look.set	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
+look.set	--size	PT	number	-	set font-size, the font size in points; 0 picks a size to suit each display
+look.set	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it
+look.set	--min-cell	WxH	cell	-	set min-cell, the smallest cell the look's font draws in; below it vtium uses the next font
+look.set	--engine	E	text	-	set font-engine: freetype, pango, psf, unifont or 8x16
+look.set	--hinting	H	text	-	set font-hinting: light or full
+look.set	--line-spacing	PCT	number	-	set font-line-spacing, the space added between lines, in percent of the text height
+look.set	--ligatures	L	text	-	set font-ligatures: on draws a font's ligatures, and off draws each character alone
+look.set	--display-depth	D	text	-	set display-depth: auto, 1, gray4, gray16 or color
+look.set	--display-dpi	DPI	number	-	set display-dpi, the pixel density that turns points into pixels
+look.set	--login-image	FILE	file	-	set login-image, a PNG or JPEG picture shown at each login prompt
+look.set	--login-image-fit	FIT	text	-	set login-image-fit: contain, cover, stretch, none or banner
+look.set	--login-image-rows	N	number	-	set login-image-rows, a banner's height in text rows
+look.set	--login-image-position	P	text	-	set login-image-position, where the picture sits, from top-left to bottom-right
+look.set	--login-image-scale	PCT	number	-	set login-image-scale, a background's size in percent of the size its fit gives
+look.set	--palette	NAME	text	-	set palette, the color scheme: a built-in palette's name or a palette file's
+look.set	--pointer-theme	PATH	dir	-	set pointer-theme, the SVG file or cursor theme folder the pointer is drawn from
+look.set	--smooth-scroll	S	text	-	set smooth-scroll: on or off
+look.set	--partial-row	P	text	-	set partial-row, what the pixel lines above the text show: history, blank or fade
+look.set	--vtlook	NAME	text	-	set vtlook, the file of frame filters the look applies, such as amber
+look.set	--dry-run	-	-	-	show the change without saving it
+look.set	--install	-	-	-	install the draft after the change
+look.rm	--force	-	-	-	switch the heads that use the look to the default look, and delete it
+look.rm	--dry-run	-	-	-	show the change without saving it
+look.rm	--install	-	-	-	install the draft after the change
+draft.new	--from	installed|empty|DRAFT	draft	-	start from the installed vtium.conf, from vtium's defaults, or from a copy of the draft DRAFT
+restore	--apply	-	-	-	install the draft afterwards, over a change made by hand to the installed file
+restore	--dry-run	-	-	-	show the change and the check's verdict, and write nothing
+restore	--default	-	-	own	install vtium's default configuration, after a yes
+restore	--yes	-	-	--default	answer yes for a script
+edit	--install	-	-	-	install the draft after the edit, when the check exits 0 or 6
+fonts	--files	-	-	own	list the font files found on this machine
+fonts	--install-system	FILE	file	own	install a font file of yours as a system font
+fonts	--replace	-	-	--install-system	replace a different file of the same name without asking
+new-frit	--name	NAME	new-name	-	name the font set; without it, the name comes from the first font
+new-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
+new-frit	--size	POINTS	number	-	set the font set's size, in points
+new-frit	--layer	NAME	text	-	add the layer NAME, such as nerd-symbols or noto-emoji; give it once for each layer
+new-frit	--from	FILE	file	own	add the font set in FILE to your draft
+new-frit	--template	-	-	own	print a font set to edit, for new-frit --from
+tui	--macro	FILE	file	own	play the keys and checks in FILE in the full-screen tool, on a scratch copy
+tui	--macro-debug	DIR	dir	--macro	write the screen after each step into the new folder DIR
+tui	--live	-	-	--macro	play FILE on the real configuration and run its real commands
+activate	--needed	-	-	own	activate the fonts the draft uses that are not active
+activate	--dry-run	-	-	-	show the change without saving it
+activate	--install	-	-	-	install the draft after the change
+deactivate	--dry-run	-	-	-	show the change without saving it
+deactivate	--install	-	-	-	install the draft after the change
+preview	--size	POINTS	number	-	show the fonts at this size in points; without it, at vtium.conf's font-size, else 12
+report	--save	[=PATH]	file	-	write the document to a new file: PATH, or one named after the time
+report	--lines	N	number	-	include each console's latest N log lines, 300 by default
+report	--previous-boot	-	-	-	read the logs of the boot before this one
+update	--dry-run	-	-	-	show the change without saving it

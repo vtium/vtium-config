@@ -7,6 +7,7 @@ mod home;
 
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
+use std::os::fd::AsFd;
 use std::os::unix::fs::OpenOptionsExt;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -14,6 +15,7 @@ use std::time::{Duration, Instant};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{LocalModes, tcgetattr};
 use vtium_config::switch::{Answer, Raw, WAIT, switch};
+use vtium_config_terminal::raw::Timed;
 use vtium_term::Terminal;
 
 /// A pty's master and its slave, neither the test's controlling terminal.
@@ -80,7 +82,8 @@ fn run(name: &str, built: &'static [&'static str], ops: bool, wait: Duration) ->
     let answer = {
         let _raw = Raw::new(&slave).expect("raw mode");
         assert!(!echo(&slave), "raw while set reads");
-        switch(&mut &slave, name, now() + wait).expect("the switch")
+        let deadline = now() + wait;
+        switch(&mut Timed::new(slave.as_fd(), deadline), name, deadline).expect("the switch")
     };
     assert!(echo(&slave), "the mode before is put back");
     drop(slave);

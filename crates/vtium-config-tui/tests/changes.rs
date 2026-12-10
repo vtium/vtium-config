@@ -609,13 +609,10 @@ fn folder(test: &str) -> PathBuf {
     dir
 }
 
-/// An executable shell script at `path`.
+/// An executable shell script at `path`, which a `sh` of its own writes,
+/// so that no child another test starts holds it open to write.
 fn script(path: &Path, body: &str) {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::write(path, format!("#!/bin/sh\n{body}\n")).expect("the script");
-    let mut perms = std::fs::metadata(path).expect("the script").permissions();
-    perms.set_mode(0o755);
-    std::fs::set_permissions(path, perms).expect("executable");
+    vtium_testscript::executable(path, &format!("#!/bin/sh\n{body}\n"));
 }
 
 /// A machine under `dir`: an installed vtium.conf, an empty store, and a

@@ -18,7 +18,8 @@ use crate::bounds::{COUNT_MAX, LABEL_MAX, LINE_MAX, NAME_MAX, STEPS_MAX, TYPE_MA
 
 /// What a step can be, which ends each message about a word that is not
 /// a step.
-const STEPS: &str = "A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.";
+const STEPS: &str =
+    "A step is a key, Type, Click, Choose, Erase, Expect, Sleep, Screenshot or Set Live.";
 
 /// What a key can be, which ends each message about a word that is not
 /// a key.
@@ -90,7 +91,8 @@ pub const TYPE_UNTYPABLE: &str = "The text after Type cannot be typed.";
 /// `Expect` and `Expect Not`.
 pub const QUOTED_TEXT: &str = "text";
 
-/// What the messages about a quoted text call the label after `Click`.
+/// What the messages about a quoted text call the label after `Click`
+/// and `Choose`.
 pub const QUOTED_LABEL: &str = "label";
 
 /// A `Click Mouse` with no label in quotes after it.
@@ -99,6 +101,24 @@ pub const CLICK_MOUSE_NEEDS_LABEL: &str =
 
 /// A `Click` with no label in quotes after it.
 pub const CLICK_NEEDS_LABEL: &str = "Click needs a label in quotes, as in Click \"Save\".";
+
+/// What the messages about a quoted text call the field after `For` in
+/// `Choose "VALUE" For "FIELD"`.
+pub const QUOTED_FIELD: &str = "field";
+
+/// A `Choose` with no label in quotes after it.
+pub const CHOOSE_NEEDS_LABEL: &str = "Choose needs a label in quotes, as in Choose \"New look\".";
+
+/// A `Choose` whose label is followed by words other than `For` and a
+/// field.
+pub const CHOOSE_TAKES: &str = "After its label, Choose takes only For and a field in quotes, as in Choose \"mono\" For \"Font set\".";
+
+/// A `Choose … For` with no field in quotes after `For`.
+pub const FOR_NEEDS_FIELD: &str =
+    "For needs a field in quotes, as in Choose \"mono\" For \"Font set\".";
+
+/// An `Erase` with something after it.
+pub const ERASE_TAKES_NOTHING: &str = "Erase takes nothing after it.";
 
 /// A `Screenshot` with no name, or a name a file cannot have.
 pub fn screenshot_needs_name() -> String {

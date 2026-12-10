@@ -24,3 +24,9 @@ vtium-term.workspace = true
 # The superscript and subscript a style carries, as the console's
 # character attributes name them.
 vtium-font.workspace = true
+# The one filter of controls and format characters, which `vtium status`
+# shows the state file's names through too; vtium-config links it already.
+vtium-settings.workspace = true
+# The reading of the terminal's replies, which the decoders call, and the
+# environment's rules for color, which `color::enabled` follows.
+vtium-config-terminal = { path = "../vtium-config-terminal" }

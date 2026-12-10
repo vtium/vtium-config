@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I put back the vtium.conf I had before an install?
-intro Each install keeps the vtium.conf it replaces. The Flow tab's o lists those files, newest first, and copies the one you choose into the draft, ready to install again.
+intro Each install keeps the vtium.conf it replaces. File › History lists those files, newest first, and Use this version loads the one you choose into the draft as one change, ready to save again.
 see install-and-restore/save-on-quit-and-install-from-the-command-line
 
 file etc/vtium.conf
@@ -8,6 +8,8 @@ file etc/vtium.conf
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -16,12 +18,12 @@ frit mono
 
 1. Run `vtium-config set font-name mono`.
 2. Run `vtium-config install`.
+3. Press k on the console to keep the new configuration.
 at the install
 check installed has "font-name = mono"
-3. Go to the Flow tab.
-4. Press o to restore.
-5. Press Enter to restore.
-note vtium-config asks before it replaces the draft.
-6. Press y for yes.
+4. Press Alt-F.
+5. Choose History.
+6. Press Enter.
+7. Choose Use this version.
 at the restore
 check draft has "font-name = vtium-builtin"

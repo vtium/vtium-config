@@ -1,0 +1,47 @@
+//! The use-case reader. vtium-config's use cases are how-tos in the
+//! person's words, one `.case` file each under
+//! `crates/vtium-config/tests/scenarios/cases/`, in a folder for each type
+//! of task. This crate reads them, turns each one into a plan, and judges
+//! the checks that read files.
+//!
+//! - [`read_all`] reads every case of the cases' folder, and
+//!   [`Case::parse`] reads one. A case that does not read fails with its
+//!   file and line.
+//! - [`Plan::of`] turns a case into its plan: the machine's files written
+//!   out in full, the steps as macro lines, shell commands and restarts of
+//!   vtium, the checks at the step each follows, and the points a person
+//!   must look at. Two runners play the same plan, the stand-in runner of
+//!   the scenario tests and tier 3's runner in a VM, so a case means the
+//!   same steps in each. [`Plan::write`] writes a plan as files, for tier
+//!   3's guest, which runs no Rust.
+//! - [`on_guest`] maps the devices a case names onto those of a machine
+//!   that has others, such as tier 3's guest, and names the machine's
+//!   devices wherever the case named its own.
+//! - [`judge`] judges a check of the installed files or the draft, and
+//!   [`unchanged`] judges that the files are as they were at the start.
+//!   Both runners judge the files with this code, so a key's value on a
+//!   head, and the head a device reaches, mean the same in each.
+//!
+//! The README beside this crate describes the case format, the plan and
+//! the program.
+//!
+//! References:
+//! - ADR-1516 D1 and D2: one set of cases, two runners, and the plan.
+//! - ADR-1516 D3: what each sentence of a case becomes in the plan.
+//! - ADR-1516 D4: the checks, and the judge of the files.
+//! - ADR-1516 D8: the `look-for` line.
+//! - ADR-1516, its second probe: the cases' devices map onto the guest's.
+
+mod case;
+mod check;
+mod guest;
+mod judge;
+mod plan;
+mod step;
+
+pub use case::{CARD, Case, Device, Draft, Entry, Kind, Line, NO_PATH, read_all};
+pub use check::{Check, Fact, FileCheck, Section, Which};
+pub use guest::{Unmapped, on_guest};
+pub use judge::{Files, judge, unchanged};
+pub use plan::{Action, Plan, PlanCheck, PlanStep, Root};
+pub use step::Step;

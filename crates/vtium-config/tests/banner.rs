@@ -9,17 +9,93 @@ mod home;
 use std::fs::File;
 use std::io::Read;
 use std::os::fd::OwnedFd;
-use std::process::Stdio;
+use std::process::{Command, Stdio};
+use std::thread::JoinHandle;
 
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{Mode, OFlags};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{Winsize, tcsetwinsize};
+use vtium_config_core::help::words as help_words;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
 /// The kicker, which only the banner prints.
 const KICKER: &str = "v  t  i  u  m";
+
+/// The CPU time, in clock ticks, past which [`run`] gives up on a child
+/// that keeps running without ending: 20 s at Linux's 100 ticks a second,
+/// thousands of times what printing a help page takes.
+const CPU_BUDGET: u64 = 2000;
+
+/// How far a process has got, from `/proc/<pid>/stat`.
+struct Progress {
+    /// Whether it is running, waiting for the CPU, or waiting for the disk.
+    waits: bool,
+    /// The CPU time it has used, in user and kernel mode, in clock ticks.
+    cpu: u64,
+}
+
+/// How far the process `pid` has got, or `None` once its `/proc` entry
+/// cannot be read.
+fn progress(pid: u32) -> Option<Progress> {
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    // The command name in parentheses may hold spaces, so the fields are
+    // counted after its closing parenthesis: the state is the third field
+    // of the line, and the user and kernel times the 14th and 15th.
+    let mut fields = stat.get(stat.rfind(')')? + 1..)?.split_whitespace();
+    let state = fields.next()?;
+    let mut ticks = fields.skip(10).take(2).map(|f| f.parse::<u64>().ok());
+    let cpu = ticks.next()?? + ticks.next()??;
+    Some(Progress {
+        waits: matches!(state, "R" | "D"),
+        cpu,
+    })
+}
+
+/// What a child that did not end was doing, for the failure's message:
+/// its state and the kernel function it sleeps in, the program it runs,
+/// its own children, and every process that holds the pty's slave `pts`.
+fn stuck(child: &std::process::Child, pts: &str) -> String {
+    let pid = child.id();
+    let proc = |what: &str| std::fs::read_to_string(format!("/proc/{pid}/{what}"));
+    let state = proc("stat")
+        .ok()
+        .and_then(|s| Some(s.get(s.rfind(')')? + 2..)?.chars().next()?.to_string()))
+        .unwrap_or_else(|| "gone".into());
+    let wchan = proc("wchan").unwrap_or_default();
+    let exe = std::fs::read_link(format!("/proc/{pid}/exe"))
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
+    let children = proc(&format!("task/{pid}/children")).unwrap_or_default();
+    let mut holders = Vec::new();
+    for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
+        let Ok(fds) = std::fs::read_dir(entry.path().join("fd")) else {
+            continue;
+        };
+        let holds = fds
+            .flatten()
+            .any(|fd| std::fs::read_link(fd.path()).is_ok_and(|l| l.as_os_str() == pts));
+        if holds {
+            let comm = std::fs::read_to_string(entry.path().join("comm")).unwrap_or_default();
+            holders.push(format!("{} {}", entry.file_name().display(), comm.trim()));
+        }
+    }
+    format!(
+        "pid {pid} state {state} wchan {wchan:?} exe {exe:?} children [{}]; {pts} held by {holders:?}",
+        children.trim(),
+    )
+}
+
+/// Reads `pipe` to its end on a thread of its own, so that a child writing
+/// to it never waits for the test to read.
+fn drain(mut pipe: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        pipe.read_to_end(&mut bytes).expect("read the child's pipe");
+        bytes
+    })
+}
 
 /// What `vtium-config ARGS` wrote to an 80-column pty and to its stdout,
 /// and its exit status, with stdin the pty and stdout the pty or a pipe.
@@ -29,6 +105,7 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     grantpt(&master).expect("grantpt");
     unlockpt(&master).expect("unlockpt");
     let name = ptsname(&master, Vec::new()).expect("ptsname");
+    let pts = name.to_string_lossy().into_owned();
     let slave: OwnedFd = rustix::fs::open(
         name.as_c_str(),
         OFlags::RDWR | OFlags::NOCTTY | OFlags::CLOEXEC,
@@ -47,9 +124,12 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     } else {
         Stdio::piped()
     };
-    let mut child = home::command(BIN)
+    // The child gets the tests' own home and these three variables, and
+    // none of the developer's environment.
+    let mut child = Command::new(BIN)
         .args(args)
         .env_clear()
+        .envs(home::vars())
         .env("TERM", "xterm-256color")
         .env("COLORTERM", "truecolor")
         .env("LC_ALL", "C.UTF-8")
@@ -61,12 +141,25 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     // With every slave closed but the child's, reading the master ends
     // when the child exits.
     drop(slave);
+    // The child's stdout and stderr pipes are read while the loop below
+    // reads the master. A pipe holds only 8 KiB once this user's pipes
+    // pass /proc/sys/fs/pipe-user-pages-soft, which a loaded machine
+    // reaches, and the usage is longer than that: left unread, the pipe
+    // fills, the child sleeps in its write and never exits.
+    let stdout_pipe = child.stdout.take().map(drain);
+    let stderr_pipe = child.stderr.take().map(drain);
     let mut screen = Vec::new();
     let mut master = File::from(master);
     let mut chunk = [0; 4096];
     // The wait is bounded only so that a command that never ends fails the
-    // test instead of hanging it: it counts one-second turns without output.
+    // test instead of hanging it. It counts one-second turns without
+    // output, but a busy machine can keep the child off the CPU or the
+    // disk for longer than the bound, so a turn counts only when the child
+    // also slept through it: it used no CPU time and was not waiting for
+    // the CPU or the disk. A child that runs on without ending fails once
+    // it has used CPU_BUDGET.
     let mut quiet_turns = 0;
+    let mut ran = progress(child.id()).map_or(0, |p| p.cpu);
     loop {
         let mut fds = [PollFd::new(&master, PollFlags::IN)];
         let turn = Timespec {
@@ -74,12 +167,21 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
             tv_nsec: 0,
         };
         if poll(&mut fds, Some(&turn)).expect("poll the pty") == 0 {
-            quiet_turns += 1;
-            if quiet_turns == 20 {
+            let slept = match progress(child.id()) {
+                Some(now) => {
+                    let slept = !now.waits && now.cpu == ran;
+                    ran = now.cpu;
+                    slept
+                }
+                None => true,
+            };
+            quiet_turns = if slept { quiet_turns + 1 } else { 0 };
+            if quiet_turns == 20 || ran > CPU_BUDGET {
+                let why = stuck(&child, &pts);
                 let _ = child.kill();
                 let _ = child.wait();
                 panic!(
-                    "vtium-config {args:?} wrote nothing for 20 turns; it wrote {:?}",
+                    "vtium-config {args:?} did not end: it slept through {quiet_turns} turns in a row and used {ran} ticks of CPU time; it wrote {:?}; {why}",
                     String::from_utf8_lossy(&screen)
                 );
             }
@@ -93,11 +195,15 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
             Err(e) => panic!("read the pty: {e}"),
         }
     }
-    let out = child.wait_with_output().expect("wait");
+    let status = child.wait().expect("wait");
+    let stdout = stdout_pipe.map_or_else(Vec::new, |r| r.join().expect("read stdout"));
+    if let Some(r) = stderr_pipe {
+        r.join().expect("read stderr");
+    }
     (
         String::from_utf8_lossy(&screen).into_owned(),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        out.status.code(),
+        String::from_utf8_lossy(&stdout).into_owned(),
+        status.code(),
     )
 }
 
@@ -125,28 +231,28 @@ fn about_prints_plain_text_to_a_pipe() {
 }
 
 #[test]
-fn help_at_a_terminal_prints_the_usage_and_no_banner() {
+fn help_at_a_terminal_prints_the_root_card_and_no_banner() {
     let (screen, _, status) = run(&["--help"], true);
     assert_eq!(status, Some(0));
     assert!(screen.contains("Usage: vtium-config"), "{screen:?}");
     assert!(!screen.contains(KICKER), "{screen:?}");
     assert!(!screen.contains('\x1b'), "{screen:?}");
-    // about is a topic like the commands, and --no-banner is gone.
+    // the root card names about among the topics, and --no-banner is gone.
     assert!(
-        screen.contains(vtium_config_core::help::words::ABOUT_DOES),
+        screen.contains(vtium_config_core::help::words::THE_REST),
         "{screen:?}"
     );
     assert!(!screen.contains("--no-banner"), "{screen:?}");
 }
 
 #[test]
-fn bare_command_prints_the_usage_and_no_banner() {
+fn bare_command_prints_the_root_card_and_no_banner() {
     for stdout_is_pty in [true, false] {
         let (screen, stdout, status) = run(&[], stdout_is_pty);
         assert_eq!(status, Some(0), "{stdout_is_pty}");
         let shown = if stdout_is_pty { screen } else { stdout };
         assert!(shown.contains("Usage: vtium-config"), "{shown:?}");
-        assert!(shown.contains("vtium-config tui"), "{shown:?}");
+        assert!(shown.contains("\n  tui "), "{shown:?}");
         assert!(
             !shown.contains(KICKER) && !shown.contains('\x1b'),
             "{shown:?}"
@@ -170,11 +276,11 @@ fn no_banner_is_still_accepted_and_silent() {
 }
 
 #[test]
-fn help_and_bare_print_the_same_usage() {
+fn help_and_bare_print_the_same_root_card() {
     let (_, bare, _) = run(&[], false);
     let (_, help, _) = run(&["--help"], false);
     assert_eq!(bare, help);
-    assert!(help.starts_with("Usage: vtium-config"), "{help:?}");
+    assert!(help.starts_with("vtium-config\n"), "{help:?}");
 }
 
 #[test]
@@ -199,24 +305,33 @@ fn help_for_each_command_prints_its_own_text() {
         let (_, stdout, status) = run(&["--help", command], false);
         assert_eq!(status, Some(0), "{command}");
         assert!(
-            stdout.starts_with(&format!("Usage:\n  vtium-config {command}")),
+            stdout.starts_with(&format!("vtium-config {command}\n")),
             "{command}: {stdout:?}"
         );
-        assert!(stdout.contains("Example:\n  "), "{command}: {stdout:?}");
-        assert!(!stdout.contains("Options:"), "{command}: {stdout:?}");
+        assert!(
+            stdout.contains(&format!("\nUsage: vtium-config {command}")),
+            "{command}: {stdout:?}"
+        );
+        assert!(stdout.contains("\nExample: "), "{command}: {stdout:?}");
+        let (_, card, _) = run(&[command, "help"], false);
+        assert_eq!(card, stdout, "{command}");
     }
 }
 
 #[test]
-fn help_on_an_unknown_topic_exits_2_and_lists_the_topics() {
+fn help_on_an_unknown_topic_exits_2_and_lists_the_commands() {
     let master = home::command(BIN)
         .args(["--help", "frobnicate"])
         .output()
         .expect("run vtium-config");
     assert_eq!(master.status.code(), Some(2));
     let err = String::from_utf8_lossy(&master.stderr);
-    assert!(err.contains("no help on frobnicate"), "{err}");
-    assert!(err.contains("fonts") && err.contains("about"), "{err}");
+    assert!(
+        err.contains(&help_words::not_a_command("frobnicate", "vtium-config")),
+        "{err}"
+    );
+    assert!(err.contains("fonts") && err.contains("library"), "{err}");
+    assert!(err.ends_with("Try vtium-config help.\n"), "{err}");
     assert!(master.stdout.is_empty());
 }
 

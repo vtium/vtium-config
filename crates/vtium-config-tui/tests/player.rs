@@ -894,6 +894,72 @@ fn debug_mode_writes_each_step_each_screenshot_and_the_failure() {
     assert!(again.contains("exists already"), "{again}");
 }
 
+/// A runner takes a step's file as the sign that the step has played, and
+/// reads it at once, so each file of debug mode gets its name only once
+/// its text is whole: the folder sees it arrive by a rename, never created
+/// empty under its name. Under load, a step's file created empty under its
+/// name gave the use cases' runner an empty screen.
+#[test]
+fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
+    use rustix::fs::inotify;
+    let dir = folder("whole").join("run");
+    let d = Debug::create(&dir).expect("the folder");
+    let watch = inotify::init(inotify::CreateFlags::NONBLOCK | inotify::CreateFlags::CLOEXEC)
+        .expect("inotify");
+    inotify::add_watch(
+        &watch,
+        &dir,
+        inotify::WatchFlags::CREATE | inotify::WatchFlags::MOVED_TO,
+    )
+    .expect("a watch on the folder");
+    let rows = vec!["a screen".to_owned(); 3];
+    d.step(1, &rows).expect("the step");
+    d.screenshot(
+        &vtium_config_macro::Name::new("fonts").expect("a name"),
+        &rows,
+    )
+    .expect("the screenshot");
+    d.failure("the report").expect("the failure");
+    let mut buf = [std::mem::MaybeUninit::uninit(); 4096];
+    let mut events = inotify::Reader::new(&watch, &mut buf);
+    let mut seen = Vec::new();
+    while let Ok(event) = events.next() {
+        let name = event
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let how = if event.events().contains(inotify::ReadFlags::MOVED_TO) {
+            "renamed to"
+        } else {
+            "created"
+        };
+        if !name.starts_with('.') {
+            seen.push(format!("{how} {name}"));
+        }
+    }
+    assert_eq!(
+        seen,
+        [
+            "renamed to step-0001.txt",
+            "renamed to fonts.txt",
+            "renamed to failure.txt"
+        ]
+    );
+    let mut files: Vec<String> = std::fs::read_dir(&dir)
+        .expect("the folder")
+        .map(|e| {
+            e.expect("an entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    files.sort();
+    assert_eq!(files, ["failure.txt", "fonts.txt", "step-0001.txt"]);
+    let step = std::fs::read_to_string(dir.join("step-0001.txt")).expect("a step");
+    assert_eq!(step, "a screen\na screen\na screen\n");
+}
+
 #[test]
 fn headless_play_prints_each_step_s_line_and_its_result() {
     let run = play(
@@ -1091,15 +1157,30 @@ fn a_stream_is_parsed_line_by_line_and_a_bad_line_ends_the_run_there() {
     }
 }
 
+/// A label the screen does not show is looked for down and up the
+/// viewer's list: this Fonts tab does not page, so PgDn moves nothing and
+/// the Down after it moves the highlight; the highlight then moves down
+/// the tab's five fonts a line at a time until a Down moves nothing, then
+/// back up until an Up moves nothing, and the click fails.
 #[test]
 fn a_click_on_a_label_shown_nowhere_fails_and_says_so() {
     let run = play("n.vtmacro", "Click \"nowhere\"\n", Machine::Map, (100, 30));
-    assert!(
-        report(&run).starts_with(
-            "n.vtmacro:1: Click \"nowhere\": the screen shows no \"nowhere\" to click."
+    let report = report(&run);
+    let mut lines = report.lines();
+    assert_eq!(
+        lines.next(),
+        Some(
+            format!(
+                "n.vtmacro:1: Click \"nowhere\": {}",
+                vtium_config_tui::player::words::nowhere_to_click("nowhere")
+            )
+            .as_str()
         ),
-        "{}",
-        report(&run)
+        "{report}"
+    );
+    assert_eq!(
+        lines.next(),
+        Some("Keys from the start: PageDown Down Down Down Down Down Up Up Up Up Up")
     );
 }
 

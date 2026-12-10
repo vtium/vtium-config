@@ -9,12 +9,14 @@ mod checks;
 mod explore;
 mod fixes;
 mod macros;
+mod pairs;
 mod reference;
 mod run;
 mod screens;
 mod sim;
 mod state;
 mod tables;
+mod use_cases;
 mod walk;
 
 use std::collections::{BTreeMap, BTreeSet};

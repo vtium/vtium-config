@@ -80,6 +80,10 @@ struct Seen {
     switches_per_read: Vec<usize>,
     /// The NULs the test wrote to the terminal that the console has read.
     marks: usize,
+    /// The grid the console takes after its next read ([`Console::resize`]).
+    resize: Option<(u16, u16)>,
+    /// How many resizes the console has taken.
+    resized: usize,
 }
 
 /// The console on a pty's master.
@@ -219,6 +223,24 @@ impl Console {
                     }
                     s.screen = screen_text(&t);
                     s.font.clone_from(&font);
+                    // as vtium sizes a console whose grid changed: the
+                    // terminal first, then the pty, which sends the TUI
+                    // SIGWINCH
+                    if let Some((cols, rows)) = s.resize.take() {
+                        t.resize(cols.into(), rows.into());
+                        tcsetwinsize(
+                            &reader,
+                            Winsize {
+                                ws_row: rows,
+                                ws_col: cols,
+                                ws_xpixel: 0,
+                                ws_ypixel: 0,
+                            },
+                        )
+                        .expect("the grid");
+                        s.screen = screen_text(&t);
+                        s.resized += 1;
+                    }
                     cv.notify_all();
                 }
                 if !replies.is_empty() && reader.write_all(&replies).is_err() {
@@ -276,6 +298,21 @@ impl Console {
         self.until("read everything written to the terminal", |s| {
             s.marks > before || s.closed
         });
+    }
+
+    /// Resizes the console to `cols` by `rows`, as vtium does when a new
+    /// font changes its grid, once it has read every byte written to the
+    /// terminal before now, and waits until it has: the console's thread
+    /// takes the resize after the test's mark ([`Console::drained`]).
+    fn resize(&self, slave: &File, cols: u16, rows: u16) {
+        let before = {
+            let mut s = self.seen.0.lock().expect("the lock");
+            s.resize = Some((cols, rows));
+            s.resized
+        };
+        let mut out = slave;
+        out.write_all(&[0]).expect("a mark");
+        self.until("resized", |s| s.resized > before);
     }
 
     fn key(&mut self, bytes: &[u8]) {
@@ -603,6 +640,90 @@ fn the_first_screen_shows_before_the_fonts_are_read() {
     assert!(screen.contains(QUIT), "{screen}");
     c.key(b"q");
     assert_eq!(status(child), 0);
+}
+
+/// The TUI playing the steps that arrive on its standard input, `tui
+/// --macro -`, as tier 3's use cases run it: the pty is its controlling
+/// terminal, which it draws on as `/dev/tty`, and its standard input is
+/// the named pipe `steps`.
+fn tui_playing(slave: &File, root: &Path, fonts: &Path, steps: &Path) -> Child {
+    let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
+    // `setsid --ctty` makes the pty the controlling terminal through its
+    // standard input, so the shell takes the pipe as standard input only
+    // after that
+    home::command("setsid")
+        .arg("--ctty")
+        .args(["sh", "-c", "exec \"$@\" < \"$STEPS\"", "sh"])
+        .arg(env!("CARGO_BIN_EXE_vtium-config"))
+        .arg("--no-banner")
+        .arg("--configdir")
+        .arg(root)
+        .arg("--frits")
+        .arg(fonts)
+        .arg("--sys")
+        .arg(root.join("sys"))
+        .arg("--udev-data")
+        .arg(root.join("udev/data"))
+        .args(["tui", "--macro", "-"])
+        .env("STEPS", steps)
+        .envs([system(root)])
+        .env("XDG_STATE_HOME", root.join("state"))
+        .env("XDG_CONFIG_HOME", root.join("config"))
+        .stdin(io())
+        .stdout(io())
+        .stderr(io())
+        .spawn()
+        .expect("setsid runs")
+}
+
+/// A console whose grid shrinks from 100×30 to 50×15 while the TUI plays
+/// a macro from its standard input, as a trial of a look in a bigger font
+/// shrinks it in tier 3's use cases, shows the TUI's whole screen for
+/// 50×15: below 80×25, the line that says how large the screen must be,
+/// broken between words so that its `[q] Quit` shows, and nothing of the
+/// screen drawn at 100×30.
+///
+/// The thread that reads the steps starts before the loop holds its
+/// signals. While that thread left SIGWINCH open, the kernel handed the
+/// signal to it rather than to the loop's signalfd, and the signal was
+/// lost there, so the TUI went on drawing at 100×30 into the 50×15 grid
+/// (#524).
+#[test]
+fn a_grid_that_shrinks_while_a_macro_plays_from_standard_input_gets_the_whole_screen_for_its_size()
+{
+    let (master, slave) = pair(100, 30);
+    let (root, fonts) = looks_fixture("shrinks-while-playing");
+    let steps = root.join("steps");
+    rustix::fs::mknodat(
+        rustix::fs::CWD,
+        &steps,
+        rustix::fs::FileType::Fifo,
+        rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
+        0,
+    )
+    .expect("the pipe of steps");
+    // the test holds the pipe open and writes no step, so the TUI's read
+    // of its steps waits, as it waits between the steps of a use case
+    let _steps = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&steps)
+        .expect("the pipe's writing end");
+    let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
+    let mut child = tui_playing(&slave, &root, &fonts, &steps);
+    c.until("opened on the flow", |s| s.screen.contains(QUIT));
+    c.resize(&slave, 50, 15);
+    let line = vtium_config_tui::words::too_small(
+        vtium_config_tui::app::MIN_SIZE.0,
+        vtium_config_tui::app::MIN_SIZE.1,
+        50,
+        15,
+    );
+    c.until("drew the whole screen for 50×15", |s| {
+        s.screen.lines().count() == 15 && reads_whole(&s.screen, &line)
+    });
+    child.kill().expect("the TUI ends");
+    child.wait().expect("the TUI's status");
 }
 
 /// On a terminal smaller than 80×25 the TUI does not start: it writes
@@ -1110,18 +1231,14 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
 /// machine's cores free.
 #[test]
 fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
-    use std::os::unix::fs::PermissionsExt;
     let (master, slave) = pair(80, 25);
     let (root, fonts) = looks_fixture("slow-check");
     let vtium = console_bin::vtium();
     let slow = root.join("slow-vtium");
-    std::fs::write(
+    script::executable(
         &slow,
-        format!("#!/bin/sh\nsleep 1.5\nexec '{}' \"$@\"\n", vtium.display()),
-    )
-    .expect("the stand-in");
-    std::fs::set_permissions(&slow, std::fs::Permissions::from_mode(0o755))
-        .expect("the stand-in runs");
+        &format!("#!/bin/sh\nsleep 1.5\nexec '{}' \"$@\"\n", vtium.display()),
+    );
     let mut c = Console::start(master, 80, 25, Kind::Vtium { ops: true }, TAKES);
     let child = tui_with(
         &slave,
@@ -1264,7 +1381,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     std::fs::create_dir_all(installed.parent().expect("a folder")).expect("the folder");
     let link = |to: &Path| {
         if std::fs::hard_link(built, to).is_err() {
-            std::fs::copy(built, to).expect("a copy of the binary");
+            script::executable_copy(built, to);
         }
     };
     link(&installed);
@@ -2009,4 +2126,13 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
 )]
 fn now() -> std::time::Instant {
     std::time::Instant::now()
+}
+
+/// Whether `screen` reads as the whole screen below the minimum size with
+/// nothing else on it: `line`, broken between words over its first rows,
+/// and every row after them empty.
+fn reads_whole(screen: &str, line: &str) -> bool {
+    let rows: Vec<&str> = screen.lines().collect();
+    let shown = rows.iter().take_while(|r| !r.is_empty()).count();
+    rows[..shown].join(" ") == line && rows[shown..].iter().all(|r| r.is_empty())
 }

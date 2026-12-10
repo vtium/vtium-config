@@ -10,30 +10,32 @@ file etc/vtium.conf
     allow-window-ops
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
-font fonts/mono.bdf 8x16
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
 
 1. Go to the Looks tab.
-2. Choose New look.
+2. Choose New.
 3. Erase the name.
 4. Type big.
 5. Press Enter.
 6. Set Font set to mono.
-7. Choose Size.
-8. Choose 24 pt.
-9. Set Color scheme to vga.
-10. Press Esc.
-11. Press u to use the look.
+7. Set Size to 24 pt.
+8. Set Color scheme to vga.
+9. Press Esc.
+10. Press u.
 note The console shows mono at 24 pt, 32 pixels high, and asks whether to keep it.
 at Use
 check console received "\e]50;trial:24:mono"
 check console draws mono
 check screen shows "Keep this look?"
 
-12. Press Esc.
+11. Press Esc.
 note Esc puts the console back as it was and writes nothing.
 at the console put back
 check console draws vtium-builtin

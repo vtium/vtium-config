@@ -1,12 +1,12 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  7 lines match  lines 1 to 23 of 39  [PgUp] [PgDn]                     
+ Help                │ Fonts  7 lines match  lines 1 to 23 of 47  [PgUp] [PgDn]                     
                      │                                                                              
   Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         6 │ every font the configuration presents to vtium by family and style, each     
+  Commands         3 │ every font the configuration presents to vtium by family and style, each     
                      │ with where its activation comes from, with a preview of the highlighted font 
                      │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
@@ -19,13 +19,13 @@
                      │            bitmap or outline, on a class and on Active fonts itself, does    
                      │            nothing, since a whole group is too wide to activate, and the     
                      │            action bar does not offer it there.                               
+                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            theme.                                                            
+                     │            On the command line: vtium-config activate                        
+                     │            Stop vtium using a resource.                                      
+                     │            On the command line: vtium-config deactivate                      
                      │   [A]      Activates the fonts the configuration uses that are installed and 
                      │            trusted but not active, as one change, which Undo takes back and  
-                     │            Save makes real. Says what it activated.                          
-                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or     
-                     │            outline, a class, a family or Active fonts, opens it to show what 
-                     │            is in it, or closes it where it is open. On a style or another    
-                     │            font, opens its detail: its files, what it covers, its sizes, its 
  ? *activ_                                           ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -50,12 +50,12 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
-....................................................................................................
-....................................................................................................
-.........................bbbbbbb....................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 .b..................................................................................................
 ....................................................................................................
@@ -63,12 +63,12 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  7 lines match  lines 1 to 18 of 53  [PgUp] [PgDn]    
+ Help             │ Fonts  7 lines match  lines 1 to 18 of 61  [PgUp] [PgDn]    
                   │                                                             
   Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      6 │ trust mark, then below a divider Active fonts, every font   
+  Commands      3 │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
                   │ each with where its activation comes from, with a preview   
                   │ of the highlighted font                                     
@@ -115,12 +115,12 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  7 lines match  lines 1 to 23 of 39  [PgUp] [PgDn]                     
+ Help                │ Fonts  7 lines match  lines 1 to 23 of 47  [PgUp] [PgDn]                     
                      │                                                                              
   Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         6 │ every font the configuration presents to vtium by family and style, each     
+  Commands         3 │ every font the configuration presents to vtium by family and style, each     
                      │ with where its activation comes from, with a preview of the highlighted font 
                      │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
@@ -133,13 +133,13 @@
                      │            bitmap or outline, on a class and on Active fonts itself, does    
                      │            nothing, since a whole group is too wide to activate, and the     
                      │            action bar does not offer it there.                               
+                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            theme.                                                            
+                     │            On the command line: vtium-config activate                        
+                     │            Stop vtium using a resource.                                      
+                     │            On the command line: vtium-config deactivate                      
                      │   [A]      Activates the fonts the configuration uses that are installed and 
                      │            trusted but not active, as one change, which Undo takes back and  
-                     │            Save makes real. Says what it activated.                          
-                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or     
-                     │            outline, a class, a family or Active fonts, opens it to show what 
-                     │            is in it, or closes it where it is open. On a style or another    
-                     │            font, opens its detail: its files, what it covers, its sizes, its 
  ? *activ_                                           ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -164,12 +164,12 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
-....................................................................................................
-....................................................................................................
-.........................bbbbbbb....................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 .b..................................................................................................
 ....................................................................................................
@@ -177,12 +177,12 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  7 lines match  lines 1 to 18 of 53  [PgUp] [PgDn]    
+ Help             │ Fonts  7 lines match  lines 1 to 18 of 61  [PgUp] [PgDn]    
                   │                                                             
   Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      6 │ trust mark, then below a divider Active fonts, every font   
+  Commands      3 │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
                   │ each with where its activation comes from, with a preview   
                   │ of the highlighted font                                     

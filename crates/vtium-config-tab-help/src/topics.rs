@@ -6,6 +6,11 @@
 //! close each tab's topic as a short grid, and the topic Menus and Save
 //! gives each of them in full.
 //!
+//! A key that does what a command of the command line does names the
+//! command under what the key does: the command's summary, and the line
+//! `On the command line: vtium-config install`. F1 on a tab reads the
+//! same topic, so it names the command too.
+//!
 //! A topic is a list of entries that do not depend on the screen's width:
 //! a heading, a sentence, a key with what it does, a grid of keys, a
 //! command with what it does, or a row of the logo. [`crate::page`] lays
@@ -19,8 +24,12 @@
 //!   key of a screen is the Help tab's topic for that tab.
 //! - ADR-1403 D7, "Help that matches the code": the key table's `means`
 //!   column is the help a person reads.
+//! - ADR-1407 D1, "The same operation reads the same in both": a key names
+//!   the command that does what it does, from the key table's `command`
+//!   column.
 
-use vtium_config_widgets::contract::{self, Row};
+use vtium_config_core::help::card;
+use vtium_config_widgets::contract::{self, CommandNode, Row};
 
 use crate::words;
 
@@ -159,11 +168,14 @@ pub enum Entry {
     /// A sentence, wrapped to the width.
     Text(String),
     /// Rows of the key table that mean the same: their keys and what
-    /// they do, such as Left and Right on the Help tab.
+    /// they do, such as Left and Right on the Help tab, and the commands
+    /// of the command line that do the same, which the page names under
+    /// what the keys do.
     Key {
         keys: Vec<String>,
         means: &'static str,
         rows: Vec<&'static str>,
+        commands: Vec<&'static CommandNode>,
     },
     /// The keys that work everywhere, each with its label.
     Grid(Vec<Cell>),
@@ -255,28 +267,55 @@ fn grid(rows: &[&'static Row]) -> Vec<Cell> {
     cells
 }
 
+/// The commands of the command line that `row` names, which do what the
+/// row's key does, in the key table's order.
+fn commands_of(row: &Row) -> impl Iterator<Item = &'static CommandNode> + '_ {
+    row.commands.iter().filter_map(|id| contract::command(id))
+}
+
 /// The key entries of `rows`: rows that mean the same make one entry, in
-/// the place of the first of them.
+/// the place of the first of them, with every command any of them names.
+///
+/// References:
+/// - ADR-1407 D1: a key that does what a command does names the command.
 fn keys(rows: &[&'static Row]) -> Vec<Entry> {
     let mut out: Vec<Entry> = Vec::new();
     for row in rows {
         let same = out.iter_mut().find_map(|e| match e {
-            Entry::Key { keys, means, rows } if *means == row.means => Some((keys, rows)),
+            Entry::Key {
+                keys,
+                means,
+                rows,
+                commands,
+            } if *means == row.means => Some((keys, rows, commands)),
             _ => None,
         });
         match same {
-            Some((keys, rows)) => {
+            Some((keys, rows, commands)) => {
                 keys.extend(keys_of(row));
                 rows.push(row.id);
+                for c in commands_of(row) {
+                    if !commands.iter().any(|have| have.id == c.id) {
+                        commands.push(c);
+                    }
+                }
             }
             None => out.push(Entry::Key {
                 keys: keys_of(row),
                 means: row.means,
                 rows: vec![row.id],
+                commands: commands_of(row).collect(),
             }),
         }
     }
     out
+}
+
+/// The lines a page gives under what a key does, for each command of
+/// `commands`: the command's summary as a sentence, then the line that
+/// names it on the command line, as F1's list over a sheet gives them.
+pub fn command_lines(commands: &[&'static CommandNode]) -> Vec<String> {
+    card::command_lines(commands.iter().copied())
 }
 
 /// What a tab's topic says: what the tab is, its own keys with what each
@@ -320,18 +359,29 @@ fn mouse() -> Vec<Entry> {
     out
 }
 
-/// What Commands says: each form of each command the usage lists, with
-/// what it does, as `vtium-config --help` prints them.
+/// The top commands Commands lists, in the root card's groups: each with
+/// its heading and its commands, read from the command tree.
+pub fn command_groups() -> Vec<(&'static str, Vec<&'static CommandNode>)> {
+    vtium_config_core::help::card::groups()
+}
+
+/// What Commands says: the top commands in their groups, each with what
+/// it does, as bare `vtium-config` lists them on its root card.
+///
+/// References:
+/// - ADR-1407 D1, "What the tree gives": the Help tab's Commands reads the
+///   command tree.
 fn commands() -> Vec<Entry> {
     let mut out = vec![
         Entry::Text(words::COMMANDS_FROM_A_SHELL.to_owned()),
         Entry::Blank,
     ];
-    for topic in vtium_config_core::help::topics() {
-        for form in topic.forms {
+    for (heading, nodes) in command_groups() {
+        out.push(Entry::Heading(heading));
+        for node in nodes {
             out.push(Entry::Command {
-                synopsis: form.synopsis,
-                does: form.does,
+                synopsis: node.word,
+                does: vtium_config_core::help::card::summary(node),
             });
         }
     }
@@ -421,7 +471,21 @@ pub fn items(entries: &[Vec<Entry>]) -> Vec<Item> {
             };
             match e {
                 Entry::Text(t) => push(None, t.clone()),
-                Entry::Key { keys, means, .. } => push(None, format!("{} {means}", keys.join(" "))),
+                Entry::Key {
+                    keys,
+                    means,
+                    commands,
+                    ..
+                } => push(
+                    None,
+                    format!(
+                        "{} {means} {}",
+                        keys.join(" "),
+                        command_lines(commands).join(" ")
+                    )
+                    .trim_end()
+                    .to_owned(),
+                ),
                 Entry::Command { synopsis, does } => push(None, format!("{synopsis} {does}")),
                 Entry::Grid(cells) => {
                     for (i, c) in cells.iter().enumerate() {

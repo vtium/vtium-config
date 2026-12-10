@@ -333,7 +333,7 @@ fn decide(console: &mut Console, state: &mut State) {
     let vtium = answers
         .version
         .as_deref()
-        .is_some_and(|v| v.starts_with("vtium("));
+        .is_some_and(vtium_config_terminal::reply::is_vtium);
     let grid = state.text_area_asked.pop_front();
     state.text_area = answers
         .text_area

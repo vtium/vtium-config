@@ -2,11 +2,38 @@
 //! time with the TUI at rest before each, and the checks it makes.
 //!
 //! A key step and `Type` become keys at once. A `Click` finds its label
-//! ([`super::label`]) and becomes the keys that reach it. A label on a
+//! ([`super::label`]) and becomes the keys that reach it. A label the
+//! screen does not show anywhere is brought into sight first, where the
+//! viewer has a highlighted line: PgDn moves the highlight a page at a
+//! time through the list, and once the list ends, PgUp moves it back to
+//! the list's start, until a line or a box of the viewer begins with the
+//! label. Only the viewer counts then, because what the action bar offers
+//! can follow the highlighted line. Where a page key moves nothing, one
+//! Down or Up tells the list's end from a list that does not page, which
+//! then scrolls a line at a time. `Choose` looks for its label the same
+//! way. A label on a
 //! line or a box of the viewer, or a menu item with no letter, is reached
 //! by moving the highlight one key at a time, reading the screen again
 //! after each, until the highlight is on the label. The highlight that
 //! stops moving before it gets there fails the step.
+//!
+//! `Choose "LABEL"` presses a menu item or a button as a click does, and
+//! on a line or a box of the viewer moves the highlight there and
+//! presses Enter. While a list box is open, LABEL is one of its rows,
+//! which the highlight moves to, scrolling the list, before Enter. `Choose "VALUE" For "FIELD"` moves the highlight to the
+//! line FIELD and reads it. On a line that shows its choices marked ●
+//! and ○, Right or Left move toward VALUE. Where the line draws a cursor
+//! of its own among them, underlined, the cursor moves and Enter then
+//! sets the choice under it; elsewhere Right and Left move ● itself, and
+//! the step ends once ● is on VALUE. On any other line, Enter opens the
+//! line's choices: in a list box, the highlight moves to the choice,
+//! marked ● or ○, that begins with VALUE, never to a grey row the list
+//! box draws under a choice, and Enter picks it; otherwise the choices are lines of the viewer, and VALUE is
+//! chosen as `Choose "VALUE"` chooses a line.
+//! `Erase` presses Backspace while text is being typed: once for each
+//! character of a search row's entry, which the TUI's state holds, and
+//! elsewhere until a Backspace changes nothing on the screen, which
+//! happens once the text is empty.
 //!
 //! References:
 //! - ADR-1208 D3: the player waits until the TUI rests before each step,
@@ -15,18 +42,29 @@
 //!   until the line is highlighted, Left and Right for a box in the Flow
 //!   tab. A greyed item is pressed all the same.
 //! - ADR-1208 D2: what each step does, and each `Expect`.
+//! - ADR-1516 D3: `Choose`, `Choose … For` and `Erase`, which the player
+//!   resolves from the TUI's state through the label finder.
 
 use vtium_config_macro::{Character, Expectation, Key as MacroKey, KeyPress, KeyStep, Step};
 use vtium_config_widgets::keys::Event as Input;
 use vtium_config_widgets::menu::Pick;
 
-use super::label::{self, Found, Place, Screen, begins};
+use super::label::{self, Among, Choice, Found, Listed, Place, Screen, begins};
 use super::words;
 use crate::app::{App, Event};
+use crate::nav::levels::{self, Kind};
 
-/// The most keys one `Click` presses to move a highlight, so a list that
-/// never reaches its label cannot hold a run forever.
+/// The most keys one `Click` presses to move a highlight, or to scroll
+/// its label into sight, so a list that never reaches its label cannot
+/// hold a run forever. A scroll moves a page with each key, so the bound
+/// covers lists of thousands of lines.
 const SEEK_MAX: usize = 500;
+
+/// The most Backspaces one `Erase` presses where the screen is its only
+/// guide, so a text that keeps changing cannot hold a run forever. A
+/// line of a macro holds at most this many bytes, so no text a macro
+/// typed is longer.
+const ERASE_MAX: usize = vtium_config_macro::bounds::LINE_MAX;
 
 /// One piece of a step's work, done while the TUI rests.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,6 +75,24 @@ pub(super) enum Work {
     Mouse(Input),
     /// Moves the highlight until it is on a label.
     Seek(Seek),
+    /// Picks a value among the choices of the highlighted line.
+    Choose(Choosing),
+    /// Moves the highlight through the viewer's list until a label is
+    /// in sight.
+    Scroll(Scroll),
+    /// Presses Backspace until a press changes nothing on the screen.
+    Erase(Erase),
+}
+
+/// What a piece of work that reads the screen asks for next.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum Turn {
+    /// Presses this key, then asks again.
+    Press(KeyPress),
+    /// Hands its place to this work.
+    Then(Vec<Work>),
+    /// The work is done.
+    Done,
 }
 
 /// A highlight on its way to a label.
@@ -85,6 +141,9 @@ pub(super) fn begin(app: &App, step: &Step, encoder: &mut super::encode::Encoder
                 .map(Work::Mouse)
                 .collect())
         }
+        Step::Choose(l) => choose(app, l.as_str()),
+        Step::ChooseFor { value, field } => choose_for(app, value.as_str(), field.as_str()),
+        Step::Erase => erase(app),
         Step::Expect(e) => expect(app, e).map(|()| Vec::new()),
         Step::Sleep(_) | Step::Screenshot(_) | Step::SetLive | Step::Comment(_) | Step::Blank => {
             Ok(Vec::new())
@@ -110,22 +169,149 @@ pub(super) fn typed(c: char) -> Result<KeyPress, String> {
         .ok_or_else(|| words::cannot_type(c))
 }
 
-/// The work of `Click "LABEL"`.
+/// The work of `Click "LABEL"`: the keys that reach the label, or the
+/// scroll that brings it into sight first.
 fn click(app: &App, label: &str) -> Begun {
     let screen = Screen::of(app);
-    let found = label::find(app, &screen, label)?;
+    match label::look(app, &screen, label, Among::Everything)? {
+        Some(found) => reach(&found, label),
+        None => scroll(app, &screen, label, Among::Everything),
+    }
+}
+
+/// The work of `Choose "LABEL"`: a menu item or a button is pressed as a
+/// click presses it, and a line or a box of the viewer is highlighted
+/// and then gets Enter. While a list box is open over the viewer, it
+/// takes the keys a menu or a button does not, so LABEL is then one of
+/// its rows, each marked ● or ○, which the highlight moves to, scrolling
+/// the list where the row is not in sight, before Enter picks it.
+fn choose(app: &App, label: &str) -> Begun {
+    let screen = Screen::of(app);
+    if screen.list_box().is_some() {
+        if let Some(found) = label::look(app, &screen, label, Among::Pressed)? {
+            return reach(&found, label);
+        }
+        return Ok(vec![Work::Choose(Choosing {
+            value: label.to_owned(),
+            field: None,
+            stage: Stage::Opened { down: true },
+            pressed: 0,
+            last: None,
+        })]);
+    }
+    match label::look(app, &screen, label, Among::Choices)? {
+        Some(found) => chosen(&found, label),
+        None => scroll(app, &screen, label, Among::Choices),
+    }
+}
+
+/// The work that chooses a label already found: a menu item or a button
+/// is pressed, and a line or a box is reached and gets Enter.
+fn chosen(found: &Found, label: &str) -> Begun {
+    let mut work = reach(found, label)?;
+    if matches!(found.place, Place::Line { .. } | Place::Box { .. }) {
+        work.push(enter());
+    }
+    Ok(work)
+}
+
+/// The work that looks for a label that none of the places `among` names
+/// shows: where the viewer has a highlighted line and no menu is open,
+/// the highlight moves through the list until a line or a box of the
+/// viewer begins with the label. Elsewhere no key brings it into sight,
+/// and the step fails.
+fn scroll(app: &App, screen: &Screen, label: &str, among: Among) -> Begun {
+    if app.nav().menu().is_some() || screen.highlight().is_none() {
+        return Err(match among {
+            Among::Choices => words::no_choice(label),
+            _ => words::no_label(label),
+        });
+    }
+    Ok(vec![Work::Scroll(Scroll {
+        label: label.to_owned(),
+        among,
+        down: true,
+        paging: true,
+        probing: false,
+        pressed: 0,
+        last: None,
+    })])
+}
+
+/// The work of `Choose "VALUE" For "FIELD"`: the highlight moves to the
+/// one line of the viewer that begins with FIELD, and then picks VALUE.
+fn choose_for(app: &App, value: &str, field: &str) -> Begun {
+    let screen = Screen::of(app);
+    let lines: Vec<Found> = label::viewer_hits(&screen, field)
+        .into_iter()
+        .filter(|f| matches!(f.place, Place::Line { .. }))
+        .collect();
+    let found =
+        label::one(lines, field, words::VIEWER)?.ok_or_else(|| words::no_line_begins(field))?;
+    let mut work = reach(&found, field)?;
+    work.push(Work::Choose(Choosing {
+        value: value.to_owned(),
+        field: Some(field.to_owned()),
+        stage: Stage::Field,
+        pressed: 0,
+        last: None,
+    }));
+    Ok(work)
+}
+
+/// The work of `Erase`. A search row's entry is part of the TUI's state,
+/// so its characters are counted, and a Backspace on its empty entry,
+/// which would close the row, is never pressed. Every other place where
+/// text is typed shows the text on the screen, and a Backspace on its
+/// empty text changes nothing.
+fn erase(app: &App) -> Begun {
+    let node = app.node();
+    if levels::kind(node) != Kind::Typing {
+        return Err(words::nothing_typed(node));
+    }
+    let backspace = || Work::Key(KeyPress::plain(MacroKey::Backspace));
+    if let Some(entry) = search_entry(app) {
+        return Ok(entry.chars().map(|_| backspace()).collect());
+    }
+    Ok(vec![Work::Erase(Erase {
+        last: None,
+        pressed: 0,
+    })])
+}
+
+/// The entry of the search row being typed in: Find's, the `?` search
+/// over a tab's list, or the search of a list box. `None` where the text
+/// being typed is a tab's or a sheet's own.
+fn search_entry(app: &App) -> Option<String> {
+    match app.node() {
+        "any.find" => app
+            .nav()
+            .sheets()
+            .last()
+            .and_then(|s| s.search())
+            .map(|s| s.entry().to_owned()),
+        "any.search" | "any.search.list" => {
+            crate::view::search_shown(app).map(|s| s.entry().to_owned())
+        }
+        _ => None,
+    }
+}
+
+/// The work that reaches a label already found: its keys, or a move of
+/// the highlight onto it.
+fn reach(found: &Found, label: &str) -> Begun {
     if let Some(keys) = found.keys() {
         return keys.map(|k| k.into_iter().map(Work::Key).collect());
     }
-    let toward = match found.place {
+    let toward = match &found.place {
         Place::Line { .. } => Toward::Line,
         Place::Box { .. } => Toward::Box,
         Place::MenuItem {
             greyed: Some(why), ..
         } => {
-            return Err(words::greyed(label, &why));
+            return Err(words::greyed(label, why));
         }
-        Place::MenuItem { pick, .. } => Toward::Menu(pick),
+        Place::MenuItem { pick, .. } => Toward::Menu(*pick),
         Place::Button { .. } | Place::Menu { .. } | Place::Tab { .. } => return Ok(Vec::new()),
     };
     Ok(vec![Work::Seek(Seek {
@@ -238,6 +424,294 @@ impl Seek {
             format!("{now:?}")
         };
         Ok(Some((here, Some(key))))
+    }
+}
+
+/// A label on its way into sight: the highlight moves down through the
+/// viewer's list a page at a time, as a person scrolls with PgDn, and
+/// once the list ends, up to its start with PgUp. The label is in sight
+/// as soon as a line or a box of the viewer begins with it, and the
+/// highlight then moves onto it as a click's does.
+///
+/// A page key that moves nothing is followed by one Down or Up: where
+/// that moves nothing either, the list ends there, and where it moves,
+/// the list does not page, and the rest of the scroll moves a line at a
+/// time.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Scroll {
+    label: String,
+    /// Whose label it is: `Click`'s, or `Choose`'s, which Enter follows
+    /// once it is reached.
+    among: Among,
+    down: bool,
+    /// Whether the list moves a page with PgDn and PgUp.
+    paging: bool,
+    /// Whether the last key was the Down or Up that follows a page key
+    /// that moved nothing.
+    probing: bool,
+    pressed: usize,
+    /// The screen before the last key, its highlight included, to see
+    /// that the key moved something.
+    last: Option<Screen>,
+}
+
+impl Scroll {
+    /// The work that reaches the label once it is in sight, or the next
+    /// key toward it.
+    pub(super) fn next(&mut self, app: &App) -> Result<Turn, String> {
+        let screen = Screen::of(app);
+        if let Some(found) = label::look(app, &screen, &self.label, Among::Viewer)? {
+            let work = match self.among {
+                Among::Choices => chosen(&found, &self.label)?,
+                _ => reach(&found, &self.label)?,
+            };
+            return Ok(Turn::Then(work));
+        }
+        let moved = self.last.as_ref() != Some(&screen);
+        if !moved && self.paging && !self.probing {
+            // a page key moved nothing: one line tells whether the list
+            // ends here or does not page
+            self.probing = true;
+        } else if !moved {
+            // the list ends here
+            if !self.down {
+                return Err(self.nowhere());
+            }
+            self.down = false;
+            self.probing = false;
+        } else if self.probing {
+            // a line moved where a page did not
+            self.paging = false;
+            self.probing = false;
+        }
+        if self.pressed >= SEEK_MAX {
+            return Err(words::scroll_gave_up(&self.label, self.pressed));
+        }
+        self.last = Some(screen);
+        self.pressed = self.pressed.saturating_add(1);
+        let key = match (self.down, self.paging && !self.probing) {
+            (true, true) => MacroKey::PageDown,
+            (true, false) => MacroKey::Down,
+            (false, true) => MacroKey::PageUp,
+            (false, false) => MacroKey::Up,
+        };
+        Ok(Turn::Press(KeyPress::plain(key)))
+    }
+
+    /// Why the label cannot be reached: neither end of the list brought
+    /// it into sight.
+    fn nowhere(&self) -> String {
+        match self.among {
+            Among::Choices => words::nowhere_to_choose(&self.label),
+            _ => words::nowhere_to_click(&self.label),
+        }
+    }
+}
+
+/// A value on its way to being picked among a line's choices, or among
+/// the rows of a list box already open.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Choosing {
+    value: String,
+    /// The line whose choices these are: `None` for a `Choose` among the
+    /// rows of a list box that was open before it.
+    field: Option<String>,
+    stage: Stage,
+    pressed: usize,
+    /// Where the choice or the highlight was before the last key, to see
+    /// that it moved.
+    last: Option<String>,
+}
+
+/// How far a [`Choosing`] has come.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Stage {
+    /// The highlight is on the field's line, which is not read yet.
+    Field,
+    /// The line shows its choices marked ● and ○, and Right or Left
+    /// steps them.
+    Stepping,
+    /// Enter set the choice under the cursor of a line of choices.
+    Set,
+    /// Enter opened the line's choices. `down` says which way the
+    /// highlight moves while VALUE is not in sight.
+    Opened { down: bool },
+}
+
+impl Choosing {
+    /// The next key toward VALUE, the work that takes over, or nothing
+    /// once VALUE is picked.
+    pub(super) fn next(&mut self, app: &App) -> Result<Turn, String> {
+        let screen = Screen::of(app);
+        match self.stage {
+            Stage::Field => {
+                let shown = self.field_line(&screen)?;
+                if let Some(shown) = shown {
+                    self.stage = Stage::Stepping;
+                    return self.step(&shown);
+                }
+                self.stage = Stage::Opened { down: true };
+                Ok(Turn::Press(KeyPress::plain(MacroKey::Enter)))
+            }
+            Stage::Stepping => {
+                let shown = self
+                    .field_line(&screen)?
+                    .ok_or_else(|| words::stops_before(&self.value))?;
+                self.step(&shown)
+            }
+            Stage::Set => Ok(Turn::Done),
+            Stage::Opened { down } => match screen.list_box() {
+                Some(listed) => self.in_list(&listed, down),
+                None => Ok(Turn::Then(choose_line(app, &self.value)?)),
+            },
+        }
+    }
+
+    /// The choices of the highlighted line of the viewer, which must be
+    /// the field's: `None` where it shows none marked ● and ○.
+    fn field_line(&self, screen: &Screen) -> Result<Option<Vec<Choice>>, String> {
+        let field = self.field.as_deref().unwrap_or_default();
+        let at = screen
+            .highlight()
+            .filter(|&at| begins(&screen.viewer_line(at), field))
+            .ok_or_else(|| words::stops_before(field))?;
+        Ok(screen.choices(at))
+    }
+
+    /// Why VALUE cannot be picked: the field does not offer it, or the
+    /// list box holds no row that begins with it.
+    fn absent(&self) -> String {
+        match &self.field {
+            Some(field) => words::no_such_choice(&self.value, field),
+            None => words::no_choice(&self.value),
+        }
+    }
+
+    /// Right or Left on a line of choices, from the cursor where the line
+    /// draws one and else from the choice set now, toward the choice that
+    /// begins with VALUE. Once the cursor is on it, Enter sets it. Nothing
+    /// is pressed once ● is on it, as on a line where Right and Left set
+    /// the choice itself.
+    fn step(&mut self, shown: &[Choice]) -> Result<Turn, String> {
+        let target = shown
+            .iter()
+            .position(|c| begins(&c.text, &self.value))
+            .ok_or_else(|| self.absent())?;
+        let chosen = shown.iter().position(|c| c.chosen).unwrap_or(target);
+        if chosen == target {
+            return Ok(Turn::Done);
+        }
+        let from = shown.iter().position(|c| c.cursor).unwrap_or(chosen);
+        if from == target {
+            self.stage = Stage::Set;
+            return Ok(Turn::Press(KeyPress::plain(MacroKey::Enter)));
+        }
+        let key = if target > from {
+            MacroKey::Right
+        } else {
+            MacroKey::Left
+        };
+        self.moved(from.to_string(), key)
+    }
+
+    /// Up or Down in an open list box toward the choice, marked ● or ○,
+    /// that begins with VALUE, then Enter on it. A grey row the list box
+    /// draws under a choice is never the target, since the highlight
+    /// never sits on one. While no choice shown begins with VALUE, the
+    /// highlight moves down to the end of the list and then up to its
+    /// start.
+    fn in_list(&mut self, listed: &Listed, down: bool) -> Result<Turn, String> {
+        let at = listed
+            .rows
+            .iter()
+            .position(|(y, _)| *y == listed.highlight)
+            .unwrap_or_default();
+        let here = listed
+            .rows
+            .get(at)
+            .map(|(y, text)| format!("{y}:{text}"))
+            .unwrap_or_default();
+        let target = listed
+            .rows
+            .iter()
+            .position(|(_, text)| label::marked(text) && begins(text, &self.value));
+        let key = match target {
+            Some(t) if t == at => return Ok(Turn::Then(vec![enter()])),
+            Some(t) if t > at => MacroKey::Down,
+            Some(_) => MacroKey::Up,
+            None if down => MacroKey::Down,
+            None => MacroKey::Up,
+        };
+        if target.is_none() && self.last.as_ref() == Some(&here) {
+            // the highlight reached an end of the list
+            if !down {
+                return Err(self.absent());
+            }
+            self.stage = Stage::Opened { down: false };
+            self.last = None;
+            return self.moved(here, MacroKey::Up);
+        }
+        self.moved(here, key)
+    }
+
+    /// Presses `key` from `here`, unless the last key left the choice or
+    /// the highlight where it was, or the step has pressed too many.
+    fn moved(&mut self, here: String, key: MacroKey) -> Result<Turn, String> {
+        if self.last.as_ref() == Some(&here) || self.pressed >= SEEK_MAX {
+            return Err(words::stops_before(&self.value));
+        }
+        self.last = Some(here);
+        self.pressed = self.pressed.saturating_add(1);
+        Ok(Turn::Press(KeyPress::plain(key)))
+    }
+}
+
+/// The Enter that picks or opens what is highlighted.
+fn enter() -> Work {
+    Work::Key(KeyPress::plain(MacroKey::Enter))
+}
+
+/// The work that chooses the line of the viewer that begins with
+/// `value`, as `Choose "VALUE"` chooses a line.
+fn choose_line(app: &App, value: &str) -> Begun {
+    let screen = Screen::of(app);
+    let lines: Vec<Found> = label::viewer_hits(&screen, value)
+        .into_iter()
+        .filter(|f| matches!(f.place, Place::Line { .. }))
+        .collect();
+    let found =
+        label::one(lines, value, words::VIEWER)?.ok_or_else(|| words::no_line_begins(value))?;
+    let mut work = reach(&found, value)?;
+    work.push(enter());
+    Ok(work)
+}
+
+/// Backspaces on their way to an empty text that only the screen shows.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Erase {
+    /// The screen before the last Backspace.
+    last: Option<Vec<String>>,
+    pressed: usize,
+}
+
+impl Erase {
+    /// The next Backspace, or nothing once the last one changed nothing
+    /// on the screen, because the text was empty.
+    pub(super) fn next(&mut self, app: &App) -> Result<Option<KeyPress>, String> {
+        let rows = Screen::of(app).rows();
+        if self.last.as_ref() == Some(&rows) {
+            return Ok(None);
+        }
+        let node = app.node();
+        if levels::kind(node) != Kind::Typing {
+            return Err(words::erase_ended_typing(node));
+        }
+        if self.pressed >= ERASE_MAX {
+            return Err(words::erase_never_empty(self.pressed));
+        }
+        self.last = Some(rows);
+        self.pressed = self.pressed.saturating_add(1);
+        Ok(Some(KeyPress::plain(MacroKey::Backspace)))
     }
 }
 

@@ -1,17 +1,22 @@
 kind how-do-i
 title How do I use a look on the console when the console has allow-font-ops off?
-intro Use switches the console to a look at once with OSC 50, which a vtium console answers only while allow-font-ops is on. vtium reads allow-font-ops when it starts, and vtium-config asks the console once, when vtium-config starts. So Use works only after you install the change, restart vtium, and start vtium-config again.
+intro Use switches the console to a look at once with OSC 50, which a vtium console answers only while allow-font-ops is on. vtium reads allow-font-ops when it starts, and vtium-config asks the console once, when vtium-config starts. So Use works only after you save the change, restart vtium, and start vtium-config again.
 see looks/use-a-whole-look-on-the-console
 
+# the Settings tab lists the 24 settings of Fonts and text, so the
+# terminal is tall enough to show allow-font-ops
+terminal 100x40
 # The console started with allow-font-ops off.
 file etc/vtium.conf
     version = 1
     font-name = mono
     no-allow-font-ops
-    [look wide]
+    [look roomy]
     font-name = wide
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
     ROOT/fonts/wide.bdf
@@ -24,8 +29,8 @@ frit wide
 
 1. Go to the Looks tab.
 at the Looks tab
-2. Highlight the look wide.
-3. Press u to use it.
+2. Highlight roomy.
+3. Press u.
 at u
 check screen shows "Use is off: allow-font-ops is off."
 check console never-received "\e]50;wide"
@@ -33,16 +38,13 @@ check console draws mono
 
 4. Go to the Settings tab.
 5. Choose Fonts and text.
-6. Highlight allow-font-ops.
-7. Press Enter.
-8. Highlight on.
-9. Press Enter.
-10. Press Esc.
-11. Press s to save.
-12. Press i to install.
-13. Press y for yes.
+6. Set allow-font-ops to on.
+7. Press Esc.
+8. Press Ctrl-S to save.
+9. Press Ctrl-S to save.
+10. Press k on the console to keep the new configuration.
 at the install
 check installed lacks "no-allow-font-ops"
-14. Press q to quit.
-15. Restart vtium.
+11. Press q to quit.
+12. Restart vtium.
 note vtium now answers OSC 50. Start vtium-config again, and u uses a look on the console.

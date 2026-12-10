@@ -11,6 +11,8 @@ file etc/vtium.conf
     [head console]
     vt = 5
     look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -19,9 +21,8 @@ frit mono
 
 1. Go to the Looks tab.
 2. Choose plain.
-3. Choose Font set.
-4. Choose mono.
-5. Press Esc.
+3. Set Font set to mono.
+4. Press Esc.
 at the Looks tab
 check screen lacks "not saved"
 check screen lacks "look set plain --frit mono"

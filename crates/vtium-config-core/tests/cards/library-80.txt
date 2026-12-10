@@ -1,0 +1,20 @@
+vtium-config library
+Keep looks, heads and rules outside any draft.
+
+Usage: vtium-config library COMMAND [ARG]...
+
+Commands:
+  list   list the saved looks, heads and rules
+  add    save a look, head or rule from the draft
+  take   copy a saved look, head or rule into the draft
+  rm     delete a saved look, head or rule
+
+Keeps looks, heads and rules outside any draft, in ~/.config/vtium/library.conf,
+written as vtium.conf sections. Adding and taking copy an item, and the original
+stays, so one look can serve several drafts.
+
+Example: vtium-config library add look big
+
+See also: library list, look, head
+
+vtium-config library COMMAND help shows a command's help card.

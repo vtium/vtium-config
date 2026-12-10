@@ -200,11 +200,6 @@ pub fn not_a_rule_number(word: &str) -> String {
     format!("{word:?} is not a rule number; rules are numbered from 1")
 }
 
-/// The usage error for a command vtium-config does not have.
-pub fn unknown_command(command: &str) -> String {
-    format!("unknown command {command}")
-}
-
 /// The name `diff` gives the file at `path` as installing the draft would
 /// write it.
 pub fn after_install(path: &str) -> String {

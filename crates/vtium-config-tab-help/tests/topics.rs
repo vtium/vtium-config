@@ -209,24 +209,34 @@ fn mouse_gives_each_click_and_how_to_select_text_while_vtium_config_has_the_mous
     )));
 }
 
+/// Commands lists the top commands as the root card does: under the
+/// root card's group headings, each command with its summary from the
+/// command tree, and none that a person does not type.
 #[test]
-fn commands_give_every_form_that_vtium_config_s_usage_lists() {
+fn commands_give_the_root_card_s_groups_and_summaries() {
     let entries = entries();
-    let usage = vtium_config_core::help::usage();
-    let forms: Vec<(&str, &str)> = entries[8]
-        .iter()
-        .filter_map(|e| match e {
-            Entry::Command { synopsis, does } => Some((*synopsis, *does)),
-            _ => None,
-        })
-        .collect();
-    let all: usize = vtium_config_core::help::topics()
-        .map(|t| t.forms.len())
-        .sum();
-    assert_eq!(forms.len(), all);
-    for (synopsis, does) in forms {
-        assert!(usage.contains(synopsis), "{synopsis}");
-        assert!(usage.contains(does), "{does}");
+    let mut shown = Vec::new();
+    for e in &entries[8] {
+        match e {
+            Entry::Heading(h) => shown.push((*h, "")),
+            Entry::Command { synopsis, does } => shown.push((*synopsis, *does)),
+            _ => {}
+        }
+    }
+    let mut want = Vec::new();
+    for (heading, nodes) in topics::command_groups() {
+        want.push((heading, ""));
+        for n in nodes {
+            want.push((n.word, vtium_config_core::help::card::summary(n)));
+        }
+    }
+    assert_eq!(shown, want);
+    let words: Vec<&str> = shown.iter().map(|(w, _)| *w).collect();
+    for word in ["flow", "install", "library", "use-frit", "report"] {
+        assert!(words.contains(&word), "{word}");
+    }
+    for word in ["apply", "activate-shipped"] {
+        assert!(!words.contains(&word), "{word}");
     }
 }
 
@@ -303,5 +313,44 @@ fn the_search_matches_every_line_by_its_topic_s_name_and_its_words() {
         items
             .iter()
             .any(|i| i.topic == 0 && i.text.contains("[Space]") && i.text.contains("activates"))
+    );
+}
+
+/// A key that does what a command of the command line does carries that
+/// command, so the topic can name it: Save in Menus and Save carries
+/// `install`, and `[n]` on the Looks tab carries `look add` and
+/// `new-frit`, since it makes a look or a font set. A key that no command
+/// matches carries none, and the `?` search finds Save by its command.
+///
+/// References:
+/// - ADR-1407 D1: F1's list of keys and the Help tab name the command a
+///   key matches.
+#[test]
+fn a_key_carries_the_commands_that_do_what_it_does() {
+    let entries = entries();
+    let commands_of = |topic: usize, row: &str| -> Vec<&'static str> {
+        entries[topic]
+            .iter()
+            .find_map(|e| match e {
+                Entry::Key { rows, commands, .. } if rows.contains(&row) => {
+                    Some(commands.iter().map(|c| c.id).collect())
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("topic {topic} gives no {row}"))
+    };
+    assert_eq!(commands_of(6, "ctrl-s.view"), ["install"]);
+    assert_eq!(commands_of(2, "n.view.looks"), ["look.add", "new-frit"]);
+    assert_eq!(
+        commands_of(0, "space.view.fonts"),
+        ["activate", "deactivate"]
+    );
+    assert!(commands_of(6, "q.view").is_empty());
+    let items = topics::items(&entries);
+    assert!(
+        items
+            .iter()
+            .any(|i| i.text.contains("[Ctrl+S]") && i.text.contains("vtium-config install")),
+        "the search finds Save by its command"
     );
 }

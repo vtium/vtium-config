@@ -80,51 +80,6 @@ fn input_name(id: &Identity) -> String {
     id.name.clone().unwrap_or_else(|| "input".to_owned())
 }
 
-/// Every match key `id` offers, the strongest first, as `vtium config flow
-/// --json` gives them (ADR-1401 D12).
-pub fn keys(id: &Identity) -> Vec<String> {
-    let mut out = Vec::new();
-    match id.kind {
-        IdKind::Display => {
-            if let Some(e) = &id.edid {
-                out.push(format!("edid:{}:{:#06x}:{}", e.maker, e.product, e.serial));
-            }
-            if let Some(p) = &id.connector_path {
-                out.push(format!("connector-path:{p}"));
-            }
-            if let (Some(card), Some(c)) = (&id.card, &id.connector) {
-                out.push(format!("connector:{card}/{c}"));
-            }
-            if let Some(card) = &id.card {
-                out.push(format!("card:{card}"));
-            }
-        }
-        IdKind::Input => {
-            if let Some(p) = &id.path {
-                out.push(format!("path:{p}"));
-            }
-            if let Some(s) = &id.serial {
-                out.push(format!(
-                    "serial:{:04x}:{:04x}:{}",
-                    s.vendor, s.product, s.serial
-                ));
-            }
-            if let Some(b) = &id.unique {
-                out.push(format!("bluetooth:{b}"));
-            }
-            if let Some((v, p)) = id.id {
-                out.push(format!("id:{v:04x}:{p:04x}"));
-            }
-            for class in vtium_settings::Class::ALL {
-                if id.classes.has(class) {
-                    out.push(format!("class:{}", class.name()));
-                }
-            }
-        }
-    }
-    out
-}
-
 /// What tells a device apart under its name: a display's EDID serial,
 /// else its connector's path; an input's port, else its classes.
 fn detail(id: &Identity) -> String {
@@ -242,7 +197,8 @@ pub fn build(text: &str, present: &Present, draft: Option<Draft>) -> Flow {
         list.push(Device {
             name,
             detail: detail(id),
-            keys: keys(id),
+            // the keys vtium's state file gives the device, from one function
+            keys: vtium_settings::state::match_keys(id),
             found: true,
             rule,
         });
@@ -476,7 +432,12 @@ pub fn state_line(
 }
 
 /// The flow as `vtium config flow` prints it, under `first`, the state
-/// line.
+/// line. Under each connected device it prints the device's match keys,
+/// one a line and the strongest first, so that a person can give any of
+/// them to `vtium config rule add` as it is.
+///
+/// References:
+/// - ADR-1401 D12, the Detect row: `flow`'s text form prints each device's match keys, the strongest first.
 pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
     let mut out = format!("{first}\n");
     let device = |out: &mut String, d: &Device| {
@@ -497,6 +458,12 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
             }
         }
         let _ = writeln!(out, "{line}");
+        // a device a rule names and nothing connects has no keys of its own
+        if d.found {
+            for key in &d.keys {
+                let _ = writeln!(out, "    {key}");
+            }
+        }
     };
     let rules = |out: &mut String, kind: Kind| {
         for (i, r) in flow.rules_of(kind) {
@@ -791,6 +758,169 @@ mod tests {
                 ("font-size".to_owned(), "12".to_owned()),
                 ("mouse".to_owned(), String::new())
             ]
+        );
+    }
+
+    /// A monitor on a card with a path, which offers an EDID, a connector
+    /// and a card key.
+    fn carded(connector: &str, serial: &str) -> Identity {
+        let mut id = monitor(connector, serial);
+        id.card = Some("pci-0000:00:02.0".to_owned());
+        id
+    }
+
+    /// A USB keyboard that offers every input key but `bluetooth:`, with a
+    /// serial no rule of [`DESK`] names.
+    fn usb_keyboard() -> Identity {
+        let mut id = keyboard("Keyboard B");
+        id.path = Some("pci-0000:00:14.0-usb-0:3:1.0".to_owned());
+        id.serial = Some(vtium_settings::UsbSerial {
+            vendor: 0x046d,
+            product: 0xc31c,
+            serial: "Y".to_owned(),
+        });
+        id.id = Some((0x046d, 0xc31c));
+        id
+    }
+
+    /// The lines `text` prints under the device whose line starts with
+    /// `name`, each without its indent.
+    fn under<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
+        let head = format!("  {name} ");
+        text.lines()
+            .skip_while(|l| !l.starts_with(&head))
+            .skip(1)
+            .take_while(|l| l.starts_with("    "))
+            .map(str::trim)
+            .collect()
+    }
+
+    #[test]
+    fn flow_prints_each_connected_device_s_match_keys_under_it_strongest_first() {
+        let present = Present {
+            devices: vec![carded("DP-8", "LARGE"), usb_keyboard()],
+            udev: true,
+        };
+        let flow = build(DESK, &present, None);
+        let printed = text(&flow, "draft desk", &[]);
+        assert_eq!(
+            under(&printed, "DP-8"),
+            [
+                "edid:AAA:0x0001:LARGE",
+                "connector:pci-0000:00:02.0/DP-8",
+                "card:pci-0000:00:02.0"
+            ],
+            "{printed}"
+        );
+        assert_eq!(
+            under(&printed, "Keyboard B"),
+            [
+                "path:pci-0000:00:14.0-usb-0:3:1.0",
+                "serial:046d:c31c:Y",
+                "id:046d:c31c",
+                "class:keyboard"
+            ],
+            "{printed}"
+        );
+        // the keyboard a rule names and nothing connects offers no key of
+        // its own, so flow prints none under it
+        assert_eq!(under(&printed, "046d:c31c:X"), [] as [&str; 0], "{printed}");
+        // the device's line comes before its keys, and the rules after them
+        let display = printed.find("  DP-8 (LARGE) ").unwrap_or(usize::MAX);
+        let key = printed.find("    edid:").unwrap_or(0);
+        let rules = printed.find(crate::words::DISPLAY_RULES).unwrap_or(0);
+        assert!(display < key && key < rules, "{printed}");
+    }
+
+    /// Each key flow prints is one `vtium config rule add` takes as it is,
+    /// and the rule it makes places the device the key came from.
+    #[test]
+    fn each_key_flow_prints_makes_a_rule_that_places_its_own_device() {
+        let devices = vec![carded("DP-8", "LARGE"), usb_keyboard()];
+        let present = Present {
+            devices: devices.clone(),
+            udev: true,
+        };
+        let printed = text(&build(DESK, &present, None), "draft desk", &[]);
+        let mut tried = 0;
+        for (name, kind) in [("DP-8", "display"), ("Keyboard B", "input")] {
+            for key in under(&printed, name) {
+                let rule = format!("{kind} {key} -> desk");
+                let added = crate::ops::rule_add(DESK, &rule, Some(1));
+                assert!(added.is_ok(), "rule add refuses {rule:?}");
+                let flow = build(&added.unwrap_or_default(), &present, None);
+                let device = flow
+                    .displays
+                    .iter()
+                    .chain(&flow.inputs)
+                    .find(|d| d.name == name);
+                assert_eq!(device.and_then(|d| d.rule), Some(0), "{rule}");
+                assert_eq!(flow.rules.first().map(|r| r.selector.as_str()), Some(key));
+                tried += 1;
+            }
+        }
+        assert_eq!(tried, 7, "every key of both devices was tried");
+    }
+
+    /// A display whose EDID has no serial, as tier 3's guest's has, offers
+    /// no `edid:` key, which a rule cannot hold: flow prints its connector
+    /// first, `rule add` places the display by it, and `rule add` refuses
+    /// the EDID form with a message that names the connector key.
+    #[test]
+    fn a_display_whose_edid_has_no_serial_is_placed_by_its_connector() {
+        let present = Present {
+            devices: vec![carded("Virtual-1", "")],
+            udev: false,
+        };
+        let flow = build(DESK, &present, None);
+        assert_eq!(
+            flow.displays.first().map(|d| d.keys.clone()),
+            Some(vec![
+                "connector:pci-0000:00:02.0/Virtual-1".to_owned(),
+                "card:pci-0000:00:02.0".to_owned(),
+            ])
+        );
+        let printed = text(&flow, "draft desk", &[]);
+        assert_eq!(
+            under(&printed, "Virtual-1").first().copied(),
+            Some("connector:pci-0000:00:02.0/Virtual-1"),
+            "{printed}"
+        );
+        let rule = "display connector:pci-0000:00:02.0/Virtual-1 -> desk";
+        let added = crate::ops::rule_add(DESK, rule, Some(1));
+        assert!(added.is_ok(), "rule add refuses {rule:?}");
+        let placed = build(&added.unwrap_or_default(), &present, None);
+        assert_eq!(placed.displays.first().and_then(|d| d.rule), Some(0));
+        let refused = crate::ops::rule_add(DESK, "display edid:AAA:0x0001: -> desk", Some(1));
+        let said = refused
+            .err()
+            .map(|e| e.text().to_owned())
+            .unwrap_or_default();
+        assert!(said.contains("`connector:CARD/CONNECTOR`"), "{said}");
+    }
+
+    /// A key that a rule cannot hold, here an EDID serial with a space, is
+    /// not among the device's keys, so `flow --json`, the Flow view and
+    /// flow's text all leave it out, and flow prints the connector first.
+    #[test]
+    fn flow_leaves_out_a_key_a_rule_cannot_hold() {
+        let present = Present {
+            devices: vec![carded("DP-8", "LARGE 2")],
+            udev: true,
+        };
+        let flow = build(DESK, &present, None);
+        assert_eq!(
+            flow.displays.first().map(|d| d.keys.clone()),
+            Some(vec![
+                "connector:pci-0000:00:02.0/DP-8".to_owned(),
+                "card:pci-0000:00:02.0".to_owned(),
+            ])
+        );
+        let printed = text(&flow, "draft desk", &[]);
+        assert_eq!(
+            under(&printed, "DP-8"),
+            ["connector:pci-0000:00:02.0/DP-8", "card:pci-0000:00:02.0"],
+            "{printed}"
         );
     }
 }

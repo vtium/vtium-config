@@ -10,6 +10,7 @@
 //!   and where it shows.
 //! - ADR-1208 D5: the scratch copy, the live run and its log.
 //! - ADR-1208 D6: the failure report.
+//! - ADR-1516 D3: why `Choose`, `Choose … For` and `Erase` fail.
 
 use std::fmt::Display;
 use std::path::Path;
@@ -160,6 +161,61 @@ pub fn no_box_highlighted(label: &str) -> String {
 /// Why `Click` failed: the screen shows no `label`.
 pub fn no_label(label: &str) -> String {
     format!("the screen shows no {label:?} to click.")
+}
+
+/// Why `Click` failed: the screen shows no `label`, and moving the
+/// highlight to each end of the viewer's list did not bring it into
+/// sight.
+pub fn nowhere_to_click(label: &str) -> String {
+    format!(
+        "the screen shows no {label:?} to click, with the highlight moved to either end of the list."
+    )
+}
+
+/// Why `Choose` failed: the screen shows no `label`, and moving the
+/// highlight to each end of the viewer's list did not bring it into
+/// sight.
+pub fn nowhere_to_choose(label: &str) -> String {
+    format!(
+        "the screen shows no {label:?} to choose, with the highlight moved to either end of the list."
+    )
+}
+
+/// Why `Click` or `Choose` failed: `n` keys moved the highlight through
+/// the viewer's list without reaching either end of it, and no line or
+/// box brought into sight on the way began with `label`.
+pub fn scroll_gave_up(label: &str, n: usize) -> String {
+    format!(
+        "the list still had more after {n} keys that moved through it, and none brought {label:?} into sight."
+    )
+}
+
+/// Why `Choose` failed: no menu item, button or line on the screen is
+/// `label`.
+pub fn no_choice(label: &str) -> String {
+    format!("the screen shows no {label:?} to choose.")
+}
+
+/// Why `Choose … For` failed: the line `field` offers no choice that
+/// begins with `value`.
+pub fn no_such_choice(value: &str, field: &str) -> String {
+    format!("{field:?} offers no choice {value:?}.")
+}
+
+/// Why `Erase` failed: nothing is being typed at the node `node`.
+pub fn nothing_typed(node: &str) -> String {
+    format!("nothing is being typed at {node}, so there is no text to erase.")
+}
+
+/// Why `Erase` failed: a Backspace ended the typing at the node `node`
+/// before the text was empty.
+pub fn erase_ended_typing(node: &str) -> String {
+    format!("a Backspace ended the typing before the text was empty, and the TUI is at {node}.")
+}
+
+/// Why `Erase` failed: the text still changed after `n` Backspaces.
+pub fn erase_never_empty(n: usize) -> String {
+    format!("the text is still not empty after {n} Backspaces.")
 }
 
 /// Why `Click` failed: the place `place` shows `label` twice, at the

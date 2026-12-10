@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I save my changes when I quit, and install the draft from the command line?
-intro vtium-config keeps your changes in a draft. When you quit with changes not saved, it asks whether to save them first. You can install the saved draft later with `vtium-config install`.
+intro vtium-config keeps your changes in a draft as you make them. When you quit with changes not saved, it says that the draft keeps them, and offers to save them first. You can install the draft later with `vtium-config install`.
 see looks/make-a-look-and-use-it-on-the-console
 
 # The machine: vtium runs one head, console, on VT 5, in the built-in
@@ -8,35 +8,38 @@ see looks/make-a-look-and-use-it-on-the-console
 # installed and active.
 file etc/vtium.conf
     version = 1
+    display-dpi = 96
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
-font fonts/mono.bdf 8x16
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
 draft from-installed
 
 1. Go to the Looks tab.
-2. Choose New look.
+2. Choose New.
 3. Erase the name.
 4. Type big.
 5. Press Enter.
 6. Set Font set to mono.
-7. Choose Size.
-8. Choose 24 pt.
-9. Set Color scheme to vga.
-10. Press Esc.
-11. Go to the Flow tab.
-12. Choose console.
-13. Set Look to big.
-14. Press Esc.
+7. Set Size to 24 pt.
+8. Set Color scheme to vga.
+9. Press Esc.
+10. Go to the Flow tab.
+11. Choose console.
+12. Set Look to big.
+13. Press Esc.
 check screen shows "look big"
 
+14. Press q to quit.
+note vtium-config says that changes are not saved, and that the draft keeps them.
 15. Press q to quit.
-note vtium-config asks whether to save the changes first.
-16. Press y to save and quit.
 at the end of vtium-config
 check exited 0
 check draft head console look big
@@ -44,7 +47,8 @@ check draft look big font-name mono
 check draft look big font-size 24
 check draft look big palette vga
 
-17. Run `vtium-config install`.
+16. Run `vtium-config install`.
+17. Press k on the console to keep the new configuration.
 at the install
 check installed head console font-name mono
 check installed head console font-size 24

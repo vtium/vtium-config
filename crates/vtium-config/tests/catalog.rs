@@ -70,7 +70,7 @@ fn every_catalog_set_gets_an_answer() {
             std::fs::copy(&file, into.join(file.file_name().expect("a name"))).expect("a copy");
         }
     }
-    assert_eq!(sets, 38);
+    assert_eq!(sets, 39);
     let out = fonts(&frits, &dir.join("no-fonts"));
     assert_eq!(unanswered(&out), [] as [&str; 0], "{out}");
 }
@@ -141,5 +141,39 @@ fn no_catalog_set_names_one_font_file_twice() {
             }
         }
     }
-    assert_eq!(sets, 38);
+    assert_eq!(sets, 39);
+}
+
+// The set dec-vt420 reads with nothing ignored. The VT420 font draws its
+// text, and its layers follow in their roles' order: Nerd Fonts' icons,
+// color emoji, and Unifont last, which draws every script the VT420 lacks,
+// so the stack is complete. Every source after the first comes from a
+// layer, so the VT420 font alone sets the set's cell.
+//
+// References:
+// - ADR-1204 D16: a complete layer stack ends with the unifont layer.
+// - ADR-1204 D6: the roles and the order they come in.
+#[test]
+fn the_dec_vt420_set_reads_with_a_complete_layer_stack() {
+    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
+    let frit = vtium_config::frit::Frit::load_in(
+        &catalog.join("classic/dec-vt420.vtfrit"),
+        &catalog.join("layers"),
+    )
+    .expect("the set reads");
+    assert_eq!(frit.name, "dec-vt420");
+    assert!(frit.warnings.is_empty(), "{:?}", frit.warnings);
+    let layers: Vec<&str> = frit.layers.iter().map(|(_, n)| n.as_str()).collect();
+    assert_eq!(layers, ["nerd-symbols", "noto-emoji", "unifont"]);
+    let own: Vec<&str> = frit
+        .sources
+        .iter()
+        .filter(|s| s.layer.is_none())
+        .map(|s| s.spelling.as_str())
+        .collect();
+    assert_eq!(own, ["font:VT420"]);
+    assert_eq!(
+        frit.sources.last().and_then(|s| s.layer.as_deref()),
+        Some("unifont")
+    );
 }

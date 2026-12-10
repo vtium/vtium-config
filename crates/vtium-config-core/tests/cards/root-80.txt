@@ -1,0 +1,45 @@
+vtium-config
+Sets up the vtium console's displays, keyboards, fonts and settings.
+
+Usage: vtium-config COMMAND [ARG]...
+
+Your draft, the copy of vtium.conf that commands change:
+  flow         show how the draft connects displays and input devices
+  diff         show how the draft differs from the installed vtium.conf
+  install      check the draft and install it as /etc/vtium/vtium.conf
+  get          show a setting's value in the draft
+  set          change a setting in the draft
+  revert       throw away the draft's changes
+  new          start the draft over from the defaults
+  edit         edit the draft in your editor
+  update       bring a change made to the installed vtium.conf into the draft
+Heads, rules and looks:
+  rule         add, change, move or delete a rule
+  head         add, change or delete a head
+  look         add, change or delete a look
+Drafts and earlier versions:
+  draft        list, make, switch, rename or delete drafts
+  history      list the earlier vtium.conf files that installs replaced
+  restore      copy an earlier vtium.conf into the draft; --apply installs it
+  library      keep looks, heads and rules outside any draft
+Fonts and resources:
+  fonts        list the font sets and built-in fonts, and the font files each is
+               missing
+  check        check a font set (NAME.vtfrit) or a vtium.conf
+  new-frit     make a font set from fonts, in your draft
+  remove-frit  remove a font set, in your draft
+  activate     let vtium use a font, color scheme, color map, shader or pointer
+               theme
+  deactivate   stop vtium using a resource
+  active       list the resources vtium may use, with the draft's changes
+  preview      show a preview of each font, as an image if this terminal
+               supports images
+  use-frit     switch the running console to a font set or built-in font
+More:
+  tui          open the full-screen tool
+  report       collect what a bug report needs into one document
+  completion   print the script that completes vtium-config's commands in a
+               shell
+
+vtium-config COMMAND help shows a command's help card.
+vtium-config help options, help exit-status and help about show the rest.

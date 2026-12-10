@@ -2,11 +2,13 @@
 //! machine, as the loop's second source of events beside the terminal.
 //!
 //! Before each step, the player waits until the TUI rests: every effect
-//! of the step before has its answer, and no reply from the terminal is
-//! due. A key reaches the TUI as a vtium console sends it and the TUI's
+//! of the step before has its answer, every question the TUI put to the
+//! font helper among them, and no reply from the terminal is due. A key reaches the TUI as a vtium console sends it and the TUI's
 //! decoder reads it ([`encode`]), and a key the decoder cannot make is
 //! refused when the macro is parsed. A `Click` finds its label ([`label`])
-//! and presses the keys a person would press to reach it. A key
+//! and presses the keys a person would press to reach it, and so do
+//! `Choose`, `Choose … For` and `Erase`, which read the TUI's state
+//! after each key they press. A key
 //! from the terminal stops the player, and the TUI does not act on it.
 //!
 //! A macro plays on a scratch copy unless its run is live
@@ -29,6 +31,8 @@
 //! - ADR-1208 D5: the scratch copy, the live run and its log.
 //! - ADR-1208 D6: debug mode and the failure report.
 //! - ADR-1208 D10: the update loop's second source of events.
+//! - ADR-1516 D3: the steps that the player resolves from the TUI's
+//!   state, `Choose`, `Choose … For` and `Erase`.
 
 pub mod debug;
 pub mod encode;
@@ -53,7 +57,7 @@ use crate::port::{Next, Source, wake};
 use debug::Debug;
 use encode::Encoder;
 use label::Screen;
-use step::Work;
+use step::{Turn, Work};
 
 /// The pause between keys in visible play, so a person can follow.
 pub const PACE: Duration = Duration::from_millis(100);
@@ -262,10 +266,15 @@ impl Player {
     /// The player of a stream of steps, such as standard input, read on a
     /// thread of its own so the loop never waits on it. Each line is
     /// parsed as it arrives, and a line that does not parse ends the run
-    /// at that line with exit status 2.
+    /// at that line with exit status 2. The thread starts before the loop
+    /// holds its signals and reads until the run ends, so it holds them
+    /// too ([`crate::port::signals::hold`]), and a resize of the terminal
+    /// reaches the loop.
     pub fn stream(reader: impl BufRead + Send + 'static, options: Options) -> Player {
         let (send, lines) = mpsc::channel();
         std::thread::spawn(move || {
+            // a thread that cannot hold them reads its steps all the same
+            let _held = crate::port::signals::hold();
             let mut reader = reader;
             let mut parser = Parser::new();
             while let Some(read) = parser.read(&mut reader) {
@@ -457,6 +466,45 @@ impl Player {
                 Some(Work::Seek(mut seek)) => match seek.next(app) {
                     Ok(Some(press)) => {
                         self.work.push_front(Work::Seek(seek));
+                        self.work.push_front(Work::Key(press));
+                        continue;
+                    }
+                    Ok(None) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
+                Some(Work::Choose(mut pick)) => match pick.next(app) {
+                    Ok(Turn::Press(press)) => {
+                        self.work.push_front(Work::Choose(pick));
+                        self.work.push_front(Work::Key(press));
+                        continue;
+                    }
+                    Ok(Turn::Then(work)) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
+                    Ok(Turn::Done) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
+                Some(Work::Scroll(mut scroll)) => match scroll.next(app) {
+                    Ok(Turn::Press(press)) => {
+                        self.work.push_front(Work::Scroll(scroll));
+                        self.work.push_front(Work::Key(press));
+                        continue;
+                    }
+                    Ok(Turn::Then(work)) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
+                    Ok(Turn::Done) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
+                Some(Work::Erase(mut erase)) => match erase.next(app) {
+                    Ok(Some(press)) => {
+                        self.work.push_front(Work::Erase(erase));
                         self.work.push_front(Work::Key(press));
                         continue;
                     }

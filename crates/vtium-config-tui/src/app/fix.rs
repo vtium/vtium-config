@@ -9,6 +9,11 @@
 //! table, as the Problems list's line does. The action bar offers `[f]
 //! Fix` on those screens only while the tab answers a fix.
 //!
+//! A fix plays once the TUI rests, every question to the font helper
+//! answered, and that can take a while on a first start, while the font
+//! helper reads the fonts found. Until then the message row says that the
+//! fix waits for the font helper.
+//!
 //! Every macro of the fixes table starts from a tab with nothing open over
 //! it. So before the loop plays the fix, the shell closes every sheet and
 //! level open over the tab, and steps out of the levels the tab keeps
@@ -23,11 +28,11 @@
 //!   default answers no fix.
 
 use vtium_config_core::fixes::Fix;
-use vtium_config_core::ui::Effect;
+use vtium_config_core::ui::{Effect, Message};
 use vtium_config_widgets::keys::{Code, Key};
 
-use super::App;
 use super::update::{TREE_DEPTH, tab_of};
+use super::{App, words};
 
 impl App {
     /// The fix of the problem the open tab's screen shows, which `[f] Fix`
@@ -61,6 +66,24 @@ impl App {
         let effects = self.back_to_list();
         self.fix = Some(fix);
         effects
+    }
+
+    /// Says on the message row that the fix waits for the font helper
+    /// while `waits`, and takes that line away once the fix no longer
+    /// waits, where the row still shows it. Returns whether the message
+    /// row changed, so the loop draws it before it waits.
+    pub(crate) fn fix_waits(&mut self, waits: bool) -> bool {
+        let line = Message {
+            line: words::FIX_WAITS.to_owned(),
+            more: None,
+        };
+        let shown = self.shared.message.as_ref() == Some(&line);
+        match (waits, shown) {
+            (true, false) => self.shared.message = Some(line),
+            (false, true) => self.shared.message = None,
+            _ => return false,
+        }
+        true
     }
 
     /// Steps out of what the open tab keeps open over its list with Esc,

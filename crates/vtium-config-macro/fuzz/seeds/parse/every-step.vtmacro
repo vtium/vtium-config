@@ -6,6 +6,9 @@ Ctrl+Alt+Shift+F12 3
 Type 'say "hi"'
 Click "Save"
 Click Mouse "Save"
+Choose "New look"
+Choose 'mono' For "Font set"
+Erase
 Expect "11 pt"
 Expect Not "problems"
 Expect At looks.look

@@ -20,16 +20,19 @@ vtium-font-helper.workspace = true
 # font helper names (ADR-1201 D4); only the previews read them.
 vtium-script-samples.workspace = true
 # The TUI's rows of styled text and its colors, in which `specimen`
-# paints its picture of the console, and the decoder of the terminal's
-# replies, which `use-frit` reads its answer with.
+# paints its picture of the console.
 vtium-config-widgets.workspace = true
+# What vtium-config knows of the terminal: the batch of queries in raw
+# mode that `use-frit` asks, the reading of the replies, the environment's
+# color rules that the banner draws by, and the probe of the terminal's
+# level that the banner asks.
+vtium-config-terminal = { path = "../vtium-config-terminal" }
 # The built-in fonts and layers a frit may name, the glyphs a specimen
 # lays out, and the SHA-256 that the store and the installs mark files
 # with.
 vtium-font.workspace = true
-# The device listing the flow reads, a monitor's EDID for the report,
-# and the signals `use-frit` holds while it waits for the reply; with
-# `gpu`, the GL context on a render node or on llvmpipe that the Effects
+# The device listing the flow reads, and a monitor's EDID for the report;
+# with `gpu`, the GL context on a render node or on llvmpipe that the Effects
 # tab's picture draws a vtlook's spatial filters on, in vtium-config's own
 # process (ADR-1304 D11, its note of 2026-11-30).
 vtium-platform = { workspace = true, features = ["gpu"] }
@@ -59,9 +62,9 @@ vtium-render = { workspace = true, features = ["filters", "gpu", "bidi"] }
 vtium-gpu = { workspace = true, features = ["filters"] }
 # Opening a file without following a link, the effective uid, the
 # terminal's width for the banner, and the socket that asks each running
-# vtium to reload after an install; vtium-platform already builds this
-# version with these features.
-rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "net", "process", "termios"] }
+# vtium to reload after an install, and the kernel's random bytes that
+# name apply's private folder; vtium-platform already builds this version.
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "net", "process", "rand", "termios"] }
 # The user database's lookup of the name doas hands apply in DOAS_USER
 # (getpwnam), safe, and the thread's signal mask, which apply's trial
 # saves and puts back around the signals it holds; the version calloop
@@ -100,3 +103,7 @@ vtium-settings = { workspace = true, features = ["filters", "test-hooks"] }
 # A signal sent to the one thread that runs apply, as a test of the
 # signals apply holds after k.
 nix = { version = "=0.31.3", default-features = false, features = ["user", "signal", "pthread"] }
+# The stand-in programs the tests write and then run, such as a font
+# helper that stops, put in place so that the kernel never refuses to run
+# one as busy.
+vtium-testscript = { path = "../../tools/testscript" }

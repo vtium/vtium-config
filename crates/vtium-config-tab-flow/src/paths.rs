@@ -837,6 +837,56 @@ mod tests {
         assert_eq!(Path::default().shared_vt(&Path::default()), Some(None));
     }
 
+    // tier 3's guest's display has an EDID with no serial, which a rule
+    // cannot hold, so PARTS picks it by its connector and the path's rule
+    // names that
+    #[test]
+    fn a_display_whose_edid_has_no_serial_is_picked_by_its_connector() {
+        let mut id = vtium_settings::Identity::display();
+        id.card = Some("pci-0000:00:01.0".to_owned());
+        id.connector = Some("Virtual-1".to_owned());
+        id.edid = Some(vtium_settings::Edid {
+            maker: "RHT".to_owned(),
+            product: 0x1234,
+            serial: String::new(),
+        });
+        let present = Present {
+            devices: vec![id],
+            udev: false,
+        };
+        let flow = build("version = 1\n[head console]\n[rules]\n", &present, None);
+        let dev = &flow.displays[0];
+        assert_eq!(
+            own_key(&flow, Kind::Display, dev),
+            "connector:pci-0000:00:01.0/Virtual-1"
+        );
+    }
+
+    // an EDID serial with a space in it would split the rule's match into
+    // two tokens, which the rule reader refuses, so PARTS picks the
+    // display by its connector
+    #[test]
+    fn a_display_whose_edid_serial_has_a_space_is_picked_by_its_connector() {
+        let mut id = vtium_settings::Identity::display();
+        id.card = Some("pci-0000:00:01.0".to_owned());
+        id.connector = Some("Virtual-1".to_owned());
+        id.edid = Some(vtium_settings::Edid {
+            maker: "RHT".to_owned(),
+            product: 0x1234,
+            serial: "LARGE 2".to_owned(),
+        });
+        let present = Present {
+            devices: vec![id],
+            udev: false,
+        };
+        let flow = build("version = 1\n[head console]\n[rules]\n", &present, None);
+        let dev = &flow.displays[0];
+        assert_eq!(
+            own_key(&flow, Kind::Display, dev),
+            "connector:pci-0000:00:01.0/Virtual-1"
+        );
+    }
+
     #[test]
     fn all_keyboards_brings_the_pointers_along() {
         let flow = Flow::default();

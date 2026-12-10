@@ -365,8 +365,12 @@ pub fn rename(text: &str, of: Of<'_>, new: &str) -> Result<String, Fail> {
 }
 
 /// Sets the top-level key `key` to `value` through the line editor, after
-/// the checks `set` makes of a value (ADR-1201 D5).
+/// the checks `set` makes of a value (ADR-1201 D5). `policy`, the flow's
+/// own top-level key, takes open or closed.
 pub fn set_top(text: &str, key: &str, value: &str) -> Result<String, Fail> {
+    if key == crate::commands::POLICY {
+        return crate::commands::set_policy(text, Some(value)).map_err(Fail::Usage);
+    }
     let key = crate::commands::conf_key(key).map_err(Fail::Usage)?;
     let edit = crate::commands::set_edit(key, value).map_err(Fail::Usage)?;
     edit_conf(text, &[edit]).map_err(|e| Fail::Usage(crate::words::conf_edit(&e)))
@@ -374,6 +378,9 @@ pub fn set_top(text: &str, key: &str, value: &str) -> Result<String, Fail> {
 
 /// Leaves the top-level key `key` at its default: its line commented out.
 pub fn unset_top(text: &str, key: &str) -> Result<String, Fail> {
+    if key == crate::commands::POLICY {
+        return crate::commands::set_policy(text, None).map_err(Fail::Usage);
+    }
     let key = crate::commands::conf_key(key).map_err(Fail::Usage)?;
     edit_conf(text, &[Edit::Unset(key.name)]).map_err(|e| Fail::Usage(crate::words::conf_edit(&e)))
 }

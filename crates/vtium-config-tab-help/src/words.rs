@@ -56,7 +56,7 @@ pub const COMMANDS_FROM_A_SHELL: &str =
     "Each command works from a shell, in a terminal of any size, as vtium-config COMMAND.";
 
 /// What the Commands topic says last, under the commands.
-pub const HELP_ON_ONE_COMMAND: &str = "Help on one command: vtium-config --help COMMAND.";
+pub const HELP_ON_ONE_COMMAND: &str = "Help on one command: vtium-config COMMAND help.";
 
 /// The heading over the grid of the keys that work on every tab, near the
 /// end of each tab's topic.

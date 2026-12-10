@@ -8,10 +8,13 @@ file etc/vtium.conf
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/eDP-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
 device display HDMI-A-1 GSM:0x5b88:LEFT0001
+device display eDP-1 BOE:0x0a1c:PANEL0001
 
 1. Go to the Flow tab.
 2. Choose HDMI-A-1.
@@ -20,7 +23,6 @@ device display HDMI-A-1 GSM:0x5b88:LEFT0001
 5. Press Enter.
 at the label
 check screen lacks "wrote it to the draft"
-check screen shows "Press Esc and then s to save it into the draft."
+check screen shows "The label is now “Left screen”."
 6. Press Esc.
-7. Press s to save.
 check draft has "Left screen"

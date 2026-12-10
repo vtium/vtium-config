@@ -862,3 +862,425 @@ fn named(pt: &str) -> &str {
         })
         .unwrap_or(pt)
 }
+
+/// The font set a stand-in [`Console`] draws.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Drawn {
+    /// The set it was asked for, or a built-in font asked for by name.
+    Set(String),
+    /// The built-in font, in place of a set it cannot draw, and why.
+    Fallback(String),
+}
+
+/// The built-in fonts a vtium console draws with no font set file, by
+/// name, with their character cells.
+const BUILT_IN: [(&str, (u32, u32)); 3] = [
+    ("vtium-builtin", (8, 16)),
+    ("unifont", (8, 16)),
+    ("unscii-8", (8, 8)),
+];
+
+/// The font a console draws when a set fails it, and when vtium.conf
+/// names none.
+pub const BUILT_IN_FONT: &str = "vtium-builtin";
+
+/// The density the stand-in console takes its display at where vtium.conf
+/// states none in `display-dpi`, since its display reports no physical
+/// size: the density vtium assumes then.
+const DPI: f64 = 96.0;
+
+/// The stand-in vtium console of the use cases. On the far side of the
+/// pty that vtium-config runs on, it reads every byte the TUI writes
+/// through vtium-term, the real console's own terminal, which answers
+/// XTVERSION, DA1 and OSC 50's queries and parses OSC 50's switches,
+/// XTWINOPS 8's grid requests and the palette's OSC 4 and OSC 104. It
+/// follows the real console's rules for what each request does:
+///
+/// - OSC 50 switches, and its query answers, only while the installed
+///   vtium.conf the console started from leaves `allow-font-ops` on. A
+///   switch to a font set whose font files are missing, or that
+///   batch.conf does not list as active, draws the built-in font.
+/// - The cell is the cell of the font set it draws, its first bitmap
+///   font's as the font helper's own reader reads it, taken at the
+///   largest whole multiple that the size in points reaches, at the
+///   density `display-dpi` states, else at 96 DPI.
+/// - A grid request works only while `allow-window-ops` is on, and gets
+///   the largest grid the display holds in the current cell.
+/// - OSC 4 makes the palette `custom`, and OSC 104 puts back the one
+///   vtium.conf names.
+/// - A restart reads the installed vtium.conf again through
+///   vtium-settings' own reading of a head's keys.
+///
+/// The display is the case's terminal in the cell of the font the
+/// console starts with, so the console's grid at start is the
+/// terminal's. The pty keeps the terminal's size whatever grid the
+/// console holds, so the TUI goes on drawing at the size the case
+/// names.
+///
+/// References:
+/// - ADR-1516 D9: the stand-in console refuses what the real console
+///   refuses.
+/// - ADR-1516 D4: the facts a case checks of the console.
+pub struct Console {
+    /// vtium's folder of configuration, `/etc/vtium` on a real machine.
+    etc: PathBuf,
+    /// The head the console runs.
+    head: String,
+    term: vtium_term::Terminal,
+    /// The display's size in pixels.
+    display: (u32, u32),
+    /// The font set the console was last asked for.
+    pub asked: String,
+    pub drawn: Drawn,
+    /// The size the font is drawn at in points, 0 for the font's own
+    /// cell.
+    points: u32,
+    /// The density points convert at: `display-dpi`, else [`DPI`].
+    dpi: f64,
+    /// The font and size before a live trial, which `back:` puts back.
+    before_trial: Option<(String, u32)>,
+    pub cell: (u32, u32),
+    pub grid: (u32, u32),
+    /// The palette vtium.conf names for the head.
+    palette: String,
+    /// The terminal's colors as vtium.conf leaves them, which a program's
+    /// OSC 4 changes and OSC 104 puts back.
+    colors: vtium_term::Palette,
+    /// Every byte the TUI wrote, the NULs of [`Console::read`] aside.
+    pub received: Vec<u8>,
+    /// What the console did, a line for each switch, grid request and
+    /// restart, as its log would say.
+    pub log: Vec<String>,
+}
+
+impl Console {
+    /// The console of the head `head` as it starts on the machine whose
+    /// configuration lies in `etc`, on a display that holds `terminal`
+    /// in the cell of the font it starts with.
+    pub fn start(etc: &Path, head: &str, terminal: (u16, u16)) -> Console {
+        let (cols, rows) = terminal;
+        let mut term = vtium_term::Terminal::new(usize::from(cols), usize::from(rows), 0);
+        term.set_version("vtium(0.1.0)")
+            .unwrap_or_else(|e| panic!("a version: {e:?}"));
+        let colors = term.palette().clone();
+        let mut console = Console {
+            etc: etc.to_owned(),
+            head: head.to_owned(),
+            term,
+            display: (0, 0),
+            asked: String::new(),
+            drawn: Drawn::Set(BUILT_IN_FONT.to_owned()),
+            points: 0,
+            dpi: DPI,
+            before_trial: None,
+            cell: (8, 16),
+            grid: (u32::from(cols), u32::from(rows)),
+            palette: String::new(),
+            colors,
+            received: Vec::new(),
+            log: Vec::new(),
+        };
+        console.configure();
+        console.display = (
+            u32::from(cols).saturating_mul(console.cell.0),
+            u32::from(rows).saturating_mul(console.cell.1),
+        );
+        console.grid = console.fits();
+        console
+    }
+
+    /// vtium restarts: it reads the installed vtium.conf again, draws the
+    /// font it names at its size and the palette it names, and takes or
+    /// refuses the requests as the file now says. The session on the pty
+    /// outlives the restart.
+    pub fn restart(&mut self) {
+        // the palette goes back to the configured one, as for OSC 104
+        let _ = self.term.input(b"\x1b]104\x1b\\");
+        let _ = self.term.take_replies();
+        self.before_trial = None;
+        self.term.clear_font_trial();
+        self.log.push("restart".to_owned());
+        self.configure();
+        self.grid = self.fits();
+    }
+
+    /// Reads the installed vtium.conf for the head: its font, size,
+    /// palette and the switches of font and window operations.
+    fn configure(&mut self) {
+        let text = std::fs::read_to_string(self.etc.join("vtium.conf")).unwrap_or_default();
+        let value = |key: &str| head_value(&text, &self.head, key);
+        // a switch is on as its name alone and off as `no-NAME`: the
+        // head's section, else its look's, else the top level's line
+        let on = |key: &str, default: bool| {
+            section_value(&text, &self.head, key)
+                .map(|v| !matches!(v.as_str(), "false" | "off" | "no" | "0"))
+                .or_else(|| vtium_settings::switch(&text, key))
+                .unwrap_or(default)
+        };
+        self.term.set_font_ops(on("allow-font-ops", true));
+        self.term.set_window_ops(on("allow-window-ops", false));
+        self.palette = value("palette").unwrap_or_else(|| "legacy".to_owned());
+        self.colors = self.term.palette().clone();
+        let font = value("font-name").unwrap_or_else(|| BUILT_IN_FONT.to_owned());
+        self.points = value("font-size").and_then(|s| s.parse().ok()).unwrap_or(0);
+        // vtium converts points at `display-dpi` before any density its
+        // displays report
+        self.dpi = value("display-dpi")
+            .and_then(|s| s.parse::<u32>().ok())
+            .filter(|&d| d > 0)
+            .map_or(DPI, f64::from);
+        self.switch_to(&font, "vtium.conf at a start");
+    }
+
+    /// The console draws `name` at the size it holds: the set, or the
+    /// built-in font where the set cannot be drawn, in its cell.
+    fn switch_to(&mut self, name: &str, why: &str) {
+        self.asked = name.to_owned();
+        let (drawn, own) = drawable(&self.etc, name);
+        let factor = if self.points == 0 {
+            1
+        } else {
+            (points_to_pixels(self.points, self.dpi) / own.1.max(1)).max(1)
+        };
+        self.cell = (own.0.saturating_mul(factor), own.1.saturating_mul(factor));
+        let shown = match &drawn {
+            Drawn::Set(set) => set.clone(),
+            Drawn::Fallback(_) => BUILT_IN_FONT.to_owned(),
+        };
+        // the query names the font the console draws
+        let _ = self.term.set_font_name(&shown);
+        self.log.push(format!(
+            "OSC 50 from {why}: {name} drawn as {drawn:?} at {} pt, cell {}x{}",
+            self.points, self.cell.0, self.cell.1
+        ));
+        self.drawn = drawn;
+    }
+
+    /// The largest grid the display holds in the current cell.
+    fn fits(&self) -> (u32, u32) {
+        (
+            self.display.0 / self.cell.0.max(1),
+            self.display.1 / self.cell.1.max(1),
+        )
+    }
+
+    /// Reads what the TUI wrote, and returns the replies that go back.
+    /// A NUL is the runner's mark, which the TUI never writes: the
+    /// console drops it and counts it in the returned count.
+    pub fn read(&mut self, bytes: &[u8]) -> (Vec<u8>, usize) {
+        let marks = bytes.iter().filter(|&&b| b == 0).count();
+        let kept: Vec<u8> = bytes.iter().copied().filter(|&b| b != 0).collect();
+        self.received.extend_from_slice(&kept);
+        let mut rest = &kept[..];
+        while !rest.is_empty() {
+            let taken = self.term.input(rest).max(1).min(rest.len());
+            if let Some(request) = self.term.take_font_switch() {
+                self.font_request(request);
+            }
+            if let Some(request) = self.term.take_grid_request() {
+                self.grid_request(request);
+            }
+            rest = &rest[taken..];
+        }
+        (self.term.take_replies(), marks)
+    }
+
+    fn font_request(&mut self, request: vtium_term::FontRequest) {
+        use vtium_term::FontTrial;
+        let name = request.name;
+        match request.trial {
+            None | Some(FontTrial::Keep) => {
+                self.before_trial = None;
+                self.switch_to(&name, "a program");
+                self.term.clear_font_trial();
+            }
+            Some(FontTrial::Back) => {
+                if let Some((_, points)) = self.before_trial.take() {
+                    self.points = points;
+                }
+                self.switch_to(&name, "a program, ending its trial");
+                self.term.clear_font_trial();
+            }
+            Some(FontTrial::Start { points }) => {
+                if self.before_trial.is_none() {
+                    self.before_trial = Some((self.asked.clone(), self.points));
+                }
+                if let Some(points) = points {
+                    self.points = points;
+                }
+                self.switch_to(&name, "a program's trial");
+                if matches!(self.drawn, Drawn::Set(_)) {
+                    let _ = self.term.set_font_trial(&name, Some(self.points));
+                } else {
+                    self.term.clear_font_trial();
+                }
+            }
+        }
+        self.grid = self.fits();
+    }
+
+    fn grid_request(&mut self, request: vtium_term::GridRequest) {
+        use vtium_term::Extent;
+        let fit = self.fits();
+        let side = |e: Extent, now: u32, most: u32| match e {
+            Extent::Keep => now,
+            Extent::Display => most,
+            Extent::Cells(n) => u32::try_from(n).unwrap_or(u32::MAX).min(most),
+        };
+        self.grid = (
+            side(request.cols, self.grid.0, fit.0),
+            side(request.rows, self.grid.1, fit.1),
+        );
+        self.log.push(format!(
+            "grid request {request:?}: grid {}x{}",
+            self.grid.0, self.grid.1
+        ));
+    }
+
+    /// The fact a `console` check reads, in the check's own words.
+    pub fn fact(&self, fact: vtium_use_cases::Fact) -> String {
+        use vtium_use_cases::Fact;
+        match fact {
+            Fact::Font => self.asked.clone(),
+            Fact::Draws => match &self.drawn {
+                Drawn::Set(set) => set.clone(),
+                Drawn::Fallback(_) => BUILT_IN_FONT.to_owned(),
+            },
+            Fact::FellBack => if matches!(self.drawn, Drawn::Fallback(_)) {
+                "yes"
+            } else {
+                "no"
+            }
+            .to_owned(),
+            Fact::Cell => format!("{}x{}", self.cell.0, self.cell.1),
+            Fact::Grid => format!("{}x{}", self.grid.0, self.grid.1),
+            Fact::Palette => {
+                if *self.term.palette() == self.colors {
+                    self.palette.clone()
+                } else {
+                    "custom".to_owned()
+                }
+            }
+        }
+    }
+
+    /// The text the terminal shows, a line a row, each row's end trimmed:
+    /// the screen vtium-config drew last, as a person sees it.
+    pub fn text(&self) -> String {
+        let s = self.term.screen();
+        (0..s.rows())
+            .filter_map(|r| s.line(r))
+            .map(|line| {
+                let text: String = line
+                    .cells()
+                    .iter()
+                    .map(|&c| match line.glyph(c) {
+                        vtium_term::Glyph::Char(ch) => ch.to_string(),
+                        vtium_term::Glyph::Cluster(s) => s.to_owned(),
+                        vtium_term::Glyph::Empty => " ".to_owned(),
+                    })
+                    .collect();
+                format!("{}\n", text.trim_end())
+            })
+            .collect()
+    }
+
+    /// Every fact at once, which a case that changes nothing compares
+    /// with the start.
+    pub fn facts(&self) -> String {
+        use vtium_use_cases::Fact;
+        [
+            Fact::Font,
+            Fact::Draws,
+            Fact::Cell,
+            Fact::Grid,
+            Fact::Palette,
+        ]
+        .into_iter()
+        .map(|f| self.fact(f))
+        .collect::<Vec<_>>()
+        .join(" ")
+    }
+}
+
+/// The pixel height of `points` at the density `dpi`, to the nearest
+/// pixel, as vtium's own conversion rounds it.
+fn points_to_pixels(points: u32, dpi: f64) -> u32 {
+    let pixels = (f64::from(points) * dpi / 72.0).round();
+    if pixels >= 1.0 && pixels < f64::from(u32::MAX) {
+        // held inside u32's range just above
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "held inside u32's range"
+        )]
+        let p = pixels as u32;
+        p
+    } else {
+        1
+    }
+}
+
+/// What a console on the machine whose configuration lies in `etc` draws
+/// for the font `name`, and the cell its font has of its own: a built-in
+/// font by its name; else the font set `etc/fonts/NAME.vtfrit` whose
+/// every font file exists and is listed as active in `etc/batch.conf`;
+/// else the built-in font, with the reason.
+fn drawable(etc: &Path, name: &str) -> (Drawn, (u32, u32)) {
+    if let Some((_, cell)) = BUILT_IN.iter().find(|(n, _)| *n == name) {
+        return (Drawn::Set(name.to_owned()), *cell);
+    }
+    let fallback = |why: String| (Drawn::Fallback(why), (8, 16));
+    let path = etc.join("fonts").join(format!("{name}.vtfrit"));
+    let frit = match vtium_font_helper::frit::Frit::load(&path) {
+        Ok(frit) => frit,
+        Err(e) => return fallback(format!("{}: {e}", path.display())),
+    };
+    let batch = std::fs::read_to_string(etc.join("batch.conf")).unwrap_or_default();
+    let active = |p: &Path| batch.lines().any(|l| Path::new(l.trim()) == p);
+    let mut own = frit.cell.map(|c| (c.width, c.height));
+    for source in &frit.sources {
+        use vtium_font_helper::frit::Origin;
+        let file = match &source.origin {
+            Origin::Bdf(p) | Origin::File(p) | Origin::Hex(p) | Origin::Outline(p) => p,
+            _ => continue,
+        };
+        if !active(file) {
+            return fallback(format!("{} is not active in batch.conf", file.display()));
+        }
+        let Ok(bytes) = std::fs::read(file) else {
+            return fallback(format!("{} is missing", file.display()));
+        };
+        if own.is_none()
+            && let Origin::Bdf(_) = source.origin
+        {
+            match vtium_font_helper::bdf::font(&bytes) {
+                Ok(font) => own = Some((font.cell.width, font.cell.height)),
+                Err(e) => return fallback(format!("{}: {e:?}", file.display())),
+            }
+        }
+    }
+    match own {
+        Some(cell) => (Drawn::Set(name.to_owned()), cell),
+        None => fallback(format!("{name} has no bitmap font that sets its cell")),
+    }
+}
+
+/// The value vtium takes for `key` on the head `head` when it runs the
+/// vtium.conf `text`: the head's own section, else its look's, else the
+/// top level's, as vtium-settings reads them.
+fn head_value(text: &str, head: &str, key: &str) -> Option<String> {
+    section_value(text, head, key).or_else(|| vtium_settings::setting(text, key))
+}
+
+/// The value the head `head`'s own section, or its look's, sets for
+/// `key` in the vtium.conf `text`, as vtium-settings reads the sections.
+fn section_value(text: &str, head: &str, key: &str) -> Option<String> {
+    let config = vtium_settings::sections(text.as_bytes()).map(|r| r.parsed.config)?;
+    let h = config.head(head)?;
+    config
+        .settings(h)
+        .into_iter()
+        .find(|(_, s)| s.key.name == key)
+        .map(|(_, s)| s.value.clone())
+}

@@ -16,10 +16,8 @@
 //!   reply settles each query before it as unanswered.
 
 use vtium_config_core::ui::{Asker, Askers, Query};
+use vtium_config_terminal::query::{DA1, TEXT_AREA, XTVERSION, graphics};
 use vtium_config_widgets::keys::Reply;
-
-/// DA1, Primary Device Attributes, `CSI c`, which ends every batch.
-pub const DA1: &[u8] = b"\x1b[c";
 
 /// What the answer to the trial's query starts with.
 pub const TRIAL: &str = "trial:";
@@ -31,19 +29,14 @@ pub const QUERY_ID: u32 = 31;
 /// The bytes that ask `query`.
 pub fn bytes(query: Query) -> Vec<u8> {
     match query {
-        // XTVERSION, which `DCS > | TEXT ST` answers
-        Query::Version => b"\x1b[>q".to_vec(),
+        Query::Version => XTVERSION.to_vec(),
         // OSC 50's query, which `OSC 50 ; NAME ST` answers
         Query::Font => b"\x1b]50;?\x1b\\".to_vec(),
         // the trial's query, which `OSC 50 ; trial:SIZE:NAME ST`
         // answers, or `OSC 50 ; trial: ST` while no trial runs
         Query::Trial => b"\x1b]50;trial:?\x1b\\".to_vec(),
-        // kitty graphics' query, which `APC G ... ST` answers
-        Query::Graphics => {
-            format!("\x1b_Gi={QUERY_ID},s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\").into_bytes()
-        }
-        // XTWINOPS 14, which `CSI 4 ; HEIGHT ; WIDTH t` answers
-        Query::TextArea => b"\x1b[14t".to_vec(),
+        Query::Graphics => graphics(QUERY_ID),
+        Query::TextArea => TEXT_AREA.to_vec(),
         Query::Attributes => DA1.to_vec(),
     }
 }

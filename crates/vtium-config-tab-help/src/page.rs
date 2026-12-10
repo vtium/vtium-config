@@ -114,11 +114,17 @@ fn wrapped(text: &str, indent: usize, width: usize, role: Role) -> Vec<Line> {
 }
 
 /// A key or a command in its column, then what it does wrapped under the
-/// column. A key wider than the column takes the lines it needs of its
-/// own, wrapped between its words where it is wider than the page.
-fn columned(keys: &str, keys_role: Role, does: &str, column: usize, width: usize) -> Vec<Line> {
+/// column, each of `does`'s paragraphs starting a line of its own. A key
+/// wider than the column takes the lines it needs of its own, wrapped
+/// between its words where it is wider than the page.
+fn columned(keys: &str, keys_role: Role, does: &[&str], column: usize, width: usize) -> Vec<Line> {
     let indent = INDENT.saturating_add(column).saturating_add(2);
-    let mut does = wrap(does, width.saturating_sub(indent).max(1), usize::MAX).into_iter();
+    let room = width.saturating_sub(indent).max(1);
+    let mut does = does
+        .iter()
+        .flat_map(|p| wrap(p, room, usize::MAX))
+        .collect::<Vec<_>>()
+        .into_iter();
     let mut out = Vec::new();
     let pad = " ".repeat(INDENT);
     if cells(keys) > column {
@@ -263,10 +269,20 @@ pub fn lay(entries: &[Entry], kept: Option<&Kept>, width: usize, color: bool) ->
         let lines = match e {
             Entry::Heading(h) => vec![vec![run(*h, Role::Heading)]],
             Entry::Text(t) => wrapped(t, 0, width, Role::Row),
-            Entry::Key { keys: k, means, .. } => {
-                columned(&k.join(" "), Role::BarKey, means, keys, width)
+            Entry::Key {
+                keys: k,
+                means,
+                commands,
+                ..
+            } => {
+                let named = crate::topics::command_lines(commands);
+                let mut does: Vec<&str> = vec![means];
+                does.extend(named.iter().map(String::as_str));
+                columned(&k.join(" "), Role::BarKey, &does, keys, width)
             }
-            Entry::Command { synopsis: s, does } => columned(s, Role::Row, does, synopsis, width),
+            Entry::Command { synopsis: s, does } => {
+                columned(s, Role::Row, &[does], synopsis, width)
+            }
             Entry::Grid(cells_of) => {
                 let cells_of: Vec<&crate::topics::Cell> = cells_of
                     .iter()

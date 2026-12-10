@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ New font set
+
+   Text font          none
+   Box drawing        vtium's own lines, unless the text font has them all
+   Scripts            none
+   Symbols and icons  none
+   Emoji              none
+   Fallback           none
+   Name               x
+   Add this font set
+
+ vtium tries the fonts in row order; each one supplies what those above lack.
+
+
+
+
+
+
+
+
+ Throw away the new font set?
+────────────────────────────────────────────────────────────────────────────────
+ [y] Yes  [Esc] Cancel

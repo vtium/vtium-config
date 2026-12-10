@@ -2,7 +2,8 @@
 //! NEW PATH, opens its stage's maker, which asks one question and lists
 //! the choices that answer it: the whole-kind and nothing choices first,
 //! then, under OR CHOOSE BY, the ways to choose by one match key, each of
-//! which opens its picker ([`super::pickers`]). A choice makes a part,
+//! which opens its picker ([`super::pickers`]) as the list box under the
+//! choice. A choice makes a part,
 //! which joins its group in PARTS; from NEW PATH it also goes into the new
 //! path. New terminal… makes a terminal with the next free name, and from
 //! NEW PATH opens the new terminal's card.
@@ -16,16 +17,18 @@
 //! - ADR-1403 D7, "The nothing choices": No input and Nowhere.
 //! - ADR-1204 D16: the built-in looks, which the Look maker offers
 //!   beside the draft's own.
+//! - ADR-1405 D4: the picker opens as the list box over the maker.
 
 use ratatui_core::buffer::Buffer;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::ui::{Action, Change, Command};
 use vtium_config_widgets::canvas::{cells, fit};
+use vtium_config_widgets::list_box::Outcome;
 use vtium_config_widgets::roles::Role;
 use vtium_settings::looks::BuiltinLook;
 
 use super::card::Card;
-use super::pickers::{self, Pick, Picker};
+use super::pickers::{self, Pick, Picker, Picks};
 use super::{Typed, plan, typing, verb, words};
 use crate::page::Model;
 use crate::page::draw::Sheet;
@@ -209,7 +212,8 @@ impl FlowTab {
         })))
     }
 
-    /// An action on an open maker or its picker.
+    /// An action on an open maker, its picker's list box, or the value
+    /// typed after Other….
     pub(crate) fn maker_action(
         &mut self,
         model: &Model,
@@ -242,53 +246,92 @@ impl FlowTab {
                 }
             };
         }
+        if maker.picker.is_some() {
+            return self.picker_action(model, maker, action);
+        }
         let rows = usize::from(self.viewer().height);
         let page = rows.saturating_sub(TOP).max(1);
-        let looks = looks(model);
-        let count = match &maker.picker {
-            Some(p) => pickers::values(&model.flow, maker.stage, p.key).len(),
-            None => choices(maker.stage, &looks).len(),
-        };
-        let line = maker.picker.as_ref().map_or(maker.line, |p| p.line);
-        let last = count.saturating_sub(1);
-        let to = match verb(action) {
+        let last = choices(maker.stage, &looks(model)).len().saturating_sub(1);
+        let line = maker.line;
+        maker.line = match verb(action) {
             "up" | "wheel-up" => line.saturating_sub(1),
             "down" | "wheel-down" => line.saturating_add(1).min(last),
             "home" => 0,
             "end" => last,
             "pgup" => line.saturating_sub(page),
             "pgdn" => line.saturating_add(page).min(last),
-            "esc" => return self.maker_back(maker),
-            "enter" | "list" => return self.maker_enter(model, maker, line),
+            "esc" => return self.close_level(),
+            "enter" | "list" => return self.maker_enter(model, maker),
             "click" => return self.maker_click(model, maker, action),
             _ => return Vec::new(),
         };
-        match maker.picker.as_mut() {
-            Some(p) => p.line = to,
-            None => maker.line = to,
-        }
         self.level = Level::Maker(Box::new(maker));
         Vec::new()
     }
 
-    /// Esc on a maker: from its picker back to the maker's choice that
-    /// filters, and from the maker back to the page.
-    fn maker_back(&mut self, mut maker: Maker) -> Vec<Command> {
-        let Some(p) = maker.picker.take() else {
-            return self.close_level();
+    /// A key or a click on the picker's list box: Enter or a click on the
+    /// highlighted value picks it, and Esc closes the box and leaves the
+    /// maker on the choice it opened from. A click outside the box does
+    /// nothing while it is open.
+    fn picker_action(&mut self, model: &Model, mut maker: Maker, action: &Action) -> Vec<Command> {
+        let (stage, line, viewer) = (maker.stage, maker.line, self.viewer());
+        let Some(p) = maker.picker.as_mut() else {
+            return Vec::new();
         };
-        maker.line = choices(maker.stage, &[])
-            .iter()
-            .position(|c| c.make == Make::Filter(p.key))
-            .unwrap_or(0);
-        self.level = Level::Maker(Box::new(maker));
-        Vec::new()
+        let list = pickers::values(&model.flow, stage, p.key);
+        let picks = Picks(&list);
+        let rect = picker_rect(model, stage, line, p, viewer);
+        let outcome = match (super::clicked(action), super::pressed(action)) {
+            (Some((x, y)), _) => p.list.click(position(x, y), &picks, rect),
+            (None, Some(key)) => p.list.key(&key, &picks, rect),
+            (None, None) => Outcome::Ignored,
+        };
+        match outcome {
+            Outcome::Kept(at) => self.pick_value(model, maker, &list, at),
+            Outcome::Closed => {
+                maker.picker = None;
+                self.level = Level::Maker(Box::new(maker));
+                vec![Command::Change(Change::Quiet)]
+            }
+            Outcome::Moved | Outcome::Searched | Outcome::Ignored | Outcome::Outside => {
+                self.level = Level::Maker(Box::new(maker));
+                Vec::new()
+            }
+        }
     }
 
-    /// A click on a maker's choice or a picker's value highlights it, and
-    /// a click on the highlighted one chooses it, as Enter does. A click
-    /// on a device's row under a picker's value acts on the value.
-    fn maker_click(&mut self, model: &Model, maker: Maker, action: &Action) -> Vec<Command> {
+    /// The picker's line `at` of `list` kept: a value makes its part, and
+    /// Other… starts typing a value.
+    fn pick_value(
+        &mut self,
+        model: &Model,
+        mut maker: Maker,
+        list: &[Pick],
+        at: usize,
+    ) -> Vec<Command> {
+        match list.get(at) {
+            Some(Pick::Value { sel, .. }) => {
+                let piece = part_of(maker.stage, sel.clone());
+                let title = parts::title_of(&model.flow, &model.own, &piece);
+                self.make_part(model, piece, title, maker.from_new)
+            }
+            Some(Pick::Typed) => {
+                if let Some(p) = maker.picker.as_mut() {
+                    p.typing = Some(String::new());
+                }
+                self.level = Level::Maker(Box::new(maker));
+                vec![Command::Change(Change::Quiet)]
+            }
+            None => {
+                self.level = Level::Maker(Box::new(maker));
+                Vec::new()
+            }
+        }
+    }
+
+    /// A click on a maker's choice highlights it, and a click on the
+    /// highlighted one chooses it, as Enter does.
+    fn maker_click(&mut self, model: &Model, mut maker: Maker, action: &Action) -> Vec<Command> {
         let Some((x, y)) = super::clicked(action) else {
             return Vec::new();
         };
@@ -300,51 +343,27 @@ impl FlowTab {
         else {
             return Vec::new();
         };
-        let rows = usize::from(viewer.height);
-        let hit = match &maker.picker {
-            Some(p) => {
-                let list = pickers::values(&model.flow, maker.stage, p.key);
-                pickers::line_at(&list, p.line, rows, row)
-            }
-            None => rows_of(maker.stage, &looks(model))
-                .iter()
-                .position(|r| *r == row),
-        };
-        let Some(at) = hit else {
+        let Some(at) = rows_of(maker.stage, &looks(model))
+            .iter()
+            .position(|r| *r == row)
+        else {
             return Vec::new();
         };
-        let line = maker.picker.as_ref().map_or(maker.line, |p| p.line);
-        if at == line {
-            return self.maker_enter(model, maker, line);
+        if at == maker.line {
+            return self.maker_enter(model, maker);
         }
-        let mut maker = maker;
-        match maker.picker.as_mut() {
-            Some(p) => p.line = at,
-            None => maker.line = at,
-        }
+        maker.line = at;
         self.level = Level::Maker(Box::new(maker));
         Vec::new()
     }
 
-    /// Enter on a maker's choice `line`, or on its picker's value `line`:
-    /// makes the part, opens the picker, or starts typing a value.
-    fn maker_enter(&mut self, model: &Model, mut maker: Maker, line: usize) -> Vec<Command> {
-        if let Some(p) = maker.picker.as_mut() {
-            return match pickers::values(&model.flow, maker.stage, p.key).get(line) {
-                Some(Pick::Value { sel, .. }) => {
-                    let piece = part_of(maker.stage, sel.clone());
-                    let title = parts::title_of(&model.flow, &model.own, &piece);
-                    self.make_part(model, piece, title, maker.from_new)
-                }
-                Some(Pick::Typed) => {
-                    p.typing = Some(String::new());
-                    self.level = Level::Maker(Box::new(maker));
-                    vec![Command::Change(Change::Quiet)]
-                }
-                None => Vec::new(),
-            };
-        }
-        let Some(choice) = choices(maker.stage, &looks(model)).into_iter().nth(line) else {
+    /// Enter on the maker's highlighted choice: makes the part, or opens
+    /// the picker as the list box under the choice.
+    fn maker_enter(&mut self, model: &Model, mut maker: Maker) -> Vec<Command> {
+        let Some(choice) = choices(maker.stage, &looks(model))
+            .into_iter()
+            .nth(maker.line)
+        else {
             return Vec::new();
         };
         match choice.make {
@@ -353,17 +372,19 @@ impl FlowTab {
                 self.make_part(model, piece, title, maker.from_new)
             }
             Make::Filter(key) => {
-                maker.picker = Some(Picker {
-                    key,
-                    label: FILTERS
-                        .iter()
-                        .find(|(k, _, _)| *k == key)
-                        .map_or(words::UDEV_PROPERTY, |(_, l, _)| l),
-                    line: 0,
-                    typing: None,
-                });
+                let label = FILTERS
+                    .iter()
+                    .find(|(k, _, _)| *k == key)
+                    .map_or(words::UDEV_PROPERTY, |(_, l, _)| l);
+                let list = pickers::values(&model.flow, maker.stage, key);
+                maker.picker = Some(Picker::open(key, label, &list));
                 self.level = Level::Maker(Box::new(maker));
-                vec![Command::Change(Change::Quiet)]
+                // with no value to list, the message row says how to type one
+                if list.len() == 1 {
+                    say(words::NO_VALUES)
+                } else {
+                    vec![Command::Change(Change::Quiet)]
+                }
             }
             Make::NewTerminal => {
                 let made: Vec<String> = self
@@ -439,82 +460,141 @@ fn rows_of(stage: Stage, looks: &[String]) -> Vec<usize> {
     rows(&choices(stage, looks))
 }
 
-/// Draws the maker `m` into `area`: its heading and question, then its
-/// choices, the cursor's highlighted; or its picker, while one is open.
-pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool) {
-    if let Some(p) = &m.picker {
-        pickers::draw(&model.flow, m.stage, p, buf, area, color);
-        return;
-    }
-    let list = choices(m.stage, &looks(model));
-    let at = rows(&list);
-    let width = usize::from(area.width);
-    let height = usize::from(area.height);
-    let mut s = Sheet::new(buf, area, color);
-    s.crumb(m.stage.name());
-    let (heading, question) = words::maker_heading(m.stage);
-    let x = s.put_bold(1, 2, heading, Role::Heading);
-    s.put(
-        x.saturating_add(3),
-        2,
-        &fit(question, width.saturating_sub(x).saturating_sub(4)),
-        Role::Dim,
-    );
+/// The screen position of the cell `x`, `y`.
+fn position(x: usize, y: usize) -> Position {
+    Position::new(
+        u16::try_from(x).unwrap_or(u16::MAX),
+        u16::try_from(y).unwrap_or(u16::MAX),
+    )
+}
+
+/// The rows below [`TOP`] of `list`'s choices, and the first row shown in
+/// a viewer `height` rows tall with the cursor on `line`: the window of
+/// rows scrolls just enough to show the cursor's choice.
+fn window(list: &[Choice], line: usize, height: usize) -> (Vec<usize>, usize) {
+    let at = rows(list);
+    let room = height.saturating_sub(TOP).max(1);
+    let cursor_row = at.get(line).copied().unwrap_or(0);
+    let first = cursor_row.saturating_add(1).saturating_sub(room);
+    (at, first)
+}
+
+/// The column where the maker draws what its choices catch, after the
+/// widest label, in an area `width` cells wide.
+fn about_x(list: &[Choice], width: usize) -> usize {
     let label_w = list
         .iter()
         .map(|c| cells(&c.label))
         .max()
         .unwrap_or(0)
         .min(width / 2);
-    // the window of rows scrolls just enough to show the cursor's choice
-    let room = height.saturating_sub(TOP).max(1);
-    let cursor_row = at.get(m.line).copied().unwrap_or(0);
-    let first = cursor_row.saturating_add(1).saturating_sub(room);
-    if let Some(f) = list.iter().position(|c| matches!(c.make, Make::Filter(_)))
-        && let Some(row) = at.get(f).and_then(|r| r.checked_sub(1))
-        && row >= first
+    5usize.saturating_add(label_w).saturating_add(3)
+}
+
+/// The place of the picker `p`'s list box in `area`, the viewer, for the
+/// maker of `stage` with its choice `line` highlighted: under that choice,
+/// or above it where the rows below are too few, beside the labels.
+fn picker_rect(model: &Model, stage: Stage, line: usize, p: &Picker, area: Rect) -> Rect {
+    let list = choices(stage, &looks(model));
+    let (at, first) = window(&list, line, usize::from(area.height));
+    let row = at
+        .get(line)
+        .copied()
+        .unwrap_or(0)
+        .saturating_sub(first)
+        .saturating_add(TOP);
+    let y = area
+        .y
+        .saturating_add(u16::try_from(row).unwrap_or(u16::MAX));
+    // the box's border goes in the gap after the labels, so the labels
+    // stay in sight beside it
+    let x = area.x.saturating_add(
+        u16::try_from(about_x(&list, usize::from(area.width)).saturating_sub(2))
+            .unwrap_or(u16::MAX),
+    );
+    let picks = pickers::values(&model.flow, stage, p.key);
+    p.list.place(&Picks(&picks), area, y, x)
+}
+
+/// Draws the maker `m` into `area`: its heading and question, then its
+/// choices, the cursor's highlighted. While its picker is open, the
+/// cursor's choice says what the picker lists, and the picker's list box
+/// opens under it; while a value is typed after Other…, the value shows
+/// on the choice's row in place of the box.
+pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool) {
+    let list = choices(m.stage, &looks(model));
+    let width = usize::from(area.width);
+    let height = usize::from(area.height);
+    let (at, first) = window(&list, m.line, height);
+    let dx = about_x(&list, width);
+    let label_w = dx.saturating_sub(8);
     {
-        s.put_bold(
-            3,
-            TOP.saturating_add(row - first),
-            words::OR_CHOOSE_BY,
-            Role::Heading,
+        let mut s = Sheet::new(buf, area, color);
+        s.crumb(m.stage.name());
+        let (heading, question) = words::maker_heading(m.stage);
+        let x = s.put_bold(1, 2, heading, Role::Heading);
+        s.put(
+            x.saturating_add(3),
+            2,
+            &fit(question, width.saturating_sub(x).saturating_sub(4)),
+            Role::Dim,
         );
+        if let Some(f) = list.iter().position(|c| matches!(c.make, Make::Filter(_)))
+            && let Some(row) = at.get(f).and_then(|r| r.checked_sub(1))
+            && row >= first
+        {
+            s.put_bold(
+                3,
+                TOP.saturating_add(row - first),
+                words::OR_CHOOSE_BY,
+                Role::Heading,
+            );
+        }
+        for (i, c) in list.iter().enumerate() {
+            let Some(row) = at.get(i).and_then(|r| r.checked_sub(first)) else {
+                continue;
+            };
+            let y = TOP.saturating_add(row);
+            if y >= height {
+                break;
+            }
+            let cursor = i == m.line;
+            if cursor {
+                s.highlight(y);
+            }
+            let role = if cursor {
+                Role::RowHighlight
+            } else {
+                Role::Row
+            };
+            let dim = if cursor {
+                Role::RowHighlight
+            } else {
+                Role::Dim
+            };
+            s.put(3, y, "○", dim);
+            s.put(5, y, &fit(&c.label, label_w), role);
+            let room = width.saturating_sub(dx).saturating_sub(1);
+            let about = match (&m.picker, cursor) {
+                (
+                    Some(Picker {
+                        typing: Some(t), ..
+                    }),
+                    true,
+                ) => super::entry(t, room),
+                (Some(p), true) => words::picker_about(p.key).to_owned(),
+                _ => c.about.clone(),
+            };
+            let x = s.put(dx, y, &fit(&about, room), dim);
+            if c.make == Make::Filter("udev") && !(cursor && m.picker.is_some()) {
+                s.put(x.saturating_add(1), y, words::ADVANCED, dim);
+            }
+        }
     }
-    for (i, c) in list.iter().enumerate() {
-        let Some(row) = at.get(i).and_then(|r| r.checked_sub(first)) else {
-            continue;
-        };
-        let y = TOP.saturating_add(row);
-        if y >= height {
-            break;
-        }
-        let cursor = i == m.line;
-        if cursor {
-            s.highlight(y);
-        }
-        let role = if cursor {
-            Role::RowHighlight
-        } else {
-            Role::Row
-        };
-        let dim = if cursor {
-            Role::RowHighlight
-        } else {
-            Role::Dim
-        };
-        s.put(3, y, "○", dim);
-        s.put(5, y, &fit(&c.label, label_w), role);
-        let dx = 5usize.saturating_add(label_w).saturating_add(3);
-        let x = s.put(
-            dx,
-            y,
-            &fit(&c.about, width.saturating_sub(dx).saturating_sub(1)),
-            dim,
-        );
-        if c.make == Make::Filter("udev") {
-            s.put(x.saturating_add(1), y, words::ADVANCED, dim);
-        }
+    if let Some(p) = m.picker.as_ref().filter(|p| p.typing.is_none()) {
+        let picks = pickers::values(&model.flow, m.stage, p.key);
+        let rect = picker_rect(model, m.stage, m.line, p, area);
+        p.list.draw(&Picks(&picks), buf, rect, color);
     }
 }
 
@@ -522,7 +602,7 @@ pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool)
 /// label, what it catches, and what choosing it does.
 pub fn full_text(model: &Model, m: &Maker) -> Option<String> {
     if let Some(p) = &m.picker {
-        return match pickers::values(&model.flow, m.stage, p.key).get(p.line)? {
+        return match pickers::values(&model.flow, m.stage, p.key).get(p.line())? {
             Pick::Value { sel, devices } => Some(format!("{sel}: {}.", devices.join(", "))),
             Pick::Typed => Some(words::typed_full(p.label)),
         };

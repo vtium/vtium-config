@@ -404,3 +404,53 @@ fn the_parser_reads_a_macro_line_by_line() {
         format!("line 4: {}", words::not_a_step("Clik"))
     );
 }
+
+#[test]
+fn choose_needs_a_label_and_for_needs_a_field() {
+    assert_eq!(msg("Choose"), words::CHOOSE_NEEDS_LABEL);
+    assert_eq!(msg("Choose New look"), words::CHOOSE_NEEDS_LABEL);
+    assert_eq!(
+        msg("Choose \"New look"),
+        words::no_closing_quote(words::QUOTED_LABEL, "Choose")
+    );
+    assert_eq!(
+        msg("Choose \"\""),
+        words::quoted_empty(words::QUOTED_LABEL, "Choose")
+    );
+    assert_eq!(
+        msg("Choose \" New\""),
+        words::label_spacing(words::QUOTED_LABEL, "Choose")
+    );
+    // After the label, only For and a field.
+    assert_eq!(msg("Choose \"mono\" Font set"), words::CHOOSE_TAKES);
+    assert_eq!(msg("Choose \"mono\" for \"Font set\""), words::CHOOSE_TAKES);
+    assert_eq!(msg("Choose \"mono\" For"), words::FOR_NEEDS_FIELD);
+    assert_eq!(msg("Choose \"mono\" For Font"), words::FOR_NEEDS_FIELD);
+    assert_eq!(
+        msg("Choose \"mono\" For \"Font set"),
+        words::no_closing_quote(words::QUOTED_FIELD, "For")
+    );
+    assert_eq!(
+        msg("Choose \"mono\" For \"Font  set\""),
+        words::label_spacing(words::QUOTED_FIELD, "For")
+    );
+    assert_eq!(
+        msg("Choose \"mono\" For \"Font set\" now"),
+        words::only_quoted_text("For")
+    );
+}
+
+#[test]
+fn erase_takes_nothing_after_it() {
+    assert_eq!(msg("Erase 3"), words::ERASE_TAKES_NOTHING);
+    assert_eq!(msg("Erase \"name\""), words::ERASE_TAKES_NOTHING);
+    assert_eq!(msg("erase"), words::step_capitals("erase", "Erase"));
+    assert_eq!(
+        msg("choose \"a\""),
+        words::step_capitals("choose", "Choose")
+    );
+    assert_eq!(
+        msg("Erase@1s"),
+        words::step_speed("Erase@1s", "Erase", "1s")
+    );
+}

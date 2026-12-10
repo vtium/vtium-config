@@ -13,6 +13,7 @@
 
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use vtium_config_core::flowmodel::{Present, present};
 use vtium_config_core::ui::Shared;
@@ -37,10 +38,16 @@ struct Sys {
     root: PathBuf,
 }
 
+/// How many stand-in sysfs folders this test process has made. Each one's
+/// name carries its number, so the tests that a process runs as threads
+/// each build their own, and none removes or adds to another's.
+static MADE: AtomicUsize = AtomicUsize::new(0);
+
 impl Sys {
     fn new(name: &str) -> Sys {
+        let n = MADE.fetch_add(1, Ordering::Relaxed);
         let root =
-            std::env::temp_dir().join(format!("vtium-flow-demo-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("vtium-flow-demo-{name}-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("udev")).expect("udev's database");
         Sys { root }

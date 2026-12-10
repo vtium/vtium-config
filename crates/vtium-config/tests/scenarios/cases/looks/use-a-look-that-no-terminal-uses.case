@@ -1,6 +1,6 @@
 kind i-want-to
 title I want to use a look that no terminal uses yet.
-intro A look changes what a terminal shows only once a terminal uses it. When the console's terminal names no look, vtium-config gives it the look you are making and says so. You can use the look on the console, and keep it, before you install it.
+intro A new look is used by no terminal until a terminal names it. Use tries it on the console, and keeping it there gives it to the console's terminal and opens Save with that change, so you can install it.
 see looks/make-a-look-and-use-it-on-the-console
 
 # vtium.conf already sets the font set mono for everything.
@@ -9,38 +9,42 @@ file etc/vtium.conf
     font-name = mono
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
-font fonts/mono.bdf 8x16
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
 
 1. Go to the Looks tab.
-2. Choose New look.
+2. Choose New.
 3. Erase the name.
 4. Type big.
 5. Press Enter.
 6. Set Font set to mono.
-at the font set is chosen
-check screen shows "The terminal console named no look, so vtium-config set it to use the look big."
-7. Choose Size.
-8. Choose 24 pt.
-9. Set Color scheme to vga.
-10. Press Esc.
+7. Set Size to 24 pt.
+8. Set Color scheme to vga.
+9. Press Esc.
 at the look is made
-check screen shows "Terminal console uses it."
-check screen lacks "already"
+check screen shows "used by no terminal"
+check draft lacks "look = big"
 
-11. Press u to use the look.
+10. Press u.
+note The console draws the look, and vtium-config asks whether to keep it.
 at Use
-check screen lacks "already"
-12. Press Esc.
+check screen shows "Keep this look?"
+check console font mono
+11. Press Enter to keep.
+note Keeping the look gives it to the console's terminal, and Save opens with that change.
+at the look is kept
+check draft head console look big
+check screen shows "+look = big"
 
-13. Press s to save.
-14. Press i to install.
-at the install question
-check screen lacks "already"
-15. Press y.
+12. Press Ctrl-S to save.
+13. Press k on the console to keep the new configuration.
 at the install
+check installed head console look big
 check installed look big font-size 24
-check installed look big font-name mono
+check installed head console font-name mono

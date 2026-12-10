@@ -218,7 +218,8 @@ fn remove_frit_keeps_the_removal_in_the_draft_until_install() {
     }
     // the refusal's words, written out here so that a change to them shows,
     // and the TUI's r refuses the catalog's set in the same words
-    let why = vtium_config::commands::removal_refusal(&fonts, "cat").expect("the catalog's set");
+    let why =
+        vtium_config::commands::removal_refusal(Some(&fonts), "cat").expect("the catalog's set");
     assert_eq!(
         why,
         format!(

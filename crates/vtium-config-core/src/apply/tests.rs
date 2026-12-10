@@ -457,9 +457,9 @@ fn the_font_helper_runs_as_nobody_from_passwd() {
 }
 
 /// The names a test's name source gives, in turn, and then `last`.
-fn names(list: &'static [&'static str]) -> impl FnMut() -> String {
+fn names(list: &'static [&'static str]) -> impl FnMut() -> std::io::Result<String> {
     let mut it = list.iter();
-    move || (*it.next().unwrap_or(&"last")).to_owned()
+    move || Ok((*it.next().unwrap_or(&"last")).to_owned())
 }
 
 fn euid() -> u32 {
@@ -498,11 +498,28 @@ fn a_name_already_taken_is_never_reused() {
     drop(scratch);
     assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
     // every name taken: the check refuses, and leaves what it found
-    let why = Scratch::new(&base, &mut || "taken".to_owned(), euid())
+    let why = Scratch::new(&base, &mut || Ok("taken".to_owned()), euid())
         .err()
         .expect("no free name");
     assert!(why.contains("no free directory"), "{why}");
     assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
+}
+
+/// A name source that cannot give a name, as getrandom(2) on a kernel
+/// without it, makes the check fail, naming the folder it would have used,
+/// and nothing is made there.
+#[test]
+fn a_name_that_cannot_be_drawn_makes_nothing() {
+    let base = base("no-name");
+    let why = Scratch::new(
+        &base,
+        &mut || Err(std::io::Error::from_raw_os_error(38)),
+        euid(),
+    )
+    .err()
+    .expect("no name, no directory");
+    assert!(why.starts_with(&format!("{}: ", base.display())), "{why}");
+    assert!(entries_of(&base).is_empty(), "{:?}", entries_of(&base));
 }
 
 /// A directory made but not held, here one whose owner is not the uid
@@ -930,21 +947,44 @@ fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
     assert!(!holding.1);
 }
 
-/// The system's names cannot be told in advance from the process's id
-/// or a count, so a local user cannot make them all first.
+/// The system's names cannot be told in advance from the process's id,
+/// a count or a seed that threads share, so a local user cannot make them
+/// all first: names drawn in one process, four in each of four threads
+/// at once, all differ, and no two share either half, as names made of
+/// the id and a count, or of one seed and a count in each thread, would.
+/// Random names fail this about once in 18 million runs. The test does
+/// not look for the id's digits in them: a random name holds a short id's
+/// digits now and then, as it held 355's once the machine's process ids
+/// had wrapped round.
 #[test]
 fn the_system_s_names_are_not_predictable() {
-    let pid = std::process::id().to_string();
-    let drawn: Vec<String> = (0..8).map(|_| scratch_name()).collect();
+    let start = std::sync::Arc::new(std::sync::Barrier::new(4));
+    let threads: Vec<_> = (0..4)
+        .map(|_| {
+            let start = std::sync::Arc::clone(&start);
+            std::thread::spawn(move || {
+                start.wait();
+                (0..4)
+                    .map(|_| scratch_name().unwrap())
+                    .collect::<Vec<String>>()
+            })
+        })
+        .collect();
+    let drawn: Vec<String> = threads
+        .into_iter()
+        .flat_map(|thread| thread.join().unwrap())
+        .collect();
+    assert_eq!(drawn.len(), 16);
     for name in &drawn {
         assert_eq!(name.len(), 16, "{name}");
         assert!(name.bytes().all(|b| b.is_ascii_hexdigit()), "{name}");
-        assert!(!name.contains(&pid), "{name}");
     }
-    let mut unique = drawn.clone();
-    unique.sort();
-    unique.dedup();
-    assert_eq!(unique.len(), drawn.len(), "{drawn:?}");
+    for (n, one) in drawn.iter().enumerate() {
+        for other in drawn.iter().skip(n + 1) {
+            assert_ne!(one.get(..8), other.get(..8), "{drawn:?}");
+            assert_ne!(one.get(8..), other.get(8..), "{drawn:?}");
+        }
+    }
 }
 
 /// What a fake console does once it has taken `trial` and answered its
@@ -984,46 +1024,16 @@ fn fake_console(
     added: PathBuf,
     console: Console,
 ) -> std::thread::JoinHandle<Seen> {
-    use rustix::net::{
-        AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType, accept, bind,
-        listen, recv, send, socket_with, sockopt,
-    };
+    use rustix::net::{SendFlags, send, sockopt};
     let dir = run.join(format!("tty{vt}"));
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o755)
-        .create(&dir)
-        .unwrap();
-    let path = vtium_settings::control::socket_path(run, vt);
-    let socket = socket_with(
-        AddressFamily::UNIX,
-        SocketType::SEQPACKET,
-        SocketFlags::CLOEXEC,
-        None,
-    )
-    .unwrap();
-    bind(&socket, &SocketAddrUnix::new(&path).unwrap()).unwrap();
-    listen(&socket, 4).unwrap();
+    let socket = console_socket(run, vt);
     let wait = Some(std::time::Duration::from_secs(30));
     sockopt::set_socket_timeout(&socket, sockopt::Timeout::Recv, wait).unwrap();
     std::thread::spawn(move || {
         let mut seen = Seen::default();
-        let conn = accept(&socket).unwrap();
-        sockopt::set_socket_timeout(&conn, sockopt::Timeout::Recv, wait).unwrap();
-        let hear = |seen: &mut Seen| {
-            let mut bytes = [0_u8; 256];
-            match recv(&conn, &mut bytes, RecvFlags::empty()) {
-                Ok((n, _)) if n > 0 => {
-                    seen.heard.push(
-                        String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned(),
-                    );
-                    true
-                }
-                _ => false,
-            }
-        };
+        let conn = connection(&socket);
         let say = |line: &str| send(&conn, line.as_bytes(), SendFlags::NOSIGNAL).unwrap();
-        hear(&mut seen);
+        seen.heard.extend(request(&conn));
         seen.staged = std::fs::read_to_string(dir.join("trial").join("vtium.conf")).ok();
         seen.added_in_place = added.exists();
         match console {
@@ -1045,7 +1055,7 @@ fn fake_console(
         match console {
             Console::Revert => {
                 say("error reverted");
-                hear(&mut seen);
+                seen.heard.extend(request(&conn));
             }
             Console::Close | Console::Older | Console::PreviewKeep | Console::PreviewRevert => {
                 drop(conn);
@@ -1402,17 +1412,38 @@ fn console_socket(run: &Path, vt: u16) -> OwnedFd {
     socket
 }
 
-/// The next request on `conn`, `None` once it closes or 30 s pass.
+/// The next connection to a fake console's listening `socket`.
+///
+/// A wait on a socket that has a time limit, as the fake's listening
+/// socket and its connections have, ends with EINTR when any signal comes,
+/// even one that nothing handles: a SIGCHLD that the kernel queues for the
+/// test's process, as it does when the check's child exits while the
+/// thread that started it holds every signal, comes to a thread that holds
+/// none, such as the fake's. The wait then starts again.
+fn connection(socket: &OwnedFd) -> OwnedFd {
+    loop {
+        match rustix::net::accept(socket) {
+            Err(rustix::io::Errno::INTR) => {}
+            accepted => return accepted.unwrap(),
+        }
+    }
+}
+
+/// The next request on `conn`, `None` once it closes or 30 s pass. A
+/// signal starts the wait again ([`connection`]).
 fn request(conn: &OwnedFd) -> Option<String> {
     use rustix::net::{RecvFlags, recv, sockopt};
     let wait = Some(std::time::Duration::from_secs(30));
     sockopt::set_socket_timeout(conn, sockopt::Timeout::Recv, wait).unwrap();
     let mut bytes = [0_u8; 256];
-    match recv(conn, &mut bytes, RecvFlags::empty()) {
-        Ok((n, _)) if n > 0 => {
-            Some(String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned())
-        }
-        _ => None,
+    loop {
+        return match recv(conn, &mut bytes, RecvFlags::empty()) {
+            Ok((n, _)) if n > 0 => {
+                Some(String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned())
+            }
+            Err(rustix::io::Errno::INTR) => continue,
+            _ => None,
+        };
     }
 }
 
@@ -1437,7 +1468,7 @@ fn keeping_console<R: Send + 'static>(
     let socket = console_socket(run, vt);
     std::thread::spawn(move || {
         let mut heard = Heard::default();
-        let conn = rustix::net::accept(&socket).unwrap();
+        let conn = connection(&socket);
         heard.trial.extend(request(&conn));
         let r = on_trial(&socket);
         answer(&conn, "ok");
@@ -1458,7 +1489,7 @@ fn keeping_console<R: Send + 'static>(
         }
         drop(conn);
         loop {
-            let conn = rustix::net::accept(&socket).unwrap();
+            let conn = connection(&socket);
             let Some(said) = request(&conn) else {
                 continue;
             };
@@ -1818,11 +1849,8 @@ fn a_failed_early_write_takes_back_the_files_added_before_it() {
 /// it, as when a forked child drops its copy of the descriptor, lets
 /// apply go on; a lock held past the wait refuses.
 #[test]
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the test releases the lock a quarter of the wait later, as a forked child would"
-)]
 fn a_lock_released_within_the_wait_lets_apply_go_on() {
+    use super::install::{ALONE_WAIT, alone};
     use rustix::fs::{FlockOperation, Mode, OFlags, flock};
     let base = trusted_base("lockwait");
     std::fs::create_dir_all(base.join("etc")).unwrap();
@@ -1831,32 +1859,39 @@ fn a_lock_released_within_the_wait_lets_apply_go_on() {
         frits: Ok(base.join("fonts")),
         vtium: "/bin/true".into(),
     };
-    let held = || {
-        let fd = rustix::fs::open(
-            base.join("etc"),
-            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
-            Mode::empty(),
-        )
-        .unwrap();
-        flock(&fd, FlockOperation::NonBlockingLockExclusive).unwrap();
-        fd
-    };
-    let brief = held();
-    let release = std::thread::spawn(move || {
-        std::thread::sleep(super::install::ALONE_WAIT / 4);
-        drop(brief);
+    let other = rustix::fs::open(
+        base.join("etc"),
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+        Mode::empty(),
+    )
+    .unwrap();
+    flock(&other, FlockOperation::NonBlockingLockExclusive).unwrap();
+    // The first pause of the wait releases the lock. It unlocks rather
+    // than closes, because a child that another test forks in that moment
+    // holds a copy of the descriptor until it runs its program, and a
+    // close would leave the lock held by that copy.
+    let mut pauses = 0;
+    let got = alone(&targets, || {
+        pauses += 1;
+        flock(&other, FlockOperation::Unlock).unwrap();
+        ALONE_WAIT / 4
     });
-    let got = super::install::alone(&targets);
-    release.join().unwrap();
     assert!(
         matches!(got, Ok(Some(_))),
         "a lock released within the wait is taken"
     );
-    drop(got);
-    let _long = held();
+    assert_eq!(pauses, 1, "only the first try found the lock held");
+    // got still holds the lock, so a second apply waits it out.
+    let mut waited = std::time::Duration::ZERO;
     assert_eq!(
-        super::install::alone(&targets).map(|fd| fd.is_some()),
+        alone(&targets, || {
+            waited += ALONE_WAIT / 4;
+            ALONE_WAIT / 4
+        })
+        .map(|fd| fd.is_some()),
         Err(words::ANOTHER_APPLY.to_owned()),
         "a lock held past the wait refuses"
     );
+    assert!(waited >= ALONE_WAIT, "it refuses once the wait is over");
+    drop(got);
 }

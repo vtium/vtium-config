@@ -2,20 +2,20 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Input
 
- USB PORT   each port lists what is plugged into it now
-   ○ path:pci-0000:15:00.0-usb-0   keyboard
-   ○ path:LNXPWRBN/button/input0   Power Button
-   ○ Other…                        type a value
-
-
-
-
-
-
-
-
-
-
+ ADD AN INPUT   Which inputs should this include?
+   ○ No input                 display only, no keyboard or mouse
+   ○ All keyboards            every keyboard, connected now or later
+   ○ All mice and touchpads   mice, touchpads, trackballs
+   ○ All input devices        keyboards, pointers and every other input
+   OR CHOOSE BY
+   ○ USB port                 each port lists what is plugged into it now
+   ○ This one device        ┌───────────────────────────────┐, in any port
+   ○ Model                  │ ○ path:pci-0000:15:00.0-usb-0 │del
+   ○ Bluetooth device       │     keyboard                  │
+   ○ Device name            │ ○ path:LNXPWRBN/button/input0 │e
+   ○ Device type            │     Power Button              │s and other kinds
+   ○ udev property          │ ○ Other…                      │rty (advanced)
+                            └───────────────────────────────┘
 
 
 
@@ -29,4 +29,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                                            [q] Quit
+ [Enter] Pick  [Esc] Back  [Enter] Choose  [F1] Help  [Ctrl+F] Find                                            [q] Quit

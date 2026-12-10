@@ -1,0 +1,425 @@
+//! The plan: what each step becomes, where the machine's files go, where
+//! each check and each point to look at belongs, and the files a plan
+//! writes.
+
+use vtium_use_cases::{Action, Case, Check, Draft, Kind, Plan, Root};
+
+fn root() -> Root {
+    Root {
+        etc: "/etc/vtium".to_owned(),
+        rest: "/usr/local/share/fonts/vtium-use-cases".to_owned(),
+    }
+}
+
+/// The plan of a case of `kind` whose lines after the machine are `body`.
+fn plan_of(kind: &str, body: &str) -> Result<Plan, String> {
+    let title = match kind {
+        "check-if" => "Check if it works.",
+        "i-want-to" => "I want to work.",
+        _ => "How do I work?",
+    };
+    let text = format!(
+        "kind {kind}\ntitle {title}\n\nfile etc/vtium.conf\n    version = 1\n    font-name = mono\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 10x20\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\ndevice keyboard 046d:c31c USB Keyboard\ndraft\n    version = 1\n    font-name = mono\n    # ROOT/etc/vtium.conf, ROOT and ROOTS\n\n{body}"
+    );
+    let case = Case::parse("looks/work", &text).map_err(|e| format!("the case: {e}"))?;
+    Plan::of(&case, &root())
+}
+
+fn plan(kind: &str, body: &str) -> Plan {
+    plan_of(kind, body).unwrap_or_else(|e| panic!("{e}"))
+}
+
+fn macros(lines: &[&str]) -> Vec<Action> {
+    lines
+        .iter()
+        .map(|l| Action::Macro((*l).to_owned()))
+        .collect()
+}
+
+#[test]
+fn each_step_becomes_what_a_person_does() {
+    let p = plan(
+        "how-do-i",
+        "1. Go to the Looks tab.\n2. Choose New look.\n3. Highlight mono.\n4. Set Font set to mono.\n5. Erase the name.\n6. Type big.\n7. Press y for yes.\n8. Press Esc.\n9. Press Space to pick.\n10. Press Ctrl-C.\n11. Wait 5 seconds.\n12. Run `vtium-config activate ROOT/fonts/wide.bdf`.\n13. Restart vtium.\n14. Type say \"hi\".\n15. Choose \"New look\".\n16. Press PgDn.\n",
+    );
+    let actions: Vec<Vec<Action>> = p.steps.iter().map(|s| s.actions.clone()).collect();
+    assert_eq!(
+        actions,
+        [
+            macros(&["Click \"Looks\""]),
+            macros(&["Choose \"New look\""]),
+            macros(&["Click \"mono\""]),
+            macros(&["Choose \"mono\" For \"Font set\""]),
+            macros(&["Erase"]),
+            macros(&["Type \"big\""]),
+            macros(&["Expect \"[y] Yes\"", "y"]),
+            macros(&["Escape"]),
+            macros(&["Expect \"[Space] Pick\"", "Space"]),
+            macros(&["Ctrl+C"]),
+            macros(&["Sleep 5s"]),
+            vec![Action::Command(
+                "vtium-config activate /usr/local/share/fonts/vtium-use-cases/fonts/wide.bdf"
+                    .to_owned()
+            )],
+            vec![Action::Restart],
+            macros(&["Type 'say \"hi\"'"]),
+            macros(&["Choose \"New look\""]),
+            macros(&["PageDown"]),
+        ]
+    );
+    let numbers: Vec<usize> = p.steps.iter().map(|s| s.number).collect();
+    assert_eq!(numbers, (1..=16).collect::<Vec<_>>());
+    assert_eq!(p.steps[0].sentence, "Go to the Looks tab.");
+    assert_eq!(p.steps[0].line, 20);
+}
+
+#[test]
+fn every_macro_line_parses_as_the_macro_it_writes() {
+    // the format's own parser reads each line the plan writes back into
+    // one step, which writes the same line again, so a label that needs
+    // single quotes or backticks reads as the label the case gave
+    let p = plan(
+        "how-do-i",
+        "1. Go to the Looks tab.\n2. Highlight mono.\n3. Type big.\n4. Press y for yes.\n5. Press Esc.\n6. Press Ctrl-C.\n7. Wait 5 seconds.\n8. Press Shift-Tab.\n9. Choose New look.\n10. Set Font set to mono.\n11. Erase the name.\n12. Choose \"Say \"hi\"\".\n13. Set \"it's\" to \"say \"hi\"\".\n",
+    );
+    let mut lines = Vec::new();
+    for step in &p.steps {
+        for action in &step.actions {
+            if let Action::Macro(line) = action {
+                let m = vtium_config_macro::parse(line)
+                    .unwrap_or_else(|e| panic!("{line:?} does not parse: {e}"));
+                assert_eq!(m.steps().len(), 1, "{line:?}");
+                assert_eq!(&m.steps()[0].to_string(), line, "{line:?}");
+                lines.push(line.clone());
+            }
+        }
+    }
+    assert_eq!(
+        lines[lines.len() - 5..],
+        [
+            "Choose \"New look\"",
+            "Choose \"mono\" For \"Font set\"",
+            "Erase",
+            "Choose 'Say \"hi\"'",
+            "Choose 'say \"hi\"' For \"it's\"",
+        ]
+    );
+}
+
+#[test]
+fn a_key_or_a_label_the_macro_format_refuses_fails_the_plan() {
+    for (body, says) in [
+        ("1. Press Hyper.\n", "Hyper"),
+        ("1. Press Ctrl-Hyper.\n", "Ctrl-Hyper"),
+        ("1. Press Down 3.\n", "is not one key"),
+        ("1. Choose New  look.\n", "New  look"),
+        ("1. Highlight \" mono\".\n", " mono"),
+        ("1. Set \"Font set \" to mono.\n", "Font set "),
+    ] {
+        let e = plan_of("how-do-i", body).expect_err(body);
+        assert!(e.contains("looks/work:20"), "{body}: {e}");
+        assert!(e.contains(says), "{body}: {e}");
+    }
+}
+
+#[test]
+fn the_root_names_the_machine_s_folders() {
+    let p = plan("how-do-i", "1. Press q.\n");
+    let paths: Vec<&str> = p.files.iter().map(|(path, _)| path.as_str()).collect();
+    assert_eq!(
+        paths,
+        [
+            "/etc/vtium/vtium.conf",
+            "/etc/vtium/batch.conf",
+            "/etc/vtium/fonts/mono.vtfrit",
+            "/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf",
+        ]
+    );
+    let text = |path: &str| {
+        p.files
+            .iter()
+            .find(|(p, _)| p == path)
+            .map(|(_, t)| t.clone())
+            .unwrap_or_default()
+    };
+    assert_eq!(
+        text("/etc/vtium/batch.conf"),
+        "/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\n"
+    );
+    assert_eq!(
+        text("/etc/vtium/fonts/mono.vtfrit"),
+        "source=bdf:/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\n"
+    );
+    assert_eq!(
+        p.draft,
+        Draft::Text(
+            "version = 1\nfont-name = mono\n# /etc/vtium/vtium.conf, /usr/local/share/fonts/vtium-use-cases and ROOTS\n"
+                .to_owned()
+        )
+    );
+}
+
+#[test]
+fn a_font_line_writes_a_bitmap_font_of_its_cell() {
+    let p = plan("how-do-i", "1. Press q.\n");
+    let (_, bdf) = p
+        .files
+        .iter()
+        .find(|(path, _)| path.ends_with("mono.bdf"))
+        .expect("the font");
+    // the font helper's own reader reads the font at the case's cell
+    let font = vtium_font_helper::bdf::font(bdf.as_bytes()).expect("a BDF font");
+    assert_eq!((font.cell.width, font.cell.height), (10, 20));
+    for c in [' ', 'a', 'M', '~'] {
+        assert!(font.map.contains_key(&u32::from(c)), "no glyph for {c:?}");
+    }
+}
+
+#[test]
+fn each_check_belongs_to_the_step_it_follows() {
+    let p = plan(
+        "how-do-i",
+        "at the start\ncheck console font mono\n1. Go to the Looks tab.\ncheck screen shows \"Looks\"\n2. Press s to save.\nat the save\ncheck draft has \"ROOT/fonts/mono.bdf\"\ncheck installed lacks \"big\"\n3. Press q.\ncheck exited 0\n",
+    );
+    let names = |checks: &[vtium_use_cases::PlanCheck]| -> Vec<(usize, String, String)> {
+        checks
+            .iter()
+            .map(|c| (c.line, c.at.clone(), c.text.clone()))
+            .collect()
+    };
+    assert_eq!(
+        names(&p.start),
+        [(21, "the start".to_owned(), "console font mono".to_owned())]
+    );
+    assert_eq!(
+        names(&p.steps[0].checks),
+        [(
+            23,
+            "after step 1".to_owned(),
+            "screen shows \"Looks\"".to_owned()
+        )]
+    );
+    assert_eq!(
+        names(&p.steps[1].checks),
+        [
+            (
+                26,
+                "the save".to_owned(),
+                "draft has \"/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\"".to_owned()
+            ),
+            (
+                27,
+                "the save".to_owned(),
+                "installed lacks \"big\"".to_owned()
+            ),
+        ]
+    );
+    assert_eq!(
+        names(&p.steps[2].checks),
+        [(29, "after step 3".to_owned(), "exited 0".to_owned())]
+    );
+    assert!(matches!(
+        &p.steps[1].checks[0].check,
+        Check::File(vtium_use_cases::FileCheck::Text { text, .. })
+            if text == "/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf"
+    ));
+}
+
+#[test]
+fn a_check_if_case_ends_with_nothing_changed() {
+    let p = plan(
+        "check-if",
+        "1. Go to the Looks tab.\ncheck screen shows \"Looks\"\n",
+    );
+    assert_eq!(p.kind, Kind::CheckIf);
+    let last = p.steps[0].checks.last().expect("a check");
+    assert_eq!(last.check, Check::Unchanged);
+    assert_eq!(last.line, 0);
+    assert_eq!(last.at, "the end, against the start");
+    let p = plan("how-do-i", "1. Go to the Looks tab.\n");
+    assert!(p.steps[0].checks.is_empty());
+}
+
+#[test]
+fn a_look_for_line_belongs_to_its_step() {
+    let p = plan(
+        "how-do-i",
+        "1. Go to the Looks tab.\n2. Press u to use the look.\nlook-for the look at 24 pt on the console\n",
+    );
+    assert!(p.steps[0].look_for.is_empty());
+    assert_eq!(p.steps[1].look_for, ["the look at 24 pt on the console"]);
+}
+
+#[test]
+fn the_plan_keeps_the_case_s_facts() {
+    let p = plan("i-want-to", "1. Press q.\n");
+    assert_eq!(p.case, "looks/work");
+    assert_eq!(p.kind, Kind::IWantTo);
+    assert_eq!(p.title, "I want to work.");
+    assert_eq!(p.terminal, (100, 30));
+    assert_eq!(p.head, "console");
+    assert_eq!(p.waits_for, None);
+    assert_eq!(p.devices.len(), 1);
+}
+
+/// A folder of this test's own under the test target's temporary folder.
+fn scratch(name: &str) -> std::path::PathBuf {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("plan")
+        .join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    dir
+}
+
+#[test]
+fn a_plan_writes_its_steps_its_machine_and_its_draft() {
+    let p = plan(
+        "check-if",
+        "at the start\ncheck console font mono\n1. Go to the Looks tab.\nlook-for the list of looks\n2. Press y for yes.\nat the end\ncheck said shows \"done\"\n3. Run `vtium-config install`.\n4. Restart vtium.\n",
+    );
+    let dir = scratch("written");
+    p.write(&dir).expect("the plan's files");
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+    let want = [
+        "plan\t1",
+        "case\tlooks/work",
+        "kind\tcheck-if",
+        "title\tCheck if it works.",
+        "terminal\t100x30",
+        "head\tconsole",
+        "file\t/etc/vtium/vtium.conf",
+        "file\t/etc/vtium/batch.conf",
+        "file\t/etc/vtium/fonts/mono.vtfrit",
+        "file\t/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf",
+        "device\tkeyboard 046d:c31c USB Keyboard",
+        "draft\tdraft",
+        "check\t0\t21\tthe start\tconsole font mono",
+        "step\t1\t22\tGo to the Looks tab.",
+        "macro\t1\tClick \"Looks\"",
+        "look-for\t1\tthe list of looks",
+        "step\t2\t24\tPress y for yes.",
+        "macro\t2\tExpect \"[y] Yes\"",
+        "macro\t2\ty",
+        "check\t2\t26\tthe end\tsaid shows \"done\"",
+        "step\t3\t27\tRun `vtium-config install`.",
+        "command\t3\tvtium-config install",
+        "step\t4\t28\tRestart vtium.",
+        "restart\t4",
+        "check\t4\t0\tthe end, against the start\tnothing changed",
+    ];
+    assert_eq!(tsv.lines().collect::<Vec<_>>(), want);
+    let conf =
+        std::fs::read_to_string(dir.join("machine/etc/vtium/vtium.conf")).expect("vtium.conf");
+    assert!(conf.starts_with("version = 1\n"), "{conf}");
+    assert!(
+        dir.join("machine/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf")
+            .is_file()
+    );
+    let draft = std::fs::read_to_string(dir.join("draft")).expect("the draft");
+    assert!(
+        draft.starts_with("version = 1\nfont-name = mono\n"),
+        "{draft}"
+    );
+}
+
+#[test]
+fn a_plan_whose_draft_starts_from_the_installed_file_writes_no_draft() {
+    let text = "kind how-do-i\ntitle How do I go?\nwaits-for the fix of the grid\nfile etc/vtium.conf\n    version = 1\n1. Press q.\n";
+    let case = Case::parse("looks/go", text).expect("the case");
+    let p = Plan::of(&case, &root()).expect("the plan");
+    let dir = scratch("from-installed");
+    p.write(&dir).expect("the plan's files");
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+    assert!(tsv.contains("\nwaits-for\tthe fix of the grid\n"), "{tsv}");
+    assert!(tsv.contains("\ndraft\tfrom-installed\n"), "{tsv}");
+    assert!(!dir.join("draft").exists());
+}
+
+#[test]
+fn a_plan_refuses_a_root_that_is_not_a_full_path() {
+    let text =
+        "kind how-do-i\ntitle How do I go?\nfile etc/vtium.conf\n    version = 1\n1. Press q.\n";
+    let case = Case::parse("looks/go", text).expect("the case");
+    let root = Root {
+        etc: "etc/vtium".to_owned(),
+        rest: "/srv".to_owned(),
+    };
+    let e = Plan::of(&case, &root).expect_err("a relative root");
+    assert!(e.contains("full path"), "{e}");
+}
+
+#[test]
+fn a_key_on_the_console_waits_for_the_trial_and_presses_it_there() {
+    let p = plan(
+        "how-do-i",
+        "1. Press Ctrl-S to save.\n2. Press k on the console to keep the new configuration.\ncheck installed has \"font-name = mono\"\n3. Run `vtium-config install`.\n4. Press Esc on the console.\n",
+    );
+    let actions: Vec<Vec<Action>> = p.steps.iter().map(|s| s.actions.clone()).collect();
+    assert_eq!(
+        actions,
+        [
+            macros(&["Expect \"[Ctrl+S] Save\"", "Ctrl+S"]),
+            vec![Action::Trial, Action::Console("k".to_owned())],
+            vec![Action::Command("vtium-config install".to_owned())],
+            vec![Action::Trial, Action::Console("Esc".to_owned())],
+        ]
+    );
+    let dir = scratch("console");
+    p.write(&dir).expect("the plan's files");
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+    let steps: Vec<&str> = tsv
+        .lines()
+        .skip_while(|l| !l.starts_with("step\t2\t"))
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            "step\t2\t21\tPress k on the console to keep the new configuration.",
+            "trial\t2",
+            "console\t2\tk",
+            "check\t2\t22\tafter step 2\tinstalled has \"font-name = mono\"",
+            "step\t3\t23\tRun `vtium-config install`.",
+            "command\t3\tvtium-config install",
+            "step\t4\t24\tPress Esc on the console.",
+            "trial\t4",
+            "console\t4\tEsc",
+        ]
+    );
+}
+
+#[test]
+fn a_key_on_the_console_follows_the_step_it_ends_which_has_no_checks() {
+    // the save goes on until the console's key ends its trial, so a check
+    // after it would read a moment in the middle of the trial
+    let e = plan_of(
+        "how-do-i",
+        "1. Press Ctrl-S to save.\ncheck screen shows \"saved\"\n2. Press k on the console to keep the new configuration.\n",
+    )
+    .expect_err("a check in the middle of the trial");
+    assert!(e.contains("looks/work:22:"), "{e}");
+    assert!(e.contains("the check on line 21"), "{e}");
+    assert!(
+        e.contains("step 1 goes on until the key on the console"),
+        "{e}"
+    );
+    // a key on the console ends what the step before started
+    let e = plan_of(
+        "how-do-i",
+        "1. Press k on the console to keep the new configuration.\n",
+    )
+    .expect_err("nothing before it");
+    assert!(e.contains("follows a step that saves or installs"), "{e}");
+    let e = plan_of(
+        "how-do-i",
+        "1. Restart vtium.\n2. Press k on the console.\n",
+    )
+    .expect_err("a restart before it");
+    assert!(e.contains("follows a step that saves or installs"), "{e}");
+    // and the key is one key
+    let e = plan_of(
+        "how-do-i",
+        "1. Press Ctrl-S.\n2. Press k k on the console.\n",
+    )
+    .expect_err("two keys");
+    assert!(e.contains("not one key"), "{e}");
+}

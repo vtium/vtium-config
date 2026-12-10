@@ -8,6 +8,8 @@ file etc/vtium.conf
     font-name = wide
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -24,8 +26,9 @@ check console cell 8x16
 1. Press q to quit.
 2. Run `vtium-config activate ROOT/fonts/wide.bdf`.
 3. Run `vtium-config install`.
+4. Press k on the console to keep the new configuration.
 at the install
 check installed has "font-name = wide"
-4. Restart vtium.
+5. Restart vtium.
 check console draws wide
 check console cell 10x20

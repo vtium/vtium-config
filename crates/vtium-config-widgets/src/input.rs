@@ -100,21 +100,13 @@ pub enum Button {
     WheelDown,
 }
 
-/// A reply to one of the TUI's requests.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Reply {
-    /// XTVERSION's, `DCS > | TEXT ST`.
-    Version(String),
-    /// The OSC 50 query's, `OSC 50 ; NAME ST`: the font in use.
-    Font(String),
-    /// A kitty graphics reply, `APC G ... ; MESSAGE ST`: `true` for `OK`.
-    Graphics(bool),
-    /// XTWINOPS 14's, `CSI 4 ; HEIGHT ; WIDTH t`: the text area's width
-    /// and height in pixels.
-    TextArea((u32, u32)),
-    /// DA1's, `CSI ? ... c`.
-    Attributes,
-}
+/// A reply to one of the TUI's requests, as vtium-config-terminal reads
+/// it.
+pub use vtium_config_terminal::reply::Reply;
+// The reading of each reply, which both of this crate's decoders call.
+pub(crate) use vtium_config_terminal::reply::{
+    STRING_MAX, StringEnd, string_end, string_reply, text_area,
+};
 
 /// One thing the terminal sent.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -122,10 +114,6 @@ pub enum Input {
     Key(Key),
     Reply(Reply),
 }
-
-/// The most bytes a string sequence (DCS, OSC, APC) holds before the
-/// decoder drops it.
-pub(crate) const STRING_MAX: usize = 4096;
 
 /// The decoder: bytes in, [`Input`]s out, a sequence cut by a read kept for
 /// the next.
@@ -269,32 +257,6 @@ impl Decoder {
     }
 }
 
-/// How the string that starts at `body` ends.
-pub(crate) enum StringEnd {
-    /// At ST (`ESC \`) or, for OSC, BEL: the string's length and the end's.
-    At(usize, usize),
-    /// At an ESC, this far in, that does not begin ST.
-    Cancelled(usize),
-}
-
-/// Where the string that starts at `body` ends, or `None` while it has not
-/// ended, an ESC at the very end included, since it may begin ST.
-pub(crate) fn string_end(body: &[u8], bel: bool) -> Option<StringEnd> {
-    body.iter().enumerate().find_map(|(i, &b)| match b {
-        0x07 if bel => Some(StringEnd::At(i, 1)),
-        0x1b => match body.get(i.saturating_add(1)) {
-            None => None,
-            Some(b'\\') => Some(StringEnd::At(i, 2)),
-            Some(_) => Some(StringEnd::Cancelled(i)),
-        },
-        _ => None,
-    })
-}
-
-fn text(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(bytes).into_owned()
-}
-
 /// The input at the front of `bytes`, which is not empty.
 fn front(bytes: &[u8]) -> Front {
     let Some((&first, rest)) = bytes.split_first() else {
@@ -357,23 +319,6 @@ fn escape(rest: &[u8]) -> Front {
         }
         // another escape sequence, such as Alt and a key: dropped
         _ => took(0, None),
-    }
-}
-
-/// The reply a whole DCS (`kind` `P`), OSC (`]`) or APC (`_`) string
-/// holds, from its `content` between the introducer and the end: `None`
-/// for a string that answers none of the TUI's requests.
-pub(crate) fn string_reply(kind: u8, content: &[u8]) -> Option<Reply> {
-    match kind {
-        b'P' => content.strip_prefix(b">|").map(|t| Reply::Version(text(t))),
-        b']' => content.strip_prefix(b"50;").map(|t| Reply::Font(text(t))),
-        b'_' => content.strip_prefix(b"G").map(|g| {
-            let message = g.iter().position(|&b| b == b';').map_or(&[][..], |i| {
-                g.get(i.saturating_add(1)..).unwrap_or_default()
-            });
-            Reply::Graphics(message == b"OK")
-        }),
-        _ => None,
     }
 }
 
@@ -467,24 +412,6 @@ pub(crate) fn x10_mouse(b: u8, x: u8, y: u8) -> Option<Mouse> {
         col: usize::from(x.saturating_sub(33)),
         row: usize::from(y.saturating_sub(33)),
     })
-}
-
-/// The width and height in XTWINOPS 14's reply, from its parameters
-/// `4;HEIGHT;WIDTH`; `None` for any other report.
-pub(crate) fn text_area(params: &[u8]) -> Option<(u32, u32)> {
-    let text = std::str::from_utf8(params).ok()?;
-    let mut parts = text.split(';');
-    if parts.next()? != "4" {
-        return None;
-    }
-    let side = |s: Option<&str>| {
-        s.filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))?
-            .parse::<u32>()
-            .ok()
-    };
-    let height = side(parts.next())?;
-    let width = side(parts.next())?;
-    parts.next().is_none().then_some((width, height))
 }
 
 /// What a mouse report's button number says: its low two bits and the

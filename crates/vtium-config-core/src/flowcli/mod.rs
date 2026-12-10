@@ -194,7 +194,10 @@ impl Command<'_, '_> {
             "restore" => self.restore(words),
             "library" => self.library(words),
             "edit" => self.edit(words),
-            other => Err(Fail::Usage(words::unknown_command(other))),
+            other => Err(Fail::Usage(crate::help::words::not_a_command(
+                other,
+                crate::complete::NAMES[0],
+            ))),
         }
     }
 
@@ -376,16 +379,22 @@ impl Command<'_, '_> {
     }
 
     /// `get KEY`: the key, its value in the draft's top level and where it
-    /// comes from, the draft or the default.
+    /// comes from, the draft or the default. `policy` gives the policy the
+    /// draft runs under.
     fn get(&mut self, words: &[String]) -> Result<(), Fail> {
         let [key] = words else {
             return Err(Fail::Usage(words::GET_TAKES.to_owned()));
         };
-        let key = crate::commands::conf_key(key).map_err(Fail::Usage)?;
-        let (_, text) = self.session.current()?;
-        let (value, set) = crate::commands::value_text(key, Some(&text));
+        let (name, (value, set)) = if key == crate::commands::POLICY {
+            let (_, text) = self.session.current()?;
+            (key.as_str(), crate::commands::policy_text(&text))
+        } else {
+            let key = crate::commands::conf_key(key).map_err(Fail::Usage)?;
+            let (_, text) = self.session.current()?;
+            (key.name, crate::commands::value_text(key, Some(&text)))
+        };
         let from = if set { "draft" } else { "default" };
-        self.say(&format!("{}\t{value}\t{from}", key.name));
+        self.say(&format!("{name}\t{value}\t{from}"));
         Ok(())
     }
 

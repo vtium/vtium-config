@@ -2,15 +2,21 @@ kind how-do-i
 title How do I show a terminal on a display, and type into it from a keyboard?
 intro A path joins a display, a terminal and an input device. vtium writes it as rules that name the display and the keyboard, and the terminal they reach.
 
+# the Flow tab lists the inputs below the displays, so the terminal is
+# tall enough to show both
+terminal 100x40
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/eDP-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
 device display HDMI-A-1 GSM:0x5b88:LEFT0001
+device display eDP-1 BOE:0x0a1c:PANEL0001
 device keyboard 046d:c31c USB Keyboard
 
 1. Go to the Flow tab.
@@ -21,7 +27,6 @@ note The Flow tab lists the connected displays and input devices under PARTS. NE
 5. Press Space to pick.
 note NEW PATH now holds the display and the keyboard, and makes a new terminal for them.
 6. Press a to add path.
-7. Press s to save.
-at the save
+at the new path
 check draft display HDMI-A-1 reaches terminal-1
 check draft input USB Keyboard reaches terminal-1

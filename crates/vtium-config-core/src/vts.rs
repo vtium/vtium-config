@@ -721,8 +721,13 @@ fn ask_reload(path: &Path, wait: Duration) -> Option<Reload> {
     }
     let mut bytes = vec![0_u8; ANSWER_MAX];
     let got = loop {
-        match recv(&conn, &mut bytes, RecvFlags::empty()) {
-            Ok((got, _)) => break got,
+        // A read that waits checks for an error and for a waiting answer
+        // before it checks for the end, the same as one that does not
+        // wait, so vtium's answer can wait behind a reset or the end here
+        // too.
+        match past_the_end(&mut || recv(&conn, &mut bytes, RecvFlags::empty()).map(|(got, _)| got))
+        {
+            Ok(got) => break got,
             Err(Errno::INTR) => {}
             Err(_) => return Some(Reload::Unanswered),
         }
@@ -738,6 +743,40 @@ fn ask_reload(path: &Path, wait: Duration) -> Option<Reload> {
 /// The longest answer read: `ok` and an item for each key of the key
 /// table, with room to spare.
 const ANSWER_MAX: usize = 16 * 1024;
+
+/// What the reads of a connection to vtium find, where `recv` makes one
+/// read and gives the length of the message it read, 0 at the end: the
+/// first read's result, unless that read reported the end of the
+/// connection while vtium's last answer still waited in front of the end.
+///
+/// Linux can report the end too soon. A read checks in turn for an error
+/// that vtium's close left, for a waiting message, and whether vtium has
+/// closed. vtium can send its answer and close between those checks, and
+/// the read then reports the end with the answer still waiting. Where
+/// vtium closed with a request of ours unread, its close also leaves a
+/// reset error, which one read reports once, in front of the waiting
+/// answer. The end is final, since vtium can send nothing after it, so the
+/// reads after it see everything vtium sent: after an end or a reset, a
+/// second read finds the waiting answer, and where that read reports the
+/// reset instead, a third read finds it. Where they find no answer, the
+/// first read's result stands.
+pub(crate) fn past_the_end(
+    recv: &mut dyn FnMut() -> rustix::io::Result<usize>,
+) -> rustix::io::Result<usize> {
+    use rustix::io::Errno;
+    let first = recv();
+    if !matches!(first, Ok(0) | Err(Errno::CONNRESET)) {
+        return first;
+    }
+    let mut again = recv();
+    if again == Err(Errno::CONNRESET) {
+        again = recv();
+    }
+    match again {
+        Ok(got) if got > 0 => again,
+        _ => first,
+    }
+}
 
 /// Each VT a head of `conf` names where `status` says vtium is not
 /// enabled, with the heads that name it.
@@ -1250,5 +1289,40 @@ mod tests {
         assert_eq!(outcome.trial, Some(Trial::Kept(3)));
         assert_eq!(outcome.applied, Applied::Done(vec![3]));
         assert_eq!(Outcome::read("wrote /etc/vtium/vtium.conf\n", ""), None);
+    }
+
+    // A vtium that answers the reload and closes without reading the
+    // request leaves a reset, which Linux reports in front of the answer.
+    // The answer is still read.
+    #[test]
+    fn an_answer_behind_the_reset_of_an_unread_request_is_read() {
+        use rustix::net::{
+            AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType, accept,
+            bind, listen, recv, send, socket_with,
+        };
+        let dir = std::env::temp_dir().join(format!("vtium-reload-reset-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("control");
+        let vtium = socket_with(
+            AddressFamily::UNIX,
+            SocketType::SEQPACKET,
+            SocketFlags::CLOEXEC,
+            None,
+        )
+        .unwrap();
+        bind(&vtium, &SocketAddrUnix::new(&path).unwrap()).unwrap();
+        listen(&vtium, 1).unwrap();
+        let answering = std::thread::spawn(move || {
+            let conn = accept(&vtium).unwrap();
+            // a peek waits for the request and leaves it unread, so it
+            // still waits when vtium answers and closes
+            recv(&conn, &mut [0_u8; 16], RecvFlags::PEEK).unwrap();
+            send(&conn, b"ok", SendFlags::empty()).unwrap();
+        });
+        let reload = ask_reload(&path, Duration::from_secs(10));
+        answering.join().unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(reload, Some(Reload::Answered(Answer::Ok(Vec::new()))));
     }
 }

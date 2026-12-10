@@ -1,6 +1,6 @@
 # vtium-config-macro
 
-This crate reads and writes vtium-config's macros. A macro is a short UTF-8 text file, usually named `*.vtmacro`, that drives vtium-config's TUI with one step on each line. A step presses a key with any of Ctrl, Alt and Shift, types text, or clicks a label. It can also check the screen or the TUI's state, pause, write a screenshot, or ask for a live run. The steps are a subset of the tape format of VHS, charmbracelet's tool for scripted terminal recordings, with a few steps of vtium's own. For example:
+This crate reads and writes vtium-config's macros. A macro is a short UTF-8 text file, usually named `*.vtmacro`, that drives vtium-config's TUI with one step on each line. A step presses a key with any of Ctrl, Alt and Shift, types text, or clicks a label. It can choose a button, a menu item or a line, pick a value among a field's choices, or erase the text being typed. It can also check the screen or the TUI's state, pause, write a screenshot, or ask for a live run. The steps are a subset of the tape format of VHS, charmbracelet's tool for scripted terminal recordings, with a few steps of vtium's own. For example:
 
 ```
 # The built-in font is always active, so Space on it changes nothing.
@@ -12,7 +12,7 @@ Expect "always active"
 Expect Saved
 ```
 
-`parse` reads a macro file's text into a `Macro`, which keeps every line as a `Step`, comments and blank lines included. So the step at index `i` is on line `i + 1`. It stops at the first line that does not parse and returns an `Error` that names the line and says what the line should hold, as in `line 3: Clik is not a step. A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.` `Parser` reads the same lines one at a time, for a macro that arrives on standard input. Its `read` takes one line from a reader and never reads more than a line may hold. So a stream is bounded by its step count and its line length, not by a file's size. A `Macro` writes canonical text that parses back into the same `Macro`. The canonical line puts one space between words and writes the modifiers in the order Ctrl, Alt, Shift, with `R` before a right-hand one. It writes `Escape` for `Esc`, leaves out a count of 1, and writes a pause in whole seconds where it can. It uses double quotes unless the text holds one, then single quotes, then backticks.
+`parse` reads a macro file's text into a `Macro`, which keeps every line as a `Step`, comments and blank lines included. So the step at index `i` is on line `i + 1`. It stops at the first line that does not parse and returns an `Error` that names the line and says what the line should hold, as in `line 3: Clik is not a step. A step is a key, Type, Click, Choose, Erase, Expect, Sleep, Screenshot or Set Live.` `Parser` reads the same lines one at a time, for a macro that arrives on standard input. Its `read` takes one line from a reader and never reads more than a line may hold. So a stream is bounded by its step count and its line length, not by a file's size. A `Macro` writes canonical text that parses back into the same `Macro`. The canonical line puts one space between words and writes the modifiers in the order Ctrl, Alt, Shift, with `R` before a right-hand one. It writes `Escape` for `Esc`, leaves out a count of 1, and writes a pause in whole seconds where it can. It uses double quotes unless the text holds one, then single quotes, then backticks.
 
 `KeyPath` holds the keys a player pressed from the start of a run and writes them as `Alt+N Down Down Space`. `failure_report` writes the report of a failed step with its keys from the start. `KeyPath::to_macro` turns the keys into a macro that plays them again.
 
@@ -23,7 +23,8 @@ The crate knows nothing of the TUI. Its keys are names and characters with a set
 ## Rules the crate sets where the record leaves them open
 
 - A label after `Click` and a text after `Expect` hold words with one space between each, and no space at the start or end. The player reads the screen with one space between words, so any other spacing would never match, and an `Expect Not` with it would always pass.
-- `Type`, `Click` and `Expect` take double quotes, single quotes or backticks alike, as VHS does.
+- `Type`, `Click`, `Choose` and `Expect` take double quotes, single quotes or backticks alike, as VHS does.
+- The label after `Choose`, and the value and the field of `Choose "VALUE" For "FIELD"`, follow the rules of a label after `Click`. Each takes its own quotes, and `For` is written with its capital. `Erase` takes nothing after it.
 - `Sleep` takes whole milliseconds, as in `500ms`, or seconds with at most three digits after the point, as in `2s`, `0.5s` or a bare `0.5`.
 - A `Type` text, a label and a text are never empty, and a `Sleep` lasts at least 1 ms.
 - A `Screenshot` name is at most 64 ASCII letters, digits, `-`, `_` and `.`, and does not start with a dot. The record bounds a name only by the line.
@@ -73,3 +74,4 @@ References:
 - ADR-1208 D3: a key as a terminal sends it, and the player's refusal of a key the TUI's reader cannot make.
 - ADR-1208 D6: the failure report and the keys from the start.
 - ADR-1208 D7: the crate of the format, its round trip and its fuzz target.
+- ADR-1516 D3: the steps `Choose`, `Choose … For` and `Erase`.
