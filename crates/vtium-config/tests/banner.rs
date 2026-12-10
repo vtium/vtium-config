@@ -16,6 +16,7 @@ use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{Mode, OFlags};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{Winsize, tcsetwinsize};
+use vtium_config_core::help::words as help_words;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
@@ -325,7 +326,10 @@ fn help_on_an_unknown_topic_exits_2_and_lists_the_commands() {
         .expect("run vtium-config");
     assert_eq!(master.status.code(), Some(2));
     let err = String::from_utf8_lossy(&master.stderr);
-    assert!(err.contains("no command frobnicate"), "{err}");
+    assert!(
+        err.contains(&help_words::not_a_command("frobnicate", "vtium-config")),
+        "{err}"
+    );
     assert!(err.contains("fonts") && err.contains("library"), "{err}");
     assert!(err.ends_with("Try vtium-config help.\n"), "{err}");
     assert!(master.stdout.is_empty());

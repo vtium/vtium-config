@@ -110,10 +110,10 @@ pub enum Ask {
     /// A topic that is not a command.
     Topic(Topic),
     /// Words that name no node: the deepest node they reached, and the
-    /// words as far as the first that names nothing.
+    /// first word that names no command of it.
     NoCommand {
         reached: &'static CommandNode,
-        typed: String,
+        word: String,
     },
 }
 
@@ -131,10 +131,10 @@ pub fn find<S: AsRef<str>>(path: &[S]) -> Option<Ask> {
     if taken == path.len() || node.is_leaf() {
         return Some(Ask::Card(node));
     }
-    let typed: Vec<&str> = path.iter().take(taken + 1).map(AsRef::as_ref).collect();
+    let word = path.get(taken).map_or("", AsRef::as_ref);
     Some(Ask::NoCommand {
         reached: node,
-        typed: typed.join(" "),
+        word: word.to_owned(),
     })
 }
 
@@ -869,18 +869,20 @@ pub fn try_line(node: &CommandNode) -> String {
     words::try_card(&title(node))
 }
 
-/// What `vtium-config help WORDS` says on standard error when the words
-/// name no node: the words, and the commands of the deepest node they
-/// reached.
-pub fn no_command(reached: &CommandNode, typed: &str) -> String {
-    let names: Vec<&str> = reached
-        .children()
-        .filter(|c| c.group != "steps")
-        .map(|c| c.word)
-        .collect();
+/// What vtium-config says on standard error when `word` names no command
+/// of `reached`, the deepest node the words reached, whether the words
+/// came after `help` or ran a command: the word, and the commands of
+/// `reached` in the order its card lists them, the root's in the root
+/// card's groups.
+pub fn no_command(reached: &CommandNode, word: &str) -> String {
+    let mut commands: Vec<&CommandNode> =
+        reached.children().filter(|c| c.group != "steps").collect();
+    commands.sort_by_key(|c| GROUPS.iter().position(|&g| g == c.group));
+    let names: Vec<&str> = commands.iter().map(|c| c.word).collect();
+    let path = title(reached);
     format!(
         "{}\n{}",
-        words::no_command(typed),
-        words::commands_of(&title(reached), &names.join(", "))
+        words::not_a_command(word, &path),
+        words::commands_of(&path, &names.join(", "))
     )
 }

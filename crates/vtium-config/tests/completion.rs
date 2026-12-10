@@ -210,6 +210,45 @@ fn complete_prints_nothing_and_exits_0_on_a_file_it_cannot_read() {
     }
 }
 
+/// bash offers a rule whose line holds `*` by its number, under
+/// `nullglob` and under `failglob`: the script splits what `complete`
+/// prints at line breaks alone, and never expands a line as a pattern of
+/// file names, which `nullglob` would drop and `failglob` would stop on.
+#[test]
+fn bash_offers_a_rule_that_holds_a_star_under_nullglob_and_failglob() {
+    let Some(bash) = shell("bash") else {
+        return;
+    };
+    let dir = scratch("bash-glob");
+    let vars = home_with_a_draft(&dir);
+    std::fs::write(
+        dir.join("home/.config/vtium/drafts/desk.conf"),
+        "version = 1\n[rules]\ndisplay * -> main\n\n[head main]\n",
+    )
+    .unwrap();
+    let script = completions().join(Shell::Bash.file());
+    for option in ["nullglob", "failglob"] {
+        let o = std::process::Command::new(&bash)
+            .args(["--noprofile", "--norc", "-c"])
+            .arg(format!(
+                "shopt -s {option}\nsource {}\nCOMP_WORDS=({BIN} rule rm '')\nCOMP_CWORD=3\n_vtium_config\nprintf '<%s>\\n' \"${{COMPREPLY[@]}}\"\n",
+                script.display()
+            ))
+            .current_dir(&dir)
+            .env_clear()
+            .envs(vars.iter().cloned())
+            .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+            .output()
+            .unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&o.stdout),
+            "<1>\n",
+            "{option}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+    }
+}
+
 /// A pty's master and its slave, neither the test's controlling terminal.
 fn pair() -> (File, File) {
     let master =
