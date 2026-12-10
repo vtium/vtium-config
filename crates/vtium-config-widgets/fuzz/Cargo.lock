@@ -504,7 +504,7 @@ checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
 name = "vtium-config-terminal"
-version = "0.1.0-alpha.15"
+version = "0.1.0-alpha.15.1"
 dependencies = [
  "nix",
  "rustix",
@@ -512,7 +512,7 @@ dependencies = [
 
 [[package]]
 name = "vtium-config-widgets"
-version = "0.1.0-alpha.15"
+version = "0.1.0-alpha.15.1"
 dependencies = [
  "ratatui-core",
  "vtium-config-terminal",
@@ -531,18 +531,18 @@ dependencies = [
 
 [[package]]
 name = "vtium-font"
-version = "0.1.0-alpha.15"
+version = "0.1.0-alpha.15.1"
 dependencies = [
  "miniz_oxide",
 ]
 
 [[package]]
 name = "vtium-parse"
-version = "0.1.0-alpha.15"
+version = "0.1.0-alpha.15.1"
 
 [[package]]
 name = "vtium-settings"
-version = "0.1.0-alpha.15"
+version = "0.1.0-alpha.15.1"
 dependencies = [
  "rustix",
  "vtium-font",
@@ -551,7 +551,7 @@ dependencies = [
 
 [[package]]
 name = "vtium-term"
-version = "0.1.0-alpha.15"
+version = "0.1.0-alpha.15.1"
 dependencies = [
  "vtium-parse",
 ]
