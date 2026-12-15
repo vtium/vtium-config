@@ -701,7 +701,8 @@ impl Tui {
         std::fs::read_to_string(&self.err).unwrap_or_default()
     }
 
-    /// The screen after the latest step, from the player's step file.
+    /// The screen after the latest step, from the player's step file. The
+    /// fields file beside it, `step-NNNN.fields`, is not a screen.
     fn screen(&self) -> Option<String> {
         let mut steps: Vec<PathBuf> = std::fs::read_dir(&self.debug)
             .ok()?
@@ -710,7 +711,7 @@ impl Tui {
             .filter(|p| {
                 p.file_name()
                     .and_then(|n| n.to_str())
-                    .is_some_and(|n| n.starts_with("step-"))
+                    .is_some_and(|n| n.starts_with("step-") && n.ends_with(".txt"))
             })
             .collect();
         steps.sort();
@@ -1367,7 +1368,7 @@ impl Run<'_> {
         if let Some(last) = names.iter().rfind(|p| {
             p.file_name()
                 .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("step-"))
+                .is_some_and(|n| n.starts_with("step-") && n.ends_with(".txt"))
         }) {
             out.push(format!(
                 "{} as it reads now:\n{}",
