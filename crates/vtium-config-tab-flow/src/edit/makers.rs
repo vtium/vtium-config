@@ -520,9 +520,17 @@ fn picker_rect(model: &Model, stage: Stage, line: usize, p: &Picker, area: Rect)
 /// choices, the cursor's highlighted. While its picker is open, the
 /// cursor's choice says what the picker lists, and the picker's list box
 /// opens under it; while a value is typed after Other…, the value shows
-/// on the choice's row in place of the box.
-pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool) {
+/// on the choice's row in place of the box, and the function returns
+/// where the console's cursor goes, on the value's `_`.
+pub fn draw(
+    model: &Model,
+    m: &Maker,
+    buf: &mut Buffer,
+    area: Rect,
+    color: bool,
+) -> Option<Position> {
     let list = choices(m.stage, &looks(model));
+    let mut typing_at = None;
     let width = usize::from(area.width);
     let height = usize::from(area.height);
     let (at, first) = window(&list, m.line, height);
@@ -575,17 +583,24 @@ pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool)
             s.put(3, y, "○", dim);
             s.put(5, y, &fit(&c.label, label_w), role);
             let room = width.saturating_sub(dx).saturating_sub(1);
-            let about = match (&m.picker, cursor) {
+            let typed = match (&m.picker, cursor) {
                 (
                     Some(Picker {
                         typing: Some(t), ..
                     }),
                     true,
-                ) => super::entry(t, room),
-                (Some(p), true) => words::picker_about(p.key).to_owned(),
+                ) => Some(super::entry(t, room)),
+                _ => None,
+            };
+            let about = match (&typed, &m.picker, cursor) {
+                (Some(entry), ..) => entry.clone(),
+                (None, Some(p), true) => words::picker_about(p.key).to_owned(),
                 _ => c.about.clone(),
             };
             let x = s.put(dx, y, &fit(&about, room), dim);
+            if typed.is_some() {
+                typing_at = super::cursor_at(area, x, y);
+            }
             if c.make == Make::Filter("udev") && !(cursor && m.picker.is_some()) {
                 s.put(x.saturating_add(1), y, words::ADVANCED, dim);
             }
@@ -596,6 +611,7 @@ pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool)
         let rect = picker_rect(model, m.stage, m.line, p, area);
         p.list.draw(&Picks(&picks), buf, rect, color);
     }
+    typing_at
 }
 
 /// The full text behind the maker's highlighted choice, for F1: its

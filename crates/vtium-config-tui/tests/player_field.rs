@@ -349,3 +349,26 @@ fn each_fields_file_arrives_before_its_step_file() {
         );
     }
 }
+
+/// The New sheet's name being typed reads as the name typed, without the
+/// `_` the sheet draws after it, on which the console's cursor stands.
+/// The sheet offers `north`, a name no configuration has, and the macro
+/// types on after it.
+#[test]
+fn the_new_sheet_s_name_being_typed_reads_without_the_cursor() {
+    for size in SIZES {
+        let app = play("Click \"File\"\nChoose \"New\"\nType \"abc\"\n", size, None);
+        let screen = Screen::of(&app);
+        assert!(
+            screen.rows().iter().any(|r| r.contains("northabc_")),
+            "the sheet draws the cursor after the name: {:?}",
+            screen.rows()
+        );
+        assert_eq!(label::field(&screen, "Name").as_deref(), Ok("northabc"));
+        assert!(
+            label::fields(&screen).contains(&("Name".to_owned(), "northabc".to_owned())),
+            "{:?}",
+            label::fields(&screen)
+        );
+    }
+}

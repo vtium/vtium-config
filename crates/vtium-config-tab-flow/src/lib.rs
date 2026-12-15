@@ -324,6 +324,7 @@ impl Tab<Shared, Action, Command> for FlowTab {
     fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         self.viewer.set(area);
         let model = self.model(shared);
+        let mut cursor = None;
         let buf = frame.buffer_mut();
         match &self.level {
             Level::Page => {
@@ -344,12 +345,19 @@ impl Tab<Shared, Action, Command> for FlowTab {
             Level::Info(obj) => info::draw(&model.flow, &model.doc, obj, buf, area, self.color),
             Level::Others => inputs::draw_others(&model.flow, buf, area, self.color),
             Level::Label { obj, typed } => {
-                edit::labels::draw(&model, obj, typed, buf, area, self.color);
+                cursor = edit::labels::draw(&model, obj, typed, buf, area, self.color);
             }
             Level::Card(card) => {
-                edit::card::draw(shared, &model, &self.state.new, card, buf, area, self.color);
+                cursor =
+                    edit::card::draw(shared, &model, &self.state.new, card, buf, area, self.color);
             }
-            Level::Maker(maker) => edit::makers::draw(&model, maker, buf, area, self.color),
+            Level::Maker(maker) => {
+                cursor = edit::makers::draw(&model, maker, buf, area, self.color);
+            }
+        }
+        // the console's cursor on the `_` of a value being typed
+        if let Some(at) = cursor {
+            frame.set_cursor_position(at);
         }
     }
 

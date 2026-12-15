@@ -37,7 +37,7 @@ use vtium_config_widgets::tab::Choices;
 use vtium_settings::looks::BuiltinLook;
 
 use super::plan;
-use super::{Typed, entry, is_enter, typing, verb, words};
+use super::{Typed, cursor_at, entry, is_enter, typing, verb, words};
 use crate::page::Model;
 use crate::page::colors::marked;
 use crate::page::draw::Sheet;
@@ -702,6 +702,8 @@ fn position(x: usize, y: usize) -> Position {
 /// Draws the card `card` into `area`: its heading, its lines, what the
 /// highlighted line means, how the rest of the path changes, and what the
 /// terminal draws; with the list box under its line, while it is open.
+/// Returns where the console's cursor goes while a value is typed, on
+/// the entry's `_`.
 pub fn draw(
     shared: &Shared,
     model: &Model,
@@ -710,10 +712,9 @@ pub fn draw(
     buf: &mut Buffer,
     area: Rect,
     color: bool,
-) {
-    let Some(path) = path_of(card, new, model) else {
-        return;
-    };
+) -> Option<Position> {
+    let path = path_of(card, new, model)?;
+    let mut cursor = None;
     let editor = card.editor();
     let all = lines(&path, editor);
     let width = usize::from(area.width);
@@ -756,7 +757,8 @@ pub fn draw(
         );
         match (&card.open, here) {
             (Open::Typing(t), true) => {
-                s.put(VALUE_X, y, &entry(t, value_room), row);
+                let x = s.put(VALUE_X, y, &entry(t, value_room), row);
+                cursor = cursor_at(area, x, y);
             }
             (_, true) if inline(line) => {
                 let c = choices(model, &path, line);
@@ -817,6 +819,7 @@ pub fn draw(
         let rect = list_rect(card, list, &c, all.len(), area);
         list.draw(&c, buf, rect, color);
     }
+    cursor
 }
 
 /// The terminal's subflow under its card, from row `y`: its look's font
