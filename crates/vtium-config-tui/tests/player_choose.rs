@@ -22,13 +22,14 @@ mod common;
 
 use std::borrow::Cow;
 
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::style::{Modifier, Style};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::ui::{Action, Carries, Command, Request, Shared};
 use vtium_config_macro::parse;
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Size};
+use vtium_config_tui::player::debug::Debug;
 use vtium_config_tui::player::label::{self, Screen};
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
@@ -196,6 +197,12 @@ impl Tab<Shared, Action, Command> for Looks {
         let lit = card.list.is_none() && card.typing.is_none();
         for (i, line) in lines.iter().enumerate() {
             row(frame, area, i, &format!("{line:<40}"), lit && i == card.at);
+        }
+        // the console's cursor on the `_` after the name being typed, as
+        // the Settings tab puts it on the `_` after a value being typed
+        if let Some(t) = &card.typing {
+            let x = area.x + 12 + u16::try_from(t.chars().count()).expect("a column");
+            frame.set_cursor_position(Position::new(x, area.y));
         }
         // Join's cursor, underlined, from its mark to the end of its words
         let x = area.x
@@ -734,15 +741,75 @@ fn choose_for_fails_on_a_value_the_field_does_not_offer() {
 
 #[test]
 fn erase_empties_the_text_being_typed() {
-    // the name being typed ends with its cursor, _
+    // the name being typed reads without the cursor `_` drawn after it
     let keys = passes_through(&[
-        ("Alt+L\nChoose \"New\"\n", &[("Name", "new-look_")]),
-        ("Erase\nExpect At looks.look.typing\n", &[("Name", "_")]),
+        ("Alt+L\nChoose \"New\"\n", &[("Name", "new-look")]),
+        ("Erase\nExpect At looks.look.typing\n", &[("Name", "")]),
         ("Type \"big2\"\nEnter\n", &[("Name", "big2")]),
     ]);
     // eight characters, and the Backspace that changed nothing
     let backspaces = "Backspace ".repeat(9);
     assert_eq!(keys, format!("Alt+L n {backspaces}b i g 2 Enter"));
+}
+
+#[test]
+fn a_name_that_ends_in_an_underscore_keeps_it() {
+    // The cursor is the `_` the console's cursor stands on, so the `_`
+    // typed before it is the name's, while it is typed and once it is kept.
+    passes_through(&[
+        (
+            "Alt+L\nChoose \"New\"\nErase\nType \"big_\"\n",
+            &[("Name", "big_")],
+        ),
+        ("Enter\nExpect At looks.look\n", &[("Name", "big_")]),
+    ]);
+}
+
+/// Plays `text` on `app` as [`play_on`] does, with debug mode writing
+/// to `dir`: how the run went.
+fn play_debug(app: &mut App, text: &str, dir: &std::path::Path) -> Outcome {
+    let m = parse(text).expect("the macro parses");
+    let mut options = Options::new("t.vtmacro", Pace::Off);
+    options.debug = Some(Debug::create(dir).expect("the folder"));
+    let mut player = Player::new(&m, options).expect("the macro is played");
+    for n in 0.. {
+        assert!(n < 10_000, "the macro does not end");
+        match player.rested(app) {
+            Next::Event(event) => {
+                let _ = app.event(event);
+            }
+            Next::Pause(_) => {}
+            Next::Idle | Next::Leave(_) => break,
+        }
+    }
+    player.outcome().clone()
+}
+
+#[test]
+fn the_fields_file_holds_the_line_being_typed_even_while_it_is_empty() {
+    for size in SIZES {
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("player-choose-typed-{}x{}", size.0, size.1));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut app = app(size);
+        let outcome = play_debug(&mut app, "Alt+L\nChoose \"New\"\nErase\n", &dir);
+        assert_eq!(outcome, Outcome::Passed);
+        // the step file of line 3, Erase, and the read in process agree
+        let file = std::fs::read_to_string(dir.join("step-0003.fields")).expect("the fields file");
+        assert!(file.lines().any(|l| l == "Name\t"), "{file:?}");
+        let fields = label::fields(&Screen::of(&app));
+        assert!(
+            fields.contains(&("Name".to_owned(), String::new())),
+            "{fields:?}"
+        );
+        let (outcome, _) = play_on(&mut app, "Type \"big2\"\n");
+        assert_eq!(outcome, Outcome::Passed);
+        let fields = label::fields(&Screen::of(&app));
+        assert!(
+            fields.contains(&("Name".to_owned(), "big2".to_owned())),
+            "{fields:?}"
+        );
+    }
 }
 
 #[test]

@@ -39,7 +39,7 @@
 //!   the viewer only, from the screen as the view draws it.
 
 use ratatui_core::backend::TestBackend;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::style::Modifier;
 use ratatui_core::terminal::Terminal;
 use vtium_config_macro::{Character, Key as MacroKey, KeyPress, Mods};
@@ -63,6 +63,9 @@ struct Cell {
 pub struct Screen {
     cells: Vec<Vec<Cell>>,
     viewer: Rect,
+    /// Where the view puts the console's cursor, if it shows one: after
+    /// the text being typed, or on the `_` the view draws there.
+    cursor: Option<Position>,
 }
 
 impl Screen {
@@ -77,7 +80,9 @@ impl Screen {
         // a test backend cannot fail
         let Ok(mut terminal) = Terminal::new(TestBackend::new(size.cols, size.rows));
         let _ = terminal.draw(|f| view::draw(app, f));
-        let buf = terminal.backend().buffer();
+        let backend = terminal.backend();
+        let cursor = backend.cursor_visible().then(|| backend.cursor_position());
+        let buf = backend.buffer();
         let a = buf.area;
         let cells = (a.y..a.bottom())
             .map(|y| {
@@ -99,7 +104,11 @@ impl Screen {
                     .collect()
             })
             .collect();
-        Screen { cells, viewer }
+        Screen {
+            cells,
+            viewer,
+            cursor,
+        }
     }
 
     /// Each row as text, one symbol for each cell, so a wide character's
@@ -141,6 +150,29 @@ impl Screen {
             .filter(|(_, c)| !c.symbol.is_empty())
             .map(|(i, c)| (u16::try_from(i).unwrap_or(u16::MAX), c.symbol.as_str()))
             .collect()
+    }
+
+    /// The text of the row `y` from the column `x` as a field shows it:
+    /// the `_` the view draws for the console's cursor after a text being
+    /// typed reads as a blank. A `_` the cursor does not stand on is the
+    /// text's own.
+    fn field_text(&self, y: u16, x: u16, width: u16) -> String {
+        self.row_from(y, x, width)
+            .into_iter()
+            .map(|(cx, s)| {
+                if s == "_" && self.cursor == Some(Position::new(cx, y)) {
+                    " "
+                } else {
+                    s
+                }
+            })
+            .collect()
+    }
+
+    /// Whether the console's cursor stands on the row `y`, as it does on
+    /// the line being typed.
+    fn typed_on(&self, y: u16) -> bool {
+        self.cursor.is_some_and(|c| c.y == y)
     }
 
     /// The viewer's highlighted line: the first row of the viewer with a
@@ -465,12 +497,13 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
 /// line of choices, the one marked ●, and on any other line the text
 /// after the label, up to a drawn line, such as the `│` where a pane
 /// beside it begins. Either is read without the marks the view draws
-/// beside a value, such as the arrows `◂ ▸` of a highlighted line. The
-/// line is found as `Choose
-/// … For` finds its field, among the lines and boxes of the viewer, and
-/// a line inside a box is the box's, which reads by its first line. `Err`
-/// names the label where the viewer shows none, and both lines where it
-/// shows two.
+/// beside a value, such as the arrows `◂ ▸` of a highlighted line, or the
+/// `_` it draws for the console's cursor after a text being typed, so a
+/// line being typed reads as the text typed, empty before any is. The
+/// line is found as `Choose … For` finds its field, among the lines and
+/// boxes of the viewer, and a line inside a box is the box's, which reads
+/// by its first line. `Err` names the label where the viewer shows none,
+/// and both lines where it shows two.
 pub fn field(screen: &Screen, label: &str) -> Result<String, String> {
     let found = one(viewer_hits(screen, label), label, words::VIEWER)?
         .ok_or_else(|| words::no_field(label))?;
@@ -496,11 +529,7 @@ pub fn field(screen: &Screen, label: &str) -> Result<String, String> {
             .map(|c| c.text)
             .unwrap_or_default());
     }
-    let text: String = screen
-        .row_from(y, x, width)
-        .into_iter()
-        .map(|(_, s)| s)
-        .collect();
+    let text = screen.field_text(y, x, width);
     let rest = after(&gapped(&text), label).unwrap_or_default();
     let rest = rest.split(drawn_line).next().unwrap_or_default();
     let rest = rest.trim_start_matches(|c: char| c == ':' || c == GAP || c.is_whitespace());
@@ -560,8 +589,10 @@ fn bare(text: &str) -> String {
 /// Each field the viewer shows, in the order of its rows, with its label
 /// and the value [`field`] reads for that label. A line or a box's first
 /// line is a field where its words, after its marks, run up to two
-/// spaces, or up to a choice marked ● or ○, and a value follows. A label
-/// that two lines begin with reads as no field, as [`field`] reads it.
+/// spaces, or up to a choice marked ● or ○, and a value follows. The line
+/// the console's cursor stands on, the line being typed, is a field with
+/// nothing typed as well, and its value is then empty. A label that two
+/// lines begin with reads as no field, as [`field`] reads it.
 pub fn fields(screen: &Screen) -> Vec<(String, String)> {
     let v = screen.viewer;
     let boxes = screen.boxes();
@@ -582,15 +613,16 @@ pub fn fields(screen: &Screen) -> Vec<(String, String)> {
     }
     lines.sort_by_key(|(y, _)| *y);
     let mut out: Vec<(String, String)> = Vec::new();
-    for (_, text) in lines {
-        let Some(label) = label_of(&text) else {
+    for (y, text) in lines {
+        let typed = screen.typed_on(y);
+        let Some(label) = label_of(&text, typed) else {
             continue;
         };
         if out.iter().any(|(l, _)| *l == label) {
             continue;
         }
         if let Ok(value) = field(screen, &label)
-            && !value.is_empty()
+            && (typed || !value.is_empty())
         {
             out.push((label, value));
         }
@@ -600,8 +632,9 @@ pub fn fields(screen: &Screen) -> Vec<(String, String)> {
 
 /// The label of a line that shows a field: its words after its marks, up
 /// to two spaces or to a choice marked ● or ○, where more follows before
-/// a drawn line.
-fn label_of(text: &str) -> Option<String> {
+/// a drawn line, or, on the line being typed (`typed`), where nothing
+/// does yet.
+fn label_of(text: &str, typed: bool) -> Option<String> {
     let mut rest = text.trim_start();
     // the marks before the first word, such as ▸, ● or │, each then a space
     while let Some((mark, after)) = rest.split_once(' ')
@@ -617,7 +650,7 @@ fn label_of(text: &str) -> Option<String> {
         .min()?;
     let (label, value) = rest.split_at(end);
     let label = label.trim_end();
-    (!label.is_empty() && !value.trim().is_empty()).then(|| label.to_owned())
+    (!label.is_empty() && (typed || !value.trim().is_empty())).then(|| label.to_owned())
 }
 
 /// Whether `c` draws a line, as the `│` where a pane beside a line begins,
