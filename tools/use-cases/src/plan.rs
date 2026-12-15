@@ -2,7 +2,9 @@
 //! macro lines, checks that the screen offers a key with its label, shell
 //! commands and restarts of vtium, the checks at the step each follows,
 //! and the points a person must look at. A macro line in a plan acts: the
-//! plan writes no `Expect` step, and the runner judges each check.
+//! plan makes no check of the case a macro step, and the runner judges
+//! each check. A played macro's `Expect At` lines pass through as points
+//! the player waits for.
 
 use std::path::Path;
 
