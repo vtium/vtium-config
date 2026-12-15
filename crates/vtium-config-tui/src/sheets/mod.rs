@@ -211,8 +211,10 @@ impl Sheet {
         }
     }
 
-    /// Draws the sheet into `buf` where `placed` says.
-    pub fn draw(&self, buf: &mut Buffer, placed: &Placed, color: bool) {
+    /// Draws the sheet into `buf` where `placed` says. Returns where the
+    /// console's cursor goes while a name is typed in the sheet: on the
+    /// `_` drawn after the name.
+    pub fn draw(&self, buf: &mut Buffer, placed: &Placed, color: bool) -> Option<Position> {
         if let Some(frame) = &placed.frame {
             frame.draw(buf, color);
         }
@@ -220,12 +222,13 @@ impl Sheet {
             Sheet::Find(f) => f.draw(buf, placed.inner, color),
             Sheet::About(a) => a.draw(buf, placed.inner, color),
             Sheet::Problems(p) => p.draw(buf, placed.inner, color),
-            Sheet::New(n) => n.draw(buf, placed.inner, color),
-            Sheet::Manage(m) => m.draw(buf, placed.inner, color),
+            Sheet::New(n) => return n.draw(buf, placed.inner, color),
+            Sheet::Manage(m) => return m.draw(buf, placed.inner, color),
             Sheet::Save(s) => s.draw(buf, placed.inner, color),
             Sheet::Changes(c) => c.draw(buf, placed.inner, color),
             Sheet::Version(v) => v.draw(buf, placed.inner, color),
         }
+        None
     }
 }
 
@@ -344,6 +347,16 @@ fn bar_row(buf: &mut Buffer, area: Rect, y: u16, role: Role, color: bool) {
 /// two, and a vowel sign stays with its letter, as the screen draws them.
 pub(crate) fn cut(text: &str, width: usize) -> String {
     vtium_config_widgets::canvas::fit(text, width)
+}
+
+/// Where the console's cursor goes on the line `shown` being typed, which
+/// [`put`] drew on the row `y` of `area` up to the column `end` it
+/// returned: the cell of the `_` that ends the line, and none where the
+/// line was cut before it.
+pub(crate) fn cursor_at(area: Rect, y: u16, end: u16, shown: &str) -> Option<Position> {
+    let x = end.checked_sub(1)?;
+    (shown.ends_with('_') && x < area.width && y < area.height)
+        .then(|| Position::new(area.x.saturating_add(x), area.y.saturating_add(y)))
 }
 
 #[cfg(test)]

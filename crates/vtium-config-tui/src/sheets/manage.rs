@@ -18,7 +18,7 @@
 //!   rename` and `draft rm` rename and delete on the command line.
 
 use ratatui_core::buffer::Buffer;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::document::desk::words as desk;
 use vtium_config_core::store;
 use vtium_config_core::ui::{Action, Shared};
@@ -256,9 +256,12 @@ impl Manage {
     }
 
     /// Draws the list into `area`: a configuration a line, its state and
-    /// the open one's mark, then where they live and the note.
-    pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) {
+    /// the open one's mark, then where they live and the note. Returns
+    /// where the console's cursor goes while a name is typed: on the `_`
+    /// after it.
+    pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) -> Option<Position> {
         let rows = usize::from(area.height);
+        let mut cursor = None;
         let list = rows.saturating_sub(FOOT);
         let top = window(self.kept.len(), list, Some(self.at));
         let width = usize::from(area.width);
@@ -278,6 +281,7 @@ impl Manage {
             } else {
                 Role::Row
             };
+            let typed = lit && self.typing.is_some();
             let line = match (&self.typing, lit) {
                 (Some(entry), true) => format!("{entry}_"),
                 _ => {
@@ -293,7 +297,11 @@ impl Manage {
                     format!("{:<NAME_COLUMNS$} {state:<18} {open}", kept.name)
                 }
             };
-            put(buf, area, 0, y, &super::cut(&line, width), role, color);
+            let shown = super::cut(&line, width);
+            let end = put(buf, area, 0, y, &shown, role, color);
+            if typed {
+                cursor = super::cursor_at(area, y, end, &shown);
+            }
         }
         let foot_y = u16::try_from(list).unwrap_or(u16::MAX);
         put(
@@ -317,6 +325,7 @@ impl Manage {
                 color,
             );
         }
+        cursor
     }
 }
 

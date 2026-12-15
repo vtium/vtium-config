@@ -318,11 +318,16 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if let (Some(search), Some(area), false) = (search_shown(app), regions.search, find) {
         search::row::draw(search, buf, area, color);
     }
+    let mut cursor = None;
     for sheet in nav.sheets() {
-        sheet.draw(buf, &sheet.place(&regions), color);
+        cursor = sheet.draw(buf, &sheet.place(&regions), color).or(cursor);
     }
     if let Some(menu) = &shown.menu {
         menu.layout.draw(buf, color);
+    }
+    // the console's cursor on the `_` of a name being typed in a sheet
+    if let Some(at) = cursor {
+        frame.set_cursor_position(at);
     }
 }
 
