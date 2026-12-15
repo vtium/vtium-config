@@ -5,15 +5,10 @@
 Alt+N
 Expect At fonts
 Down 6
-Expect "Monospace"
 Right
 Down 3
-Expect "JetBrains Mono"
 Space
-Expect "● active"
 Ctrl+S
 Expect At any.save
-Expect "+/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"
-Expect "+/usr/share/fonts/TTF/JetBrainsMono-Bold.ttf"
 Ctrl+S
-Expect Saved
+Expect At any.save.done

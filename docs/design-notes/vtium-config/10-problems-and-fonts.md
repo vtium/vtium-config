@@ -49,7 +49,7 @@ Nothing is cut at the screen's edge. Where the check's words say what is missing
 
 ## `[f] Fix`
 
-Every problem offers its fix. `[f] Fix` on the action bar, Enter, or a click on the line plays the fix of the highlighted problem. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps one table from each kind of problem to its fix. Each fix is a short macro, a few keys and checks in the format of [chapter 11](11-macros.md), that goes to the place where the problem is solved. Where vtium-config can make the change itself, the macro makes it too. The fix for fonts that are installed but not active reads:
+Every problem offers its fix. `[f] Fix` on the action bar, Enter, or a click on the line plays the fix of the highlighted problem. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps one table from each kind of problem to its fix. Each fix is a short macro in the format of [chapter 11](11-macros.md): a few keys that go to the place where the problem is solved. Where vtium-config can make the change itself, the macro makes it too. Each fix ends with `Expect At` at the place it promises, so a fix that leaves the TUI anywhere else stops with a failure. The fix for fonts that are installed but not active reads:
 
 ```text
 # Fonts the configuration uses that are not active: the Fonts tab's
@@ -57,7 +57,7 @@ Every problem offers its fix. `[f] Fix` on the action bar, Enter, or a click on 
 Alt+N
 Expect At fonts
 A
-Expect "Activated"
+Expect At fonts
 ```
 
 *Marks: none. The macro file fonts-not-active.vtmacro, from vtium-config-core's table of fixes.*

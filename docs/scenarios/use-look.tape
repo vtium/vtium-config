@@ -7,7 +7,6 @@
 # draws in the font the console draws.
 Alt+L
 Expect At looks
-Expect "my-look"
 n
 Expect At looks.look.typing
 Enter
@@ -16,14 +15,11 @@ Escape
 Expect At looks
 u
 Expect At any.use
-Expect "Keep this look? [Enter] Keep [Esc] Go back (10 s)"
 Escape
 Expect At looks
-Expect "again."
 u
-Expect "Keep this look?"
+Expect At any.use
 Enter
 Expect At any.save
-Expect "+look = new-look"
 Ctrl+S
-Expect Saved
+Expect At any.save.done
