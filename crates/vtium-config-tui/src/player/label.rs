@@ -465,8 +465,8 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
 /// line of choices, the one marked ●, and on any other line the text
 /// after the label, up to a drawn line, such as the `│` where a pane
 /// beside it begins. Either is read without the marks the view draws
-/// beside a value, such as the arrows `◂ ▸` of a highlighted line
-/// ([`bare`]). The line is found as `Choose
+/// beside a value, such as the arrows `◂ ▸` of a highlighted line. The
+/// line is found as `Choose
 /// … For` finds its field, among the lines and boxes of the viewer, and
 /// a line inside a box is the box's, which reads by its first line. `Err`
 /// names the label where the viewer shows none, and both lines where it
