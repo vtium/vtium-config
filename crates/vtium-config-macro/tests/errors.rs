@@ -159,28 +159,28 @@ fn quoted_text_must_be_quoted_closed_and_alone() {
         msg("Click Mouse ''"),
         words::quoted_empty(label, "Click Mouse")
     );
-    assert_eq!(msg("Expect ''"), words::quoted_empty(text, "Expect"));
+    assert_eq!(msg("Choose ''"), words::quoted_empty(label, "Choose"));
     assert_eq!(
-        msg("Expect Not \"a"),
-        words::no_closing_quote(text, "Expect Not")
+        msg("Click Mouse \"a"),
+        words::no_closing_quote(label, "Click Mouse")
     );
 }
 
 #[test]
 fn a_label_reads_as_the_screen_does() {
-    let (text, label) = (words::QUOTED_TEXT, words::QUOTED_LABEL);
+    let label = words::QUOTED_LABEL;
     assert_eq!(msg("Click \" Save\""), words::label_spacing(label, "Click"));
     assert_eq!(
         msg("Click Mouse \"Save \""),
         words::label_spacing(label, "Click Mouse")
     );
     assert_eq!(
-        msg("Expect \"11  pt\""),
-        words::label_spacing(text, "Expect")
+        msg("Choose \"11  pt\""),
+        words::label_spacing(label, "Choose")
     );
     assert_eq!(
-        msg("Expect Not \"a\tb\""),
-        words::label_holds_tab(text, "Expect Not")
+        msg("Click \"a\tb\""),
+        words::label_holds_tab(label, "Click")
     );
 }
 
@@ -200,18 +200,16 @@ fn text_and_labels_have_a_longest() {
         words::label_too_long(words::QUOTED_LABEL, "Click")
     );
     assert_eq!(
-        msg(&format!("Expect \"{l}\"")),
-        words::label_too_long(words::QUOTED_TEXT, "Expect")
+        msg(&format!("Choose \"{l}\"")),
+        words::label_too_long(words::QUOTED_LABEL, "Choose")
     );
     assert!(parse(&format!("Click \"{}\"", "é".repeat(256))).is_ok());
 }
 
 #[test]
-fn expect_takes_one_of_its_forms() {
+fn expect_takes_at_and_a_place() {
     assert_eq!(msg("Expect"), words::EXPECT_TAKES);
     assert_eq!(msg("Expect Done"), words::EXPECT_TAKES);
-    assert_eq!(msg("Expect Not"), words::EXPECT_NOT_NEEDS_TEXT);
-    assert_eq!(msg("Expect Not At fonts"), words::EXPECT_NOT_NEEDS_TEXT);
     let at = words::expect_at_needs_place();
     for line in [
         "Expect At",
@@ -224,23 +222,71 @@ fn expect_takes_one_of_its_forms() {
     }
     assert_eq!(msg(&format!("Expect At {}", "a".repeat(65))), at);
     assert!(parse(&format!("Expect At {}", "a".repeat(64))).is_ok());
-    assert_eq!(
-        msg("Expect Saved now"),
-        words::expect_takes_nothing("Saved")
-    );
-    assert_eq!(
-        msg("Expect Unsaved 1"),
-        words::expect_takes_nothing("Unsaved")
-    );
-    for line in [
-        "Expect Exited",
-        "Expect Exited 256",
-        "Expect Exited -1",
-        "Expect Exited 0 1",
-        "Expect Exited x",
-    ] {
-        assert_eq!(msg(line), words::EXPECT_EXITED_NEEDS_STATUS, "{line}");
+}
+
+/// Each of the five steps that left the grammar, as a macro could write
+/// it, with the form the refusal names.
+const CHECKS: [(&str, &str); 14] = [
+    ("Expect \"11 pt\"", "Expect \"TEXT\""),
+    ("Expect 'always active'", "Expect \"TEXT\""),
+    ("Expect `it's`", "Expect \"TEXT\""),
+    ("Expect ''", "Expect \"TEXT\""),
+    ("Expect Not \"problems\"", "Expect Not \"TEXT\""),
+    ("Expect Not", "Expect Not \"TEXT\""),
+    ("Expect Saved", "Expect Saved"),
+    ("Expect Saved now", "Expect Saved"),
+    ("Expect Unsaved", "Expect Unsaved"),
+    ("Expect Exited 0", "Expect Exited N"),
+    ("Expect Exited 255", "Expect Exited N"),
+    ("Expect Exited", "Expect Exited N"),
+    ("Expect\tSaved", "Expect Saved"),
+    ("  Expect   Unsaved  ", "Expect Unsaved"),
+];
+
+#[test]
+fn the_parser_refuses_each_step_that_checks_with_its_line() {
+    for (line, form) in CHECKS {
+        let text = format!("Alt+N\n# a comment\nExpect At fonts\n{line}\nEnter\n");
+        let e = parse(&text).expect_err(line);
+        assert_eq!(e.line(), 4, "{line}");
+        let message = words::check_in_a_case(form);
+        assert_eq!(e.message(), message, "{line}");
+        assert_eq!(e.to_string(), format!("line 4: {message}"), "{line}");
+        assert_eq!(
+            e.in_file("old.vtmacro").to_string(),
+            format!("old.vtmacro:4: {message}"),
+            "{line}"
+        );
     }
+    // Each of the five forms is among the lines above.
+    for form in [
+        "Expect \"TEXT\"",
+        "Expect Not \"TEXT\"",
+        "Expect Saved",
+        "Expect Unsaved",
+        "Expect Exited N",
+    ] {
+        assert!(CHECKS.iter().any(|(_, f)| *f == form), "{form}");
+    }
+}
+
+#[test]
+fn the_refusal_says_a_check_belongs_in_an_acceptance_test_case() {
+    let message = words::check_in_a_case("Expect Saved");
+    assert!(message.starts_with("Expect Saved "), "{message}");
+    assert!(message.contains("acceptance test case"), "{message}");
+    assert!(message.contains("Expect At"), "{message}");
+}
+
+#[test]
+fn a_stream_refuses_a_step_that_checks_at_its_line() {
+    let mut r = std::io::Cursor::new("Alt+N\nExpect Saved\nEnter\n");
+    let mut p = Parser::new();
+    assert!(p.read(&mut r).expect("a line").is_ok());
+    let e = p.read(&mut r).expect("a line").expect_err("refused");
+    assert_eq!(e.line(), 2);
+    assert_eq!(e.message(), words::check_in_a_case("Expect Saved"));
+    assert!(p.read(&mut r).is_none());
 }
 
 #[test]

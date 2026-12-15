@@ -10,7 +10,8 @@
 //! the real machine on the scratch copy's own drafts, once the person
 //! pauses and again when Save saves. Save then names the command it would
 //! run and the files that command would change, and counts the document
-//! as saved, so `Expect Saved` holds after a Save. It changes nothing
+//! as saved, so the top row and the Save sheet say so after a Save, as
+//! they would after a real one. It changes nothing
 //! under `/etc`, and the walk of the fonts in use reads the batch as the
 //! saves would have left it. Install as a system font names what it would
 //! do and acts not at all.

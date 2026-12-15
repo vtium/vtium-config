@@ -5,8 +5,8 @@
 //! - ADR-1208 D6: the failure report and its keys from the start.
 
 use vtium_config_macro::{
-    Character, Count, Key, KeyPath, KeyPress, KeyStep, Label, Mods, Step, Text, failure_report,
-    parse, words,
+    Character, Count, Key, KeyPath, KeyPress, KeyStep, Mods, Step, Text, failure_report, parse,
+    words,
 };
 
 fn ch(mods: Mods, c: char) -> KeyPress {
@@ -78,28 +78,27 @@ fn a_key_path_reads_back_from_its_text() {
 
 #[test]
 fn failure_report_names_the_file_the_line_the_step_and_the_keys() {
-    let step = Step::Expect(vtium_config_macro::Expectation::Shows(
-        Label::new("always active").unwrap(),
-    ));
+    let step = parse("Expect At fonts").unwrap().steps()[0].clone();
+    let keys: KeyPath = "Alt+L Enter Down Down Enter Down Down".parse().unwrap();
     let report = failure_report(
-        "refuse-builtin.vtmacro",
-        6,
+        "fail.vtmacro",
+        7,
         &step,
-        "the screen does not show it.",
-        &record_path(),
+        "the TUI is at looks.look.list.",
+        &keys,
     );
     assert_eq!(
         report,
         format!(
-            "refuse-builtin.vtmacro:6: Expect \"always active\": the screen does not show it.\n{}",
-            words::keys_from_start("Alt+N Down Down Space")
+            "fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list.\n{}",
+            words::keys_from_start("Alt+L Enter Down Down Enter Down Down")
         )
     );
     let none = failure_report(
         "a.vtmacro",
         1,
         &step,
-        "the screen does not show it.",
+        "the TUI is at looks.",
         &KeyPath::new(),
     );
     let keys = words::keys_from_start(words::NO_KEY_YET);
