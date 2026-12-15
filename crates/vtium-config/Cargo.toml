@@ -109,7 +109,7 @@ proptest = { version = "=1.12.0", default-features = false, features = ["std", "
 proptest-state-machine = "=0.9.0"
 
 # The TUI's screens as text snapshots of ratatui's TestBackend, one per
-# node of the interface tree, provisional until the maintainer accepts the
+# node of the interface tree, unapproved until the maintainer approves the
 # layout. insta is Apache-2.0; a dev-dependency, so the release binary does
 # not change.
 insta = "=1.49.0"

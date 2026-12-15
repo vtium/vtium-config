@@ -1,7 +1,7 @@
 //! vtium-config speaks in the words of the software, never in a book's.
 //! The design notes describe the TUI as a book in chapters, and those
 //! words stay there. Every string vtium-config's crates can put on a
-//! screen, in a help page or in a message, every screen golden, and the
+//! screen, in a help page or in a message, every screen baseline, and the
 //! tables that the TUI's keys, bars and help are generated from use none
 //! of them.
 //!
@@ -219,11 +219,11 @@ fn no_screen_help_page_or_message_uses_a_book_s_words() {
     );
     assert!(
         pages.len() > 100,
-        "the screen goldens and the tables: {}",
+        "the screen baselines and the tables: {}",
         pages.len()
     );
     for path in &pages {
-        let text = std::fs::read_to_string(path).expect("a golden or a table");
+        let text = std::fs::read_to_string(path).expect("a baseline or a table");
         for (n, l) in text.lines().enumerate() {
             for w in literary(l) {
                 found.push(format!("{}:{}: {w}", path.display(), n + 1));

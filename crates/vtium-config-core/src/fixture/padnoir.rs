@@ -1,5 +1,5 @@
 //! The screen map's machine, as the old TUI's fixture holds it: the
-//! installed vtium.conf of the goldens that open a draft, with two heads,
+//! installed vtium.conf of the baselines that open a draft, with two heads,
 //! a look and three rules; the configuration workstation, which adds one
 //! line to that file and is not saved; a second configuration, spare, the
 //! same as the installed file; one version in the installed history; five
