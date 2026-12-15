@@ -508,8 +508,16 @@ fn play(sim: &mut Sim, name: &str, text: &str, before: Before, checks: &[Check])
 fn holds(app: &App, then: Then) -> Result<(), String> {
     let screen = Screen::of(app);
     let count = app.shared().document().count();
+    // the screen read as words with one space between each, so a text
+    // that wraps across rows still reads as one
+    let words = screen
+        .rows()
+        .iter()
+        .flat_map(|r| r.split_whitespace())
+        .collect::<Vec<_>>()
+        .join(" ");
     let why = match then {
-        Then::Shows(text) if screen.shows(text) => return Ok(()),
+        Then::Shows(text) if words.contains(text) => return Ok(()),
         Then::Shows(text) => format!("the screen does not show {text:?}"),
         Then::Saved if count == 0 => return Ok(()),
         Then::Saved => format!("{count} changes wait to be saved"),

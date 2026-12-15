@@ -127,22 +127,6 @@ impl Screen {
             .collect()
     }
 
-    /// The whole screen read as words with one space between each, so a
-    /// text that wraps across rows still reads as one.
-    pub fn words(&self) -> String {
-        self.rows()
-            .iter()
-            .flat_map(|r| r.split_whitespace())
-            .collect::<Vec<_>>()
-            .join(" ")
-    }
-
-    /// Whether the screen shows `text`, read with one space between each
-    /// word.
-    pub fn shows(&self, text: &str) -> bool {
-        self.words().contains(text)
-    }
-
     /// The text of the row `y` from the column `x`, and the column each
     /// character starts at.
     fn row_from(&self, y: u16, x: u16, width: u16) -> Vec<(u16, &str)> {

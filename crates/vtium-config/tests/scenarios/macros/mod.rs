@@ -124,9 +124,9 @@ const CHECKS: &[(&str, usize, &str, &[Holds])] = &[
 fn judge(sim: &Sim, holds: Holds) -> Result<(), String> {
     let screen = Screen::of(&sim.app);
     match holds {
-        Shows(text) if screen.shows(text) => Ok(()),
+        Shows(text) if sim.shows(text) => Ok(()),
         Shows(text) => Err(format!("the screen does not show {text:?}")),
-        Lacks(text) if screen.shows(text) => Err(format!("the screen shows {text:?}")),
+        Lacks(text) if sim.shows(text) => Err(format!("the screen shows {text:?}")),
         Lacks(_) => Ok(()),
         Listed(name) if label::viewer_hits(&screen, name).is_empty() => {
             Err(format!("no line of the viewer begins with {name:?}"))

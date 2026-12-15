@@ -42,7 +42,6 @@ use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::found::{Fonts, Kind, Origin, Resource};
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
-use vtium_config_tui::player::label::Screen;
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
 use vtium_config_widgets::contract;
@@ -973,7 +972,7 @@ fn play_lines(
 fn judge(sim: &Sim, check: Tape) -> Result<(), String> {
     match check {
         Act(_) => Ok(()),
-        Shows(text) if Screen::of(&sim.app).shows(text) => Ok(()),
+        Shows(text) if sim.shows(text) => Ok(()),
         Shows(text) => Err(format!("the screen does not show {text:?}")),
         Saved => match sim.app.shared().document().count() {
             0 => Ok(()),

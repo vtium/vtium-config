@@ -568,6 +568,17 @@ impl Sim {
         rows(&self.draw())
     }
 
+    /// Whether the screen shows `text`, read with one space between each
+    /// word, so a text that wraps across rows still reads as one.
+    pub fn shows(&self, text: &str) -> bool {
+        self.screen()
+            .iter()
+            .flat_map(|r| r.split_whitespace())
+            .collect::<Vec<_>>()
+            .join(" ")
+            .contains(text)
+    }
+
     /// What the desk keeps as the open configuration's draft.
     pub fn draft(&self) -> Option<Content> {
         let shared = self.app.shared();
