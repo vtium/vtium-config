@@ -7,6 +7,7 @@
 mod card_lists;
 mod checks;
 mod explore;
+mod fields;
 mod fixes;
 mod macros;
 mod pairs;
