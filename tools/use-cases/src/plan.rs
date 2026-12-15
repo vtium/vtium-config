@@ -208,7 +208,7 @@ impl Plan {
                     step,
                 } => {
                     at = None;
-                    let actions = actions(step, root).map_err(|e| fail(&e))?;
+                    let actions = actions(step, root, &case.macros).map_err(|e| fail(&e))?;
                     if actions.first().is_some_and(Action::on_console) {
                         ends_a_save(steps.last()).map_err(|e| fail(&e))?;
                     }
@@ -411,13 +411,15 @@ fn label(s: &str) -> Result<vtium_config_macro::Label, String> {
     })
 }
 
-/// What the runner does for `step`.
+/// What the runner does for `step`, `macros` being the macros the case
+/// plays, by name, with their text.
 ///
 /// References:
 /// - ADR-1516 D3: the table of what each sentence becomes.
 /// - ADR-1518 D3: a `Press` step that names a label checks the label in
-///   the runner, which plays the key only when the screen offers it.
-fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
+///   the runner, which plays the key only when the screen offers it, and
+///   a step plays a macro by its name.
+fn actions(step: &Step, root: &Root, macros: &[(String, String)]) -> Result<Vec<Action>, String> {
     use vtium_config_macro::{Pause, Step as Macro, Text};
     let line = |m: Macro| Action::Macro(m.to_string());
     Ok(match step {
@@ -466,7 +468,65 @@ fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
         Step::Console { key, .. } => vec![Action::Trial, Action::Console(key.clone())],
         Step::Run(command) => vec![Action::Command(root.substitute(command))],
         Step::Restart => vec![Action::Restart],
+        Step::Play(name) => {
+            let (_, text) = macros.iter().find(|(n, _)| n == name).ok_or_else(|| {
+                format!("the macro {name} was not read: a case reads its macros from a checkout")
+            })?;
+            played(name, text)?
+        }
     })
+}
+
+/// The macro lines that play the macro `name` whose text is `text`: each
+/// of its steps that acts, as the macro format writes it, so the plan
+/// carries the macro as it stands and the runner plays its lines as it
+/// plays any other. A runner plays live from its first line, so the
+/// macro's own `Set Live` is left out. A fix whose text holds a
+/// placeholder, such as `{look}`, is refused: vtium-config fills it from
+/// the problem the fix answers, and no case plays such a fix yet.
+///
+/// References:
+/// - ADR-1518 D3: a step plays a macro file by its name, so a macro that a
+///   fix, a help page or a demonstration plays is tested as it stands.
+/// - ADR-1208 D11: a fix's placeholder, which its problem fills.
+fn played(name: &str, text: &str) -> Result<Vec<Action>, String> {
+    use vtium_config_macro::Step as Macro;
+    let parsed = vtium_config_macro::parse(text)
+        .map_err(|e| format!("the macro {name} does not parse: {e}"))?;
+    let mut out = Vec::new();
+    for step in parsed.steps() {
+        if !step.acts() || matches!(step, Macro::SetLive) {
+            continue;
+        }
+        let line = step.to_string();
+        if let Some(at) = placeholder(&line) {
+            return Err(format!(
+                "the macro {name} holds the placeholder {at}, which vtium-config fills from the problem a fix answers; a case cannot fill it"
+            ));
+        }
+        out.push(Action::Macro(line));
+    }
+    if out.is_empty() {
+        return Err(format!("the macro {name} has no step that acts"));
+    }
+    Ok(out)
+}
+
+/// The first placeholder in a macro line, a name of lowercase letters and
+/// hyphens in braces, as a fix writes `{look}` or `{font-set}`.
+fn placeholder(line: &str) -> Option<&str> {
+    let mut rest = line;
+    while let Some(open) = rest.find('{') {
+        let after = &rest[open + 1..];
+        if let Some(close) = after.find('}') {
+            let inner = &after[..close];
+            if !inner.is_empty() && inner.chars().all(|c| c.is_ascii_lowercase() || c == '-') {
+                return Some(&rest[open..open + close + 2]);
+            }
+        }
+        rest = after;
+    }
+    None
 }
 
 /// The macro step that presses the key a case names, such as `Esc`, `y`,

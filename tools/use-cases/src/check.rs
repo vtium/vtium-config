@@ -26,6 +26,19 @@ pub enum Check {
     /// `exited STATUS`: vtium-config's exit status, or `None` for
     /// `exited no`, while it still runs.
     Exited(Option<u8>),
+    /// `field "LABEL" shows "VALUE"`: the value of the field that the
+    /// line labelled LABEL shows, as the player finds it on the latest
+    /// screen and writes it to the step's fields file. The marks after the
+    /// value, words with no letter or digit such as the ◂ ▸ of a
+    /// highlighted line, are not part of it.
+    Field { label: String, value: String },
+    /// `changes wait to be saved` or `no change waits to be saved`: the top
+    /// row's count of the changes not saved, which lies outside the
+    /// viewer, so a field cannot read it. `true` when changes wait.
+    Waiting(bool),
+    /// `command exited STATUS`: the exit status of the last command the
+    /// case ran.
+    CommandExited(u8),
     /// `nothing changed`: the draft, the installed files and the console
     /// are as they were at the start. Every "Check if" case ends with it.
     Unchanged,
@@ -150,6 +163,14 @@ impl Check {
                 ),
             }),
             ["nothing", "changed"] => Check::Unchanged,
+            ["field", ..] => field(rest)?,
+            ["changes", "wait", "to", "be", "saved"] => Check::Waiting(true),
+            ["no", "change", "waits", "to", "be", "saved"] => Check::Waiting(false),
+            ["command", "exited", status] => Check::CommandExited(
+                status
+                    .parse()
+                    .map_err(|_| "command exited takes a status, 0 to 255")?,
+            ),
             [f, verb @ ("has" | "lacks"), ..] => Check::File(FileCheck::Text {
                 file: file(f)?,
                 has: *verb == "has",
@@ -194,6 +215,32 @@ impl Check {
             _ => return Err(format!("an unknown check: {rest}")),
         })
     }
+}
+
+/// The check `field "LABEL" shows "VALUE"`, `rest` being the words after
+/// `check`. The label and the value each stand in double quotes, and
+/// neither holds one.
+fn field(rest: &str) -> Result<Check, String> {
+    const FORM: &str = "field \"LABEL\" shows \"VALUE\"";
+    let quoted = |s: &str| -> Option<(String, String)> {
+        let inner = s.strip_prefix('"')?;
+        let (text, after) = inner.split_once('"')?;
+        (!text.trim().is_empty()).then(|| (text.to_owned(), after.to_owned()))
+    };
+    let after = rest
+        .trim()
+        .strip_prefix("field ")
+        .ok_or_else(|| FORM.to_owned())?;
+    let (label, after) = quoted(after.trim_start()).ok_or_else(|| FORM.to_owned())?;
+    let after = after
+        .trim_start()
+        .strip_prefix("shows ")
+        .ok_or_else(|| FORM.to_owned())?;
+    let (value, after) = quoted(after.trim_start()).ok_or_else(|| FORM.to_owned())?;
+    if !after.trim().is_empty() {
+        return Err(format!("{FORM}, with nothing after the value"));
+    }
+    Ok(Check::Field { label, value })
 }
 
 /// The fact a `console` check names.

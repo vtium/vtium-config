@@ -42,7 +42,22 @@ pub struct Case {
     pub draft: Draft,
     /// The lines of the steps and the checks, `When` and `Then`, in order.
     pub lines: Vec<Line>,
+    /// The macros the case's `Play the macro` steps play, by name, with
+    /// their text, as [`Case::read_macros`] reads them from a checkout.
+    pub macros: Vec<(String, String)>,
 }
+
+/// The folders under the top of the repository where `Play the macro
+/// NAME.` finds `NAME.vtmacro`: the fixes that vtium-config offers for a
+/// problem, and the macros of the scenario tests. A name must name a file
+/// of exactly one of them. The player's own test macros, the macro
+/// format's fuzz seeds, the review book's chapters and the how-to guide's
+/// tapes test the player, the format or a page, and are not played by a
+/// case.
+pub const MACRO_FOLDERS: [&str; 2] = [
+    "crates/vtium-config-core/src/fixes",
+    "crates/vtium-config/tests/scenarios/macros",
+];
 
 /// The three kinds of task a case can be.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -307,6 +322,7 @@ impl Case {
             devices: Vec::new(),
             draft: Draft::FromInstalled,
             lines: Vec::new(),
+            macros: Vec::new(),
         };
         // the block an indented line belongs to: a file's text, or the
         // draft's
@@ -513,6 +529,50 @@ impl Case {
         }
         Ok(case)
     }
+
+    /// Reads the macro of each `Play the macro NAME.` step from the
+    /// checkout whose top is `repo`: the file `NAME.vtmacro` in one of
+    /// [`MACRO_FOLDERS`]. A name that no folder holds, or that two hold,
+    /// fails the case at the step's line, naming the name and the folders.
+    pub fn read_macros(&mut self, repo: &Path) -> Result<(), String> {
+        for line in &self.lines {
+            let Entry::Step {
+                step: Step::Play(name),
+                ..
+            } = &line.entry
+            else {
+                continue;
+            };
+            if self.macros.iter().any(|(n, _)| n == name) {
+                continue;
+            }
+            let fail = |why: String| format!("{}:{}: {why}", self.name, line.number);
+            let found: Vec<std::path::PathBuf> = MACRO_FOLDERS
+                .iter()
+                .map(|folder| repo.join(folder).join(format!("{name}.vtmacro")))
+                .filter(|path| path.is_file())
+                .collect();
+            let path = match found.as_slice() {
+                [path] => path,
+                [] => {
+                    return Err(fail(format!(
+                        "no macro is named {name}: none of {} holds {name}.vtmacro",
+                        MACRO_FOLDERS.join(" and ")
+                    )));
+                }
+                _ => {
+                    return Err(fail(format!(
+                        "the macro {name} is ambiguous: both {} hold {name}.vtmacro",
+                        MACRO_FOLDERS.join(" and ")
+                    )));
+                }
+            };
+            let text = std::fs::read_to_string(path)
+                .map_err(|e| fail(format!("{}: {e}", path.display())))?;
+            self.macros.push((name.clone(), text));
+        }
+        Ok(())
+    }
 }
 
 /// `COLSxROWS` or `WxH` as two numbers.
@@ -539,8 +599,9 @@ fn under_root(path: &str) -> Result<String, String> {
 
 /// Reads every case under `cases`, a folder for each type of task, sorted
 /// by name. `repo` is the top of the repository, where a `see` line's page
-/// lives. A `see` line must name a case of the folder or a page that
-/// exists.
+/// and a played macro live. A `see` line must name a case of the folder or
+/// a page that exists, and each case reads the macros it plays
+/// ([`Case::read_macros`]).
 pub fn read_all(cases: &Path, repo: &Path) -> Result<Vec<Case>, String> {
     let list = |dir: &Path| -> Result<Vec<std::path::PathBuf>, String> {
         let mut paths = std::fs::read_dir(dir)
@@ -576,7 +637,9 @@ pub fn read_all(cases: &Path, repo: &Path) -> Result<Vec<Case>, String> {
             };
             let text =
                 std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-            found.push((Case::parse(&format!("{folder}/{stem}"), &text)?, text));
+            let mut case = Case::parse(&format!("{folder}/{stem}"), &text)?;
+            case.read_macros(repo)?;
+            found.push((case, text));
         }
     }
     found.sort_by(|(a, _), (b, _)| a.name.cmp(&b.name));

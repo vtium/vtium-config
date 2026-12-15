@@ -131,7 +131,9 @@ impl Call {
                 Unmapped::Unreadable(_) => Usage(why),
             }
         })?;
-        Case::parse(&case.name, &mapped).map_err(Usage)
+        let mut mapped = Case::parse(&case.name, &mapped).map_err(Usage)?;
+        mapped.macros = case.macros;
+        Ok(mapped)
     }
 }
 

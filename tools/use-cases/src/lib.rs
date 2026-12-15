@@ -6,7 +6,8 @@
 //!
 //! - [`read_all`] reads every case of the cases' folder, and
 //!   [`Case::parse`] reads one. A case that does not read fails with its
-//!   file and line.
+//!   file and line. [`Case::read_macros`] reads the macros a case plays by
+//!   name from a checkout, which [`read_all`] does for each case.
 //! - [`Plan::of`] turns a case into its plan: the machine's files written
 //!   out in full, the steps as macro lines, shell commands and restarts of
 //!   vtium, the checks at the step each follows, and the points a person
@@ -21,6 +22,10 @@
 //!   [`unchanged`] judges that the files are as they were at the start.
 //!   Both runners judge the files with this code, so a key's value on a
 //!   head, and the head a device reaches, mean the same in each.
+//! - [`judge_screen`] judges a check of a field, from the fields file the
+//!   player writes beside a step's screen, and of the top row's count of
+//!   the changes not saved, for the stand-in runner. Tier 3's runner reads
+//!   them the same way in Python.
 //!
 //! The README beside this crate describes the case format, the plan and
 //! the program.
@@ -32,18 +37,23 @@
 //! - ADR-1516 D8: the `look-for` line.
 //! - ADR-1516, its second probe: the cases' devices map onto the guest's.
 //! - ADR-1518 D2: the acceptance test case's three parts, and its folder.
-//! - ADR-1518 D3: the runner checks a `Press` step's label.
+//! - ADR-1518 D3: the runner checks a `Press` step's label, and a step
+//!   plays a macro by its name.
+//! - ADR-1518 D2, D4: the checks of a field, of the changes not saved and
+//!   of a command's exit status.
 
 mod case;
 mod check;
 mod guest;
 mod judge;
 mod plan;
+mod reads;
 mod step;
 
-pub use case::{CARD, Case, Device, Draft, Entry, Kind, Line, NO_PATH, read_all};
+pub use case::{CARD, Case, Device, Draft, Entry, Kind, Line, MACRO_FOLDERS, NO_PATH, read_all};
 pub use check::{Check, Fact, FileCheck, Section, Which};
 pub use guest::{Unmapped, on_guest};
 pub use judge::{Files, judge, unchanged};
 pub use plan::{Action, Plan, PlanCheck, PlanStep, Root};
+pub use reads::judge_screen;
 pub use step::Step;
