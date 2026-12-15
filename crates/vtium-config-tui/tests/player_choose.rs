@@ -29,6 +29,7 @@ use vtium_config_core::ui::{Action, Carries, Command, Request, Shared};
 use vtium_config_macro::parse;
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Size};
+use vtium_config_tui::player::label::{self, Screen};
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
 use vtium_config_widgets::input;
@@ -429,17 +430,22 @@ impl Run {
     }
 }
 
-/// Plays `text` on the Looks tab at `size`, as the port's loop asks the
-/// player for each step once the TUI rests.
-fn play(text: &str, (cols, rows): (u16, u16)) -> Run {
+/// The TUI of these tests at `size`, on the Fonts and the Looks tab.
+fn app((cols, rows): (u16, u16)) -> App {
     let tabs: Vec<BoxTab> = vec![Box::new(Fonts), Box::new(Looks::new())];
-    let mut app = App::new(tabs, Machine::Map.shared(), Size::grid(cols, rows), true);
+    App::new(tabs, Machine::Map.shared(), Size::grid(cols, rows), true)
+}
+
+/// Plays `text` on `app` from the screen it shows, as the port's loop
+/// asks the player for each step once the TUI rests: how the run went,
+/// and its keys.
+fn play_on(app: &mut App, text: &str) -> (Outcome, String) {
     let m = parse(text).expect("the macro parses");
     let mut player =
         Player::new(&m, Options::new("t.vtmacro", Pace::Off)).expect("the macro is played");
     for n in 0.. {
         assert!(n < 10_000, "the macro does not end");
-        match player.rested(&app) {
+        match player.rested(app) {
             Next::Event(event) => {
                 let _ = app.event(event);
             }
@@ -447,32 +453,64 @@ fn play(text: &str, (cols, rows): (u16, u16)) -> Run {
             Next::Idle | Next::Leave(_) => break,
         }
     }
-    Run {
-        outcome: player.outcome().clone(),
-        keys: player.path().to_string(),
-        app,
+    (player.outcome().clone(), player.path().to_string())
+}
+
+/// Plays `text` on the Looks tab at `size`.
+fn play(text: &str, size: (u16, u16)) -> Run {
+    let mut app = app(size);
+    let (outcome, keys) = play_on(&mut app, text);
+    Run { outcome, keys, app }
+}
+
+/// A macro to play, and the fields the screen then shows: each field's
+/// label and its value.
+type Part<'a> = (&'a str, &'a [(&'a str, &'a str)]);
+
+/// Plays `parts` at each size one after another on one TUI, each from
+/// the screen the one before it ended on. Checks that every step passed,
+/// and that once each part has played, each of its fields shows its
+/// value. Gives the keys from the start, which are the same at each
+/// size.
+fn passes_through(parts: &[Part<'_>]) -> String {
+    let mut keys = Vec::new();
+    for size in SIZES {
+        let mut app = app(size);
+        let mut pressed: Vec<String> = Vec::new();
+        for (text, fields) in parts {
+            let (outcome, part_keys) = play_on(&mut app, text);
+            pressed.extend(part_keys.split_whitespace().map(str::to_owned));
+            assert_eq!(
+                outcome,
+                Outcome::Passed,
+                "{}x{}: keys from the start: {}",
+                size.0,
+                size.1,
+                pressed.join(" ")
+            );
+            let screen = Screen::of(&app);
+            for (field, value) in *fields {
+                assert_eq!(
+                    label::field(&screen, field).as_deref(),
+                    Ok(*value),
+                    "{}x{}: {field} after {text:?}:\n{}",
+                    size.0,
+                    size.1,
+                    screen.rows().join("\n")
+                );
+            }
+        }
+        keys.push(pressed.join(" "));
     }
+    keys.dedup();
+    assert_eq!(keys.len(), 1, "{keys:?}");
+    keys.remove(0)
 }
 
 /// Plays `text` at each size, checks that every step passed, and gives
 /// the keys from the start, which are the same at each size.
 fn passes(text: &str) -> String {
-    let mut keys = Vec::new();
-    for size in SIZES {
-        let run = play(text, size);
-        assert_eq!(
-            run.outcome,
-            Outcome::Passed,
-            "{}x{}: keys from the start: {}",
-            size.0,
-            size.1,
-            run.keys
-        );
-        keys.push(run.keys);
-    }
-    keys.dedup();
-    assert_eq!(keys.len(), 1, "{keys:?}");
-    keys.remove(0)
+    passes_through(&[(text, &[])])
 }
 
 /// The first line of the report of a run that fails at each size, and
@@ -494,7 +532,10 @@ fn fails(text: &str) -> (String, String) {
 
 #[test]
 fn choose_highlights_a_line_and_presses_enter() {
-    let keys = passes("Alt+L\nChoose \"big\"\nExpect At looks.look\nExpect \"Name big\"\n");
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nExpect At looks.look\n",
+        &[("Name", "big")],
+    )]);
     assert_eq!(keys, "Alt+L Down Enter");
 }
 
@@ -507,7 +548,10 @@ fn choose_presses_a_button_by_its_key() {
 #[test]
 fn choose_passes_over_a_tab_s_name_where_click_goes_to_the_tab() {
     // The look Fonts shares its name with the Fonts tab.
-    let keys = passes("Alt+L\nChoose \"Fonts\"\nExpect At looks.look\nExpect \"Name Fonts\"\n");
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"Fonts\"\nExpect At looks.look\n",
+        &[("Name", "Fonts")],
+    )]);
     assert_eq!(keys, "Alt+L Down Down Enter");
     let keys = passes("Alt+L\nClick \"Fonts\"\nExpect At fonts\n");
     assert_eq!(keys, "Alt+L Alt+n");
@@ -517,21 +561,25 @@ fn choose_passes_over_a_tab_s_name_where_click_goes_to_the_tab() {
 fn choose_picks_a_row_marked_with_a_choice_s_mark_by_its_label() {
     // Font set's list box: its rows begin with ● or ○ inside its box, and
     // proof is below the rows shown, so the highlight moves down to it
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nDown\nEnter\nExpect At looks.look.list\nChoose \"proof\"\nExpect At looks.look\nExpect \"Font set proof\"\n",
-    );
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nDown\nEnter\nExpect At looks.look.list\nChoose \"proof\"\nExpect At looks.look\n",
+        &[("Font set", "proof")],
+    )]);
     assert_eq!(keys, "Alt+L Down Enter Down Enter Down Down Enter");
     // ● marks the font set chosen, so the row of terminus begins with it
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nDown\nEnter\nChoose \"none\"\nChoose \"Font set\"\nChoose \"terminus\"\nExpect \"Font set terminus\"\n",
-    );
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nDown\nEnter\nChoose \"none\"\nChoose \"Font set\"\nChoose \"terminus\"\n",
+        &[("Font set", "terminus")],
+    )]);
     assert_eq!(
         keys,
         "Alt+L Down Enter Down Enter Up Enter Enter Down Enter"
     );
     // Size's choices are lines of the viewer marked ● and ○
-    let keys =
-        passes("Alt+L\nChoose \"big\"\nChoose \"Size\"\nChoose \"10 pt\"\nExpect \"Size 10 pt\"\n");
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nChoose \"Size\"\nChoose \"10 pt\"\n",
+        &[("Size", "10 pt")],
+    )]);
     assert_eq!(keys, "Alt+L Down Enter Down Down Enter Up Up Enter");
 }
 
@@ -574,18 +622,20 @@ fn choose_fails_on_a_label_the_screen_does_not_show() {
 fn choose_for_picks_in_a_list_box_and_scrolls_it_both_ways() {
     // terminus is chosen; unifont is below the three rows shown, and the
     // highlight moves down until it is in sight
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nChoose \"unifont\" For \"Font set\"\nExpect At looks.look\nExpect \"Font set unifont\"\n",
-    );
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nChoose \"unifont\" For \"Font set\"\nExpect At looks.look\n",
+        &[("Font set", "unifont")],
+    )]);
     assert_eq!(
         keys,
         "Alt+L Down Enter Down Enter Down Down Down Down Enter"
     );
     // from unifont, none is above the rows shown: the highlight moves
     // down to the end of the list, and then up until none is in sight
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nChoose \"unifont\" For \"Font set\"\nChoose \"none\" For \"Font set\"\nExpect \"Font set none, from vtium.conf\"\n",
-    );
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nChoose \"unifont\" For \"Font set\"\nChoose \"none\" For \"Font set\"\n",
+        &[("Font set", "none, from vtium.conf")],
+    )]);
     assert!(keys.ends_with("Enter Down Up Up Up Up Up Enter"), "{keys}");
 }
 
@@ -594,17 +644,19 @@ fn choose_picks_a_choice_of_a_list_box_never_a_row_under_another_choice() {
     // laptop's list box row has card0 eDP-1 under it, which begins with
     // the name of the choice card0: the highlight moves past it, from
     // choice to choice, to card0
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nChoose \"card0\" For \"Display\"\nExpect At looks.look\nExpect \"Display card0\"\n",
-    );
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nChoose \"card0\" For \"Display\"\nExpect At looks.look\n",
+        &[("Display", "card0")],
+    )]);
     assert_eq!(
         keys,
         "Alt+L Down Enter Down Down Down Down Down Enter Down Down Enter"
     );
     // Choose among the rows of the list box once it is open
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nChoose \"Display\"\nChoose \"card0\"\nExpect \"Display card0\"\n",
-    );
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nChoose \"Display\"\nChoose \"card0\"\n",
+        &[("Display", "card0")],
+    )]);
     assert_eq!(
         keys,
         "Alt+L Down Enter Down Down Down Down Down Enter Down Down Enter"
@@ -613,17 +665,27 @@ fn choose_picks_a_choice_of_a_list_box_never_a_row_under_another_choice() {
 
 #[test]
 fn choose_for_steps_a_line_of_choices_right_or_left() {
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nChoose \"char\" For \"Wrap\"\nExpect \"Wrap ○ none ○ word ● char\"\nChoose \"none\" For \"Wrap\"\nExpect \"Wrap ● none ○ word ○ char\"\nChoose \"none\" For \"Wrap\"\n",
-    );
+    // the third Choose finds none chosen already and presses nothing
+    let keys = passes_through(&[
+        (
+            "Alt+L\nChoose \"big\"\nChoose \"char\" For \"Wrap\"\n",
+            &[("Wrap", "char")],
+        ),
+        ("Choose \"none\" For \"Wrap\"\n", &[("Wrap", "none")]),
+        ("Choose \"none\" For \"Wrap\"\n", &[("Wrap", "none")]),
+    ]);
     assert_eq!(keys, "Alt+L Down Enter Down Down Down Right Left Left");
 }
 
 #[test]
 fn choose_for_moves_a_line_s_cursor_and_enter_sets_the_choice_under_it() {
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nChoose \"beside\" For \"Join\"\nExpect \"Join ○ above ○ below ● beside\"\nChoose \"below\" For \"Join\"\nExpect \"Join ○ above ● below ○ beside\"\n",
-    );
+    let keys = passes_through(&[
+        (
+            "Alt+L\nChoose \"big\"\nChoose \"beside\" For \"Join\"\n",
+            &[("Join", "beside")],
+        ),
+        ("Choose \"below\" For \"Join\"\n", &[("Join", "below")]),
+    ]);
     assert_eq!(
         keys,
         "Alt+L Down Enter Down Down Down Down Right Right Enter Left Enter"
@@ -632,9 +694,10 @@ fn choose_for_moves_a_line_s_cursor_and_enter_sets_the_choice_under_it() {
 
 #[test]
 fn choose_for_picks_among_lines_where_enter_opens_no_list_box() {
-    let keys = passes(
-        "Alt+L\nChoose \"big\"\nChoose \"10 pt\" For \"Size\"\nExpect At looks.look\nExpect \"Size 10 pt\"\n",
-    );
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nChoose \"10 pt\" For \"Size\"\nExpect At looks.look\n",
+        &[("Size", "10 pt")],
+    )]);
     assert_eq!(keys, "Alt+L Down Enter Down Down Enter Up Up Enter");
 }
 
@@ -671,9 +734,12 @@ fn choose_for_fails_on_a_value_the_field_does_not_offer() {
 
 #[test]
 fn erase_empties_the_text_being_typed() {
-    let keys = passes(
-        "Alt+L\nChoose \"New\"\nExpect \"Name new-look_\"\nErase\nExpect At looks.look.typing\nExpect Not \"new-look\"\nType \"big2\"\nEnter\nExpect \"Name big2\"\n",
-    );
+    // the name being typed ends with its cursor, _
+    let keys = passes_through(&[
+        ("Alt+L\nChoose \"New\"\n", &[("Name", "new-look_")]),
+        ("Erase\nExpect At looks.look.typing\n", &[("Name", "_")]),
+        ("Type \"big2\"\nEnter\n", &[("Name", "big2")]),
+    ]);
     // eight characters, and the Backspace that changed nothing
     let backspaces = "Backspace ".repeat(9);
     assert_eq!(keys, format!("Alt+L n {backspaces}b i g 2 Enter"));
