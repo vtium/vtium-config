@@ -312,10 +312,10 @@ fn a_fix_whose_step_fails_in_the_session_says_why_in_one_line_with_the_report_be
         playing.outcome()
     );
     let said = app.shared().message.clone().expect("a line");
-    assert_eq!(said.line, words::failed("the TUI is at looks."));
+    assert_eq!(said.line, words::failed("vtium-config is at looks."));
     let more = said.more.expect("the report behind F1");
     assert!(
-        more.starts_with("font-fails-trust.vtmacro:4: Expect At fonts: the TUI is at looks."),
+        more.starts_with("font-fails-trust.vtmacro:4: Expect At fonts: vtium-config is at looks."),
         "{more}"
     );
     assert_eq!(

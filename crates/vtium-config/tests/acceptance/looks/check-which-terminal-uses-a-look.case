@@ -28,10 +28,10 @@ When
 2. Highlight small.
 Then
 at small is highlighted
-check screen shows "used by the terminal console"
+check screen shows "used by the head console"
 
 When
 3. Highlight big.
 Then
 at big is highlighted
-check screen shows "used by no terminal"
+check screen shows "used by no head"

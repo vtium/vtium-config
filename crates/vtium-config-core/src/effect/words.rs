@@ -23,7 +23,7 @@ use super::{Offer, Parts};
 pub fn takes_effect(parts: Parts) -> Vec<String> {
     let mut out = Vec::new();
     if !parts.system {
-        out.push("The vtium on each VT does not read this folder, so nothing restarts.".to_owned());
+        out.push("No console restarts. vtium does not read this folder.".to_owned());
         return out;
     }
     let read: Vec<&str> = [

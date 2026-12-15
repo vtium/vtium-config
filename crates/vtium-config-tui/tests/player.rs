@@ -671,7 +671,7 @@ fn a_failing_expect_at_names_its_line_and_the_keys_that_replay_to_its_screen() {
             let mut lines = report.lines();
             assert_eq!(
                 lines.next(),
-                Some("fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list."),
+                Some("fail.vtmacro:7: Expect At fonts: vtium-config is at looks.look.list."),
                 "{what}"
             );
             assert_eq!(
@@ -1426,9 +1426,10 @@ fn the_message_row_names_a_failure_and_f1_opens_its_report() {
     screens(
         "player-failure",
         Mode::ScratchCopy,
-        &vtium_config_tui::player::words::failed(
-            "fail.vtmacro:7: Expect At looks: the TUI is at fonts.",
-        ),
+        &vtium_config_tui::player::words::failed(&format!(
+            "fail.vtmacro:7: Expect At looks: {}",
+            vtium_config_tui::player::words::is_at("fonts")
+        )),
         "fail.vtmacro:7",
     );
 }

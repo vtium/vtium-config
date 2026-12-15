@@ -284,7 +284,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 10,
                 "a",
-                Then::Shows("Using the version of 2026-11-27 09:00"),
+                Then::Shows("Restored the snapshot of 2026-11-27 09:00"),
             ),
             after(13, "Ctrl+S", Then::Saved),
         ],

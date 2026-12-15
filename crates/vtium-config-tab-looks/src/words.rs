@@ -240,14 +240,14 @@ pub fn look_gone(name: &str) -> String {
     format!("The look {name} is no longer in the configuration. [Esc] goes back.")
 }
 
-/// Which terminals draw a look.
-pub fn drawn_by(terminals: &[String]) -> String {
-    match terminals {
-        [] => "used by no terminal".to_owned(),
-        [one] => format!("used by the terminal {one}"),
+/// Which heads draw a look.
+pub fn drawn_by(heads: &[String]) -> String {
+    match heads {
+        [] => "used by no head".to_owned(),
+        [one] => format!("used by the head {one}"),
         many => {
             let names = many.join(", ");
-            format!("used by the terminals {names}")
+            format!("used by the heads {names}")
         }
     }
 }
@@ -286,7 +286,7 @@ pub fn user(look: Option<&str>) -> String {
 /// The preview's title under the card where this terminal shows no
 /// pictures: in a vtium console, over the console's own text in its
 /// current font.
-pub const SAMPLE_TITLE: &str = "as the console draws it";
+pub const SAMPLE_TITLE: &str = "drawn in the console's current font";
 
 /// The preview's title under a look's card while it holds the picture of
 /// the sample drawn with the look.

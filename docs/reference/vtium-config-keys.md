@@ -183,11 +183,11 @@ The Flow tab: CONFIGURATION, NEW PATH and PARTS.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | pick | Picks the highlighted part into NEW PATH, or takes it out. |
+| Space | pick | Picks the highlighted part into NEW ROUTE, or takes it out. |
 | Enter | open | Opens the highlighted box: a part's detail, a path's card, a template's part maker, or the list of other inputs. |
-| a | add path | Adds the path in NEW PATH to the configuration. |
-| e | revise | Takes the highlighted path out of the configuration into NEW PATH, to change it. On a box that is not a path, it says how to choose one. |
-| Esc | clear | Clears NEW PATH. If you were revising a path, the path leaves the configuration. While NEW PATH is empty, says that there is nothing to clear. |
+| a | add route | Adds the path in NEW ROUTE to the configuration. |
+| e | revise | Takes the highlighted path out of the configuration into NEW ROUTE, to change it. On a box that is not a path, it says how to choose one. |
+| Esc | clear | Clears NEW ROUTE. If you were revising a path, the path leaves the configuration. While NEW ROUTE is empty, says that there is nothing to clear. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
@@ -210,7 +210,7 @@ The Flow tab: CONFIGURATION, NEW PATH and PARTS.
 | PgUp | scroll | Scrolls up by a window. |
 | PgDn | scroll | Scrolls down by a window. |
 | d | read devices again | Reads the connected displays and input devices again. |
-| p | preview | Previews the complete path in NEW PATH on the console for 10 seconds, then vtium goes back. [k] pressed there keeps the path, as [a] adds it. In another terminal it says that a preview needs a vtium console. |
+| p | preview | Previews the complete path in NEW ROUTE on the console for 10 seconds, then vtium goes back. [k] pressed there keeps the path, as [a] adds it. In another terminal it says that a preview needs a vtium console. |
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |
 | Wheel up | - | Moves to the box above, as [Up] does. |
@@ -298,7 +298,7 @@ A part's narrowing choices: the narrower parts the part's detail offers to pick 
 | End | last | Goes to the last choice. |
 | PgUp | page up | Moves up by a page, as far as the label line. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the part narrowed to the highlighted choice into NEW PATH, and closes the detail. |
+| Enter | pick | Picks the part narrowed to the highlighted choice into NEW ROUTE, and closes the detail. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -331,7 +331,7 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
-| e | revise | Takes this path out of the configuration into NEW PATH, to change it. While NEW PATH holds another path, [e] says so and changes nothing. |
+| e | revise | Takes this path out of the configuration into NEW ROUTE, to change it. While NEW ROUTE holds another path, [e] says so and changes nothing. |
 | Click | - | Does nothing until you close what is open with [Esc]. |
 | Wheel up | - | Acts as [Up] does in what is open. |
 | Wheel down | - | Acts as [Down] does in what is open. |
@@ -353,7 +353,7 @@ An added path's terminal card, in CONFIGURATION.
 | Left | choose | Steps the highlighted field to its choice before. |
 | Right | choose | Steps the highlighted field to its next choice. |
 | Enter | set | Sets the highlighted field to the choice under the cursor, or lets you type a value where that choice is typed, such as the new terminal's name or a login command. |
-| e | revise this path | Takes this path out of the configuration into NEW PATH, to change it. |
+| e | revise this path | Takes this path out of the configuration into NEW ROUTE, to change it. |
 | Esc | back, keep changes | Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
@@ -444,7 +444,7 @@ NEW PATH's terminal card: the new terminal's name, its settings, and the display
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
-| Enter | - | On the VTs, shows the VTs to choose from as a list box under the line. On a display or an input device, which the card lists one to a line, takes it out of NEW PATH. |
+| Enter | - | On the VTs, shows the VTs to choose from as a list box under the line. On a display or an input device, which the card lists one to a line, takes it out of NEW ROUTE. |
 | Enter | - | On the card's look, shows the looks to choose from as a list box under the line: the default look first, then the draft's looks. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |

@@ -217,7 +217,7 @@ fn use_this_version_loads_it_as_one_change_and_ctrl_z_brings_the_document_back()
         assert_eq!(
             message(&app),
             Some(format!(
-                "Using the version of {when}: one change, not saved. [Ctrl+Z] takes it back."
+                "Restored the snapshot of {when} as 1 change. Press [Ctrl+Z] to undo."
             ))
         );
         keys(&mut app, &["Ctrl-Z"]);
@@ -424,7 +424,7 @@ fn use_this_version_s_result_at_both_sizes_with_both_fixtures() {
             pick(app, 0);
             keys(app, &["a"]);
         },
-        &["Using the version of 2026-", "not saved"],
+        &["Restored the snapshot of 2026-", "as 1 change"],
     );
 }
 

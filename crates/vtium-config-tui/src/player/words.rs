@@ -72,7 +72,7 @@ pub fn ended(file: &str, line: usize) -> String {
 /// The message row after a step failed: the report's first line, and F1
 /// for the rest.
 pub fn failed(first: &str) -> String {
-    format!("{first} [F1] says more.")
+    format!("{first} Press [F1] for more.")
 }
 
 /// The heading in a failure report over the screen as it was, which
@@ -85,9 +85,9 @@ pub fn step_ok(file: &str, line: usize, step: &impl Display) -> String {
     format!("{file}:{line}: {step}: ok")
 }
 
-/// Why `Expect At` failed: the TUI is at the node `at`.
+/// Why `Expect At` failed: vtium-config is at the node `at`.
 pub fn is_at(at: &str) -> String {
-    format!("the TUI is at {at}.")
+    format!("vtium-config is at {at}.")
 }
 
 /// Why a step failed after the TUI exited with `status`: every step

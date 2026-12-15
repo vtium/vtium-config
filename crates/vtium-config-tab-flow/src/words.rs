@@ -1,5 +1,5 @@
 //! What the Flow tab says on screen: the page's headings and the words in
-//! its boxes, NEW PATH's status, the notes under CONFIGURATION, the
+//! its boxes, NEW ROUTE's status, the notes under CONFIGURATION, the
 //! information screen of a path's display or input, a part's detail with
 //! its label and its choices, the box and list of the other inputs, the
 //! message line's sentences for what Enter, Space and the keys of the page
@@ -17,7 +17,7 @@
 //! - crates/AGENTS.md, strings on screen, rules 7 and 8: one line where a
 //!   paragraph was, and keys in brackets.
 //! - ADR-1403 D7: the page's headings, the words of the parts and of
-//!   NEW PATH's status, and the part makers' templates.
+//!   NEW ROUTE's status, and the part makers' templates.
 
 use crate::parts::Stage;
 
@@ -28,19 +28,19 @@ pub const FLOW: &str = "Flow";
 /// holds.
 pub const CONFIGURATION: &str = "CONFIGURATION";
 /// The heading of the path being built, and the name the messages give it.
-pub const NEW_PATH: &str = "NEW PATH";
+pub const NEW_PATH: &str = "NEW ROUTE";
 /// The heading of the section that lists the parts a path can take.
 pub const PARTS: &str = "PARTS";
 /// The heading of a path's column of displays, and of PARTS' displays.
 pub const DISPLAYS: &str = "DISPLAYS";
-/// The heading of a path's column of terminals, and of PARTS' terminals.
-pub const TERMINALS: &str = "TERMINALS";
+/// The heading of a path's column of heads, and of PARTS' heads.
+pub const TERMINALS: &str = "HEADS";
 /// The heading of a path's column of inputs, and of PARTS' inputs.
 pub const INPUTS: &str = "INPUTS";
 /// The heading of PARTS' looks.
 pub const LOOKS: &str = "LOOKS";
 
-/// The mark on the rule above NEW PATH, while NEW PATH stays at the
+/// The mark on the rule above NEW ROUTE, while NEW ROUTE stays at the
 /// viewer's foot and `n` paths of CONFIGURATION lie whole under it.
 pub fn more_paths(n: usize) -> String {
     match n {
@@ -49,7 +49,7 @@ pub fn more_paths(n: usize) -> String {
     }
 }
 
-/// The mark on the rule above NEW PATH, while NEW PATH stays at the
+/// The mark on the rule above NEW ROUTE, while NEW ROUTE stays at the
 /// viewer's foot over part of a path or a note of CONFIGURATION, and no
 /// path lies whole under it.
 pub const MORE_BELOW: &str = "↓ more below";
@@ -57,8 +57,8 @@ pub const MORE_BELOW: &str = "↓ more below";
 /// The policy, beside CONFIGURATION's heading.
 pub fn policy(policy: &str) -> &'static str {
     match policy {
-        "closed" => "policy closed: vtium ignores a keyboard no rule names",
-        _ => "policy open: a keyboard no rule names types into the active terminal",
+        "closed" => "policy closed: vtium ignores a keyboard that no rule names",
+        _ => "policy open: vtium sends a keyboard that no rule names to the active terminal",
     }
 }
 
@@ -141,11 +141,12 @@ fn display_count(n: usize) -> String {
 
 /// Under CONFIGURATION's paths, in place of [`waiting`]'s list, while
 /// every connected device is in a path.
-const EVERY_DEVICE_PLACED: &str = "Every connected device is in a path.";
+const EVERY_DEVICE_PLACED: &str = "Every connected device is in a route.";
 
 /// Under CONFIGURATION's paths while vtium-config cannot watch for devices
 /// that are plugged in.
-pub const NO_HOTPLUG: &str = "vtium-config is not watching for new devices: [d] reads them again.";
+pub const NO_HOTPLUG: &str =
+    "vtium-config cannot watch for new devices. Press [d] to read devices again.";
 
 /// The terminal part whose displays stay off and whose inputs are set
 /// aside: its title in a box and in the messages.
@@ -200,7 +201,7 @@ pub const TURNED_OFF: &str = "turned off";
 pub const SET_ASIDE: &str = "set aside";
 /// The second line of a part that waits in no path.
 pub const IN_NO_PATH: &str = "in no path";
-/// An empty place's second line in NEW PATH.
+/// An empty place's second line in NEW ROUTE.
 pub const EMPTY_PLACE: &str = "Choose… [Enter]";
 /// An empty place's second line where its box is too narrow for
 /// [`EMPTY_PLACE`], so the key keeps its brackets whole.
@@ -220,13 +221,13 @@ pub const BUILT_IN_LOOK: &str = "built-in look";
 pub fn template_add(stage: Stage) -> &'static str {
     match stage {
         Stage::Display => "Add display… [Enter]",
-        Stage::Terminal => "Add terminal… [Enter]",
+        Stage::Terminal => "Add head… [Enter]",
         Stage::Input => "Add input… [Enter]",
         Stage::Look => "Add look… [Enter]",
     }
 }
 
-/// The second line of NEW PATH's empty terminal: the name it will take.
+/// The second line of NEW ROUTE's empty terminal: the name it will take.
 pub fn new_terminal_named(name: &str) -> String {
     format!("new: {name}")
 }
@@ -432,16 +433,16 @@ pub const ROAMS: &str = "roams: it types into the active terminal";
 pub const REVISE_NOTE: &str = "What a path joins changes only when you revise it: [e].";
 /// The foot of a roaming input's information screen.
 pub const REVISE_ROAMING_NOTE: &str =
-    "[e] takes the roaming inputs into NEW PATH, and [a] adds them back.";
+    "[e] takes the roaming inputs into NEW ROUTE, and [a] adds them back.";
 
 // Messages: each one line at 80 columns. F1 opens a longer one's text.
 
-/// The message line when Esc finds NEW PATH empty.
-pub const NOTHING_TO_CLEAR: &str = "NEW PATH is empty, so [Esc] has nothing to clear.";
-/// The message line once Esc has emptied NEW PATH.
-pub const NEW_PATH_CLEARED: &str = "Cleared NEW PATH.";
-/// The message line for Space on an empty place in NEW PATH.
-pub const EMPTY_SPACE: &str = "This place in NEW PATH is empty: [Enter] chooses a part for it.";
+/// The message line when Esc finds NEW ROUTE empty.
+pub const NOTHING_TO_CLEAR: &str = "NEW ROUTE is empty, so [Esc] has nothing to clear.";
+/// The message line once Esc has emptied NEW ROUTE.
+pub const NEW_PATH_CLEARED: &str = "Cleared NEW ROUTE.";
+/// The message line for Space on an empty place in NEW ROUTE.
+pub const EMPTY_SPACE: &str = "This place in NEW ROUTE is empty: [Enter] chooses a part for it.";
 
 /// The message line for Space on a template in PARTS.
 pub fn template_space(stage: Stage) -> &'static str {
@@ -468,7 +469,7 @@ pub const ACTIVE_MORE: &str = "\u{201c}Active terminal\u{201d} is the terminal i
 
 /// Enter on a new terminal in PARTS.
 pub fn new_terminal_about(name: &str) -> String {
-    format!("{name} is a new terminal: [Space] puts it in NEW PATH.")
+    format!("{name} is a new terminal: [Space] puts it in NEW ROUTE.")
 }
 
 /// The message line for Space on the box of other inputs.
@@ -478,15 +479,15 @@ pub const OTHERS_CANNOT: &str =
 pub const IN_DOCUMENT: &str = "This part is in a path of the configuration: [e] revises the path.";
 /// The message line for Space on a roaming input in CONFIGURATION.
 pub const IN_ROAMING: &str = "This input roams: [e] revises the roaming inputs.";
-/// The message line for Space on the new terminal that NEW PATH holds.
+/// The message line for Space on the new terminal that NEW ROUTE holds.
 pub const NEW_TERMINAL_SPACE: &str =
-    "The new terminal is in NEW PATH already: [Enter] opens its card.";
-/// Why NEW PATH refuses a display while it goes to Active terminal.
+    "The new terminal is in NEW ROUTE already: [Enter] opens its card.";
+/// Why NEW ROUTE refuses a display while it goes to Active terminal.
 pub const ACTIVE_NO_DISPLAY: &str =
     "Active terminal has no display of its own: take the displays out first.";
 /// What F1 opens behind [`ACTIVE_NO_DISPLAY`].
 pub const ACTIVE_NO_DISPLAY_MORE: &str = "\u{201c}Active terminal\u{201d} has no display of its own, since it is one of the other terminals at a time. Take the displays out of this path.";
-/// Why NEW PATH refuses No input while it goes to Active terminal or
+/// Why NEW ROUTE refuses No input while it goes to Active terminal or
 /// Nowhere.
 pub const NO_INPUT_NEEDS_TERMINAL: &str =
     "No input needs a terminal of its own: take out Active terminal or Nowhere.";
@@ -527,20 +528,20 @@ pub fn display_no_match_more(display: &str) -> String {
     )
 }
 
-/// A part taken out of NEW PATH.
+/// A part taken out of NEW ROUTE.
 pub fn piece_out(title: &str) -> String {
-    format!("Took {title} out of NEW PATH.")
+    format!("Took {title} out of NEW ROUTE.")
 }
 
-/// A special part picked into NEW PATH.
+/// A special part picked into NEW ROUTE.
 pub fn special_picked(title: &str) -> String {
-    format!("Picked {title} into NEW PATH.")
+    format!("Picked {title} into NEW ROUTE.")
 }
 
-/// The message line once Active terminal is picked into NEW PATH.
-pub const ACTIVE_PICKED: &str = "NEW PATH's inputs will type into the active terminal.";
-/// The message line once Active terminal is taken out of NEW PATH.
-pub const ACTIVE_UNPICKED: &str = "NEW PATH's inputs will type into a terminal of their own.";
+/// The message line once Active terminal is picked into NEW ROUTE.
+pub const ACTIVE_PICKED: &str = "NEW ROUTE's inputs will type into the active terminal.";
+/// The message line once Active terminal is taken out of NEW ROUTE.
+pub const ACTIVE_UNPICKED: &str = "NEW ROUTE's inputs will type into a terminal of their own.";
 
 /// A display or an input picked into a path to Nowhere.
 pub fn picked_aside(title: &str, display: bool) -> String {
@@ -551,21 +552,21 @@ pub fn picked_aside(title: &str, display: bool) -> String {
     }
 }
 
-/// The message line once a look is picked into NEW PATH, which had none.
+/// The message line once a look is picked into NEW ROUTE, which had none.
 pub fn look_picked(look: &str) -> String {
-    format!("NEW PATH uses the look {look}.")
+    format!("NEW ROUTE uses the look {look}.")
 }
 
-/// The message line once a look is picked into NEW PATH in place of the
+/// The message line once a look is picked into NEW ROUTE in place of the
 /// look `old` it had.
 pub fn look_instead(look: &str, old: &str) -> String {
-    format!("NEW PATH uses the look {look} in place of {old}.")
+    format!("NEW ROUTE uses the look {look} in place of {old}.")
 }
 
-/// The message line once the default look is picked into NEW PATH.
-pub const LOOK_DEFAULT: &str = "NEW PATH uses the default look.";
+/// The message line once the default look is picked into NEW ROUTE.
+pub const LOOK_DEFAULT: &str = "NEW ROUTE uses the default look.";
 
-/// A display or an input picked into NEW PATH: what was picked, with All
+/// A display or an input picked into NEW ROUTE: what was picked, with All
 /// mice and touchpads when it came along with All keyboards, whether it
 /// will roam, and what the path needs next. The line is short, and the
 /// full sentence is what F1 opens.
@@ -606,7 +607,7 @@ pub fn picked(
     )
 }
 
-/// What a path in NEW PATH needs next, after a display or an input is
+/// What a path in NEW ROUTE needs next, after a display or an input is
 /// picked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Next {
@@ -615,28 +616,28 @@ pub enum Next {
     Complete,
 }
 
-// NEW PATH's status, beside its heading.
+// NEW ROUTE's status, beside its heading.
 
-/// NEW PATH's status while it is empty.
-pub const PATH_EMPTY: &str = "Pick an input and a display, then [a] adds the path.";
-/// NEW PATH's status while it has inputs and no display.
+/// NEW ROUTE's status while it is empty.
+pub const PATH_EMPTY: &str = "Pick an input device and a display. Press [a] to add the route.";
+/// NEW ROUTE's status while it has inputs and no display.
 pub const PATH_NEEDS_DISPLAY: &str = "Add a display to finish this path.";
-/// NEW PATH's status once it can be added.
+/// NEW ROUTE's status once it can be added.
 pub const PATH_COMPLETE: &str = "This path is complete: [a] adds it.";
-/// NEW PATH's status once it holds displays and a terminal and no input.
+/// NEW ROUTE's status once it holds displays and a terminal and no input.
 pub const PATH_COMPLETE_DISPLAYS: &str =
     "Complete: only roaming inputs type into it, while it is active. [a] adds it.";
-/// NEW PATH's status once it holds No input.
+/// NEW ROUTE's status once it holds No input.
 pub const KIOSK_COMPLETE: &str = "Complete: nothing types into its terminal. [a] adds it.";
-/// NEW PATH's status while it goes to Nowhere and holds nothing else.
+/// NEW ROUTE's status while it goes to Nowhere and holds nothing else.
 pub const NONE_EMPTY: &str = "Pick the displays to turn off or the inputs to set aside.";
-/// NEW PATH's status once its path to Nowhere can be added.
+/// NEW ROUTE's status once its path to Nowhere can be added.
 pub const NONE_COMPLETE: &str =
     "Complete: its displays stay off and its inputs are set aside. [a] adds it.";
-/// NEW PATH's status once its path to Active terminal can be added.
+/// NEW ROUTE's status once its path to Active terminal can be added.
 pub const ACTIVE_COMPLETE: &str =
     "Complete: its inputs type into the active terminal. [a] adds it.";
-/// NEW PATH's status while it goes to Active terminal and holds no input.
+/// NEW ROUTE's status while it goes to Active terminal and holds no input.
 pub const ACTIVE_NEEDS_INPUT: &str = "Pick an input to type into the active terminal.";
 
 // `p`, which says what the terminal allows.
@@ -648,7 +649,7 @@ pub const PREVIEW_NOT_HERE: &str =
 /// terminal is.
 pub const PREVIEW_ASKING: &str =
     "Previewing a path needs a vtium console: vtium-config is still asking.";
-/// NEW PATH's status once its path is complete, on a vtium console where
+/// NEW ROUTE's status once its path is complete, on a vtium console where
 /// `p` previews it: `status`, the status that names `a`, and the preview.
 pub fn with_preview(status: &str) -> String {
     format!("{status} [p] tries it on the console for 10 s first.")

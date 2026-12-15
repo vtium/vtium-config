@@ -15,9 +15,11 @@ pub const NONE: &str = "No earlier version";
 /// Why there is none, beside that line.
 pub const NONE_WHY: &str = "no save replaced one yet";
 
-/// The message line after Use this version loaded the version of `when`.
+/// The message line after Use this version loaded the snapshot of
+/// `when` into the draft as one change. The top row says that the change
+/// is not saved, so the line leaves that out and fits 80 columns.
 pub fn used(when: &str) -> String {
-    format!("Using the version of {when}: one change, not saved. [Ctrl+Z] takes it back.")
+    format!("Restored the snapshot of {when} as 1 change. Press [Ctrl+Z] to undo.")
 }
 
 /// View changes' line on the version's sheet, after its key.
