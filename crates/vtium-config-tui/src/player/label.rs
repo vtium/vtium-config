@@ -19,6 +19,10 @@
 //! that holds a match decides, and two matches there are an error that
 //! names both.
 //!
+//! [`field`] reads the value a line of the viewer shows by its label,
+//! with the same finder, and [`fields`] lists every field of the viewer,
+//! which debug mode writes beside each step's screen.
+//!
 //! The finder reads the places from the App's own layout, the one the
 //! view draws and update reads clicks from, and reads the viewer's lines
 //! from the screen the view draws for the App's state. It never reads a
@@ -31,6 +35,8 @@
 //! - ADR-1206 D4: the one layout function and its places.
 //! - ADR-1516 D3: `Choose` and `Choose … For` resolve their labels
 //!   through the finder that `Click` uses.
+//! - ADR-1518 D2, "One field", and D4: a field read by its label, inside
+//!   the viewer only, from the screen as the view draws it.
 
 use ratatui_core::backend::TestBackend;
 use ratatui_core::layout::Rect;
@@ -167,9 +173,15 @@ impl Screen {
     /// pane beside it begins, so a pane's own marks count for nothing.
     pub fn choices(&self, y: u16) -> Option<Vec<Choice>> {
         let v = self.viewer;
+        self.choices_in(y, v.x, v.width)
+    }
+
+    /// The choices the row `y` shows marked ● and ○ between the columns
+    /// `x` and `x + width`, as [`Screen::choices`] reads them.
+    fn choices_in(&self, y: u16, x: u16, width: u16) -> Option<Vec<Choice>> {
         let cells = self.cells.get(usize::from(y))?;
         let mut out: Vec<Choice> = Vec::new();
-        for (x, s) in self.row_from(y, v.x, v.width) {
+        for (x, s) in self.row_from(y, x, width) {
             match s {
                 "│" => break,
                 "●" | "○" => out.push(Choice {
@@ -388,6 +400,12 @@ impl Found {
 /// spaces and the marks before its first word, with the spaces in `text`
 /// read as one.
 pub fn begins(text: &str, label: &str) -> bool {
+    after(text, label).is_some()
+}
+
+/// The text of `text` after `label`, where `text` begins with it as
+/// [`begins`] reads it, with the spaces in `text` read as one.
+fn after(text: &str, label: &str) -> Option<String> {
     let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut rest = flat.as_str();
     loop {
@@ -397,12 +415,12 @@ pub fn begins(text: &str, label: &str) -> bool {
                 .next()
                 .is_none_or(|c| c.is_whitespace() || ",.:;…·".contains(c))
         {
-            return true;
+            return Some(after.to_owned());
         }
         // a mark before the first word, such as ▸, ● or │, then a space
         match rest.split_once(' ') {
             Some((mark, after)) if !mark.chars().any(char::is_alphanumeric) => rest = after,
-            _ => return false,
+            _ => return None,
         }
     }
 }
@@ -441,6 +459,122 @@ fn named(text: &str) -> &str {
 /// on the top row, then in the viewer.
 pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
     look(app, screen, label, Among::Everything)?.ok_or_else(|| words::no_label(label))
+}
+
+/// The value that the line of the viewer labelled `label` shows: on a
+/// line of choices, the one marked ●, and on any other line the text
+/// after the label, up to a drawn line, such as the `│` where a pane
+/// beside it begins. The line is found as `Choose
+/// … For` finds its field, among the lines and boxes of the viewer, and
+/// a line inside a box is the box's, which reads by its first line. `Err`
+/// names the label where the viewer shows none, and both lines where it
+/// shows two.
+pub fn field(screen: &Screen, label: &str) -> Result<String, String> {
+    let found = one(viewer_hits(screen, label), label, words::VIEWER)?
+        .ok_or_else(|| words::no_field(label))?;
+    let (y, x, width) = match found.place {
+        Place::Box { row } => {
+            let area = screen
+                .boxes()
+                .into_iter()
+                .find(|b| b.area.y == row)
+                .map_or(Rect::default(), |b| b.area);
+            (
+                row.saturating_add(1),
+                area.x.saturating_add(1),
+                area.width.saturating_sub(2),
+            )
+        }
+        _ => (found.cell.1, screen.viewer.x, screen.viewer.width),
+    };
+    if let Some(choices) = screen.choices_in(y, x, width) {
+        return Ok(choices
+            .into_iter()
+            .find(|c| c.chosen)
+            .map(|c| c.text)
+            .unwrap_or_default());
+    }
+    let text: String = screen
+        .row_from(y, x, width)
+        .into_iter()
+        .map(|(_, s)| s)
+        .collect();
+    let rest = after(&text, label).unwrap_or_default();
+    let rest = rest.split(drawn_line).next().unwrap_or_default();
+    Ok(rest
+        .trim_start_matches(|c: char| c == ':' || c.is_whitespace())
+        .trim_end()
+        .to_owned())
+}
+
+/// Each field the viewer shows, in the order of its rows, with its label
+/// and the value [`field`] reads for that label. A line or a box's first
+/// line is a field where its words, after its marks, run up to two
+/// spaces, or up to a choice marked ● or ○, and a value follows. A label
+/// that two lines begin with reads as no field, as [`field`] reads it.
+pub fn fields(screen: &Screen) -> Vec<(String, String)> {
+    let v = screen.viewer;
+    let boxes = screen.boxes();
+    let mut lines: Vec<(u16, String)> = boxes
+        .iter()
+        .map(|b| (b.area.y.saturating_add(1), screen.box_label(b).1))
+        .collect();
+    for y in v.y..v.bottom() {
+        let line = screen.row_from(y, v.x, v.width);
+        let Some(x) = text_start(&line) else {
+            continue;
+        };
+        let pos = ratatui_core::layout::Position::new(x, y);
+        if boxes.iter().any(|b| b.area.contains(pos)) {
+            continue;
+        }
+        lines.push((y, line.into_iter().map(|(_, s)| s).collect()));
+    }
+    lines.sort_by_key(|(y, _)| *y);
+    let mut out: Vec<(String, String)> = Vec::new();
+    for (_, text) in lines {
+        let Some(label) = label_of(&text) else {
+            continue;
+        };
+        if out.iter().any(|(l, _)| *l == label) {
+            continue;
+        }
+        if let Ok(value) = field(screen, &label)
+            && !value.is_empty()
+        {
+            out.push((label, value));
+        }
+    }
+    out
+}
+
+/// The label of a line that shows a field: its words after its marks, up
+/// to two spaces or to a choice marked ● or ○, where more follows before
+/// a drawn line.
+fn label_of(text: &str) -> Option<String> {
+    let mut rest = text.trim_start();
+    // the marks before the first word, such as ▸, ● or │, each then a space
+    while let Some((mark, after)) = rest.split_once(' ')
+        && !mark.is_empty()
+        && !mark.chars().any(char::is_alphanumeric)
+    {
+        rest = after.trim_start();
+    }
+    let rest = rest.split(drawn_line).next().unwrap_or_default();
+    let end = [rest.find("  "), rest.find(['●', '○'])]
+        .into_iter()
+        .flatten()
+        .min()?;
+    let (label, value) = rest.split_at(end);
+    let label = label.trim_end();
+    (!label.is_empty() && !value.trim().is_empty()).then(|| label.to_owned())
+}
+
+/// Whether `c` draws a line, as the `│` where a pane beside a line begins,
+/// or the side of a box drawn beside it: a field's label and value end
+/// there.
+fn drawn_line(c: char) -> bool {
+    ('\u{2500}'..='\u{257f}').contains(&c)
 }
 
 /// The places a search for a label reaches.

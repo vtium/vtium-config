@@ -147,6 +147,12 @@ pub fn no_line_begins(label: &str) -> String {
     format!("no line of the viewer begins with {label:?}.")
 }
 
+/// Why a field read failed: no line or box of the viewer begins with
+/// `label`. A test runner shows it when a step reads a field.
+pub fn no_field(label: &str) -> String {
+    format!("the viewer shows no field labelled {label:?}.")
+}
+
 /// Why `Click` failed: no box of the viewer begins with `label`.
 pub fn no_box_begins(label: &str) -> String {
     format!("no box of the viewer begins with {label:?}.")

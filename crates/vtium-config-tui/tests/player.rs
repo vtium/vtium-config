@@ -879,8 +879,13 @@ fn debug_mode_writes_each_step_each_screenshot_and_the_failure() {
         [
             "failure.txt",
             "fonts.txt",
+            "step-0000.fields",
+            "step-0000.txt",
+            "step-0001.fields",
             "step-0001.txt",
+            "step-0002.fields",
             "step-0002.txt",
+            "step-0003.fields",
             "step-0003.txt"
         ]
     );
@@ -913,7 +918,7 @@ fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
     )
     .expect("a watch on the folder");
     let rows = vec!["a screen".to_owned(); 3];
-    d.step(1, &rows).expect("the step");
+    d.step(1, &rows, &[]).expect("the step");
     d.screenshot(
         &vtium_config_macro::Name::new("fonts").expect("a name"),
         &rows,
@@ -940,6 +945,7 @@ fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
     assert_eq!(
         seen,
         [
+            "renamed to step-0001.fields",
             "renamed to step-0001.txt",
             "renamed to fonts.txt",
             "renamed to failure.txt"
@@ -955,7 +961,15 @@ fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
         })
         .collect();
     files.sort();
-    assert_eq!(files, ["failure.txt", "fonts.txt", "step-0001.txt"]);
+    assert_eq!(
+        files,
+        [
+            "failure.txt",
+            "fonts.txt",
+            "step-0001.fields",
+            "step-0001.txt"
+        ]
+    );
     let step = std::fs::read_to_string(dir.join("step-0001.txt")).expect("a step");
     assert_eq!(step, "a screen\na screen\na screen\n");
 }
