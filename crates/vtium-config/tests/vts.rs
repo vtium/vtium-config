@@ -1088,10 +1088,13 @@ fn serve(run: &Path, vt: u16, answer: &'static str) -> std::thread::JoinHandle<S
     })
 }
 
-/// A run directory of the test's own, empty.
+/// A run directory of the test's own, empty. It lies under the system's
+/// temporary directory, not cargo's, because a stand-in control socket
+/// under it must fit the 108 bytes of a Unix socket address, as one under
+/// the real `/run/vtium` does, wherever cargo builds.
 fn run_dir(name: &str) -> PathBuf {
-    let run = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join("vts-run")
+    let run = std::env::temp_dir()
+        .join(format!("vtium-vts-{}", std::process::id()))
         .join(name);
     if run.exists() {
         std::fs::remove_dir_all(&run).expect("a fresh run directory");
