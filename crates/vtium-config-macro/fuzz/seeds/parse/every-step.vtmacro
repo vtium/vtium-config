@@ -3,18 +3,15 @@ Set Live
 
 Esc
 Ctrl+Alt+Shift+F12 3
+RCtrl+S
 Type 'say "hi"'
 Click "Save"
 Click Mouse "Save"
 Choose "New look"
 Choose 'mono' For "Font set"
 Erase
-Expect "11 pt"
-Expect Not "problems"
 Expect At looks.look
-Expect Saved
-Expect Unsaved
-Expect Exited 0
+Expect At any.save.done
 Sleep 500ms
 Sleep 2s
 Screenshot after-save

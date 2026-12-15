@@ -98,10 +98,10 @@ impl std::str::FromStr for KeyPath {
 /// ```
 /// use vtium_config_macro::{KeyPath, failure_report, parse};
 ///
-/// let m = parse("Expect \"always active\"").unwrap();
-/// let keys: KeyPath = "Alt+N Down Down Space".parse().unwrap();
-/// let report = failure_report("refuse-builtin.vtmacro", 6, &m.steps()[0], "the screen does not show it.", &keys);
-/// assert_eq!(report, "refuse-builtin.vtmacro:6: Expect \"always active\": the screen does not show it.\nKeys from the start: Alt+N Down Down Space");
+/// let m = parse("Expect At fonts").unwrap();
+/// let keys: KeyPath = "Alt+L Enter Down Down Enter Down Down".parse().unwrap();
+/// let report = failure_report("fail.vtmacro", 7, &m.steps()[0], "the TUI is at looks.look.list.", &keys);
+/// assert_eq!(report, "fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list.\nKeys from the start: Alt+L Enter Down Down Enter Down Down");
 /// ```
 ///
 /// References:

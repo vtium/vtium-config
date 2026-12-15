@@ -85,37 +85,13 @@ pub fn step_ok(file: &str, line: usize, step: &impl Display) -> String {
     format!("{file}:{line}: {step}: ok")
 }
 
-/// Why `Expect Saved` failed: `n` changes are not saved.
-pub fn not_saved(n: usize) -> String {
-    match n {
-        1 => "1 change is not saved.".to_owned(),
-        n => format!("{n} changes are not saved."),
-    }
-}
-
-/// Why `Expect Shows` failed.
-pub const DOES_NOT_SHOW: &str = "the screen does not show it.";
-
-/// Why `Expect Shows not` failed.
-pub const SHOWS: &str = "the screen shows it.";
-
 /// Why `Expect At` failed: the TUI is at the node `at`.
 pub fn is_at(at: &str) -> String {
     format!("the TUI is at {at}.")
 }
 
-/// Why `Expect Unsaved` failed.
-pub const ALL_SAVED: &str = "every change is saved.";
-
-/// Why `Expect Exited` failed while the TUI still runs.
-pub const NOT_EXITED: &str = "the TUI has not exited.";
-
-/// Why `Expect Exited` failed: the TUI exited with another `status`.
-pub fn exited_with(status: u8) -> String {
-    format!("the TUI exited with status {status}.")
-}
-
-/// Why a step that acts failed after the TUI exited with `status`.
+/// Why a step failed after the TUI exited with `status`: every step
+/// but a comment, a blank line and a `Sleep` fails once the TUI has left.
 pub fn has_exited(status: u8) -> String {
     format!("the TUI has exited, with status {status}.")
 }

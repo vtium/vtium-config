@@ -660,8 +660,9 @@ fn the_second_macro_of_adr_1208_plays_to_its_end() {
 }
 
 #[test]
-fn a_failing_expect_names_its_line_and_the_keys_that_replay_to_its_screen() {
-    let text = "Alt+L\nClick \"console\"\nEnter\nClick \"Size\"\nEnter\nClick \"11 pt\"\nExpect \"12 pt\"\n";
+fn a_failing_expect_at_names_its_line_and_the_keys_that_replay_to_its_screen() {
+    // The TUI rests in the look's card, not in Fonts, so line 7 fails.
+    let text = "Alt+L\nClick \"console\"\nEnter\nClick \"Size\"\nEnter\nClick \"11 pt\"\nExpect At fonts\n";
     for machine in Machine::BOTH {
         for size in SIZES {
             let what = format!("{} {}x{}", machine.name(), size.0, size.1);
@@ -670,7 +671,7 @@ fn a_failing_expect_names_its_line_and_the_keys_that_replay_to_its_screen() {
             let mut lines = report.lines();
             assert_eq!(
                 lines.next(),
-                Some("fail.vtmacro:7: Expect \"12 pt\": the screen does not show it."),
+                Some("fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list."),
                 "{what}"
             );
             assert_eq!(
@@ -1088,16 +1089,43 @@ fn headless_play_is_100_by_30_on_a_terminal_that_is_no_vtium_console() {
 }
 
 #[test]
-fn a_step_after_the_tui_exits_fails_unless_it_expects_the_exit() {
-    let run = play("q.vtmacro", "q\nExpect Exited 0\n", Machine::Map, (100, 30));
-    passed(&run, "q then Expect Exited 0");
-    let run = play("q.vtmacro", "q\nAlt+N\n", Machine::Map, (100, 30));
-    assert!(
-        report(&run).starts_with("q.vtmacro:2: Alt+N: the TUI has exited, with status 0."),
-        "{}",
-        report(&run)
+fn every_step_after_the_tui_exits_fails() {
+    for (step, line) in [
+        (
+            "Alt+N",
+            "q.vtmacro:2: Alt+N: the TUI has exited, with status 0.",
+        ),
+        (
+            "Expect At fonts",
+            "q.vtmacro:2: Expect At fonts: the TUI has exited, with status 0.",
+        ),
+        (
+            "Click \"Looks\"",
+            "q.vtmacro:2: Click \"Looks\": the TUI has exited, with status 0.",
+        ),
+        (
+            "Type \"a\"",
+            "q.vtmacro:2: Type \"a\": the TUI has exited, with status 0.",
+        ),
+    ] {
+        let run = play(
+            "q.vtmacro",
+            &format!("q\n{step}\n"),
+            Machine::Map,
+            (100, 30),
+        );
+        assert!(report(&run).starts_with(line), "{step}: {}", report(&run));
+        assert_eq!(run.status, 1, "{step}");
+    }
+    // A comment, a blank line and a pause act on nothing, so a macro that
+    // quits and ends with them passes.
+    let run = play(
+        "q.vtmacro",
+        "q\n# done\n\nSleep 1s\n",
+        Machine::Map,
+        (100, 30),
     );
-    assert_eq!(run.status, 1);
+    passed(&run, "q then a comment, a blank line and a Sleep");
 }
 
 #[test]
@@ -1399,7 +1427,7 @@ fn the_message_row_names_a_failure_and_f1_opens_its_report() {
         "player-failure",
         Mode::ScratchCopy,
         &vtium_config_tui::player::words::failed(
-            "fail.vtmacro:7: Expect \"12 pt\": the screen does not show it.",
+            "fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list.",
         ),
         "fail.vtmacro:7",
     );

@@ -459,31 +459,34 @@ fn checked(text: &str, step: &str, what: &str) -> Result<Label, String> {
     Label::new(text).ok_or_else(|| words::label_spacing(what, step))
 }
 
-/// The words after `Expect`.
+/// The words after `Expect`: `At` and a place. The five steps that
+/// checked the screen or the TUI's state left the grammar, and each is
+/// refused with its form and a sentence saying that a check belongs in an
+/// acceptance test case, whatever words follow it.
+///
+/// References:
+/// - ADR-1518 D1: a macro acts, with `Expect At` its one check, and the
+///   parser refuses the five steps that leave.
 fn expect(rest: &str) -> Result<Expectation, String> {
-    if rest.starts_with(QUOTES) {
-        return label(rest, "Expect", "", words::QUOTED_TEXT).map(Expectation::Shows);
+    let (word, place) = split_word(rest);
+    let left = if rest.starts_with(QUOTES) {
+        Some("Expect \"TEXT\"") // not on screen: a step's form in the macro's syntax
+    } else {
+        match word {
+            "Not" => Some("Expect Not \"TEXT\""), // not on screen: a step's form in the macro's syntax
+            "Saved" => Some("Expect Saved"), // not on screen: a step's form in the macro's syntax
+            "Unsaved" => Some("Expect Unsaved"), // not on screen: a step's form in the macro's syntax
+            "Exited" => Some("Expect Exited N"), // not on screen: a step's form in the macro's syntax
+            _ => None,
+        }
+    };
+    if let Some(step) = left {
+        return Err(words::check_in_a_case(step));
     }
-    match split_word(rest) {
-        ("Not", rest) => label(
-            rest,
-            "Expect Not", // not on screen: a step's name in the macro's syntax
-            words::EXPECT_NOT_NEEDS_TEXT,
-            words::QUOTED_TEXT,
-        )
-        .map(Expectation::ShowsNot),
-        ("At", rest) => Node::new(rest)
+    match word {
+        "At" => Node::new(place)
             .map(Expectation::At)
             .ok_or_else(words::expect_at_needs_place),
-        (word @ ("Saved" | "Unsaved"), rest) if !rest.is_empty() => {
-            Err(words::expect_takes_nothing(word))
-        }
-        ("Saved", _) => Ok(Expectation::Saved),
-        ("Unsaved", _) => Ok(Expectation::Unsaved),
-        ("Exited", rest) => digits(rest)
-            .and_then(|n| u8::try_from(n).ok())
-            .map(Expectation::Exited)
-            .ok_or_else(|| words::EXPECT_EXITED_NEEDS_STATUS.to_owned()),
         _ => Err(words::EXPECT_TAKES.to_owned()),
     }
 }

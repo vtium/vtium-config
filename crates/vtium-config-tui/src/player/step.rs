@@ -1,5 +1,6 @@
 //! What one step of a macro does to the TUI: the keys it presses, one at a
-//! time with the TUI at rest before each, and the checks it makes.
+//! time with the TUI at rest before each, and the one check it makes,
+//! `Expect At`.
 //!
 //! A key step and `Type` become keys at once. A `Click` finds its label
 //! ([`super::label`]) and becomes the keys that reach it. A label the
@@ -41,7 +42,8 @@
 //!   item's letter, a button's key, a tab's Alt letter, or Up and Down
 //!   until the line is highlighted, Left and Right for a box in the Flow
 //!   tab. A greyed item is pressed all the same.
-//! - ADR-1208 D2: what each step does, and each `Expect`.
+//! - ADR-1208 D2: what each step does, and `Expect At`.
+//! - ADR-1518 D1: a macro acts, with `Expect At` as its one check.
 //! - ADR-1516 D3: `Choose`, `Choose … For` and `Erase`, which the player
 //!   resolves from the TUI's state through the label finder.
 
@@ -715,46 +717,22 @@ impl Erase {
     }
 }
 
-/// Whether the TUI, at rest, holds what `expectation` says, or why not.
+/// Whether the TUI, at rest, is where `expectation` says, or why not.
 pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), String> {
-    let count = app.shared().document().count();
-    match expectation {
-        Expectation::Shows(text) => {
-            if Screen::of(app).shows(text.as_str()) {
-                Ok(())
-            } else {
-                Err(words::DOES_NOT_SHOW.to_owned())
-            }
-        }
-        Expectation::ShowsNot(text) => {
-            if Screen::of(app).shows(text.as_str()) {
-                Err(words::SHOWS.to_owned())
-            } else {
-                Ok(())
-            }
-        }
-        Expectation::At(node) => {
-            let at = app.node();
-            if at == node.as_str() {
-                Ok(())
-            } else {
-                Err(words::is_at(at))
-            }
-        }
-        Expectation::Saved if count == 0 => Ok(()),
-        Expectation::Saved => Err(words::not_saved(count)),
-        Expectation::Unsaved if count > 0 => Ok(()),
-        Expectation::Unsaved => Err(words::ALL_SAVED.to_owned()),
-        Expectation::Exited(_) => Err(words::NOT_EXITED.to_owned()),
+    let Expectation::At(node) = expectation;
+    let at = app.node();
+    if at == node.as_str() {
+        Ok(())
+    } else {
+        Err(words::is_at(at))
     }
 }
 
-/// What a step does once the TUI has left with `status`: an `Expect
-/// Exited` checks the status, and every other step that acts fails.
+/// What a step does once the TUI has left with `status`: a comment, a
+/// blank line and a `Sleep` pass, and every other step fails, since
+/// nothing is left for it to act on.
 pub(super) fn after_exit(step: &Step, status: u8) -> Result<(), String> {
     match step {
-        Step::Expect(Expectation::Exited(n)) if *n == status => Ok(()),
-        Step::Expect(Expectation::Exited(_)) => Err(words::exited_with(status)),
         Step::Comment(_) | Step::Blank | Step::Sleep(_) => Ok(()),
         _ => Err(words::has_exited(status)),
     }
