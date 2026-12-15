@@ -28,9 +28,8 @@ pub enum Check {
     Exited(Option<u8>),
     /// `field "LABEL" shows "VALUE"`: the value of the field that the
     /// line labelled LABEL shows, as the player finds it on the latest
-    /// screen and writes it to the step's fields file. The marks after the
-    /// value, words with no letter or digit such as the ◂ ▸ of a
-    /// highlighted line, are not part of it.
+    /// screen and writes it to the step's fields file, without the marks
+    /// the view draws beside it, such as the ◂ ▸ of a highlighted line.
     Field { label: String, value: String },
     /// `changes wait to be saved` or `no change waits to be saved`: the top
     /// row's count of the changes not saved, which lies outside the

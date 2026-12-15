@@ -69,19 +69,12 @@ fn field(fields: &str, label: &str) -> Result<String, String> {
     })
 }
 
-/// Whether the value `got` shows `want`: the two are the same, once the
-/// marks at the end of `got` are left out. A mark is a word with no letter
-/// or digit, such as the ◂ ▸ that a highlighted line draws after its
-/// value.
+/// Whether the value `got` shows `want`: the two are the same words. The
+/// player writes the value without the marks the view draws beside it,
+/// such as the ◂ ▸ of a highlighted line, so the whole value counts.
 fn shows(got: &str, want: &str) -> bool {
-    let mut words: Vec<&str> = got.split_whitespace().collect();
-    while words
-        .last()
-        .is_some_and(|w| !w.chars().any(char::is_alphanumeric))
-    {
-        words.pop();
-    }
-    words.join(" ") == want.split_whitespace().collect::<Vec<_>>().join(" ")
+    let words = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+    words(got) == words(want)
 }
 
 /// Whether the top row `top` says that changes wait to be saved. The
