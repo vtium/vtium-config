@@ -87,7 +87,7 @@ cargo test -p vtium-config --test scenarios use_cases
 
 The keys must reach the node the snapshot names, and a failure names the keys. Each row must be the screen's width. At 80×25 the keys that reach the node at 100×30 must reach the same node, and the bar must keep every button of 100×30, on it or behind More. Without color, a cell set apart by color alone must keep an attribute. A cell in a 24-bit color is exempt. It is a sample of a color scheme, such as a scheme's sample line on its background, since the TUI draws its own marks in the sixteen colors.
 
-Each node's four screens are a text snapshot under `snapshots/`, each followed by the grid of its attributes without color. The snapshots are goldens, provisional until the maintainer accepts the layout. To write them again, run:
+Each node's four screens are a text snapshot under `snapshots/`, each followed by the grid of its attributes without color. The snapshots are baselines, unapproved until the maintainer approves the layout. To write them again, run:
 
 ```sh
 VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios every_screen

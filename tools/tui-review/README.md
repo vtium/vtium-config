@@ -1,10 +1,10 @@
 # tui-review: looking at vtium-config's TUI
 
-The tools here show vtium-config's TUI to the people who review it. They draw its screen goldens as pictures, open the TUI on a fixture's machine in your own terminal, and play a macro with no terminal, writing each screenshot as text. None of them is a gate. The design notes book on vtium-config, under `docs/design-notes/vtium-config/`, was drawn with `tui-macro`, and a test checks that the chapters a macro draws still match the TUI.
+The tools here show vtium-config's TUI to the people who review it. They draw its screen baselines as pictures, open the TUI on a fixture's machine in your own terminal, and play a macro with no terminal, writing each screenshot as text. None of them is a gate. The design notes book on vtium-config, under `docs/design-notes/vtium-config/`, was drawn with `tui-macro`, and a test checks that the chapters a macro draws still match the TUI.
 
 | Command | What it does |
 |---|---|
-| `make tui-shots` | Draws every screen golden as a PNG through vtium's renderer in unifont, into `target/tui-shots/` or `OUT=DIR`. |
+| `make tui-shots` | Draws every screen baseline as a PNG through vtium's renderer in unifont, into `target/tui-shots/` or `OUT=DIR`. |
 | `make tui-demo FIXTURE=draft` | Opens the TUI in this terminal on the screen map's machine, with the configuration workstation open as a draft. `FIXTURE=large` opens the large machine, and `FIXTURE=book` opens the book's laptop as chapter 1 starts. |
 | `make tui-macro MACRO=FILE` | Plays the macro on the book's laptop with no terminal, at 100×30, and writes each screenshot into `target/tui-macro/NAME/`. |
 
@@ -12,17 +12,17 @@ The tools here show vtium-config's TUI to the people who review it. They draw it
 
 `tui-demo` runs the TUI in its own process, with the six tabs the binary builds, in your terminal. `tools/tui-review/demo` makes a throwaway directory and points `HOME` and every XDG directory into it, and removes the directory when the TUI leaves. `tui-demo` refuses to start unless that directory is fresh, empty and named by its real path. It refuses to run as root too, so nothing the TUI writes reaches your own files. Changes, new configurations and renames last until the TUI leaves. The demo has no font helper, so the previews show their written form.
 
-On the goldens' two machines, Save and the check say that the demo cannot run them. On the book's laptop, Save installs the configuration in memory, puts the version it replaces at the top of History, and checks the fonts again. The laptop runs a vtium on VT 1 that reloads, so each Save reloads it there, and Save asks whether to restart vtium only where a changed key waits for a restart.
+On the baselines' two machines, Save and the check say that the demo cannot run them. On the book's laptop, Save installs the configuration in memory, puts the version it replaces at the top of History, and checks the fonts again. The laptop runs a vtium on VT 1 that reloads, so each Save reloads it there, and Save asks whether to restart vtium only where a changed key waits for a restart.
 
 ## The book's laptop
 
-The book's story runs on padnoir, a laptop with one built-in display, eDP-1, an HDMI port with nothing connected, its keyboard, its touchpad, the ThinkPad buttons and a power button. The screen goldens' machine opens another configuration on other displays, so `src/book.rs` builds padnoir from vtium-config-core's fixtures. Its fonts, effects, color schemes and pointers are the ones the screen map's machine finds. The configuration padnoir holds chapter 1's `/etc/vtium/vtium.conf`, `book/padnoir.conf`, with the font set cullet-mono, `book/cullet-mono.vtfrit`. The check finds what `vtium check-config` finds in the fonts on this machine, in the console's own sentences, so chapter 1 counts 4 problems.
+The book's story runs on padnoir, a laptop with one built-in display, eDP-1, an HDMI port with nothing connected, its keyboard, its touchpad, the ThinkPad buttons and a power button. The screen baselines' machine opens another configuration on other displays, so `src/book.rs` builds padnoir from vtium-config-core's fixtures. Its fonts, effects, color schemes and pointers are the ones the screen map's machine finds. The configuration padnoir holds chapter 1's `/etc/vtium/vtium.conf`, `book/padnoir.conf`, with the font set cullet-mono, `book/cullet-mono.vtfrit`. The check finds what `vtium check-config` finds in the fonts on this machine, in the console's own sentences, so chapter 1 counts 4 problems.
 
 ## Playing a macro
 
 `tui-macro` plays a macro through vtium-config's own loop, drawn without color, as `vtium config tui --macro` plays it. A macro with `Set Live` plays live on the machine in memory, so its Save installs there. A live run leaves out the step that marks the top row LIVE and refuses a draft with changes not saved. So each screen is the one a person sees, and a chapter can start from the state the chapter before it left. Any other macro rehearses on a scratch copy.
 
-`CONSOLE=vtium` plays in a terminal that answers as a vtium console, so the Looks tab's Use applies a look to it. By default the macro plays in another terminal, where Use says that this terminal is not a vtium console. `MACHINE=screenmap`, `large` or `fresh` plays on a screen goldens' fixture instead of the laptop. `SIZE=80x25` plays at the minimum size. These options of `tui-macro` set up the book's later chapters, and `ARGS='...'` passes them:
+`CONSOLE=vtium` plays in a terminal that answers as a vtium console, so the Looks tab's Use applies a look to it. By default the macro plays in another terminal, where Use says that this terminal is not a vtium console. `MACHINE=screenmap`, `large` or `fresh` plays on a screen baselines' fixture instead of the laptop. `SIZE=80x25` plays at the minimum size. These options of `tui-macro` set up the book's later chapters, and `ARGS='...'` passes them:
 
 | Option | What it sets |
 |---|---|

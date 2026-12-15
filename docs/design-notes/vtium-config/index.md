@@ -2,11 +2,11 @@
 
 This book shows how a person uses vtium-config's full-screen tool, the TUI that `vtium config tui` opens, as 0.1.0-alpha.13 builds it. It follows one person through every screen in the order they meet them, from the first run to a live macro.
 
-**The book is a reference, not a golden.** A golden is a saved result that a test compares the output with. Nothing fails when the TUI differs from this book. A difference is reviewed, and then either the book or the code changes.
+**The book is a reference, not a baseline.** A baseline is a saved result that a test compares the output with. Nothing fails when the TUI differs from this book. A difference is reviewed, and then either the book or the code changes.
 
 ## Where the book comes from
 
-The screens are vtium-config's own text. Each chapter's screens come from a macro, a short script of keys and checks in the format that [ADR-1208](../../architecture/font/ADR-1208-vtium-config-s-tui-plays-macros-short-scripts-of-keys-and-checks-in-a-subset-of-vhs-s-tape-format-on-a-scratch-copy-unless-a-live-run-is-asked-for-and-allowed.md) sets. A small program plays the macro through the TUI's real update loop and tabs, on a fixture machine held in memory, and saves the screen at each screenshot step. Nobody types or adjusts a screen by hand. Where the fixture machine cannot reach a screen, such as a font being installed, the chapter shows one of the TUI's screen goldens and says so under the block.
+The screens are vtium-config's own text. Each chapter's screens come from a macro, a short script of keys and checks in the format that [ADR-1208](../../architecture/font/ADR-1208-vtium-config-s-tui-plays-macros-short-scripts-of-keys-and-checks-in-a-subset-of-vhs-s-tape-format-on-a-scratch-copy-unless-a-live-run-is-asked-for-and-allowed.md) sets. A small program plays the macro through the TUI's real update loop and tabs, on a fixture machine held in memory, and saves the screen at each screenshot step. Nobody types or adjusts a screen by hand. Where the fixture machine cannot reach a screen, such as a font being installed, the chapter shows one of the TUI's screen baselines and says so under the block.
 
 The book follows the records that decide what the TUI does:
 

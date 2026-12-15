@@ -1,6 +1,6 @@
 //! Opens vtium-config's TUI in the caller's own terminal on the machines
-//! its screen goldens draw, so the maintainer can move through the screens
-//! the goldens show:
+//! its screen baselines draw, so the maintainer can move through the screens
+//! the baselines show:
 //!
 //! ```text
 //! tui-demo draft ROOT
@@ -22,7 +22,7 @@
 //! or a rename lasts until the TUI leaves. The demo has no font helper, so
 //! the previews show their written form. The install of a system font and
 //! Edit as text say that the demo cannot run them, and so do Save and the
-//! check on the goldens' two machines.
+//! check on the baselines' two machines.
 //!
 //! Both refuse to start unless ROOT is a fresh, empty directory named by
 //! its real path, neither the caller's home nor above it, and `HOME` and

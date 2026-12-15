@@ -68,7 +68,7 @@ enum Start {
 
 /// The configuration of [`Start::Mine`], as vtium-config writes a first
 /// look and the head and rules it adds with it, and the look's font set
-/// then set to terminus. The guide quotes it, and the screen goldens draw
+/// then set to terminus. The guide quotes it, and the screen baselines draw
 /// a look's card on it.
 const MINE: &str = include_str!("../../../docs/scenarios/my-look.conf");
 

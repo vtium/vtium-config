@@ -918,7 +918,7 @@ A configuration needs at least one complete path: a connected display that goes 
 
 ### A page from another machine
 
-The same page draws other kinds of machines. A lab machine can give each of three displays its own terminal, with the keyboards of one USB port each. The screen below is the Flow tab's golden of that machine, which comes from the mock-up catalog's example pages, not from padnoir.
+The same page draws other kinds of machines. A lab machine can give each of three displays its own terminal, with the keyboards of one USB port each. The screen below is the Flow tab's baseline of that machine, which comes from the mock-up catalog's example pages, not from padnoir.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                                 lab

@@ -17,7 +17,7 @@
 //! the fonts on this machine, in the console's own sentences, and adds the
 //! caller's extra problems.
 //!
-//! The same machine also stands in for the screen goldens' fixtures, so a
+//! The same machine also stands in for the screen baselines' fixtures, so a
 //! macro can play on any of them.
 
 use std::cell::RefCell;
@@ -414,7 +414,7 @@ enum Checks {
         found: Box<Found>,
         extra: Vec<String>,
     },
-    /// It gives the check its fixture holds, as a goldens' fixture does.
+    /// It gives the check its fixture holds, as a baselines' fixture does.
     Fixed(Option<(Checked, PathBuf)>),
 }
 
@@ -510,9 +510,9 @@ pub fn book(setup: Setup) -> (Shared, Book) {
     (shared, book)
 }
 
-/// One of the screen goldens' fixtures, which a macro can play on too.
+/// One of the screen baselines' fixtures, which a macro can play on too.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Golden {
+pub enum Fixture {
     /// The screen map's machine.
     ScreenMap,
     /// The large machine.
@@ -521,21 +521,21 @@ pub enum Golden {
     Fresh,
 }
 
-/// The shared state of a goldens' fixture, with what `vtium check-config`
+/// The shared state of a baselines' fixture, with what `vtium check-config`
 /// finds in its open configuration, and a machine that saves nothing.
-pub fn golden(which: Golden, on_disk: Option<String>) -> (Shared, Book) {
+pub fn on_fixture(which: Fixture, on_disk: Option<String>) -> (Shared, Book) {
     let mut shared = match which {
-        Golden::ScreenMap => fixture::padnoir::shared(),
-        Golden::Large => fixture::large::shared(),
-        Golden::Fresh => fixture::fresh::shared(),
+        Fixture::ScreenMap => fixture::padnoir::shared(),
+        Fixture::Large => fixture::large::shared(),
+        Fixture::Fresh => fixture::fresh::shared(),
     };
     match which {
-        Golden::ScreenMap => fixture::padnoir::checked(&mut shared),
-        Golden::Large => fixture::large::checked(&mut shared),
-        Golden::Fresh => fixture::fresh::checked(&mut shared),
+        Fixture::ScreenMap => fixture::padnoir::checked(&mut shared),
+        Fixture::Large => fixture::large::checked(&mut shared),
+        Fixture::Fresh => fixture::fresh::checked(&mut shared),
     }
     let reads = match which {
-        Golden::Fresh => fixture::fresh::reads(),
+        Fixture::Fresh => fixture::fresh::reads(),
         _ => reads(&shared.found),
     };
     let shown = fixture::shown(shared.document().name());
