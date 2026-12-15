@@ -8,10 +8,10 @@ q.question.quit	q	question	Quits vtium-config. The draft keeps the changes, and 
 q.use	q	use	Puts the console back as it was before Use, and writes nothing, as [Esc] does.	supported		ADR-1201 D4; ADR-1403 D11		-		-
 q.too-small	q	too-small	Quits vtium-config. With changes that are not saved, it asks first, as [q] does on a tab.	supported		ADR-1201 D3	#412	quit		-
 esc.view	Esc	view	Does nothing here.	supported		ADR-1403 D7		-		-
-esc.view.flow	Esc	view:flow	Clears NEW ROUTE. If you were revising a path, the path leaves the configuration. While NEW ROUTE is empty, says that there is nothing to clear.	supported	the one tab where Esc acts with nothing open	ADR-1403 D7		clear		-
+esc.view.flow	Esc	view:flow	Clears NEW ROUTE. If you were revising a route, the route leaves the configuration. While NEW ROUTE is empty, says that there is nothing to clear.	supported	the one tab where Esc acts with nothing open	ADR-1403 D7		clear		-
 esc.layer	Esc	layer	Goes back, with the same item highlighted.	supported	the file view and Restore's list included	ADR-1403 D7		back	1	-
 esc.layer.look	Esc	layer:look	Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	the look's card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
-esc.layer.flow-card	Esc	layer:flow-card	Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	an added path's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
+esc.layer.flow-card	Esc	layer:flow-card	Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	an added route's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
 esc.layer.flow-detail	Esc	layer:flow-detail	Goes back, with the part highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	a part's detail had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
 esc.layer.new-frit	Esc	layer:new-frit	Once the form holds a change, asks whether to throw it away: [y] throws it away and goes back, and [Esc] or [Ctrl+C] keeps the form with every change. With nothing changed, goes back at once.	supported	the font set form had esc.layer's back, without asking, until 2026-12-08	ADR-1405 D5		back	1	-
 esc.typing	Esc	typing	Cancels what you typed and goes back.	supported		ADR-1403 D7		cancel		-
@@ -104,12 +104,12 @@ home.view.flow	Home	view:flow	Goes to the first box.	supported		ADR-1403 D7		fir
 end.view.flow	End	view:flow	Goes to the last box.	supported		ADR-1403 D7		last		-
 pgup.view.flow	PgUp	view:flow	Scrolls up by a window.	supported		ADR-1403 D7		scroll		-
 pgdn.view.flow	PgDn	view:flow	Scrolls down by a window.	supported		ADR-1403 D7		scroll		-
-enter.view.flow	Enter	view:flow	Opens the highlighted box: a part's detail, a path's card, a template's part maker, or the list of other inputs.	supported		ADR-1403 D7		open	1	-
+enter.view.flow	Enter	view:flow	Opens the highlighted box: a part's detail, a route's card, a template's part maker, or the list of other inputs.	supported		ADR-1403 D7		open	1	-
 space.view.flow	Space	view:flow	Picks the highlighted part into NEW ROUTE, or takes it out.	supported		ADR-1403 D7		pick	1	-
-a.view.flow	a	view:flow	Adds the path in NEW ROUTE to the configuration.	supported		ADR-1403 D7		add route	1	-
-e.view.flow	e	view:flow	Takes the highlighted path out of the configuration into NEW ROUTE, to change it. On a box that is not a path, it says how to choose one.	supported		ADR-1403 D7		revise	1	-
+a.view.flow	a	view:flow	Adds the route in NEW ROUTE to the configuration.	supported		ADR-1403 D7		add route	1	-
+e.view.flow	e	view:flow	Takes the highlighted route out of the configuration into NEW ROUTE, to change it. On a box that is not a route, it says how to choose one.	supported		ADR-1403 D7		revise	1	-
 d.view.flow	d	view:flow	Reads the connected displays and input devices again.	supported		ADR-1403 D7		read devices again		-
-p.view.flow	p	view:flow	Previews the complete path in NEW ROUTE on the console for 10 seconds, then vtium goes back. [k] pressed there keeps the path, as [a] adds it. In another terminal it says that a preview needs a vtium console.	supported		ADR-1403 D7		preview		-
+p.view.flow	p	view:flow	Previews the complete route in NEW ROUTE on the console for 10 seconds, then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal it says that a preview needs a vtium console.	supported		ADR-1403 D7		preview		-
 up.view	Up	view	Moves to the item above.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1	-
 down.view	Down	view	Moves to the item below.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1	-
 home.view	Home	view	Goes to the first item.	supported	in Looks, Fonts and Settings	ADR-1403 D7		first		-
@@ -152,13 +152,13 @@ down.layer.flow-detail	Down	layer:flow-detail	Moves from the label line to the p
 end.layer.flow-detail	End	layer:flow-detail	Moves from the label line to the last choice.	supported		ADR-1403 D7		choices		-
 pgdn.layer.flow-detail	PgDn	layer:flow-detail	Moves from the label line down by a page of choices.	supported		ADR-1403 D7		choices		-
 enter.layer.flow-detail	Enter	layer:flow-detail	Lets you type the part's label.	supported		ADR-1403 D7		label	1	-
-e.layer.flow-info	e	layer:flow-info	Takes this path out of the configuration into NEW ROUTE, to change it. While NEW ROUTE holds another path, [e] says so and changes nothing.	supported		ADR-1403 D7		revise		-
+e.layer.flow-info	e	layer:flow-info	Takes this route out of the configuration into NEW ROUTE, to change it. While NEW ROUTE holds another route, [e] says so and changes nothing.	supported		ADR-1403 D7		revise		-
 up.layer.flow-card	Up	layer:flow-card	Moves to the field above.	supported		ADR-1403 D7		move	1	-
 down.layer.flow-card	Down	layer:flow-card	Moves to the field below.	supported		ADR-1403 D7		move	1	-
 left.layer.flow-card	Left	layer:flow-card	Steps the highlighted field to its choice before.	supported		ADR-1403 D7		choose	1	-
 right.layer.flow-card	Right	layer:flow-card	Steps the highlighted field to its next choice.	supported		ADR-1403 D7		choose	1	-
 enter.layer.flow-card	Enter	layer:flow-card	Sets the highlighted field to the choice under the cursor, or lets you type a value where that choice is typed, such as the new terminal's name or a login command.	supported		ADR-1403 D7		set	1	-
-e.layer.flow-card	e	layer:flow-card	Takes this path out of the configuration into NEW ROUTE, to change it.	supported		ADR-1403 D7		revise this path		-
+e.layer.flow-card	e	layer:flow-card	Takes this route out of the configuration into NEW ROUTE, to change it.	supported		ADR-1403 D7		revise this route		-
 up.layer.flow-maker	Up	layer:flow-maker	Moves to the choice above.	supported		ADR-1403 D7		move	1	-
 down.layer.flow-maker	Down	layer:flow-maker	Moves to the choice below.	supported		ADR-1403 D7		move	1	-
 enter.layer.flow-maker	Enter	layer:flow-maker	Makes the part from the highlighted choice, or opens the list of values for a choice that filters.	supported		ADR-1403 D7		choose	1	-
