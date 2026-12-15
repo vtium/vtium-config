@@ -360,3 +360,81 @@ fn debug_mode_writes_each_step_and_refuses_a_folder_that_exists() {
     let out = run();
     assert_eq!(out.status.code(), Some(1), "{}", said(&out));
 }
+
+/// The lines of the fields file of the step on `line` in the debug folder
+/// `dir`, each a label, a tab and a value.
+fn fields_file(dir: &Path, line: usize) -> Vec<(String, String)> {
+    let path = dir.join(format!("step-{line:04}.fields"));
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    text.lines()
+        .map(|l| {
+            let (label, value) = l.split_once('\t').expect("a label, a tab and a value");
+            (label.to_owned(), value.to_owned())
+        })
+        .collect()
+}
+
+/// Debug mode writes the screen the TUI opened on as step 0, before the
+/// macro's first line, and beside each step's screen a fields file, which
+/// gives a field the value the step's screen shows on the field's line.
+///
+/// References:
+/// - ADR-1518 D3: the screen of step 0, `step-0000.txt`.
+/// - ADR-1518 D4: the fields file beside each step file.
+#[test]
+fn debug_mode_writes_the_first_screen_and_each_step_s_fields() {
+    let root = fixture("fields");
+    let dir = root.join("debug");
+    let dir_arg = dir.to_string_lossy().into_owned();
+    let out = play_at(
+        &root,
+        "fields",
+        "Alt+L\nExpect At looks\nEnter\n",
+        &["--macro-debug", &dir_arg],
+    );
+    assert_eq!(out.status.code(), Some(0), "{}", said(&out));
+    let mut files: Vec<String> = std::fs::read_dir(&dir)
+        .expect("the folder")
+        .map(|e| {
+            e.expect("an entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    files.sort();
+    assert_eq!(
+        files,
+        [
+            "step-0000.fields",
+            "step-0000.txt",
+            "step-0001.fields",
+            "step-0001.txt",
+            "step-0002.fields",
+            "step-0002.txt",
+            "step-0003.fields",
+            "step-0003.txt",
+        ]
+    );
+    // step 0 is the screen the TUI opened on, before Alt+L changed it
+    let screen = |n: usize| {
+        std::fs::read_to_string(dir.join(format!("step-{n:04}.txt"))).expect("a step's screen")
+    };
+    assert_eq!(screen(0).lines().count(), 30);
+    assert_ne!(screen(0), screen(1));
+    // the look's card: the fields file gives Font set the value its line
+    // shows on the step's screen
+    let label = vtium_config_tab_looks::words::LINE_FONT_SET;
+    let fields = fields_file(&dir, 3);
+    let font_set = fields
+        .iter()
+        .find(|(l, _)| l == label)
+        .map(|(_, v)| v.as_str());
+    assert_eq!(font_set, Some("unifont, from vtium.conf"), "{fields:?}");
+    let shown = screen(3)
+        .lines()
+        .find_map(|l| l.trim_start().strip_prefix(label))
+        .map(str::trim)
+        .map(str::to_owned);
+    assert_eq!(font_set.map(str::to_owned), shown, "{}", screen(3));
+}
