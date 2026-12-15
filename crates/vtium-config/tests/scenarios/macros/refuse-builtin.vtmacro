@@ -2,7 +2,10 @@
 # on it changes nothing. The record clicks "built-in"; the Fonts tab
 # lists the built-in font by its name, vtium-builtin. On a machine with
 # many fonts, vtium-builtin is below the screen, and a Click reaches only
-# what the screen shows, so the search finds it first.
+# what the screen shows, so the search finds it first, and its filter
+# stays open over the Fonts tab. The acceptance test case
+# fonts/check-if-the-built-in-font-can-be-turned-off plays this macro and
+# checks what Space did.
 Alt+N
 Expect At fonts
 Type "?"
@@ -10,5 +13,4 @@ Type "vtium-builtin"
 Enter
 Click "vtium-builtin"
 Space
-Expect "always active"
-Expect Saved
+Expect At any.filter
