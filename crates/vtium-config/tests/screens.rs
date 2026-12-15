@@ -1,4 +1,4 @@
-//! The TUI's screen goldens: each screen of vtium-config's TUI that the
+//! The TUI's screen baselines: each screen of vtium-config's TUI that the
 //! maintainer reviews as a picture, reached by its keys from the start and
 //! written as text under `tests/screens/`, one file a screen at a size,
 //! such as `effects-80x25.txt`.
@@ -15,15 +15,15 @@
 //! the bytes the TUI sends for the same frame draw the same text in
 //! vtium-term.
 //!
-//! A golden that `provisional.tsv` lists judges nothing until the
-//! maintainer accepts its layout: the test names a drift and passes, and
-//! `VTIUM_CONFIG_BLESS=1` writes it again. A golden it does not list is
-//! settled, and a difference fails. With `VTIUM_CONFIG_SHOTS=DIR`, the test
+//! A baseline that `unapproved.tsv` lists judges nothing until the
+//! maintainer approves it: the test names a drift and passes, and
+//! `VTIUM_CONFIG_BLESS=1` writes it again. A baseline it does not list is
+//! approved, and a difference fails. With `VTIUM_CONFIG_SHOTS=DIR`, the test
 //! also writes each screen's bytes and text into DIR, which `make
 //! tui-shots` draws as PNGs through vtium's renderer.
 //!
 //! References:
-//! - ADR-1201 D8: the screen goldens judge nothing until the maintainer
+//! - ADR-1201 D8: the screen baselines judge nothing until the maintainer
 //!   reviews their layout.
 //! - ADR-1206 D10, "Designed for 100×30, usable at 80×25": each screen is
 //!   drawn at both sizes.
@@ -213,7 +213,7 @@ impl Bench {
             installed,
             exited: false,
         };
-        // the TUI opens on the Flow tab, and the goldens' keys are written
+        // the TUI opens on the Flow tab, and the baselines' keys are written
         // from the Fonts tab, the first in the top row
         bench.app.go_to_tab(0);
         // the loop hands the App the screen's size before anything else,
@@ -527,7 +527,7 @@ const STATIONS: Start = Start::Conf {
     devices: stations_devices,
 };
 
-/// One golden: its name without the size, where it starts, the keys
+/// One baseline: its name without the size, where it starts, the keys
 /// that reach it from the start, and the node of the interface tree the
 /// keys reach.
 type Script = (&'static str, Start, &'static str, &'static str);
@@ -823,9 +823,9 @@ const FLOW: [Script; 22] = [
 /// The screen below the minimum size, at one column and one row less.
 const TOO_SMALL: (Script, (u16, u16)) = (("too-small", Start::Map, "", "any.too-small"), (79, 24));
 
-/// Every golden the tables write, by its file's name without `.txt`,
+/// Every baseline the tables write, by its file's name without `.txt`,
 /// with its size and script.
-fn goldens() -> Vec<(String, (u16, u16), Script)> {
+fn baselines() -> Vec<(String, (u16, u16), Script)> {
     let mut all = Vec::new();
     for (scripts, sizes) in [(&SCREENS[..], &SIZES), (&FLOW[..], &FLOW_SIZES)] {
         for &script in scripts {
@@ -839,15 +839,15 @@ fn goldens() -> Vec<(String, (u16, u16), Script)> {
     all
 }
 
-/// The directory of the goldens.
+/// The directory of the baselines.
 fn dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/screens")
 }
 
-/// The provisional goldens' names, from `tests/screens/provisional.tsv`:
+/// The unapproved baselines' names, from `tests/screens/unapproved.tsv`:
 /// the first field of each line that is not blank and not a comment.
-fn provisional() -> Vec<String> {
-    std::fs::read_to_string(dir().join("provisional.tsv"))
+fn unapproved() -> Vec<String> {
+    std::fs::read_to_string(dir().join("unapproved.tsv"))
         .unwrap_or_default()
         .lines()
         .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
@@ -855,7 +855,7 @@ fn provisional() -> Vec<String> {
         .collect()
 }
 
-/// The names of the golden files in `tests/screens/`, without `.txt`.
+/// The names of the baseline files in `tests/screens/`, without `.txt`.
 fn committed() -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(dir())
         .map(|entries| {
@@ -870,13 +870,13 @@ fn committed() -> Vec<String> {
     names
 }
 
-/// Compares `screen` with the golden `name`. A settled golden fails on a
-/// difference; a provisional one names the drift and judges nothing, and
+/// Compares `screen` with the baseline `name`. An approved baseline fails on a
+/// difference; an unapproved one names the drift and judges nothing, and
 /// `VTIUM_CONFIG_BLESS=1` writes it again. With `VTIUM_CONFIG_SHOTS=DIR`,
 /// it also writes `bytes` as `DIR/NAME.bytes` and the screen as
 /// `DIR/NAME.txt`, for `make tui-shots` to draw. Returns whether a
-/// settled golden differs.
-fn golden(name: &str, screen: &str, bytes: &[u8], provisional: &[String]) -> bool {
+/// approved baseline differs.
+fn baseline(name: &str, screen: &str, bytes: &[u8], unapproved: &[String]) -> bool {
     if let Some(shots) = std::env::var_os("VTIUM_CONFIG_SHOTS") {
         let shots = PathBuf::from(shots);
         std::fs::create_dir_all(&shots).expect("the shots' directory");
@@ -884,31 +884,31 @@ fn golden(name: &str, screen: &str, bytes: &[u8], provisional: &[String]) -> boo
         std::fs::write(shots.join(format!("{name}.txt")), screen).expect("the screen");
     }
     let path = dir().join(format!("{name}.txt"));
-    let is_provisional = provisional.iter().any(|n| n == name);
-    if is_provisional && std::env::var_os("VTIUM_CONFIG_BLESS").is_some() {
-        std::fs::write(&path, screen).expect("the golden");
+    let is_unapproved = unapproved.iter().any(|n| n == name);
+    if is_unapproved && std::env::var_os("VTIUM_CONFIG_BLESS").is_some() {
+        std::fs::write(&path, screen).expect("the baseline");
         return false;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
     if want == screen {
         return false;
     }
-    if is_provisional {
-        eprintln!("provisional golden {name} drifted; it judges nothing:\n{screen}");
+    if is_unapproved {
+        eprintln!("unapproved baseline {name} drifted; it judges nothing:\n{screen}");
         return false;
     }
-    eprintln!("{name} differs from its settled golden:\n{screen}");
+    eprintln!("{name} differs from its approved baseline:\n{screen}");
     true
 }
 
-/// Each golden's screen: its keys reach the node it names, the bytes the
+/// Each baseline's screen: its keys reach the node it names, the bytes the
 /// TUI sends for it draw the same text in vtium-term, and the screen is
-/// its golden, which judges once it is settled.
+/// its baseline, which judges once it is approved.
 #[test]
 fn each_screen_at_its_sizes() {
-    let provisional = provisional();
+    let unapproved = unapproved();
     let mut failed = Vec::new();
-    for (name, (cols, rows), (_, start, keys, node)) in goldens() {
+    for (name, (cols, rows), (_, start, keys, node)) in baselines() {
         let mut bench = Bench::start(start, cols, rows);
         bench.keys(keys);
         assert_eq!(bench.app.node(), node, "{name}: the keys {keys:?}");
@@ -920,37 +920,37 @@ fn each_screen_at_its_sizes() {
             screen,
             "{name}: the bytes do not draw the screen ratatui drew"
         );
-        if golden(&name, &screen, &bytes, &provisional) {
+        if baseline(&name, &screen, &bytes, &unapproved) {
             failed.push(name);
         }
     }
-    assert!(failed.is_empty(), "settled goldens differ: {failed:?}");
+    assert!(failed.is_empty(), "approved baselines differ: {failed:?}");
 }
 
-/// The goldens on disk are the ones the tables write, and
-/// `provisional.tsv` names only goldens that are on disk, so a screen
-/// that is gone leaves no golden behind and no line of the list.
+/// The baselines on disk are the ones the tables write, and
+/// `unapproved.tsv` names only baselines that are on disk, so a screen
+/// that is gone leaves no baseline behind and no line of the list.
 #[test]
-fn the_goldens_on_disk_are_the_tables_goldens() {
-    let want: Vec<String> = goldens().into_iter().map(|(name, _, _)| name).collect();
+fn the_baselines_on_disk_are_the_tables_baselines() {
+    let want: Vec<String> = baselines().into_iter().map(|(name, _, _)| name).collect();
     let on_disk = committed();
     let unwritten: Vec<&String> = on_disk.iter().filter(|n| !want.contains(n)).collect();
     assert!(
         unwritten.is_empty(),
-        "no script writes these goldens: {unwritten:?}"
+        "no script writes these baselines: {unwritten:?}"
     );
     let missing: Vec<&String> = want.iter().filter(|n| !on_disk.contains(n)).collect();
     assert!(
         missing.is_empty(),
-        "these goldens are not on disk: {missing:?}"
+        "these baselines are not on disk: {missing:?}"
     );
-    let stray: Vec<String> = provisional()
+    let stray: Vec<String> = unapproved()
         .into_iter()
         .filter(|n| !on_disk.contains(n))
         .collect();
     assert!(
         stray.is_empty(),
-        "provisional.tsv names no such golden: {stray:?}"
+        "unapproved.tsv names no such baseline: {stray:?}"
     );
 }
 

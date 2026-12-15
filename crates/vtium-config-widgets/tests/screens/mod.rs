@@ -163,11 +163,31 @@ pub fn snapshot(name: &str, buf: &Buffer) {
         return;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
+    if want != text && unapproved(name) {
+        eprintln!(
+            "the unapproved snapshot {name} differs from {}; it fails nothing until the maintainer approves it\n{text}",
+            path.display()
+        );
+        return;
+    }
     assert!(
         want == text,
         "{name} differs from {}; rerun with VTIUM_CONFIG_BLESS=1 to write it again\n{text}",
         path.display()
     );
+}
+
+/// Whether `tests/snapshots/unapproved.tsv` lists the snapshot `name`: one
+/// the maintainer has not approved, whose difference is reported and fails
+/// nothing. An approved snapshot fails on any difference.
+fn unapproved(name: &str) -> bool {
+    let list =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/snapshots/unapproved.tsv");
+    std::fs::read_to_string(list)
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .any(|l| l.split('\t').next() == Some(name))
 }
 
 /// Writes `text` at `x`, `y`, at most to the area's right edge.
