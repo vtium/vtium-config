@@ -1,0 +1,37 @@
+kind check-if
+title Check if a terminal uses a look.
+intro The Looks tab lists the looks of the draft. Beside the highlighted look, vtium-config says which terminals use it. Looking changes nothing.
+see looks/make-a-look-and-use-it-on-the-console
+
+Given
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    font-size = 24
+    [look small]
+    font-name = mono
+    [head console]
+    vt = 5
+    look = small
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Highlight small.
+Then
+at small is highlighted
+check screen shows "used by the terminal console"
+
+When
+3. Highlight big.
+Then
+at big is highlighted
+check screen shows "used by no terminal"

@@ -1,5 +1,6 @@
-//! The cases vtium-config has: every one reads and has a plan, and the
-//! folder of cases reads as a whole, with its `see` lines checked.
+//! The cases vtium-config has: every one reads in three parts and has a
+//! plan, and the folder of cases reads as a whole, with its `see` lines
+//! checked.
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +11,7 @@ fn repo() -> PathBuf {
 }
 
 fn cases_dir() -> PathBuf {
-    repo().join("crates/vtium-config/tests/scenarios/cases")
+    repo().join("crates/vtium-config/tests/acceptance")
 }
 
 fn root() -> Root {
@@ -75,6 +76,7 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
         .iter()
         .flat_map(|s| s.actions.iter())
         .map(|a| match a {
+            Action::Offered { key, label } => format!("offered [{key}] {label}"),
             Action::Macro(m) => m.clone(),
             Action::Command(c) => format!("$ {c}"),
             Action::Restart => "restart".to_owned(),
@@ -93,9 +95,9 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             "Choose \"mono\" For \"Font set\"",
             "Choose \"24 pt\" For \"Size\"",
             "Escape",
-            "Expect \"[q] Quit\"",
+            "offered [q] Quit",
             "q",
-            "Expect \"[q] Quit\"",
+            "offered [q] Quit",
             "q",
             "$ vtium-config install",
             "trial",
@@ -114,6 +116,50 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
     assert_eq!(after(13), ["console draws mono", "console cell 16x32"]);
 }
 
+/// Every case reads in three parts, each under its heading: Given, then
+/// When and Then. A Then may follow Given, as the case that checks the
+/// console before its first step does, and the plan holds those checks at
+/// the start.
+#[test]
+fn every_case_reads_in_three_parts() {
+    let mut files = Vec::new();
+    for folder in std::fs::read_dir(cases_dir()).expect("the cases' folder") {
+        let folder = folder.expect("a folder").path();
+        for file in std::fs::read_dir(&folder).expect("a folder of cases") {
+            files.push(file.expect("a case").path());
+        }
+    }
+    assert_eq!(files.len(), 29, "the cases are 29 files today");
+    for path in &files {
+        let text = std::fs::read_to_string(path).expect("the case");
+        let headings: Vec<&str> = text
+            .lines()
+            .filter(|l| matches!(*l, "Given" | "When" | "Then"))
+            .collect();
+        assert_eq!(headings.first(), Some(&"Given"), "{}", path.display());
+        assert!(headings.contains(&"When"), "{}", path.display());
+    }
+    let cases = read_all(&cases_dir(), &repo()).unwrap_or_else(|e| panic!("{e}"));
+    let first = cases
+        .iter()
+        .find(|c| c.name == "fonts/use-a-font-file-that-is-not-active")
+        .expect("the case with checks before its first step");
+    let plan = Plan::of(first, &root()).unwrap_or_else(|e| panic!("{e}"));
+    let start: Vec<(&str, &str)> = plan
+        .start
+        .iter()
+        .map(|c| (c.at.as_str(), c.text.as_str()))
+        .collect();
+    assert_eq!(
+        start,
+        [
+            ("the start", "console font wide"),
+            ("the start", "console fell-back yes"),
+            ("the start", "console cell 8x16"),
+        ]
+    );
+}
+
 /// A repository of its own for one test, under the test target's
 /// temporary folder, with `files` written under it.
 fn repo_with(name: &str, files: &[(&str, &str)]) -> PathBuf {
@@ -129,12 +175,13 @@ fn repo_with(name: &str, files: &[(&str, &str)]) -> PathBuf {
     dir
 }
 
-const GO: &str = "kind how-do-i\ntitle How do I go?\n1. Press q.\n";
+const GO: &str = "kind how-do-i\ntitle How do I go?\nGiven\nWhen\n1. Press q.\n";
 
 #[test]
 fn a_see_line_names_a_case_or_a_page_that_exists() {
-    let see =
-        |target: &str| format!("kind how-do-i\ntitle How do I go?\nsee {target}\n1. Press q.\n");
+    let see = |target: &str| {
+        format!("kind how-do-i\ntitle How do I go?\nsee {target}\nGiven\nWhen\n1. Press q.\n")
+    };
     let dir = repo_with(
         "see",
         &[

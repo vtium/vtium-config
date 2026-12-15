@@ -124,20 +124,20 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:29 at the new look: draft look Monoid-Nerd font-name mono"
+            "ok looks/create-a-new-look:32 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:31 at the new look: installed lacks \"Monoid-Nerd\""
+            "ok looks/create-a-new-look:34 at the new look: installed lacks \"Monoid-Nerd\""
         ),
         "{said}"
     );
     // a check of the screen is the runner's to read
     assert!(
         said.contains(
-            "runner looks/create-a-new-look:28 at the new look: screen shows \"Monoid-Nerd\""
+            "runner looks/create-a-new-look:31 at the new look: screen shows \"Monoid-Nerd\""
         ),
         "{said}"
     );
@@ -156,7 +156,7 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "FAIL looks/create-a-new-look:29 at the new look: draft look Monoid-Nerd font-name mono"
+            "FAIL looks/create-a-new-look:32 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
@@ -194,7 +194,7 @@ fn judge_places_the_devices_it_is_given() {
     let out = run(&args);
     assert!(out.status.success(), "{}", text(&out));
     assert!(
-        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:32 at the new path: draft input USB Keyboard reaches terminal-1"),
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:35 at the new path: draft input USB Keyboard reaches terminal-1"),
         "{}",
         text(&out)
     );
@@ -325,7 +325,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     assert!(out.status.success(), "{}", text(&out));
     assert!(
         text(&out).contains(&format!(
-            "ok {case}:32 at the new path: draft input AT Translated Set 2 keyboard reaches terminal-1"
+            "ok {case}:35 at the new path: draft input AT Translated Set 2 keyboard reaches terminal-1"
         )),
         "{}",
         text(&out)

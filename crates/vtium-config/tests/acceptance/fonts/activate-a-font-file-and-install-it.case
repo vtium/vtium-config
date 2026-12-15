@@ -1,0 +1,43 @@
+kind how-do-i
+title How do I activate a font file and install only that change?
+intro vtium draws only the font files that batch.conf lists as active. When you activate a font file in vtium-config, the draft keeps the change until you save it. Save then writes batch.conf and leaves vtium.conf as it is, and its review says what it changes.
+see fonts/use-a-font-file-that-is-not-active
+
+Given
+# wide.bdf is installed, but batch.conf lists only mono.bdf.
+file etc/vtium.conf
+    version = 1
+    font-name = mono
+    [head console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+font fonts/wide.bdf 10x20
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+frit wide
+    source=bdf:ROOT/fonts/wide.bdf
+
+When
+1. Go to the Fonts tab.
+2. Choose BDF and PCF fonts.
+3. Highlight wide.
+4. Press Space to activate.
+note The draft keeps the activation until you save it.
+5. Press Esc.
+6. Press Ctrl-S to save.
+Then
+at the install question
+check screen shows "1 change to the active fonts"
+check screen lacks "no lines changed"
+
+When
+7. Press Ctrl-S to save.
+8. Press k on the console to keep the new configuration.
+Then
+at the install
+check batch has "fonts/wide.bdf"
+check screen shows "vtium.conf: 1 change."

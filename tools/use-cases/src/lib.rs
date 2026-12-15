@@ -1,8 +1,8 @@
 //! The use-case reader. vtium-config's use cases are how-tos in the
-//! person's words, one `.case` file each under
-//! `crates/vtium-config/tests/scenarios/cases/`, in a folder for each type
-//! of task. This crate reads them, turns each one into a plan, and judges
-//! the checks that read files.
+//! person's words, each an acceptance test case: one `.case` file under
+//! `crates/vtium-config/tests/acceptance/`, in a folder for each type of
+//! task, in three parts, `Given`, `When` and `Then`. This crate reads them,
+//! turns each one into a plan, and judges the checks that read files.
 //!
 //! - [`read_all`] reads every case of the cases' folder, and
 //!   [`Case::parse`] reads one. A case that does not read fails with its
@@ -31,6 +31,8 @@
 //! - ADR-1516 D4: the checks, and the judge of the files.
 //! - ADR-1516 D8: the `look-for` line.
 //! - ADR-1516, its second probe: the cases' devices map onto the guest's.
+//! - ADR-1518 D2: the acceptance test case's three parts, and its folder.
+//! - ADR-1518 D3: the runner checks a `Press` step's label.
 
 mod case;
 mod check;

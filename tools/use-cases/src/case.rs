@@ -1,5 +1,10 @@
-//! A case as its file reads: its kind and title, the help's prose, the
-//! machine it runs on, and its steps and checks in order.
+//! A case as its file reads: its kind and title, the help's prose, then
+//! its three parts in Gherkin's structure: the machine it runs on under
+//! `Given`, its steps under `When`, and its checks under `Then`.
+//!
+//! References:
+//! - ADR-1518 D2: an acceptance test case in three parts, preconditions,
+//!   steps and expected results, in vtium's own file type.
 
 use std::path::Path;
 
@@ -35,8 +40,7 @@ pub struct Case {
     /// The displays and input devices connected to the machine.
     pub devices: Vec<Device>,
     pub draft: Draft,
-    /// The steps, the checks and the rest of the lines after the machine,
-    /// in order.
+    /// The lines of the steps and the checks, `When` and `Then`, in order.
     pub lines: Vec<Line>,
 }
 
@@ -202,14 +206,14 @@ pub enum Draft {
     Text(String),
 }
 
-/// One line after the machine, with its line number in the file.
+/// One line of the steps or the checks, with its line number in the file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Line {
     pub number: usize,
     pub entry: Entry,
 }
 
-/// What a line after the machine says.
+/// What a line of the steps or the checks says.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Entry {
     /// A numbered step: its number, its sentence and the step it says.
@@ -229,10 +233,65 @@ pub enum Entry {
     LookFor(String),
 }
 
+/// The three parts of a case, in Gherkin's structure, and the case's head
+/// before them. Each part begins with a line that holds only its heading.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Part {
+    /// Before `Given`: the kind, the title and the help's prose.
+    Head,
+    /// `Given`, the preconditions: the machine before the first step.
+    Given,
+    /// `When`, steps: what the person does, in order.
+    When,
+    /// `Then`, expected results: the checks after the steps above it, or
+    /// at the start when it follows `Given`.
+    Then,
+}
+
+impl Part {
+    /// The part whose heading `line` is.
+    fn heading(line: &str) -> Option<Part> {
+        match line {
+            "Given" => Some(Part::Given),
+            "When" => Some(Part::When),
+            "Then" => Some(Part::Then),
+            _ => None,
+        }
+    }
+
+    /// The part a line that begins with `verb` belongs to, other than a
+    /// numbered step, which belongs under `When`.
+    fn of(verb: &str) -> Option<Part> {
+        Some(match verb {
+            "kind" | "title" | "intro" | "see" | "waits-for" => Part::Head,
+            "terminal" | "head" | "file" | "frit" | "font" | "device" | "draft" => Part::Given,
+            "note" => Part::When,
+            "at" | "check" | "look-for" => Part::Then,
+            _ => return None,
+        })
+    }
+
+    /// Where the lines of this part go, for the message of one that is
+    /// elsewhere.
+    fn place(self) -> &'static str {
+        match self {
+            Part::Head => "come before Given",
+            Part::Given => "belong under Given",
+            Part::When => "belong under When",
+            Part::Then => "belong under Then",
+        }
+    }
+}
+
 impl Case {
     /// Reads the case named `name` from its file's text. A line that does
     /// not read fails the case with `name:LINE:` and what the line should
     /// hold.
+    ///
+    /// The case's head comes first, then its three parts. `Given` comes
+    /// once, before the first `When`. Each `When` holds one step or more,
+    /// with their notes, and a `Then` may follow it. A `Then` may also
+    /// follow `Given`, for the checks at the start.
     pub fn parse(name: &str, text: &str) -> Result<Case, String> {
         let mut case = Case {
             name: name.to_owned(),
@@ -258,7 +317,10 @@ impl Case {
         }
         let mut block = Block::None;
         let mut kind = None;
+        let mut part = Part::Head;
         let mut steps = 0usize;
+        // the line of the latest When, and the steps under it
+        let mut when = (0usize, 0usize);
         for (n, line) in text.lines().enumerate() {
             let n = n + 1;
             let fail = |why: &str| format!("{name}:{n}: {why}");
@@ -287,11 +349,39 @@ impl Case {
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
+            if let Some(next) = Part::heading(line) {
+                let ok = match next {
+                    Part::Given => part == Part::Head,
+                    Part::When => matches!(part, Part::Given | Part::Then),
+                    Part::Then => part == Part::Given || part == Part::When && when.1 > 0,
+                    Part::Head => false,
+                };
+                if !ok {
+                    return Err(fail(match next {
+                        Part::Given => "Given comes once, after the case's head",
+                        Part::When if part == Part::When => {
+                            "a When follows Given or a Then; the steps of one When go under one heading"
+                        }
+                        Part::When => "When follows Given",
+                        _ if part == Part::When => "a When holds a numbered step before its Then",
+                        _ => "Then follows Given or a When",
+                    }));
+                }
+                if next == Part::When {
+                    when = (n, 0);
+                }
+                part = next;
+                continue;
+            }
             // a numbered step: "3. Choose New."
             if let Some((num, sentence)) = line.split_once(". ")
                 && let Ok(num) = num.parse::<usize>()
             {
+                if part != Part::When {
+                    return Err(fail("a numbered step belongs under When"));
+                }
                 steps += 1;
+                when.1 += 1;
                 if num != steps {
                     return Err(fail(&format!("step {num} should be step {steps}")));
                 }
@@ -309,14 +399,11 @@ impl Case {
             }
             let (verb, rest) = line.split_once(' ').unwrap_or((line, ""));
             let rest = rest.trim();
-            // the machine comes before the steps, so a runner sets it up
-            // before the first step
-            let machine = matches!(
-                verb,
-                "terminal" | "head" | "file" | "frit" | "font" | "device" | "draft"
-            );
-            if machine && steps > 0 {
-                return Err(fail(&format!("a {verb} line comes before the first step")));
+            let Some(own) = Part::of(verb) else {
+                return Err(fail(&format!("an unknown line {verb}")));
+            };
+            if own != part {
+                return Err(fail(&format!("{verb} lines {}", own.place())));
             }
             match verb {
                 "kind" => {
@@ -390,8 +477,11 @@ impl Case {
                         },
                     });
                 }
-                "note" | "look-for" => {
-                    if steps == 0 {
+                _ => {
+                    // a note follows a step of its When, and what a person
+                    // should see follows a step
+                    let after = if verb == "note" { when.1 } else { steps };
+                    if after == 0 {
                         return Err(fail(&format!("a {verb} line follows a step")));
                     }
                     let entry = if verb == "note" {
@@ -401,7 +491,6 @@ impl Case {
                     };
                     case.lines.push(Line { number: n, entry });
                 }
-                _ => return Err(fail(&format!("an unknown line {verb}"))),
             }
         }
         case.kind = kind.ok_or_else(|| format!("{name}: a case needs a kind line"))?;
@@ -417,7 +506,10 @@ impl Case {
             ));
         }
         if steps == 0 {
-            return Err(format!("{name}: a case needs numbered steps"));
+            return Err(format!("{name}: a case needs numbered steps, under When"));
+        }
+        if part == Part::When && when.1 == 0 {
+            return Err(format!("{name}:{}: a When holds a numbered step", when.0));
         }
         Ok(case)
     }

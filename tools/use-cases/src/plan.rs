@@ -1,6 +1,8 @@
 //! A case's plan: the machine's files written out in full, the steps as
-//! macro lines, shell commands and restarts of vtium, the checks at the
-//! step each follows, and the points a person must look at.
+//! macro lines, checks that the screen offers a key with its label, shell
+//! commands and restarts of vtium, the checks at the step each follows,
+//! and the points a person must look at. A macro line in a plan acts: the
+//! plan writes no `Expect` step, and the runner judges each check.
 
 use std::path::Path;
 
@@ -59,6 +61,17 @@ pub struct PlanStep {
 /// What a runner does for a step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
+    /// A check that the screen offers a key with a label, as the action
+    /// bar shows it, `[KEY] Label`: the runner reads the latest screen the
+    /// player wrote and fails the step, naming the key and the label, when
+    /// the screen's words, read with one space between each, do not hold
+    /// it. The step's next action presses the key.
+    Offered {
+        /// The key as the bar shows it, such as `Ctrl+S`.
+        key: String,
+        /// The label as the bar shows it, with a capital, such as `Save`.
+        label: String,
+    },
     /// A line of a macro, which the player plays in the TUI.
     Macro(String),
     /// A command, which the session's shell runs as the person.
@@ -304,6 +317,7 @@ impl Plan {
             row(&["step", &n, &step.line.to_string(), &step.sentence]);
             for action in &step.actions {
                 match action {
+                    Action::Offered { key, label } => row(&["offered", &n, key, label]),
                     Action::Macro(line) => row(&["macro", &n, line]),
                     Action::Command(command) => row(&["command", &n, command]),
                     Action::Restart => row(&["restart", &n]),
@@ -401,8 +415,10 @@ fn label(s: &str) -> Result<vtium_config_macro::Label, String> {
 ///
 /// References:
 /// - ADR-1516 D3: the table of what each sentence becomes.
+/// - ADR-1518 D3: a `Press` step that names a label checks the label in
+///   the runner, which plays the key only when the screen offers it.
 fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
-    use vtium_config_macro::{Expectation, Pause, Step as Macro, Text};
+    use vtium_config_macro::{Pause, Step as Macro, Text};
     let line = |m: Macro| Action::Macro(m.to_string());
     Ok(match step {
         Step::Tab(name) => vec![line(Macro::Click(label(name)?))],
@@ -428,8 +444,14 @@ fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
                     .next()
                     .map(|c| c.to_uppercase().chain(chars).collect())
                     .unwrap_or_default();
-                let offered = format!("[{}] {capital}", key.replace('-', "+"));
-                out.push(line(Macro::Expect(Expectation::Shows(label(&offered)?))));
+                let key = key.replace('-', "+");
+                // the runner reads the screen's words with one space
+                // between each, as the macro format reads a label
+                label(&format!("[{key}] {capital}"))?;
+                out.push(Action::Offered {
+                    key,
+                    label: capital,
+                });
             }
             out.push(line(press(key)?));
             out

@@ -1,10 +1,11 @@
 //! The stand-in runner of the use cases. vtium-config's use cases are
-//! how-tos in the person's words, one `.case` file each under `cases/`,
-//! and the use-case reader `vtium-use-cases` turns each one into a plan:
-//! the machine's files, the steps as macro lines, commands and restarts
-//! of vtium, and the checks after each step. This runner plays each plan
-//! as tier 3's runner plays it in its VM, with stand-ins where the VM has
-//! the real thing.
+//! how-tos in the person's words, each an acceptance test case: one
+//! `.case` file under `tests/acceptance/`, in three parts, `Given`, `When`
+//! and `Then`. The use-case reader `vtium-use-cases` turns each one into a
+//! plan: the machine's files, the steps as macro lines, label checks,
+//! commands and restarts of vtium, and the checks after each step. This
+//! runner plays each plan as tier 3's runner plays it in its VM, with
+//! stand-ins where the VM has the real thing.
 //!
 //! - The machine is a folder of the case's own. Its `machine` folder
 //!   stands for the system's folders: `machine/etc/vtium` is the system's
@@ -29,6 +30,13 @@
 //!   machine, once vtium-config has quit.
 //! - A restart of vtium is the stand-in console's restart, which reads
 //!   the installed vtium.conf again.
+//!
+//! A `Press` step that names a label checks the label before the key:
+//! the runner reads the latest screen the player wrote, and plays the key
+//! only when the screen's words hold `[KEY] Label`. Otherwise the step
+//! fails, naming the key and the label. Where vtium-config does not run,
+//! the runner starts it first, so the screen it reads is the one
+//! vtium-config opened on.
 //!
 //! After each macro line, the runner waits for the step's file that the
 //! player writes once the TUI rests, then for the console to read every
@@ -55,6 +63,8 @@
 //! - ADR-1516 D7: a case stops at its first mismatch, with its evidence.
 //! - ADR-1516 D9: the stand-in console refuses what the real console
 //!   refuses.
+//! - ADR-1518 D3: the runner checks a `Press` step's label, and reads the
+//!   screen vtium-config opened on before the first step.
 
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions};
@@ -115,7 +125,7 @@ fn repo() -> PathBuf {
 }
 
 fn cases_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios/cases")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/acceptance")
 }
 
 /// The stand-in for sudo, which refuses: the case's machine has no
@@ -1084,6 +1094,18 @@ impl Run<'_> {
     /// Plays one action of a step.
     fn act(&mut self, action: &Action) -> Result<(), String> {
         match action {
+            Action::Offered { key, label } => {
+                let tui = self.running()?;
+                let screen = tui.screen().ok_or("vtium-config has drawn no screen yet")?;
+                let offered = format!("[{key}] {label}");
+                let words = screen.split_whitespace().collect::<Vec<_>>().join(" ");
+                if !words.contains(&offered) {
+                    self.screen = Some(screen.clone());
+                    return Err(format!(
+                        "the screen does not offer the key {key} with the label {label:?}, as {offered:?}, so the key is not pressed:\n{screen}"
+                    ));
+                }
+            }
             Action::Macro(line) => {
                 let tui = self.running()?;
                 let played = tui.play(line);
@@ -1552,7 +1574,7 @@ fn console_machine(name: &str, conf: &str) -> PathBuf {
     let _ = std::fs::remove_dir_all(&dir);
     let etc = dir.join("etc");
     std::fs::create_dir_all(etc.join("fonts")).expect("etc");
-    let text = "kind how-do-i\ntitle How do I draw?\nfont fonts/mono.bdf 8x16\nfont fonts/wide.bdf 10x20\n1. Press q.\n";
+    let text = "kind how-do-i\ntitle How do I draw?\nGiven\nfont fonts/mono.bdf 8x16\nfont fonts/wide.bdf 10x20\nWhen\n1. Press q.\n";
     let case = Case::parse("console/fonts", text).expect("the fonts' case");
     let root = Root {
         etc: etc.to_str().expect("a path").to_owned(),
@@ -1697,13 +1719,25 @@ fn the_stand_in_console_follows_osc_4_and_osc_104_and_reads_its_palette_again_at
     assert_eq!(fact(&c, Fact::Cell), "16x32");
 }
 
-/// A case of the runner's own, played as the cases under `cases/` are.
-fn planted(name: &str, checks: &str) -> Result<(), String> {
+/// A case of the runner's own, played as the cases under `acceptance/`
+/// are: the font set mono, of an active 8×16 font, on a machine whose
+/// console draws the built-in font, and `parts` after `Given`, from line
+/// 14 on.
+fn own(name: &str, parts: &str) -> Result<(), String> {
     let text = format!(
-        "kind how-do-i\ntitle How do I plant a check?\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n1. Go to the Looks tab.\n{checks}"
+        "kind how-do-i\ntitle How do I plant a check?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n{parts}"
     );
     let case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
     play_and_clear(&case, false)
+}
+
+/// A case of the runner's own whose one step goes to the Looks tab, with
+/// `checks` after it from line 16 on.
+fn planted(name: &str, checks: &str) -> Result<(), String> {
+    own(
+        name,
+        &format!("When\n1. Go to the Looks tab.\nThen\n{checks}"),
+    )
 }
 
 /// The runner fails a case at the first check that does not hold, and
@@ -1737,11 +1771,37 @@ fn a_check_that_does_not_hold_fails_the_case_at_its_line() {
         let e =
             planted(name, &format!("{check}\ncheck screen shows \"Looks\"\n")).expect_err(check);
         assert!(
-            e.starts_with(&format!("planted/{name}:14, ")),
+            e.starts_with(&format!("planted/{name}:17, ")),
             "{check}: {e}"
         );
         assert!(e.contains(says), "{check}: {e}");
     }
+}
+
+/// A `Press` step that names a label plays its key only when the screen
+/// offers the key with that label. A case may start with one, since the
+/// runner reads the screen vtium-config opened on; a label the screen
+/// lacks fails the step at its line, naming the key and the label, and
+/// the key is not pressed.
+#[test]
+fn a_press_plays_its_key_only_when_the_screen_offers_it_with_its_label() {
+    own("quit", "When\n1. Press q to quit.\nThen\ncheck exited 0\n")
+        .unwrap_or_else(|e| panic!("q is offered as Quit: {e}"));
+    let e = own(
+        "no-such-label",
+        "When\n1. Go to the Looks tab.\n2. Press q to fly away.\nThen\ncheck exited no\n",
+    )
+    .expect_err("no key is offered as Fly away");
+    assert!(
+        e.starts_with("planted/no-such-label:16, step 2 \"Press q to fly away.\": "),
+        "{e}"
+    );
+    assert!(
+        e.contains("the screen does not offer the key q with the label \"Fly away\""),
+        "{e}"
+    );
+    // the key was not pressed, so vtium-config still runs on the Looks tab
+    assert!(e.contains("[q] Quit"), "{e}");
 }
 
 #[test]
@@ -1757,10 +1817,10 @@ fn the_stand_in_console_takes_the_density_display_dpi_states() {
 }
 
 /// A case of the runner's own that installs the font set mono from the
-/// command line, and `steps` after it.
+/// command line, and `steps` after it: the rest of its When, then a Then.
 fn installs(name: &str, steps: &str) -> Result<(), String> {
     let text = format!(
-        "kind how-do-i\ntitle How do I install?\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n1. Run `vtium-config set font-name mono`.\n2. Run `vtium-config install`.\n{steps}"
+        "kind how-do-i\ntitle How do I install?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\nWhen\n1. Run `vtium-config set font-name mono`.\n2. Run `vtium-config install`.\n{steps}"
     );
     let case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
     play_and_clear(&case, false)
@@ -1774,17 +1834,17 @@ fn installs(name: &str, steps: &str) -> Result<(), String> {
 fn the_stand_in_console_keeps_an_install_only_with_k_on_the_console() {
     installs(
         "kept",
-        "3. Press k on the console to keep the new configuration.\ncheck installed has \"font-name = mono\"\ncheck said shows \"VT 5 runs the new configuration.\"\n",
+        "3. Press k on the console to keep the new configuration.\nThen\ncheck installed has \"font-name = mono\"\ncheck said shows \"VT 5 runs the new configuration.\"\n",
     )
     .unwrap_or_else(|e| panic!("k keeps it: {e}"));
     installs(
         "other-key",
-        "3. Press Esc on the console.\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
+        "3. Press Esc on the console.\nThen\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
     )
     .unwrap_or_else(|e| panic!("Esc goes back: {e}"));
     installs(
         "no-key",
-        "check installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
+        "Then\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
     )
     .unwrap_or_else(|e| panic!("no key goes back: {e}"));
 }
