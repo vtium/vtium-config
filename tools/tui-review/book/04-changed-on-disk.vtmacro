@@ -10,16 +10,16 @@ Click "Size"
 Enter
 Down
 Enter
-Expect "12 pt"
+Expect At looks.look
 Escape
 Ctrl+S
-Expect "The file changed on disk"
+Expect At any.save.changed
 Screenshot 04-on-disk
 u
-Expect "2 changes"
+Expect At any.save
 Screenshot 04-updated
 Ctrl+S
-Expect Saved
+Expect At any.save.done
 Enter
 Alt+F
 Click "History"

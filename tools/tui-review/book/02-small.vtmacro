@@ -8,6 +8,6 @@ Down 2
 Enter
 Down
 Enter
-Expect "11 pt"
+Expect At looks.look
 Escape
 Screenshot 02-small
