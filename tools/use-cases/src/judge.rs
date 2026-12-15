@@ -141,6 +141,7 @@ pub fn judge(check: &FileCheck, files: &Files, devices: &[Device]) -> Result<(),
             file: which,
             device,
             place,
+            ..
         } => {
             let (what, body) = needed(*which)?;
             let got = placed(body, devices, device)?;

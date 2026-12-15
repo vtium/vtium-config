@@ -163,6 +163,7 @@ fn each_check_reads() {
         c("draft input Visitor keyboard reaches ignored"),
         Check::File(FileCheck::Reaches {
             file: Which::Draft,
+            input: true,
             device: own("Visitor keyboard"),
             place: own("ignored")
         })
@@ -171,6 +172,7 @@ fn each_check_reads() {
         c("draft display HDMI-A-1 reaches terminal-1"),
         Check::File(FileCheck::Reaches {
             file: Which::Draft,
+            input: false,
             device: own("HDMI-A-1"),
             place: own("terminal-1")
         })

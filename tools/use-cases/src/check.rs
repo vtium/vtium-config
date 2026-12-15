@@ -88,6 +88,10 @@ pub enum FileCheck {
     /// reaches or `roams`, `ignored` or `off`.
     Reaches {
         file: Which,
+        /// `true` for an `input` check, `false` for a `display` check. The
+        /// judge reads the same rules for both; the check's text keeps
+        /// the word.
+        input: bool,
         device: String,
         place: String,
     },
@@ -195,6 +199,7 @@ impl Check {
                 }
                 Check::File(FileCheck::Reaches {
                     file: file(f)?,
+                    input: *kind == "input",
                     device,
                     place,
                 })
@@ -218,6 +223,100 @@ impl Check {
             }
             _ => return Err(format!("an unknown check: {rest}")),
         })
+    }
+}
+
+/// The check in its one form, which [`Check::parse`] reads back as the
+/// same check: its words one space apart, a quoted text as the case wrote
+/// it, and ESC written `\e`. The reader writes each check into a plan in
+/// this form, so both runners read the same text.
+impl std::fmt::Display for Check {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let verb = |yes: bool, a: &'static str, b: &'static str| if yes { a } else { b };
+        let text = |t: &str| t.replace('\x1b', "\\e");
+        match self {
+            Check::Screen { shows, text: t } => {
+                write!(
+                    f,
+                    "screen {} \"{}\"",
+                    verb(*shows, "shows", "lacks"),
+                    text(t)
+                )
+            }
+            Check::Said { shows, text: t } => {
+                write!(f, "said {} \"{}\"", verb(*shows, "shows", "lacks"), text(t))
+            }
+            Check::Received { has, text: t } => write!(
+                f,
+                "console {} \"{}\"",
+                verb(*has, "received", "never-received"),
+                text(t)
+            ),
+            Check::Console { fact, value } => write!(f, "console {} {value}", fact.word()),
+            Check::Exited(Some(n)) => write!(f, "exited {n}"),
+            Check::Exited(None) => f.write_str("exited no"),
+            Check::Field { label, value } => write!(f, "field \"{label}\" shows \"{value}\""),
+            Check::Waiting(true) => f.write_str("changes wait to be saved"),
+            Check::Waiting(false) => f.write_str("no change waits to be saved"),
+            Check::CommandExited(n) => write!(f, "command exited {n}"),
+            Check::Baseline => f.write_str("the screen matches its baseline"),
+            Check::Unchanged => f.write_str("nothing changed"),
+            Check::File(FileCheck::Text { file, has, text: t }) => write!(
+                f,
+                "{} {} \"{}\"",
+                file.word(),
+                verb(*has, "has", "lacks"),
+                text(t)
+            ),
+            Check::File(FileCheck::Value {
+                file,
+                section,
+                key,
+                value,
+            }) => {
+                let (kind, name) = match section {
+                    Section::Head(name) => ("head", name),
+                    Section::Look(name) => ("look", name),
+                };
+                write!(f, "{} {kind} {name} {key} {value}", file.word())
+            }
+            Check::File(FileCheck::Reaches {
+                file,
+                input,
+                device,
+                place,
+            }) => write!(
+                f,
+                "{} {} {device} reaches {place}",
+                file.word(),
+                verb(*input, "input", "display")
+            ),
+        }
+    }
+}
+
+impl Which {
+    /// The word a check names the file by.
+    fn word(self) -> &'static str {
+        match self {
+            Which::Draft => "draft",
+            Which::Installed => "installed",
+            Which::Batch => "batch",
+        }
+    }
+}
+
+impl Fact {
+    /// The word a `console` check names the fact by.
+    fn word(self) -> &'static str {
+        match self {
+            Fact::Font => "font",
+            Fact::Draws => "draws",
+            Fact::FellBack => "fell-back",
+            Fact::Cell => "cell",
+            Fact::Grid => "grid",
+            Fact::Palette => "palette",
+        }
     }
 }
 

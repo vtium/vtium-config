@@ -106,7 +106,10 @@ pub struct PlanCheck {
     pub line: usize,
     /// The name of the point it belongs to, from the case's `at` line.
     pub at: String,
-    /// The words after `check`, with `ROOT` replaced.
+    /// The words after `check`, with `ROOT` replaced, in the check's one
+    /// form: its words one space apart, however the case spaced them, so
+    /// each runner reads the same text. Tier 3's runner matches the whole
+    /// text of some checks, where the stand-in runner reads the words.
     pub text: String,
     pub check: Check,
 }
@@ -225,15 +228,15 @@ impl Plan {
                 }
                 Entry::At(name) => at = Some(name.clone()),
                 Entry::Check { text, .. } => {
-                    let text = root.substitute(text);
+                    let check = Check::parse(&root.substitute(text)).map_err(|e| fail(&e))?;
                     let check = PlanCheck {
                         line: line.number,
                         at: at.clone().unwrap_or_else(|| match steps.last() {
                             Some(s) => format!("after step {}", s.number),
                             None => "the start".to_owned(),
                         }),
-                        check: Check::parse(&text).map_err(|e| fail(&e))?,
-                        text,
+                        text: check.to_string(),
+                        check,
                     };
                     match steps.last_mut() {
                         Some(s) => s.checks.push(check),

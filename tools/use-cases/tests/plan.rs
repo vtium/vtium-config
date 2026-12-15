@@ -289,6 +289,38 @@ fn each_check_belongs_to_the_step_it_follows() {
     ));
 }
 
+/// A check written with more spaces between its words goes into the plan
+/// in its one form, which both runners read: tier 3's runner matches a
+/// check's whole text, where the stand-in runner reads its words.
+#[test]
+fn a_check_goes_into_the_plan_in_its_one_form() {
+    let p = plan(
+        "how-do-i",
+        "When\n1. Go to the Looks tab.\nThen\ncheck changes  wait to be saved\ncheck the screen matches  its baseline\ncheck field  \"Font set\"  shows \"mono\"\ncheck draft has  \"ROOT/fonts/mono.bdf\"\n",
+    );
+    let texts: Vec<&str> = p.steps[0].checks.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(
+        texts,
+        [
+            "changes wait to be saved",
+            "the screen matches its baseline",
+            "field \"Font set\" shows \"mono\"",
+            "draft has \"/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\"",
+        ]
+    );
+    let dir = scratch("one-form");
+    p.write(&dir).unwrap_or_else(|e| panic!("{e}"));
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).unwrap_or_else(|e| panic!("{e}"));
+    assert!(
+        tsv.contains("check\t1\t24\tafter step 1\tchanges wait to be saved\n"),
+        "{tsv}"
+    );
+    assert!(
+        tsv.contains("check\t1\t25\tafter step 1\tthe screen matches its baseline\n"),
+        "{tsv}"
+    );
+}
+
 #[test]
 fn a_check_if_case_ends_with_nothing_changed() {
     let p = plan(

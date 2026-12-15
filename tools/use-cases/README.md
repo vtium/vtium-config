@@ -114,6 +114,8 @@ A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, 
 | `check exited STATUS` | vtium-config exited with STATUS, or with `no`, it still runs. |
 | `check nothing changed` | The draft, the files under vtium's folder and the console are as they were at the start. The plan of every "Check if" case ends with this check. |
 
+A check's words may stand more than one space apart in a case, and the check means the same. The plan writes each check in its one form: its words one space apart, a quoted text as the case wrote it, and ESC as `\e`. Both runners read the plan's text, and tier 3's runner matches the whole text of some checks, so the one form makes a check mean the same in each. `tests/canonical-checks` lists each form of check in it.
+
 The tool judges the checks of the files, the ones that read `draft`, `installed` or `batch`, and the files' part of `nothing changed`. Each runner reads the rest from its console, its screen and its commands. The stand-in runner judges a field and the top row's count through the tool's `judge_screen`, and tier 3's runner reads them the same way. The stand-in runner judges a screen against its baseline through the tool's `baselines` module, which masks the screen, keeps the baselines and their list of those not yet approved, and finds a baseline that no check names.
 
 ## The plan
@@ -137,7 +139,7 @@ The records of `plan.tsv` come in this order:
 | `file` | a file of the machine, by its full path |
 | `device` | a device, in the words of the case's `device` line |
 | `draft` | `from-installed`, or `draft` for the text in the file `draft` |
-| `check` | the step it follows, 0 for the start; the case's line, 0 for a check the plan adds; the point's name; the check's words |
+| `check` | the step it follows, 0 for the start; the case's line, 0 for a check the plan adds; the point's name; the check's words in their one form |
 | `step` | the step's number, the case's line and the sentence |
 | `offered` | the step's number, the key and the label that the screen must offer before the key is pressed, as the action bar shows them, such as `Ctrl+S` and `Save` |
 | `macro`, `command`, `restart` | the step's number, and the macro line or the command |
