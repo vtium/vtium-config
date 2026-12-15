@@ -2,9 +2,10 @@
 //! --macro FILE` under `setsid`, which starts it in a session of its own
 //! with no controlling terminal, as under ssh with no terminal on the far
 //! side. The macro then plays headless, on a scratch copy, and prints
-//! each step's line and its result. Each test checks the binary's output
-//! and its exit status. No test runs a live run: each one that names
-//! `--live` is refused before the first step.
+//! each step's line and its result. Each test checks the binary's output,
+//! the step files that debug mode leaves, and its exit status. No test
+//! runs a live run: each one that names `--live` is refused before the
+//! first step.
 //!
 //! References:
 //! - ADR-1208 D8: one test plays a macro headless through the binary and
@@ -13,6 +14,8 @@
 //!   0, 1 and 2.
 //! - ADR-1208 D5: `--live` and `Set Live` both, and the lock read from the
 //!   installed vtium.conf whatever `--configdir` names.
+//! - ADR-1518 D1: a macro acts, and a test reads what the screen shows
+//!   from the step files.
 
 #[path = "common/home.rs"]
 mod home;
@@ -127,13 +130,17 @@ fn said(out: &Output) -> String {
 /// A macro that passes prints each step's line and exits 0, and leaves no
 /// scratch folder behind. The Fonts tab finds the fixture machine's two
 /// fonts and no other, beside vtium's built-in font, which is always
-/// active.
+/// active, as the step file of its `Expect At` shows.
 #[test]
 fn a_macro_plays_headless_and_every_step_passes() {
-    let out = play(
+    let root = fixture("passes");
+    let dir = root.join("debug");
+    let dir_arg = dir.to_string_lossy().into_owned();
+    let out = play_at(
+        &root,
         "passes",
-        "# the Fonts tab\nAlt+N\nExpect At fonts\nExpect \"│ 2 fonts found\"\nExpect \"▾ 3 fonts · 1 active\"\n",
-        &[],
+        "# the Fonts tab\nAlt+N\nExpect At fonts\n",
+        &["--macro-debug", &dir_arg],
     );
     let stdout = text(&out.stdout);
     assert_eq!(out.status.code(), Some(0), "{}", said(&out));
@@ -142,14 +149,15 @@ fn a_macro_plays_headless_and_every_step_passes() {
         [
             "passes.vtmacro:2: Alt+N: ok",
             "passes.vtmacro:3: Expect At fonts: ok",
-            "passes.vtmacro:4: Expect \"│ 2 fonts found\": ok",
-            "passes.vtmacro:5: Expect \"▾ 3 fonts · 1 active\": ok",
         ],
         "{}",
         said(&out)
     );
+    let screen = step_words(&dir, 3);
+    for shown in ["│ 2 fonts found", "▾ 3 fonts · 1 active"] {
+        assert!(screen.contains(shown), "{shown:?} in {screen}");
+    }
     // the scratch copy, made under TMPDIR, goes with the run
-    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("macro-cli-passes");
     let mut left: Vec<String> = std::fs::read_dir(&root)
         .expect("the fixture")
         .map(|e| {
@@ -165,6 +173,7 @@ fn a_macro_plays_headless_and_every_step_passes() {
         [
             "conf",
             "config",
+            "debug",
             "etc",
             "home",
             "machine",
@@ -172,6 +181,14 @@ fn a_macro_plays_headless_and_every_step_passes() {
             "state"
         ]
     );
+}
+
+/// The screen of the step on `line` in the debug folder `dir`, read as
+/// words with one space between each, as the player reads a screen.
+fn step_words(dir: &Path, line: usize) -> String {
+    let path = dir.join(format!("step-{line:04}.txt"));
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// The TUI opens on Flow, as `vtium config tui` does.
@@ -185,14 +202,14 @@ fn a_macro_starts_where_the_tui_opens_on_flow() {
 /// start, and exits 1.
 #[test]
 fn a_failing_step_prints_its_report_and_exits_1() {
-    let out = play("fails", "Alt+N\nExpect \"no such words\"\n", &[]);
+    let out = play("fails", "Alt+N\nExpect At looks\n", &[]);
     let stdout = text(&out.stdout);
     assert_eq!(out.status.code(), Some(1), "{}", said(&out));
-    assert!(
-        stdout.contains("fails.vtmacro:2: Expect \"no such words\": the screen does not show it."),
-        "{}",
-        said(&out)
+    let report = format!(
+        "fails.vtmacro:2: Expect At looks: {}",
+        vtium_config_tui::player::words::is_at("fonts")
     );
+    assert!(stdout.contains(&report), "{}", said(&out));
     assert!(
         stdout.contains(&vtium_config_macro::words::keys_from_start("Alt+N")),
         "{}",
