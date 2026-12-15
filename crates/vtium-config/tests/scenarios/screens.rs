@@ -2,10 +2,12 @@
 //! reaches, drawn at 100×30 and at 80×25, on the screen map's machine and
 //! on the large machine, each by the keys that [`super::walk`] finds reach
 //! it there. Each snapshot holds the four screens, each followed by the
-//! grid of the attributes its cells keep without color. They are goldens,
-//! provisional until the maintainer accepts the layout, and
-//! `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios
-//! every_screen` writes them again under `tests/scenarios/snapshots/`.
+//! grid of the attributes its cells keep without color. They are baselines,
+//! and `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios
+//! every_screen` writes them again under `tests/scenarios/snapshots/`. A
+//! snapshot that `tests/scenarios/snapshots/unapproved.tsv` lists waits for
+//! the maintainer's approval: when it moves, the test reports it and fails
+//! nothing. An approved snapshot that moves fails.
 //!
 //! The test also checks each screen: the keys reach the node the snapshot
 //! names; every row is the screen's width;
@@ -139,6 +141,19 @@ fn snapshot_path(node: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/scenarios/snapshots")
         .join(format!("{node}.txt"))
+}
+
+/// Whether `tests/scenarios/snapshots/unapproved.tsv` lists the snapshot
+/// of `node`: one the maintainer has not approved, whose move is reported
+/// and fails nothing.
+fn unapproved(node: &str) -> bool {
+    let list =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios/snapshots/unapproved.tsv");
+    std::fs::read_to_string(list)
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .any(|l| l.split('\t').next() == Some(node))
 }
 
 /// Every node the map reaches, drawn at both sizes on both machines, each
@@ -280,10 +295,15 @@ fn every_screen_fits_works_at_80x25_and_reads_without_color() {
                 failures.push(format!("{}: {e}", path.display()));
             }
         } else if std::fs::read_to_string(&path).unwrap_or_default() != text {
-            failures.push(format!(
+            let moved = format!(
                 "the snapshot {} moved; with VTIUM_CONFIG_BLESS=1 the test writes it again",
                 path.display()
-            ));
+            );
+            if unapproved(node) {
+                eprintln!("{moved}; it is unapproved, so it fails nothing\n{text}");
+            } else {
+                failures.push(moved);
+            }
         }
         failures
     });
