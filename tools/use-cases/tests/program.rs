@@ -62,8 +62,7 @@ fn plan_writes_a_plan_for_every_case() {
             "macro\t1\tEnter",
             "macro\t1\tClick \"vtium-builtin\"",
             "macro\t1\tSpace",
-            "macro\t1\tExpect \"always active\"",
-            "macro\t1\tExpect Saved",
+            "macro\t1\tExpect At any.filter",
         ],
         "{played}"
     );

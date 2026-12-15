@@ -4,14 +4,15 @@
 //! document, through the TUI's macro player.
 //!
 //! A fix is a macro in vtium-config-macro's format: keys, `Click`, `Type`
-//! and `Expect` steps that take the person to the place of the problem
+//! and `Expect At` steps that take the person to the place of the problem
 //! and, where vtium-config can resolve the problem itself, make the
 //! change, as one change that Undo takes back and Save makes real. A macro
 //! never presses Save. A kind that vtium-config cannot resolve still has a
 //! macro, which only goes to the place, and a line that says what to do
 //! there. Each macro starts from a tab with nothing open over it, the
 //! state the TUI is in once a fix closes what is open, and ends with an
-//! `Expect` at the screen it promises.
+//! `Expect At` at the screen it promises. A fix checks nothing else: its
+//! test checks what it did.
 //!
 //! The macros are data, one `.vtmacro` file beside this module for each
 //! kind. A macro that needs the problem's item, such as the look it names,
@@ -30,6 +31,8 @@
 //!   document, and stops before Save.
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated":
 //!   Activate needed fonts, the automatic fix of fonts that are not active.
+//! - ADR-1518 D1: a macro acts, and `Expect At` is its one check; a fix's
+//!   test checks what the fix did.
 
 use vtium_config_macro::{Macro, parse};
 
@@ -414,7 +417,7 @@ mod tests {
     }
 
     #[test]
-    fn every_kind_has_a_row_whose_macro_parses_and_ends_with_an_expect() {
+    fn every_kind_has_a_row_whose_macro_parses_and_ends_with_an_expect_at() {
         for (i, kind) in Kind::ALL.into_iter().enumerate() {
             assert_eq!(
                 place(kind),
@@ -438,8 +441,13 @@ mod tests {
             let Ok(m) = m else { continue };
             let last = m.steps().iter().rev().find(|s| s.acts());
             assert!(
-                matches!(last, Some(vtium_config_macro::Step::Expect(_))),
-                "{} ends with an Expect",
+                matches!(
+                    last,
+                    Some(vtium_config_macro::Step::Expect(
+                        vtium_config_macro::Expectation::At(_)
+                    ))
+                ),
+                "{} ends with an Expect At",
                 row.file
             );
             for i in [Item::Look, Item::FontSet, Item::Key] {
