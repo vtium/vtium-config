@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ big                                   used by the terminal desk 
+ Looks                            │ big                                       used by the head desk 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       proof                                            
    builtin · built in             │ Size           11 pt                                            
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ big                       used by the terminal desk 
+ Looks                    │ big                           used by the head desk 
    default · built in     │                                                     
    vt-console · built in  │ Font set       proof                                
    builtin · built in     │ Size           11 pt                                
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ card0                                 used by the terminal gpu0 
+ Looks                            │ card0                                     used by the head gpu0 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       proof                                            
    builtin · built in             │ Size           11 pt                                            
@@ -125,7 +125,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    card3 · 1 font missing         │ Smallest cell  any                                              
    card4 · 1 font missing         │ Fonts          ○ 1 font missing                                 
    card5 · 1 font missing         │                [Enter] says which and why                       
-   card6 · 1 font missing         │ ┌ as the console draws it ────────────────────────────────────┐ 
+   card6 · 1 font missing         │ ┌ drawn in the console's current font ────────────────────────┐ 
    card7 · 1 font missing         │ │user@desk:~/notes$ ls -l                                     │ 
    card8 · 1 font missing         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │ 
    card9 · 1 font missing         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │ 
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ card0                     used by the terminal gpu0 
+ Looks                    │ card0                         used by the head gpu0 
    default · built in     │                                                     
    vt-console · built in  │ Font set       proof                                
    builtin · built in     │ Size           11 pt                                
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card3 · 1 font missing │ Smallest cell  any                                  
    card4 · 1 font missing │ Fonts          ○ 1 font missing                     
    card5 · 1 font missing │                [Enter] says which and why           
-   card6 · 1 font missing │ ┌ as the console draws it ────────────────────────┐ 
+   card6 · 1 font missing │ ┌ drawn in the console's current font ────────────┐ 
    card7 · 1 font missing │ │user@desk:~/notes$ ls -l                         │ 
    card8 · 1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │ 
    card9 · 1 font missing │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│ 

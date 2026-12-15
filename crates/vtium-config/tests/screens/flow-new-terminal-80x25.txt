@@ -1,8 +1,8 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Flow › NEW PATH
+ Flow › NEW ROUTE
 
- THE NEW PATH'S TERMINAL · every VT
+ THE NEW ROUTE'S TERMINAL · every VT
    Name                           terminal-1  [Enter] types a new name
    Look                           default look
    VTs                            every VT
@@ -20,6 +20,6 @@
 
 
 
- Picked terminal-1 into NEW PATH.
+ Picked terminal-1 into NEW ROUTE.
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find                     [q] Quit

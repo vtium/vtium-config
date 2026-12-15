@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                             padnoir
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal               
- DISPLAYS                     TERMINALS                                  INPUTS                     
+ CONFIGURATION   policy open: vtium sends a keyboard that no rule names to the active terminal      
+ DISPLAYS                     HEADS                                      INPUTS                     
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐ 
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │ 
  ┃ by its connector ┃         │ look My-Look · VT 1          │  ┆        │ id 0001:0001           │ 
@@ -20,11 +20,11 @@
  active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
  1 keyboard is in no path yet.                                                                      
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.                                  
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║        
+ ║ Display         ║          ║ Head                         ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit 
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 

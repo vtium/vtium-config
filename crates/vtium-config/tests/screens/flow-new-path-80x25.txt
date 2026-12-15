@@ -9,11 +9,11 @@
  │ in the terminal desk │
  └──────────────────────┘
 
- TERMINALS
- ╔═══════════════════════╗  ┌────────────────────────┐
- ║ Terminal              ║  │ Active terminal        │
- ║ Add terminal… [Enter] ║  │ the terminal on screen │
- ╚═══════════════════════╝  └────────────────────────┘
+ HEADS
+ ╔═══════════════════╗  ┌────────────────────────┐
+ ║ Head              ║  │ Active terminal        │
+ ║ Add head… [Enter] ║  │ the terminal on screen │
+ ╚═══════════════════╝  └────────────────────────┘
 
  INPUTS
  ╔════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━┓  ┌───────────────┐

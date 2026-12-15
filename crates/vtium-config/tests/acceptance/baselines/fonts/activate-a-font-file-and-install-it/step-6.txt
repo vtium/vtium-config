@@ -4,12 +4,12 @@
 │  1 change · 1 change to the active fonts                                                         │
 │                                                                                                  │
 │  vtium.conf is unchanged.                                                                        │
-│  Fonts it activates or deactivates                                                               │
+│  Fonts that Save activates or deactivates                                                        │
 │         +<temporary folder>…                                                                     │
 │                                                                                                  │
-│  The check reports no problems.                                                                  │
+│  Save finds no problems.                                                                         │
 │                                                                                                  │
-│  The vtium on each VT does not read this folder, so nothing restarts.                            │
+│  No console restarts. vtium does not read this folder.                                           │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │

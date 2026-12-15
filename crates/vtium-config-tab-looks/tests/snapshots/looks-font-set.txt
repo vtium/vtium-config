@@ -11,7 +11,7 @@
    latin1                         │                                                                 
    minspec-16                     │                                                                 
    proof · 1 font missing         │                                                                 
-   tiny5                          │ ┌ as the console draws it ────────────────────────────────────┐ 
+   tiny5                          │ ┌ drawn in the console's current font ────────────────────────┐ 
  Color schemes                    │ │                                                             │ 
    legacy                         │ │                                                             │ 
    vga                            │ │                                                             │ 
@@ -73,7 +73,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    latin1                 │                                                     
    minspec-16             │                                                     
    proof · 1 font missing │                                                     
-   tiny5                  │ ┌ as the console draws it ────────────────────────┐ 
+   tiny5                  │ ┌ drawn in the console's current font ────────────┐ 
  Color schemes            │ │                                                 │ 
    legacy                 │ │                                                 │ 
    vga                    │ │                                                 │ 
@@ -125,7 +125,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    card3 · 1 font missing         │                                                                 
    card4 · 1 font missing         │                                                                 
    card5 · 1 font missing         │                                                                 
-   card6 · 1 font missing         │ ┌ as the console draws it ────────────────────────────────────┐ 
+   card6 · 1 font missing         │ ┌ drawn in the console's current font ────────────────────────┐ 
    card7 · 1 font missing         │ │                                                             │ 
    card8 · 1 font missing         │ │                                                             │ 
    card9 · 1 font missing         │ │                                                             │ 
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card3 · 1 font missing │                                                     
    card4 · 1 font missing │                                                     
    card5 · 1 font missing │                                                     
-   card6 · 1 font missing │ ┌ as the console draws it ────────────────────────┐ 
+   card6 · 1 font missing │ ┌ drawn in the console's current font ────────────┐ 
    card7 · 1 font missing │ │                                                 │ 
    card8 · 1 font missing │ │                                                 │ 
    card9 · 1 font missing │ │                                                 │ 

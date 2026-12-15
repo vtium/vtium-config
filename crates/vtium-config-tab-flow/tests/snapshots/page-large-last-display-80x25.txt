@@ -16,9 +16,9 @@
  ┃ by its conn… ┃                                         │      │ USB 5.8    │ 
  ┗━━━━━━━━━━━━━━┛                                         ↓ Mou… └────────────┘ 
  ↓ 1 more path ──────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.              
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
- ║ Display ║            ║ Terminal                     ║         ║ Input   ║    
+ ║ Display ║            ║ Head                         ║         ║ Input   ║    
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
 ────────────────────────────────────────────────────────────────────────────────

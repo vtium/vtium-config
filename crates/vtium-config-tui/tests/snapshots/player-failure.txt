@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- fail.vtmacro:7: Expect At looks: the TUI is at fonts. [F1] says more.                              
+ fail.vtmacro:7: Expect At looks: vtium-config is at fonts. Press [F1] for more.                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................
                                                                                 
                                                                                 
                                                                                 
- fail.vtmacro:7: Expect At looks: the TUI is at fonts. [F1] says more.          
+ fail.vtmacro:7: Expect At looks: vtium-config is at fonts. Press [F1] for more.
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................
                                                                                                     
                                                                                                     
                                                                                                     
- fail.vtmacro:7: Expect At looks: the TUI is at fonts. [F1] says more.                              
+ fail.vtmacro:7: Expect At looks: vtium-config is at fonts. Press [F1] for more.                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................
                                                                                 
                                                                                 
                                                                                 
- fail.vtmacro:7: Expect At looks: the TUI is at fonts. [F1] says more.          
+ fail.vtmacro:7: Expect At looks: vtium-config is at fonts. Press [F1] for more.
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --

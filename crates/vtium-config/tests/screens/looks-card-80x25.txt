@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- big                                                  used by the terminal desk
+ big                                                      used by the head desk
 
    Name           big
    Font set       proof

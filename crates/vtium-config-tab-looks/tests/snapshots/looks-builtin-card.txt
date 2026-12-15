@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- default                                                                 used by the terminal panel 
+ default                                                                     used by the head panel 
                                                                                                     
    Name           default                                                                           
    Font set       cullet-mono, then terminus, built in                                              
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- default                                             used by the terminal panel 
+ default                                                 used by the head panel 
                                                                                 
    Name           default                                                       
    Font set       cullet-mono, then terminus, built in                          
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- default                                                                        used by no terminal 
+ default                                                                            used by no head 
                                                                                                     
    Name           default                                                                           
    Font set       cullet-mono, then terminus, built in                                              
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- default                                                    used by no terminal 
+ default                                                        used by no head 
                                                                                 
    Name           default                                                       
    Font set       cullet-mono, then terminus, built in                          

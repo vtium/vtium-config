@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help         padnoir
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active t… 
- DISPLAYS               TERMINALS                                INPUTS         
+ CONFIGURATION   policy open: vtium sends a keyboard that no rule names to the… 
+ DISPLAYS               HEADS                                    INPUTS         
  vtium's built-in default: all displays show the console, and every input type… 
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐                        
  ┃ All displays ┃━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄roaming inputs 
@@ -16,9 +16,9 @@
                                                           └┄┄┄┄┄┄│ All mice … │ 
                                                                  │ mice, tou… │ 
  ↓ 1 more path ──────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.              
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
- ║ Display ║            ║ Terminal                     ║         ║ Input   ║    
+ ║ Display ║            ║ Head                         ║         ║ Input   ║    
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
 ────────────────────────────────────────────────────────────────────────────────
