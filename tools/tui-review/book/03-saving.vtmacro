@@ -5,20 +5,20 @@ Set Live
 Expect At flow
 Screenshot 03-flow
 Alt+F
-Expect "Revert to saved"
+Expect At any.menu.file
 Screenshot 03-file
 c
-Expect "Changes not saved"
+Expect At any.changes
 Screenshot 03-changes
 w
 Screenshot 03-whole
 Escape
 Expect At flow
 Ctrl+S
-Expect "Save to /etc/vtium/vtium.conf"
+Expect At any.save
 Screenshot 03-review
 Ctrl+S
-Expect Saved
+Expect At any.save.done
 Screenshot 03-done
 Enter
 Screenshot 03-saved

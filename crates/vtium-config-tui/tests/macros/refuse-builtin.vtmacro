@@ -1,8 +1,8 @@
 # ADR-1208 D2's second macro: the built-in font is always active, so
-# Space on it changes nothing.
+# Space on it changes nothing. The test that plays it reads what the
+# screen says and the top row once the macro ends.
 Alt+N
 Expect At fonts
 Click "built-in"
 Space
-Expect "always active"
-Expect Saved
+Expect At fonts

@@ -19,6 +19,17 @@
 //! that holds a match decides, and two matches there are an error that
 //! names both.
 //!
+//! A viewer that the view splits into panes, with a pane line `│` drawn
+//! down it between them, holds lines in each pane: a row of the screen
+//! is then a line in each pane, and each begins after the pane line.
+//! Where LABEL begins lines in two panes, the pane that holds the
+//! highlight decides, since the pane beside a list often names the
+//! highlighted item at its top.
+//!
+//! [`field`] reads the value a line of the viewer shows by its label,
+//! with the same finder, and [`fields`] lists every field of the viewer,
+//! which debug mode writes beside each step's screen.
+//!
 //! The finder reads the places from the App's own layout, the one the
 //! view draws and update reads clicks from, and reads the viewer's lines
 //! from the screen the view draws for the App's state. It never reads a
@@ -31,9 +42,11 @@
 //! - ADR-1206 D4: the one layout function and its places.
 //! - ADR-1516 D3: `Choose` and `Choose … For` resolve their labels
 //!   through the finder that `Click` uses.
+//! - ADR-1518 D2, "One field", and D4: a field read by its label, inside
+//!   the viewer only, from the screen as the view draws it.
 
 use ratatui_core::backend::TestBackend;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::style::Modifier;
 use ratatui_core::terminal::Terminal;
 use vtium_config_macro::{Character, Key as MacroKey, KeyPress, Mods};
@@ -57,6 +70,9 @@ struct Cell {
 pub struct Screen {
     cells: Vec<Vec<Cell>>,
     viewer: Rect,
+    /// Where the view puts the console's cursor, if it shows one: after
+    /// the text being typed, or on the `_` the view draws there.
+    cursor: Option<Position>,
 }
 
 impl Screen {
@@ -71,7 +87,9 @@ impl Screen {
         // a test backend cannot fail
         let Ok(mut terminal) = Terminal::new(TestBackend::new(size.cols, size.rows));
         let _ = terminal.draw(|f| view::draw(app, f));
-        let buf = terminal.backend().buffer();
+        let backend = terminal.backend();
+        let cursor = backend.cursor_visible().then(|| backend.cursor_position());
+        let buf = backend.buffer();
         let a = buf.area;
         let cells = (a.y..a.bottom())
             .map(|y| {
@@ -93,7 +111,11 @@ impl Screen {
                     .collect()
             })
             .collect();
-        Screen { cells, viewer }
+        Screen {
+            cells,
+            viewer,
+            cursor,
+        }
     }
 
     /// Each row as text, one symbol for each cell, so a wide character's
@@ -103,22 +125,6 @@ impl Screen {
             .iter()
             .map(|row| row.iter().map(|c| c.symbol.as_str()).collect())
             .collect()
-    }
-
-    /// The whole screen read as words with one space between each, so a
-    /// text that wraps across rows still reads as one.
-    pub fn words(&self) -> String {
-        self.rows()
-            .iter()
-            .flat_map(|r| r.split_whitespace())
-            .collect::<Vec<_>>()
-            .join(" ")
-    }
-
-    /// Whether the screen shows `text`, read with one space between each
-    /// word.
-    pub fn shows(&self, text: &str) -> bool {
-        self.words().contains(text)
     }
 
     /// The text of the row `y` from the column `x`, and the column each
@@ -137,6 +143,141 @@ impl Screen {
             .collect()
     }
 
+    /// The text of the row `y` from the column `x` to `end` as a field
+    /// shows it. On the line being typed the text ends at the console's
+    /// cursor, which stands after the text typed, or on the `_` the view
+    /// draws there, so neither the `_` nor anything the view draws after
+    /// it is part of the text. A `_` before the cursor is the text's own.
+    fn field_text(&self, y: u16, x: u16, end: u16) -> String {
+        let end = match self.cursor {
+            Some(c) if c.y == y && c.x > x && c.x < end => c.x,
+            _ => end,
+        };
+        self.row_from(y, x, end.saturating_sub(x))
+            .into_iter()
+            .map(|(_, s)| s)
+            .collect()
+    }
+
+    /// Whether the console's cursor stands on the row `y` between the
+    /// columns `x` and `end`, as it does on the line being typed.
+    fn typed_on(&self, y: u16, x: u16, end: u16) -> bool {
+        self.cursor
+            .is_some_and(|c| c.y == y && (x..end).contains(&c.x))
+    }
+
+    /// The panes of the viewer, each as its first column and its width:
+    /// the parts of the viewer between the pane lines the view draws, or
+    /// the whole viewer where it draws none. A pane line is a column of
+    /// `│` from the viewer's first row down to its last row but one, as
+    /// the two-pane views draw it: the Settings tab's ends above the
+    /// line under the panes, the others run to the viewer's foot. A box
+    /// drawn over the viewer, such as an open list box, may cover part
+    /// of it, and the column inside a box is no pane line.
+    fn panes(&self) -> Vec<(u16, u16)> {
+        let v = self.viewer;
+        let boxes = self.boxes();
+        let rows = v.y..v.bottom().saturating_sub(1);
+        let boxed = |x: u16, y: u16| boxes.iter().any(|b| b.area.contains(Position::new(x, y)));
+        let drawn = |x: u16, y: u16| {
+            self.row_from(y, x, 1)
+                .first()
+                .is_some_and(|(_, s)| *s == "│")
+        };
+        let line = |x: u16| {
+            rows.clone().all(|y| drawn(x, y) || boxed(x, y))
+                && rows.clone().any(|y| drawn(x, y) && !boxed(x, y))
+        };
+        let mut out = Vec::new();
+        let mut from = v.x;
+        for x in v.x..v.right() {
+            if line(x) {
+                if x > from {
+                    out.push((from, x.saturating_sub(from)));
+                }
+                from = x.saturating_add(1);
+            }
+        }
+        if v.right() > from {
+            out.push((from, v.right().saturating_sub(from)));
+        }
+        out
+    }
+
+    /// The pane that holds the viewer's highlight on the row `y`, a cell
+    /// in reverse video, or the first pane where the row holds none.
+    fn lit_pane(&self, y: u16) -> (u16, u16) {
+        let panes = self.panes();
+        panes
+            .iter()
+            .copied()
+            .find(|&(x, w)| self.reversed_in(y, x, w))
+            .or_else(|| panes.first().copied())
+            .unwrap_or((self.viewer.x, self.viewer.width))
+    }
+
+    /// The pane that holds the column `x`.
+    fn pane_of(&self, x: u16) -> (u16, u16) {
+        self.panes()
+            .into_iter()
+            .find(|&(px, pw)| (px..px.saturating_add(pw)).contains(&x))
+            .unwrap_or((self.viewer.x, self.viewer.width))
+    }
+
+    /// Where each line of each pane of the viewer begins, after its marks,
+    /// as a label of the field the line shows, in the order of the rows
+    /// and, on a row, of the columns. A row of a pane that shows fields
+    /// side by side, such as two colors of the color scheme editor's
+    /// grid, holds a later label after each label and value: its words
+    /// after a gap of two spaces each hold a letter or a digit, and a
+    /// value follows them. A line inside a box is the box's, and has no
+    /// label of its own.
+    fn starts(&self) -> Vec<Start> {
+        let v = self.viewer;
+        let boxes = self.boxes();
+        let panes = self.panes();
+        let mut out = Vec::new();
+        for y in v.y..v.bottom() {
+            for &(px, pw) in &panes {
+                let line = self.row_from(y, px, pw);
+                let Some(x) = text_start(&line) else {
+                    continue;
+                };
+                if boxes.iter().any(|b| b.area.contains(Position::new(x, y))) {
+                    continue;
+                }
+                let end = px.saturating_add(pw);
+                out.push(Start {
+                    y,
+                    x,
+                    end,
+                    first: true,
+                });
+                if self.choices_in(y, px, pw).is_some() {
+                    continue;
+                }
+                let parts = parts(line.into_iter().filter(|(cx, _)| *cx >= x));
+                let mut i = 2;
+                while let (Some((lx, label)), Some(_)) = (parts.get(i), parts.get(i + 1)) {
+                    if !label
+                        .split_whitespace()
+                        .all(|w| w.chars().any(char::is_alphanumeric))
+                    {
+                        break;
+                    }
+                    out.push(Start {
+                        y,
+                        x: *lx,
+                        end,
+                        first: false,
+                    });
+                    i += 2;
+                }
+            }
+        }
+        out
+    }
+
     /// The viewer's highlighted line: the first row of the viewer with a
     /// cell in reverse video.
     pub fn highlight(&self) -> Option<u16> {
@@ -151,25 +292,33 @@ impl Screen {
         })
     }
 
-    /// The viewer's row `y` as text.
+    /// The viewer's row `y` as text: the line of the pane that holds the
+    /// highlight on that row, where the viewer shows panes.
     pub fn viewer_line(&self, y: u16) -> String {
-        let v = self.viewer;
-        self.row_from(y, v.x, v.width)
+        let (x, width) = self.lit_pane(y);
+        self.row_from(y, x, width)
             .into_iter()
             .map(|(_, s)| s)
             .collect()
     }
 
-    /// The choices the viewer's row `y` shows marked ● and ○: one ● on
-    /// the choice set now and ○ on each other one, as a line that steps
-    /// through its choices with Left and Right shows them. `None` for a
-    /// row that shows no ● or no ○. The row ends at its first `│`, where a
-    /// pane beside it begins, so a pane's own marks count for nothing.
+    /// The choices the viewer's row `y` shows marked ● and ○, in the pane
+    /// that holds the highlight on that row: one ● on the choice set now
+    /// and ○ on each other one, as a line that steps through its choices
+    /// with Left and Right shows them. `None` for a row that shows no ●
+    /// or no ○. The row ends at its first `│`, where a box's side is drawn
+    /// beside it, so the box's own marks count for nothing.
     pub fn choices(&self, y: u16) -> Option<Vec<Choice>> {
-        let v = self.viewer;
+        let (x, width) = self.lit_pane(y);
+        self.choices_in(y, x, width)
+    }
+
+    /// The choices the row `y` shows marked ● and ○ between the columns
+    /// `x` and `x + width`, as [`Screen::choices`] reads them.
+    fn choices_in(&self, y: u16, x: u16, width: u16) -> Option<Vec<Choice>> {
         let cells = self.cells.get(usize::from(y))?;
         let mut out: Vec<Choice> = Vec::new();
-        for (x, s) in self.row_from(y, v.x, v.width) {
+        for (x, s) in self.row_from(y, x, width) {
             match s {
                 "│" => break,
                 "●" | "○" => out.push(Choice {
@@ -187,7 +336,7 @@ impl Screen {
             }
         }
         for c in &mut out {
-            c.text = c.text.trim().to_owned();
+            c.text = bare(&c.text);
         }
         let chosen = out.iter().filter(|c| c.chosen).count();
         (chosen == 1 && out.len() > 1).then_some(out)
@@ -319,6 +468,39 @@ struct Drawn {
     heavy: bool,
 }
 
+/// Where a label may begin on a row of the viewer: its row, its column,
+/// the column where its pane ends, and whether it begins the line, as a
+/// label `Click` and `Choose` reach does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Start {
+    y: u16,
+    x: u16,
+    end: u16,
+    first: bool,
+}
+
+/// The parts of a line, each with the column it starts at: its text
+/// between gaps of two blank cells or more.
+fn parts<'a>(line: impl Iterator<Item = (u16, &'a str)>) -> Vec<(u16, String)> {
+    let mut out: Vec<(u16, String)> = Vec::new();
+    let mut blanks = 2usize;
+    for (x, s) in line {
+        if s.trim().is_empty() {
+            blanks = blanks.saturating_add(1);
+            continue;
+        }
+        match out.last_mut() {
+            Some((_, text)) if blanks < 2 => {
+                text.push_str(&" ".repeat(blanks));
+                text.push_str(s);
+            }
+            _ => out.push((x, s.to_owned())),
+        }
+        blanks = 0;
+    }
+    out
+}
+
 /// Where a label was found, which says how the player reaches it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Place {
@@ -388,6 +570,12 @@ impl Found {
 /// spaces and the marks before its first word, with the spaces in `text`
 /// read as one.
 pub fn begins(text: &str, label: &str) -> bool {
+    after(text, label).is_some()
+}
+
+/// The text of `text` after `label`, where `text` begins with it as
+/// [`begins`] reads it, with the spaces in `text` read as one.
+fn after(text: &str, label: &str) -> Option<String> {
     let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut rest = flat.as_str();
     loop {
@@ -397,12 +585,12 @@ pub fn begins(text: &str, label: &str) -> bool {
                 .next()
                 .is_none_or(|c| c.is_whitespace() || ",.:;…·".contains(c))
         {
-            return true;
+            return Some(after.to_owned());
         }
         // a mark before the first word, such as ▸, ● or │, then a space
         match rest.split_once(' ') {
             Some((mark, after)) if !mark.chars().any(char::is_alphanumeric) => rest = after,
-            _ => return false,
+            _ => return None,
         }
     }
 }
@@ -441,6 +629,207 @@ fn named(text: &str) -> &str {
 /// on the top row, then in the viewer.
 pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
     look(app, screen, label, Among::Everything)?.ok_or_else(|| words::no_label(label))
+}
+
+/// The value that the line of the viewer labelled `label` shows: on a
+/// line of choices, the one marked ●, and on any other line the text
+/// after the label, up to a gap of two spaces or a drawn line, such as
+/// the side of a box beside it. Either is read without the marks the view
+/// draws beside a value (`bare`). A line being typed reads as the text
+/// typed, up to the console's cursor, so it is empty before any is. The
+/// line is found as `Choose … For` finds its field, among the lines and
+/// boxes of the viewer in each of its panes, and a line inside a box is
+/// the box's, which reads by its first line. A row that shows fields
+/// side by side holds one for each label (`Screen::starts`). `Err` names
+/// the label where the viewer shows none, and both lines where it shows
+/// two.
+pub fn field(screen: &Screen, label: &str) -> Result<String, String> {
+    let mut hits = viewer_hits(screen, label);
+    hits.extend(
+        screen
+            .starts()
+            .into_iter()
+            .filter(|s| !s.first && begins(&screen.field_text(s.y, s.x, s.end), label))
+            .map(|s| Found {
+                place: Place::Line { row: s.y },
+                cell: (s.x, s.y),
+            }),
+    );
+    let hits = in_lit_pane(screen, hits);
+    let found = one(hits, label, words::VIEWER)?.ok_or_else(|| words::no_field(label))?;
+    let (y, x, end) = match found.place {
+        Place::Box { row } => {
+            let area = screen
+                .boxes()
+                .into_iter()
+                .find(|b| b.area.y == row)
+                .map_or(Rect::default(), |b| b.area);
+            (
+                row.saturating_add(1),
+                area.x.saturating_add(1),
+                area.right().saturating_sub(1),
+            )
+        }
+        _ => {
+            let (px, pw) = screen.pane_of(found.cell.0);
+            (found.cell.1, found.cell.0, px.saturating_add(pw))
+        }
+    };
+    if let Some(choices) = screen.choices_in(y, x, end.saturating_sub(x)) {
+        return Ok(choices
+            .into_iter()
+            .find(|c| c.chosen)
+            .map(|c| c.text)
+            .unwrap_or_default());
+    }
+    let text = screen.field_text(y, x, end);
+    let rest = after(&gapped(&text), label).unwrap_or_default();
+    let rest = rest.split(drawn_line).next().unwrap_or_default();
+    let rest = rest.trim_start_matches(|c: char| c == ':' || c == GAP || c.is_whitespace());
+    Ok(bare(rest.split(GAP).next().unwrap_or_default()))
+}
+
+/// What stands for a gap of two spaces or more in a line that [`gapped`]
+/// marks, so that [`after`], which reads the spaces as one, keeps the
+/// place where a value ends. No label holds it.
+const GAP: char = '\u{1f}';
+
+/// `text` with each run of two spaces or more marked by [`GAP`].
+fn gapped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut spaces = 0usize;
+    for c in text.chars() {
+        if c == ' ' {
+            spaces += 1;
+            continue;
+        }
+        match spaces {
+            0 => {}
+            1 => out.push(' '),
+            _ => {
+                out.push(' ');
+                out.push(GAP);
+                out.push(' ');
+            }
+        }
+        spaces = 0;
+        out.push(c);
+    }
+    out
+}
+
+/// The marks the views draw before a value, which are no part of it: the
+/// dot or the cross before a font's or a look's state, such as
+/// `● active`, `○ not active` or `✗ missing` (vtium-config-core's
+/// `fontuse::words`, and the Fonts and Looks tabs' words), and the swatch
+/// `██` before a color of the color scheme editor (the Looks tab's
+/// `schemes::screen`).
+const MARKS_BEFORE: [&str; 4] = ["●", "○", "✗", "██"];
+
+/// The marks the views draw after a value: the arrows `◂ ▸` at the right
+/// of the Looks card's highlighted line, which Left and Right step, and
+/// which can come one space after a long value (the Looks tab's
+/// `words::STEPS`).
+const MARKS_AFTER: [&str; 2] = ["◂", "▸"];
+
+/// A value as a line shows it, without the marks the view draws beside
+/// it. The value ends at a gap of two spaces, where the view draws
+/// something of its own beside it: the arrows `◂ ▸` of the Looks card's
+/// highlighted line, the hint `[Enter] types a new name` beside the Flow
+/// card's highlighted Name line, or the mark `default`, `changed` or
+/// `problem` beside a value of the Settings tab. The marks of
+/// [`MARKS_BEFORE`] at its start and of [`MARKS_AFTER`] at its end go as
+/// well. Any other text is the value's, a symbol alone such as the `#`
+/// that starts a color being typed included.
+fn bare(text: &str) -> String {
+    let text = text.trim_start();
+    let text = text.split("  ").next().unwrap_or_default();
+    let mut words: Vec<&str> = text.split_whitespace().collect();
+    let marks = words
+        .iter()
+        .take_while(|w| MARKS_BEFORE.contains(w))
+        .count();
+    words.drain(..marks);
+    while words.last().is_some_and(|w| MARKS_AFTER.contains(w)) {
+        words.pop();
+    }
+    words.join(" ")
+}
+
+/// Each field the viewer shows, in the order of its rows and, on a row,
+/// of its columns, with its label and the value [`field`] reads for that
+/// label. A line or a box's first line is a field where its words, after
+/// its marks, run up to two spaces, or up to a choice marked ● or ○, and
+/// a value follows, and so is each later label of a row that shows
+/// fields side by side (`Screen::starts`). The line the console's
+/// cursor stands on, the line being typed, is a field with nothing typed
+/// as well, and its value is then empty. A label that two lines begin
+/// with reads as no field, as [`field`] reads it.
+pub fn fields(screen: &Screen) -> Vec<(String, String)> {
+    let boxes = screen.boxes();
+    let mut lines: Vec<(u16, u16, u16)> = boxes
+        .iter()
+        .map(|b| {
+            (
+                b.area.y.saturating_add(1),
+                screen.box_label(b).0,
+                b.area.right().saturating_sub(1),
+            )
+        })
+        .collect();
+    lines.extend(screen.starts().into_iter().map(|s| (s.y, s.x, s.end)));
+    lines.sort_unstable();
+    let mut out: Vec<(String, String)> = Vec::new();
+    for (y, x, end) in lines {
+        let typed = screen.typed_on(y, x, end);
+        let text: String = screen
+            .row_from(y, x, end.saturating_sub(x))
+            .into_iter()
+            .map(|(_, s)| s)
+            .collect();
+        let Some(label) = label_of(&text, typed) else {
+            continue;
+        };
+        if out.iter().any(|(l, _)| *l == label) {
+            continue;
+        }
+        if let Ok(value) = field(screen, &label)
+            && (typed || !value.is_empty())
+        {
+            out.push((label, value));
+        }
+    }
+    out
+}
+
+/// The label of a line that shows a field: its words after its marks, up
+/// to two spaces or to a choice marked ● or ○, where more follows before
+/// a drawn line, or, on the line being typed (`typed`), where nothing
+/// does yet.
+fn label_of(text: &str, typed: bool) -> Option<String> {
+    let mut rest = text.trim_start();
+    // the marks before the first word, such as ▸ or ●, each then a space
+    while let Some((mark, after)) = rest.split_once(' ')
+        && !mark.is_empty()
+        && !mark.chars().any(char::is_alphanumeric)
+    {
+        rest = after.trim_start();
+    }
+    let rest = rest.split(drawn_line).next().unwrap_or_default();
+    let end = [rest.find("  "), rest.find(['●', '○'])]
+        .into_iter()
+        .flatten()
+        .min()?;
+    let (label, value) = rest.split_at(end);
+    let label = label.trim_end();
+    (!label.is_empty() && (typed || !value.trim().is_empty())).then(|| label.to_owned())
+}
+
+/// Whether `c` draws a line, as the `│` where a pane beside a line begins,
+/// or the side of a box drawn beside it: a field's label and value end
+/// there.
+fn drawn_line(c: char) -> bool {
+    ('\u{2500}'..='\u{257f}').contains(&c)
 }
 
 /// The places a search for a label reaches.
@@ -575,13 +964,13 @@ pub(super) fn look(
     one(viewer_hits(screen, label), label, words::VIEWER)
 }
 
-/// The lines and boxes of the viewer that begin with `label`. A row inside
-/// a box counts as the box's, never as a line of its own.
+/// The lines and boxes of the viewer that begin with `label`, in each of
+/// its panes. A row inside a box counts as the box's, never as a line of
+/// its own. Where the label begins lines in two panes, the pane that
+/// holds the highlight keeps its own (`in_lit_pane`).
 pub fn viewer_hits(screen: &Screen, label: &str) -> Vec<Found> {
-    let v = screen.viewer;
-    let boxes = screen.boxes();
     let mut hits = Vec::new();
-    for b in &boxes {
+    for b in &screen.boxes() {
         let (x, text) = screen.box_label(b);
         if begins(&text, label) {
             hits.push(Found {
@@ -590,28 +979,42 @@ pub fn viewer_hits(screen: &Screen, label: &str) -> Vec<Found> {
             });
         }
     }
-    let inside = |x: u16, y: u16| {
-        boxes
-            .iter()
-            .any(|b| b.area.contains(ratatui_core::layout::Position::new(x, y)))
-    };
-    for y in v.y..v.bottom() {
-        let line = screen.row_from(y, v.x, v.width);
-        let Some(x) = text_start(&line) else {
-            continue;
-        };
-        if inside(x, y) {
-            continue;
-        }
-        let text: String = line.iter().map(|(_, s)| *s).collect();
+    for s in screen.starts().into_iter().filter(|s| s.first) {
+        let text: String = screen
+            .row_from(s.y, s.x, s.end.saturating_sub(s.x))
+            .into_iter()
+            .map(|(_, t)| t)
+            .collect();
         if begins(&text, label) {
             hits.push(Found {
-                place: Place::Line { row: y },
-                cell: (x, y),
+                place: Place::Line { row: s.y },
+                cell: (s.x, s.y),
             });
         }
     }
-    hits
+    in_lit_pane(screen, hits)
+}
+
+/// `hits` with only those in the pane that holds the viewer's highlight,
+/// where they lie in more than one pane and that pane holds one. A pane
+/// beside a list often shows the highlighted item's name at its top, as
+/// the Fonts tab's facts do: a person who names the item means the line
+/// of the list, where the highlight moves.
+fn in_lit_pane(screen: &Screen, hits: Vec<Found>) -> Vec<Found> {
+    let pane = |f: &Found| screen.pane_of(f.cell.0);
+    let Some(first) = hits.first().map(pane) else {
+        return hits;
+    };
+    if hits.iter().all(|f| pane(f) == first) {
+        return hits;
+    }
+    let Some(lit) = screen.highlight().map(|y| screen.lit_pane(y)) else {
+        return hits;
+    };
+    if !hits.iter().any(|f| pane(f) == lit) {
+        return hits;
+    }
+    hits.into_iter().filter(|f| pane(f) == lit).collect()
 }
 
 /// The one match of a place, `None` for none, and an error that names

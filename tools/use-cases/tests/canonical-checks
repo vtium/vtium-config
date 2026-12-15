@@ -1,0 +1,32 @@
+# Each form of check, in the one text the use-case reader writes into a
+# plan: the words one space apart, a quoted text as the case wrote it, and
+# ESC as \e. The reader's tests (tests/check.rs) read each line back to the
+# same text, and tier 3's (tools/tier3/test_t3.py) show that its runner
+# reads each one.
+screen shows "Font sets"
+screen lacks "Keep"
+said shows "Nothing was saved."
+said lacks "error"
+console received "\e]50;mono"
+console never-received "x"
+console font mono
+console draws mono
+console fell-back no
+console cell 16x32
+console grid 50x15
+console palette vga
+exited 0
+exited no
+field "Font set" shows "mono"
+changes wait to be saved
+no change waits to be saved
+command exited 0
+the screen matches its baseline
+nothing changed
+draft has "mono"
+installed lacks "big"
+batch has "fonts/mono.bdf"
+draft head console font-name mono
+installed look big font-name mono
+draft display Virtual-1 reaches console
+draft input USB Keyboard reaches roams

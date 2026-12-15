@@ -24,7 +24,7 @@
 //! ([`vtium_use_cases::on_guest`]). The plan and the judge then read the
 //! case so mapped.
 //!
-//! The cases are read from REPO/crates/vtium-config/tests/scenarios/cases,
+//! The cases are read from REPO/crates/vtium-config/tests/acceptance,
 //! REPO being the checkout this program was built in unless `--repo`
 //! names another. The program exits 1 when a check fails, 2 when it
 //! cannot read the cases, write a plan or read the files, and 3 when the
@@ -104,8 +104,7 @@ impl Call {
     }
 
     fn cases_dir(&self) -> PathBuf {
-        self.repo()
-            .join("crates/vtium-config/tests/scenarios/cases")
+        self.repo().join("crates/vtium-config/tests/acceptance")
     }
 
     fn cases(&self) -> Result<Vec<Case>, String> {
@@ -132,7 +131,9 @@ impl Call {
                 Unmapped::Unreadable(_) => Usage(why),
             }
         })?;
-        Case::parse(&case.name, &mapped).map_err(Usage)
+        let mut mapped = Case::parse(&case.name, &mapped).map_err(Usage)?;
+        mapped.macros = case.macros;
+        Ok(mapped)
     }
 }
 

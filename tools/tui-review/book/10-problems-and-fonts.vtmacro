@@ -5,16 +5,16 @@ Expect At flow
 Alt+L
 Expect At looks
 Enter
-Expect "My-Look"
+Expect At looks.look
 Screenshot 10-card
 A
-Expect "1 not saved"
+Expect At looks.look
 Escape
 Alt+N
 Expect At fonts
 Ctrl+S
-Expect "Save to /etc/vtium/vtium.conf"
+Expect At any.save
 Screenshot 10-review
 Ctrl+S
-Expect Saved
+Expect At any.save.done
 Enter

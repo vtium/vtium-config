@@ -26,6 +26,22 @@ pub enum Check {
     /// `exited STATUS`: vtium-config's exit status, or `None` for
     /// `exited no`, while it still runs.
     Exited(Option<u8>),
+    /// `field "LABEL" shows "VALUE"`: the value of the field that the
+    /// line labelled LABEL shows, as the player finds it on the latest
+    /// screen and writes it to the step's fields file, without the marks
+    /// the view draws beside it, such as the ◂ ▸ of a highlighted line.
+    Field { label: String, value: String },
+    /// `changes wait to be saved` or `no change waits to be saved`: the top
+    /// row's count of the changes not saved, which lies outside the
+    /// viewer, so a field cannot read it. `true` when changes wait.
+    Waiting(bool),
+    /// `command exited STATUS`: the exit status of the last command the
+    /// case ran.
+    CommandExited(u8),
+    /// `the screen matches its baseline`: the whole screen after the step,
+    /// masked, is the case's state baseline for that step, which
+    /// [`crate::baselines`] keeps. Only the stand-in runner judges it.
+    Baseline,
     /// `nothing changed`: the draft, the installed files and the console
     /// are as they were at the start. Every "Check if" case ends with it.
     Unchanged,
@@ -72,6 +88,10 @@ pub enum FileCheck {
     /// reaches or `roams`, `ignored` or `off`.
     Reaches {
         file: Which,
+        /// `true` for an `input` check, `false` for a `display` check. The
+        /// judge reads the same rules for both; the check's text keeps
+        /// the word.
+        input: bool,
         device: String,
         place: String,
     },
@@ -150,6 +170,15 @@ impl Check {
                 ),
             }),
             ["nothing", "changed"] => Check::Unchanged,
+            ["field", ..] => field(rest)?,
+            ["changes", "wait", "to", "be", "saved"] => Check::Waiting(true),
+            ["no", "change", "waits", "to", "be", "saved"] => Check::Waiting(false),
+            ["the", "screen", "matches", "its", "baseline"] => Check::Baseline,
+            ["command", "exited", status] => Check::CommandExited(
+                status
+                    .parse()
+                    .map_err(|_| "command exited takes a status, 0 to 255")?,
+            ),
             [f, verb @ ("has" | "lacks"), ..] => Check::File(FileCheck::Text {
                 file: file(f)?,
                 has: *verb == "has",
@@ -170,6 +199,7 @@ impl Check {
                 }
                 Check::File(FileCheck::Reaches {
                     file: file(f)?,
+                    input: *kind == "input",
                     device,
                     place,
                 })
@@ -194,6 +224,129 @@ impl Check {
             _ => return Err(format!("an unknown check: {rest}")),
         })
     }
+}
+
+/// The check in its one form, which [`Check::parse`] reads back as the
+/// same check: its words one space apart, a quoted text as the case wrote
+/// it, and ESC written `\e`. The reader writes each check into a plan in
+/// this form, so both runners read the same text.
+impl std::fmt::Display for Check {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let verb = |yes: bool, a: &'static str, b: &'static str| if yes { a } else { b };
+        let text = |t: &str| t.replace('\x1b', "\\e");
+        match self {
+            Check::Screen { shows, text: t } => {
+                write!(
+                    f,
+                    "screen {} \"{}\"",
+                    verb(*shows, "shows", "lacks"),
+                    text(t)
+                )
+            }
+            Check::Said { shows, text: t } => {
+                write!(f, "said {} \"{}\"", verb(*shows, "shows", "lacks"), text(t))
+            }
+            Check::Received { has, text: t } => write!(
+                f,
+                "console {} \"{}\"",
+                verb(*has, "received", "never-received"),
+                text(t)
+            ),
+            Check::Console { fact, value } => write!(f, "console {} {value}", fact.word()),
+            Check::Exited(Some(n)) => write!(f, "exited {n}"),
+            Check::Exited(None) => f.write_str("exited no"),
+            Check::Field { label, value } => write!(f, "field \"{label}\" shows \"{value}\""),
+            Check::Waiting(true) => f.write_str("changes wait to be saved"),
+            Check::Waiting(false) => f.write_str("no change waits to be saved"),
+            Check::CommandExited(n) => write!(f, "command exited {n}"),
+            Check::Baseline => f.write_str("the screen matches its baseline"),
+            Check::Unchanged => f.write_str("nothing changed"),
+            Check::File(FileCheck::Text { file, has, text: t }) => write!(
+                f,
+                "{} {} \"{}\"",
+                file.word(),
+                verb(*has, "has", "lacks"),
+                text(t)
+            ),
+            Check::File(FileCheck::Value {
+                file,
+                section,
+                key,
+                value,
+            }) => {
+                let (kind, name) = match section {
+                    Section::Head(name) => ("head", name),
+                    Section::Look(name) => ("look", name),
+                };
+                write!(f, "{} {kind} {name} {key} {value}", file.word())
+            }
+            Check::File(FileCheck::Reaches {
+                file,
+                input,
+                device,
+                place,
+            }) => write!(
+                f,
+                "{} {} {device} reaches {place}",
+                file.word(),
+                verb(*input, "input", "display")
+            ),
+        }
+    }
+}
+
+impl Which {
+    /// The word a check names the file by.
+    fn word(self) -> &'static str {
+        match self {
+            Which::Draft => "draft",
+            Which::Installed => "installed",
+            Which::Batch => "batch",
+        }
+    }
+}
+
+impl Fact {
+    /// The word a `console` check names the fact by.
+    fn word(self) -> &'static str {
+        match self {
+            Fact::Font => "font",
+            Fact::Draws => "draws",
+            Fact::FellBack => "fell-back",
+            Fact::Cell => "cell",
+            Fact::Grid => "grid",
+            Fact::Palette => "palette",
+        }
+    }
+}
+
+/// The check `field "LABEL" shows "VALUE"`, `rest` being the words after
+/// `check`. The label and the value each stand in double quotes, and
+/// neither holds one. The value may be empty, `""`, as a line being typed
+/// shows before any text is typed.
+fn field(rest: &str) -> Result<Check, String> {
+    const FORM: &str = "field \"LABEL\" shows \"VALUE\"";
+    let quoted = |s: &str| -> Option<(String, String)> {
+        let inner = s.strip_prefix('"')?;
+        let (text, after) = inner.split_once('"')?;
+        Some((text.to_owned(), after.to_owned()))
+    };
+    let after = rest
+        .trim()
+        .strip_prefix("field ")
+        .ok_or_else(|| FORM.to_owned())?;
+    let (label, after) = quoted(after.trim_start())
+        .filter(|(label, _)| !label.trim().is_empty())
+        .ok_or_else(|| FORM.to_owned())?;
+    let after = after
+        .trim_start()
+        .strip_prefix("shows ")
+        .ok_or_else(|| FORM.to_owned())?;
+    let (value, after) = quoted(after.trim_start()).ok_or_else(|| FORM.to_owned())?;
+    if !after.trim().is_empty() {
+        return Err(format!("{FORM}, with nothing after the value"));
+    }
+    Ok(Check::Field { label, value })
 }
 
 /// The fact a `console` check names.

@@ -192,6 +192,12 @@ fn a_fix_whose_macro_cannot_be_made_says_why_in_one_line_and_closes_nothing() {
     assert_eq!(said.line, words::NO_ITEM);
 }
 
+/// Checks that the screen the source's run ended on shows `text`.
+fn ended_saying(player: &Player, text: &str) {
+    let screen = player.last_screen().join("\n");
+    assert!(screen.contains(text), "{screen}");
+}
+
 /// A macro of the command line, played without pauses.
 fn source(text: &str) -> Player {
     let m = parse(text).expect("it parses");
@@ -202,14 +208,15 @@ fn source(text: &str) -> Player {
 fn the_loop_plays_a_fix_ahead_of_the_source_and_then_hands_the_source_its_turn() {
     let mut app = app(Some(Fix::new(Kind::FontFailsTrust)), true);
     // the source opens the card and asks for its fix; it then expects
-    // where the fix went and the line the fix said there, so the fix must
-    // have played to its end before the source's next step
-    let mut player =
-        source("Alt+L\nEnter\nf\nExpect At fonts\nExpect \"No automatic fix: the font's owner\"\n");
+    // where the fix went, and the run ends on the line the fix said
+    // there, so the fix must have played to its end before the source's
+    // next step
+    let mut player = source("Alt+L\nEnter\nf\nExpect At fonts\n");
     player.start(&mut app).expect("it starts");
     let mut port = Paced::new(None);
     port::drive_with(&mut port, &mut Nowhere, app, Some(&mut player)).expect("the loop");
     assert_eq!(player.outcome(), &Outcome::Passed);
+    ended_saying(&player, "No automatic fix: the font's owner");
 }
 
 /// A port that ends each wait the update starts, such as the one for
@@ -272,14 +279,13 @@ fn a_key_from_the_terminal_stops_the_fix_and_the_source_plays_on() {
     // the fix plays at the visible pace, and during the pause after its
     // first key, Alt+N, q comes from the terminal: q stops the fix before
     // its Expect, the TUI does not quit on it, and the source then plays
-    // its own steps
-    let mut player = source(
-        "Alt+L\nEnter\nf\nExpect At fonts\nExpect \"A key from the terminal stopped the macro\"\n",
-    );
+    // its own steps and ends on the line that says the fix stopped
+    let mut player = source("Alt+L\nEnter\nf\nExpect At fonts\n");
     player.start(&mut app).expect("it starts");
     let mut port = Paced::new(Some(vec![Wake::Bytes(b"q".to_vec())]));
     port::drive_with(&mut port, &mut Nowhere, app, Some(&mut player)).expect("the loop");
     assert_eq!(player.outcome(), &Outcome::Passed);
+    ended_saying(&player, "A key from the terminal stopped the macro");
 }
 
 #[test]
@@ -459,8 +465,7 @@ fn a_fix_that_waits_for_the_font_helper_says_so_until_it_starts() {
     // f closes the card, whose Esc asks the font helper a question, and
     // the fix waits for its answer, which the terminal holds back
     let mut app = app_asking(Some(Fix::new(Kind::FontFailsTrust)), true, true);
-    let mut player =
-        source("Alt+L\nEnter\nf\nExpect At fonts\nExpect \"No automatic fix: the font's owner\"\n");
+    let mut player = source("Alt+L\nEnter\nf\nExpect At fonts\n");
     player.start(&mut app).expect("it starts");
     let held = Held::default();
     let mut machine = Holding {
@@ -479,4 +484,5 @@ fn a_fix_that_waits_for_the_font_helper_says_so_until_it_starts() {
         "the line went once the answer came, before the fix's first key"
     );
     assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
+    ended_saying(&player, "No automatic fix: the font's owner");
 }

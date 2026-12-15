@@ -85,6 +85,16 @@ impl Tab<Shared, Action, Command> for First {
     }
 }
 
+/// Checks that the screen the run ended on names `family` as the first
+/// font's.
+fn first_font(player: &Player, family: &str) {
+    let screen = player.last_screen().join("\n");
+    assert!(
+        screen.contains(&format!("first font: {family}")),
+        "{screen}"
+    );
+}
+
 /// The question about the fonts found, held: the way back its answer
 /// goes, and the files asked about.
 type Held = Rc<RefCell<Option<(Back, Vec<PathBuf>)>>>;
@@ -160,10 +170,11 @@ impl Port for Releasing {
     }
 }
 
-/// The first step reads the screen once the font helper's answer about
-/// the fonts found has come: the loop waits for the held answer before
-/// the step, and the step then sees the family the answer names. A step
-/// that played before the answer would see "first font: not described".
+/// The first step plays once the font helper's answer about the fonts
+/// found has come: the loop waits for the held answer before the step,
+/// and the run ends at the rest after it, on a screen that names the
+/// family the answer gives. A step that played before the answer would
+/// end the run on "first font: not described".
 #[test]
 fn a_step_waits_for_the_font_helper_s_answer() {
     let mut shared = Machine::Map.shared();
@@ -184,11 +195,12 @@ fn a_step_waits_for_the_font_helper_s_answer() {
         waits: 0,
         released: false,
     };
-    let m = parse(&format!("Expect \"first font: {family}\"\n")).expect("the macro parses");
+    let m = parse("Expect At fonts\n").expect("the macro parses");
     let mut player =
         Player::new(&m, Options::new("t.vtmacro", Pace::Off)).expect("the macro is played");
     port::drive_with(&mut port, &mut machine, app, Some(&mut player)).expect("the loop runs");
     assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
+    first_font(&player, &family);
     assert!(port.released, "the font helper was asked about the fonts");
 }
 
@@ -225,8 +237,8 @@ impl Desk for Threaded {
 }
 
 /// On headless play's port, which nothing wakes, the loop waits on the
-/// way back itself until the font helper's thread answers, and the first
-/// step then sees the family the answer names. A loop that went on
+/// way back itself until the font helper's thread answers, and the run
+/// then ends on a screen that names the family the answer gives. A loop that went on
 /// turning while the question was open never waits, and the thread says
 /// so; a loop that went on to the port's wait would end the run before
 /// the step.
@@ -242,7 +254,7 @@ fn a_loop_that_nothing_wakes_waits_for_an_answer_from_another_thread() {
     let app = App::new(tabs, shared, Size::grid(100, 30), true);
     let mut machine = Threaded::default();
     let mut port = Headless::at(Size::grid(100, 30));
-    let m = parse(&format!("Expect \"first font: {family}\"\n")).expect("the macro parses");
+    let m = parse("Expect At fonts\n").expect("the macro parses");
     let mut player =
         Player::new(&m, Options::new("t.vtmacro", Pace::Off)).expect("the macro is played");
     port::drive_with(&mut port, &mut machine, app, Some(&mut player)).expect("the loop runs");
@@ -253,4 +265,5 @@ fn a_loop_that_nothing_wakes_waits_for_an_answer_from_another_thread() {
     let waited = thread.join().expect("the font helper's thread ends");
     assert!(waited, "the loop did not wait for the answer");
     assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
+    first_font(&player, &family);
 }

@@ -11,6 +11,9 @@
 //! - ADR-1208 D2: the error that names the line and what the line should
 //!   hold.
 //! - ADR-1208 D6: the failure report and its keys from the start.
+//! - ADR-1518 D1: the five steps that left the grammar, refused with
+//!   their line and a sentence saying that a check belongs in an
+//!   acceptance test case.
 
 use std::fmt;
 
@@ -87,8 +90,7 @@ pub fn type_too_long() -> String {
 /// A `Type` whose text holds a character no key types.
 pub const TYPE_UNTYPABLE: &str = "The text after Type cannot be typed.";
 
-/// What the messages about a quoted text call the text after `Type`,
-/// `Expect` and `Expect Not`.
+/// What the messages about a quoted text call the text after `Type`.
 pub const QUOTED_TEXT: &str = "text";
 
 /// What the messages about a quoted text call the label after `Click`
@@ -187,10 +189,6 @@ pub fn label_spacing(what: &str, step: &str) -> String {
     )
 }
 
-/// An `Expect Not` with no text in quotes after it.
-pub const EXPECT_NOT_NEEDS_TEXT: &str =
-    "Expect Not needs a text in quotes, as in Expect Not \"problems\".";
-
 /// An `Expect At` with no place, or a place the TUI cannot have.
 pub fn expect_at_needs_place() -> String {
     format!(
@@ -198,18 +196,19 @@ pub fn expect_at_needs_place() -> String {
     )
 }
 
-/// An `Expect Saved` or `Expect Unsaved`, `word` the one written, with
-/// something after it.
-pub fn expect_takes_nothing(word: &str) -> String {
-    format!("Expect {word} takes nothing after it.")
+/// An `Expect` with neither `At` and a place nor one of the checks that
+/// left the grammar after it.
+pub const EXPECT_TAKES: &str = "Expect takes only At and a place, as in Expect At looks.look.";
+
+/// A step that checks the screen or the TUI's state, `step` its form as
+/// the grammar wrote it, such as `Expect Saved`: one of the five steps
+/// that left the grammar, because a macro acts and an acceptance test
+/// case checks.
+pub fn check_in_a_case(step: &str) -> String {
+    format!(
+        "{step} is a check, and a check belongs in an acceptance test case. A macro acts, and makes sure only of where the TUI rests, with Expect At and a place, as in Expect At looks.look."
+    )
 }
-
-/// An `Expect Exited` with no status from 0 to 255 after it.
-pub const EXPECT_EXITED_NEEDS_STATUS: &str =
-    "Expect Exited needs a status from 0 to 255, as in Expect Exited 0.";
-
-/// An `Expect` with none of its forms after it.
-pub const EXPECT_TAKES: &str = "Expect takes a text in quotes, Not and a text, At and a place, Saved, Unsaved, or Exited and a status, as in Expect \"11 pt\".";
 
 /// A `Sleep` with no pause in a form it takes.
 pub const SLEEP_TAKES: &str = "Sleep takes a number of seconds or a whole number of milliseconds, as in Sleep 2, Sleep 0.5s or Sleep 500ms.";

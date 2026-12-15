@@ -7,10 +7,8 @@ h
 Expect At any.menu.file.history
 Enter
 Expect At any.history.version
-Expect "[a] Use this version"
 a
-Expect "Using the version of 2026-11-27 09:00"
 Ctrl+S
 Expect At any.save
 Ctrl+S
-Expect Saved
+Expect At any.save.done

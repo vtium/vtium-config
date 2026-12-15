@@ -35,6 +35,13 @@ pub enum Step {
     Run(String),
     /// `Restart vtium.`
     Restart,
+    /// `Play the macro refuse-builtin.`: the macro of that name, played
+    /// line by line through the player as the plan's other macro lines
+    /// are. The name is a file's name without `.vtmacro`, in lowercase
+    /// letters, digits and hyphens; [`Case::read_macros`] finds the file.
+    ///
+    /// [`Case::read_macros`]: crate::Case::read_macros
+    Play(String),
 }
 
 impl Step {
@@ -116,6 +123,18 @@ impl Step {
                 .and_then(|n| n.parse().ok())
                 .ok_or("Wait N seconds")?;
             return Ok(Step::Wait(n));
+        }
+        if let Some(name) = s.strip_prefix("Play the macro ") {
+            let plain = !name.is_empty()
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+            if !plain {
+                return Err(format!(
+                    "{name:?} is not a macro's name: Play the macro NAME, the name in lowercase letters, digits and hyphens"
+                ));
+            }
+            return Ok(Step::Play(name.to_owned()));
         }
         if let Some(rest) = s.strip_prefix("Run ") {
             let command = rest

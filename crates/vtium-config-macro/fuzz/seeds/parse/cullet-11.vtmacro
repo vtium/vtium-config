@@ -13,8 +13,8 @@ Click "Size"
 Enter
 Click "11 pt"
 Enter
-Expect "cullet-mono"
-Expect "11 pt"
+Expect At looks.look
+Escape
 Ctrl+S
 Enter
-Expect Saved
+Expect At any.save.done

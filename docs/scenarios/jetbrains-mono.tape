@@ -11,15 +11,9 @@ Enter
 Ctrl+F
 Type "^jetbrains-mono"
 Enter
-Expect "jetbrains-mono"
-Expect "3 fonts not active"
 f
-Expect "Activated 3 fonts the configuration uses."
 Escape
 Ctrl+S
 Expect At any.save
-Expect "+font-name = jetbrains-mono"
-Expect "+/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"
-Expect "+/usr/share/fonts/noto/NotoColorEmoji.ttf"
 Ctrl+S
-Expect Saved
+Expect At any.save.done

@@ -1,5 +1,10 @@
-//! A case as its file reads: its kind and title, the help's prose, the
-//! machine it runs on, and its steps and checks in order.
+//! A case as its file reads: its kind and title, the help's prose, then
+//! its three parts in Gherkin's structure: the machine it runs on under
+//! `Given`, its steps under `When`, and its checks under `Then`.
+//!
+//! References:
+//! - ADR-1518 D2: an acceptance test case in three parts, preconditions,
+//!   steps and expected results, in vtium's own file type.
 
 use std::path::Path;
 
@@ -35,10 +40,24 @@ pub struct Case {
     /// The displays and input devices connected to the machine.
     pub devices: Vec<Device>,
     pub draft: Draft,
-    /// The steps, the checks and the rest of the lines after the machine,
-    /// in order.
+    /// The lines of the steps and the checks, `When` and `Then`, in order.
     pub lines: Vec<Line>,
+    /// The macros the case's `Play the macro` steps play, by name, with
+    /// their text, as [`Case::read_macros`] reads them from a checkout.
+    pub macros: Vec<(String, String)>,
 }
+
+/// The folders under the top of the repository where `Play the macro
+/// NAME.` finds `NAME.vtmacro`: the fixes that vtium-config offers for a
+/// problem, and the macros of the scenario tests. A name must name a file
+/// of exactly one of them. The player's own test macros, the macro
+/// format's fuzz seeds, the review book's chapters and the how-to guide's
+/// tapes test the player, the format or a page, and are not played by a
+/// case.
+pub const MACRO_FOLDERS: [&str; 2] = [
+    "crates/vtium-config-core/src/fixes",
+    "crates/vtium-config/tests/scenarios/macros",
+];
 
 /// The three kinds of task a case can be.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -202,14 +221,14 @@ pub enum Draft {
     Text(String),
 }
 
-/// One line after the machine, with its line number in the file.
+/// One line of the steps or the checks, with its line number in the file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Line {
     pub number: usize,
     pub entry: Entry,
 }
 
-/// What a line after the machine says.
+/// What a line of the steps or the checks says.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Entry {
     /// A numbered step: its number, its sentence and the step it says.
@@ -229,10 +248,65 @@ pub enum Entry {
     LookFor(String),
 }
 
+/// The three parts of a case, in Gherkin's structure, and the case's head
+/// before them. Each part begins with a line that holds only its heading.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Part {
+    /// Before `Given`: the kind, the title and the help's prose.
+    Head,
+    /// `Given`, the preconditions: the machine before the first step.
+    Given,
+    /// `When`, steps: what the person does, in order.
+    When,
+    /// `Then`, expected results: the checks after the steps above it, or
+    /// at the start when it follows `Given`.
+    Then,
+}
+
+impl Part {
+    /// The part whose heading `line` is.
+    fn heading(line: &str) -> Option<Part> {
+        match line {
+            "Given" => Some(Part::Given),
+            "When" => Some(Part::When),
+            "Then" => Some(Part::Then),
+            _ => None,
+        }
+    }
+
+    /// The part a line that begins with `verb` belongs to, other than a
+    /// numbered step, which belongs under `When`.
+    fn of(verb: &str) -> Option<Part> {
+        Some(match verb {
+            "kind" | "title" | "intro" | "see" | "waits-for" => Part::Head,
+            "terminal" | "head" | "file" | "frit" | "font" | "device" | "draft" => Part::Given,
+            "note" => Part::When,
+            "at" | "check" | "look-for" => Part::Then,
+            _ => return None,
+        })
+    }
+
+    /// Where the lines of this part go, for the message of one that is
+    /// elsewhere.
+    fn place(self) -> &'static str {
+        match self {
+            Part::Head => "come before Given",
+            Part::Given => "belong under Given",
+            Part::When => "belong under When",
+            Part::Then => "belong under Then",
+        }
+    }
+}
+
 impl Case {
     /// Reads the case named `name` from its file's text. A line that does
     /// not read fails the case with `name:LINE:` and what the line should
     /// hold.
+    ///
+    /// The case's head comes first, then its three parts. `Given` comes
+    /// once, before the first `When`. Each `When` holds one step or more,
+    /// with their notes, and a `Then` may follow it. A `Then` may also
+    /// follow `Given`, for the checks at the start.
     pub fn parse(name: &str, text: &str) -> Result<Case, String> {
         let mut case = Case {
             name: name.to_owned(),
@@ -248,6 +322,7 @@ impl Case {
             devices: Vec::new(),
             draft: Draft::FromInstalled,
             lines: Vec::new(),
+            macros: Vec::new(),
         };
         // the block an indented line belongs to: a file's text, or the
         // draft's
@@ -258,7 +333,10 @@ impl Case {
         }
         let mut block = Block::None;
         let mut kind = None;
+        let mut part = Part::Head;
         let mut steps = 0usize;
+        // the line of the latest When, and the steps under it
+        let mut when = (0usize, 0usize);
         for (n, line) in text.lines().enumerate() {
             let n = n + 1;
             let fail = |why: &str| format!("{name}:{n}: {why}");
@@ -287,11 +365,39 @@ impl Case {
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
+            if let Some(next) = Part::heading(line) {
+                let ok = match next {
+                    Part::Given => part == Part::Head,
+                    Part::When => matches!(part, Part::Given | Part::Then),
+                    Part::Then => part == Part::Given || part == Part::When && when.1 > 0,
+                    Part::Head => false,
+                };
+                if !ok {
+                    return Err(fail(match next {
+                        Part::Given => "Given comes once, after the case's head",
+                        Part::When if part == Part::When => {
+                            "a When follows Given or a Then; the steps of one When go under one heading"
+                        }
+                        Part::When => "When follows Given",
+                        _ if part == Part::When => "a When holds a numbered step before its Then",
+                        _ => "Then follows Given or a When",
+                    }));
+                }
+                if next == Part::When {
+                    when = (n, 0);
+                }
+                part = next;
+                continue;
+            }
             // a numbered step: "3. Choose New."
             if let Some((num, sentence)) = line.split_once(". ")
                 && let Ok(num) = num.parse::<usize>()
             {
+                if part != Part::When {
+                    return Err(fail("a numbered step belongs under When"));
+                }
                 steps += 1;
+                when.1 += 1;
                 if num != steps {
                     return Err(fail(&format!("step {num} should be step {steps}")));
                 }
@@ -309,14 +415,11 @@ impl Case {
             }
             let (verb, rest) = line.split_once(' ').unwrap_or((line, ""));
             let rest = rest.trim();
-            // the machine comes before the steps, so a runner sets it up
-            // before the first step
-            let machine = matches!(
-                verb,
-                "terminal" | "head" | "file" | "frit" | "font" | "device" | "draft"
-            );
-            if machine && steps > 0 {
-                return Err(fail(&format!("a {verb} line comes before the first step")));
+            let Some(own) = Part::of(verb) else {
+                return Err(fail(&format!("an unknown line {verb}")));
+            };
+            if own != part {
+                return Err(fail(&format!("{verb} lines {}", own.place())));
             }
             match verb {
                 "kind" => {
@@ -390,8 +493,11 @@ impl Case {
                         },
                     });
                 }
-                "note" | "look-for" => {
-                    if steps == 0 {
+                _ => {
+                    // a note follows a step of its When, and what a person
+                    // should see follows a step
+                    let after = if verb == "note" { when.1 } else { steps };
+                    if after == 0 {
                         return Err(fail(&format!("a {verb} line follows a step")));
                     }
                     let entry = if verb == "note" {
@@ -401,7 +507,6 @@ impl Case {
                     };
                     case.lines.push(Line { number: n, entry });
                 }
-                _ => return Err(fail(&format!("an unknown line {verb}"))),
             }
         }
         case.kind = kind.ok_or_else(|| format!("{name}: a case needs a kind line"))?;
@@ -417,9 +522,56 @@ impl Case {
             ));
         }
         if steps == 0 {
-            return Err(format!("{name}: a case needs numbered steps"));
+            return Err(format!("{name}: a case needs numbered steps, under When"));
+        }
+        if part == Part::When && when.1 == 0 {
+            return Err(format!("{name}:{}: a When holds a numbered step", when.0));
         }
         Ok(case)
+    }
+
+    /// Reads the macro of each `Play the macro NAME.` step from the
+    /// checkout whose top is `repo`: the file `NAME.vtmacro` in one of
+    /// [`MACRO_FOLDERS`]. A name that no folder holds, or that two hold,
+    /// fails the case at the step's line, naming the name and the folders.
+    pub fn read_macros(&mut self, repo: &Path) -> Result<(), String> {
+        for line in &self.lines {
+            let Entry::Step {
+                step: Step::Play(name),
+                ..
+            } = &line.entry
+            else {
+                continue;
+            };
+            if self.macros.iter().any(|(n, _)| n == name) {
+                continue;
+            }
+            let fail = |why: String| format!("{}:{}: {why}", self.name, line.number);
+            let found: Vec<std::path::PathBuf> = MACRO_FOLDERS
+                .iter()
+                .map(|folder| repo.join(folder).join(format!("{name}.vtmacro")))
+                .filter(|path| path.is_file())
+                .collect();
+            let path = match found.as_slice() {
+                [path] => path,
+                [] => {
+                    return Err(fail(format!(
+                        "no macro is named {name}: none of {} holds {name}.vtmacro",
+                        MACRO_FOLDERS.join(" and ")
+                    )));
+                }
+                _ => {
+                    return Err(fail(format!(
+                        "the macro {name} is ambiguous: both {} hold {name}.vtmacro",
+                        MACRO_FOLDERS.join(" and ")
+                    )));
+                }
+            };
+            let text = std::fs::read_to_string(path)
+                .map_err(|e| fail(format!("{}: {e}", path.display())))?;
+            self.macros.push((name.clone(), text));
+        }
+        Ok(())
     }
 }
 
@@ -447,8 +599,9 @@ fn under_root(path: &str) -> Result<String, String> {
 
 /// Reads every case under `cases`, a folder for each type of task, sorted
 /// by name. `repo` is the top of the repository, where a `see` line's page
-/// lives. A `see` line must name a case of the folder or a page that
-/// exists.
+/// and a played macro live. A `see` line must name a case of the folder or
+/// a page that exists, and each case reads the macros it plays
+/// ([`Case::read_macros`]).
 pub fn read_all(cases: &Path, repo: &Path) -> Result<Vec<Case>, String> {
     let list = |dir: &Path| -> Result<Vec<std::path::PathBuf>, String> {
         let mut paths = std::fs::read_dir(dir)
@@ -484,7 +637,9 @@ pub fn read_all(cases: &Path, repo: &Path) -> Result<Vec<Case>, String> {
             };
             let text =
                 std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-            found.push((Case::parse(&format!("{folder}/{stem}"), &text)?, text));
+            let mut case = Case::parse(&format!("{folder}/{stem}"), &text)?;
+            case.read_macros(repo)?;
+            found.push((case, text));
         }
     }
     found.sort_by(|(a, _), (b, _)| a.name.cmp(&b.name));

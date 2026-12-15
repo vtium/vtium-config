@@ -1,0 +1,60 @@
+kind i-want-to
+title I want to use a look that no terminal uses yet.
+intro A new look is used by no terminal until a terminal names it. Use tries it on the console, and keeping it there gives it to the console's terminal and opens Save with that change, so you can install it.
+see looks/make-a-look-and-use-it-on-the-console
+
+Given
+# vtium.conf already sets the font set mono for everything.
+file etc/vtium.conf
+    version = 1
+    font-name = mono
+    [head console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose New.
+3. Erase the name.
+4. Type big.
+5. Press Enter.
+6. Set Font set to mono.
+7. Set Size to 24 pt.
+8. Set Color scheme to vga.
+9. Press Esc.
+Then
+at the look is made
+check screen shows "used by no terminal"
+check draft lacks "look = big"
+
+When
+10. Press u.
+note The console draws the look, and vtium-config asks whether to keep it.
+Then
+at Use
+check screen shows "Keep this look?"
+check console font mono
+
+When
+11. Press Enter to keep.
+note Keeping the look gives it to the console's terminal, and Save opens with that change.
+Then
+at the look is kept
+check draft head console look big
+check screen shows "+look = big"
+
+When
+12. Press Ctrl-S to save.
+13. Press k on the console to keep the new configuration.
+Then
+at the install
+check installed head console look big
+check installed look big font-size 24
+check installed head console font-name mono

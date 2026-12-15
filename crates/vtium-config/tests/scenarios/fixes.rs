@@ -1,6 +1,8 @@
 //! The fixes table played against the TUI with the six tabs: each row's
 //! macro, with the fixture's item in its placeholder, plays to its last
-//! `Expect` on both machines, at 100×30 and at the 80×25 minimum. The
+//! `Expect At` on both machines, at 100×30 and at the 80×25 minimum. An
+//! automatic fix makes its change, and the message line then says what
+//! it activated; the other fixes change nothing and say what to do. The
 //! automatic fix makes its change as one step that Undo takes back, and
 //! `[f]` on a line of the Problems list plays the line's fix in the open
 //! session. The Fonts tab's bar names Activate needed fonts short, and
@@ -9,6 +11,8 @@
 //! References:
 //! - ADR-1208 D11: each macro of the fixes table parses, plays against the
 //!   fixtures, and ends with an `Expect` at the screen it promises.
+//! - ADR-1518 D1: a fix ends with `Expect At`, and this test checks the
+//!   line that says what the fix did.
 //! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` on the Problems list.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   the bar's `[A] Activate needed (3)`.
@@ -107,7 +111,7 @@ fn starts(kind: Kind) -> Vec<(Machine, fn() -> Shared)> {
 }
 
 #[test]
-fn every_fix_of_the_table_plays_to_its_last_expect_on_the_fixtures() {
+fn every_fix_of_the_table_plays_to_its_last_expect_at_and_does_what_it_says() {
     for kind in Kind::ALL {
         let row = kind.row();
         for (machine, shared) in starts(kind) {
@@ -130,6 +134,13 @@ fn every_fix_of_the_table_plays_to_its_last_expect_on_the_fixtures() {
                 if row.automatic {
                     assert!(after > before, "{what} makes its change");
                     assert_eq!(said, None, "{what} leaves its action's line");
+                    let line = sim.app.shared().message.as_ref().map(|m| m.line.clone());
+                    // the fixture's one font that is not active and trusted
+                    let activated = "Activated 1 font the configuration uses.";
+                    assert!(
+                        line.as_deref().is_some_and(|l| l.starts_with(activated)),
+                        "{what} says {activated:?}, and the message line is {line:?}"
+                    );
                 } else {
                     assert_eq!(after, before, "{what} changes nothing");
                     assert_eq!(said.as_deref(), row.then, "{what} says what to do");

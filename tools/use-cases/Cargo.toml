@@ -1,5 +1,5 @@
 # The use-case reader of ADR-1516: it reads vtium-config's use cases, the
-# .case files under crates/vtium-config/tests/scenarios/cases/, and writes
+# .case files under crates/vtium-config/tests/acceptance/, and writes
 # each one's plan, which the stand-in runner of the scenario tests and tier
 # 3's runner both play. It also judges the checks of the files after a
 # step: the installed vtium.conf and batch.conf and the person's draft.

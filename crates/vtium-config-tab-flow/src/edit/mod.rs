@@ -24,6 +24,7 @@ pub mod pickers;
 pub mod plan;
 pub mod words;
 
+use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::document::{self, ConfEdit, Edit};
 use vtium_config_core::ui::{Action, Carries, Change, Command, Shared};
 use vtium_config_widgets::input::{Button, Key};
@@ -153,6 +154,18 @@ pub fn typing(text: &mut String, action: &Action, max: usize) -> Typed {
         },
         _ => Typed::Ignored,
     }
+}
+
+/// Where the console's cursor goes on a value being typed: the cell of
+/// the `_` that ends its [`entry`], whose line in `area` is the row `y`
+/// and whose cells end before the area's cell `end`, as `Sheet::put`
+/// returns it. The person's own cursor then stands where they type, and
+/// a reader of the screen knows the `_` for the cursor.
+pub fn cursor_at(area: Rect, end: usize, y: usize) -> Option<Position> {
+    let x = u16::try_from(end.checked_sub(1)?).ok()?;
+    let y = u16::try_from(y).ok()?;
+    (x < area.width && y < area.height)
+        .then(|| Position::new(area.x.saturating_add(x), area.y.saturating_add(y)))
 }
 
 /// The text of a value being typed as its line shows it: the value and

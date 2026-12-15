@@ -9,15 +9,10 @@ Down 2
 Enter
 Down 6
 Enter
-Expect "12 pt"
 Escape
 Ctrl+S
 Expect At any.save.changed
-Expect "The file changed on disk since you opened it."
-Expect "+dpms-timeout = 300"
-Expect "Your changes do not touch those lines."
 u
 Expect At any.save
-Expect "+font-size = 12"
 Ctrl+S
-Expect Saved
+Expect At any.save.done

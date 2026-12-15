@@ -15,8 +15,8 @@
 //! ([`scratch`]). A live run needs both `Set Live` and the binary's live
 //! flag, refuses a document with changes not saved, says LIVE on the top
 //! row, and logs each real command through the [`Log`] the binary hands
-//! in, before the command runs. Debug mode writes the screens and the
-//! failure into a folder ([`debug`]). [`headless`] plays a macro with no
+//! in, before the command runs. Debug mode writes the screens, their
+//! fields and the failure into a folder ([`debug`]). [`headless`] plays a macro with no
 //! terminal at all, and on the terminal for `--macro`.
 //!
 //! A failure names its file, its line, the step, what it expected, the
@@ -33,6 +33,7 @@
 //! - ADR-1208 D10: the update loop's second source of events.
 //! - ADR-1516 D3: the steps that the player resolves from the TUI's
 //!   state, `Choose`, `Choose … For` and `Erase`.
+//! - ADR-1518 D3: the screen the TUI opened on, as step 0 of debug mode.
 
 pub mod debug;
 pub mod encode;
@@ -234,6 +235,9 @@ pub struct Player {
     outcome: Outcome,
     /// The screen when the run ended.
     last: Vec<String>,
+    /// Whether the TUI has rested once, after which debug mode has the
+    /// screen it opened on.
+    opened: bool,
 }
 
 impl Player {
@@ -315,6 +319,7 @@ impl Player {
             unlogged: None,
             outcome: Outcome::Playing,
             last: Vec::new(),
+            opened: false,
         }
     }
 
@@ -410,11 +415,18 @@ impl Player {
     /// The step on `line` is done: its screen goes to the debug folder,
     /// and its line to standard output in headless play.
     fn finished(&mut self, app: &App, line: usize, step: &Step) {
-        if let Some(d) = &self.options.debug {
-            let _ = d.step(line, &Screen::of(app).rows());
-        }
+        self.screen_to_debug(app, line);
         let text = words::step_ok(&self.options.file, line, step);
         self.say(&text);
+    }
+
+    /// The screen after the step on `line` goes to the debug folder, with
+    /// its fields: line 0 for the screen the TUI opened on.
+    fn screen_to_debug(&self, app: &App, line: usize) {
+        if let Some(d) = &self.options.debug {
+            let screen = Screen::of(app);
+            let _ = d.step(line, &screen.rows(), &label::fields(&screen));
+        }
     }
 
     /// The run is over: every step passed.
@@ -430,8 +442,14 @@ impl Player {
         }))
     }
 
-    /// Plays the next piece of work, or begins the next step.
+    /// Plays the next piece of work, or begins the next step. The first
+    /// time the TUI rests, before the macro's first line, the screen it
+    /// opened on goes to the debug folder as step 0, a line no step has.
     fn play(&mut self, app: &App) -> Next {
+        if !self.opened {
+            self.opened = true;
+            self.screen_to_debug(app, 0);
+        }
         loop {
             if let Some(due) = self.due {
                 let now = wake::now();

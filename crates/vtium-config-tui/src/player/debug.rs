@@ -1,14 +1,19 @@
 //! Debug mode's folder. vtium-config creates the folder and refuses one
 //! that exists, so one run's files never mix with another's. After each
 //! step the player writes the screen as text to `step-NNNN.txt`, numbered
-//! by the macro's line. Each `Screenshot NAME` writes `NAME.txt`, a live
-//! run's log lines go to `live.log`, and a failure writes `failure.txt`.
-//! Each of these files but `live.log` appears whole, so a runner that
-//! waits for a step's file and then reads it reads the whole screen.
+//! by the macro's line, and before it the fields the screen shows to
+//! `step-NNNN.fields`. Once the TUI first rests, before the macro's first
+//! line, it writes the screen it opened on as step 0. Each `Screenshot
+//! NAME` writes `NAME.txt`, a live run's log lines go to `live.log`, and a
+//! failure writes `failure.txt`. Each of these files but `live.log`
+//! appears whole, so a runner that waits for a step's file and then reads
+//! it reads the whole screen.
 //!
 //! References:
 //! - ADR-1208 D6: `--macro-debug DIR`, its files, and the folder that
 //!   must not exist.
+//! - ADR-1518 D3: the screen of step 0, `step-0000.txt`.
+//! - ADR-1518 D4: the fields file beside each step file, written first.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -46,8 +51,22 @@ impl Debug {
         &self.dir
     }
 
-    /// Writes the screen after the step on `line` to `step-NNNN.txt`.
-    pub fn step(&self, line: usize, rows: &[String]) -> Result<(), String> {
+    /// Writes the screen after the step on `line` to `step-NNNN.txt`, and
+    /// first the fields it shows to `step-NNNN.fields`, one line for each
+    /// field: its label, a tab and its value. A runner waits for the step
+    /// file, so the fields are in place once it appears. Line 0 is the
+    /// screen the TUI opened on, before the macro's first line.
+    pub fn step(
+        &self,
+        line: usize,
+        rows: &[String],
+        fields: &[(String, String)],
+    ) -> Result<(), String> {
+        let text: String = fields
+            .iter()
+            .map(|(label, value)| format!("{label}\t{value}\n"))
+            .collect();
+        self.write(&format!("step-{line:04}.fields"), &text)?;
         self.write(&format!("step-{line:04}.txt"), &screen_text(rows))
     }
 

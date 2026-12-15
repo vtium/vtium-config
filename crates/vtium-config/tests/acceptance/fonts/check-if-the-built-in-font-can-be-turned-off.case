@@ -1,0 +1,26 @@
+kind check-if
+title Check if the built-in font can be turned off.
+intro The built-in font is always active, so Space on it in the Fonts tab changes nothing.
+see fonts/use-a-font-file-that-is-not-active
+
+Given
+file etc/vtium.conf
+    version = 1
+    font-name = mono
+    [head console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# the console draws mono, so the Fonts tab names vtium-builtin only on its
+# own line, where the macro clicks it
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Play the macro refuse-builtin.
+Then
+check screen shows "always active"
+check no change waits to be saved

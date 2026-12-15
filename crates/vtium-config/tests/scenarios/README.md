@@ -55,16 +55,17 @@ A failure names the scenario that shows it: the kind of terminal, the grid and t
 
 `macros/` holds macros, the `.vtmacro` files that `vtium config tui --macro` plays, and `macros/mod.rs` plays each one with the stand-ins of `sim.rs`, at 100×30 and at 80×25, as the port's loop asks vtium-config-tui's player for each step once the TUI rests. A macro plays on a scratch copy, so the stand-in Save installs the document as it stands. The first two are ADR-1208 D2's macros, with the fixtures' labels and without `Set Live`, since a test never runs live. `PLAYS_ON` names the machines each macro plays on. A failure names the macro, the line and the keys from the start.
 
-## The use cases
+## The acceptance test cases
 
-`cases/` holds vtium-config's use cases, how-tos in the person's words, one `.case` file each in a folder for each type of task. [The use-case reader's README](../../../../tools/use-cases/README.md) describes the case format and the plan the reader writes for each case. `use_cases.rs` is the stand-in runner, which plays every plan as tier 3's runner plays it in its VM:
+`../acceptance/` holds vtium-config's acceptance test cases (ADR-1518), one `.case` file each in a folder for each type of task. Each case has three parts: `Given` sets up the machine, each `When` holds steps in the person's words, and each `Then` holds the checks that must hold after the steps above it, or after `Given` alone. [The use-case reader's README](../../../../tools/use-cases/README.md) describes the case format and the plan the reader writes for each case. `use_cases.rs` is the stand-in runner, which plays every plan as tier 3's runner plays it in its VM:
 
 - The machine is a folder of the case's own, with the case's files under its `etc` and its fonts under the system's font folder `/usr/local/share/fonts`. vtium's own pointer pictures lie where the package installs them, `/usr/share/vtium/pointers.svg`, as in tier 3's guest. Its sysfs and udev database hold the case's displays and input devices: each display on a card at the PCI address of tier 3's guest's card, `pci-0000:00:01.0`, or on a virtual card with no path where the case says so. The person's home is a folder of its own. So is the person's runtime folder, `XDG_RUNTIME_DIR`, where an install run as the person checks a draft's new font sets.
 - vtium-config is the real binary on a pty. It plays the plan's macro lines from a pipe as a live run, so Save and Use act on the case's machine, and debug mode writes the screen after each step. Save installs into the case's folder as the person, since the stand-in machine has no root, and the tests' stand-in for `vtium check-config` checks the draft. vtium-config runs in the machine's folder and names the configuration folder from there, so the console's control socket beside it, `run/tty5/control`, has a short path.
 - The stand-in console of `sim.rs` sits on the pty's far side. It reads what vtium-config writes through vtium-term and refuses what the real console refuses: a font switch while `allow-font-ops` is off, a font set whose fonts are not active, and a grid request while `allow-window-ops` is off. It converts a size in points at the density `display-dpi` states, else at 96 DPI. A Save or an Install tries the new configuration on it through its control socket, as on a real console: the case's step `Press k on the console to keep the new configuration.` keeps it, and another key, or none within the trial's count, goes back, so nothing is installed. A restart of vtium makes it read the installed vtium.conf again.
-- A command runs the real binary at the person's shell, once vtium-config has quit.
+- A command runs the real binary at the person's shell, once vtium-config has quit, and the runner keeps its exit status.
+- A step that plays a macro by its name, `Play the macro refuse-builtin.`, reaches the runner as that macro's own lines in the plan, which it plays as it plays any macro line.
 
-After each step, the runner judges the step's checks. A check of the screen reads the player's file of that step, a check of the console reads the stand-in console, and a check of the files reads the case's machine through the reader's judge. A case stops at its first mismatch, and the failure names the case's line, the step, what the check found, the screen and the console's log. A case with a `waits-for` line is expected to fail, and the test fails once it passes.
+After each step, the runner judges the step's checks. A check of the screen reads the player's file of that step, and so does a check of the whole screen against its baseline. A check of a field reads the fields file the player writes beside it, and a check of the changes not saved reads the step file's top row, both through the reader's `judge_screen`. A check of the console reads the stand-in console, a check of a command's exit status reads the last command's, and a check of the files reads the case's machine through the reader's judge. A case stops at its first mismatch, and the failure names the case's line, the step, what the check found, the screen and the console's log. A case with a `waits-for` line is expected to fail, and the test fails once it passes.
 
 vtium-config describes the case's fonts through the font helper beside its binary, so the run needs the helper built:
 
@@ -74,6 +75,25 @@ cargo test -p vtium-config --test scenarios use_cases
 ```
 
 `VTIUM_USE_CASE=looks/create` plays only the cases whose names begin with `looks/create`, and keeps each case's folder under the test target's temporary folder, in `use-cases/`.
+
+### The screens' baselines
+
+The check `the screen matches its baseline` compares the whole screen after its step with the case's state baseline for that step, `../acceptance/baselines/CASE/step-N.txt`, such as `looks/create-a-new-look/step-8.txt`. Its name is `CASE/step-N`. Only this runner judges it: tier 3's runner maps the case's devices onto its guest's, so its screens differ, and it skips the check.
+
+What changes from run to run is masked, before the compare and in the stored file:
+
+- The case's temporary folder becomes `<temporary folder>`, also where the screen cuts its path short with `…`. The folder lies under the test target's temporary folder, whose path differs from one checkout and build folder to the next.
+- The time of a version, as File › History and a version's sheet show it, becomes `YYYY-MM-DD hh:mm`. A case writes the version when it runs.
+
+Two runs of every case, diffed, find no other difference.
+
+`../acceptance/baselines/unapproved.tsv` lists each baseline the maintainer has not approved, one `NAME<TAB>why` a line. A listed baseline that moved is reported, with the rows that moved, and fails nothing. A baseline the list does not name is approved, and a move fails the case at the check's line, with the rows that moved. A missing baseline fails. To write each missing or moved baseline, and list each one it writes as unapproved, run:
+
+```sh
+VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios use_cases
+```
+
+The use-case reader's tests fail on a baseline that no case's check names, and on a row of the list that names no baseline. The picture sheet, `make picture-sheet`, shows each unapproved baseline beside vtium-config's screens, where the maintainer approves it.
 
 ## The other tests
 
@@ -105,6 +125,8 @@ cargo test --release -p vtium-config --test scenarios -- --ignored
 
 References:
 - ADR-1516 D1, D4 and D9: the stand-in runner of the use cases, what each check reads, and the refusals of the stand-in console.
+- ADR-1518 D2, "The whole screen": a case's screen against its state baseline, judged by the stand-in runner alone, with what changes from run to run masked.
+- ADR-1503 D10 and D11: a baseline written from vtium's own output waits for the maintainer's review, and an unapproved baseline is compared and reported and fails no run.
 - ADR-1206 D5: how the TUI is judged, the exhaustive walk, the property test and the screens' snapshots.
 - ADR-1206 D9: the trait and the interface tree agree.
 - ADR-1403 D11: the action bar, the menus, the mouse, quitting at once, and Revert's question.

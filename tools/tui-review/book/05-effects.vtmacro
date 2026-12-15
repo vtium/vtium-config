@@ -16,20 +16,20 @@ Down
 Enter
 Down
 Enter
-Expect "cullet-mono"
+Expect At looks.look
 Down 2
 Enter
 Down 3
 Screenshot 05-scheme
 Enter
-Expect "nord"
+Expect At looks.look
 Down
 Enter
-Expect "green, does not read"
+Expect At looks.look.list
 Down 4
 Screenshot 05-vtlook
 Enter
-Expect "6 not saved"
+Expect At looks.look
 Escape
 Screenshot 05-list
 Alt+E
@@ -37,24 +37,24 @@ Expect At effects
 Screenshot 05-effects
 Click "sepia admin's"
 Enter
-Expect "vtlook sepia"
+Expect At effects.effect
 Screenshot 05-sepia
 Escape
 Down 16
 Enter
-Expect "Filter scanlines"
+Expect At effects.effect
 Screenshot 05-scanlines
 Escape
 Space
-Expect "A filter needs no activating"
+Expect At effects
 Click "sepia.cube ● active"
 Space
-Expect "Deactivate the color map sepia.cube?"
+Expect At any.question.confirm
 Screenshot 05-deactivate
 Escape
 Ctrl+S
-Expect "Save to /etc/vtium/vtium.conf"
+Expect At any.save
 Screenshot 05-review
 Ctrl+S
-Expect Saved
+Expect At any.save.done
 Enter

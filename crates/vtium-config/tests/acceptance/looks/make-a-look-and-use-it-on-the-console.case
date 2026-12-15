@@ -1,0 +1,72 @@
+kind how-do-i
+title How do I make a new look and use it on the console?
+intro A look is a font set, a size and a color scheme that a terminal draws in. You make a look in the Looks tab, and give it to a terminal in the Flow tab.
+see looks/use-a-whole-look-on-the-console
+see install-and-restore/save-on-quit-and-install-from-the-command-line
+
+Given
+# The machine: vtium runs one head, console, on VT 5, in the built-in
+# font. The font set mono draws the bitmap font mono.bdf, which is
+# installed and active.
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [head console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+draft from-installed
+
+When
+1. Go to the Looks tab.
+2. Choose New.
+3. Erase the name.
+4. Type big.
+5. Press Enter.
+note The look's card opens. Its lines are the look's name, font set, size and color scheme.
+6. Set Font set to mono.
+7. Set Size to 24 pt.
+8. Set Color scheme to vga.
+9. Press Esc.
+Then
+at the look is made
+check screen shows "Font set mono"
+
+When
+10. Go to the Flow tab.
+11. Choose console.
+12. Set Look to big.
+13. Press Esc.
+Then
+at the look is on the console's terminal
+check screen shows "look big"
+
+When
+14. Press Ctrl-S to save.
+note Save first shows what saving changes.
+15. Press Ctrl-S to save.
+16. Press k on the console to keep the new configuration.
+Then
+at the install
+check draft head console look big
+check draft look big font-name mono
+check installed head console font-name mono
+check installed head console font-size 24
+check installed head console palette vga
+
+When
+17. Press q to quit.
+18. Restart vtium.
+Then
+at the restart
+check exited 0
+check console draws mono
+check console cell 16x32
+check console palette vga

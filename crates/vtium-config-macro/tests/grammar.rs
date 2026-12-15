@@ -165,8 +165,8 @@ fn backticks_quote_a_text_as_in_vhs() {
         Step::Click(Label::new("Font set").unwrap())
     );
     assert_eq!(
-        one("Expect Not `it's \"off\"`"),
-        Step::Expect(Expectation::ShowsNot(Label::new("it's \"off\"").unwrap()))
+        one("Choose `it's \"off\"`"),
+        Step::Choose(Label::new("it's \"off\"").unwrap())
     );
     // The canonical line uses backticks only for a text that holds both
     // other quotes.
@@ -252,15 +252,7 @@ fn erase_takes_nothing() {
 }
 
 #[test]
-fn expect_checks_text_and_state() {
-    assert_eq!(
-        one("Expect \"11 pt\""),
-        Step::Expect(Expectation::Shows(Label::new("11 pt").unwrap()))
-    );
-    assert_eq!(
-        one("Expect Not \"problems\""),
-        Step::Expect(Expectation::ShowsNot(Label::new("problems").unwrap()))
-    );
+fn expect_at_names_where_the_tui_rests() {
     assert_eq!(
         one("Expect At looks.look"),
         Step::Expect(Expectation::At(Node::new("looks.look").unwrap()))
@@ -275,21 +267,11 @@ fn expect_checks_text_and_state() {
             Node::new("any.question.system-font").unwrap()
         ))
     );
-    assert_eq!(one("Expect Saved"), Step::Expect(Expectation::Saved));
-    assert_eq!(one("Expect Unsaved"), Step::Expect(Expectation::Unsaved));
-    assert_eq!(one("Expect Exited 0"), Step::Expect(Expectation::Exited(0)));
     assert_eq!(
-        one("Expect Exited 255"),
-        Step::Expect(Expectation::Exited(255))
+        one("Expect\tAt   any.save.done "),
+        Step::Expect(Expectation::At(Node::new("any.save.done").unwrap()))
     );
-    for l in [
-        "Expect \"11 pt\"",
-        "Expect Not \"problems\"",
-        "Expect At looks.look",
-        "Expect Saved",
-        "Expect Unsaved",
-        "Expect Exited 2",
-    ] {
+    for l in ["Expect At looks.look", "Expect At any.save.done"] {
         assert_eq!(line(&one(l)), l);
     }
 }

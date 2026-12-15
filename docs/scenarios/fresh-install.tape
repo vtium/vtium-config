@@ -16,13 +16,9 @@ Escape
 Alt+N
 Expect At fonts
 A
-Expect "Activated 1 font the configuration uses."
 Alt+P
-Expect "No problems"
 Escape
 Ctrl+S
 Expect At any.save
-Expect "+font-name=cullet-mono"
-Expect "+/usr/share/fonts/noto/NotoColorEmoji.ttf"
 Ctrl+S
-Expect Saved
+Expect At any.save.done

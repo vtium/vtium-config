@@ -11,7 +11,8 @@ fn root() -> Root {
     }
 }
 
-/// The plan of a case of `kind` whose lines after the machine are `body`.
+/// The plan of a case of `kind` whose lines after its machine, the rest
+/// of `Given`, are `body`, which begins on line 21.
 fn plan_of(kind: &str, body: &str) -> Result<Plan, String> {
     let title = match kind {
         "check-if" => "Check if it works.",
@@ -19,7 +20,7 @@ fn plan_of(kind: &str, body: &str) -> Result<Plan, String> {
         _ => "How do I work?",
     };
     let text = format!(
-        "kind {kind}\ntitle {title}\n\nfile etc/vtium.conf\n    version = 1\n    font-name = mono\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 10x20\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\ndevice keyboard 046d:c31c USB Keyboard\ndraft\n    version = 1\n    font-name = mono\n    # ROOT/etc/vtium.conf, ROOT and ROOTS\n\n{body}"
+        "kind {kind}\ntitle {title}\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = mono\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 10x20\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\ndevice keyboard 046d:c31c USB Keyboard\ndraft\n    version = 1\n    font-name = mono\n    # ROOT/etc/vtium.conf, ROOT and ROOTS\n\n{body}"
     );
     let case = Case::parse("looks/work", &text).map_err(|e| format!("the case: {e}"))?;
     Plan::of(&case, &root())
@@ -40,7 +41,7 @@ fn macros(lines: &[&str]) -> Vec<Action> {
 fn each_step_becomes_what_a_person_does() {
     let p = plan(
         "how-do-i",
-        "1. Go to the Looks tab.\n2. Choose New look.\n3. Highlight mono.\n4. Set Font set to mono.\n5. Erase the name.\n6. Type big.\n7. Press y for yes.\n8. Press Esc.\n9. Press Space to pick.\n10. Press Ctrl-C.\n11. Wait 5 seconds.\n12. Run `vtium-config activate ROOT/fonts/wide.bdf`.\n13. Restart vtium.\n14. Type say \"hi\".\n15. Choose \"New look\".\n16. Press PgDn.\n",
+        "When\n1. Go to the Looks tab.\n2. Choose New look.\n3. Highlight mono.\n4. Set Font set to mono.\n5. Erase the name.\n6. Type big.\n7. Press y for yes.\n8. Press Esc.\n9. Press Space to pick.\n10. Press Ctrl-C.\n11. Wait 5 seconds.\n12. Run `vtium-config activate ROOT/fonts/wide.bdf`.\n13. Restart vtium.\n14. Type say \"hi\".\n15. Choose \"New look\".\n16. Press PgDn.\n17. Press Ctrl-S to save.\n",
     );
     let actions: Vec<Vec<Action>> = p.steps.iter().map(|s| s.actions.clone()).collect();
     assert_eq!(
@@ -52,9 +53,9 @@ fn each_step_becomes_what_a_person_does() {
             macros(&["Choose \"mono\" For \"Font set\""]),
             macros(&["Erase"]),
             macros(&["Type \"big\""]),
-            macros(&["Expect \"[y] Yes\"", "y"]),
+            offered("y", "Yes", "y"),
             macros(&["Escape"]),
-            macros(&["Expect \"[Space] Pick\"", "Space"]),
+            offered("Space", "Pick", "Space"),
             macros(&["Ctrl+C"]),
             macros(&["Sleep 5s"]),
             vec![Action::Command(
@@ -65,12 +66,74 @@ fn each_step_becomes_what_a_person_does() {
             macros(&["Type 'say \"hi\"'"]),
             macros(&["Choose \"New look\""]),
             macros(&["PageDown"]),
+            offered("Ctrl+S", "Save", "Ctrl+S"),
         ]
     );
     let numbers: Vec<usize> = p.steps.iter().map(|s| s.number).collect();
-    assert_eq!(numbers, (1..=16).collect::<Vec<_>>());
+    assert_eq!(numbers, (1..=17).collect::<Vec<_>>());
     assert_eq!(p.steps[0].sentence, "Go to the Looks tab.");
-    assert_eq!(p.steps[0].line, 20);
+    assert_eq!(p.steps[0].line, 22);
+}
+
+/// A label check, then the key: the runner reads the screen and presses
+/// `key` only when it offers `[shown] label`.
+fn offered(shown: &str, label: &str, key: &str) -> Vec<Action> {
+    vec![
+        Action::Offered {
+            key: shown.to_owned(),
+            label: label.to_owned(),
+        },
+        Action::Macro(key.to_owned()),
+    ]
+}
+
+/// A macro line in a plan acts: the only check it holds is `Expect At`, a
+/// synchronization point. A labelled `Press` reaches the runner as a check
+/// of its label, which the plan writes as an `offered` record.
+#[test]
+fn a_plan_holds_no_expect_but_expect_at() {
+    use vtium_config_macro::{Expectation, Step};
+    let p = plan(
+        "how-do-i",
+        "When\n1. Press q to quit.\n2. Press y for yes.\n3. Press Ctrl-S to save.\n4. Press s to save, then quit.\n5. Press u.\n",
+    );
+    for step in &p.steps {
+        for action in &step.actions {
+            if let Action::Macro(line) = action {
+                let m = vtium_config_macro::parse(line)
+                    .unwrap_or_else(|e| panic!("{line:?} does not parse: {e}"));
+                for s in m.steps() {
+                    assert!(
+                        !matches!(s, Step::Expect(e) if !matches!(e, Expectation::At(_))),
+                        "step {}: {line:?} checks in a macro",
+                        step.number
+                    );
+                }
+            }
+        }
+    }
+    let dir = scratch("offered");
+    p.write(&dir).expect("the plan's files");
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+    let steps: Vec<&str> = tsv
+        .lines()
+        .skip_while(|l| !l.starts_with("step\t"))
+        .filter(|l| !l.starts_with("step\t"))
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            "offered\t1\tq\tQuit",
+            "macro\t1\tq",
+            "offered\t2\ty\tYes",
+            "macro\t2\ty",
+            "offered\t3\tCtrl+S\tSave",
+            "macro\t3\tCtrl+S",
+            "offered\t4\ts\tSave, then quit",
+            "macro\t4\ts",
+            "macro\t5\tu",
+        ]
+    );
 }
 
 #[test]
@@ -80,7 +143,7 @@ fn every_macro_line_parses_as_the_macro_it_writes() {
     // single quotes or backticks reads as the label the case gave
     let p = plan(
         "how-do-i",
-        "1. Go to the Looks tab.\n2. Highlight mono.\n3. Type big.\n4. Press y for yes.\n5. Press Esc.\n6. Press Ctrl-C.\n7. Wait 5 seconds.\n8. Press Shift-Tab.\n9. Choose New look.\n10. Set Font set to mono.\n11. Erase the name.\n12. Choose \"Say \"hi\"\".\n13. Set \"it's\" to \"say \"hi\"\".\n",
+        "When\n1. Go to the Looks tab.\n2. Highlight mono.\n3. Type big.\n4. Press y for yes.\n5. Press Esc.\n6. Press Ctrl-C.\n7. Wait 5 seconds.\n8. Press Shift-Tab.\n9. Choose New look.\n10. Set Font set to mono.\n11. Erase the name.\n12. Choose \"Say \"hi\"\".\n13. Set \"it's\" to \"say \"hi\"\".\n",
     );
     let mut lines = Vec::new();
     for step in &p.steps {
@@ -109,22 +172,23 @@ fn every_macro_line_parses_as_the_macro_it_writes() {
 #[test]
 fn a_key_or_a_label_the_macro_format_refuses_fails_the_plan() {
     for (body, says) in [
-        ("1. Press Hyper.\n", "Hyper"),
-        ("1. Press Ctrl-Hyper.\n", "Ctrl-Hyper"),
-        ("1. Press Down 3.\n", "is not one key"),
-        ("1. Choose New  look.\n", "New  look"),
-        ("1. Highlight \" mono\".\n", " mono"),
-        ("1. Set \"Font set \" to mono.\n", "Font set "),
+        ("When\n1. Press Hyper.\n", "Hyper"),
+        ("When\n1. Press Ctrl-Hyper.\n", "Ctrl-Hyper"),
+        ("When\n1. Press Down 3.\n", "is not one key"),
+        ("When\n1. Choose New  look.\n", "New  look"),
+        ("When\n1. Highlight \" mono\".\n", " mono"),
+        ("When\n1. Set \"Font set \" to mono.\n", "Font set "),
+        ("When\n1. Press q to \"go  away\".\n", "[q] Go  away"),
     ] {
         let e = plan_of("how-do-i", body).expect_err(body);
-        assert!(e.contains("looks/work:20"), "{body}: {e}");
+        assert!(e.contains("looks/work:22"), "{body}: {e}");
         assert!(e.contains(says), "{body}: {e}");
     }
 }
 
 #[test]
 fn the_root_names_the_machine_s_folders() {
-    let p = plan("how-do-i", "1. Press q.\n");
+    let p = plan("how-do-i", "When\n1. Press q.\n");
     let paths: Vec<&str> = p.files.iter().map(|(path, _)| path.as_str()).collect();
     assert_eq!(
         paths,
@@ -161,7 +225,7 @@ fn the_root_names_the_machine_s_folders() {
 
 #[test]
 fn a_font_line_writes_a_bitmap_font_of_its_cell() {
-    let p = plan("how-do-i", "1. Press q.\n");
+    let p = plan("how-do-i", "When\n1. Press q.\n");
     let (_, bdf) = p
         .files
         .iter()
@@ -179,7 +243,7 @@ fn a_font_line_writes_a_bitmap_font_of_its_cell() {
 fn each_check_belongs_to_the_step_it_follows() {
     let p = plan(
         "how-do-i",
-        "at the start\ncheck console font mono\n1. Go to the Looks tab.\ncheck screen shows \"Looks\"\n2. Press s to save.\nat the save\ncheck draft has \"ROOT/fonts/mono.bdf\"\ncheck installed lacks \"big\"\n3. Press q.\ncheck exited 0\n",
+        "Then\nat the start\ncheck console font mono\nWhen\n1. Go to the Looks tab.\nThen\ncheck screen shows \"Looks\"\nWhen\n2. Press s to save.\nThen\nat the save\ncheck draft has \"ROOT/fonts/mono.bdf\"\ncheck installed lacks \"big\"\nWhen\n3. Press q.\nThen\ncheck exited 0\n",
     );
     let names = |checks: &[vtium_use_cases::PlanCheck]| -> Vec<(usize, String, String)> {
         checks
@@ -189,12 +253,12 @@ fn each_check_belongs_to_the_step_it_follows() {
     };
     assert_eq!(
         names(&p.start),
-        [(21, "the start".to_owned(), "console font mono".to_owned())]
+        [(23, "the start".to_owned(), "console font mono".to_owned())]
     );
     assert_eq!(
         names(&p.steps[0].checks),
         [(
-            23,
+            27,
             "after step 1".to_owned(),
             "screen shows \"Looks\"".to_owned()
         )]
@@ -203,12 +267,12 @@ fn each_check_belongs_to_the_step_it_follows() {
         names(&p.steps[1].checks),
         [
             (
-                26,
+                32,
                 "the save".to_owned(),
                 "draft has \"/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\"".to_owned()
             ),
             (
-                27,
+                33,
                 "the save".to_owned(),
                 "installed lacks \"big\"".to_owned()
             ),
@@ -216,7 +280,7 @@ fn each_check_belongs_to_the_step_it_follows() {
     );
     assert_eq!(
         names(&p.steps[2].checks),
-        [(29, "after step 3".to_owned(), "exited 0".to_owned())]
+        [(37, "after step 3".to_owned(), "exited 0".to_owned())]
     );
     assert!(matches!(
         &p.steps[1].checks[0].check,
@@ -225,18 +289,50 @@ fn each_check_belongs_to_the_step_it_follows() {
     ));
 }
 
+/// A check written with more spaces between its words goes into the plan
+/// in its one form, which both runners read: tier 3's runner matches a
+/// check's whole text, where the stand-in runner reads its words.
+#[test]
+fn a_check_goes_into_the_plan_in_its_one_form() {
+    let p = plan(
+        "how-do-i",
+        "When\n1. Go to the Looks tab.\nThen\ncheck changes  wait to be saved\ncheck the screen matches  its baseline\ncheck field  \"Font set\"  shows \"mono\"\ncheck draft has  \"ROOT/fonts/mono.bdf\"\n",
+    );
+    let texts: Vec<&str> = p.steps[0].checks.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(
+        texts,
+        [
+            "changes wait to be saved",
+            "the screen matches its baseline",
+            "field \"Font set\" shows \"mono\"",
+            "draft has \"/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\"",
+        ]
+    );
+    let dir = scratch("one-form");
+    p.write(&dir).unwrap_or_else(|e| panic!("{e}"));
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).unwrap_or_else(|e| panic!("{e}"));
+    assert!(
+        tsv.contains("check\t1\t24\tafter step 1\tchanges wait to be saved\n"),
+        "{tsv}"
+    );
+    assert!(
+        tsv.contains("check\t1\t25\tafter step 1\tthe screen matches its baseline\n"),
+        "{tsv}"
+    );
+}
+
 #[test]
 fn a_check_if_case_ends_with_nothing_changed() {
     let p = plan(
         "check-if",
-        "1. Go to the Looks tab.\ncheck screen shows \"Looks\"\n",
+        "When\n1. Go to the Looks tab.\nThen\ncheck screen shows \"Looks\"\n",
     );
     assert_eq!(p.kind, Kind::CheckIf);
     let last = p.steps[0].checks.last().expect("a check");
     assert_eq!(last.check, Check::Unchanged);
     assert_eq!(last.line, 0);
     assert_eq!(last.at, "the end, against the start");
-    let p = plan("how-do-i", "1. Go to the Looks tab.\n");
+    let p = plan("how-do-i", "When\n1. Go to the Looks tab.\n");
     assert!(p.steps[0].checks.is_empty());
 }
 
@@ -244,7 +340,7 @@ fn a_check_if_case_ends_with_nothing_changed() {
 fn a_look_for_line_belongs_to_its_step() {
     let p = plan(
         "how-do-i",
-        "1. Go to the Looks tab.\n2. Press u to use the look.\nlook-for the look at 24 pt on the console\n",
+        "When\n1. Go to the Looks tab.\n2. Press u to use the look.\nThen\nlook-for the look at 24 pt on the console\n",
     );
     assert!(p.steps[0].look_for.is_empty());
     assert_eq!(p.steps[1].look_for, ["the look at 24 pt on the console"]);
@@ -252,7 +348,7 @@ fn a_look_for_line_belongs_to_its_step() {
 
 #[test]
 fn the_plan_keeps_the_case_s_facts() {
-    let p = plan("i-want-to", "1. Press q.\n");
+    let p = plan("i-want-to", "When\n1. Press q.\n");
     assert_eq!(p.case, "looks/work");
     assert_eq!(p.kind, Kind::IWantTo);
     assert_eq!(p.title, "I want to work.");
@@ -275,7 +371,7 @@ fn scratch(name: &str) -> std::path::PathBuf {
 fn a_plan_writes_its_steps_its_machine_and_its_draft() {
     let p = plan(
         "check-if",
-        "at the start\ncheck console font mono\n1. Go to the Looks tab.\nlook-for the list of looks\n2. Press y for yes.\nat the end\ncheck said shows \"done\"\n3. Run `vtium-config install`.\n4. Restart vtium.\n",
+        "Then\nat the start\ncheck console font mono\nWhen\n1. Go to the Looks tab.\nThen\nlook-for the list of looks\nWhen\n2. Press y for yes.\nThen\nat the end\ncheck said shows \"done\"\nWhen\n3. Run `vtium-config install`.\n4. Restart vtium.\n",
     );
     let dir = scratch("written");
     p.write(&dir).expect("the plan's files");
@@ -293,17 +389,17 @@ fn a_plan_writes_its_steps_its_machine_and_its_draft() {
         "file\t/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf",
         "device\tkeyboard 046d:c31c USB Keyboard",
         "draft\tdraft",
-        "check\t0\t21\tthe start\tconsole font mono",
-        "step\t1\t22\tGo to the Looks tab.",
+        "check\t0\t23\tthe start\tconsole font mono",
+        "step\t1\t25\tGo to the Looks tab.",
         "macro\t1\tClick \"Looks\"",
         "look-for\t1\tthe list of looks",
-        "step\t2\t24\tPress y for yes.",
-        "macro\t2\tExpect \"[y] Yes\"",
+        "step\t2\t29\tPress y for yes.",
+        "offered\t2\ty\tYes",
         "macro\t2\ty",
-        "check\t2\t26\tthe end\tsaid shows \"done\"",
-        "step\t3\t27\tRun `vtium-config install`.",
+        "check\t2\t32\tthe end\tsaid shows \"done\"",
+        "step\t3\t34\tRun `vtium-config install`.",
         "command\t3\tvtium-config install",
-        "step\t4\t28\tRestart vtium.",
+        "step\t4\t35\tRestart vtium.",
         "restart\t4",
         "check\t4\t0\tthe end, against the start\tnothing changed",
     ];
@@ -324,7 +420,7 @@ fn a_plan_writes_its_steps_its_machine_and_its_draft() {
 
 #[test]
 fn a_plan_whose_draft_starts_from_the_installed_file_writes_no_draft() {
-    let text = "kind how-do-i\ntitle How do I go?\nwaits-for the fix of the grid\nfile etc/vtium.conf\n    version = 1\n1. Press q.\n";
+    let text = "kind how-do-i\ntitle How do I go?\nwaits-for the fix of the grid\nGiven\nfile etc/vtium.conf\n    version = 1\nWhen\n1. Press q.\n";
     let case = Case::parse("looks/go", text).expect("the case");
     let p = Plan::of(&case, &root()).expect("the plan");
     let dir = scratch("from-installed");
@@ -337,8 +433,7 @@ fn a_plan_whose_draft_starts_from_the_installed_file_writes_no_draft() {
 
 #[test]
 fn a_plan_refuses_a_root_that_is_not_a_full_path() {
-    let text =
-        "kind how-do-i\ntitle How do I go?\nfile etc/vtium.conf\n    version = 1\n1. Press q.\n";
+    let text = "kind how-do-i\ntitle How do I go?\nGiven\nfile etc/vtium.conf\n    version = 1\nWhen\n1. Press q.\n";
     let case = Case::parse("looks/go", text).expect("the case");
     let root = Root {
         etc: "etc/vtium".to_owned(),
@@ -352,13 +447,13 @@ fn a_plan_refuses_a_root_that_is_not_a_full_path() {
 fn a_key_on_the_console_waits_for_the_trial_and_presses_it_there() {
     let p = plan(
         "how-do-i",
-        "1. Press Ctrl-S to save.\n2. Press k on the console to keep the new configuration.\ncheck installed has \"font-name = mono\"\n3. Run `vtium-config install`.\n4. Press Esc on the console.\n",
+        "When\n1. Press Ctrl-S to save.\n2. Press k on the console to keep the new configuration.\nThen\ncheck installed has \"font-name = mono\"\nWhen\n3. Run `vtium-config install`.\n4. Press Esc on the console.\n",
     );
     let actions: Vec<Vec<Action>> = p.steps.iter().map(|s| s.actions.clone()).collect();
     assert_eq!(
         actions,
         [
-            macros(&["Expect \"[Ctrl+S] Save\"", "Ctrl+S"]),
+            offered("Ctrl+S", "Save", "Ctrl+S"),
             vec![Action::Trial, Action::Console("k".to_owned())],
             vec![Action::Command("vtium-config install".to_owned())],
             vec![Action::Trial, Action::Console("Esc".to_owned())],
@@ -374,13 +469,13 @@ fn a_key_on_the_console_waits_for_the_trial_and_presses_it_there() {
     assert_eq!(
         steps,
         [
-            "step\t2\t21\tPress k on the console to keep the new configuration.",
+            "step\t2\t23\tPress k on the console to keep the new configuration.",
             "trial\t2",
             "console\t2\tk",
-            "check\t2\t22\tafter step 2\tinstalled has \"font-name = mono\"",
-            "step\t3\t23\tRun `vtium-config install`.",
+            "check\t2\t25\tafter step 2\tinstalled has \"font-name = mono\"",
+            "step\t3\t27\tRun `vtium-config install`.",
             "command\t3\tvtium-config install",
-            "step\t4\t24\tPress Esc on the console.",
+            "step\t4\t28\tPress Esc on the console.",
             "trial\t4",
             "console\t4\tEsc",
         ]
@@ -393,11 +488,11 @@ fn a_key_on_the_console_follows_the_step_it_ends_which_has_no_checks() {
     // after it would read a moment in the middle of the trial
     let e = plan_of(
         "how-do-i",
-        "1. Press Ctrl-S to save.\ncheck screen shows \"saved\"\n2. Press k on the console to keep the new configuration.\n",
+        "When\n1. Press Ctrl-S to save.\nThen\ncheck screen shows \"saved\"\nWhen\n2. Press k on the console to keep the new configuration.\n",
     )
     .expect_err("a check in the middle of the trial");
-    assert!(e.contains("looks/work:22:"), "{e}");
-    assert!(e.contains("the check on line 21"), "{e}");
+    assert!(e.contains("looks/work:26:"), "{e}");
+    assert!(e.contains("the check on line 24"), "{e}");
     assert!(
         e.contains("step 1 goes on until the key on the console"),
         "{e}"
@@ -405,20 +500,20 @@ fn a_key_on_the_console_follows_the_step_it_ends_which_has_no_checks() {
     // a key on the console ends what the step before started
     let e = plan_of(
         "how-do-i",
-        "1. Press k on the console to keep the new configuration.\n",
+        "When\n1. Press k on the console to keep the new configuration.\n",
     )
     .expect_err("nothing before it");
     assert!(e.contains("follows a step that saves or installs"), "{e}");
     let e = plan_of(
         "how-do-i",
-        "1. Restart vtium.\n2. Press k on the console.\n",
+        "When\n1. Restart vtium.\n2. Press k on the console.\n",
     )
     .expect_err("a restart before it");
     assert!(e.contains("follows a step that saves or installs"), "{e}");
     // and the key is one key
     let e = plan_of(
         "how-do-i",
-        "1. Press Ctrl-S.\n2. Press k k on the console.\n",
+        "When\n1. Press Ctrl-S.\n2. Press k k on the console.\n",
     )
     .expect_err("two keys");
     assert!(e.contains("not one key"), "{e}");

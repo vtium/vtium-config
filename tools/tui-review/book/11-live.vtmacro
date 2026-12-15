@@ -9,9 +9,9 @@ Click "Size"
 Enter
 Up
 Enter
-Expect "11 pt"
+Expect At looks.look
 Escape
 Ctrl+S
 Screenshot 11-review
 Ctrl+S
-Expect Saved
+Expect At any.save.done

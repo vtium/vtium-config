@@ -14,7 +14,7 @@
 //!   offers.
 
 use ratatui_core::buffer::Buffer;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::store;
 use vtium_config_widgets::frame::{Bar, Button, Side};
 use vtium_config_widgets::keys::{Code, Key};
@@ -227,8 +227,11 @@ impl New {
     }
 
     /// Draws the sheet's lines into `area`, the highlighted field a bar.
-    pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) {
+    /// Returns where the console's cursor goes while the name is typed: on
+    /// the `_` after it.
+    pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) -> Option<Position> {
         let width = usize::from(area.width);
+        let mut cursor = None;
         for (y, (text, field, role)) in self.shown().iter().enumerate() {
             let y = u16::try_from(y).unwrap_or(u16::MAX);
             let lit = *field == Some(self.field);
@@ -238,8 +241,13 @@ impl New {
             } else {
                 *role
             };
-            put(buf, area, 0, y, &super::cut(text, width), role, color);
+            let shown = super::cut(text, width);
+            let end = put(buf, area, 0, y, &shown, role, color);
+            if lit && self.field == Field::Name {
+                cursor = super::cursor_at(area, y, end, &shown);
+            }
         }
+        cursor
     }
 }
 

@@ -524,6 +524,34 @@ fn report(run: &Run) -> String {
     }
 }
 
+/// Whether `rows` show `text`, read as the player reads a screen: the
+/// words of every row with one space between each, so a text that wraps
+/// across rows still reads as one.
+fn shows(rows: &[String], text: &str) -> bool {
+    rows.iter()
+        .flat_map(|r| r.split_whitespace())
+        .collect::<Vec<_>>()
+        .join(" ")
+        .contains(text)
+}
+
+/// Whether the top row of `rows` counts changes not saved: ● stands
+/// there while the document holds any, with or without its count.
+fn not_saved(rows: &[String]) -> bool {
+    rows.first().is_some_and(|r| r.contains('●'))
+}
+
+/// The value of the field `label` in debug mode's folder `dir`, as the
+/// player wrote the fields of the screen after the step on `line`.
+fn field_at(dir: &Path, line: usize, label: &str) -> Option<String> {
+    let text = std::fs::read_to_string(dir.join(format!("step-{line:04}.fields")))
+        .expect("the step's fields");
+    text.lines()
+        .filter_map(|l| l.split_once('\t'))
+        .find(|(l, _)| *l == label)
+        .map(|(_, v)| v.to_owned())
+}
+
 /// Checks that the run passed.
 fn passed(run: &Run, what: &str) {
     assert_eq!(
@@ -544,20 +572,42 @@ fn the_first_macro_of_adr_1208_plays_to_its_end_on_a_scratch_copy() {
             let mut stand_in = StandIn {
                 did: Rc::clone(&did),
             };
+            let dir = folder(&format!(
+                "cullet-11-{}-{}x{}",
+                machine.name(),
+                size.0,
+                size.1
+            ))
+            .join("run");
             let run = play_with(
                 "cullet-11.vtmacro",
                 &macro_file("cullet-11.vtmacro"),
                 machine.shared(),
                 size,
                 &mut stand_in,
-                |_| {},
+                |o| o.debug = Some(Debug::create(&dir).expect("the folder")),
             );
             passed(&run, &what);
             let out = run.out.text();
             assert!(
-                out.contains("cullet-11.vtmacro:22: Expect Saved: ok"),
+                out.contains("cullet-11.vtmacro:23: Expect At any.save.done: ok"),
                 "{what}: {out}"
             );
+            // the card, back from Size's list on line 19, shows what the
+            // two lists set
+            assert_eq!(
+                field_at(&dir, 19, "Font set").as_deref(),
+                Some("cullet-mono"),
+                "{what}"
+            );
+            assert_eq!(
+                field_at(&dir, 19, "Size").as_deref(),
+                Some("11 pt"),
+                "{what}"
+            );
+            // Save left no change waiting
+            let screen = run.player.last_screen();
+            assert!(!not_saved(screen), "{what}:\n{}", screen.join("\n"));
             // the scratch copy's Save ran nothing on the machine, and the
             // check read the scratch copy's draft before it
             let did = did.borrow();
@@ -596,13 +646,23 @@ fn the_second_macro_of_adr_1208_plays_to_its_end() {
             passed(&run, &what);
             // Click reached the built-in font with Down, as a person would
             assert_eq!(run.player.path().to_string(), "Alt+N Down Space", "{what}");
+            // Space said why it changed nothing, and nothing waits to be
+            // saved
+            let screen = run.player.last_screen();
+            assert!(
+                shows(screen, "The built-in font is always active"),
+                "{what}:\n{}",
+                screen.join("\n")
+            );
+            assert!(!not_saved(screen), "{what}:\n{}", screen.join("\n"));
         }
     }
 }
 
 #[test]
-fn a_failing_expect_names_its_line_and_the_keys_that_replay_to_its_screen() {
-    let text = "Alt+L\nClick \"console\"\nEnter\nClick \"Size\"\nEnter\nClick \"11 pt\"\nExpect \"12 pt\"\n";
+fn a_failing_expect_at_names_its_line_and_the_keys_that_replay_to_its_screen() {
+    // The TUI rests in the look's card, not in Fonts, so line 7 fails.
+    let text = "Alt+L\nClick \"console\"\nEnter\nClick \"Size\"\nEnter\nClick \"11 pt\"\nExpect At fonts\n";
     for machine in Machine::BOTH {
         for size in SIZES {
             let what = format!("{} {}x{}", machine.name(), size.0, size.1);
@@ -611,7 +671,7 @@ fn a_failing_expect_names_its_line_and_the_keys_that_replay_to_its_screen() {
             let mut lines = report.lines();
             assert_eq!(
                 lines.next(),
-                Some("fail.vtmacro:7: Expect \"12 pt\": the screen does not show it."),
+                Some("fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list."),
                 "{what}"
             );
             assert_eq!(
@@ -644,10 +704,16 @@ fn a_failing_expect_names_its_line_and_the_keys_that_replay_to_its_screen() {
 #[test]
 fn a_click_on_a_greyed_item_presses_its_letter_and_the_menu_shows_why() {
     for machine in Machine::BOTH {
-        let text =
-            "Alt+F\nClick \"Redo\"\nExpect At any.menu.file\nExpect \"Redo · nothing to redo\"\n";
+        let text = "Alt+F\nClick \"Redo\"\nExpect At any.menu.file\n";
         let run = play("greyed.vtmacro", text, machine, (100, 30));
         passed(&run, machine.name());
+        let screen = run.player.last_screen();
+        assert!(
+            shows(screen, "Redo · nothing to redo"),
+            "{}:\n{}",
+            machine.name(),
+            screen.join("\n")
+        );
         assert_eq!(
             run.player.path().to_string(),
             "Alt+F d",
@@ -853,7 +919,7 @@ fn a_real_command_that_cannot_be_logged_does_not_run_and_fails_its_step() {
 #[test]
 fn debug_mode_writes_each_step_each_screenshot_and_the_failure() {
     let dir = folder("debug").join("run");
-    let text = "Alt+N\nScreenshot fonts\nDown\n# a comment\nExpect \"nothing here\"\n";
+    let text = "Alt+N\nScreenshot fonts\nDown\n# a comment\nExpect At looks\n";
     let did = Did::default();
     let mut stand_in = StandIn { did };
     let run = play_with(
@@ -879,8 +945,13 @@ fn debug_mode_writes_each_step_each_screenshot_and_the_failure() {
         [
             "failure.txt",
             "fonts.txt",
+            "step-0000.fields",
+            "step-0000.txt",
+            "step-0001.fields",
             "step-0001.txt",
+            "step-0002.fields",
             "step-0002.txt",
+            "step-0003.fields",
             "step-0003.txt"
         ]
     );
@@ -913,7 +984,7 @@ fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
     )
     .expect("a watch on the folder");
     let rows = vec!["a screen".to_owned(); 3];
-    d.step(1, &rows).expect("the step");
+    d.step(1, &rows, &[]).expect("the step");
     d.screenshot(
         &vtium_config_macro::Name::new("fonts").expect("a name"),
         &rows,
@@ -940,6 +1011,7 @@ fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
     assert_eq!(
         seen,
         [
+            "renamed to step-0001.fields",
             "renamed to step-0001.txt",
             "renamed to fonts.txt",
             "renamed to failure.txt"
@@ -955,7 +1027,15 @@ fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
         })
         .collect();
     files.sort();
-    assert_eq!(files, ["failure.txt", "fonts.txt", "step-0001.txt"]);
+    assert_eq!(
+        files,
+        [
+            "failure.txt",
+            "fonts.txt",
+            "step-0001.fields",
+            "step-0001.txt"
+        ]
+    );
     let step = std::fs::read_to_string(dir.join("step-0001.txt")).expect("a step");
     assert_eq!(step, "a screen\na screen\na screen\n");
 }
@@ -964,15 +1044,18 @@ fn debug_mode_s_files_get_their_names_only_once_they_are_whole() {
 fn headless_play_prints_each_step_s_line_and_its_result() {
     let run = play(
         "h.vtmacro",
-        "# open Fonts\nAlt+N\nExpect At fonts\nSleep 2s\nDown 2\nExpect Unsaved\n",
+        "# open Fonts\nAlt+N\nExpect At fonts\nSleep 2s\nDown 2\nExpect At fonts\n",
         Machine::Map,
         (100, 30),
     );
     passed(&run, "map");
     assert_eq!(
         run.out.text(),
-        "h.vtmacro:2: Alt+N: ok\nh.vtmacro:3: Expect At fonts: ok\nh.vtmacro:4: Sleep 2s: ok\nh.vtmacro:5: Down 2: ok\nh.vtmacro:6: Expect Unsaved: ok\n"
+        "h.vtmacro:2: Alt+N: ok\nh.vtmacro:3: Expect At fonts: ok\nh.vtmacro:4: Sleep 2s: ok\nh.vtmacro:5: Down 2: ok\nh.vtmacro:6: Expect At fonts: ok\n"
     );
+    // the screen map's change still waits to be saved on the scratch copy
+    let screen = run.player.last_screen();
+    assert!(not_saved(screen), "{}", screen.join("\n"));
 }
 
 #[test]
@@ -1006,16 +1089,43 @@ fn headless_play_is_100_by_30_on_a_terminal_that_is_no_vtium_console() {
 }
 
 #[test]
-fn a_step_after_the_tui_exits_fails_unless_it_expects_the_exit() {
-    let run = play("q.vtmacro", "q\nExpect Exited 0\n", Machine::Map, (100, 30));
-    passed(&run, "q then Expect Exited 0");
-    let run = play("q.vtmacro", "q\nAlt+N\n", Machine::Map, (100, 30));
-    assert!(
-        report(&run).starts_with("q.vtmacro:2: Alt+N: the TUI has exited, with status 0."),
-        "{}",
-        report(&run)
+fn every_step_after_the_tui_exits_fails() {
+    for (step, line) in [
+        (
+            "Alt+N",
+            "q.vtmacro:2: Alt+N: the TUI has exited, with status 0.",
+        ),
+        (
+            "Expect At fonts",
+            "q.vtmacro:2: Expect At fonts: the TUI has exited, with status 0.",
+        ),
+        (
+            "Click \"Looks\"",
+            "q.vtmacro:2: Click \"Looks\": the TUI has exited, with status 0.",
+        ),
+        (
+            "Type \"a\"",
+            "q.vtmacro:2: Type \"a\": the TUI has exited, with status 0.",
+        ),
+    ] {
+        let run = play(
+            "q.vtmacro",
+            &format!("q\n{step}\n"),
+            Machine::Map,
+            (100, 30),
+        );
+        assert!(report(&run).starts_with(line), "{step}: {}", report(&run));
+        assert_eq!(run.status, 1, "{step}");
+    }
+    // A comment, a blank line and a pause act on nothing, so a macro that
+    // quits and ends with them passes.
+    let run = play(
+        "q.vtmacro",
+        "q\n# done\n\nSleep 1s\n",
+        Machine::Map,
+        (100, 30),
     );
-    assert_eq!(run.status, 1);
+    passed(&run, "q then a comment, a blank line and a Sleep");
 }
 
 #[test]
@@ -1043,10 +1153,17 @@ fn a_click_reaches_a_tab_a_menu_a_button_and_a_submenu_s_line_by_their_keys() {
                 "lab-05"
             };
             let text = format!(
-                "Click \"Looks\"\nExpect At looks\nClick \"File\"\nExpect At any.menu.file\nEscape\nClick \"Save\"\nExpect At any.save\nEscape\nAlt+F\nClick \"Open\"\nClick \"{other}\"\nExpect \"{other} · scratch copy\"\n"
+                "Click \"Looks\"\nExpect At looks\nClick \"File\"\nExpect At any.menu.file\nEscape\nClick \"Save\"\nExpect At any.save\nEscape\nAlt+F\nClick \"Open\"\nClick \"{other}\"\n"
             );
             let run = play("k.vtmacro", &text, machine, size);
             passed(&run, &what);
+            // the configuration the submenu's line named is open
+            let screen = run.player.last_screen();
+            assert!(
+                shows(&screen[..1], &format!("{other} · scratch copy")),
+                "{what}:\n{}",
+                screen.join("\n")
+            );
             let path = run.player.path().to_string();
             assert!(
                 path.starts_with("Alt+l Alt+f Escape Ctrl+S Escape Alt+F o"),
@@ -1310,7 +1427,7 @@ fn the_message_row_names_a_failure_and_f1_opens_its_report() {
         "player-failure",
         Mode::ScratchCopy,
         &vtium_config_tui::player::words::failed(
-            "fail.vtmacro:7: Expect \"12 pt\": the screen does not show it.",
+            "fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list.",
         ),
         "fail.vtmacro:7",
     );

@@ -11,13 +11,13 @@
 //! - ADR-1403 D8, "What the Flow view writes": the `[labels]` lines.
 
 use ratatui_core::buffer::Buffer;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_widgets::roles::Role;
 
 use super::plan;
 use super::words;
-use super::{Typed, entry, typing};
+use super::{Typed, cursor_at, entry, typing};
 use crate::page::Model;
 use crate::page::draw::Sheet;
 use crate::page::layout::{Obj, Slot};
@@ -142,10 +142,18 @@ fn narrowed(slot: &Slot, sel: String) -> Piece {
 
 /// Draws the detail of `obj` with its label being typed: the detail as
 /// it is, with the label line showing the entry and what Enter does.
-pub fn draw(model: &Model, obj: &Obj, typed: &str, buf: &mut Buffer, area: Rect, color: bool) {
+/// Returns where the console's cursor goes, on the entry's `_`.
+pub fn draw(
+    model: &Model,
+    obj: &Obj,
+    typed: &str,
+    buf: &mut Buffer,
+    area: Rect,
+    color: bool,
+) -> Option<Position> {
     parts::draw_detail(model, obj, 0, buf, area, color);
     if detail_target(obj).is_none() || area.height <= LABEL_ROW {
-        return;
+        return None;
     }
     let row = Rect::new(area.x, area.y.saturating_add(LABEL_ROW), area.width, 1);
     let mut s = Sheet::new(buf, row, color);
@@ -156,6 +164,7 @@ pub fn draw(model: &Model, obj: &Obj, typed: &str, buf: &mut Buffer, area: Rect,
         .saturating_add(1)
         .min(width.saturating_sub(LABEL_X).saturating_sub(1));
     let x = s.put(LABEL_X, 0, &entry(typed, room), Role::RowHighlight);
+    let cursor = cursor_at(row, x, 0);
     let hint_x = x.saturating_add(4).max(40.min(width / 2));
     s.put(
         hint_x,
@@ -166,4 +175,5 @@ pub fn draw(model: &Model, obj: &Obj, typed: &str, buf: &mut Buffer, area: Rect,
         ),
         Role::RowHighlight,
     );
+    cursor
 }

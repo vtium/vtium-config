@@ -6,6 +6,7 @@ use vtium_use_cases::{Case, Device, Plan, Root, Unmapped, on_guest};
 
 const CASE: &str = "kind how-do-i
 title How do I show a terminal on a display?
+Given
 file etc/vtium.conf
     version = 1
     [head console]
@@ -16,10 +17,12 @@ file etc/vtium.conf
 device display HDMI-A-1 GSM:0x5b88:LEFT0001
 device display DP-1 DEL:0xa0c1:RIGHT0001
 device keyboard 046d:c31c USB Keyboard
+When
 1. Go to the Flow tab.
 2. Highlight HDMI-A-1.
 3. Highlight DP-1.
 4. Highlight USB Keyboard.
+Then
 check draft display HDMI-A-1 reaches console
 check draft input USB Keyboard reaches console
 check screen shows \"HDMI-A-1\"
@@ -116,7 +119,7 @@ fn a_name_inside_a_longer_word_stays() {
 
 #[test]
 fn a_case_without_devices_reads_as_it_was() {
-    let text = "kind how-do-i\ntitle How do I quit?\n1. Press q.\n";
+    let text = "kind how-do-i\ntitle How do I quit?\nGiven\nWhen\n1. Press q.\n";
     assert_eq!(on_guest(text, &guest()).expect("mapped"), text);
 }
 
