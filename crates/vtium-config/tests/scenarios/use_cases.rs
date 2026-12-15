@@ -27,7 +27,10 @@
 //!   root, so the stand-in for sudo refuses, and the tests' stand-in for
 //!   `vtium check-config` checks each draft.
 //! - A command runs the real binary at the person's shell, on the same
-//!   machine, once vtium-config has quit.
+//!   machine, once vtium-config has quit. The runner keeps what it printed
+//!   and its exit status.
+//! - A step that plays a macro by its name is the macro's own lines in the
+//!   plan, which the runner plays as it plays any macro line.
 //! - A restart of vtium is the stand-in console's restart, which reads
 //!   the installed vtium.conf again.
 //!
@@ -41,10 +44,14 @@
 //! After each macro line, the runner waits for the step's file that the
 //! player writes once the TUI rests, then for the console to read every
 //! byte the TUI wrote. Then it judges the checks of that step, in order.
-//! A check of the screen reads the step's file; a check of the console
-//! reads the stand-in console; a check of the files reads the case's
-//! machine through `vtium_use_cases::judge`, and `nothing changed`
-//! through `vtium_use_cases::unchanged`. A case stops at its first
+//! A check of the screen reads the step's file; a check of a field reads
+//! the fields file the player wrote beside it, and a check of the changes
+//! not saved reads the step file's top row, both through
+//! `vtium_use_cases::judge_screen`; a check of the console reads the
+//! stand-in console; a check of a command reads the last command's exit
+//! status; a check of the files reads the case's machine through
+//! `vtium_use_cases::judge`, and `nothing changed` through
+//! `vtium_use_cases::unchanged`. A case stops at its first
 //! mismatch, and the failure names the case's line, the point, the step,
 //! what it found, the screen and the console's log.
 //!
@@ -64,7 +71,11 @@
 //! - ADR-1516 D9: the stand-in console refuses what the real console
 //!   refuses.
 //! - ADR-1518 D3: the runner checks a `Press` step's label, and reads the
-//!   screen vtium-config opened on before the first step.
+//!   screen vtium-config opened on before the first step; a step plays a
+//!   macro by its name.
+//! - ADR-1518 D2, D4: a field read by its label from the fields file, the
+//!   top row's count of the changes not saved, and a command's exit
+//!   status.
 
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions};
@@ -711,9 +722,8 @@ impl Tui {
         std::fs::read_to_string(&self.err).unwrap_or_default()
     }
 
-    /// The screen after the latest step, from the player's step file. The
-    /// fields file beside it, `step-NNNN.fields`, is not a screen.
-    fn screen(&self) -> Option<String> {
+    /// The latest step file the player wrote, `step-NNNN.txt`.
+    fn latest(&self) -> Option<PathBuf> {
         let mut steps: Vec<PathBuf> = std::fs::read_dir(&self.debug)
             .ok()?
             .filter_map(Result::ok)
@@ -725,7 +735,18 @@ impl Tui {
             })
             .collect();
         steps.sort();
-        std::fs::read_to_string(steps.last()?).ok()
+        steps.pop()
+    }
+
+    /// The screen after the latest step, from the player's step file.
+    fn screen(&self) -> Option<String> {
+        std::fs::read_to_string(self.latest()?).ok()
+    }
+
+    /// The fields of the screen after the latest step, from the fields
+    /// file the player writes beside the step file, `step-NNNN.fields`.
+    fn fields(&self) -> Option<String> {
+        std::fs::read_to_string(self.latest()?.with_extension("fields")).ok()
     }
 
     /// Hands vtium-config the macro line `line` and waits until it has
@@ -1080,6 +1101,10 @@ struct Run<'a> {
     runs: usize,
     /// The last screen vtium-config drew, kept once it left.
     screen: Option<String>,
+    /// The fields of that screen, as the player wrote them beside it.
+    fields: Option<String>,
+    /// The last command the case ran, and its exit status.
+    command: Option<(String, i32)>,
     /// Its exit status once it left.
     exited: Option<i32>,
     said: String,
@@ -1110,6 +1135,7 @@ impl Run<'_> {
                 let tui = self.running()?;
                 let played = tui.play(line);
                 if let Some(screen) = tui.screen() {
+                    self.fields = tui.fields();
                     self.screen = Some(screen);
                 }
                 played?;
@@ -1136,6 +1162,7 @@ impl Run<'_> {
                     .map_err(|e| format!("`{command}`: {e}"))?;
                 self.said.push_str(&String::from_utf8_lossy(&out.stdout));
                 self.said.push_str(&String::from_utf8_lossy(&out.stderr));
+                self.command = Some((command.clone(), out.status.code().unwrap_or(-1)));
             }
             Action::Restart => self.pty.with(Console::restart),
             Action::Trial => self.trial()?,
@@ -1195,6 +1222,7 @@ impl Run<'_> {
                 let tui = self.tui.as_mut().ok_or("vtium-config runs")?;
                 let played = tui.wait(&line);
                 if let Some(screen) = tui.screen() {
+                    self.fields = tui.fields();
                     self.screen = Some(screen);
                 }
                 played?;
@@ -1205,6 +1233,7 @@ impl Run<'_> {
                     .map_err(|e| format!("`{command}`: {e}"))?;
                 self.said.push_str(&String::from_utf8_lossy(&out.stdout));
                 self.said.push_str(&String::from_utf8_lossy(&out.stderr));
+                self.command = Some((command, out.status.code().unwrap_or(-1)));
             }
             None => {}
         }
@@ -1252,6 +1281,7 @@ impl Run<'_> {
         if let Some(mut tui) = self.tui.take() {
             self.exited = tui.left();
             if let Some(screen) = tui.screen() {
+                self.fields = tui.fields();
                 self.screen = Some(screen);
             }
         }
@@ -1334,6 +1364,21 @@ impl Run<'_> {
                         "vtium-config exited {}, not {}",
                         say(got),
                         say(want)
+                    ));
+                }
+            }
+            Check::Field { .. } | Check::Waiting(_) => {
+                let screen = self
+                    .screen
+                    .as_deref()
+                    .ok_or("vtium-config has drawn no screen yet")?;
+                vtium_use_cases::judge_screen(check, screen, self.fields.as_deref())?;
+            }
+            Check::CommandExited(status) => {
+                let (command, got) = self.command.as_ref().ok_or("the case has run no command")?;
+                if *got != i32::from(*status) {
+                    return Err(format!(
+                        "the command `{command}` exited {got}, not {status}"
                     ));
                 }
             }
@@ -1460,6 +1505,8 @@ fn play(case: &Case) -> Result<(), String> {
         tui: None,
         runs: 0,
         screen: None,
+        fields: None,
+        command: None,
         exited: None,
         said: String::new(),
         devices: found,
@@ -1727,7 +1774,8 @@ fn own(name: &str, parts: &str) -> Result<(), String> {
     let text = format!(
         "kind how-do-i\ntitle How do I plant a check?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n{parts}"
     );
-    let case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
+    let mut case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
+    case.read_macros(&repo())?;
     play_and_clear(&case, false)
 }
 
@@ -1804,6 +1852,118 @@ fn a_press_plays_its_key_only_when_the_screen_offers_it_with_its_label() {
     assert!(e.contains("[q] Quit"), "{e}");
 }
 
+/// The steps of a case of the runner's own that makes the look big, of
+/// the font set mono, and leaves its card open: lines 15 to 20.
+const MAKES_A_LOOK: &str = "When\n1. Go to the Looks tab.\n2. Choose New.\n3. Erase the name.\n4. Type big.\n5. Press Enter.\n6. Set Font set to mono.\n";
+
+/// A field check reads the value of the field its label names, from the
+/// fields file the player wrote beside the latest screen. A value the
+/// field does not show fails at the check's line, naming the label and
+/// the value; a label the screen lacks fails naming the label and the
+/// labels the screen has.
+#[test]
+fn a_field_check_reads_the_field_its_label_names() {
+    own(
+        "field",
+        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font set\" shows \"mono\"\ncheck field \"Name\" shows \"big\"\n"),
+    )
+    .unwrap_or_else(|e| panic!("the fields hold: {e}"));
+    let e = own(
+        "field-value",
+        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font set\" shows \"wide\"\n"),
+    )
+    .expect_err("Font set shows mono");
+    assert!(e.starts_with("planted/field-value:22, "), "{e}");
+    assert!(
+        e.contains("check field \"Font set\" shows \"wide\": the field \"Font set\" shows \"mono"),
+        "{e}"
+    );
+    assert!(e.contains(", not \"wide\""), "{e}");
+    let e = own(
+        "field-label",
+        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font sets\" shows \"mono\"\n"),
+    )
+    .expect_err("no field Font sets");
+    assert!(e.starts_with("planted/field-label:22, "), "{e}");
+    assert!(
+        e.contains("the screen has no field \"Font sets\"; its fields are "),
+        "{e}"
+    );
+    assert!(e.contains("\"Name\", \"Font set\", \"Size\""), "{e}");
+}
+
+/// The top row counts the changes not saved: an edit leaves one waiting,
+/// and a Save that the console's k keeps leaves none. Each check fails
+/// where the other holds.
+#[test]
+fn the_unsaved_check_reads_the_top_row_s_count() {
+    let saves = "7. Press Esc.\n8. Press Ctrl-S to save.\n9. Press Ctrl-S to save.\n10. Press k on the console to keep the new configuration.\nThen\n";
+    own(
+        "unsaved",
+        &format!("{MAKES_A_LOOK}Then\ncheck changes wait to be saved\nWhen\n{saves}check no change waits to be saved\n"),
+    )
+    .unwrap_or_else(|e| panic!("an edit waits, and the save leaves none: {e}"));
+    let e = own(
+        "unsaved-edit",
+        &format!("{MAKES_A_LOOK}Then\ncheck no change waits to be saved\n"),
+    )
+    .expect_err("the edit waits");
+    assert!(e.starts_with("planted/unsaved-edit:22, "), "{e}");
+    assert!(
+        e.contains("the top row says that changes wait to be saved: ") && e.contains("not saved"),
+        "{e}"
+    );
+    let e = own(
+        "unsaved-save",
+        &format!("{MAKES_A_LOOK}{saves}check changes wait to be saved\n"),
+    )
+    .expect_err("the save leaves none");
+    assert!(e.starts_with("planted/unsaved-save:26, "), "{e}");
+    assert!(
+        e.contains("the top row says that no change waits to be saved: "),
+        "{e}"
+    );
+}
+
+/// A command's exit status is the case's to check: a status the command
+/// did not exit with fails at the check's line, naming the command.
+#[test]
+fn a_command_s_exit_status_is_checked() {
+    own(
+        "command",
+        "When\n1. Run `vtium-config --version`.\nThen\ncheck command exited 0\nWhen\n2. Run `vtium-config fly-away`.\nThen\ncheck command exited 2\n",
+    )
+    .unwrap_or_else(|e| panic!("each status holds: {e}"));
+    let e = own(
+        "command-status",
+        "When\n1. Run `vtium-config fly-away`.\nThen\ncheck command exited 0\n",
+    )
+    .expect_err("fly-away is no command");
+    assert!(e.starts_with("planted/command-status:17, "), "{e}");
+    assert!(
+        e.contains("the command `vtium-config fly-away` exited 2, not 0"),
+        "{e}"
+    );
+    let e = own(
+        "command-none",
+        "When\n1. Press q to quit.\nThen\ncheck command exited 0\n",
+    )
+    .expect_err("no command ran");
+    assert!(e.contains("the case has run no command"), "{e}");
+}
+
+/// A step that plays a macro by a name no folder holds fails the case at
+/// the step's line, naming the name.
+#[test]
+fn a_macro_no_folder_holds_fails_naming_it() {
+    let e = own("no-macro", "When\n1. Play the macro no-such-macro.\n")
+        .expect_err("no macro is named so");
+    assert!(
+        e.starts_with("planted/no-macro:15: no macro is named no-such-macro: "),
+        "{e}"
+    );
+}
+
 #[test]
 fn the_stand_in_console_takes_the_density_display_dpi_states() {
     use vtium_use_cases::Fact;
@@ -1822,7 +1982,8 @@ fn installs(name: &str, steps: &str) -> Result<(), String> {
     let text = format!(
         "kind how-do-i\ntitle How do I install?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\nWhen\n1. Run `vtium-config set font-name mono`.\n2. Run `vtium-config install`.\n{steps}"
     );
-    let case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
+    let mut case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
+    case.read_macros(&repo())?;
     play_and_clear(&case, false)
 }
 
