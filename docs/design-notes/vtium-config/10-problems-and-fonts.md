@@ -368,7 +368,7 @@ Warnings never stop a save, but an error makes `vtium check-config` refuse the f
 
 ```
 
-*Marks: Bold: the title `Save to /etc/vtium/vtium.conf` and `1 change · fonts unchanged`. This screen is drawn from the screen goldens (the snapshot save-stopped of vtium-config-tui), on the screen goldens' machine, whose one change sets the look big to 11 pt. The snapshot draws Save's sheet alone, without the frame around it.*
+*Marks: Bold: the title `Save to /etc/vtium/vtium.conf` and `1 change · fonts unchanged`. This screen is drawn from the screen baselines (the snapshot save-stopped of vtium-config-tui), on the screen baselines' machine, whose one change sets the look big to 11 pt. The snapshot draws Save's sheet alone, without the frame around it.*
 
 ## Saving the font
 

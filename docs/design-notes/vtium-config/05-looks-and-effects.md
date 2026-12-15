@@ -204,7 +204,7 @@ Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card 
  [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More          [q] Quit
 ```
 
-*This block is the Looks tab's screen golden `looks-scheme-edit`, drawn on the screen map's machine with its own scheme dusk, so its names differ from the person's. Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and color 0, black.*
+*This block is the Looks tab's screen baseline `looks-scheme-edit`, drawn on the screen map's machine with its own scheme dusk, so its names differ from the person's. Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and color 0, black.*
 
 The person leaves nord-dark's colors as they are for now, and Esc goes back to the list. F2 renames it nord-night, with the same form as the copy. The form's "Follows it" line names the looks that follow the new name, and here it reads "no look". Then `r` asks "Remove the color scheme nord-night? No look uses it." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
 
