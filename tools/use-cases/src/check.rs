@@ -223,19 +223,22 @@ impl Check {
 
 /// The check `field "LABEL" shows "VALUE"`, `rest` being the words after
 /// `check`. The label and the value each stand in double quotes, and
-/// neither holds one.
+/// neither holds one. The value may be empty, `""`, as a line being typed
+/// shows before any text is typed.
 fn field(rest: &str) -> Result<Check, String> {
     const FORM: &str = "field \"LABEL\" shows \"VALUE\"";
     let quoted = |s: &str| -> Option<(String, String)> {
         let inner = s.strip_prefix('"')?;
         let (text, after) = inner.split_once('"')?;
-        (!text.trim().is_empty()).then(|| (text.to_owned(), after.to_owned()))
+        Some((text.to_owned(), after.to_owned()))
     };
     let after = rest
         .trim()
         .strip_prefix("field ")
         .ok_or_else(|| FORM.to_owned())?;
-    let (label, after) = quoted(after.trim_start()).ok_or_else(|| FORM.to_owned())?;
+    let (label, after) = quoted(after.trim_start())
+        .filter(|(label, _)| !label.trim().is_empty())
+        .ok_or_else(|| FORM.to_owned())?;
     let after = after
         .trim_start()
         .strip_prefix("shows ")
