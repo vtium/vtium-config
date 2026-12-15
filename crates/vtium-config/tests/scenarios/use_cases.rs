@@ -1919,34 +1919,34 @@ fn a_check_that_does_not_hold_fails_the_case_at_its_line() {
 #[test]
 fn a_screen_check_compares_the_whole_screen_with_its_baseline() {
     let parts = "When\n1. Go to the Looks tab.\nThen\ncheck the screen matches its baseline\n";
-    let judged = baselines_of("screen", false);
+    let judged = baselines_of("whole-screen", false);
     let _ = std::fs::remove_dir_all(&judged.store.dir);
-    let name = "planted/screen/step-1";
-    let e = own_against("screen", parts, &judged).expect_err("no baseline yet");
-    assert!(e.starts_with("planted/screen:17, "), "{e}");
+    let name = "planted/whole-screen/step-1";
+    let e = own_against("whole-screen", parts, &judged).expect_err("no baseline yet");
+    assert!(e.starts_with("planted/whole-screen:17, "), "{e}");
     assert!(
         e.contains(&format!("the screen has no baseline {name}, at ")),
         "{e}"
     );
-    own_against("screen", parts, &baselines_of("screen", true))
+    own_against("whole-screen", parts, &baselines_of("whole-screen", true))
         .unwrap_or_else(|e| panic!("the bless run: {e}"));
     let path = judged.store.path(name);
     let written = std::fs::read_to_string(&path).expect("the bless run wrote the baseline");
     assert!(written.contains("[q] Quit"), "{written}");
     assert_eq!(judged.store.unapproved(), Ok(vec![name.to_owned()]));
-    own_against("screen", parts, &judged).unwrap_or_else(|e| panic!("the baseline: {e}"));
+    own_against("whole-screen", parts, &judged).unwrap_or_else(|e| panic!("the baseline: {e}"));
     // the baseline says Lookz where the screen says Looks
     let row = written
         .lines()
         .position(|r| r.contains("Looks"))
         .expect("a row that says Looks");
     std::fs::write(&path, written.replacen("Looks", "Lookz", 1)).expect("a moved baseline");
-    own_against("screen", parts, &judged)
+    own_against("whole-screen", parts, &judged)
         .unwrap_or_else(|e| panic!("a move from an unapproved baseline: {e}"));
     std::fs::write(judged.store.dir.join(baselines::UNAPPROVED), "# approved\n")
         .expect("the baseline approved");
-    let e = own_against("screen", parts, &judged).expect_err("the screen moved");
-    assert!(e.starts_with("planted/screen:17, "), "{e}");
+    let e = own_against("whole-screen", parts, &judged).expect_err("the screen moved");
+    assert!(e.starts_with("planted/whole-screen:17, "), "{e}");
     assert!(
         e.contains(&format!("the screen moved from its baseline {name}, at ")),
         "{e}"
