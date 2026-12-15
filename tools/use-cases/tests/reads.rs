@@ -229,7 +229,7 @@ fn refuse_builtin_names_the_scenario_tests_macro() {
     assert_eq!(c.macros, [("refuse-builtin".to_owned(), want)]);
 }
 
-const FIELDS: &str = "big\tused by the terminal console\nName\tbig\nFont set\tmono ◂ ▸\nSize\tautomatic, from vtium.conf\n";
+const FIELDS: &str = "big\tused by the terminal console\nName\tbig\nFont set\tmono\nSize\tautomatic, from vtium.conf\n";
 
 fn field(label: &str, value: &str) -> Check {
     Check::Field {
@@ -238,8 +238,9 @@ fn field(label: &str, value: &str) -> Check {
     }
 }
 
-/// A field check reads the fields file: the value, once the marks after
-/// it are left out, must be the value the check states, whole.
+/// A field check reads the fields file: the value there must be the value
+/// the check states, whole. The player writes it without the marks the
+/// view draws beside it, so a mark left in fails the check.
 #[test]
 fn a_field_check_reads_the_value_its_label_shows() {
     let j = |c: &Check| judge_screen(c, "", Some(FIELDS));
@@ -247,7 +248,10 @@ fn a_field_check_reads_the_value_its_label_shows() {
     assert_eq!(j(&field("Name", "big")), Ok(()));
     assert_eq!(j(&field("Size", "automatic, from vtium.conf")), Ok(()));
     let e = j(&field("Font set", "wide")).expect_err("wide");
-    assert_eq!(e, "the field \"Font set\" shows \"mono ◂ ▸\", not \"wide\"");
+    assert_eq!(e, "the field \"Font set\" shows \"mono\", not \"wide\"");
+    // a mark the player left in the value is part of it
+    let marked = judge_screen(&field("Font set", "mono"), "", Some("Font set\tmono ◂ ▸\n"));
+    assert!(marked.is_err(), "{marked:?}");
     // a part of the value is not the value
     let e = j(&field("Size", "automatic")).expect_err("a part");
     assert!(e.contains("not \"automatic\""), "{e}");

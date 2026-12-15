@@ -22,6 +22,9 @@
 //!   [`unchanged`] judges that the files are as they were at the start.
 //!   Both runners judge the files with this code, so a key's value on a
 //!   head, and the head a device reaches, mean the same in each.
+//! - [`baselines`] keeps the state baseline of a case's screen after a
+//!   step, masks what changes from run to run, and judges the screen
+//!   against it, for the stand-in runner alone.
 //! - [`judge_screen`] judges a check of a field, from the fields file the
 //!   player writes beside a step's screen, and of the top row's count of
 //!   the changes not saved, for the stand-in runner. Tier 3's runner reads
@@ -41,7 +44,10 @@
 //!   plays a macro by its name.
 //! - ADR-1518 D2, D4: the checks of a field, of the changes not saved and
 //!   of a command's exit status.
+//! - ADR-1518 D2, "The whole screen": the screen against its state
+//!   baseline, judged by the stand-in runner alone.
 
+pub mod baselines;
 mod case;
 mod check;
 mod guest;

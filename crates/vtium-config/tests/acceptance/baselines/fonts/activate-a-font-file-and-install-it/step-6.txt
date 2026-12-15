@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────────────────────────
+┌ Save to etc/../etc/vtium/vtium.conf ────────────────────────────────────────────────────────── × ┐
+│  1 change · 1 change to the active fonts                                                         │
+│                                                                                                  │
+│  vtium.conf is unchanged.                                                                        │
+│  Fonts it activates or deactivates                                                               │
+│         +<temporary folder>…                                                                     │
+│                                                                                                  │
+│  The check reports no problems.                                                                  │
+│                                                                                                  │
+│  The vtium on each VT does not read this folder, so nothing restarts.                            │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit 

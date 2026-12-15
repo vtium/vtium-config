@@ -3,7 +3,9 @@
 //! which lists one look and opens its card. The card's Name and Size are
 //! plain lines, Font set shows its choices marked ● and ○, which Right and
 //! Left move, and a box under them begins with Preview and holds a line
-//! Join of its own. Each test plays at 100×30 and at the 80×25 minimum.
+//! Join of its own. The highlighted line draws the arrows `◂ ▸` at its
+//! right, as the real card does. Each test plays at 100×30 and at the
+//! 80×25 minimum.
 //!
 //! References:
 //! - ADR-1518 D2, "One field": the line found by its label inside the
@@ -84,7 +86,18 @@ impl Tab<Shared, Action, Command> for Looks {
             "  Size      11 pt".to_owned(),
         ];
         for (i, line) in (0u16..).zip(&lines) {
-            row(frame, area, i, &format!("{line:<48}"), usize::from(i) == at);
+            let lit = usize::from(i) == at;
+            row(frame, area, i, &format!("{line:<48}"), lit);
+            // the arrows at the right of the highlighted line, as the
+            // Looks tab's card draws them for the line Left and Right step
+            if lit {
+                frame.buffer_mut().set_string(
+                    area.right() - 5,
+                    area.y + i,
+                    "◂ ▸",
+                    Style::default(),
+                );
+            }
         }
         // a box under the lines, whose first line is its label
         let edge = "─".repeat(30);
@@ -195,6 +208,33 @@ fn a_plain_line_reads_as_the_text_after_its_label() {
             Ok("cullet-mono")
         );
         assert_eq!(label::field(&screen, "Join"), Err(words::no_field("Join")));
+    }
+}
+
+#[test]
+fn a_highlighted_line_reads_without_the_arrows_it_draws() {
+    for size in SIZES {
+        // Size highlighted, a plain line
+        let app = play("Enter\nDown\nDown\n", size, None);
+        let screen = Screen::of(&app);
+        assert!(
+            screen
+                .rows()
+                .iter()
+                .any(|r| r.contains("11 pt") && r.contains("◂ ▸")),
+            "the highlighted line draws its arrows: {:?}",
+            screen.rows()
+        );
+        assert_eq!(label::field(&screen, "Size").as_deref(), Ok("11 pt"));
+        assert!(
+            label::fields(&screen).contains(&("Size".to_owned(), "11 pt".to_owned())),
+            "{:?}",
+            label::fields(&screen)
+        );
+        // Font set highlighted, a line of choices
+        let app = play(SET_UNIFONT, size, None);
+        let screen = Screen::of(&app);
+        assert_eq!(label::field(&screen, "Font set").as_deref(), Ok("unifont"));
     }
 }
 

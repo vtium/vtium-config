@@ -28,9 +28,8 @@ pub enum Check {
     Exited(Option<u8>),
     /// `field "LABEL" shows "VALUE"`: the value of the field that the
     /// line labelled LABEL shows, as the player finds it on the latest
-    /// screen and writes it to the step's fields file. The marks after the
-    /// value, words with no letter or digit such as the ◂ ▸ of a
-    /// highlighted line, are not part of it.
+    /// screen and writes it to the step's fields file, without the marks
+    /// the view draws beside it, such as the ◂ ▸ of a highlighted line.
     Field { label: String, value: String },
     /// `changes wait to be saved` or `no change waits to be saved`: the top
     /// row's count of the changes not saved, which lies outside the
@@ -39,6 +38,10 @@ pub enum Check {
     /// `command exited STATUS`: the exit status of the last command the
     /// case ran.
     CommandExited(u8),
+    /// `the screen matches its baseline`: the whole screen after the step,
+    /// masked, is the case's state baseline for that step, which
+    /// [`crate::baselines`] keeps. Only the stand-in runner judges it.
+    Baseline,
     /// `nothing changed`: the draft, the installed files and the console
     /// are as they were at the start. Every "Check if" case ends with it.
     Unchanged,
@@ -166,6 +169,7 @@ impl Check {
             ["field", ..] => field(rest)?,
             ["changes", "wait", "to", "be", "saved"] => Check::Waiting(true),
             ["no", "change", "waits", "to", "be", "saved"] => Check::Waiting(false),
+            ["the", "screen", "matches", "its", "baseline"] => Check::Baseline,
             ["command", "exited", status] => Check::CommandExited(
                 status
                     .parse()

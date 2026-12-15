@@ -33,3 +33,4 @@ When
 Then
 at the restore
 check draft has "font-name = vtium-builtin"
+check the screen matches its baseline

@@ -32,3 +32,4 @@ check screen shows "Monoid-Nerd"
 check draft look Monoid-Nerd font-name mono
 check draft look Monoid-Nerd font-size 12
 check installed lacks "Monoid-Nerd"
+check the screen matches its baseline

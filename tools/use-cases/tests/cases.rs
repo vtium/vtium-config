@@ -1,10 +1,11 @@
 //! The cases vtium-config has: every one reads in three parts and has a
 //! plan, and the folder of cases reads as a whole, with its `see` lines
-//! checked.
+//! checked, and its screen baselines each named by a case's check.
 
 use std::path::{Path, PathBuf};
 
-use vtium_use_cases::{Action, Kind, Plan, Root, read_all};
+use vtium_use_cases::baselines::{self, Store};
+use vtium_use_cases::{Action, Check, Kind, Plan, Root, read_all};
 
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -61,6 +62,29 @@ fn every_case_reads_and_has_a_plan() {
             );
         }
     }
+}
+
+/// Every screen baseline in the store is named by a case's check `the
+/// screen matches its baseline` after its step, and every row of the
+/// store's unapproved list names a baseline. A check whose baseline is
+/// missing fails in the stand-in runner, not here.
+#[test]
+fn every_screen_baseline_belongs_to_a_case_s_check() {
+    let cases = read_all(&cases_dir(), &repo()).unwrap_or_else(|e| panic!("{e}"));
+    let mut named = std::collections::BTreeSet::new();
+    for case in &cases {
+        let plan = Plan::of(case, &root()).unwrap_or_else(|e| panic!("{e}"));
+        for step in &plan.steps {
+            if step.checks.iter().any(|c| c.check == Check::Baseline) {
+                named.insert(baselines::name(&case.name, step.number));
+            }
+        }
+    }
+    assert!(named.len() >= 3, "the cases check {} screens", named.len());
+    let strays = Store::of(&cases_dir())
+        .strays(&named)
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(strays.is_empty(), "{}", strays.join("\n"));
 }
 
 #[test]
@@ -125,6 +149,10 @@ fn every_case_reads_in_three_parts() {
     let mut files = Vec::new();
     for folder in std::fs::read_dir(cases_dir()).expect("the cases' folder") {
         let folder = folder.expect("a folder").path();
+        // the screens' baselines lie beside the folders of the cases
+        if folder.ends_with(baselines::BASELINES) {
+            continue;
+        }
         for file in std::fs::read_dir(&folder).expect("a folder of cases") {
             files.push(file.expect("a case").path());
         }

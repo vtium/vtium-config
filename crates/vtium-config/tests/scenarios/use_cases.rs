@@ -51,7 +51,11 @@
 //! stand-in console; a check of a command reads the last command's exit
 //! status; a check of the files reads the case's machine through
 //! `vtium_use_cases::judge`, and `nothing changed` through
-//! `vtium_use_cases::unchanged`. A case stops at its first
+//! `vtium_use_cases::unchanged`. A check of the whole screen masks the
+//! step's screen and compares it with the case's baseline for the step
+//! through `vtium_use_cases::baselines`; with `VTIUM_CONFIG_BLESS` set,
+//! the runner writes each baseline that is missing or moved and lists it
+//! as unapproved. A case stops at its first
 //! mismatch, and the failure names the case's line, the point, the step,
 //! what it found, the screen and the console's log.
 //!
@@ -76,6 +80,8 @@
 //! - ADR-1518 D2, D4: a field read by its label from the fields file, the
 //!   top row's count of the changes not saved, and a command's exit
 //!   status.
+//! - ADR-1518 D2, "The whole screen": the screen against the case's state
+//!   baseline, judged by this runner alone.
 
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions};
@@ -88,6 +94,7 @@ use std::time::Duration;
 
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{Winsize, tcsetwinsize};
+use vtium_use_cases::baselines::{self, Judged, Store};
 use vtium_use_cases::{Action, Case, Check, Device, Files, Plan, PlanCheck, Root};
 
 use crate::sim::Console;
@@ -1113,6 +1120,29 @@ struct Run<'a> {
     control: Control,
     /// What a step left playing, which a key on the console ends.
     pending: Option<Pending>,
+    /// The step whose checks the run judges, 0 for the start.
+    step: usize,
+    /// Where the screen's baselines are, and whether the run writes them.
+    baselines: &'a Baselines,
+}
+
+/// The store of the screen baselines a run judges against, and whether
+/// the run writes each one that is missing or moved, as it does when the
+/// bless variable is set.
+struct Baselines {
+    store: Store,
+    bless: bool,
+}
+
+impl Baselines {
+    /// The store of the cases' folder, written when the bless variable is
+    /// set.
+    fn of_the_cases() -> Baselines {
+        Baselines {
+            store: Store::of(&cases_dir()),
+            bless: std::env::var_os(baselines::BLESS).is_some(),
+        }
+    }
 }
 
 impl Run<'_> {
@@ -1374,6 +1404,29 @@ impl Run<'_> {
                     .ok_or("vtium-config has drawn no screen yet")?;
                 vtium_use_cases::judge_screen(check, screen, self.fields.as_deref())?;
             }
+            Check::Baseline => {
+                let screen = self
+                    .screen
+                    .as_deref()
+                    .ok_or("vtium-config has drawn no screen yet")?;
+                let temporary = self.m.dir.to_str().ok_or("a path in UTF-8")?;
+                let name = baselines::name(&self.plan.case, self.step);
+                let masked = baselines::mask(screen, temporary);
+                match self
+                    .baselines
+                    .store
+                    .judge(&name, &masked, self.baselines.bless)?
+                {
+                    Judged::Matches => {}
+                    Judged::Written => eprintln!(
+                        "wrote the baseline {name}, unapproved, at {}",
+                        self.baselines.store.path(&name).display()
+                    ),
+                    Judged::Moved(rows) => eprintln!(
+                        "the screen moved from its baseline {name}, which is unapproved, so it fails nothing:\n{rows}"
+                    ),
+                }
+            }
             Check::CommandExited(status) => {
                 let (command, got) = self.command.as_ref().ok_or("the case has run no command")?;
                 if *got != i32::from(*status) {
@@ -1467,8 +1520,9 @@ impl Run<'_> {
     }
 }
 
-/// Plays `case`, and gives its first failure with its evidence.
-fn play(case: &Case) -> Result<(), String> {
+/// Plays `case`, judging its screens against `baselines`, and gives its
+/// first failure with its evidence.
+fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
     let m = Machine::new(&case.name, &case.head);
     let plan = Plan::of(case, &m.root())?;
     for (path, text) in &plan.files {
@@ -1513,12 +1567,15 @@ fn play(case: &Case) -> Result<(), String> {
         start,
         control,
         pending: None,
+        step: 0,
+        baselines,
     };
     for check in &plan.start {
         run.check(&check.check)
             .map_err(|why| run.failed(check, "the start", &why))?;
     }
     for (n, step) in plan.steps.iter().enumerate() {
+        run.step = step.number;
         let named = format!("step {} {:?}", step.number, step.sentence);
         let fail = |run: &Run, why: String| {
             format!(
@@ -1554,9 +1611,10 @@ fn play(case: &Case) -> Result<(), String> {
     Ok(())
 }
 
-/// Plays `case`, then removes its machine unless `keep`.
-fn play_and_clear(case: &Case, keep: bool) -> Result<(), String> {
-    let played = play(case);
+/// Plays `case` against `baselines`, then removes its machine unless
+/// `keep`.
+fn play_and_clear(case: &Case, keep: bool, baselines: &Baselines) -> Result<(), String> {
+    let played = play(case, baselines);
     if !keep {
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
             .join("use-cases")
@@ -1580,7 +1638,10 @@ fn every_use_case_does_what_the_person_asked() {
         .filter(|c| only.as_ref().is_none_or(|o| c.name.starts_with(o.as_str())))
         .collect();
     assert!(!cases.is_empty(), "no case is named {only:?}");
-    let played = crate::par::map(&cases, |case| play_and_clear(case, only.is_some()));
+    let baselines = Baselines::of_the_cases();
+    let played = crate::par::map(&cases, |case| {
+        play_and_clear(case, only.is_some(), &baselines)
+    });
     let mut wrong = Vec::new();
     let mut table = Vec::new();
     let mut folder = "";
@@ -1771,12 +1832,35 @@ fn the_stand_in_console_follows_osc_4_and_osc_104_and_reads_its_palette_again_at
 /// console draws the built-in font, and `parts` after `Given`, from line
 /// 14 on.
 fn own(name: &str, parts: &str) -> Result<(), String> {
+    own_against(name, parts, &no_baselines())
+}
+
+/// [`own`], judging its screens against `baselines`.
+fn own_against(name: &str, parts: &str, baselines: &Baselines) -> Result<(), String> {
     let text = format!(
         "kind how-do-i\ntitle How do I plant a check?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n{parts}"
     );
     let mut case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
     case.read_macros(&repo())?;
-    play_and_clear(&case, false)
+    play_and_clear(&case, false, baselines)
+}
+
+/// A store of screen baselines of the test `name`'s own, empty, under the
+/// test target's temporary folder, written only when `bless`.
+fn baselines_of(name: &str, bless: bool) -> Baselines {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("use-case-baselines")
+        .join(name);
+    Baselines {
+        store: Store { dir },
+        bless,
+    }
+}
+
+/// The store of a case of the runner's own that checks no screen against
+/// a baseline.
+fn no_baselines() -> Baselines {
+    baselines_of("none", false)
 }
 
 /// A case of the runner's own whose one step goes to the Looks tab, with
@@ -1824,6 +1908,51 @@ fn a_check_that_does_not_hold_fails_the_case_at_its_line() {
         );
         assert!(e.contains(says), "{check}: {e}");
     }
+}
+
+/// A check of the whole screen compares the screen after its step, masked,
+/// with the case's baseline for that step. Without the bless variable, a
+/// missing baseline fails at the check's line; a bless run writes it and
+/// lists it as unapproved, and the next run matches it. A screen that
+/// moved from an unapproved baseline fails nothing, and from an approved
+/// one fails at the check's line, naming the rows that moved.
+#[test]
+fn a_screen_check_compares_the_whole_screen_with_its_baseline() {
+    let parts = "When\n1. Go to the Looks tab.\nThen\ncheck the screen matches its baseline\n";
+    let judged = baselines_of("screen", false);
+    let _ = std::fs::remove_dir_all(&judged.store.dir);
+    let name = "planted/screen/step-1";
+    let e = own_against("screen", parts, &judged).expect_err("no baseline yet");
+    assert!(e.starts_with("planted/screen:17, "), "{e}");
+    assert!(
+        e.contains(&format!("the screen has no baseline {name}, at ")),
+        "{e}"
+    );
+    own_against("screen", parts, &baselines_of("screen", true))
+        .unwrap_or_else(|e| panic!("the bless run: {e}"));
+    let path = judged.store.path(name);
+    let written = std::fs::read_to_string(&path).expect("the bless run wrote the baseline");
+    assert!(written.contains("[q] Quit"), "{written}");
+    assert_eq!(judged.store.unapproved(), Ok(vec![name.to_owned()]));
+    own_against("screen", parts, &judged).unwrap_or_else(|e| panic!("the baseline: {e}"));
+    // the baseline says Lookz where the screen says Looks
+    let row = written
+        .lines()
+        .position(|r| r.contains("Looks"))
+        .expect("a row that says Looks");
+    std::fs::write(&path, written.replacen("Looks", "Lookz", 1)).expect("a moved baseline");
+    own_against("screen", parts, &judged)
+        .unwrap_or_else(|e| panic!("a move from an unapproved baseline: {e}"));
+    std::fs::write(judged.store.dir.join(baselines::UNAPPROVED), "# approved\n")
+        .expect("the baseline approved");
+    let e = own_against("screen", parts, &judged).expect_err("the screen moved");
+    assert!(e.starts_with("planted/screen:17, "), "{e}");
+    assert!(
+        e.contains(&format!("the screen moved from its baseline {name}, at ")),
+        "{e}"
+    );
+    assert!(e.contains(&format!("row {}:\n- ", row + 1)), "{e}");
+    assert!(e.contains("Lookz"), "{e}");
 }
 
 /// A `Press` step that names a label plays its key only when the screen
@@ -1984,7 +2113,7 @@ fn installs(name: &str, steps: &str) -> Result<(), String> {
     );
     let mut case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
     case.read_macros(&repo())?;
-    play_and_clear(&case, false)
+    play_and_clear(&case, false, &no_baselines())
 }
 
 /// An install tries the new configuration on the stand-in console, as

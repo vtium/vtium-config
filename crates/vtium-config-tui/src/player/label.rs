@@ -199,7 +199,7 @@ impl Screen {
             }
         }
         for c in &mut out {
-            c.text = c.text.trim().to_owned();
+            c.text = bare(&c.text);
         }
         let chosen = out.iter().filter(|c| c.chosen).count();
         (chosen == 1 && out.len() > 1).then_some(out)
@@ -464,7 +464,9 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
 /// The value that the line of the viewer labelled `label` shows: on a
 /// line of choices, the one marked ●, and on any other line the text
 /// after the label, up to a drawn line, such as the `│` where a pane
-/// beside it begins. The line is found as `Choose
+/// beside it begins. Either is read without the marks the view draws
+/// beside a value, such as the arrows `◂ ▸` of a highlighted line. The
+/// line is found as `Choose
 /// … For` finds its field, among the lines and boxes of the viewer, and
 /// a line inside a box is the box's, which reads by its first line. `Err`
 /// names the label where the viewer shows none, and both lines where it
@@ -499,12 +501,60 @@ pub fn field(screen: &Screen, label: &str) -> Result<String, String> {
         .into_iter()
         .map(|(_, s)| s)
         .collect();
-    let rest = after(&text, label).unwrap_or_default();
+    let rest = after(&gapped(&text), label).unwrap_or_default();
     let rest = rest.split(drawn_line).next().unwrap_or_default();
-    Ok(rest
-        .trim_start_matches(|c: char| c == ':' || c.is_whitespace())
-        .trim_end()
-        .to_owned())
+    let rest = rest.trim_start_matches(|c: char| c == ':' || c == GAP || c.is_whitespace());
+    Ok(bare(rest.split(GAP).next().unwrap_or_default()))
+}
+
+/// What stands for a gap of two spaces or more in a line that [`gapped`]
+/// marks, so that [`after`], which reads the spaces as one, keeps the
+/// place where a value ends. No label holds it.
+const GAP: char = '\u{1f}';
+
+/// `text` with each run of two spaces or more marked by [`GAP`].
+fn gapped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut spaces = 0usize;
+    for c in text.chars() {
+        if c == ' ' {
+            spaces += 1;
+            continue;
+        }
+        match spaces {
+            0 => {}
+            1 => out.push(' '),
+            _ => {
+                out.push(' ');
+                out.push(GAP);
+                out.push(' ');
+            }
+        }
+        spaces = 0;
+        out.push(c);
+    }
+    out
+}
+
+/// A value as a line shows it, without the marks the view draws beside
+/// it. The value ends at a gap of two spaces, where the view draws
+/// something of its own beside it: the arrows `◂ ▸` at the right of the
+/// Looks card's highlighted line, which Left and Right step, the hint
+/// `[Enter] types a new name` beside the Flow card's highlighted Name
+/// line, or the mark `default`, `changed` or `problem` beside a value
+/// of the Settings tab. Words at its end with no letter or digit are
+/// marks as well, since the arrows can come one space after a long value.
+fn bare(text: &str) -> String {
+    let text = text.trim_start();
+    let text = text.split("  ").next().unwrap_or_default();
+    let mut words: Vec<&str> = text.split_whitespace().collect();
+    while words
+        .last()
+        .is_some_and(|w| !w.chars().any(char::is_alphanumeric))
+    {
+        words.pop();
+    }
+    words.join(" ")
 }
 
 /// Each field the viewer shows, in the order of its rows, with its label
