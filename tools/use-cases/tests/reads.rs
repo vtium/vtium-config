@@ -54,6 +54,14 @@ fn each_new_check_reads() {
             value: "24 pt".to_owned()
         }
     );
+    // an empty value, as a line being typed shows before any text is
+    assert_eq!(
+        c("field \"Name\" shows \"\""),
+        Check::Field {
+            label: "Name".to_owned(),
+            value: String::new()
+        }
+    );
     assert_eq!(c("changes wait to be saved"), Check::Waiting(true));
     assert_eq!(c("no change waits to be saved"), Check::Waiting(false));
     assert_eq!(c("command exited 0"), Check::CommandExited(0));
@@ -260,6 +268,13 @@ fn a_field_check_reads_the_value_its_label_shows() {
         e,
         "the screen has no field \"Font sets\"; its fields are \"big\", \"Name\", \"Font set\", \"Size\""
     );
+    // the line being typed with nothing typed: the label, a tab and no value
+    let typed = Some("Name\t\nFont set\tmono\n");
+    assert_eq!(judge_screen(&field("Name", ""), "", typed), Ok(()));
+    let e = judge_screen(&field("Name", "big"), "", typed).expect_err("empty");
+    assert_eq!(e, "the field \"Name\" shows \"\", not \"big\"");
+    let e = j(&field("Name", "")).expect_err("not empty");
+    assert_eq!(e, "the field \"Name\" shows \"big\", not \"\"");
     let e = judge_screen(&field("Name", "big"), "", Some("")).expect_err("no fields");
     assert!(e.contains("no field \"Name\", and no field at all"), "{e}");
     let e = judge_screen(&field("Name", "big"), "", None).expect_err("no file");
