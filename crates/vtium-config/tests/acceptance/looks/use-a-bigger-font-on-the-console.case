@@ -27,6 +27,12 @@ When
 5. Press Enter.
 6. Set Font set to mono.
 7. Set Size to 24 pt.
+Then
+at the look's font set and size
+check field "Font set" shows "mono"
+check field "Size" shows "24 pt"
+
+When
 8. Press Esc.
 9. Press q to quit.
 note vtium-config says that changes are not saved, and that the draft keeps them.

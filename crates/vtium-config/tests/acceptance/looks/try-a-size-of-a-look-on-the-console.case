@@ -40,7 +40,7 @@ When
 7. Press Enter.
 Then
 at 24 pt picked
-check screen shows "Size 24 pt"
+check field "Size" shows "24 pt"
 check screen shows "mono at 24 pt: 16×32 px character cells"
 
 When

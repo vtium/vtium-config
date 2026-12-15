@@ -41,7 +41,32 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("29 plans"), "{}", text(&out));
+    assert!(text(&out).contains("30 plans"), "{}", text(&out));
+    // a played macro reaches tier 3's guest as the plan's macro lines, so
+    // the guest reads no macro file of its own
+    let played = std::fs::read_to_string(
+        out_dir.join("fonts/check-if-the-built-in-font-can-be-turned-off/plan.tsv"),
+    )
+    .expect("the plan of the case that plays a macro");
+    let lines: Vec<&str> = played
+        .lines()
+        .filter(|l| l.starts_with("macro\t"))
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "macro\t1\tAlt+N",
+            "macro\t1\tExpect At fonts",
+            "macro\t1\tType \"?\"",
+            "macro\t1\tType \"vtium-builtin\"",
+            "macro\t1\tEnter",
+            "macro\t1\tClick \"vtium-builtin\"",
+            "macro\t1\tSpace",
+            "macro\t1\tExpect \"always active\"",
+            "macro\t1\tExpect Saved",
+        ],
+        "{played}"
+    );
     let plan = out_dir.join("looks/create-a-new-look/plan.tsv");
     let tsv = std::fs::read_to_string(&plan).expect("a plan");
     assert!(

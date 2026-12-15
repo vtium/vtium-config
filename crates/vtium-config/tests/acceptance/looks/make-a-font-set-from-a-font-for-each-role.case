@@ -54,7 +54,7 @@ When
 11. Set Font set to mine.
 Then
 at the look's font set
-check screen shows "Font set mine"
+check field "Font set" shows "mine"
 
 When
 12. Press Esc.
