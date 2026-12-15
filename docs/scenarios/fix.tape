@@ -11,16 +11,11 @@ Enter
 Escape
 Alt+P
 Expect At any.problems
-Expect "3 fonts the configuration uses are not active"
 f
 Expect At fonts
-Expect "Activated 3 fonts the configuration uses."
 Ctrl+Z
-Expect "Undid Activate needed fonts (3)."
 Ctrl+Y
-Expect "Redid Activate needed fonts (3)."
 Ctrl+S
 Expect At any.save
-Expect "+font-name=jetbrains-mono"
 Ctrl+S
-Expect Saved
+Expect At any.save.done

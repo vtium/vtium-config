@@ -5,8 +5,11 @@
 //! format. This test plays each macro against vtium-config-tui's App with
 //! the six tabs, over one of vtium-config-core's fixtures, in the stand-in
 //! vtium console of the scenario walk, at 100×30 and at the 80×25
-//! minimum. A macro fails at the step that no longer does what the guide
-//! says, so the page's steps fail a test when the TUI changes.
+//! minimum. A macro acts, and makes sure of its place with `Expect At`;
+//! the test checks what each step gives the person, the screen's text and
+//! the changes that wait to be saved, once that step has played. So the
+//! page's steps fail a test when the TUI no longer does what the guide
+//! says.
 //!
 //! With `VTIUM_DOC_SCENARIOS_SCREENS=DIR`, the test also writes the screen
 //! after each step of each macro at 100×30 into `DIR/NAME.txt`, which is
@@ -17,13 +20,19 @@
 //!   the fixtures. Decision 147 of the maintainer allows this test beside
 //!   vtium-config's own scenario tests, since it makes the work on
 //!   vtium-config's documentation checkable.
+//! - ADR-1518 D1: a macro acts, and the checks of the guide's steps are
+//!   assertions on the screen in this test.
 
+use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use vtium_config_core::document::{Base, Content, Document, Documents, InMemory, Installed};
 use vtium_config_core::fixture;
 use vtium_config_core::ui::Shared;
+use vtium_config_tui::app::App;
+use vtium_config_tui::player::label::Screen;
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
 
@@ -87,21 +96,215 @@ enum Before {
     OnTheConsole,
 }
 
+/// What holds once a step of a scenario has played.
+#[derive(Clone, Copy, Debug)]
+enum Then {
+    /// The screen shows the text, read with one space between each word.
+    Shows(&'static str),
+    /// No change waits to be saved.
+    Saved,
+}
+
+/// A check of a scenario: once the step on the macro's line `line`, whose
+/// text is `step`, has played, `then` holds.
+#[derive(Clone, Copy, Debug)]
+struct Check {
+    line: usize,
+    step: &'static str,
+    then: Then,
+}
+
+const fn after(line: usize, step: &'static str, then: Then) -> Check {
+    Check { line, step, then }
+}
+
 /// Each scenario of the guide: its macro's name in `docs/scenarios/`, the
-/// machine it starts on, and what happens before its first step.
-const SCENARIOS: [(&str, Start, Before); 8] = [
-    ("activate-family", Start::Fresh, Before::Nothing),
-    ("cullet-mono-11", Start::Mine, Before::Nothing),
-    ("fix", Start::Fresh, Before::Nothing),
-    ("fresh-install", Start::Fresh, Before::Nothing),
+/// machine it starts on, what happens before its first step, and what the
+/// guide says each step gives.
+const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
+    (
+        "activate-family",
+        Start::Fresh,
+        Before::Nothing,
+        &[
+            after(7, "Down 6", Then::Shows("Monospace")),
+            after(9, "Down 3", Then::Shows("JetBrains Mono")),
+            after(10, "Space", Then::Shows("● active")),
+            after(
+                12,
+                "Expect At any.save",
+                Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"),
+            ),
+            after(
+                12,
+                "Expect At any.save",
+                Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Bold.ttf"),
+            ),
+            after(13, "Ctrl+S", Then::Saved),
+        ],
+    ),
+    (
+        "cullet-mono-11",
+        Start::Mine,
+        Before::Nothing,
+        &[
+            after(15, "Enter", Then::Shows("cullet-mono")),
+            after(19, "Enter", Then::Shows("11 pt")),
+            after(22, "Expect At any.save", Then::Shows("+font-size = 11")),
+            after(
+                22,
+                "Expect At any.save",
+                Then::Shows("+font-name = cullet-mono"),
+            ),
+            after(23, "Ctrl+S", Then::Saved),
+        ],
+    ),
+    (
+        "fix",
+        Start::Fresh,
+        Before::Nothing,
+        &[
+            after(
+                13,
+                "Expect At any.problems",
+                Then::Shows("3 fonts the configuration uses are not active"),
+            ),
+            after(
+                15,
+                "Expect At fonts",
+                Then::Shows("Activated 3 fonts the configuration uses."),
+            ),
+            after(
+                16,
+                "Ctrl+Z",
+                Then::Shows("Undid Activate needed fonts (3)."),
+            ),
+            after(
+                17,
+                "Ctrl+Y",
+                Then::Shows("Redid Activate needed fonts (3)."),
+            ),
+            after(
+                19,
+                "Expect At any.save",
+                Then::Shows("+font-name=jetbrains-mono"),
+            ),
+            after(20, "Ctrl+S", Then::Saved),
+        ],
+    ),
+    (
+        "fresh-install",
+        Start::Fresh,
+        Before::Nothing,
+        &[
+            after(
+                18,
+                "A",
+                Then::Shows("Activated 1 font the configuration uses."),
+            ),
+            after(19, "Alt+P", Then::Shows("No problems")),
+            after(
+                22,
+                "Expect At any.save",
+                Then::Shows("+font-name=cullet-mono"),
+            ),
+            after(
+                22,
+                "Expect At any.save",
+                Then::Shows("+/usr/share/fonts/noto/NotoColorEmoji.ttf"),
+            ),
+            after(23, "Ctrl+S", Then::Saved),
+        ],
+    ),
     (
         "hand-edit-draft",
         Start::Mine,
         Before::HandEdit("dpms-timeout = 300"),
+        &[
+            after(11, "Enter", Then::Shows("12 pt")),
+            after(
+                14,
+                "Expect At any.save.changed",
+                Then::Shows("The file changed on disk since you opened it."),
+            ),
+            after(
+                14,
+                "Expect At any.save.changed",
+                Then::Shows("+dpms-timeout = 300"),
+            ),
+            after(
+                14,
+                "Expect At any.save.changed",
+                Then::Shows("Your changes do not touch those lines."),
+            ),
+            after(16, "Expect At any.save", Then::Shows("+font-size = 12")),
+            after(17, "Ctrl+S", Then::Saved),
+        ],
     ),
-    ("jetbrains-mono", Start::Mine, Before::Nothing),
-    ("restore-version", Start::Padnoir, Before::Nothing),
-    ("use-look", Start::Mine, Before::OnTheConsole),
+    (
+        "jetbrains-mono",
+        Start::Mine,
+        Before::Nothing,
+        &[
+            after(13, "Enter", Then::Shows("jetbrains-mono")),
+            after(13, "Enter", Then::Shows("3 fonts not active")),
+            after(
+                14,
+                "f",
+                Then::Shows("Activated 3 fonts the configuration uses."),
+            ),
+            after(
+                17,
+                "Expect At any.save",
+                Then::Shows("+font-name = jetbrains-mono"),
+            ),
+            after(
+                17,
+                "Expect At any.save",
+                Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"),
+            ),
+            after(
+                17,
+                "Expect At any.save",
+                Then::Shows("+/usr/share/fonts/noto/NotoColorEmoji.ttf"),
+            ),
+            after(18, "Ctrl+S", Then::Saved),
+        ],
+    ),
+    (
+        "restore-version",
+        Start::Padnoir,
+        Before::Nothing,
+        &[
+            after(
+                9,
+                "Expect At any.history.version",
+                Then::Shows("[a] Use this version"),
+            ),
+            after(
+                10,
+                "a",
+                Then::Shows("Using the version of 2026-11-27 09:00"),
+            ),
+            after(13, "Ctrl+S", Then::Saved),
+        ],
+    ),
+    (
+        "use-look",
+        Start::Mine,
+        Before::OnTheConsole,
+        &[
+            after(9, "Expect At looks", Then::Shows("my-look")),
+            after(
+                17,
+                "Expect At any.use",
+                Then::Shows("Keep this look? [Enter] Keep [Esc] Go back (10 s)"),
+            ),
+            after(19, "Expect At looks", Then::Shows("again.")),
+            after(23, "Expect At any.save", Then::Shows("+look = new-look")),
+            after(24, "Ctrl+S", Then::Saved),
+        ],
+    ),
 ];
 
 /// The folder of the guide's macros.
@@ -130,7 +333,8 @@ fn tapes() -> Vec<(String, String)> {
 }
 
 /// The shared state `start` gives, with the configuration's own changes
-/// saved, so a macro's `Expect Saved` checks only what the macro did, and
+/// saved, so a check that nothing waits to be saved reads only what the
+/// macro did, and
 /// with what `vtium check-config` finds in the open configuration, as the
 /// loop records it after its first check.
 fn shared(start: Start) -> (Machine, Shared) {
@@ -187,14 +391,53 @@ fn hand_edited(installed: &Installed, line: &str) -> Installed {
     after
 }
 
+/// How one play of a scenario went: the player's outcome, the keys from
+/// the start, the screen after each step, and each check that does not
+/// hold.
+struct Played {
+    outcome: Outcome,
+    keys: String,
+    screens: String,
+    failed: Vec<String>,
+}
+
+/// Where the player says each step that passed, as headless play prints
+/// it, so the test knows which step has just played.
+struct Said(Rc<RefCell<String>>);
+
+impl std::io::Write for Said {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.borrow_mut().push_str(&String::from_utf8_lossy(buf));
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
 /// Plays the macro `text`, named `name`, on `sim` until it ends, as the
-/// port's loop asks the player for each step once the TUI rests. Returns
-/// the outcome, the keys from the start, and the screen after each step.
-fn play(sim: &mut Sim, name: &str, text: &str, before: Before) -> (Outcome, String, String) {
+/// port's loop asks the player for each step once the TUI rests, and
+/// judges each of `checks` once its step has played, before the TUI gets
+/// the next step's first key.
+fn play(sim: &mut Sim, name: &str, text: &str, before: Before, checks: &[Check]) -> Played {
     sim.scratch_copy = true;
+    let lines: Vec<&str> = text.lines().collect();
+    for c in checks {
+        let at = lines.get(c.line.wrapping_sub(1)).map(|l| l.trim());
+        assert_eq!(
+            at,
+            Some(c.step),
+            "{name}: the check {:?} follows the step on line {}",
+            c.then,
+            c.line
+        );
+    }
     let m = vtium_config_macro::parse(text).unwrap_or_else(|e| panic!("{}", e.in_file(name)));
-    let mut player =
-        Player::new(&m, Options::new(name, Pace::Off)).unwrap_or_else(|r| panic!("{}", r.why));
+    let said = Rc::new(RefCell::new(String::new()));
+    let mut options = Options::new(name, Pace::Off);
+    options.out = Some(Box::new(Said(Rc::clone(&said))));
+    let mut player = Player::new(&m, options).unwrap_or_else(|r| panic!("{}", r.why));
     player
         .start(&mut sim.app)
         .unwrap_or_else(|r| panic!("{}", r.why));
@@ -202,6 +445,9 @@ fn play(sim: &mut Sim, name: &str, text: &str, before: Before) -> (Outcome, Stri
         sim.app.set_macro_mode(None);
     }
     let mut screens = String::new();
+    let mut failed = Vec::new();
+    let mut judged = 0usize;
+    let mut played = Vec::new();
     let mut n = 0usize;
     loop {
         n = n.saturating_add(1);
@@ -210,7 +456,26 @@ fn play(sim: &mut Sim, name: &str, text: &str, before: Before) -> (Outcome, Stri
             let _ = player.left(&sim.app, status);
             break;
         }
-        match player.rested(&sim.app) {
+        let next = player.rested(&sim.app);
+        // the steps that passed since the last rest, judged on the TUI as
+        // they left it
+        let done: Vec<usize> = {
+            let text = said.borrow();
+            let new = text.get(judged..).unwrap_or_default();
+            judged = text.len();
+            new.lines()
+                .filter(|l| l.ends_with(": ok"))
+                .filter_map(|l| l.strip_prefix(name)?.strip_prefix(':')?.split_once(':'))
+                .filter_map(|(line, _)| line.parse().ok())
+                .collect()
+        };
+        played.extend_from_slice(&done);
+        for c in checks.iter().filter(|c| done.contains(&c.line)) {
+            if let Err(why) = holds(&sim.app, c.then) {
+                failed.push(format!("after line {} ({}): {why}", c.line, c.step));
+            }
+        }
+        match next {
             Next::Event(event) => {
                 let what = format!("{event:?}");
                 let _ = sim.hand(event);
@@ -224,7 +489,32 @@ fn play(sim: &mut Sim, name: &str, text: &str, before: Before) -> (Outcome, Stri
             Next::Idle | Next::Leave(_) => break,
         }
     }
-    (player.outcome().clone(), player.path().to_string(), screens)
+    let outcome = player.outcome().clone();
+    if outcome == Outcome::Passed {
+        // a check whose step never said it passed was never judged
+        for c in checks.iter().filter(|c| !played.contains(&c.line)) {
+            failed.push(format!("line {} ({}) never played", c.line, c.step));
+        }
+    }
+    Played {
+        outcome,
+        keys: player.path().to_string(),
+        screens,
+        failed,
+    }
+}
+
+/// Whether `then` holds for `app` at rest, or why not, with the screen.
+fn holds(app: &App, then: Then) -> Result<(), String> {
+    let screen = Screen::of(app);
+    let count = app.shared().document().count();
+    let why = match then {
+        Then::Shows(text) if screen.shows(text) => return Ok(()),
+        Then::Shows(text) => format!("the screen does not show {text:?}"),
+        Then::Saved if count == 0 => return Ok(()),
+        Then::Saved => format!("{count} changes wait to be saved"),
+    };
+    Err(format!("{why}; the screen:\n{}", screen.rows().join("\n")))
 }
 
 /// The last line of `text` that is a step: not blank and not a comment.
@@ -235,17 +525,29 @@ fn last_step(text: &str) -> Option<&str> {
 }
 
 #[test]
-fn every_scenario_of_the_guide_plays_to_its_final_expect() {
+fn every_scenario_of_the_guide_plays_and_gives_what_the_guide_says() {
     let all = tapes();
     let names: Vec<&str> = all.iter().map(|(n, _)| n.as_str()).collect();
-    let listed: Vec<&str> = SCENARIOS.iter().map(|(n, _, _)| *n).collect();
+    let listed: Vec<&str> = SCENARIOS.iter().map(|(n, _, _, _)| *n).collect();
     assert_eq!(names, listed, "each macro of docs/scenarios has its row");
     let shots = std::env::var_os("VTIUM_DOC_SCENARIOS_SCREENS").map(PathBuf::from);
     let mut failed = Vec::new();
-    for ((name, text), (_, start, before)) in all.iter().zip(SCENARIOS) {
+    for ((name, text), (_, start, before, checks)) in all.iter().zip(SCENARIOS) {
+        let last = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.trim().is_empty() && !l.trim().starts_with('#'))
+            .map(|(i, _)| i + 1)
+            .last();
         assert!(
-            last_step(text).is_some_and(|l| l.starts_with("Expect")),
-            "{name}: a scenario ends with the Expect that checks its result"
+            last_step(text).is_some_and(|l| l.starts_with("Expect At ")),
+            "{name}: a scenario ends with the Expect At of the place it rests on"
+        );
+        assert!(
+            checks
+                .iter()
+                .any(|c| matches!(c.then, Then::Saved) && Some(c.line + 1) == last),
+            "{name}: nothing waits to be saved once the step before its last has played"
         );
         assert!(
             !text.lines().any(|l| l.trim() == "Set Live"),
@@ -257,19 +559,24 @@ fn every_scenario_of_the_guide_plays_to_its_final_expect() {
             if let Before::HandEdit(line) = before {
                 sim.bench.installed = hand_edited(&sim.bench.installed, line);
             }
-            let (outcome, keys, screens) = play(&mut sim, name, text, before);
+            let played = play(&mut sim, name, text, before, checks);
             if let Some(dir) = &shots
                 && cols == 100
             {
                 std::fs::create_dir_all(dir).expect("the screens' folder");
-                std::fs::write(dir.join(format!("{name}.txt")), &screens).expect("the screens");
+                std::fs::write(dir.join(format!("{name}.txt")), &played.screens)
+                    .expect("the screens");
             }
             let what = format!("{name} on {start:?} at {cols}×{rows}");
-            match outcome {
+            match played.outcome {
                 Outcome::Passed => {}
                 Outcome::Failed { report, .. } => failed.push(format!("{what}:\n{report}")),
-                other => failed.push(format!("{what}: {other:?}, keys from the start: {keys}")),
+                other => failed.push(format!(
+                    "{what}: {other:?}, keys from the start: {}",
+                    played.keys
+                )),
             }
+            failed.extend(played.failed.iter().map(|f| format!("{what}: {f}")));
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n\n"));

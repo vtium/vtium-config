@@ -13,16 +13,12 @@ Expect At looks.look.list
 Ctrl+F
 Type "cullet"
 Enter
-Expect "cullet-mono"
 Down
 Enter
 Down 7
 Enter
-Expect "11 pt"
 Escape
 Ctrl+S
 Expect At any.save
-Expect "+font-size = 11"
-Expect "+font-name = cullet-mono"
 Ctrl+S
-Expect Saved
+Expect At any.save.done
