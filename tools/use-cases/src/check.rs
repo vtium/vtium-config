@@ -38,6 +38,10 @@ pub enum Check {
     /// `command exited STATUS`: the exit status of the last command the
     /// case ran.
     CommandExited(u8),
+    /// `the screen matches its baseline`: the whole screen after the step,
+    /// masked, is the case's state baseline for that step, which
+    /// [`crate::baselines`] keeps. Only the stand-in runner judges it.
+    Baseline,
     /// `nothing changed`: the draft, the installed files and the console
     /// are as they were at the start. Every "Check if" case ends with it.
     Unchanged,
@@ -165,6 +169,7 @@ impl Check {
             ["field", ..] => field(rest)?,
             ["changes", "wait", "to", "be", "saved"] => Check::Waiting(true),
             ["no", "change", "waits", "to", "be", "saved"] => Check::Waiting(false),
+            ["the", "screen", "matches", "its", "baseline"] => Check::Baseline,
             ["command", "exited", status] => Check::CommandExited(
                 status
                     .parse()

@@ -65,7 +65,7 @@ A failure names the scenario that shows it: the kind of terminal, the grid and t
 - A command runs the real binary at the person's shell, once vtium-config has quit, and the runner keeps its exit status.
 - A step that plays a macro by its name, `Play the macro refuse-builtin.`, reaches the runner as that macro's own lines in the plan, which it plays as it plays any macro line.
 
-After each step, the runner judges the step's checks. A check of the screen reads the player's file of that step. A check of a field reads the fields file the player writes beside it, and a check of the changes not saved reads the step file's top row, both through the reader's `judge_screen`. A check of the console reads the stand-in console, a check of a command's exit status reads the last command's, and a check of the files reads the case's machine through the reader's judge. A case stops at its first mismatch, and the failure names the case's line, the step, what the check found, the screen and the console's log. A case with a `waits-for` line is expected to fail, and the test fails once it passes.
+After each step, the runner judges the step's checks. A check of the screen reads the player's file of that step, and so does a check of the whole screen against its baseline. A check of a field reads the fields file the player writes beside it, and a check of the changes not saved reads the step file's top row, both through the reader's `judge_screen`. A check of the console reads the stand-in console, a check of a command's exit status reads the last command's, and a check of the files reads the case's machine through the reader's judge. A case stops at its first mismatch, and the failure names the case's line, the step, what the check found, the screen and the console's log. A case with a `waits-for` line is expected to fail, and the test fails once it passes.
 
 vtium-config describes the case's fonts through the font helper beside its binary, so the run needs the helper built:
 
@@ -75,6 +75,25 @@ cargo test -p vtium-config --test scenarios use_cases
 ```
 
 `VTIUM_USE_CASE=looks/create` plays only the cases whose names begin with `looks/create`, and keeps each case's folder under the test target's temporary folder, in `use-cases/`.
+
+### The screens' baselines
+
+The check `the screen matches its baseline` compares the whole screen after its step with the case's state baseline for that step, `../acceptance/baselines/CASE/step-N.txt`, such as `looks/create-a-new-look/step-8.txt`. Its name is `CASE/step-N`. Only this runner judges it: tier 3's runner maps the case's devices onto its guest's, so its screens differ, and it skips the check.
+
+What changes from run to run is masked, before the compare and in the stored file:
+
+- The case's temporary folder becomes `<temporary folder>`, also where the screen cuts its path short with `…`. The folder lies under the test target's temporary folder, whose path differs from one checkout and build folder to the next.
+- The time of a version, as File › History and a version's sheet show it, becomes `YYYY-MM-DD hh:mm`. A case writes the version when it runs.
+
+Two runs of every case, diffed, find no other difference.
+
+`../acceptance/baselines/unapproved.tsv` lists each baseline the maintainer has not approved, one `NAME<TAB>why` a line. A listed baseline that moved is reported, with the rows that moved, and fails nothing. A baseline the list does not name is approved, and a move fails the case at the check's line, with the rows that moved. A missing baseline fails. To write each missing or moved baseline, and list each one it writes as unapproved, run:
+
+```sh
+VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios use_cases
+```
+
+The use-case reader's tests fail on a baseline that no case's check names, and on a row of the list that names no baseline. The picture sheet, `make picture-sheet`, shows each unapproved baseline beside vtium-config's screens, where the maintainer approves it.
 
 ## The other tests
 
@@ -106,6 +125,8 @@ cargo test --release -p vtium-config --test scenarios -- --ignored
 
 References:
 - ADR-1516 D1, D4 and D9: the stand-in runner of the use cases, what each check reads, and the refusals of the stand-in console.
+- ADR-1518 D2, "The whole screen": a case's screen against its state baseline, judged by the stand-in runner alone, with what changes from run to run masked.
+- ADR-1503 D10 and D11: a baseline written from vtium's own output waits for the maintainer's review, and an unapproved baseline is compared and reported and fails no run.
 - ADR-1206 D5: how the TUI is judged, the exhaustive walk, the property test and the screens' snapshots.
 - ADR-1206 D9: the trait and the interface tree agree.
 - ADR-1403 D11: the action bar, the menus, the mouse, quitting at once, and Revert's question.

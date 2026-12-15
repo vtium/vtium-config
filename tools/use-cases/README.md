@@ -110,10 +110,11 @@ A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, 
 | `check field "LABEL" shows "VALUE"` | The line labelled LABEL shows VALUE, as the player finds the field on the latest screen and writes it to the fields file beside the step file. The value must be VALUE whole. The player writes it without the marks the screen draws beside it, such as the `◂ ▸` of a highlighted line. A label the screen lacks fails, naming the label and the labels the screen has. |
 | `check changes wait to be saved`, `check no change waits to be saved` | The open document holds changes not saved, or holds none, as the top row's count of them says. The count lies outside the viewer, so a field check cannot read it. The runner reads the latest screen's first row, whose right end shows the document's facts: the mode of the run, `LIVE`, then `● 3 not saved` when changes wait, or `●` alone where the row has no room for the count, then any problems. A row whose end is in no such form fails either check, so a count that moves fails rather than reads as none. |
 | `check command exited STATUS` | The last command the case ran exited with STATUS. |
+| `check the screen matches its baseline` | The whole screen after the step is the case's state baseline for that step, `baselines/CASE/step-N.txt` beside the cases, once what changes from run to run is masked. Only the stand-in runner judges it. Tier 3's runner skips it and says so in its log, because it maps the case's devices onto its guest's, so its screens differ. [The scenario tests' README](../../crates/vtium-config/tests/scenarios/README.md#the-acceptance-test-cases) describes the baselines, their masks and their review. |
 | `check exited STATUS` | vtium-config exited with STATUS, or with `no`, it still runs. |
 | `check nothing changed` | The draft, the files under vtium's folder and the console are as they were at the start. The plan of every "Check if" case ends with this check. |
 
-The tool judges the checks of the files, the ones that read `draft`, `installed` or `batch`, and the files' part of `nothing changed`. Each runner reads the rest from its console, its screen and its commands. The stand-in runner judges a field and the top row's count through the tool's `judge_screen`, and tier 3's runner reads them the same way.
+The tool judges the checks of the files, the ones that read `draft`, `installed` or `batch`, and the files' part of `nothing changed`. Each runner reads the rest from its console, its screen and its commands. The stand-in runner judges a field and the top row's count through the tool's `judge_screen`, and tier 3's runner reads them the same way. The stand-in runner judges a screen against its baseline through the tool's `baselines` module, which masks the screen, keeps the baselines and their list of those not yet approved, and finds a baseline that no check names.
 
 ## The plan
 
@@ -179,4 +180,5 @@ References:
 - ADR-1518 D2: an acceptance test case in three parts, its folder of its own, and no package that carries one.
 - ADR-1518 D3: the runner, not the macro, checks a `Press` step's label, and reads the screen vtium-config opened on before the first step; a step plays a macro by its name.
 - ADR-1518 D2 and D4: a field read by its label from the fields file the player writes, the top row's count of the changes not saved, and a command's exit status.
+- ADR-1518 D2, "The whole screen": the screen against the case's state baseline, judged by the stand-in runner alone, with what changes from run to run masked.
 - ADR-1208 D11: a fix's placeholder, which the problem it answers fills.
