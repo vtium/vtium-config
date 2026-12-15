@@ -1427,7 +1427,7 @@ fn the_message_row_names_a_failure_and_f1_opens_its_report() {
         "player-failure",
         Mode::ScratchCopy,
         &vtium_config_tui::player::words::failed(
-            "fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list.",
+            "fail.vtmacro:7: Expect At looks: the TUI is at fonts.",
         ),
         "fail.vtmacro:7",
     );
