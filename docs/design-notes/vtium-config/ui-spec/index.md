@@ -6,6 +6,8 @@ Each task then becomes an acceptance test case, a file under `crates/vtium-confi
 
 No task is written yet. Each section below names a family of tasks, which matches a folder of acceptance test cases, and says what the family's page will hold. A task names its case once the case passes.
 
+[Gaps in today's flow](gaps.md) reviews today's cases family by family. It lists each detour a case takes, such as Escape pressed before Ctrl+S, as a numbered question for the family's page.
+
 ## Rules on every screen
 
 The page `every-screen.md` will state once the rules that every task relies on, such as which key saves and which key leaves a place.
