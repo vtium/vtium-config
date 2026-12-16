@@ -141,7 +141,7 @@ pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
         );
         out.push("  You can decline each restart that vtium-config offers.".to_owned());
     }
-    out.push("  History keeps the replaced file. Use this version puts the file back.".to_owned());
+    out.push("  History keeps the replaced file. Use this snapshot puts the file back.".to_owned());
     out
 }
 

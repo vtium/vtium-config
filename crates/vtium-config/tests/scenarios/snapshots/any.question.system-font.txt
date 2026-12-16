@@ -5,20 +5,20 @@
                                                                                                     
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder                         
    Kind        OpenType, outline, proportional                                                      
-               Proportional: the console draws each character in its grid cell, so text in this font
-               looks uneven.                                                                        
+               Proportional: text in this font looks uneven, because the console draws each         
+               character in its own grid cell.                                                      
    Covers      3000 characters: Latin                                                               
-   Sizes       any size, since it has outlines                                                      
+   Sizes       any size, because the font has outlines                                              
    State       not usable yet                                                                       
-               This font is in your own folder. vtium uses a font from there once you install it as 
-               a system font.                                                                       
+               This font is in your own folder. vtium uses the font only after you install it as a  
+               system font.                                                                         
    Used by     no look                                                                              
                                                                                                     
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐   
    │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │   
    │                                                                                            │   
-   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │   
-   │ change back before then.                                                                   │   
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before then, [Ctrl+Z]      │   
+   │ undoes the change.                                                                         │   
    └────────────────────────────────────────────────────────────────────────────────────────────┘   
                                                                                                     
                                                                                                     
@@ -67,20 +67,20 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
                                                                                 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder     
    Kind        OpenType, outline, proportional                                  
-               Proportional: the console draws each character in its grid cell, 
-               so text in this font looks uneven.                               
+               Proportional: text in this font looks uneven, because the console
+               draws each character in its own grid cell.                       
    Covers      3000 characters: Latin                                           
-   Sizes       any size, since it has outlines                                  
+   Sizes       any size, because the font has outlines                          
    State       not usable yet                                                   
-               This font is in your own folder. vtium uses a font from there    
-               once you install it as a system font.                            
+               This font is in your own folder. vtium uses the font only after  
+               you install it as a system font.                                 
    Used by     no look                                                          
                                                                                 
   ┌ Install as a system font ────────────────────────────────────────────────┐  
   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.        │  
   │                                                                          │  
-  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and      │  
-  │ [Ctrl+Z] takes this change back before then.                             │  
+  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before   │  
+  │ then, [Ctrl+Z] undoes the change.                                        │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
  Install Mine-Regular.ttf as a system font and activate it?                     
@@ -122,15 +122,15 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
    Covers      3000 characters: Kannada                                                             
    Sizes       10×20                                                                                
    State       not usable yet                                                                       
-               This font is in your own folder. vtium uses a font from there once you install it as 
-               a system font.                                                                       
+               This font is in your own folder. vtium uses the font only after you install it as a  
+               system font.                                                                         
    Used by     no look                                                                              
                                                                                                     
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐   
    │ Copy Mine-0012.ttf to /usr/local/share/fonts/Mine-0012.ttf.                                │   
    │                                                                                            │   
-   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │   
-   │ change back before then.                                                                   │   
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before then, [Ctrl+Z]      │   
+   │ undoes the change.                                                                         │   
    └────────────────────────────────────────────────────────────────────────────────────────────┘   
                                                                                                     
                                                                                                     
@@ -184,15 +184,15 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
    Covers      3000 characters: Kannada                                         
    Sizes       10×20                                                            
    State       not usable yet                                                   
-               This font is in your own folder. vtium uses a font from there    
-               once you install it as a system font.                            
+               This font is in your own folder. vtium uses the font only after  
+               you install it as a system font.                                 
    Used by     no look                                                          
                                                                                 
   ┌ Install as a system font ────────────────────────────────────────────────┐  
   │ Copy Mine-0012.ttf to /usr/local/share/fonts/Mine-0012.ttf.              │  
   │                                                                          │  
-  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and      │  
-  │ [Ctrl+Z] takes this change back before then.                             │  
+  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before   │  
+  │ then, [Ctrl+Z] undoes the change.                                        │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 

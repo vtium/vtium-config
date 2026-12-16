@@ -31,8 +31,8 @@ Save reads the installed file again before it shows anything, and that file is n
 │      5  palette = vga                                                                            │
 │                                                                                                  │
 │    [u] Update      bring the file's change into yours, then review again                         │
-│    [o] Overwrite   save yours; the version they replace stays in History                         │
-│    [r] Revert      reload the file from disk and drop your changes                               │
+│    [o] Overwrite   save yours; History keeps the file that they replace                          │
+│    [r] Revert      read the file from disk again and drop your changes                           │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -62,10 +62,10 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  2 changes · fonts unchanged                                                                     │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font set names a font that this machine lacks:                                                │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
 │  @@ [look My-Look]                                                                               │
 │      3  [look My-Look]                                                                           │
@@ -76,12 +76,12 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │                                                                                                  │
 │  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
+│    Fonts                      1 font that the configuration uses is not active                   │
+│    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -100,7 +100,7 @@ The undo history survives the save, so File's first step still names the merge: 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ┌───────────────────────────────────────────────┐───────────────────────────────────────────────────
-│ New…                                          │                      used by the terminal console
+│ New…                                          │          The display group console uses this look
 │ Open                                        › │
 ├───────────────────────────────────────────────┤  cullet-mono
 │ Undo Update from the installed file  Ctrl+Z   │  12 pt
@@ -110,7 +110,7 @@ The undo history survives the save, so File's first step still names the merge: 
 │ Show changes · none                           │  any
 │ Problems                              Alt+P   │  ○ 1 font missing, 2 not active
 │ Edit as text…                                 │  [Enter] says which and why
-├───────────────────────────────────────────────┤ole draws it ────────────────────────────────────┐
+├───────────────────────────────────────────────┤e console's current font ────────────────────────┐
 │ Revert to saved… · nothing to drop            │┌──────────────────────┐                         │
 │ History                                     › ││ 2026-11-28 10:20     │09:12 drafts             │
 ├───────────────────────────────────────────────┤│ 2026-11-28 09:40     │09:14 plan.txt           │

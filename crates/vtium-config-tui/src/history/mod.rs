@@ -3,7 +3,7 @@
 //! opens its sheet ([`sheet`]), which counts nothing and offers two
 //! buttons, each a key as well: `[v] View changes`, the version against
 //! the open document in Show changes' form, read-only ([`view`]), and
-//! `[a] Use this version`, which loads the version into the document as
+//! `[a] Use this snapshot`, which loads the version into the document as
 //! one change, so Undo takes it back and Save makes it real. With no
 //! earlier version, the submenu holds one greyed line that says so.
 //!
@@ -12,7 +12,7 @@
 //!
 //! References:
 //! - ADR-1403 D11, "One flow for every change": History is the version
-//!   history, and its sheet offers View changes and Use this version and
+//!   history, and its sheet offers View changes and Use this snapshot and
 //!   counts nothing.
 //! - ADR-1403 D11, "Undo and redo": loading a version from History is one
 //!   step.
@@ -33,7 +33,7 @@ pub const PICK: &str = "enter.layer.menu.history";
 /// View changes, on the version's sheet.
 pub const VIEW: &str = "v.layer.history-version";
 
-/// Use this version, on the version's sheet.
+/// Use this snapshot, on the version's sheet.
 pub const USE: &str = "a.layer.history-version";
 
 /// The version at `item` among the versions installed before, newest
@@ -42,7 +42,7 @@ pub fn pick(shared: &Shared, item: usize) -> Result<Option<Version>, String> {
     Ok(shared.documents.desk().versions()?.get(item).cloned())
 }
 
-/// Use this version: the change that loads `version` into the document,
+/// Use this snapshot: the change that loads `version` into the document,
 /// and the line that says so.
 pub fn use_version(version: &Version) -> (Change, String) {
     (

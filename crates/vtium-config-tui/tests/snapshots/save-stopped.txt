@@ -17,7 +17,7 @@
 │    If vtium cannot use the file, vtium may fall back to its defaults.                            │
 │    vtium keeps its current configuration if vtium cannot use the file.                           │
 │    You can decline each restart that vtium-config offers.                                        │
-│    History keeps the replaced file. Use this version puts the file back.                         │
+│    History keeps the replaced file. Use this snapshot puts the file back.                        │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
@@ -79,7 +79,7 @@
 │    If vtium cannot use the file, vtium may fall back to its defaults.        │
 │    vtium keeps its current configuration if vtium cannot use the file.       │
 │    You can decline each restart that vtium-config offers.                    │
-│    History keeps the replaced file. Use this version puts the file back.     │
+│    History keeps the replaced file. Use this snapshot puts the file back.    │
 │  1 warning: you can save with it, or fix it first.                           │
 │    Flow  1 keyboard and 2 pointers are in no path                            │
 │                                                                              │
@@ -132,7 +132,7 @@
 │    If vtium cannot use the file, vtium may fall back to its defaults.                            │
 │    vtium keeps its current configuration if vtium cannot use the file.                           │
 │    You can decline each restart that vtium-config offers.                                        │
-│    History keeps the replaced file. Use this version puts the file back.                         │
+│    History keeps the replaced file. Use this snapshot puts the file back.                        │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
@@ -194,7 +194,7 @@
 │    If vtium cannot use the file, vtium may fall back to its defaults.        │
 │    vtium keeps its current configuration if vtium cannot use the file.       │
 │    You can decline each restart that vtium-config offers.                    │
-│    History keeps the replaced file. Use this version puts the file back.     │
+│    History keeps the replaced file. Use this snapshot puts the file back.    │
 │  1 warning: you can save with it, or fix it first.                           │
 │    Flow  1 keyboard and 2 pointers are in no path                            │
 └──────────────────────────────────────────────────────────────────────────────┘

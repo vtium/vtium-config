@@ -26,7 +26,7 @@
    dusk                           │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    loose                          │ │└──────────┴──────────┘                                      │ 
    broken                         │ └─────────────────────────────────────────────────────────────┘ 
- Pointer themes                   │ Saving applies a size to the consoles at once.                  
+ Pointer themes                   │ Save applies a new size to the consoles at once.                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    solarized-white        │ │grey red green yellow magenta cyan white         │ 
    soft-black             │ │Bold text and italic text beside plain text.     │ 
    base16-dark            │ └─────────────────────────────────────────────────┘ 
-   base16-light           │ Saving applies a size to the consoles at once.      
+   base16-light           │ Save applies a new size to the consoles at once.    
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    set-07                         │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    set-08                         │ │└──────────┴──────────┘                                      │ 
    set-09                         │ └─────────────────────────────────────────────────────────────┘ 
-   set-10                         │ Saving applies a size to the consoles at once.                  
+   set-10                         │ Save applies a new size to the consoles at once.                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    set-02                 │ │grey red green yellow magenta cyan white         │ 
    set-03                 │ │Bold text and italic text beside plain text.     │ 
    set-04                 │ └─────────────────────────────────────────────────┘ 
-   set-05                 │ Saving applies a size to the consoles at once.      
+   set-05                 │ Save applies a new size to the consoles at once.    
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --

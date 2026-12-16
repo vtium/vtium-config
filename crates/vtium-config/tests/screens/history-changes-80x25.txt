@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Version 2026-11-27 09:00                     ✓ Changes only    Whole file
+ Snapshot of 2026-11-27 09:00                 ✓ Changes only    Whole file
 
  @@ settings
    1 -font-size=12

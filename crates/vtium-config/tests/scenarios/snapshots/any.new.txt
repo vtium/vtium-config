@@ -7,7 +7,7 @@
  ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                                          │  
  ┃│         ○ from vtium's defaults: every setting at its default and one look, named default    │  
  ┗│                                                                                              │  
-  │ workstation keeps its 1 change, not saved; File › Open brings it back.                       │  
+  │ workstation keeps its 1 change, not saved, under File › Open.                                │  
   └──────────────────────────────────────────────────────────────────────────────────────────────┘┐ 
                               │ panel                        │◄─┬────────│ pci-0:3.3              │ 
                               │ default look · every VT      │  ┆        │ not connected          │ 
@@ -16,8 +16,8 @@
                                                                                                     
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ every keyboard         │ 
- These inputs type into the   ┆ the terminal on screen       ┆           │ every input of that t… │ 
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
+ These input devices go to    ┆ the terminal on screen       ┆           │ every input of that t… │ 
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
  Every connected device is in a route.                                                              
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
@@ -69,7 +69,7 @@
  ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                      │s 
  ┃│         ○ from vtium's defaults: every setting at its default and one l… │  
  ┗│                                                                          │  
-  │ workstation keeps its 1 change, not saved; File › Open brings it back.   │  
+  │ workstation keeps its 1 change, not saved, under File › Open.            │  
   └──────────────────────────────────────────────────────────────────────────┘┐ 
                         │ panel                        │◄─┬──────│ pci-0:3.3  │ 
                         │ default look · every VT      │  ┆      │ not conne… │ 
@@ -121,7 +121,7 @@
  ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                                          ││ 
  ┃│         ○ from vtium's defaults: every setting at its default and one look, named default    ││ 
  ┗│                                                                                              │┘ 
- ┌│ lab keeps its 1 change, not saved; File › Open brings it back.                               │┐ 
+ ┌│ lab keeps its 1 change, not saved, under File › Open.                                        │┐ 
  │└──────────────────────────────────────────────────────────────────────────────────────────────┘│ 
  │ by its connector │ │                                         │        │ USB 2.3                │ 
  └──────────────────┘ │                                         │        └────────────────────────┘ 
@@ -135,7 +135,7 @@
  └──────────────────┘                                           │        └────────────────────────┘ 
                                                                 │        ┌────────────────────────┐ 
                                                                 ↓ Mouse…─│ Mouse 40               │ 
- ↓ 10 more paths ────────────────────────────────────────────────────────────────────────────────── 
+ ↓ 10 more routes ───────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
  ║ Display         ║          ║ Display group                ║           ║ Input           ║        
@@ -166,7 +166,7 @@
 ....................................................................................................
 ....................................................................................................
 ................................................................bbbbbbbb............................
-.bbbbbbbbbbbbbbbb...................................................................................
+.bbbbbbbbbbbbbbbbb..................................................................................
 .bbbbbbbbb..........................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -183,7 +183,7 @@
  ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                      ││ 
  ┃│         ○ from vtium's defaults: every setting at its default and one l… ││ 
  ┗│                                                                          │┘ 
- ┌│ lab keeps its 1 change, not saved; File › Open brings it back.           │┐ 
+ ┌│ lab keeps its 1 change, not saved, under File › Open.                    │┐ 
  │└──────────────────────────────────────────────────────────────────────────┘│ 
  │ by its conn… │ │                                       │      │ USB 2.3    │ 
  └──────────────┘ │                                       │      └────────────┘ 
@@ -192,7 +192,7 @@
  │ by its conn… │ │                                       │      │ USB 3.5    │ 
  └──────────────┘ │                                       │      └────────────┘ 
                   ↓ DP…                                   ↓ Mou…                
- ↓ 10 more paths ────────────────────────────────────────────────────────────── 
+ ↓ 10 more routes ───────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
  ║ Display ║            ║ Display group                ║         ║ Input   ║    
@@ -218,7 +218,7 @@
 ................................................................................
 ................................................................................
 ..................bbbbb...................................bbbbbb................
-.bbbbbbbbbbbbbbbb...............................................................
+.bbbbbbbbbbbbbbbbb..............................................................
 .bbbbbbbbb......................................................................
 ................................................................................
 ................................................................................

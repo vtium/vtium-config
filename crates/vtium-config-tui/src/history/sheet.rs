@@ -1,7 +1,7 @@
 //! The sheet of a version chosen from File › History: when the version was
 //! replaced, and what its two buttons do. It counts nothing and asks
 //! nothing. `[v] View changes` opens the version against the open
-//! document, read-only, and `[a] Use this version` loads it as one change,
+//! document, read-only, and `[a] Use this snapshot` loads it as one change,
 //! which Ctrl+Z takes back. Both are buttons on the action bar as well as
 //! keys, and a click on either line acts as its key. Esc closes the sheet.
 //!
@@ -50,7 +50,7 @@ impl Sheet {
         words::title(&crate::menus::file::when(self.version.when))
     }
 
-    /// The action bar: View changes, Use this version and Close.
+    /// The action bar: View changes, Use this snapshot and Close.
     pub fn bar(&self) -> Bar {
         Bar::from_rows(
             [super::VIEW, super::USE, "esc.layer.history-version"]

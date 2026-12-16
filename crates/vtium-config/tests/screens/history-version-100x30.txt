@@ -2,11 +2,11 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
- ┏━━━━━┌ The version of 2026-11-27 09:00 ──────────────────────────────────────────────── × ┐
- ┃ All │ Installed until 2026-11-27 09:00, when a save of workstation replaced it.          │
+ ┏━━━━━┌ Snapshot of 2026-11-27 09:00 ─────────────────────────────────────────────────── × ┐
+ ┃ All │ Installed until 2026-11-27 09:00. Then workstation replaced the file.              │
  ┃ ever│                                                                                    │
- ┗━━━━━│ [v] View changes       what it would change in the open document, read-only        │
-       │ [a] Use this version   loads it as one change; [Ctrl+Z] takes it back              │
+ ┗━━━━━│ [v] View changes       the snapshot against the open document, read-only           │
+       │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes               │
        └────────────────────────────────────────────────────────────────────────────────────┘─────┐
                               │ panel                        │◄─┬────────│ pci-0:3.3              │
                               │ default look · every VT      │  ┆        │ not connected          │
@@ -15,8 +15,8 @@
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ every keyboard         │
- These inputs type into the   ┆ the terminal on screen       ┆           │ every input of that t… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ These input devices go to    ┆ the terminal on screen       ┆           │ every input of that t… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
  Every connected device is in a route.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
@@ -27,4 +27,4 @@
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [v] View changes  [a] Use this version  [Esc] Close
+ [v] View changes  [a] Use this snapshot  [Esc] Close

@@ -2,15 +2,15 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Problems                                                                                           
- 1 warning, and Save still works. [f] goes to it.                                                   
+ 1 warning, and Save still works. [f] goes to the problem.                                          
                                                                                                     
  Warnings                                                                                           
    vtium.conf line 4                                                                        [f] Fix 
      Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
-     To resolve this, make the font files available on this machine. Install the package            
+     To resolve the problem, make the font files available on this machine. Install the package     
      ttf-jetbrains-mono.                                                                            
                                                                                                     
- Problems that stop Save come first, then warnings, each group in the tabs' order.                  
+ Problems that stop Save come first, then warnings. Each group follows the order of the tabs.       
                                                                                                     
                                                                                                     
                                                                                                     
@@ -64,17 +64,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Problems                                                                       
- 1 warning, and Save still works. [f] goes to it.                               
+ 1 warning, and Save still works. [f] goes to the problem.                      
                                                                                 
  Warnings                                                                       
    vtium.conf line 4                                                    [f] Fix 
      Font set proof needs the font JetBrains Mono, and no font of that name is  
      installed.                                                                 
-     To resolve this, make the font files available on this machine. Install the
-     package ttf-jetbrains-mono.                                                
+     To resolve the problem, make the font files available on this machine.     
+     Install the package ttf-jetbrains-mono.                                    
                                                                                 
- Problems that stop Save come first, then warnings, each group in the tabs'     
- order.                                                                         
+ Problems that stop Save come first, then warnings. Each group follows the      
+ order of the tabs.                                                             
                                                                                 
                                                                                 
                                                                                 
@@ -116,15 +116,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Problems                                                                                           
- 1 warning, and Save still works. [f] goes to it.                                                   
+ 1 warning, and Save still works. [f] goes to the problem.                                          
                                                                                                     
  Warnings                                                                                           
    vtium.conf line 5 and 9 more                                                             [f] Fix 
      Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
-     To resolve this, make the font files available on this machine. Install the package            
+     To resolve the problem, make the font files available on this machine. Install the package     
      ttf-jetbrains-mono.                                                                            
                                                                                                     
- Problems that stop Save come first, then warnings, each group in the tabs' order.                  
+ Problems that stop Save come first, then warnings. Each group follows the order of the tabs.       
                                                                                                     
                                                                                                     
                                                                                                     
@@ -178,17 +178,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Problems                                                                       
- 1 warning, and Save still works. [f] goes to it.                               
+ 1 warning, and Save still works. [f] goes to the problem.                      
                                                                                 
  Warnings                                                                       
    vtium.conf line 5 and 9 more                                         [f] Fix 
      Font set proof needs the font JetBrains Mono, and no font of that name is  
      installed.                                                                 
-     To resolve this, make the font files available on this machine. Install the
-     package ttf-jetbrains-mono.                                                
+     To resolve the problem, make the font files available on this machine.     
+     Install the package ttf-jetbrains-mono.                                    
                                                                                 
- Problems that stop Save come first, then warnings, each group in the tabs'     
- order.                                                                         
+ Problems that stop Save come first, then warnings. Each group follows the      
+ order of the tabs.                                                             
                                                                                 
                                                                                 
                                                                                 

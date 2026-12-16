@@ -6,7 +6,7 @@
  ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                      │s
  ┃│         ○ from vtium's defaults: every setting at its default and one l… │
  ┗│                                                                          │
-  │ workstation keeps its 1 change, not saved; File › Open brings it back.   │
+  │ workstation keeps its 1 change, not saved, under File › Open.            │
   └──────────────────────────────────────────────────────────────────────────┘┐
                         │ panel                        │◄─┬──────│ pci-0:3.3  │
                         │ default look · every VT      │  ┆      │ not conne… │

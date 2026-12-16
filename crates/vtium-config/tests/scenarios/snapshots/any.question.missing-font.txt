@@ -25,7 +25,7 @@
  Pointer themes                   │ │├──────────┼──────────┤                                      │ 
    vtium's own pictures           │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
-   stray                          │ Saving applies a size to the consoles at once.                  
+   stray                          │ Save applies a new size to the consoles at once.                
  Font set proof names JetBrains Mono, which is not installed. Use big anyway?                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Use anyway  [f] Go to the font set  [Esc] Cancel                                           
@@ -82,7 +82,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbb.........................................
    base16-light           │ │red green yellow magenta cyan white              │ 
    paper                  │ │grey red green yellow magenta cyan white         │ 
    dusk                   │ └─────────────────────────────────────────────────┘ 
-   loose                  │ Saving applies a size to the consoles at once.      
+   loose                  │ Save applies a new size to the consoles at once.    
  Font set proof names JetBrains Mono, which is not installed. Use big anyway?   
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Use anyway  [f] Go to the font set  [Esc] Cancel                       
@@ -139,7 +139,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbb.................................................
    set-10                         │ │├──────────┼──────────┤                                      │ 
    set-11                         │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    set-12                         │ └─────────────────────────────────────────────────────────────┘ 
-   set-13                         │ Saving applies a size to the consoles at once.                  
+   set-13                         │ Save applies a new size to the consoles at once.                
  Font set proof names JetBrains Mono, which is not installed. Use card0 anyway?                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Use anyway  [f] Go to the font set  [Esc] Cancel                                           
@@ -196,7 +196,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbb.......................................
    set-05                 │ │red green yellow magenta cyan white              │ 
    set-06                 │ │grey red green yellow magenta cyan white         │ 
    set-07                 │ └─────────────────────────────────────────────────┘ 
-   set-08                 │ Saving applies a size to the consoles at once.      
+   set-08                 │ Save applies a new size to the consoles at once.    
  Font set proof names JetBrains Mono, which is not installed. Use card0 anyway? 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Use anyway  [f] Go to the font set  [Esc] Cancel                       

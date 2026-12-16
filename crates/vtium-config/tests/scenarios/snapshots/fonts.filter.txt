@@ -10,7 +10,7 @@
  │ ○ Proportional fonts       │   2 fonts · 2 active          │ [Enter] lists the filters           
  │ ○ Nerd Fonts               │   1 font · 0 active           │                                     
  │ ○ Powerline fonts          │   1 font · 0 active           │                                     
- │ ○ Color emoji fonts        │   a font set names it         │                                     
+ │ ○ Color emoji fonts        │   named by a font set         │                                     
  │ ○ Box-drawing fonts        │   ✗ missing · big             │                                     
  │ ○ Fonts for Latin          │────────────────────────────── │                                     
  │ ○ Fonts for Greek          │   3 fonts                     │                                     
@@ -72,7 +72,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  │ ○ Proportional fonts       │ts · 2 active      │                             
  │ ○ Nerd Fonts               │t · 0 active       │ [Enter] lists the filters   
  │ ○ Powerline fonts          │t · 0 active       │                             
- │ ○ Color emoji fonts        │t set names it     │                             
+ │ ○ Color emoji fonts        │ by a font set     │                             
  │ ○ Box-drawing fonts        │sing · big         │                             
  │ ○ Fonts for Latin          │────────────────── │                             
  │ ○ Fonts for Greek          │ts                 │                             
@@ -126,7 +126,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  │ ○ Powerline fonts          │   400 fonts · 300 active      │                                     
  │ ○ Color emoji fonts        │   1000 fonts · 200 active     │                                     
  │ ○ Box-drawing fonts        │   400 fonts · 0 active        │                                     
- │ ○ Fonts for Latin          │   a font set names it         │                                     
+ │ ○ Fonts for Latin          │   named by a font set         │                                     
  │ ○ Fonts for Greek          │   ✗ missing · card0           │                                     
  │ ○ Fonts for Cyrillic       │────────────────────────────── │                                     
  │ ○ Fonts for Armenian       │   901 fonts                   │                                     
@@ -188,7 +188,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  │ ○ Powerline fonts          │onts · 300 active  │                             
  │ ○ Color emoji fonts        │fonts · 200 active │                             
  │ ○ Box-drawing fonts        │onts · 0 active    │                             
- │ ○ Fonts for Latin          │t set names it     │                             
+ │ ○ Fonts for Latin          │ by a font set     │                             
  │ ○ Fonts for Greek          │sing · card0       │                             
 ┌│ ○ Fonts for Cyrillic       │─────────────────┐ │                             
 ││ ○ Fonts for Armenian       │                 │ │                             

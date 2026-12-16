@@ -187,7 +187,7 @@ fn history_menu(f: &Fixture) -> Vec<Entry> {
 
 fn no_history() -> Vec<Entry> {
     vec![Entry::Item(
-        Item::new("No earlier version").greyed("no save replaced one yet"),
+        Item::new("No earlier snapshot").greyed("no save replaced one yet"),
     )]
 }
 

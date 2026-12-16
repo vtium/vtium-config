@@ -71,7 +71,7 @@ enum Start {
     /// configuration with one look that the console uses.
     Mine,
     /// The screen map's machine, padnoir, with its configuration's change
-    /// saved and an earlier version in History.
+    /// saved and an earlier snapshot in History.
     Padnoir,
 }
 
@@ -101,7 +101,8 @@ enum Before {
 enum Then {
     /// The screen shows the text, read with one space between each word.
     Shows(&'static str),
-    /// The screen shows the text that this words item gives.
+    /// The screen shows the text that this words item gives, read with
+    /// one space between each word as the screen is.
     ShowsWords(fn() -> String),
     /// No change waits to be saved.
     Saved,
@@ -286,7 +287,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 9,
                 "Expect At any.history.version",
-                Then::Shows("[a] Use this version"),
+                Then::ShowsWords(|| vtium_config_tui::history::words::USE.to_owned()),
             ),
             after(
                 10,
@@ -526,7 +527,7 @@ fn holds(app: &App, then: Then) -> Result<(), String> {
     let why = match then {
         Then::Shows(text) if words.contains(text) => return Ok(()),
         Then::Shows(text) => format!("the screen does not show {text:?}"),
-        Then::ShowsWords(text) => match text() {
+        Then::ShowsWords(text) => match text().split_whitespace().collect::<Vec<_>>().join(" ") {
             text if words.contains(&text) => return Ok(()),
             text => format!("the screen does not show {text:?}"),
         },

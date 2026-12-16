@@ -9,7 +9,7 @@
 │ Save…                   Ctrl+S   │fonts · 2 active          │ [Enter] lists the filters
 │ Show changes                     │font · 0 active           │
 │ Problems                 Alt+P   │font · 0 active           │
-│ Edit as text…                    │font set names it         │
+│ Edit as text…                    │med by a font set         │
 ├──────────────────────────────────┤missing · big             │
 │ Revert to saved…                 │───────────────────────── │
 │ History                        › │fonts                     │

@@ -1,4 +1,4 @@
-vtium-config needs 80×25; this screen is 79×24. [q] Quit
+vtium-config needs 80×25. This screen is 79×24. [q] Quit
 
 
 

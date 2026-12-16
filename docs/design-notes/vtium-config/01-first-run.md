@@ -15,8 +15,8 @@ vtium-config opens on the Flow tab. Every screen has the same three regions: the
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
  ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
@@ -25,24 +25,24 @@ vtium-config opens on the Flow tab. Every screen has the same three regions: the
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
@@ -61,17 +61,17 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Problems
- 4 warnings, and Save still works. [f] fixes the highlighted one.
+ 4 warnings, and Save still works. [f] fixes the highlighted problem.
 
  Warnings
    Fonts                                                                                    [f] Fix
-     1 font the configuration uses is not active
-     To resolve this, activate it: [f] runs Activate needed fonts.
+     1 font that the configuration uses is not active
+     To fix the problem, activate the font. [f] runs Activate needed fonts.
    Fonts                                                                                    [f] Fix
-     NotoColorEmoji.ttf cannot be activated: it fails the trust rule.
+     You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.
      /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
-     it. To resolve this, make root the owner of the file and of each folder above it, and let
-     nobody else write them.
+     it. To fix the problem, give the file and each folder above it to root. Remove write access for
+     all other users.
    cullet-mono.vtfrit line 1                                                                [f] Fix
      The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vtium treats it as missing and
      draws its characters from the next font in the set. A font is active while
@@ -82,15 +82,15 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
      installed. To install a font that a font set needs, see
      https://vtium.github.io/vtium/fonts/#install-a-missing-font.
-     To resolve this, make the font files available on this machine. Install the package
+     To resolve the problem, make the font files available on this machine. Install the package
      ttf-nerd-fonts-symbols-mono.
 
- Problems that stop Save come first, then warnings, each group in the tabs' order.
+ Problems that stop Save come first, then warnings. Each group follows the order of the tabs.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                                            [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font the configuration uses is not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font that the configuration uses is not active`.*
 
 All four are about the fonts that My-Look's font set names. Terminus, in `ter-u16n.otb`, is installed and trusted but not active. Two problems name it: the first, which counts the fonts that can be activated as they stand, and the font set file's own. Noto Color Emoji fails the trust rule, and Symbols Nerd Font Mono is not installed at all. `[f] Fix` on a problem plays its fix. A fix goes to the place where the problem can be mended and, where it can, makes the change on the open document. It never saves, so Undo takes the change back. The person only looks today, and Esc closes the screen. [Chapter 10](10-problems-and-fonts.md) fixes them.
 
@@ -112,7 +112,7 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
    ▸ Sans serif                   1 font · 0 active           │
    ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  a font set names it         │
+ ▾ Not installed                  named by a font set         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │
  ▸ Active fonts                   3 fonts                     │
@@ -154,7 +154,7 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal shows no pictures, so vtium-config cannot show eff…
+  loose.cube not active · trust │ vtium-config cannot show effects here, because this terminal sho…
   mine.cube  your own           │
  Shaders                        │
   curvature.v… ● active         │
@@ -179,7 +179,7 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                            used by the terminal console
+ Looks                            │ My-Look                The display group console uses this look
    default · built in             │
    vt-console · built in          │ Font set       cullet-mono
    builtin · built in             │ Size           10 pt
@@ -189,7 +189,7 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
    cullet-mono · 1 font missing   │ Smallest cell  any
    latin1                         │ Fonts          ○ 1 font missing, 2 not active
    minspec-16                     │                [Enter] says which and why
-   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
+   proof                          │ ┌ drawn in the console's current font ────────────────────────┐
    tiny5                          │ │user@desk:~/notes$ ls -l                                     │
  Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
@@ -257,7 +257,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │ names types into the active terminal
+│ New…                                         │ rules don't identify go to the active terminal
 │ Open                                       › │                         INPUTS
 ├──────────────────────────────────────────────┤─────────────┐           ┌────────────────────────┐
 │ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ AT Translated Set 2 k… │
@@ -271,18 +271,18 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 │ Revert to saved… · nothing to drop           │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
 │ History                                    › │
 ├──────────────────────────────────────────────┤───────────────────────────────────────────────────
-│ Quit                                     q   │[a] adds the path.
+│ Quit                                     q   │. Press [a] to add the route.
 └──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
@@ -303,7 +303,7 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
    ▸ Sans serif                   1 font · 0 active           │
    ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  a font set names it         │
+ ▾ Not installed                  named by a font set         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │
  ▸ Active fonts                   3 fonts                     │

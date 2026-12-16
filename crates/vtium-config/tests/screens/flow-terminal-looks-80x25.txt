@@ -2,18 +2,18 @@
 ────────────────────────────────────────────────────────────────────────────────
  Flow › desk
 
- TERMINAL desk · every VT
+ DISPLAY GROUP desk · every VT
    Name                           desk
    Look                           big
    VTs                         ┌────────────────┐
    Consoles                    │ ○ default look │
    Login                       │ ● big          │ogin -p
-   When its screen is unplugged│ ○ vt-console   │ns running
+   If its display is unplugged │ ○ vt-console   │ns
    Switch on Enter             │ ○ builtin      │
                                └────────────────┘
-   What a path joins changes only when you revise it: [e].
+   Press [e] to revise this route and change its parts.
 
- WHAT THIS TERMINAL DRAWS
+ WHAT THIS DISPLAY GROUP DRAWS
    Font set proof  →  look big  →  All displays
    Effects: No filter, the built-in vtlook, which changes no color.
 

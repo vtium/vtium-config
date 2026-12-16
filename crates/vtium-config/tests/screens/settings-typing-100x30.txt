@@ -25,6 +25,6 @@
                                      │ Blinking
                                      │   blink                  on                      default
                                      │   blink-text             partial                 default
-  Type the value and press [Enter]. Leave it empty to use the default.
+  Type the value, then press [Enter]. An empty value uses the default.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit

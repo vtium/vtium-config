@@ -4,10 +4,10 @@
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font set names a font that this machine lacks:                                                │
 │    JetBrains Mono, in the font set proof                                                         │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
 │  @@ [look big]                                                                                   │
 │      3  [look big]                                                                               │
@@ -15,8 +15,8 @@
 │      5 +font-size = 11                                                                           │
 │                                                                                                  │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -66,10 +66,10 @@
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                  │
 │                                                                              │
-│  A font set names a font this machine lacks:                                 │
+│  A font set names a font that this machine lacks:                            │
 │    JetBrains Mono, in the font set proof                                     │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                 │
-│  Saved anyway, vtium draws the set's text from its other fonts.              │
+│  If you save anyway, vtium draws the text from the set's other fonts.        │
 │                                                                              │
 │  @@ [look big]                                                               │
 │      3  [look big]                                                           │
@@ -77,8 +77,8 @@
 │      5 +font-size = 11                                                       │
 │                                                                              │
 │                                                                              │
-│  Running vtiums reload the new vtium.conf.                                   │
-│  Before saving, vtium-config offers a restart where a change needs one.      │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
 │  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │
@@ -118,10 +118,10 @@
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font set names a font that this machine lacks:                                                │
 │    JetBrains Mono, in the font set proof                                                         │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
 │  @@ [look card0]                                                                                 │
 │      4  [look card0]                                                                             │
@@ -130,8 +130,8 @@
 │      6 +font-size = 11                                                                           │
 │                                                                                                  │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -180,10 +180,10 @@
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                  │
 │                                                                              │
-│  A font set names a font this machine lacks:                                 │
+│  A font set names a font that this machine lacks:                            │
 │    JetBrains Mono, in the font set proof                                     │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                 │
-│  Saved anyway, vtium draws the set's text from its other fonts.              │
+│  If you save anyway, vtium draws the text from the set's other fonts.        │
 │                                                                              │
 │  @@ [look card0]                                                             │
 │      4  [look card0]                                                         │
@@ -192,8 +192,8 @@
 │      6 +font-size = 11                                                       │
 │                                                                              │
 │                                                                              │
-│  Running vtiums reload the new vtium.conf.                                   │
-│  Before saving, vtium-config offers a restart where a change needs one.      │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
 │  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │

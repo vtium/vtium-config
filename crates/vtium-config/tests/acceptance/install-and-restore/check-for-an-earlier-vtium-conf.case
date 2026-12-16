@@ -23,7 +23,7 @@ When
 Then
 at the list
 check screen lacks "has not installed anything yet"
-check screen shows "No earlier version"
+check screen shows "No earlier snapshot"
 
 When
 5. Press Esc.
