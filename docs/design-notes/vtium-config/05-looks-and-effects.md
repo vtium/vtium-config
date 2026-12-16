@@ -295,7 +295,7 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                       used by no terminal
+ new-look                                                                No display shows this look
 
    Name           Evening
    Font set       none, from vtium.conf
@@ -304,10 +304,10 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
- Saving applies a size to the consoles at once.
+ Save applies a new size to the consoles at once.
 
  Fonts by role                                                                         ● all active
-   The font set names no font file vtium-config can check.
+   The font set names no font file that vtium-config can check.
 
 
 
@@ -332,7 +332,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 4 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening                                                                        used by no terminal
+ Evening                                                                 No display shows this look
 
    Name           Evening
    Font set       cullet-mono
@@ -341,11 +341,11 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
    vtlook        ┌───────────────────────────┐
    Pointer theme │ ● legacy, from vtium.conf │tium.conf
    Smallest cell │ ○ legacy                  │
- Saving applies a│ ○ vga                     │.
+ Save applies a n│ ○ vga                     │ce.
                  │ ○ nord                    │
  Fonts by role   │ ○ solarized               │                     1 font not active · [A] Activate
    Text          │ ○ solarized-black         │                   ● active
-   Text          │ ○ solarized-white         │6n.otb             ○ not active  [A] activates it
+   Text          │ ○ solarized-white         │6n.otb             ○ not active  [A] activates the f…
    Text          │ ○ soft-black              │olorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text          │ ○ base16-dark             │                   ✗ missing  [Enter] says why
                  │ ○ base16-light            │
@@ -369,7 +369,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening                                                                        used by no terminal
+ Evening                                                                 No display shows this look
 
    Name           Evening
    Font set       cullet-mono
@@ -378,11 +378,11 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
    vtlook         No filter
    Pointer theme ┌────────────────────────┐m vtium.conf
    Smallest cell │ ● No filter            │
- Saving applies a│ ○ amber                │nce.
+ Save applies a n│ ○ amber                │ once.
                  │ ○ crt                  │
  Fonts by role   │ ○ green, does not read │                        1 font not active · [A] Activate
    Text          │ ○ sepia                │                      ● active
-   Text          └────────────────────────┘-u16n.otb             ○ not active  [A] activates it
+   Text          └────────────────────────┘-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
@@ -406,7 +406,7 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Evening                                     used by no terminal
+ Looks                            │ Evening                              No display shows this look
    default · built in             │
    vt-console · built in          │ Font set       cullet-mono
    builtin · built in             │ Size           automatic, from vtium.conf
@@ -416,7 +416,7 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
    broken · removed at the next … │ Smallest cell  any
    cullet-mono · 1 font missing   │ Fonts          ○ 1 font missing, 2 not active
    latin1                         │                [Enter] says which and why
-   minspec-16                     │ ┌ as the console draws it ────────────────────────────────────┐
+   minspec-16                     │ ┌ drawn in the console's current font ────────────────────────┐
    proof                          │ │user@desk:~/notes$ ls -l                                     │
    tiny5                          │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
  Color schemes                    │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
@@ -537,7 +537,7 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal shows no pictures, so vtium-config cannot show eff…
+  loose.cube not active · trust │ vtium-config cannot show effects here, because this terminal sho…
   mine.cube  your own           │
  Shaders                        │
   curvature.v… ● active         │
@@ -571,7 +571,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
  Color layer, in order
    1  cube       file sepia.cube
 
- Color maps it names
+ Color maps this vtlook names
    /etc/vtium/looks/sepia.cube   ● active
 
  Requires   in the file's [requires] section, not shown here yet
@@ -603,7 +603,7 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Filter scanlines   spatial filter · CPU+GPU   in vtlooks crt
 
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.
    Does      Darkens the last row of every period rows of the picture.
    State     drawn on the CPU path and the GPU path
    File      /usr/share/vtium/shaders/scanlines.vtshader
@@ -612,7 +612,7 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
    period     3        integer, 2 to 8: Rows from one dark line to the next.
    strength   0.3      number, 0 to 1: How much each line darkens: 0 leaves it, 1 makes it black.
 
- vtlooks that name it
+ vtlooks that name this filter
    crt
 
 
@@ -656,14 +656,14 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
   mask.vtshad… ● active         │ │                                                               │
   scanlines.v… ● active         │ │                                                               │
   sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
- Filters                        │ This terminal shows no pictures, so vtium-config cannot show eff…
+ Filters                        │ vtium-config cannot show effects here, because this terminal sho…
   gamma       color: CPU+GPU    │
   contrast    color: CPU+GPU    │
   tint        color: CPU+GPU    │
   color-blind color: CPU+GPU    │
   cube        color: CPU+GPU    │
   levels      color: CPU+GPU    │
- Deactivate the color map sepia.cube? Evening uses it through the vtlook sepia; once saved, those l…
+ Deactivate the color map sepia.cube? Evening uses the color map through the vtlook sepia. After yo…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```
@@ -691,10 +691,10 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  6 changes · 1 font set change                                                                   │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font set names a font that this machine lacks:                                                │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
 │  @@ [look Evening]                                                                               │
 │      7 +[look Evening]                                                                           │
@@ -702,17 +702,17 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 │      9 +palette = nord                                                                           │
 │     10 +font-name = cullet-mono                                                                  │
 │     11 +                                                                                         │
-│  Font sets it changes                                                                            │
+│  Font sets that Save changes                                                                     │
 │         -broken  (removed)                                                                       │
 │                                                                                                  │
 │  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
+│    Fonts                      1 font that the configuration uses is not active                   │
+│    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf and font sets.                                         │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf and font sets.                                      │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit

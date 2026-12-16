@@ -108,7 +108,7 @@ A problem also offers its fix where it shows on its own screen: on a look's card
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                               used by the terminal console
+ My-Look                                                   The display group console uses this look
 
    Name           My-Look
    Font set       cullet-mono
@@ -117,11 +117,11 @@ A problem also offers its fix where it shows on its own screen: on a look's card
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
- Saving applies a size to the consoles at once.
+ Save applies a new size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
@@ -380,20 +380,20 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · 1 change to the active fonts                                                         │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font set names a font that this machine lacks:                                                │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
 │  vtium.conf is unchanged.                                                                        │
-│  Fonts it activates or deactivates                                                               │
+│  Fonts that Save activates or deactivates                                                        │
 │         +/usr/share/fonts/misc/ter-u16n.otb                                                      │
 │                                                                                                  │
 │  1 warning: you can save with it, or fix it first.                                               │
-│    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
+│    Fonts       You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.            │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  What it activates or deactivates takes effect at once.                                          │
+│  Activations and deactivations apply at once.                                                    │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
