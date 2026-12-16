@@ -321,10 +321,7 @@ fn space_on_a_family_leaves_its_files_that_fail_trust_and_says_so() {
     family(&mut tab, &shared, "NotoSerif-Regular.ttf");
     let made = act(&mut tab, &shared, "space.view.fonts");
     let line = said(&made).unwrap_or_default();
-    assert_eq!(
-        line,
-        "NotoSerif-Bold.ttf fails the trust rule, so it stays off ([F1])."
-    );
+    assert_eq!(line, words::family_untrusted(1, "NotoSerif-Bold.ttf"));
     // the message comes first, so a refusal would replace it
     assert!(matches!(
         made.first(),
