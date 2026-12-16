@@ -1209,7 +1209,10 @@ fn fonts_keeps_the_answers_that_came_and_marks_the_rest_unknown() {
             ran.out
         );
         assert!(
-            lines[1].starts_with("tiny\treads\tunknown: the font helper did not answer in time"),
+            lines[1].starts_with(&format!(
+                "tiny\treads\tunknown: {}",
+                vtium_config_core::words::HELPER_TOO_SLOW
+            )),
             "{name}: {}",
             ran.out
         );

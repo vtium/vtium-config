@@ -525,7 +525,7 @@ fn alt_p_opens_the_problems_list_and_esc_closes_it() {
         let (mut app, ..) = app(machine);
         press(&mut app, Key::alt('p'));
         assert_eq!(app.node(), "any.problems");
-        assert!(text(&app).contains("No problems listed"), "{}", text(&app));
+        assert!(text(&app).contains(words::NOT_CHECKED), "{}", text(&app));
         press(&mut app, plain(Code::Escape));
         assert_eq!(app.node(), "fonts");
     }
@@ -782,7 +782,7 @@ fn file_open_opens_the_one_chosen_and_keeps_the_one_open() {
     assert_eq!(app.node(), "fonts", "the menu closed");
     assert_eq!(
         message(&app).as_deref(),
-        Some("Opened lab-01. lab keeps its 1 change, not saved.")
+        Some(words::opened("lab-01", "lab", 1).as_str())
     );
     keys(&mut app, &["Alt-F", "o"]);
     assert!(text(&app).contains("✓ lab-01"), "the one open is marked");
@@ -1013,7 +1013,7 @@ fn the_problems_screen_with_none_at_both_sizes_with_both_fixtures() {
         &|app| {
             press(app, Key::alt('p'));
         },
-        &["Problems", "No problems", "[Esc] Close"],
+        &["Problems", words::NOT_CHECKED, "[Esc] Close"],
     );
 }
 
@@ -1069,7 +1069,7 @@ fn file_new_at_both_sizes_with_both_fixtures() {
         &[
             words::NEW_TITLE,
             "kiosk-test",
-            "from what is saved",
+            words::FROM_SAVED,
             "[Enter] Make",
         ],
     );

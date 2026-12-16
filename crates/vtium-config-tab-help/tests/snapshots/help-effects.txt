@@ -18,7 +18,7 @@
                      │            On the built-in font or a built-in color scheme, does nothing. On 
                      │            a vtlook or a filter line, says why [Space] does nothing there.   
                      │            Shows on the bar only where [Space] acts.                         
-                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            Activate a font, color scheme, color map, shader, or pointer      
                      │            theme.                                                            
                      │            On the command line: vtium-config activate                        
                      │            Deactivate a resource, so that vtium does not use it.             
@@ -132,7 +132,7 @@
                      │            On the built-in font or a built-in color scheme, does nothing. On 
                      │            a vtlook or a filter line, says why [Space] does nothing there.   
                      │            Shows on the bar only where [Space] acts.                         
-                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            Activate a font, color scheme, color map, shader, or pointer      
                      │            theme.                                                            
                      │            On the command line: vtium-config activate                        
                      │            Deactivate a resource, so that vtium does not use it.             

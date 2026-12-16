@@ -12,7 +12,7 @@
    If its display is unplugged    keep the sessions                                                 
    Switch on Enter                off                                                               
                                                                                                     
-   Press [e] to revise this route and change its parts.                                             
+   Press [e] to edit this route.                                                                    
                                                                                                     
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
    Font set from vtium.conf  →  default look  →  no display                                         
@@ -74,7 +74,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    If its display is unplugged    keep the sessions                             
    Switch on Enter                off                                           
                                                                                 
-   Press [e] to revise this route and change its parts.                         
+   Press [e] to edit this route.                                                
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set from vtium.conf  →  default look  →  no display                     
@@ -126,7 +126,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    If its display is unplugged    keep the sessions                                                 
    Switch on Enter                off                                                               
                                                                                                     
-   Press [e] to revise this route and change its parts.                                             
+   Press [e] to edit this route.                                                                    
                                                                                                     
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
    Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                                         
@@ -188,7 +188,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    If its display is unplugged    keep the sessions                             
    Switch on Enter                off                                           
                                                                                 
-   Press [e] to revise this route and change its parts.                         
+   Press [e] to edit this route.                                                
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                     

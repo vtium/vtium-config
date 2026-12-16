@@ -13,7 +13,7 @@
    Switch on Enter                off                                                               
    Display All displays           connected                                                         
                                                                                                     
-   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.                         
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected part.                
                                                                                                     
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
    Font set proof  →  look big  →  All displays                                                     
@@ -75,7 +75,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Switch on Enter                off                                           
    Display All displays           connected                                     
                                                                                 
-   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.     
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected… 
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set proof  →  look big  →  All displays                                 
@@ -133,7 +133,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Input Keyboard 10              connected                                                         
    Input Keyboard 20              connected                                                         
                                                                                                     
-   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.                         
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected part.                
                                                                                                     
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
    Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                                         
@@ -190,7 +190,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Display DP-1                   not connected                                 
    Display DP-2                   not connected                                 
                                                                                 
-   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.     
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected… 
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                     

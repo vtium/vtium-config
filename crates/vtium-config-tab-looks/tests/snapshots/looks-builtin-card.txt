@@ -13,7 +13,7 @@
  Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                         ● all active 
-   The font set names no font file that vtium-config can check.                                     
+   This font set lists no font files that vtium-config can check.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -75,7 +75,7 @@
  Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                     ● all active 
-   The font set names no font file that vtium-config can check.                 
+   This font set lists no font files that vtium-config can check.               
                                                                                 
                                                                                 
                                                                                 
@@ -127,7 +127,7 @@
  Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                         ● all active 
-   The font set names no font file that vtium-config can check.                                     
+   This font set lists no font files that vtium-config can check.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -189,7 +189,7 @@
  Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                     ● all active 
-   The font set names no font file that vtium-config can check.                 
+   This font set lists no font files that vtium-config can check.               
                                                                                 
                                                                                 
                                                                                 

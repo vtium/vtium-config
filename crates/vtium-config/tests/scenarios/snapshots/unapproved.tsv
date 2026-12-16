@@ -1,5 +1,4 @@
 # The walk's snapshots of the TUI's screens that the maintainer has not approved: NAME and why. A listed snapshot is compared, and a difference is reported and fails no run. The row goes when the maintainer approves the snapshot on the picture sheet, and from then on a difference fails.
-any.changes	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 any.filter	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 any.search	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 effects.effect	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
@@ -7,10 +6,12 @@ effects.filter	unapproved since it was written: ADR-1206 D5 calls the TUI's snap
 effects	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 flow.detail.choices	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 flow.detail	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
-flow.detail.typing	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 fonts.font	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 looks.scheme-edit.list	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 looks.scheme-edit	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 looks.scheme-edit.typing	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 settings.section	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 settings	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+any.about	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+flow.new-card	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+help	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)

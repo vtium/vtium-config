@@ -23,8 +23,8 @@
                      │     Picks the choice. A click on the choice already picked keeps it, as      
                      │     [Enter] does.                                                            
                      │                                                                              
-                     │ To select text to copy while vtium-config has the mouse, hold [Shift] and    
-                     │ drag.                                                                        
+                     │ Hold [Shift] and drag to select text while vtium-config controls the mouse.  
+                     │                                                                              
                      │                                                                              
                      │                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -137,8 +137,8 @@
                      │     Picks the choice. A click on the choice already picked keeps it, as      
                      │     [Enter] does.                                                            
                      │                                                                              
-                     │ To select text to copy while vtium-config has the mouse, hold [Shift] and    
-                     │ drag.                                                                        
+                     │ Hold [Shift] and drag to select text while vtium-config controls the mouse.  
+                     │                                                                              
                      │                                                                              
                      │                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────

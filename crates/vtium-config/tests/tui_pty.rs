@@ -1443,7 +1443,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     );
     script::executable(
         &root.join("vtium"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\ncase \"$1 $2\" in\n\"check-config \"*) echo \"$4: checked\"; exit 0 ;;\n\"console status\") cat \"$d/status\"; exit 0 ;;\n\"console enable\")\n  [ -n \"$VTIUM_ROOT\" ] || { echo \"vtium console enable $3 $4: this command needs root, because the command changes systemd units. For example: sudo vtium console enable $3 $4\" >&2; exit 1; }\n  echo \"enable $3 $4\" >> \"$d/ran\"\n  echo \"vtium is enabled in direct mode on VT $4. systemd starts vtium there at the next boot.\"; exit 0 ;;\nesac\nexit 9\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")\ncase \"$1 $2\" in\n\"check-config \"*) echo \"$4: checked\"; exit 0 ;;\n\"console status\") cat \"$d/status\"; exit 0 ;;\n\"console enable\")\n  [ -n \"$VTIUM_ROOT\" ] || { echo \"vtium console enable $3 $4: this command needs root because the command changes systemd units. For example: sudo vtium console enable $3 $4\" >&2; exit 1; }\n  echo \"enable $3 $4\" >> \"$d/ran\"\n  echo \"vtium is enabled in direct mode on VT $4. systemd starts vtium there at the next boot.\"; exit 0 ;;\nesac\nexit 9\n",
     );
     script::executable(
         &bin.join("systemctl"),

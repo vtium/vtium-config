@@ -4,3 +4,4 @@ looks-scheme-edit	unapproved since it was written: ADR-1206 D5 calls the TUI's s
 looks-scheme-edit-typing	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 looks-schemes	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 looks-search	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+looks-font-set-removed	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)

@@ -41,7 +41,7 @@ pub fn line_unreadable(e: &std::io::Error) -> String {
 
 /// A line longer than a line may hold.
 pub fn line_too_long() -> String {
-    format!("This line is longer than {LINE_MAX} bytes, the most a line holds.")
+    format!("This line exceeds the {LINE_MAX} byte limit.")
 }
 
 /// A line whose bytes are not UTF-8.
@@ -52,12 +52,12 @@ pub const LINE_HOLDS_CONTROL: &str = "This line holds a control character other 
 
 /// A macro file larger than a macro may be, `mib` mebibytes.
 pub fn macro_too_large(mib: usize) -> String {
-    format!("The macro is larger than {mib} MiB, the most a macro holds.")
+    format!("The macro exceeds the {mib} MiB size limit.")
 }
 
 /// A macro with more lines than a macro may hold.
 pub fn macro_too_long() -> String {
-    format!("The macro has more than {STEPS_MAX} lines, the most a macro holds.")
+    format!("The macro exceeds the limit of {STEPS_MAX} lines.")
 }
 
 /// A `Set Live` after a step that acts.
@@ -79,16 +79,16 @@ pub const COMMENT_UNREADABLE: &str = "vtium-config cannot read this comment.";
 pub const TYPE_NEEDS_QUOTES: &str = "Type needs its text in quotes, as in Type \"cullet\".";
 
 /// A `Type` whose text holds a tab.
-pub const TYPE_HOLDS_TAB: &str =
-    "The text after Type holds a tab. Press Tab as a key step instead.";
+pub const TYPE_HOLDS_TAB: &str = "Type cannot include a tab. Add a separate Tab key step.";
 
 /// A `Type` whose text is longer than one step types.
 pub fn type_too_long() -> String {
-    format!("The text after Type is longer than {TYPE_MAX} characters, the most one step types.")
+    format!("The text after Type exceeds the limit of {TYPE_MAX} characters per step.")
 }
 
 /// A `Type` whose text holds a character no key types.
-pub const TYPE_UNTYPABLE: &str = "The text after Type holds a character that no key types.";
+pub const TYPE_UNTYPABLE: &str =
+    "The text after Type contains a character that cannot be entered with a keystroke.";
 
 /// What the messages about a quoted text call the text after `Type`.
 pub const QUOTED_TEXT: &str = "text";
@@ -120,7 +120,7 @@ pub const FOR_NEEDS_FIELD: &str =
     "For needs a field in quotes, as in Choose \"mono\" For \"Font set\".";
 
 /// An `Erase` with something after it.
-pub const ERASE_TAKES_NOTHING: &str = "Nothing may follow Erase.";
+pub const ERASE_TAKES_NOTHING: &str = "Erase takes no arguments.";
 
 /// A `Screenshot` with no name, or a name a file cannot have.
 pub fn screenshot_needs_name() -> String {
@@ -175,9 +175,7 @@ pub fn label_holds_tab(what: &str, step: &str) -> String {
 
 /// A `what` after `step` longer than a label may be.
 pub fn label_too_long(what: &str, step: &str) -> String {
-    format!(
-        "The {what} after {step} is longer than {LABEL_MAX} characters, the most a label holds."
-    )
+    format!("The {what} after {step} exceeds the label limit of {LABEL_MAX} characters.")
 }
 
 /// A `what` after `step` with spaces the screen never shows.
@@ -225,7 +223,7 @@ pub fn sleep_too_long(seconds: u64) -> String {
 /// A chord `word` that names the modifier `modifier` twice, each time
 /// with no side.
 pub fn modifier_twice(word: &str, modifier: &str) -> String {
-    format!("{word} names {modifier} more than once.")
+    format!("Duplicate modifier {modifier} in {word}.")
 }
 
 /// A chord `word` that names the modifier `modifier` twice, once with

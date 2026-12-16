@@ -154,7 +154,7 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ vtium-config cannot show effects here, because this terminal sho…
+  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be previe…
   mine.cube  your own           │
  Shaders                        │
   curvature.v… ● active         │

@@ -307,7 +307,7 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
  Save applies a new size to the consoles at once.
 
  Fonts by role                                                                         ● all active
-   The font set names no font file that vtium-config can check.
+   This font set lists no font files that vtium-config can check.
 
 
 
@@ -347,7 +347,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
    Text          │ ○ solarized-black         │                   ● active
    Text          │ ○ solarized-white         │6n.otb             ○ not active  [A] activates the f…
    Text          │ ○ soft-black              │olorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text          │ ○ base16-dark             │                   ✗ missing  [Enter] says why
+   Text          │ ○ base16-dark             │                   ✗ missing  [Enter] Details
                  │ ○ base16-light            │
                  │ ○ custom                  │
                  │ ○ paper                   │
@@ -384,7 +384,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
    Text          │ ○ sepia                │                      ● active
    Text          └────────────────────────┘-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
 
 
 
@@ -537,7 +537,7 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ vtium-config cannot show effects here, because this terminal sho…
+  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be previe…
   mine.cube  your own           │
  Shaders                        │
   curvature.v… ● active         │
@@ -571,7 +571,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
  Color layer, in order
    1  cube       file sepia.cube
 
- Color maps this vtlook names
+ Color maps used by this vtlook
    /etc/vtium/looks/sepia.cube   ● active
 
  Requires   in the file's [requires] section, not shown here yet
@@ -656,7 +656,7 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
   mask.vtshad… ● active         │ │                                                               │
   scanlines.v… ● active         │ │                                                               │
   sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
- Filters                        │ vtium-config cannot show effects here, because this terminal sho…
+ Filters                        │ This terminal cannot display images, so effects cannot be previe…
   gamma       color: CPU+GPU    │
   contrast    color: CPU+GPU    │
   tint        color: CPU+GPU    │
@@ -691,7 +691,7 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  6 changes · 1 font set change                                                                   │
 │                                                                                                  │
-│  A font set names a font that this machine lacks:                                                │
+│  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
 │  If you save anyway, vtium draws the text from the set's other fonts.                            │

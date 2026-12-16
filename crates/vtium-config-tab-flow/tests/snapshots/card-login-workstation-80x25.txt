@@ -12,7 +12,7 @@
    Switch on Enter                off                                           
                                                                                 
    Login: the program that each console of this display group starts.           
-   Press [e] to revise this route and change its parts.                         
+   Press [e] to edit this route.                                                
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set proof  →  look big  →  All displays                                 

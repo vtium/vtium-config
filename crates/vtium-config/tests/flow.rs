@@ -281,7 +281,7 @@ fn an_unfinished_draft_is_written_and_the_command_exits_0() {
     assert_eq!(install.status, 1, "{}{}", install.out, install.err);
     assert_eq!(
         install.err,
-        "vtium-config: nothing installed: the check found problems in draft desk. The draft keeps your changes.\n"
+        format!("vtium-config: {}\n", cw::check_found_problems("desk"))
     );
     assert_eq!(f.installed(), INSTALLED);
     assert!(f.draft().contains("font-name=BAD"));
@@ -781,7 +781,7 @@ fn edit_installs_nothing_when_the_editor_adds_a_bad_line() {
                 "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\nThe check found problems. Edit again? [y/N] ",
                 vtium_settings::Drops::Line
             ),
-            "vtium-config: nothing installed: the check found problems in draft desk. The draft keeps your changes.\n"
+            format!("vtium-config: {}\n", cw::check_found_problems("desk")).as_str()
         )
     );
     assert_eq!(f.installed(), INSTALLED);
@@ -873,7 +873,7 @@ fn a_command_that_cannot_be_used_exits_2_and_changes_nothing() {
     let f = fixture("usage");
     f.desk();
     for (args, says) in [
-        (&["rule", "rm", "9"][..], "no rule 9"),
+        (&["rule", "rm", "9"][..], "Rule 9 does not exist"),
         (&["rule", "add", "input * ->"], "not a valid rule"),
         (
             &["display-group", "set", "nobody", "--consoles", "2"],
@@ -1454,7 +1454,7 @@ fn install_force_skips_no_other_problem() {
         (ran.status, ran.err.as_str()),
         (
             1,
-            "vtium-config: nothing installed: the check found problems in draft desk. The draft keeps your changes.\n"
+            format!("vtium-config: {}\n", cw::check_found_problems("desk")).as_str()
         ),
         "{}",
         ran.out

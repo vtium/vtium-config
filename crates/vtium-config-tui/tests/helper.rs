@@ -430,7 +430,11 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
     assert_eq!(app.shared().found.fonts.waiting().count(), 0);
     assert_eq!(
         app.shared().message.as_ref().map(|m| m.line.as_str()),
-        Some("Read fonts again: no font file came or went.")
+        Some(
+            vtium_config_tui::live::words::fonts_read(0, 0)
+                .line
+                .as_str()
+        )
     );
     let family = described.files()[0].family().expect("a family");
     assert!(

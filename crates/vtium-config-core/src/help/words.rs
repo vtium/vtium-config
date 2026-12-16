@@ -35,7 +35,7 @@ pub const EXIT_FAILED: &str = "The command failed. For install, the draft failed
 pub const EXIT_WRONG_LINE: &str = "The command line is wrong.";
 
 /// Exit status 3, in help exit-status and vtium-config(1): install found that the installed vtium.conf changed after the draft was made.
-pub const EXIT_CHANGED_SINCE: &str = "install did not install the draft, because the installed vtium.conf changed after vtium-config made the draft. update copies that change into the draft. install --overwrite installs the draft over that change. revert starts the draft again from the installed file.";
+pub const EXIT_CHANGED_SINCE: &str = "Installation skipped. The installed vtium.conf changed after the draft was created. Use update to merge those changes into the draft. Use install --overwrite to replace the installed file, or revert to reset the draft to the installed version.";
 
 /// Exit status 4, in help exit-status and vtium-config(1): sudo refused to run apply.
 pub const EXIT_SUDO_REFUSED: &str = "sudo refused to run apply.";

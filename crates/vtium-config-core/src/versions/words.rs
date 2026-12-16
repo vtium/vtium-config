@@ -149,13 +149,13 @@ pub fn failed(why: &str) -> String {
 pub const TRY_HELP: &str = "Try vtium-config --help.";
 
 /// `update` given an argument other than `--dry-run`.
-pub const UPDATE_TAKES: &str = "update takes only --dry-run";
+pub const UPDATE_TAKES: &str = "update accepts only --dry-run";
 
 /// `install --overwrite` given an argument it does not take.
 pub const INSTALL_TAKES: &str = "install takes only --force and --overwrite";
 
 /// `draft rename` given other than two names.
-pub const RENAME_TAKES: &str = "draft rename takes NAME and NEW";
+pub const RENAME_TAKES: &str = "draft rename requires NAME and NEW";
 
 /// The name of the merged side of `update --dry-run`'s diff.
 pub fn after_update(draft: &dyn std::fmt::Display) -> String {

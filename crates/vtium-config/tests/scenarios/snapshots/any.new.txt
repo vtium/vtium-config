@@ -4,10 +4,10 @@
  C┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
  D│ Name    north_                                                                               │  
  ┏│                                                                                              │  
- ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                                          │  
- ┃│         ○ from vtium's defaults: every setting at its default and one look, named default    │  
+ ┃│ Start   ● from the installed configuration in /etc/vtium/vtium.conf                          │  
+ ┃│         ○ from vtium's defaults, with all settings reset and one look named default          │  
  ┗│                                                                                              │  
-  │ workstation keeps its 1 change, not saved, under File › Open.                                │  
+  │ Reopen workstation with 1 unsaved change from File › Open.                                   │  
   └──────────────────────────────────────────────────────────────────────────────────────────────┘┐ 
                               │ panel                        │◄─┬────────│ pci-0:3.3              │ 
                               │ default look · every VT      │  ┆        │ not connected          │ 
@@ -66,10 +66,10 @@
  C┌ New configuration ──────────────────────────────────────────────────── × ┐… 
  D│ Name    north_                                                           │  
  ┏│                                                                          │  
- ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                      │s 
- ┃│         ○ from vtium's defaults: every setting at its default and one l… │  
+ ┃│ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │s 
+ ┃│         ○ from vtium's defaults, with all settings reset and one look n… │  
  ┗│                                                                          │  
-  │ workstation keeps its 1 change, not saved, under File › Open.            │  
+  │ Reopen workstation with 1 unsaved change from File › Open.               │  
   └──────────────────────────────────────────────────────────────────────────┘┐ 
                         │ panel                        │◄─┬──────│ pci-0:3.3  │ 
                         │ default look · every VT      │  ┆      │ not conne… │ 
@@ -118,10 +118,10 @@
  C┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
  D│ Name    north_                                                                               │  
  ┏│                                                                                              │┐ 
- ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                                          ││ 
- ┃│         ○ from vtium's defaults: every setting at its default and one look, named default    ││ 
+ ┃│ Start   ● from the installed configuration in /etc/vtium/vtium.conf                          ││ 
+ ┃│         ○ from vtium's defaults, with all settings reset and one look named default          ││ 
  ┗│                                                                                              │┘ 
- ┌│ lab keeps its 1 change, not saved, under File › Open.                                        │┐ 
+ ┌│ Reopen lab with 1 unsaved change from File › Open.                                           │┐ 
  │└──────────────────────────────────────────────────────────────────────────────────────────────┘│ 
  │ by its connector │ │                                         │        │ USB 2.3                │ 
  └──────────────────┘ │                                         │        └────────────────────────┘ 
@@ -180,10 +180,10 @@
  C┌ New configuration ──────────────────────────────────────────────────── × ┐… 
  D│ Name    north_                                                           │  
  ┏│                                                                          │┐ 
- ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                      ││ 
- ┃│         ○ from vtium's defaults: every setting at its default and one l… ││ 
+ ┃│ Start   ● from the installed configuration in /etc/vtium/vtium.conf      ││ 
+ ┃│         ○ from vtium's defaults, with all settings reset and one look n… ││ 
  ┗│                                                                          │┘ 
- ┌│ lab keeps its 1 change, not saved, under File › Open.                    │┐ 
+ ┌│ Reopen lab with 1 unsaved change from File › Open.                       │┐ 
  │└──────────────────────────────────────────────────────────────────────────┘│ 
  │ by its conn… │ │                                       │      │ USB 2.3    │ 
  └──────────────┘ │                                       │      └────────────┘ 

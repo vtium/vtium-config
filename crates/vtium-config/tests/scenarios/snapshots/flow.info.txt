@@ -7,7 +7,7 @@
    Matched by      *                                                                                
    Where it goes   in display group desk, every VT                                                  
                                                                                                     
- Press [e] to revise this route and change its parts.                                               
+ Press [e] to edit this route.                                                                      
                                                                                                     
                                                                                                     
                                                                                                     
@@ -69,7 +69,7 @@
    Matched by      *                                                            
    Where it goes   in display group desk, every VT                              
                                                                                 
- Press [e] to revise this route and change its parts.                           
+ Press [e] to edit this route.                                                  
                                                                                 
                                                                                 
                                                                                 
@@ -121,7 +121,7 @@
    Matched by      connector:card0/DP-1                                                             
    Where it goes   in display group gpu0, every VT                                                  
                                                                                                     
- Press [e] to revise this route and change its parts.                                               
+ Press [e] to edit this route.                                                                      
                                                                                                     
                                                                                                     
                                                                                                     
@@ -183,7 +183,7 @@
    Matched by      connector:card0/DP-1                                         
    Where it goes   in display group gpu0, every VT                              
                                                                                 
- Press [e] to revise this route and change its parts.                           
+ Press [e] to edit this route.                                                  
                                                                                 
                                                                                 
                                                                                 

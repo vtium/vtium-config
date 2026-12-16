@@ -15,7 +15,7 @@ pub const FONTS_TAKES: &str =
 
 /// Why `fonts` knows nothing of a font set's sources: the font helper did
 /// not answer.
-pub const HELPER_DID_NOT_ANSWER: &str = "the font helper did not answer";
+pub const HELPER_DID_NOT_ANSWER: &str = "the font helper did not respond";
 
 /// The state `fonts` gives a built-in font.
 pub const BUILT_IN: &str = "built in";
@@ -38,7 +38,7 @@ pub fn unknown_sources(why: &str) -> String {
 }
 
 /// `check`'s usage error.
-pub const CHECK_TAKES: &str = "check takes one file";
+pub const CHECK_TAKES: &str = "check requires one file";
 
 /// Why `check` reads nothing: there is no file `file`.
 pub fn no_such_file(file: &str) -> String {
@@ -135,7 +135,7 @@ pub fn bad_layer_name(name: &str, rule: &str) -> String {
 
 /// Why `new-frit` refuses a layer it was given twice.
 pub fn layer_twice(name: &str) -> String {
-    format!("the command names --layer {name} twice")
+    format!("duplicate option --layer {name}")
 }
 
 /// Why `new-frit` refuses a layer whose file at `file` does not exist.
@@ -164,7 +164,8 @@ pub fn names_differ(said: &str, name: &str) -> String {
 }
 
 /// `new-frit --template`'s usage error.
-pub const TEMPLATE_TAKES_NOTHING: &str = "new-frit --template takes no other argument";
+pub const TEMPLATE_TAKES_NOTHING: &str =
+    "--template cannot be combined with other arguments to new-frit";
 
 /// Why `new-frit --from` reads nothing: `file` is not UTF-8 text.
 pub fn not_utf8_text(file: &str) -> String {
@@ -197,14 +198,12 @@ pub fn not_a_font(path: &str, why: &str) -> String {
 /// What `fonts --install-system` says when the same file is installed at
 /// `path` already.
 pub fn already_installed(path: &str) -> String {
-    format!(
-        "This font is already installed as {path}. The two files are the same, so nothing changed."
-    )
+    format!("An identical copy of this font is already installed at {path}. No changes made.")
 }
 
 /// The line over the two files when `fonts --install-system` would replace
 /// another file of the same name.
-pub const DIFFERENT_FILE: &str = "A different file of this name is already installed.";
+pub const DIFFERENT_FILE: &str = "A different file with the same name is already installed.";
 
 /// The installed file's facts, under [`DIFFERENT_FILE`].
 pub fn installed_facts(facts: &str) -> String {
@@ -235,5 +234,5 @@ pub const RUN_IT: &str = "Run this command?";
 /// What `fonts --install-system` says when the person answers no: the
 /// draft of the install stays at `path`.
 pub fn draft_stays(path: &str) -> String {
-    format!("Nothing changed. The draft stays in {path}.")
+    format!("No changes made. The draft is still in {path}.")
 }

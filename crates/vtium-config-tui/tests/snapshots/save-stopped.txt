@@ -12,7 +12,7 @@
 │  1 problem to fix: vtium check-config refuses the file as it is.                                 │
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
 │  To fix it: [Esc] goes back, and [Alt+P] there lists the problems.                               │
-│  To come back later, stop here. The draft keeps your changes.                                    │
+│  You can stop here and resume later. Your changes are still in the draft.                        │
 │  To save anyway, press [Ctrl+S] again. vtium-config asks first.                                  │
 │    If vtium cannot use the file, vtium may fall back to its defaults.                            │
 │    vtium keeps its current configuration if vtium cannot use the file.                           │
@@ -74,7 +74,7 @@
 │  1 problem to fix: vtium check-config refuses the file as it is.             │
 │    Flow  line 9: palette = solarised needs a built-in palette                │
 │  To fix it: [Esc] goes back, and [Alt+P] there lists the problems.           │
-│  To come back later, stop here. The draft keeps your changes.                │
+│  You can stop here and resume later. Your changes are still in the draft.    │
 │  To save anyway, press [Ctrl+S] again. vtium-config asks first.              │
 │    If vtium cannot use the file, vtium may fall back to its defaults.        │
 │    vtium keeps its current configuration if vtium cannot use the file.       │
@@ -127,7 +127,7 @@
 │  1 problem to fix: vtium check-config refuses the file as it is.                                 │
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
 │  To fix it: [Esc] goes back, and [Alt+P] there lists the problems.                               │
-│  To come back later, stop here. The draft keeps your changes.                                    │
+│  You can stop here and resume later. Your changes are still in the draft.                        │
 │  To save anyway, press [Ctrl+S] again. vtium-config asks first.                                  │
 │    If vtium cannot use the file, vtium may fall back to its defaults.                            │
 │    vtium keeps its current configuration if vtium cannot use the file.                           │
@@ -189,7 +189,7 @@
 │  1 problem to fix: vtium check-config refuses the file as it is.             │
 │    Flow  line 9: palette = solarised needs a built-in palette                │
 │  To fix it: [Esc] goes back, and [Alt+P] there lists the problems.           │
-│  To come back later, stop here. The draft keeps your changes.                │
+│  You can stop here and resume later. Your changes are still in the draft.    │
 │  To save anyway, press [Ctrl+S] again. vtium-config asks first.              │
 │    If vtium cannot use the file, vtium may fall back to its defaults.        │
 │    vtium keeps its current configuration if vtium cannot use the file.       │

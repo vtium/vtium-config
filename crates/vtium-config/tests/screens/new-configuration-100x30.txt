@@ -3,10 +3,10 @@
  C┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐
  D│ Name    north_                                                                               │
  ┏│                                                                                              │
- ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                                          │
- ┃│         ○ from vtium's defaults: every setting at its default and one look, named default    │
+ ┃│ Start   ● from the installed configuration in /etc/vtium/vtium.conf                          │
+ ┃│         ○ from vtium's defaults, with all settings reset and one look named default          │
  ┗│                                                                                              │
-  │ workstation keeps its 1 change, not saved, under File › Open.                                │
+  │ Reopen workstation with 1 unsaved change from File › Open.                                   │
   └──────────────────────────────────────────────────────────────────────────────────────────────┘┐
                               │ panel                        │◄─┬────────│ pci-0:3.3              │
                               │ default look · every VT      │  ┆        │ not connected          │

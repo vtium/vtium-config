@@ -101,9 +101,9 @@ pub const NEW_TITLE: &str = "New configuration";
 /// changes not saved, keeps.
 pub fn new_keeps(open: &str, n: usize) -> String {
     match n {
-        0 => format!("{open} stays under File › Open."),
-        1 => format!("{open} keeps its 1 change, not saved, under File › Open."),
-        n => format!("{open} keeps its {n} changes, not saved, under File › Open."),
+        0 => format!("Reopen {open} from File › Open."),
+        1 => format!("Reopen {open} with 1 unsaved change from File › Open."),
+        n => format!("Reopen {open} with {n} unsaved changes from File › Open."),
     }
 }
 
@@ -118,18 +118,18 @@ pub fn start_field(saved: &str) -> String {
 }
 
 /// File › New…'s choice to start from the installed file.
-pub const FROM_SAVED: &str = "from what is saved, /etc/vtium/vtium.conf";
+pub const FROM_SAVED: &str = "from the installed configuration in /etc/vtium/vtium.conf";
 
 /// Beside that choice, greyed, when nothing is installed.
 pub const NOTHING_SAVED: &str = "nothing is saved yet";
 
 /// File › New…'s choice to start from vtium's defaults.
 pub const FROM_DEFAULTS: &str =
-    "from vtium's defaults: every setting at its default and one look, named default";
+    "from vtium's defaults, with all settings reset and one look named default";
 
 /// Why File › New… cannot make a configuration with the name typed.
 pub fn taken(name: &str) -> String {
-    format!("Another configuration has the name {name}.")
+    format!("A configuration named {name} already exists.")
 }
 
 /// The message line when File › Open names a configuration that does not
@@ -142,9 +142,9 @@ pub fn no_such(name: &str) -> String {
 /// `was`, the one open before, keeps its `kept` changes.
 pub fn opened(name: &str, was: &str, kept: usize) -> String {
     match kept {
-        0 => format!("Opened {name}. {was} stays under File › Open."),
-        1 => format!("Opened {name}. {was} keeps its 1 change, not saved."),
-        n => format!("Opened {name}. {was} keeps its {n} changes, not saved."),
+        0 => format!("Opened {name}. Reopen {was} from File › Open."),
+        1 => format!("Opened {name}. {was} still has 1 unsaved change."),
+        n => format!("Opened {name}. {was} still has {n} unsaved changes."),
     }
 }
 
@@ -152,9 +152,9 @@ pub fn opened(name: &str, was: &str, kept: usize) -> String {
 /// open, and `was`, the one open before, keeps its `kept` changes.
 pub fn made(name: &str, was: &str, kept: usize) -> String {
     match kept {
-        0 => format!("Made {name}. {was} stays under File › Open."),
-        1 => format!("Made {name}. {was} keeps its 1 change, not saved."),
-        n => format!("Made {name}. {was} keeps its {n} changes, not saved."),
+        0 => format!("Created {name}. Reopen {was} from File › Open."),
+        1 => format!("Created {name}. {was} still has 1 unsaved change."),
+        n => format!("Created {name}. {was} still has {n} unsaved changes."),
     }
 }
 
@@ -163,8 +163,7 @@ pub const NO_PROBLEMS: &str = "No problems found.";
 
 /// The Problems screen's summary before the check has run on the
 /// configuration as it is now.
-pub const NOT_CHECKED: &str =
-    "No problems listed yet. The check has not run since the last change.";
+pub const NOT_CHECKED: &str = "No results yet. The configuration has changed since the last check.";
 
 /// The Problems screen's heading over the problems that stop Save.
 pub const STOP_HEADING: &str = "Fix these before you save";

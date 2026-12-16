@@ -22,4 +22,4 @@ pub fn unpreviewable(path: &str) -> String {
 }
 
 /// What a font set draws when the font helper gave no answer for it.
-pub const FONT_HELPER_NO_ANSWER: &str = "the font helper did not answer";
+pub const FONT_HELPER_NO_ANSWER: &str = "the font helper did not respond";

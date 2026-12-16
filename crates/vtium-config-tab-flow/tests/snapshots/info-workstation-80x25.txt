@@ -6,7 +6,7 @@
    Matched by      *                                                            
    Where it goes   in display group desk, every VT                              
                                                                                 
- Press [e] to revise this route and change its parts.                           
+ Press [e] to edit this route.                                                  
                                                                                 
                                                                                 
                                                                                 

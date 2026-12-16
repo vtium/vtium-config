@@ -18,8 +18,8 @@ Arguments:
 Options:
   --frit F                  set font-name: the font set, kbd console font or
                             font file the look draws with
-  --size PT                 set font-size, the font size in points; 0 picks a
-                            size to suit each display
+  --size PT                 set font-size in points (0 selects a size
+                            automatically for each display)
   --cell WxH                set cell, the character cell in pixels; a --size
                             other than 0 overrides it
   --min-cell WxH            set min-cell, the smallest cell the look's font
@@ -29,8 +29,8 @@ Options:
   --hinting H               set font-hinting: light or full
   --line-spacing PCT        set font-line-spacing, the space added between
                             lines, in percent of the text height
-  --ligatures L             set font-ligatures: on draws a font's ligatures, and
-                            off draws each character alone
+  --ligatures L             set font-ligatures to on to use ligatures or off to
+                            render characters individually
   --display-depth D         set display-depth: auto, 1, gray4, gray16 or color
   --display-dpi DPI         set display-dpi, the pixel density that turns points
                             into pixels
@@ -52,7 +52,7 @@ Options:
                             show: history, blank or fade
   --vtlook NAME             set vtlook, the file of frame filters the look
                             applies, such as amber
-  --dry-run                 show the change and save nothing
+  --dry-run                 preview changes without saving
   --install                 install the draft after the change
 
 Adds a [look NAME] section to the draft, with one line for each setting that its

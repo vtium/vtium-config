@@ -4,7 +4,7 @@
  Looks                            │ Font set broken                                 used by no look 
    default · built in             │                                                                 
    vt-console · built in          │ removed at the next save                                        
-   builtin · built in             │ No font set of this name is installed or added.                 
+   builtin · built in             │ No font set with this name is installed or added to the draft.  
    big · 1 font missing           │                                                                 
  Font sets                        │ Fonts by role                                                   
    broken · removed at the next … │   vtium-config does not check these fonts. No look uses this f… 
@@ -66,7 +66,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  Looks                    │ Font set broken                     used by no look 
    default · built in     │                                                     
    vt-console · built in  │ removed at the next save                            
-   builtin · built in     │ No font set of this name is installed or added.     
+   builtin · built in     │ No font set with this name is installed or added t… 
    big · 1 font missing   │                                                     
  Font sets                │ Fonts by role                                       
    broken · removed at t… │   vtium-config does not check these fonts. No look… 
@@ -118,7 +118,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
  Looks                            │ Font set set-00                                 used by no look 
    default · built in             │                                                                 
    vt-console · built in          │ removed at the next save                                        
-   builtin · built in             │ No font set of this name is installed or added.                 
+   builtin · built in             │ No font set with this name is installed or added to the draft.  
    card0 · 1 font missing         │                                                                 
    card1 · 1 font missing         │ Fonts by role                                                   
    card2 · 1 font missing         │   vtium-config does not check these fonts. No look uses this f… 
@@ -180,7 +180,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  Looks                    │ Font set set-00                     used by no look 
    default · built in     │                                                     
    vt-console · built in  │ removed at the next save                            
-   builtin · built in     │ No font set of this name is installed or added.     
+   builtin · built in     │ No font set with this name is installed or added t… 
    card0 · 1 font missing │                                                     
    card1 · 1 font missing │ Fonts by role                                       
    card2 · 1 font missing │   vtium-config does not check these fonts. No look… 

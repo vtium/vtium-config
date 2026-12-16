@@ -140,13 +140,13 @@ pub fn activate_line(n: usize) -> String {
 pub const ENTER_FOR_WHICH: &str = "[Enter] says which and why";
 
 /// Beside a font that is missing or fails the trust rule.
-pub const SAYS_WHY: &str = "[Enter] says why";
+pub const SAYS_WHY: &str = "[Enter] Details";
 
 /// Beside a font that Activate activates.
 pub const ACTIVATES_IT: &str = "[A] activates the font";
 
 /// The card's line where its font set names no font file.
-pub const NO_FONT_FILES: &str = "The font set names no font file that vtium-config can check.";
+pub const NO_FONT_FILES: &str = "This font set lists no font files that vtium-config can check.";
 
 /// The card's line for a font built into vtium.
 pub fn built_in_text(name: &str) -> String {
@@ -239,7 +239,7 @@ pub fn renamed(old: &str, new: &str) -> String {
 
 /// The card's title line when its look is gone, as after an undo.
 pub fn look_gone(name: &str) -> String {
-    format!("The look {name} is no longer in the configuration. [Esc] goes back.")
+    format!("The look {name} is no longer in the configuration. Press [Esc] to go back.")
 }
 
 /// Which display groups draw a look, at the right of the look card's
@@ -477,7 +477,7 @@ pub fn does_not_read_why(why: &str) -> String {
 }
 
 /// A font set that the document neither has nor adds.
-pub const NO_SUCH_SET: &str = "No font set of this name is installed or added.";
+pub const NO_SUCH_SET: &str = "No font set with this name is installed or added to the draft.";
 
 /// A font set no look uses, whose fonts the walk did not reach.
 pub const NOT_CHECKED: &str =

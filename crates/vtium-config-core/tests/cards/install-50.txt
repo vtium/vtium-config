@@ -6,12 +6,12 @@ Usage: vtium-config install [--force]
                             [--overwrite]
 
 Options:
-  --force      install a draft that no connected
-               keyboard can type into, and ask
-               nothing
-  --overwrite  install a draft made before the
-               installed file last changed, over
-               that change
+  --force      install without confirmation even
+               if no connected keyboard can
+               provide input
+  --overwrite  overwrite changes to the installed
+               file made since the draft was
+               created
 
 Checks the current draft with vtium check-config,
 then installs the draft with sudo vtium-config

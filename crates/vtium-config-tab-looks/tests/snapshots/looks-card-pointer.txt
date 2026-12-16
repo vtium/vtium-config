@@ -13,7 +13,7 @@
  Save applies a n│ ● vtium's own pictures, from vtium.conf │                                        
                  │ ○ vtium's own pictures                  │                                        
  Fonts by role   └─────────────────────────────────────────┘                       ○ not all active 
-   Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
+   Text           JetBrains Mono                                 ✗ missing  [Enter] Details         
                                                                                                     
                                                                                                     
                                                                                                     
@@ -75,7 +75,7 @@
  Save applies a n│ ● vtium's own pictures, from vtium.conf │                    
                  │ ○ vtium's own pictures                  │                    
  Fonts by role   └─────────────────────────────────────────┘   ○ not all active 
-   Text           JetBrains Mono                   ✗ missing  [Enter] says why  
+   Text           JetBrains Mono                   ✗ missing  [Enter] Details   
                                                                                 
                                                                                 
                                                                                 
@@ -127,7 +127,7 @@
  Save applies a n│ ● vtium's own pictures, from vtium.conf │                                        
                  │ ○ Theme-00                              │                                        
  Fonts by role   │ ○ Theme-05                              │                       ○ not all active 
-   Text          │ ○ Theme-10                              │     ✗ missing  [Enter] says why        
+   Text          │ ○ Theme-10                              │     ✗ missing  [Enter] Details         
                  │ ○ Theme-15                              │                                        
                  │ ○ Theme-20                              │                                        
                  │ ○ Theme-25                              │                                        
@@ -189,7 +189,7 @@
  Save applies a n│ ● vtium's own pictures, from vtium.conf │                    
                  │ ○ Theme-00                              │                    
  Fonts by role   │ ○ Theme-05                              │   ○ not all active 
-   Text          │ ○ Theme-10                              │  [Enter] says why  
+   Text          │ ○ Theme-10                              │  [Enter] Details   
                  │ ○ Theme-15                              │                    
                  │ ○ Theme-20                              │                    
                  │ ○ Theme-25                              │                    

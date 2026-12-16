@@ -21,7 +21,7 @@
                      │            list. On bitmap or outline, on a class and on Active fonts        
                      │            itself, does nothing. A whole group is too wide to activate, and  
                      │            the action bar does not offer [Space] there.                      
-                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            Activate a font, color scheme, color map, shader, or pointer      
                      │            theme.                                                            
                      │            On the command line: vtium-config activate                        
                      │            Deactivate a resource, so that vtium does not use it.             
@@ -135,7 +135,7 @@
                      │            list. On bitmap or outline, on a class and on Active fonts        
                      │            itself, does nothing. A whole group is too wide to activate, and  
                      │            the action bar does not offer [Space] there.                      
-                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            Activate a font, color scheme, color map, shader, or pointer      
                      │            theme.                                                            
                      │            On the command line: vtium-config activate                        
                      │            Deactivate a resource, so that vtium does not use it.             

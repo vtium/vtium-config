@@ -304,7 +304,7 @@ pub const OTHERS_ABOUT: &str = "none goes to a terminal: none is a keyboard or a
 /// The other inputs' list in the breadcrumb, and the place Find gives it.
 pub const OTHERS_CRUMB: &str = "other inputs";
 /// An other input's rule in their list while no rule catches it.
-pub const NO_RULE: &str = "no rule names this input";
+pub const NO_RULE: &str = "no rule matches this input";
 
 /// The rows the other inputs' list leaves out, at its foot.
 pub fn more_others(n: usize) -> String {
@@ -439,7 +439,7 @@ pub const WHERE_IT_GOES: &str = "Where it goes";
 pub const ROAMS: &str = "roams: goes to the active terminal";
 /// The foot of a route's information screen and of its card: how to change
 /// the route.
-pub const REVISE_NOTE: &str = "Press [e] to revise this route and change its parts.";
+pub const REVISE_NOTE: &str = "Press [e] to edit this route.";
 /// The foot of a roaming input's information screen.
 pub const REVISE_ROAMING_NOTE: &str =
     "Press [e] to revise the roaming inputs. Press [a] to add them back.";
@@ -595,7 +595,7 @@ pub fn picked(
     let what = match (display, pointers, roams) {
         (true, _, _) => {
             let name = title.trim_start_matches("the ");
-            format!("Picked the display {name}.")
+            format!("Selected display {name}.")
         }
         (false, true, true) => {
             format!("Picked {title} and {ANY_POINTER_TITLE} as roaming inputs.")

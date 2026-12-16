@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- No automatic fix: pick a font for this role, or install the named font.                            
+ No automatic fix. Choose a font for this role or install the specified font.                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find                           [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- No automatic fix: pick a font for this role, or install the named font.        
+ No automatic fix. Choose a font for this role or install the specified font.   
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find       [q] Quit 
 -- attributes without color --

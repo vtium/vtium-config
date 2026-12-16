@@ -407,7 +407,7 @@ const PAIRS: &[Pair] = &[
             Act("Enter"),
             Act("Expect At any.new"),
             Shows("Name north"),
-            Shows("● from what is saved"),
+            Shows("● from the installed configuration"),
             Act("Enter"),
         ],
         words: &["draft", "new", "north"],

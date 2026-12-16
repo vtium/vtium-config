@@ -11,7 +11,7 @@
    If its display is unplugged │ ● 1 │ the sessions                                                 
    Switch on Enter             │ ○ 2 │                                                              
                                │ ○ 3 │                                                              
-   Press [e] to revise this rou│ ○ 4 │change its parts.                                             
+   Press [e] to edit this route│ ○ 4 │                                                              
                                │ ○ 5 │                                                              
  WHAT THIS DISPLAY GROUP DRAWS │ ○ 6 │                                                              
    Font set proof  →  look big └─────┘ displays                                                     

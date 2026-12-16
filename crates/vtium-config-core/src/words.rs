@@ -67,7 +67,7 @@ pub fn no_route_force() -> String {
 
 /// What `vtium config install` says when the person answers no.
 pub const NO_ROUTE_NOT_INSTALLED: &str =
-    "Nothing installed: you answered no. The draft keeps your changes.";
+    "Installation canceled. Your changes are still in the draft.";
 
 /// Install's question for a draft whose only problem is that it wires no
 /// complete route (ADR-1403 D7).
@@ -92,7 +92,7 @@ pub fn installed(name: &str) -> String {
 /// vtium.
 pub fn installed_reloaded(name: &str, vts: &[u16]) -> String {
     let on = vt_list(vts);
-    format!("Installed draft {name}. vtium applied the draft on {on}, and no session stopped.")
+    format!("Installed draft {name} and applied it on {on}. All sessions continued running.")
 }
 
 /// What `apply` says, as root, before it starts vtium and restarts it
@@ -142,7 +142,7 @@ pub fn own_folder(path: &str) -> String {
 /// draft installs as a system font cannot be installed now: `why` is the
 /// reason, which names the file.
 pub fn install_refused(why: &str) -> String {
-    format!("nothing installed: {why} The draft keeps your changes.")
+    format!("Installation skipped. {why} Your changes are still in the draft.")
 }
 
 /// Why Save installs nothing when a font of the person's own would now go
@@ -175,7 +175,7 @@ pub const HELPER_STOPPED: &str = "the font helper stopped and sent no answer";
 pub const HELPER_SENT_TOO_MUCH: &str = "the font helper sent too much";
 
 /// Why a font helper's answer is refused: it ends before its length says.
-pub const HELPER_CUT_SHORT: &str = "the font helper's answer is not complete";
+pub const HELPER_CUT_SHORT: &str = "the font helper's response is not complete";
 
 /// Why a request did not reach the font helper: writing to it failed.
 pub fn helper_failed_to_write(e: impl Display) -> String {
@@ -232,7 +232,7 @@ pub fn helper_groups(groups: &[u32], uid: u32) -> String {
 
 /// Why a font helper's answer is missing: it took longer than vtium-config
 /// waits.
-pub const HELPER_TOO_SLOW: &str = "the font helper did not answer in time";
+pub const HELPER_TOO_SLOW: &str = "the font helper did not respond in time";
 
 /// Why a font helper's request failed: the helper says why.
 pub fn helper_failed(why: impl Display) -> String {
@@ -241,7 +241,7 @@ pub fn helper_failed(why: impl Display) -> String {
 
 /// Why a font helper's answer is refused: it is not one the request asks
 /// for.
-pub const HELPER_UNEXPECTED: &str = "the font helper sent an unexpected answer";
+pub const HELPER_UNEXPECTED: &str = "unexpected response from the font helper";
 
 /// Why a font helper's answer is refused: its frame is of a kind
 /// vtium-config does not know.
@@ -258,7 +258,7 @@ pub const HELPER_MADE_UNREADABLE: &str =
     "vtium-config cannot read the font helper's description of its glyphs";
 
 /// Why a preview shows nothing: the helper drew no glyph.
-pub const HELPER_DREW_NOTHING: &str = "the font helper drew nothing";
+pub const HELPER_DREW_NOTHING: &str = "the font helper rendered no glyphs";
 
 /// The name a color map's look is read under, which a failure to read it
 /// names.
@@ -271,12 +271,12 @@ pub const TOO_LARGE_FOR_PREVIEW: &str = "this size is larger than the preview ar
 /// Why the Effects tab's picture is not drawn through a vtlook's spatial
 /// filters: the picture the font helper drew holds another count of
 /// pixels than its width and height give.
-pub const PICTURE_NOT_ITS_AREA: &str = "the picture's pixels do not fill its width and height";
+pub const PICTURE_NOT_ITS_AREA: &str = "the pixel count does not match the image dimensions";
 
 /// Why the picture of the console has none: the preview area cannot show
 /// one line of its text at the font's cell, and a sliver of a line would
 /// not show the font.
-pub const NO_LINE_FITS: &str = "the preview area is too small to show one line of text at this size. Make this terminal larger, or choose a smaller size.";
+pub const NO_LINE_FITS: &str = "The preview cannot fit one line at this font size. Enlarge this terminal or reduce the font size.";
 
 // discover.rs: the font files `fonts --files` and the Fonts tab find
 
@@ -387,7 +387,7 @@ pub fn in_catalog(name: &str, path: impl Display) -> String {
 }
 
 /// `use-frit`'s usage error.
-pub const USE_FRIT_TAKES_ONE: &str = "use-frit takes one font set's name";
+pub const USE_FRIT_TAKES_ONE: &str = "use-frit requires one font set name";
 
 /// Why `use-frit` finds no font set named `name`: the `folder` the font
 /// sets are in, and the `built_in` fonts.
@@ -451,7 +451,7 @@ pub const NO_HOME_FOR_ROOT: &str = "vtium-config has nowhere to keep root's draf
 
 /// Why vtium-config keeps no drafts: neither `xdg` nor HOME is set.
 pub fn no_home(xdg: &str) -> String {
-    format!("vtium-config has nowhere to keep its drafts, because neither {xdg} nor HOME is set")
+    format!("vtium-config cannot store drafts because neither {xdg} nor HOME is set")
 }
 
 /// Why vtium-config refuses, under cargo, the real user's store under
@@ -464,8 +464,7 @@ pub fn real_store_under_cargo(home: impl Display) -> String {
 
 /// Why a file in a draft's font set folder is refused: it is not a regular
 /// file.
-pub const NOT_A_REGULAR_CHANGE: &str =
-    "this file is not a font set change, because a font set change is a regular file";
+pub const NOT_A_REGULAR_CHANGE: &str = "font set changes must be regular files";
 
 /// Why a file in a draft's font set folder is refused: its name is not a
 /// font set change's.
@@ -568,7 +567,7 @@ pub fn check_could_not_run(vtium: impl Display, e: impl Display) -> String {
 /// after the draft was made from it, and the commands that settle it.
 pub fn changed_since_draft(path: impl Display, name: &str) -> String {
     format!(
-        "Nothing installed: {path} changed after vtium-config made draft {name} from that file. To copy that change into the draft, run vtium config update. To install the draft over that change, run vtium config install --overwrite. To start again from the installed file, run vtium config revert."
+        "Installation skipped. {path} changed after draft {name} was created. Run vtium config update to merge the changes into the draft. Run vtium config install --overwrite to replace the installed file, or vtium config revert to reset the draft to the installed version."
     )
 }
 
@@ -576,7 +575,7 @@ pub fn changed_since_draft(path: impl Display, name: &str) -> String {
 /// `path`, which `by` still uses.
 pub fn not_removed_in_use(path: impl Display, by: &str) -> String {
     format!(
-        "nothing installed: the draft removes {path}, but {by} still uses that font set. The draft keeps your changes."
+        "Installation skipped. The draft removes {path}, but {by} still uses that font set. Your changes are still in the draft."
     )
 }
 
@@ -584,7 +583,7 @@ pub fn not_removed_in_use(path: impl Display, by: &str) -> String {
 /// files it cannot install.
 pub fn font_set_folder_refused(name: &str) -> String {
     format!(
-        "nothing installed: draft {name} has a font set change that vtium-config cannot read or install. The draft keeps your changes."
+        "Installation skipped. vtium-config cannot read or install a font set change in draft {name}. Your changes are still in the draft."
     )
 }
 
@@ -592,7 +591,7 @@ pub fn font_set_folder_refused(name: &str) -> String {
 /// it cannot install.
 pub fn scheme_refused(name: &str) -> String {
     format!(
-        "nothing installed: draft {name} has a color scheme change that vtium-config cannot install. The draft keeps your changes."
+        "Installation skipped. vtium-config cannot install a color scheme change in draft {name}. Your changes are still in the draft."
     )
 }
 
@@ -600,7 +599,7 @@ pub fn scheme_refused(name: &str) -> String {
 /// the draft.
 pub fn check_found_problems(name: &str) -> String {
     format!(
-        "nothing installed: the check found problems in draft {name}. The draft keeps your changes."
+        "Installation skipped. Draft {name} failed validation. Your changes are still in the draft."
     )
 }
 
@@ -614,7 +613,7 @@ pub fn batch_replaced(why: &str, name: &str) -> String {
 
 /// What `install` says of a draft that changes nothing.
 pub fn nothing_to_install(name: &str) -> String {
-    format!("Nothing to install: draft {name} is the same as the installed vtium.conf.")
+    format!("Draft {name} already matches the installed vtium.conf. Nothing to install.")
 }
 
 /// Why `install` cannot run the privileged step through sudo: `shown` is
@@ -647,7 +646,7 @@ pub fn unrecorded(path: impl Display, why: &str) -> String {
 /// The note an install gives when the draft removes a font set that no
 /// installed font set is.
 pub fn removes_nothing(name: &str, font_set: &str) -> String {
-    format!("Draft {name} removes nothing: no installed font set has the name {font_set}.")
+    format!("Draft {name} requests removal of {font_set}, but that font set is not installed.")
 }
 
 /// How many font set changes wait beside a draft, on the state line.
@@ -659,16 +658,16 @@ pub fn font_set_changes(n: usize) -> String {
 }
 
 /// Why an install runs nothing: it was given no command to run.
-pub const NO_INSTALL_COMMAND: &str = "no command to install with";
+pub const NO_INSTALL_COMMAND: &str = "no installation command specified";
 
 /// Why an install installs nothing: sudo refused to run the privileged
 /// step.
-pub const SUDO_REFUSED: &str = "Nothing installed: sudo refused to run vtium-config apply. The draft keeps your changes. Run vtium config install again, or run that command as root.";
+pub const SUDO_REFUSED: &str = "Nothing installed: sudo refused to run vtium-config apply. Your changes are still in the draft. Run vtium config install again, or run that command as root.";
 
 /// Why an install installs nothing: the installed vtium.conf changed while
 /// it ran.
 pub const CHANGED_DURING_INSTALL: &str =
-    "nothing installed: the installed vtium.conf changed during the install";
+    "Installation stopped because the installed vtium.conf changed during installation.";
 
 /// Why an install failed: the privileged step could not write every file,
 /// and its lines above name each.
@@ -678,18 +677,20 @@ pub const NOT_EVERY_FILE_WRITTEN: &str =
 /// Why `vtium config install` installed nothing when the trial on VT
 /// `vt` went back, as Save's last screen says it.
 pub fn trial_went_back(vt: u16) -> String {
-    format!("nothing installed: the live trial on VT {vt} went back. The draft keeps your changes")
+    format!(
+        "Installation canceled. vtium restored the previous configuration on VT {vt}. Your changes are still in the draft."
+    )
 }
 
 /// Why `vtium config install` installed nothing when the vtium the trial
 /// ran on refused it, as Save's last screen says it: `why`, the answer in
 /// words ([`trial_said`]).
 pub fn trial_refused(why: &str) -> String {
-    format!("nothing installed: the draft keeps your changes. {why}")
+    format!("Installation skipped. Your changes are still in the draft. {why}")
 }
 
 /// Why an install installs nothing: the privileged step refused the draft.
-pub const APPLY_REFUSED: &str = "apply refused the draft. The draft keeps your changes";
+pub const APPLY_REFUSED: &str = "apply rejected the draft. Your changes are still in the draft";
 
 // vts.rs: enabling vtium on the VTs its heads name, and starting it there
 
@@ -755,13 +756,13 @@ pub fn mode_chosen(mode: crate::vts::Mode, chosen: crate::vts::Chosen) -> String
     };
     match chosen {
         Chosen::Shared => format!(
-            "vtium-config enables vtium there in {mode}, because vtium uses {mode} on the VTs where vtium is enabled now:"
+            "vtium-config enables vtium there in {mode} because vtium uses {mode} on the VTs where vtium is enabled now:"
         ),
         Chosen::NoVt => format!(
             "vtium-config enables vtium there in {mode}, because vtium is not enabled on any VT yet:"
         ),
         Chosen::Mixed => format!(
-            "vtium-config enables vtium there in {mode}, because vtium uses direct mode on some VTs and seat mode on others:"
+            "vtium-config enables vtium there in {mode} because vtium uses direct mode on some VTs and seat mode on others:"
         ),
     }
 }
@@ -800,7 +801,7 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
         Answer::Ok(waits) => {
             let waiting = Waiting::of(waits);
             let mut lines = vec![format!(
-                "vtium on VT {vt} reloaded the new files. No session stopped."
+                "vtium reloaded the new files on VT {vt}. All sessions continued running."
             )];
             if !waiting.next_session.is_empty() {
                 let keys = key_list(&waiting.next_session);
@@ -831,13 +832,13 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
             "vtium on VT {vt} did not reload, because vtium.conf states an open policy, but vtium runs a closed policy now. vtium there keeps its current configuration."
         ),
         Answer::TrialRunning => format!(
-            "vtium on VT {vt} did not reload, because a live trial runs there. Install again after the live trial ends."
+            "vtium could not reload on VT {vt} during a live trial. Try installing again when the trial ends."
         ),
         Answer::NotAllowed => format!(
             "vtium on VT {vt} refused to reload. vtium takes this request only from root, from its own user, and from a user who is logged in on one of its consoles."
         ),
         Answer::UnknownRequest => {
-            format!("vtium on VT {vt} does not know the request to reload.")
+            format!("vtium on VT {vt} does not recognize the reload request.")
         }
         Answer::Kept
         | Answer::NoCandidate
@@ -860,25 +861,25 @@ pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
     use vtium_settings::control::Answer;
     match answer {
         Answer::Kept => format!(
-            "vtium on VT {vt} keeps the new configuration, because a person pressed [k] at the machine."
+            "vtium kept the new configuration on VT {vt}. Someone pressed [k] at the console."
         ),
         Answer::Reverted => format!(
-            "vtium on VT {vt} went back to its earlier configuration. A person pressed a key other than [k], or pressed no key in time."
+            "vtium restored the previous configuration on VT {vt}. Someone pressed a key other than [k], or the confirmation timed out."
         ),
         Answer::NoCandidate => format!(
-            "vtium on VT {vt} found no configuration that it trusts for a live trial. No configuration is staged, or a user other than root can change the staged one. vtium changed nothing."
+            "vtium could not start a live trial on VT {vt}. Either no configuration is staged or someone other than root can modify it. No changes made."
         ),
         Answer::CandidateInvalid => format!(
-            "vtium on VT {vt} did not try the new configuration. The new configuration has an error, or states an open policy while vtium runs a closed policy. vtium there keeps its current configuration."
+            "vtium kept the current configuration on VT {vt}. The proposed configuration contains an error or requests an open policy while the closed policy is active. The live trial did not start."
         ),
-        Answer::TrialRunning => format!(
-            "vtium did not start a live trial on VT {vt}, because a live trial already runs there. Try again after that live trial ends."
-        ),
+        Answer::TrialRunning => {
+            format!("A live trial is already running on VT {vt}. Try again when it ends.")
+        }
         Answer::NoTrial => {
-            format!("No live trial runs on VT {vt}, so there was nothing to revert.")
+            format!("No live trial is running on VT {vt}. There is nothing to revert.")
         }
         Answer::NoSupervisor => format!(
-            "vtium on VT {vt} did not try the new configuration. The new configuration states a closed policy. Only a restart of vtium can go back to the open policy that runs now. vtium found no service manager that can restart vtium. vtium counts a service manager that vtium does not know by name as none."
+            "vtium could not start a live trial on VT {vt}. The new configuration uses a closed policy. Restoring the current open policy requires a restart, and vtium found no supported service manager to restart it."
         ),
         Answer::Ok(_)
         | Answer::NotApplied(_)
@@ -900,10 +901,10 @@ pub fn restart_because(vt: u16, reload: &crate::vts::Reload) -> String {
             format!("On VT {vt}, the change to {keys} applies only after vtium restarts.")
         }
         Reload::Answered(Answer::NotApplied(Reason::ClosedPolicy)) => format!(
-            "On VT {vt}, only a restart of vtium changes the closed policy that runs now to the open policy of the new file."
+            "Restart vtium on VT {vt} to switch from the current closed policy to the open policy in the new file."
         ),
         Reload::Answered(_) | Reload::Unanswered => {
-            format!("On VT {vt}, only a restart makes sure that vtium runs with the new file.")
+            format!("Restart vtium on VT {vt} to make sure it uses the new file.")
         }
     }
 }
@@ -913,7 +914,7 @@ pub fn restart_because(vt: u16, reload: &crate::vts::Reload) -> String {
 /// the restart.
 pub fn restart_old(vts: &[u16]) -> String {
     let on = vt_list(vts);
-    format!("vtium on {on} cannot reload, so only a restart applies the new file there.")
+    format!("vtium cannot reload on {on}. Restart it there to apply the new file.")
 }
 
 /// Keys as a person reads them: "login", "login and term", or "login,
@@ -1228,7 +1229,7 @@ pub fn draft_under(dir: impl Display, e: impl Display) -> String {
 /// What the Fonts tab's facts and detail say of a proportional font, and
 /// the form for a font set when one fills its text role: the console
 /// draws such a font in its grid, so the text looks uneven.
-pub const PROPORTIONAL: &str = "Proportional: text in this font looks uneven, because the console draws each character in its own grid cell.";
+pub const PROPORTIONAL: &str = "Proportional: text in this font looks uneven because the console draws each character in its own grid cell.";
 
 #[cfg(test)]
 mod tests {

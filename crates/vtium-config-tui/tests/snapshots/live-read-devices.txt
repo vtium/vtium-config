@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Read devices again: connected HDMI-A-9.                                                            
+ Device scan complete. Newly connected devices: HDMI-A-9.                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- Read devices again: connected HDMI-A-9.                                        
+ Device scan complete. Newly connected devices: HDMI-A-9.                       
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Read devices again: connected HDMI-A-9.                                                            
+ Device scan complete. Newly connected devices: HDMI-A-9.                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- Read devices again: connected HDMI-A-9.                                        
+ Device scan complete. Newly connected devices: HDMI-A-9.                       
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --

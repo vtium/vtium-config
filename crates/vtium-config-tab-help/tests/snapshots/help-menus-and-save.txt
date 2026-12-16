@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 46  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 45  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
@@ -16,17 +16,17 @@
                      │                 /etc/vtium/vtium.conf. [Ctrl+S] there saves.                 
                      │                 Check the draft and install it as /etc/vtium/vtium.conf.     
                      │                 On the command line: vtium-config install                    
-                     │   [Ctrl+Z]      Undoes the last change, and says what it undid. With nothing 
-                     │                 to undo, says so.                                            
+                     │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
+                     │                 there is nothing to undo.                                    
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
                      │                 first: [s] saves them and then quits, [q] quits and the      
                      │                 draft keeps them, and [Esc] stays. With nothing unsaved, it  
                      │                 quits at once.                                               
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
-                     │   [2]           Goes straight to the Effects tab.                            
-                     │   [3]           Goes straight to the Looks tab.                              
-                     │   [4]           Goes straight to the Flow tab.                               
+                     │   [2]           Opens the Effects tab.                                       
+                     │   [3]           Opens the Looks tab.                                         
+                     │   [4]           Opens the Flow tab.                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -82,8 +82,8 @@
                   │                 Check the draft and install it as           
                   │                 /etc/vtium/vtium.conf.                      
                   │                 On the command line: vtium-config install   
-                  │   [Ctrl+Z]      Undoes the last change, and says what it    
-                  │                 undid. With nothing to undo, says so.       
+                  │   [Ctrl+Z]      Undoes the last change and identifies it,   
+                  │                 or reports that there is nothing to undo.   
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 46  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 45  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
@@ -130,17 +130,17 @@
                      │                 /etc/vtium/vtium.conf. [Ctrl+S] there saves.                 
                      │                 Check the draft and install it as /etc/vtium/vtium.conf.     
                      │                 On the command line: vtium-config install                    
-                     │   [Ctrl+Z]      Undoes the last change, and says what it undid. With nothing 
-                     │                 to undo, says so.                                            
+                     │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
+                     │                 there is nothing to undo.                                    
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
                      │                 first: [s] saves them and then quits, [q] quits and the      
                      │                 draft keeps them, and [Esc] stays. With nothing unsaved, it  
                      │                 quits at once.                                               
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
-                     │   [2]           Goes straight to the Effects tab.                            
-                     │   [3]           Goes straight to the Looks tab.                              
-                     │   [4]           Goes straight to the Flow tab.                               
+                     │   [2]           Opens the Effects tab.                                       
+                     │   [3]           Opens the Looks tab.                                         
+                     │   [4]           Opens the Flow tab.                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -196,8 +196,8 @@
                   │                 Check the draft and install it as           
                   │                 /etc/vtium/vtium.conf.                      
                   │                 On the command line: vtium-config install   
-                  │   [Ctrl+Z]      Undoes the last change, and says what it    
-                  │                 undid. With nothing to undo, says so.       
+                  │   [Ctrl+Z]      Undoes the last change and identifies it,   
+                  │                 or reports that there is nothing to undo.   
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --

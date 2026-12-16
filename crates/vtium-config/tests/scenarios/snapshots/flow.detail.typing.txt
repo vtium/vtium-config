@@ -4,7 +4,7 @@
  Flow › HDMI-A-2                                                                                    
                                                                                                     
  DISPLAY PART  HDMI-A-2                                                                             
-   Label     _                          [Enter] keeps it; blank removes it                          
+   Label     _                          [Enter] Accept   Leave blank to remove                      
                                                                                                     
  CHOOSE WHICH DISPLAYS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one       
    ○ All displays   every display, connected now or later                                           
@@ -66,7 +66,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  Flow › HDMI-A-2                                                                
                                                                                 
  DISPLAY PART  HDMI-A-2                                                         
-   Label     _                          [Enter] keeps it; blank removes it      
+   Label     _                          [Enter] Accept   Leave blank to remove  
                                                                                 
  CHOOSE WHICH DISPLAYS THIS PART MATCHES  from the widest to the narrowest; [E… 
    ○ All displays   every display, connected now or later                       
@@ -118,7 +118,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  Flow › Keyboard 09                                                                                 
                                                                                                     
  INPUT PART  Keyboard 09                                                                            
-   Label     _                          [Enter] keeps it; blank removes it                          
+   Label     _                          [Enter] Accept   Leave blank to remove                      
                                                                                                     
  CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one         
    ○ All keyboards         every keyboard, connected now or later                                   
@@ -180,7 +180,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  Flow › Keyboard 09                                                             
                                                                                 
  INPUT PART  Keyboard 09                                                        
-   Label     _                          [Enter] keeps it; blank removes it      
+   Label     _                          [Enter] Accept   Leave blank to remove  
                                                                                 
  CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Ent… 
    ○ All keyboards         every keyboard, connected now or later               

@@ -9,28 +9,28 @@ Your draft, the copy of vtium.conf that commands change:
   install        check the draft and install it as /etc/vtium/vtium.conf
   get            show a setting's value in the draft
   set            change a setting in the draft
-  revert         throw away the draft's changes
-  new            start the draft over from the defaults
+  revert         discard changes to the draft
+  new            reset the draft to the default configuration
   edit           edit the draft in your editor
-  update         bring a change made to the installed vtium.conf into the draft
+  update         merge changes from the installed vtium.conf into the draft
 Display groups, rules and looks:
   rule           add, change, move or delete a rule
   display-group  add, change or delete a display group
   look           add, change or delete a look
 Drafts and snapshots:
-  draft          list, make, switch, rename or delete drafts
-  history        list the snapshots: the earlier vtium.conf files that installs
-                 replaced
-  restore        copy a snapshot into the draft; --apply installs it
+  draft          list, create, switch between, rename, or delete drafts
+  history        list snapshots of vtium.conf from previous installations
+  restore        copy a snapshot into the draft and optionally install it with
+                 --apply
   library        keep looks, display groups and rules outside any draft
 Fonts and resources:
-  fonts          list the font sets and built-in fonts, and the font files that
-                 each one lacks
+  fonts          list font sets and built-in fonts, including any missing font
+                 files
   check          check a font set (NAME.vtfrit) or a vtium.conf
-  new-frit       make a font set from fonts, in your draft
-  remove-frit    remove a font set, in your draft
-  activate       let vtium use a font, color scheme, color map, shader or
-                 pointer theme
+  new-frit       create a font set in your draft from the specified fonts
+  remove-frit    remove a font set from your draft
+  activate       activate a font, color scheme, color map, shader, or pointer
+                 theme
   deactivate     deactivate a resource, so that vtium does not use it
   active         list the resources vtium may use, with the draft's changes
   preview        show a preview of each font, as an image if this terminal
@@ -38,9 +38,8 @@ Fonts and resources:
   use-frit       switch this vtium console to a font set or built-in font
 More:
   tui            open the full-screen tool
-  report         collect what a bug report needs into one document
-  completion     print the script that completes vtium-config's commands in a
-                 shell
+  report         collect diagnostic information for a bug report
+  completion     print a shell completion script for vtium-config
 
 vtium-config COMMAND help shows a command's help card.
 vtium-config help options, help exit-status and help about show the rest.

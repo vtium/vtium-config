@@ -123,7 +123,7 @@ A problem also offers its fix where it shows on its own screen: on a look's card
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
 
 
 
@@ -380,7 +380,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · 1 change to the active fonts                                                         │
 │                                                                                                  │
-│  A font set names a font that this machine lacks:                                                │
+│  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
 │  If you save anyway, vtium draws the text from the set's other fonts.                            │

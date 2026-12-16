@@ -3,7 +3,7 @@
  Flow › other inputs
 
  OTHER INPUTS   none goes to a terminal: none is a keyboard or a pointer
-   Power Button    no rule names this input
+   Power Button    no rule matches this input
 
 
 

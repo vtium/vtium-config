@@ -2,7 +2,7 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                    workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Problems                                                                                           
- No problems listed yet. The check has not run since the last change.                               
+ No results yet. The configuration has changed since the last check.                                
                                                                                                     
                                                                                                     
                                                                                                     
@@ -64,7 +64,7 @@ bbbbbbbbb.......................................................................
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Problems                                                                       
- No problems listed yet. The check has not run since the last change.           
+ No results yet. The configuration has changed since the last check.            
                                                                                 
                                                                                 
                                                                                 
@@ -116,7 +116,7 @@ bbbbbbbbb.......................................................................
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Problems                                                                                           
- No problems listed yet. The check has not run since the last change.                               
+ No results yet. The configuration has changed since the last check.                                
                                                                                                     
                                                                                                     
                                                                                                     
@@ -178,7 +178,7 @@ bbbbbbbbb.......................................................................
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Problems                                                                       
- No problems listed yet. The check has not run since the last change.           
+ No results yet. The configuration has changed since the last check.            
                                                                                 
                                                                                 
                                                                                 

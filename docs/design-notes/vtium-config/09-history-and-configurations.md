@@ -236,7 +236,7 @@ vtium-config writes the new configuration to its drafts folder as soon as New ma
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-Then the person makes travel from what is saved. A copy of the installed file holds no change, so its top row shows its name and its problems with no ●. The message row says where kiosk-test's changes wait: `Made travel. kiosk-test keeps its 34 changes, not saved.` On travel's Looks tab, the person gives My-Look 14 pt for the train, which writes travel's draft.
+Then the person makes travel from what is saved. A copy of the installed file holds no change, so its top row shows its name and its problems with no ●. The message row says where kiosk-test's changes wait: `Created travel. kiosk-test still has 34 unsaved changes.` On travel's Looks tab, the person gives My-Look 14 pt for the train, which writes travel's draft.
 
 ## Opening and managing configurations
 

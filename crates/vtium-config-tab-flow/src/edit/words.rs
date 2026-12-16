@@ -45,9 +45,10 @@ pub const NONE_REVISED: &str =
 /// configuration without it.
 pub const REVISED_DROPPED: &str = "Took the revised route out of the configuration.";
 /// The message line for `a` when the roaming inputs are as they were.
-pub const SAME_ACTIVE: &str = "No change: these inputs roam already.";
+pub const SAME_ACTIVE: &str = "These inputs are already set to roam.";
 /// The message line for `a` when the route to Nowhere is as it was.
-pub const SAME_NONE: &str = "No change: these displays are off and these inputs set aside already.";
+pub const SAME_NONE: &str =
+    "These displays are already off and these inputs are already set aside.";
 /// The message line once `a` has put the roaming inputs back.
 pub const ACTIVE_BACK: &str = "The roaming inputs are in CONFIGURATION.";
 /// The message line once `a` has put the route to Nowhere back.
@@ -69,7 +70,7 @@ pub fn path_added(head: &str) -> String {
 /// What `a` says when the configuration holds the route already.
 pub fn same_path(head: &str) -> String {
     let group = crate::words::terminal(&quoted(head));
-    format!("No change: {group} has this route already.")
+    format!("This route is already assigned to {group}.")
 }
 
 /// Why `a` refuses a route whose parts another route holds with another
@@ -88,7 +89,7 @@ pub fn display_off(display: &str) -> String {
 /// Why a display group cannot take the name `name`, taken by another.
 pub fn name_taken(name: &str) -> String {
     let name = quoted(name);
-    format!("Another display group has the name {name}. Choose another name.")
+    format!("Display group {name} already exists. Choose another name.")
 }
 
 /// Why no display group can take the name `name`.
@@ -171,7 +172,7 @@ pub const CONNECTED: &str = "connected";
 pub const DEFAULT_LOOK: &str = "default look";
 /// The foot of the new route's card: how its parts join and leave.
 pub const NEW_PATH_NOTE: &str =
-    "[Space] in PARTS adds a part. [Enter] on a part here takes the part out.";
+    "Press [Space] in PARTS to add a part or [Enter] here to remove the selected part.";
 /// The message line for Enter on the VTs line of a route's card.
 pub const VTS_READ_ONLY: &str = "Press [e] to revise the route and change the VTs.";
 /// Beside the Name line while it is highlighted.
@@ -183,19 +184,19 @@ pub const SWITCH_ABOUT: &str =
     "Switch on Enter: [Enter] on a keyboard of this route switches to its VT.";
 /// Beside Switch on Enter while the policy is closed. Each of these lines
 /// says "does nothing", because effect names a filter on vtium's screens.
-pub const SWITCH_CLOSED: &str = "Does nothing while the policy is closed.";
+pub const SWITCH_CLOSED: &str = "Unavailable while the policy is closed.";
 /// Beside Switch on Enter while the display group is isolated.
 pub const SWITCH_ISOLATED: &str =
-    "Does nothing: this display group is isolated and switches no VT.";
+    "Unavailable because this display group is isolated and cannot switch VTs.";
 /// Beside Switch on Enter while a route's display group runs on every VT.
 pub const SWITCH_EVERY_VT: &str =
-    "Does nothing: the display group is on every VT. Press [e] and choose a VT.";
+    "This group uses all VTs. Press [e] and select a VT to use Switch on Enter.";
 /// Beside Switch on Enter while the new route's display group runs on
 /// every VT.
 pub const SWITCH_EVERY_VT_NEW: &str =
-    "Does nothing: the display group is on every VT. Choose a VT above.";
+    "This group uses all VTs. Select a VT above to use Switch on Enter.";
 /// Beside Switch on Enter while the display group's VT is past 12.
-pub const SWITCH_PAST_12: &str = "Does nothing: [Enter] switches only to VTs 1 to 12.";
+pub const SWITCH_PAST_12: &str = "[Enter] can only switch to VTs 1 through 12.";
 /// Why the card refuses an empty login command.
 pub const LOGIN_EMPTY: &str = "The login command is empty. Type the full path of a program.";
 /// Why the card refuses a login command that holds `#`.
@@ -396,7 +397,7 @@ pub fn part_made(title: &str) -> String {
 /// A typed value that holds a mark a rule's match cannot.
 pub fn typed_bad_mark(typed: &str) -> String {
     let typed = quoted(typed);
-    format!("The value {typed} holds # or ->. Type the value alone.")
+    format!("The value {typed} contains # or ->. Enter only the value.")
 }
 
 /// A typed value vtium.conf cannot read, by the picker's match key: what
@@ -420,7 +421,7 @@ pub fn typed_refused(key: &str) -> &'static str {
 // labels
 
 /// Beside the label's editor: what Enter and a blank label do.
-pub const LABEL_HINT: &str = "[Enter] keeps it; blank removes it";
+pub const LABEL_HINT: &str = "[Enter] Accept   Leave blank to remove";
 /// The message line once a blank label has removed the part's label.
 pub const LABEL_REMOVED: &str = "This part has no label now.";
 /// Why the label's editor refuses a label that starts with `#`.

@@ -25,6 +25,6 @@
    vtium's own pictures           │ ││ plan.txt │ 1.8 KiB  │                                      │
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘
    stray                          │ Save applies a new size to the consoles at once.
- Font set proof names JetBrains Mono, which is not installed. Use big anyway?
+ Font JetBrains Mono in font set proof is not installed. Use big anyway?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Use anyway  [f] Go to the font set  [Esc] Cancel

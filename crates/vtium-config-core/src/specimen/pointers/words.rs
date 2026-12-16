@@ -30,4 +30,4 @@ pub fn helper_failed(e: &dyn std::fmt::Display) -> String {
 }
 
 /// A frame of the font helper that no pointer request expects.
-pub const UNEXPECTED: &str = "the font helper sent an unexpected answer";
+pub const UNEXPECTED: &str = "unexpected response from the font helper";

@@ -13,7 +13,7 @@
  Save applies a n│ ○ vga                     │ce.                                                   
                  │ ○ nord                    │                                                      
  Fonts by role   │ ○ solarized               │                                     ○ not all active 
-   Text          │ ○ solarized-black         │                   ✗ missing  [Enter] says why        
+   Text          │ ○ solarized-black         │                   ✗ missing  [Enter] Details         
                  │ ○ solarized-white         │                                                      
                  │ ○ soft-black              │                                                      
                  │ ○ base16-dark             │                                                      
@@ -75,7 +75,7 @@
  Save applies a n│ ○ vga                     │ce.                               
                  │ ○ nord                    │                                  
  Fonts by role   │ ○ solarized               │                 ○ not all active 
-   Text          │ ○ solarized-black         │     ✗ missing  [Enter] says why  
+   Text          │ ○ solarized-black         │     ✗ missing  [Enter] Details   
                  │ ○ solarized-white         │                                  
                  │ ○ soft-black              │                                  
                  │ ○ base16-dark             │                                  
@@ -127,7 +127,7 @@
  Save applies a n│ ○ vga                      │e.                                                   
                  │ ○ nord                     │                                                     
  Fonts by role   │ ○ solarized                │                                    ○ not all active 
-   Text          │ ○ solarized-black          │                  ✗ missing  [Enter] says why        
+   Text          │ ○ solarized-black          │                  ✗ missing  [Enter] Details         
                  │ ○ solarized-white          │                                                     
                  │ ○ soft-black               │                                                     
                  │ ○ base16-dark              │                                                     
@@ -189,7 +189,7 @@
  Save applies a n│ ○ vga                      │e.                               
                  │ ○ nord                     │                                 
  Fonts by role   │ ○ solarized                │                ○ not all active 
-   Text          │ ○ solarized-black          │    ✗ missing  [Enter] says why  
+   Text          │ ○ solarized-black          │    ✗ missing  [Enter] Details   
                  │ ○ solarized-white          │                                 
                  │ ○ soft-black               │                                 
                  │ ○ base16-dark              │                                 

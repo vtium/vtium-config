@@ -676,7 +676,7 @@ mod tests {
     fn a_rule_number_past_the_last_is_a_usage_error() {
         let e = rule_rm(DESK, 9).unwrap_err();
         assert_eq!(e.code(), 2);
-        assert!(e.text().contains("no rule 9"), "{}", e.text());
+        assert!(e.text().contains("Rule 9 does not exist"), "{}", e.text());
     }
 
     #[test]
