@@ -15,7 +15,7 @@
  ┃ DP-4         ┃━┛                                       ├──────│ Mouse 39   │ 
  ┃ by its conn… ┃                                         │      │ USB 5.8    │ 
  ┗━━━━━━━━━━━━━━┛                                         ↓ Mou… └────────────┘ 
- ↓ 1 more path ──────────────────────────────────────────────────────────────── 
+ ↓ 1 more route ─────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
  ║ Display ║            ║ Display group                ║         ║ Input   ║    

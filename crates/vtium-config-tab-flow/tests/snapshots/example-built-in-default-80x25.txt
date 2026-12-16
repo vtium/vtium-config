@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to th… 
  DISPLAYS               DISPLAY GROUPS                           INPUTS         
- vtium's built-in default: all displays show the console, and every input type… 
+ vtium's built-in default: all displays and input devices go to the console.    
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐                        
  ┃ All displays ┃━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄roaming inputs 
  ┃ every displ… ┃       │ default look · every VT      │                        
@@ -10,12 +10,12 @@
                                                                                 
                         ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐ 
  ROAMING                ┆ Active terminal              ┆◄┄┬┄┄┄┄┄┄│ All keybo… │ 
- These inputs type      ┆ the terminal on screen       ┆  ┆      │ every key… │ 
- into the active        └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆      └────────────┘ 
+ These input devices    ┆ the terminal on screen       ┆  ┆      │ every key… │ 
+ go to the active       └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆      └────────────┘ 
  terminal.                                                ┆      ┌────────────┐ 
                                                           └┄┄┄┄┄┄│ All mice … │ 
                                                                  │ mice, tou… │ 
- ↓ 1 more path ──────────────────────────────────────────────────────────────── 
+ ↓ 1 more route ─────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
  ║ Display ║            ║ Display group                ║         ║ Input   ║    

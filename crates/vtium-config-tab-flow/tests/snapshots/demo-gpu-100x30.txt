@@ -23,8 +23,8 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  PARTS                                                                                              
  DISPLAYS                                                                                           
- ╔══════════════════════╗  ┌──────────────────────┐  ┌────────────┐  ┌──────────────┐               
- ║ Display              ║  │ Virtual-1            │  │ fb         │  │ All displays │               
- ║ Add display… [Enter] ║  │ in the terminal demo │  │ turned off │  │ turned off   │               
+ ╔══════════════════════╗  ┌───────────────────────┐  ┌────────────┐  ┌──────────────┐              
+ ║ Display              ║  │ Virtual-1             │  │ fb         │  │ All displays │              
+ ║ Add display… [Enter] ║  │ in display group demo │  │ turned off │  │ turned off   │              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 

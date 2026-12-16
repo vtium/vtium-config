@@ -782,7 +782,7 @@ fn revise_takes_a_path_into_new_path_and_a_puts_it_back_unchanged() {
             apply(&mut shared, &out);
             assert_eq!(t.state().new.name.as_deref(), Some(head.as_str()));
             let text = shot(&shared, &mut t, &format!("revise-{name}"), cols, rows);
-            assert!(text.contains("Revising"), "{text}");
+            assert!(text.contains(&edit_words::path_revised(&head)), "{text}");
             // e again while NEW PATH holds the path says so and changes
             // nothing
             let before = (t.state().new.clone(), t.state().revising.clone());
@@ -828,7 +828,7 @@ fn esc_on_a_revised_path_takes_it_out_as_one_change() {
         shared
             .message
             .as_ref()
-            .is_some_and(|m| m.line.starts_with("Took the path"))
+            .is_some_and(|m| m.line == edit_words::REVISED_DROPPED)
     );
 }
 

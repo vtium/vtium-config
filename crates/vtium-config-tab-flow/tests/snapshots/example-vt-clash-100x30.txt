@@ -8,9 +8,9 @@
                                                                                                     
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │ 
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │ 
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
- 1 keyboard is in no path yet.                                                                      
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │ 
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
+ 1 keyboard is in no route yet.                                                                     
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
@@ -21,10 +21,10 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  PARTS                                                                                              
  DISPLAYS                                                                                           
- ╔══════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━━━━┓                                              
- ║ Display              ║  ┃ eDP-1                   ┃                                              
- ║ Add display… [Enter] ║  ┃ in the terminal console ┃                                              
- ╚══════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━━━━┛                                              
- eDP-1 is already in the terminal console on VT 1: one path for each VT.                            
+ ╔══════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                             
+ ║ Display              ║  ┃ eDP-1                    ┃                                             
+ ║ Add display… [Enter] ║  ┃ in display group console ┃                                             
+ ╚══════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                             
+ eDP-1 is already in display group console on VT 1: one route for each VT.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
