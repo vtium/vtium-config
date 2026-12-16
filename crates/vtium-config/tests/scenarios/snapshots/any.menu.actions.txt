@@ -23,7 +23,7 @@
  NEW ROUTE    Pick an input device and a display. Press [a]┌──────────────────────────────┐         
  ╔═════════════════╗          ╔════════════════════════════│ Revise                   e   │╗        
  ║ Display         ║          ║ Display group              │ Clear                  Esc   │║        
- ║ Choose… [Enter] ║          ║ new: terminal-1            │ Read devices again       d   │║        
+ ║ Choose… [Enter] ║          ║ new: display-group-1       │ Read devices again       d   │║        
  ╚═════════════════╝          ╚════════════════════════════│ Live trial               p   │╝        
                                                            │ Help                    F1   │         
  ──────────────────────────────────────────────────────────│ Find                Ctrl+F   │──────── 
@@ -82,7 +82,7 @@
  NEW ROUTE    Pick an input device and a dis│ Clear                  Esc   │.   
  ╔═════════╗            ╔═══════════════════│ Read devices again       d   │    
  ║ Display ║            ║ Display group     │ Live trial               p   │    
- ║ [Enter] ║            ║ new: terminal-1   │ Help                    F1   │    
+ ║ [Enter] ║            ║ new: display-group│ Help                    F1   │    
  ╚═════════╝            ╚═══════════════════│ Find                Ctrl+F   │    
 ────────────────────────────────────────────└──────────────────────────────┘────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 
@@ -139,7 +139,7 @@
  NEW ROUTE    Pick an input device and a display. Press [a]│ Clear                  Esc   │         
  ╔═════════════════╗          ╔════════════════════════════│ Read devices again       d   │╗        
  ║ Display         ║          ║ Display group              │ Live trial               p   │║        
- ║ Choose… [Enter] ║          ║ new: terminal-1            │ Help                    F1   │║        
+ ║ Choose… [Enter] ║          ║ new: display-group-1       │ Help                    F1   │║        
  ╚═════════════════╝          ╚════════════════════════════│ Find                Ctrl+F   │╝        
 ───────────────────────────────────────────────────────────└──────────────────────────────┘─────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
@@ -196,7 +196,7 @@
  NEW ROUTE    Pick an input device and a dis│ Clear                  Esc   │.   
  ╔═════════╗            ╔═══════════════════│ Read devices again       d   │    
  ║ Display ║            ║ Display group     │ Live trial               p   │    
- ║ [Enter] ║            ║ new: terminal-1   │ Help                    F1   │    
+ ║ [Enter] ║            ║ new: display-group│ Help                    F1   │    
  ╚═════════╝            ╚═══════════════════│ Find                Ctrl+F   │    
 ────────────────────────────────────────────└──────────────────────────────┘────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 
