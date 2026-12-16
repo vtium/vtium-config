@@ -156,7 +156,7 @@ fn install(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Resul
             }
         }
     }
-    let (name, text) = session.current()?;
+    let (name, text) = session.current_respelled()?;
     let terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
     let mut no_route = crate::vts::ask_line;
     let mut restart = crate::vts::ask_line;

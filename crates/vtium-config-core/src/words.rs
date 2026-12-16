@@ -109,17 +109,18 @@ fn lines(added: usize, removed: usize) -> String {
     lines_changed(added, removed)
 }
 
-/// The command line's note on a look that no head uses: it changes
-/// nothing on screen, and the command that gives it to `head`, the first
-/// head vtium runs for the draft. A draft with no head at all gets the
-/// commands that make a head with the look and send the displays to it.
+/// The command line's note on a look that no display group uses: it
+/// changes nothing on screen, and the command that gives it to `head`, the
+/// first display group vtium runs for the draft. A draft with no display
+/// group at all gets the commands that make one with the look and send the
+/// displays to it.
 pub fn no_head_uses(look: &str, head: Option<&str>) -> String {
     match head {
         Some(head) => format!(
-            "No display shows look {look}. To use the look, run vtium config head set {head} --look {look}."
+            "No display shows look {look}. To use the look, run vtium config display-group set {head} --look {look}."
         ),
         None => format!(
-            "No display shows look {look}. The draft has no display group yet. To use the look, run vtium config head add console --look {look}, then vtium config rule add 'display * -> console'."
+            "No display shows look {look}. The draft has no display group yet. To use the look, run vtium config display-group add console --look {look}, then vtium config rule add 'display * -> console'."
         ),
     }
 }
@@ -1058,6 +1059,9 @@ pub fn sent_by_policy(policy: &str) -> String {
 /// The heading over the display rules in `vtium-config flow`.
 pub const DISPLAY_RULES: &str = "display rules";
 
+/// The heading over the display groups in `vtium-config flow`.
+pub const DISPLAY_GROUPS: &str = "display groups";
+
 /// A head's line in `vtium-config flow`: its name, its [`consoles`] and
 /// its look.
 pub fn head_line(name: &str, consoles: &str, look: &str) -> String {
@@ -1151,8 +1155,8 @@ pub const TAGLINE_NARROW: &str = "the console's fonts";
 
 // library.rs
 
-/// Why `library add` copies nothing: the draft has no look or head of that
-/// name.
+/// Why `library add` copies nothing: the draft has no look or display
+/// group of that name.
 pub fn no_section_to_copy(name: &str) -> String {
     format!("there is no section named {name} to copy")
 }
@@ -1163,10 +1167,10 @@ pub fn library_look(name: &str) -> String {
     format!("look {name}")
 }
 
-/// A saved head in `library list`, as `library take` and `library rm` name
-/// it.
+/// A saved display group in `library list`, as `library take` and
+/// `library rm` name it.
 pub fn library_head(name: &str) -> String {
-    format!("head {name}")
+    format!("display-group {name}")
 }
 
 /// A saved rule in `library list`: its number, a tab, and the rule as

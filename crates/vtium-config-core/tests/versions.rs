@@ -224,7 +224,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
     let mut docs = open(BASE, Some(BASE), Some(BASE));
     let terminus = PathBuf::from("/usr/share/fonts/Terminus.otb");
     for edit in [
-        Edit::Text(format!("{MINE}[head console]\nlook = My-Look\n")),
+        Edit::Text(format!("{MINE}[display-group console]\nlook = My-Look\n")),
         Edit::FontSet {
             frit: "mine".to_owned(),
             edit: FontSetEdit::Keep("source=builtin:unifont\n".to_owned()),
@@ -344,7 +344,7 @@ fn figure_new() -> String {
             1,
         )
         .replace("font-size = 10", "font-size = 11")
-        + "[head console]\nlook = My-Look\n"
+        + "[display-group console]\nlook = My-Look\n"
 }
 
 fn line(mark: Mark, old: Option<usize>, new: Option<usize>, at: usize, text: &str) -> Line {
@@ -392,9 +392,9 @@ fn the_figures_changes_show_hunk_for_hunk() {
                 ]
             ),
             hunk(
-                "[head console]",
+                "[display-group console]",
                 vec![
-                    line(Added, None, Some(18), 18, "[head console]"),
+                    line(Added, None, Some(18), 18, "[display-group console]"),
                     line(Added, None, Some(19), 19, "look = My-Look"),
                 ]
             ),

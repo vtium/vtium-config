@@ -9,7 +9,7 @@ use vtium_use_cases::{
 /// begins on line 14 and holds the rest of the case.
 fn case(body: &str) -> String {
     format!(
-        "kind how-do-i\ntitle How do I do a thing?\nintro The thing.\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    [head console]\n    vt = 5\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n\n{body}"
+        "kind how-do-i\ntitle How do I do a thing?\nintro The thing.\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    [display-group console]\n    vt = 5\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n\n{body}"
     )
 }
 
@@ -308,7 +308,7 @@ fn a_case_reads_its_machine_and_its_lines_in_order() {
         [
             (
                 "etc/vtium.conf".to_owned(),
-                "version = 1\n[head console]\nvt = 5\n".to_owned()
+                "version = 1\n[display-group console]\nvt = 5\n".to_owned()
             ),
             (
                 "etc/fonts/mono.vtfrit".to_owned(),

@@ -376,7 +376,7 @@ mod tests {
         assert_eq!(d.runs_at(Some("mode=[DP-1]3840x2160\n")), PREFERRED);
         // a line in a section, or one vtium does not read, is no mode line
         assert_eq!(
-            d.runs_at(Some("[head desk]\nmode=[DP-1]7680x4320\n")),
+            d.runs_at(Some("[display-group desk]\nmode=[DP-1]7680x4320\n")),
             PREFERRED
         );
         assert_eq!(d.runs_at(Some("mode=[DP-1]7680x4320@fast\n")), PREFERRED);

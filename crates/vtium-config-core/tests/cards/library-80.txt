@@ -16,6 +16,6 @@ drafts.
 
 Example: vtium-config library add look big
 
-See also: library list, look, head
+See also: library list, look, display-group
 
 vtium-config library COMMAND help shows a command's help card.

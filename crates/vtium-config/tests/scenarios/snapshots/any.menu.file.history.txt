@@ -23,7 +23,7 @@
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
  ║ Display         ║          ║ Display group                ║           ║ Input           ║        
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
@@ -82,7 +82,7 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
  ║ Display ║            ║ Display group                ║         ║ Input   ║    
- ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
+ ║ [Enter] ║            ║ new: display-group-1         ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                             [q] Quit 
@@ -196,7 +196,7 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
  NEW ROUTE    Pick an input device a│ 2026-11-01 14:00     │to add the route.   
  ╔═════════╗            ╔═══════════│ 2026-11-01 13:00     │     ╔═════════╗    
  ║ Display ║            ║ Display gr│ 2026-11-01 12:00     │     ║ Input   ║    
- ║ [Enter] ║            ║ new: termi│ 2026-11-01 11:00     │     ║ [Enter] ║    
+ ║ [Enter] ║            ║ new: displ│ 2026-11-01 11:00     │     ║ [Enter] ║    
  ╚═════════╝            ╚═══════════│ ↓ 10 more            │     ╚═════════╝    
 ────────────────────────────────────└──────────────────────┘────────────────────
  [Esc] Close  [Enter] Pick                                             [q] Quit 

@@ -9,7 +9,7 @@ terminal 100x40
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
-    [head console]
+    [display-group console]
     vt = 5
     [rules]
     display connector:pci-0000:00:01.0/eDP-1 -> console
@@ -31,5 +31,5 @@ note NEW ROUTE now holds the display and the keyboard, and makes a new terminal 
 6. Press a to add route.
 Then
 at the new path
-check draft display HDMI-A-1 reaches terminal-1
-check draft input USB Keyboard reaches terminal-1
+check draft display HDMI-A-1 reaches display-group-1
+check draft input USB Keyboard reaches display-group-1

@@ -1,5 +1,5 @@
 //! The flow's commands (ADR-1403 D8): `flow`, `diff`, `install`,
-//! `set`, `get`, `revert`, `new`, `rule`, `head`, `look`, `draft`,
+//! `set`, `get`, `revert`, `new`, `rule`, `display-group`, `look`, `draft`,
 //! `history`, `restore`, `library` and `edit`. Each that changes the
 //! configuration reads the draft and the devices afresh, makes its change
 //! through [`crate::ops`], writes the draft whatever the check says, and
@@ -89,6 +89,54 @@ fn number(word: &str) -> Result<usize, Fail> {
 
 /// The options every command that changes the configuration takes.
 const CHANGE: [&str; 2] = ["--dry-run", "--install"];
+
+/// The word that names a display group in the commands: the command
+/// `display-group`, and the kind that `library add`, `take` and `rm`
+/// take.
+const DISPLAY_GROUP: &str = "display-group";
+
+/// The word that [`DISPLAY_GROUP`] replaced, which still runs for one
+/// release.
+const OLD_DISPLAY_GROUP: &str = "head";
+
+/// The library's commands that take a kind word after them.
+const LIBRARY_VERBS: [&str; 3] = ["add", "take", "rm"];
+
+/// Writes the old word of a renamed command in `words`, a command line's
+/// words after vtium-config's own options, as the new word: `head` as
+/// `display-group`, and `library add head` as `library add display-group`,
+/// as with `take` and `rm`. Gives the note to print on standard error,
+/// which names the new command, or `None` where `words` holds no old word.
+/// A `help`, `--help` or `-h` before the command is passed over, so the
+/// old words ask for the new command's card too.
+///
+/// References:
+/// - ADR-1520 D8, "The migration": for one release the old word still
+///   runs, and it prints a warning that names the new word.
+pub fn respell(words: &mut [String]) -> Option<String> {
+    let start = words
+        .iter()
+        .position(|w| !matches!(w.as_str(), "help" | "--help" | "-h"))?;
+    match words.get_mut(start..)? {
+        [first, ..] if first == OLD_DISPLAY_GROUP => {
+            DISPLAY_GROUP.clone_into(first);
+            Some(words::old_command(OLD_DISPLAY_GROUP, DISPLAY_GROUP))
+        }
+        [library, verb, kind, ..]
+            if library == "library"
+                && LIBRARY_VERBS.contains(&verb.as_str())
+                && kind == OLD_DISPLAY_GROUP =>
+        {
+            DISPLAY_GROUP.clone_into(kind);
+            let named = |kind: &str| [library.as_str(), verb.as_str(), kind].join(" ");
+            Some(words::old_command(
+                &named(OLD_DISPLAY_GROUP),
+                &named(DISPLAY_GROUP),
+            ))
+        }
+        _ => None,
+    }
+}
 
 /// Runs the flow command `command` with its words, the devices read from
 /// `devices`; returns the exit status.
@@ -187,7 +235,7 @@ impl Command<'_, '_> {
             "set" => self.set(words),
             "revert" | "new" => self.reset(command, words),
             "rule" => self.rule(words),
-            "head" => self.head(words),
+            DISPLAY_GROUP => self.head(words),
             "look" => self.look(words),
             "draft" => self.draft(words),
             "history" => self.history(words),
@@ -328,7 +376,7 @@ impl Command<'_, '_> {
         if !args.words.is_empty() {
             return Err(Fail::Usage(words::INSTALL_TAKES.to_owned()));
         }
-        let (name, text) = self.session.current()?;
+        let (name, text) = self.session.current_respelled()?;
         self.unused_looks(&text);
         self.install_draft(&name, &text, args.has("--force"), Over::Refuse)
     }
@@ -638,7 +686,8 @@ impl Command<'_, '_> {
         }
     }
 
-    /// `head add`, `head set`, `head rm` and `head active`.
+    /// `display-group add`, `display-group set`, `display-group rm` and
+    /// `display-group active`.
     fn head(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -892,15 +941,15 @@ impl Command<'_, '_> {
                 }
                 Ok(())
             }
-            ("add", [kind @ ("look" | "head"), name]) => {
+            ("add", [kind @ ("look" | DISPLAY_GROUP), name]) => {
                 let (_, text) = self.session.current()?;
                 let of = of(kind, name);
                 let new = crate::library::copy(&text, &library, of)?;
-                crate::store::write(&path, &new)?;
+                write_library(&path, &new)?;
                 self.say(&words::wrote(path.display()));
                 Ok(())
             }
-            ("take", [kind @ ("look" | "head"), name]) => {
+            ("take", [kind @ ("look" | DISPLAY_GROUP), name]) => {
                 let (draft, text) = self.session.current()?;
                 let new = crate::library::copy(&library, &text, of(kind, name))?;
                 self.write(&draft, &text, &new, false, false)
@@ -910,7 +959,7 @@ impl Command<'_, '_> {
                 let rule = ops::rule_text(&text, number(n)?)?;
                 let new = vtium_settings::add_rule(&library, &rule.line(), None)
                     .map_err(|e| Fail::Usage(e.to_string()))?;
-                crate::store::write(&path, &new)?;
+                write_library(&path, &new)?;
                 self.say(&words::wrote(path.display()));
                 Ok(())
             }
@@ -920,13 +969,13 @@ impl Command<'_, '_> {
                 let new = ops::rule_add(&text, &rule.line(), None)?;
                 self.write(&draft, &text, &new, false, false)
             }
-            ("rm", [kind @ ("look" | "head" | "rule"), name]) => {
+            ("rm", [kind @ ("look" | DISPLAY_GROUP | "rule"), name]) => {
                 let new = match *kind {
                     "rule" => vtium_settings::remove_rule(&library, number(name)?),
                     kind => vtium_settings::remove_section(&library, of(kind, name)),
                 }
                 .map_err(|e| Fail::Usage(e.to_string()))?;
-                crate::store::write(&path, &new)?;
+                write_library(&path, &new)?;
                 self.say(&words::wrote(path.display()));
                 Ok(())
             }
@@ -1009,6 +1058,16 @@ impl Command<'_, '_> {
     }
 }
 
+/// Writes `text` as the library at `path`, with each old spelling of
+/// vtium.conf's words written as the new one, as Save writes vtium.conf.
+///
+/// References:
+/// - ADR-1520 D8, "The migration": vtium-config writes the new spelling
+///   over the old one.
+fn write_library(path: &Path, text: &str) -> Result<(), Fail> {
+    crate::store::write(path, &vtium_settings::respell(text))
+}
+
 /// The section a library command names.
 fn of<'a>(kind: &str, name: &'a str) -> Of<'a> {
     if kind == "look" {
@@ -1086,7 +1145,7 @@ mod tests {
     // only adjusts it, so no head using it is no news (ADR-1204 D16)
     #[test]
     fn a_built_in_look_is_never_reported_as_unused() {
-        let text = "version = 1\n[look big]\nfont-size = 20\n[look default]\nfont-size = 14\n[look vt-console]\nfont-size = 18\n[look builtin]\ncell = 8x16\n[head desk]\nlook = mine\n[rules]\ndisplay * -> desk\n";
+        let text = "version = 1\n[look big]\nfont-size = 20\n[look default]\nfont-size = 14\n[look vt-console]\nfont-size = 18\n[look builtin]\ncell = 8x16\n[display-group desk]\nlook = mine\n[rules]\ndisplay * -> desk\n";
         assert_eq!(unused_looks(text), ["big"]);
         let used = text.replace("look = mine", "look = big");
         assert!(unused_looks(&used).is_empty());

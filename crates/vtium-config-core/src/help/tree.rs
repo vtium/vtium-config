@@ -28,14 +28,23 @@ pub fn runs(id: &str) -> Option<Command> {
         "revert" => Command::Revert,
         "new" => Command::New,
         "rule.add" | "rule.set" | "rule.move" | "rule.rm" => Command::Rule,
-        "head.add" | "head.set" | "head.rm" | "head.active" => Command::Head,
+        "display-group.add" | "display-group.set" | "display-group.rm" | "display-group.active" => {
+            Command::Head
+        }
         "look.add" | "look.set" | "look.rm" => Command::Look,
         "draft.list" | "draft.new" | "draft.switch" | "draft.rename" | "draft.rm" => Command::Draft,
         "history" => Command::History,
         "restore" => Command::Restore,
-        "library.list" | "library.add.look" | "library.add.head" | "library.add.rule"
-        | "library.take.look" | "library.take.head" | "library.take.rule" | "library.rm.look"
-        | "library.rm.head" | "library.rm.rule" => Command::Library,
+        "library.list"
+        | "library.add.look"
+        | "library.add.display-group"
+        | "library.add.rule"
+        | "library.take.look"
+        | "library.take.display-group"
+        | "library.take.rule"
+        | "library.rm.look"
+        | "library.rm.display-group"
+        | "library.rm.rule" => Command::Library,
         "edit" => Command::Edit,
         "fonts" => Command::Fonts,
         "check" => Command::Check,

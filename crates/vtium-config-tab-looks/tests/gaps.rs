@@ -236,7 +236,7 @@ fn the_look_default_is_used_by_each_terminal_that_names_no_look() {
     let heads = vtium_config_core::ops::heads_run(text);
     let lookless: Vec<String> = heads
         .iter()
-        .filter(|h| !text.contains(&format!("[head {}]\nlook", h.name)))
+        .filter(|h| !text.contains(&format!("[display-group {}]\nlook", h.name)))
         .map(|h| h.name.clone())
         .collect();
     assert!(

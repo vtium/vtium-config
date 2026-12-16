@@ -25,7 +25,7 @@ vtium-config completion prints a script that completes its commands, options and
 .PP
 Show how the draft connects displays and input devices.
 .PP
-Shows how the current draft connects the connected displays and input devices. flow lists the displays, the display rules, the display groups, the looks, the input rules and the input devices. Each device appears under the first rule that matches it. Under each connected device, flow lists the match keys that a rule can name the device by: one to a line, the strongest first. rule add takes each key as flow prints it. The first line names the draft and says how the draft differs from the installed vtium.conf. The first line also counts the problems that vtium check-config finds. With \-\-json, flow prints one JSON object whose version field is 1. flow exits 0 whenever it prints, whatever problems it lists.
+Shows how the current draft connects the connected displays and input devices. flow lists the displays, the display rules, the display groups, the looks, the input rules and the input devices. Each device appears under the first rule that matches it. Under each connected device, flow lists the match keys that a rule can name the device by: one to a line, the strongest first. rule add takes each key as flow prints it. The first line names the draft and says how the draft differs from the installed vtium.conf. The first line also counts the problems that vtium check-config finds. With \-\-json, flow prints one JSON object whose version field is 2. flow exits 0 whenever it prints, whatever problems it lists.
 .TP
 \fB\-\-json\fR
 print one JSON object, whose version field is 1, in place of the text
@@ -38,7 +38,7 @@ vtium\-config flow \-\-json
 .fi
 .RE
 .PP
-See also: diff, rule add, head add
+See also: diff, rule add, display-group add
 .SS diff
 \fBvtium\-config\fR \fBdiff\fR
 .PP
@@ -190,7 +190,7 @@ vtium\-config rule move 3 \-\-before 1
 .fi
 .RE
 .PP
-See also: flow, head
+See also: flow, display-group
 .SS "rule add"
 \fBvtium\-config\fR \fBrule\fR \fBadd\fR \fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR [\fB\-\-before\fR \fIN\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
@@ -218,7 +218,7 @@ vtium\-config rule add 'input path:pci\-0000:15:00.0\-usb\-0:3.3 \-> desk'
 .fi
 .RE
 .PP
-See also: flow, rule move, head add
+See also: flow, rule move, display-group add
 .SS "rule set"
 \fBvtium\-config\fR \fBrule\fR \fBset\fR \fIN\fR [\fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR] [\fB\-\-selector\fR \fIS\fR] [\fB\-\-target\fR \fIT\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
@@ -308,29 +308,29 @@ vtium\-config rule rm 4
 .fi
 .RE
 .PP
-See also: rule add, head rm
-.SS head
-\fBvtium\-config\fR \fBhead\fR \fICOMMAND\fR [\fIARG\fR]...
+See also: rule add, display-group rm
+.SS display\-group
+\fBvtium\-config\fR \fBdisplay\-group\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
 Add, change or delete a display group.
 .PP
-Adds, changes or deletes a [head NAME] section in the draft. A [head NAME] section is a display group: one terminal for one or more displays. The display group shows the consoles of the displays and input devices that the rules send to it. The display group draws with its look.
+Adds, changes or deletes a [display-group NAME] section in the draft. A [display-group NAME] section is a display group: one terminal for one or more displays. The display group shows the consoles of the displays and input devices that the rules send to it. The display group draws with its look.
 .PP
 For example:
 .PP
 .RS 4
 .nf
-vtium\-config head add desk
+vtium\-config display\-group add desk
 .fi
 .RE
 .PP
 See also: rule, look
-.SS "head add"
-\fBvtium\-config\fR \fBhead\fR \fBadd\fR \fINAME\fR [\fB\-\-look\fR \fIL\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.SS "display\-group add"
+\fBvtium\-config\fR \fBdisplay\-group\fR \fBadd\fR \fINAME\fR [\fB\-\-look\fR \fIL\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Add a display group.
 .PP
-Adds a [head NAME] section, a display group, to the draft. Without \-\-look, the display group uses the default look. A new display group shows nothing until a rule sends a display to it, so add one with rule add.
+Adds a [display-group NAME] section, a display group, to the draft. Without \-\-look, the display group uses the default look. A new display group shows nothing until a rule sends a display to it, so add one with rule add.
 .TP
 \fINAME\fR
 the new display group's name: 1 to 64 of A-Z a-z 0-9 . _ + \-, other than roaming, ignore and off
@@ -348,17 +348,17 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config head add desk \-\-look big
+vtium\-config display\-group add desk \-\-look big
 .fi
 .RE
 .PP
-See also: rule add, look add, head set
-.SS "head set"
-\fBvtium\-config\fR \fBhead\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+See also: rule add, look add, display-group set
+.SS "display\-group set"
+\fBvtium\-config\fR \fBdisplay\-group\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a display group's settings.
 .PP
-Sets the keys that the options give in the display group NAME, and leaves its other keys as they are. head set takes at least one option. \-\-name renames the display group, and every rule that sends to it, in the same change. console is the display group of vtium's built-in terminal. For console, head set first writes that terminal's display group and rules into the draft, so the draft still runs the same terminal.
+Sets the keys that the options give in the display group NAME, and leaves its other keys as they are. display-group set takes at least one option. \-\-name renames the display group, and every rule that sends to it, in the same change. console is the display group of vtium's built-in terminal. For console, display-group set first writes that terminal's display group and rules into the draft, so the draft still runs the same terminal.
 .TP
 \fINAME\fR
 the display group's name in the draft
@@ -394,17 +394,17 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config head set desk \-\-consoles 4 \-\-isolated yes
+vtium\-config display\-group set desk \-\-consoles 4 \-\-isolated yes
 .fi
 .RE
 .PP
-See also: head add, look set
-.SS "head rm"
-\fBvtium\-config\fR \fBhead\fR \fBrm\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+See also: display-group add, look set
+.SS "display\-group rm"
+\fBvtium\-config\fR \fBdisplay\-group\fR \fBrm\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Delete a display group, and keep its rules.
 .PP
-Deletes the [head NAME] section from the draft. The rules that send to the display group stay, and head rm names them. The check then reports each of those rules until you change or remove it.
+Deletes the [display-group NAME] section from the draft. The rules that send to the display group stay, and display-group rm names them. The check then reports each of those rules until you change or remove it.
 .TP
 \fINAME\fR
 the name of the display group to delete
@@ -419,17 +419,17 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config head rm desk
+vtium\-config display\-group rm desk
 .fi
 .RE
 .PP
 See also: rule set, rule rm
-.SS "head active"
-\fBvtium\-config\fR \fBhead\fR \fBactive\fR \fINAME\fR
+.SS "display\-group active"
+\fBvtium\-config\fR \fBdisplay\-group\fR \fBactive\fR \fINAME\fR
 .PP
 Make NAME the active display group of the vtium that runs.
 .PP
-Asks the vtium that runs to make NAME its active display group: the display group that roaming input devices type into. vtium cannot receive this request yet, so head active says so and exits 2.
+Asks the vtium that runs to make NAME its active display group: the display group that roaming input devices type into. vtium cannot receive this request yet, so display-group active says so and exits 2.
 .TP
 \fINAME\fR
 the name of the display group to make active
@@ -438,11 +438,11 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config head active desk
+vtium\-config display\-group active desk
 .fi
 .RE
 .PP
-See also: head set
+See also: display-group set
 .SS look
 \fBvtium\-config\fR \fBlook\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
@@ -458,13 +458,13 @@ vtium\-config look set big \-\-size 16
 .fi
 .RE
 .PP
-See also: head, fonts
+See also: display-group, fonts
 .SS "look add"
 \fBvtium\-config\fR \fBlook\fR \fBadd\fR \fINAME\fR [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Add a look.
 .PP
-Adds a [look NAME] section to the draft, with one line for each setting that its options give. vtium-config refuses a \-\-frit that names no font set or font that the console can load. A display group draws with the look once head set \-\-look names it.
+Adds a [look NAME] section to the draft, with one line for each setting that its options give. vtium-config refuses a \-\-frit that names no font set or font that the console can load. A display group draws with the look once display-group set \-\-look names it.
 .TP
 \fINAME\fR
 the new look's name
@@ -545,7 +545,7 @@ vtium\-config look add big \-\-frit monoid \-\-size 14
 .PP
 In the TUI: [n] New, on the Looks tab
 .PP
-See also: look set, head set, fonts
+See also: look set, display-group set, fonts
 .SS "look set"
 \fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
@@ -633,7 +633,7 @@ vtium\-config look set big \-\-palette nord \-\-vtlook amber
 .fi
 .RE
 .PP
-See also: look add, head set, preview
+See also: look add, display-group set, preview
 .SS "look rm"
 \fBvtium\-config\fR \fBlook\fR \fBrm\fR \fINAME\fR [\fB\-\-force\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
@@ -663,7 +663,7 @@ vtium\-config look rm big \-\-force
 .PP
 In the TUI: [r] Remove, on the Looks tab
 .PP
-See also: look add, head set
+See also: look add, display-group set
 .SS draft
 \fBvtium\-config\fR \fBdraft\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
@@ -854,13 +854,13 @@ vtium\-config library add look big
 .fi
 .RE
 .PP
-See also: library list, look, head
+See also: library list, look, display-group
 .SS "library list"
 \fBvtium\-config\fR \fBlibrary\fR \fBlist\fR
 .PP
 List the saved looks, display groups and rules.
 .PP
-Lists the items in the library, one per line. Each look shows as look NAME, each display group as head NAME, and each rule as rule N with its line. take and rm name an item the same way.
+Lists the items in the library, one per line. Each look shows as look NAME, each display group as display-group NAME, and each rule as rule N with its line. take and rm name an item the same way.
 .PP
 For example:
 .PP
@@ -882,7 +882,7 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config library add head desk
+vtium\-config library add display\-group desk
 .fi
 .RE
 .PP
@@ -906,12 +906,12 @@ vtium\-config library add look big
 .RE
 .PP
 See also: library take look, look add
-.SS "library add head"
-\fBvtium\-config\fR \fBlibrary\fR \fBadd\fR \fBhead\fR \fINAME\fR
+.SS "library add display\-group"
+\fBvtium\-config\fR \fBlibrary\fR \fBadd\fR \fBdisplay\-group\fR \fINAME\fR
 .PP
 Save a display group from the draft.
 .PP
-Copies the draft's display group NAME into the library, as a [head NAME] section. A display group of that name already in the library becomes the draft's copy. The rules that send to the display group stay behind, and library add rule saves each of them.
+Copies the draft's display group NAME into the library, as a [display-group NAME] section. A display group of that name already in the library becomes the draft's copy. The rules that send to the display group stay behind, and library add rule saves each of them.
 .TP
 \fINAME\fR
 the name of the draft's display group to save
@@ -920,11 +920,11 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config library add head laptop
+vtium\-config library add display\-group laptop
 .fi
 .RE
 .PP
-See also: library add rule, library take head
+See also: library add rule, library take display-group
 .SS "library add rule"
 \fBvtium\-config\fR \fBlibrary\fR \fBadd\fR \fBrule\fR \fIN\fR
 .PP
@@ -955,7 +955,7 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config library take head desk
+vtium\-config library take display\-group desk
 .fi
 .RE
 .PP
@@ -979,8 +979,8 @@ vtium\-config library take look big
 .RE
 .PP
 See also: library list, library add look, look set
-.SS "library take head"
-\fBvtium\-config\fR \fBlibrary\fR \fBtake\fR \fBhead\fR \fINAME\fR
+.SS "library take display\-group"
+\fBvtium\-config\fR \fBlibrary\fR \fBtake\fR \fBdisplay\-group\fR \fINAME\fR
 .PP
 Copy a saved display group into the draft.
 .PP
@@ -993,11 +993,11 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config library take head laptop
+vtium\-config library take display\-group laptop
 .fi
 .RE
 .PP
-See also: library take rule, head set
+See also: library take rule, display-group set
 .SS "library take rule"
 \fBvtium\-config\fR \fBlibrary\fR \fBtake\fR \fBrule\fR \fIN\fR
 .PP
@@ -1052,12 +1052,12 @@ vtium\-config library rm look big
 .RE
 .PP
 See also: library list, look rm
-.SS "library rm head"
-\fBvtium\-config\fR \fBlibrary\fR \fBrm\fR \fBhead\fR \fINAME\fR
+.SS "library rm display\-group"
+\fBvtium\-config\fR \fBlibrary\fR \fBrm\fR \fBdisplay\-group\fR \fINAME\fR
 .PP
 Delete a saved display group.
 .PP
-Deletes the [head NAME] section from the library.
+Deletes the [display-group NAME] section from the library.
 .TP
 \fINAME\fR
 the name of the library's display group to delete
@@ -1066,11 +1066,11 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config library rm head laptop
+vtium\-config library rm display\-group laptop
 .fi
 .RE
 .PP
-See also: library list, head rm
+See also: library list, display-group rm
 .SS "library rm rule"
 \fBvtium\-config\fR \fBlibrary\fR \fBrm\fR \fBrule\fR \fIN\fR
 .PP

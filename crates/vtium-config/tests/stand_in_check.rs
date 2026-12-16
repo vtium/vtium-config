@@ -49,7 +49,7 @@ impl Machine {
         std::fs::write(m.dir.join("etc/fonts/wide.vtfrit"), wide).expect("the font set");
         std::fs::write(
             m.dir.join("etc/vtium.conf"),
-            "version = 1\nfont-name = mono\n[head console]\nvt = 5\n",
+            "version = 1\nfont-name = mono\n[display-group console]\nvt = 5\n",
         )
         .expect("vtium.conf");
         let batch: String = active.iter().map(|a| format!("{a}\n")).collect();

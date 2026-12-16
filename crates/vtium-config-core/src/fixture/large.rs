@@ -63,7 +63,7 @@ pub fn installed() -> String {
         );
     }
     for card in 0..CARDS {
-        let _ = write!(out, "[head gpu{card}]\nlook = card{card}\n"); // not on screen: the fixture's stand-in for a machine
+        let _ = write!(out, "[display-group gpu{card}]\nlook = card{card}\n"); // not on screen: the fixture's stand-in for a machine
     }
     out.push_str("[rules]\n");
     for card in 0..CARDS {

@@ -14,7 +14,7 @@ file etc/vtium.conf
     [look small]
     font-name = vtium-builtin
     pointer-theme = /usr/share/vtium/pointers.svg
-    [head console]
+    [display-group console]
     vt = 5
     look = small
     [rules]

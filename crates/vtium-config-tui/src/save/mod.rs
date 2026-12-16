@@ -75,7 +75,7 @@ use std::path::{Path, PathBuf};
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::Change;
-use vtium_config_core::document::Installed;
+use vtium_config_core::document::{self, Installed};
 use vtium_config_core::draft::After;
 use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::ui::{Action, Effect, Message, Op, Shared};
@@ -482,7 +482,7 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
                 let installed = s.installed.text.clone();
                 let change = versions::overwrite::overwrite(installed.as_deref());
                 if shared.change(change).is_ok() {
-                    s.screen = Screen::Review(review::Review::of(shared, None));
+                    s.screen = reviewed(shared, None);
                     s.top = 0;
                 }
             }
@@ -515,7 +515,7 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
             // the review shows the merged document
             if let Some(change) = settle.update() {
                 if shared.change(change).is_ok() {
-                    s.screen = Screen::Review(review::Review::of(shared, None));
+                    s.screen = reviewed(shared, None);
                 }
                 s.top = 0;
             }
@@ -772,10 +772,32 @@ fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
             ));
             return;
         }
-        None => Screen::Review(review::Review::of(shared, note)),
+        None => reviewed(shared, note),
     };
     let target = shared.installs.target.clone();
     nav.open_sheet(Sheet::Save(Box::new(Save::new(screen, installed, target))));
+}
+
+/// Save's review of the open document in `shared`, with `note` under its
+/// title. Each old spelling of vtium.conf's words in the document is
+/// written as the new one first, as one change, such as `[head NAME]` as
+/// `[display-group NAME]`. So the review shows the file that Save writes,
+/// and the draft holds it before the privileged step reads the draft. A
+/// document with no old spelling stays as it is.
+///
+/// References:
+/// - ADR-1520 D8, "The migration": vtium-config's Save writes the new
+///   spelling over the old one.
+fn reviewed(shared: &mut Shared, note: Option<String>) -> Screen {
+    let text = shared.document().text();
+    let respelled = vtium_settings::respell(text);
+    if respelled != text {
+        let _ = shared.change(document::Change::new(
+            words::RESPELLED,
+            document::Edit::Text(respelled),
+        ));
+    }
+    Screen::Review(review::Review::of(shared, note))
 }
 
 /// Ctrl+S on the review: saves, or, where the check refuses the file,
@@ -837,7 +859,7 @@ fn update(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
             if let Some(change) = versions::merge::update(&merge, &installed)
                 && shared.change(change).is_ok()
             {
-                s.screen = Screen::Review(review::Review::of(shared, None));
+                s.screen = reviewed(shared, None);
                 s.top = 0;
             }
         }

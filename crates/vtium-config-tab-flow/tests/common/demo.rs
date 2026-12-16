@@ -25,7 +25,7 @@ pub const NAME: &str = "vtium-demo";
 
 /// The demo's vtium.conf in the GPU image: the head on Virtual-1 by its
 /// connector, and every other display, the framebuffer, turned off.
-pub const GPU_CONF: &str = "version = 1\n\n[look noto-large]\nfont-name = noto-scripts\nfont-size = 14\nfont-line-spacing = 0\n\n[head demo]\nlook = noto-large\n\n[rules]\ndisplay connector:platform-kwvirtio.0/Virtual-1 -> demo\ndisplay * -> off\ninput * -> demo\n";
+pub const GPU_CONF: &str = "version = 1\n\n[look noto-large]\nfont-name = noto-scripts\nfont-size = 14\nfont-line-spacing = 0\n\n[display-group demo]\nlook = noto-large\n\n[rules]\ndisplay connector:platform-kwvirtio.0/Virtual-1 -> demo\ndisplay * -> off\ninput * -> demo\n";
 
 /// The demo's vtium.conf in the CPU image, where the builder writes
 /// `display * -> demo` in place of the GPU image's `display * -> off`.
