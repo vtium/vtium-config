@@ -276,7 +276,7 @@ fn each_line_of_the_card_opens_its_list_box() {
 fn what_a_look_still_misses_opens_behind_enter() {
     check_screen(
         "looks-missing",
-        &[words::STILL_MISSES],
+        &["What the look still misses"],
         false,
         |tab, shared, _, _| {
             card_on(tab, shared, vtium_config_tab_looks::card::Line::ALL.len());
@@ -293,7 +293,7 @@ fn the_details_of_a_font_set_a_scheme_and_a_pointer_theme() {
             words::FONTS_BY_ROLE,
             (|i: &Item| matches!(i, Item::FontSet(_))) as fn(&Item) -> bool,
         ),
-        ("looks-scheme-detail", "Its 16 colors", |i: &Item| {
+        ("looks-scheme-detail", words::COLORS_HEADING, |i: &Item| {
             matches!(i, Item::Scheme(Scheme::File(_)))
         }),
         ("looks-pointer-detail", words::USED_BY, |i: &Item| {

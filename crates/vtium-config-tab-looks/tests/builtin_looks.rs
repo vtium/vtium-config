@@ -241,7 +241,7 @@ fn the_delete_question_names_the_default_look_for_every_look() {
     let q = form_words::delete_question("default", &["desk".to_owned()]);
     assert_eq!(
         q,
-        "Delete the look default? The terminal desk then takes the default look."
+        "Delete the look default? The display group desk then uses the default look."
     );
 }
 

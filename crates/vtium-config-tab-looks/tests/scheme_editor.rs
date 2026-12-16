@@ -334,10 +334,7 @@ fn a_scheme_that_does_not_read_opens_no_list_and_says_why() {
             continue;
         }
         let (mut tab, _) = editing(&shared, |n| n == "broken");
-        assert!(
-            drawn(&tab, &shared).contains("It does not read"),
-            "{machine}"
-        );
+        assert!(drawn(&tab, &shared).contains("Not readable"), "{machine}");
         assert!(act(&mut tab, &shared, "enter.layer.scheme-edit").is_empty());
         assert!(act(&mut tab, &shared, "hash.layer.scheme-edit").is_empty());
         assert_eq!(tab.node(), "looks.scheme-edit", "{machine}");
@@ -365,7 +362,7 @@ fn e_on_a_scheme_removed_at_the_next_save_says_why_it_does_not_open() {
         assert!(schemes::removed(&shared, &name), "{machine}");
         let made = act(&mut tab, &shared, "e.view.resources");
         assert!(
-            said(&made).iter().any(|l| l.contains("cannot be edited")),
+            said(&made).iter().any(|l| l.contains("You cannot edit")),
             "{machine}: {made:?}"
         );
         assert_eq!(tab.node(), "looks-resources", "{machine}");

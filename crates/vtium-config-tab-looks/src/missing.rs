@@ -281,7 +281,7 @@ mod tests {
         assert_eq!(
             misses(&used, "big"),
             [
-                "Text: JetBrains Mono is ✗ missing: it is not installed. To resolve this, make the font files available on this machine. Install the package ttf-jetbrains-mono."
+                "Text: JetBrains Mono is ✗ missing: the font is not installed. To resolve this, make the font files available on this machine. Install the package ttf-jetbrains-mono."
             ]
         );
         let used = Used {
@@ -290,7 +290,7 @@ mod tests {
         assert_eq!(
             misses(&used, "big"),
             [
-                "Text: Nothing Like It is ✗ missing: it is not installed. To resolve this, make the font files available on this machine."
+                "Text: Nothing Like It is ✗ missing: the font is not installed. To resolve this, make the font files available on this machine."
             ]
         );
     }

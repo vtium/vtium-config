@@ -458,7 +458,9 @@ fn e_on_a_shipped_scheme_copies_it_first_and_opens_the_editor_on_the_copy() {
             let made = act(&mut tab, &shared, "e.view.resources");
             fits(&made);
             assert!(
-                said(&made).iter().any(|l| l.contains("makes a copy")),
+                said(&made)
+                    .iter()
+                    .any(|l| l.contains("makes your own copy")),
                 "{made:?}"
             );
             assert_eq!(tab.node(), "looks.scheme-name", "{machine} {kind:?}");
