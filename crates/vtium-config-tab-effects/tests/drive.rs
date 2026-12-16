@@ -515,7 +515,10 @@ fn space_says_why_it_does_nothing_on_a_vtlook_the_filter_line_and_a_file_it_cann
     );
     let mut tab = on(&shared, "loose.cube");
     let m = says(act(&mut tab, &shared, "space.view.resources"));
-    assert_eq!(m.line, words::space_untrusted("color map", "").0);
+    assert_eq!(
+        m.line,
+        words::space_untrusted(found::words::COLOR_MAP, "").0
+    );
     assert!(m.more.is_some_and(|t| t.contains("belongs to user 1000")));
     let mut tab = on(&shared, "mine.cube");
     let m = says(act(&mut tab, &shared, "space.view.resources"));
