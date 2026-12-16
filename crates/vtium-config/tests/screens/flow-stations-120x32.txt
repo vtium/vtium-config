@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                                                stations
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy closed: vtium ignores a keyboard that no rule names
- DISPLAYS                            HEADS                                         INPUTS
+ CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't identify
+ DISPLAYS                            DISPLAY GROUPS                                INPUTS
  ┏━━━━━━━━━━━━━━━━━━━━━━━┓           ┌──────────────────────────────┐              ┌──────────────────────────────────┐
  ┃ DP-1                  ┃━━━━━━━━━━▶│ station-1                    │◄─────────────│ inputs on USB 3.1                │
  ┃ MON0000001 · by EDID  ┃           │ default look · every VT      │              │ every input on that port         │
@@ -20,7 +20,7 @@
  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗                 ╔══════════════════════════════╗              ╔═════════════════╗
- ║ Display         ║                 ║ Head                         ║              ║ Input           ║
+ ║ Display         ║                 ║ Display group                ║              ║ Input           ║
  ║ Choose… [Enter] ║                 ║ new: terminal-1              ║              ║ Choose… [Enter] ║
  ╚═════════════════╝                 ╚══════════════════════════════╝              ╚═════════════════╝
 

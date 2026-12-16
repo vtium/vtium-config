@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- my-look                                               used by the head console
+ my-look                               The display group console uses this look
 
    Name           my-look
    Font set       jetbrains-mono                                          ◂ ▸

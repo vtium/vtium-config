@@ -1,7 +1,7 @@
 == map machine, 100×30: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                          used by the head desk 
+ big                                                          The display group desk uses this look 
                                                                                                     
    Name           big                                                                               
    Font set       proof                                                                             
@@ -63,7 +63,7 @@
 == map machine, 80×25: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- big                                                      used by the head desk 
+ big                                      The display group desk uses this look 
                                                                                 
    Name           big                                                           
    Font set       proof                                                         
@@ -115,7 +115,7 @@
 == large machine, 100×30: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0                                                                        used by the head gpu0 
+ card0                                                        The display group gpu0 uses this look 
                                                                                                     
    Name           card0                                                                             
    Font set       proof                                                                             
@@ -177,7 +177,7 @@
 == large machine, 80×25: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- card0                                                    used by the head gpu0 
+ card0                                    The display group gpu0 uses this look 
                                                                                 
    Name           card0                                                         
    Font set       proof                                                         

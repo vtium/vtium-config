@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                             padnoir
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: vtium sends a keyboard that no rule names to the active terminal      
- DISPLAYS                     HEADS                                      INPUTS                     
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal     
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS                     
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐ 
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │ 
  ┃ by its connector ┃         │ look My-Look · VT 1          │  ┆        │ id 0001:0001           │ 
@@ -22,7 +22,7 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Head                         ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     

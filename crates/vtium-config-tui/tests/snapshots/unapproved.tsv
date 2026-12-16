@@ -20,6 +20,7 @@ live-read-devices	unapproved since it was written: ADR-1206 D5 calls the TUI's s
 live-refused	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 live-system-font	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 live-use	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+player-failure	the failure line's wording moved on 2026-12-15: the maintainer approved this snapshot's capture and asked that the line name where the macro expected vtium-config to be and where vtium-config is, by name, so the new line waits for the maintainer's review
 player-live	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 player-scratch	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 save-changed	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval

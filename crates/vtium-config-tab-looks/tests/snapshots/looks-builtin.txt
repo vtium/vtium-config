@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ default                                  used by the head panel 
+ Looks                            │ default                  The display group panel uses this look 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       cullet-mono, then terminus, built in             
    builtin · built in             │ Size           12 pt, from vtium.conf                           
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ default                      used by the head panel 
+ Looks                    │ default      The display group panel uses this look 
    default · built in     │                                                     
    vt-console · built in  │ Font set       cullet-mono, then terminus, built in 
    builtin · built in     │ Size           12 pt, from vtium.conf               
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ default                                         used by no head 
+ Looks                            │ default                              No display shows this look 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       cullet-mono, then terminus, built in             
    builtin · built in             │ Size           12 pt, from vtium.conf                           
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ default                             used by no head 
+ Looks                    │ default                  No display shows this look 
    default · built in     │                                                     
    vt-console · built in  │ Font set       cullet-mono, then terminus, built in 
    builtin · built in     │ Size           12 pt, from vtium.conf               

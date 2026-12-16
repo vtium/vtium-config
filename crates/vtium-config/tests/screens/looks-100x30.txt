@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ big                                       used by the head desk
+ Looks                            │ big                       The display group desk uses this look
    default · built in             │
    vt-console · built in          │ Font set       proof
    builtin · built in             │ Size           11 pt

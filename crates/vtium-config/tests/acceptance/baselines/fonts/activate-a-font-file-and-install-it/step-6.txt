@@ -7,9 +7,9 @@
 │  Fonts that Save activates or deactivates                                                        │
 │         +<temporary folder>…                                                                     │
 │                                                                                                  │
-│  Save finds no problems.                                                                         │
+│  No problems with saved configuration.                                                           │
 │                                                                                                  │
-│  No console restarts. vtium does not read this folder.                                           │
+│  Console will not restart. vtium reads only the configuration in /etc/vtium.                     │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │

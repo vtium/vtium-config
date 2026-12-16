@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: vtium sends a keyboard that no rule names to the active terminal      
- DISPLAYS                     HEADS                                      INPUTS                     
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal     
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS                     
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐                                      
  ┃ Virtual-1        ┃━━━━━━━━▶│ console                      │                                      
  ┃ by its connector ┃         │ default look · VT 5          │                                      
@@ -11,7 +11,7 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Head                         ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     
@@ -23,7 +23,7 @@
  ║ Add display… [Enter] ║  │ not connected │                                                        
  ╚══════════════════════╝  └───────────────┘                                                        
                                                                                                     
- HEADS                                                                                              
+ DISPLAY GROUPS                                                                                     
                                                                                                     
  Restored the snapshot of YYYY-MM-DD hh:mm as 1 change. Press [Ctrl+Z] to undo.                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────

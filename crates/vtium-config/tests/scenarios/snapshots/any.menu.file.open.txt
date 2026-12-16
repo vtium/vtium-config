@@ -1,7 +1,7 @@
 == map machine, 100×30: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                             │┌──────────────────────────────┐mes to the active terminal      
+│ New…                             │┌──────────────────────────────┐y go to the active terminal     
 │ Open                           › ││   spare                      │     INPUTS                     
 ├──────────────────────────────────┤│ ✓ workstation                │                                
 │ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤┄┄┄┄┄roaming inputs             
@@ -22,7 +22,7 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Head                         ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     
@@ -63,7 +63,7 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == map machine, 80×25: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │┌──────────────────────────────┐mes to the… 
+│ New…                             │┌──────────────────────────────┐y go to th… 
 │ Open                           › ││   spare                      │UTS         
 ├──────────────────────────────────┤│ ✓ workstation                │            
 │ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤ming inputs 
@@ -81,7 +81,7 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 └──────────────────────────────────┘─────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
- ║ Display ║            ║ Head                         ║         ║ Input   ║    
+ ║ Display ║            ║ Display group                ║         ║ Input   ║    
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
 ────────────────────────────────────────────────────────────────────────────────
@@ -115,7 +115,7 @@ rXrrrrrr.B.............B...B.......B....rrrXrrB........B........................
 == large machine, 100×30: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                             │┌──────────────────────────────┐mes to the active terminal      
+│ New…                             │┌──────────────────────────────┐y go to the active terminal     
 │ Open                           › ││ ✓ lab                        │     INPUTS                     
 ├──────────────────────────────────┤│   lab-01                     │     ┌────────────────────────┐ 
 │ Undo · nothing to undo  Ctrl+Z   ││   lab-02                     │─────│ Keyboard 00            │ 
@@ -138,7 +138,7 @@ rXrrrrrr.B.............B...B.......B....rrrXrrB........B........................
  ↓ 10 more paths ────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Head                         ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -177,7 +177,7 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == large machine, 80×25: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │┌──────────────────────────────┐mes to the… 
+│ New…                             │┌──────────────────────────────┐y go to th… 
 │ Open                           › ││ ✓ lab                        │UTS         
 ├──────────────────────────────────┤│   lab-01                     │──────────┐ 
 │ Undo · nothing to undo  Ctrl+Z   ││   lab-02                     │eyboard … │ 
@@ -195,7 +195,7 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 └──────────────────────────────────┘└──────────────────────────────┘─────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
- ║ Display ║            ║ Head                         ║         ║ Input   ║    
+ ║ Display ║            ║ Display group                ║         ║ Input   ║    
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
 ────────────────────────────────────────────────────────────────────────────────

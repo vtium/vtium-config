@@ -19,7 +19,7 @@
  │ in no path · SMALL00001            │  │ every display, connected now or l… │ 
  └────────────────────────────────────┘  └────────────────────────────────────┘ 
                                                                                 
- HEADS                                                                          
+ DISPLAY GROUPS                                                                 
  Revising desk's path: change a part, then [a] adds it back.                    
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

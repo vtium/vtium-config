@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │sends a keyboard that no rule names to the…
-│ Open                           › │                             INPUTS
+│ New…                             │rds that the rules don't identify go to th…
+│ Open                           › │PS                           INPUTS
 ├──────────────────────────────────┤───────────────────┐
 │ Undo · nothing to undo  Ctrl+Z   │                   │◄┄┄┄┄┄┄┄┄roaming inputs
 │ Redo · nothing to redo  Ctrl+Y   │ every VT          │
@@ -18,7 +18,7 @@
 └──────────────────────────────────┘───────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
- ║ Display ║            ║ Head                         ║         ║ Input   ║
+ ║ Display ║            ║ Display group                ║         ║ Input   ║
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
 ────────────────────────────────────────────────────────────────────────────────

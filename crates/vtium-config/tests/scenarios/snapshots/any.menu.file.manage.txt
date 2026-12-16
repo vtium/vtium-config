@@ -1,7 +1,7 @@
 == map machine, 100×30: any.menu.file.manage (keys: Alt-F o Up Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIG┌ Manage configurations ────────────────────────────────────────────────────────── × ┐l      
+ CONFIG┌ Manage configurations ────────────────────────────────────────────────────────── × ┐al     
  DISPLA│ spare          saved                                                               │       
  ┏━━━━━│ workstation    ● 1 not saved      open now                                         │       
  ┃ All │                                                                                    │       
@@ -22,7 +22,7 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Head                         ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     
@@ -81,7 +81,7 @@
  ↓ more below ───────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
- ║ Display ║            ║ Head                         ║         ║ Input   ║    
+ ║ Display ║            ║ Display group                ║         ║ Input   ║    
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
 ────────────────────────────────────────────────────────────────────────────────
@@ -115,7 +115,7 @@
 == large machine, 100×30: any.menu.file.manage (keys: Alt-F o Up Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIG┌ Manage configurations ────────────────────────────────────────────────────────── × ┐l      
+ CONFIG┌ Manage configurations ────────────────────────────────────────────────────────── × ┐al     
  DISPLA│ lab            ● 1 not saved      open now                                         │       
  ┏━━━━━│ lab-01         ● 1 not saved                                                       │─────┐ 
  ┃ DP-1│ lab-02         ● 1 not saved                                                       │     │ 
@@ -138,7 +138,7 @@
  ↓ 10 more paths ────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Head                         ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -195,7 +195,7 @@
  ↓│                                                                          │─ 
  N└──────────────────────────────────────────────────────────────────────────┘  
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
- ║ Display ║            ║ Head                         ║         ║ Input   ║    
+ ║ Display ║            ║ Display group                ║         ║ Input   ║    
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
 ────────────────────────────────────────────────────────────────────────────────

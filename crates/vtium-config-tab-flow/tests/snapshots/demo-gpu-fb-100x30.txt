@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                          vtium-demo
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- DISPLAYS                     HEADS                                      INPUTS                     
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS                     
  ┌──────────────────┐         ┌──────────────────────────────┐           ┌────────────────────────┐ 
  │ Virtual-1        │────────►│ demo                         │◄──────────│ All input devices      │ 
  │ by its connector │         │ look noto-large · every VT   │           │ keyboards, pointers a… │ 
@@ -15,7 +15,7 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Head                         ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     

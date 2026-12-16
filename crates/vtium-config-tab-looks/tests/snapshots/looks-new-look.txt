@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                           used by no head 
+ new-look                                                                No display shows this look 
                                                                                                     
    Name           new-look                                                                          
    Font set       none, from vtium.conf                                                             
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                                       used by no head 
+ new-look                                            No display shows this look 
                                                                                 
    Name           new-look                                                      
    Font set       none, from vtium.conf                                         
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                           used by no head 
+ new-look                                                                No display shows this look 
                                                                                                     
    Name           new-look                                                                          
    Font set       none, from vtium.conf                                                             
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                                       used by no head 
+ new-look                                            No display shows this look 
                                                                                 
    Name           new-look                                                      
    Font set       none, from vtium.conf                                         

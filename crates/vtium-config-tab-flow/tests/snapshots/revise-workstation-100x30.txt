@@ -19,11 +19,11 @@
  │ every display, connected now … │                                                                 
  └────────────────────────────────┘                                                                 
                                                                                                     
- HEADS                                                                                              
- ╔═══════════════════╗  ┌────────────────────────┐                                                  
- ║ Head              ║  │ Active terminal        │                                                  
- ║ Add head… [Enter] ║  │ the terminal on screen │                                                  
- ╚═══════════════════╝  └────────────────────────┘                                                  
+ DISPLAY GROUPS                                                                                     
+ ╔════════════════════════════╗  ┌────────────────────────┐                                         
+ ║ Display group              ║  │ Active terminal        │                                         
+ ║ Add display group… [Enter] ║  │ the terminal on screen │                                         
+ ╚════════════════════════════╝  └────────────────────────┘                                         
                                                                                                     
  Revising desk's path: change a part, then [a] adds it back.                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────

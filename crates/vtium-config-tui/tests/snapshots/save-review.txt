@@ -9,7 +9,7 @@
 │      4  font-name = proof                                                                        │
 │      5 +font-size = 11                                                                           │
 │                                                                                                  │
-│  Save finds no problems.                                                                         │
+│  No problems with saved configuration.                                                           │
 │                                                                                                  │
 │  Running vtiums reload the new vtium.conf.                                                       │
 │  Before saving, vtium-config offers a restart where a change needs one.                          │
@@ -71,7 +71,7 @@
 │      4  font-name = proof                                                    │
 │      5 +font-size = 11                                                       │
 │                                                                              │
-│  Save finds no problems.                                                     │
+│  No problems with saved configuration.                                       │
 │                                                                              │
 │  Running vtiums reload the new vtium.conf.                                   │
 │  Before saving, vtium-config offers a restart where a change needs one.      │
@@ -124,7 +124,7 @@
 │      6 -font-size = 10                                                                           │
 │      6 +font-size = 11                                                                           │
 │                                                                                                  │
-│  Save finds no problems.                                                                         │
+│  No problems with saved configuration.                                                           │
 │                                                                                                  │
 │  Running vtiums reload the new vtium.conf.                                                       │
 │  Before saving, vtium-config offers a restart where a change needs one.                          │
@@ -186,7 +186,7 @@
 │      6 -font-size = 10                                                       │
 │      6 +font-size = 11                                                       │
 │                                                                              │
-│  Save finds no problems.                                                     │
+│  No problems with saved configuration.                                       │
 │                                                                              │
 │  Running vtiums reload the new vtium.conf.                                   │
 │  Before saving, vtium-config offers a restart where a change needs one.      │

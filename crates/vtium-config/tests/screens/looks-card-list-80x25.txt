@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- big                                                      used by the head desk
+ big                                      The display group desk uses this look
 
    Name           big
    Font set       proof
