@@ -464,8 +464,7 @@ pub fn real_store_under_cargo(home: impl Display) -> String {
 
 /// Why a file in a draft's font set folder is refused: it is not a regular
 /// file.
-pub const NOT_A_REGULAR_CHANGE: &str =
-    "font set changes must be regular files";
+pub const NOT_A_REGULAR_CHANGE: &str = "font set changes must be regular files";
 
 /// Why a file in a draft's font set folder is refused: its name is not a
 /// font set change's.
@@ -678,7 +677,9 @@ pub const NOT_EVERY_FILE_WRITTEN: &str =
 /// Why `vtium config install` installed nothing when the trial on VT
 /// `vt` went back, as Save's last screen says it.
 pub fn trial_went_back(vt: u16) -> String {
-    format!("Installation canceled. vtium restored the previous configuration on VT {vt}. Your changes are still in the draft.")
+    format!(
+        "Installation canceled. vtium restored the previous configuration on VT {vt}. Your changes are still in the draft."
+    )
 }
 
 /// Why `vtium config install` installed nothing when the vtium the trial
@@ -871,9 +872,9 @@ pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
         Answer::CandidateInvalid => format!(
             "vtium kept the current configuration on VT {vt}. The proposed configuration contains an error or requests an open policy while the closed policy is active. The live trial did not start."
         ),
-        Answer::TrialRunning => format!(
-            "A live trial is already running on VT {vt}. Try again when it ends."
-        ),
+        Answer::TrialRunning => {
+            format!("A live trial is already running on VT {vt}. Try again when it ends.")
+        }
         Answer::NoTrial => {
             format!("No live trial is running on VT {vt}. There is nothing to revert.")
         }

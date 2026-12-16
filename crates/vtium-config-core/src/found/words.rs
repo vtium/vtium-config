@@ -78,9 +78,7 @@ pub const UNREADABLE: &str = "Cannot be read";
 /// The note of the list of font files when vtium-config cannot read the
 /// mount table, which the trust rule needs.
 pub fn no_mount_table(e: &dyn std::fmt::Display) -> String {
-    format!(
-        "vtium-config cannot check the font files because it cannot read the mount table: {e}."
-    )
+    format!("vtium-config cannot check the font files because it cannot read the mount table: {e}.")
 }
 
 /// Why vtium never reads a color scheme file whose name a look cannot

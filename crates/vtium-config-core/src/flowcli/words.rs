@@ -116,11 +116,13 @@ pub const HISTORY_TAKES: &str = "history takes no arguments";
 pub const RESTORE_TAKES: &str = "restore takes at most one number";
 
 /// What `restore N --apply --dry-run` says last when the check passes.
-pub const APPLY_DRY_RUN_PASSES: &str = "Validation passed. Dry run (--dry-run). No files copied to the draft or installed.";
+pub const APPLY_DRY_RUN_PASSES: &str =
+    "Validation passed. Dry run (--dry-run). No files copied to the draft or installed.";
 
 /// What `restore N --apply --dry-run` says last when the check finds
 /// problems.
-pub const APPLY_DRY_RUN_PROBLEMS: &str = "Validation found problems. Dry run (--dry-run). No files copied to the draft or installed.";
+pub const APPLY_DRY_RUN_PROBLEMS: &str =
+    "Validation found problems. Dry run (--dry-run). No files copied to the draft or installed.";
 
 /// `restore --default`'s usage error, for a number or `--apply` beside it.
 pub const RESTORE_DEFAULT_TAKES: &str =

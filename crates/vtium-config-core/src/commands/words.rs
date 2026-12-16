@@ -164,7 +164,8 @@ pub fn names_differ(said: &str, name: &str) -> String {
 }
 
 /// `new-frit --template`'s usage error.
-pub const TEMPLATE_TAKES_NOTHING: &str = "--template cannot be combined with other arguments to new-frit";
+pub const TEMPLATE_TAKES_NOTHING: &str =
+    "--template cannot be combined with other arguments to new-frit";
 
 /// Why `new-frit --from` reads nothing: `file` is not UTF-8 text.
 pub fn not_utf8_text(file: &str) -> String {
@@ -197,9 +198,7 @@ pub fn not_a_font(path: &str, why: &str) -> String {
 /// What `fonts --install-system` says when the same file is installed at
 /// `path` already.
 pub fn already_installed(path: &str) -> String {
-    format!(
-        "An identical copy of this font is already installed at {path}. No changes made."
-    )
+    format!("An identical copy of this font is already installed at {path}. No changes made.")
 }
 
 /// The line over the two files when `fonts --install-system` would replace

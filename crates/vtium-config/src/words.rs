@@ -27,7 +27,9 @@ pub const TRY_HELP: &str = "Try vtium-config --help.";
 /// The binary cannot close the descriptors it inherited on exec, with
 /// the error `e`, so it runs no command.
 pub fn cannot_start_safely(e: &dyn Display) -> String {
-    format!("cannot run the command safely because inherited file descriptors could not be marked close-on-exec: {e}")
+    format!(
+        "cannot run the command safely because inherited file descriptors could not be marked close-on-exec: {e}"
+    )
 }
 
 /// As root, the path or program option `option` is refused.

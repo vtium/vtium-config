@@ -389,5 +389,4 @@ pub fn journalctl_failed(code: &str, err: &str) -> String {
 }
 
 /// Where the report lists the units, on a machine without systemctl.
-pub const NO_SYSTEMCTL: &str =
-    "The report omits the unit list because systemctl is unavailable.";
+pub const NO_SYSTEMCTL: &str = "The report omits the unit list because systemctl is unavailable.";

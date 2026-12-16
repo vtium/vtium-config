@@ -79,8 +79,7 @@ pub const COMMENT_UNREADABLE: &str = "vtium-config cannot read this comment.";
 pub const TYPE_NEEDS_QUOTES: &str = "Type needs its text in quotes, as in Type \"cullet\".";
 
 /// A `Type` whose text holds a tab.
-pub const TYPE_HOLDS_TAB: &str =
-    "Type cannot include a tab. Add a separate Tab key step.";
+pub const TYPE_HOLDS_TAB: &str = "Type cannot include a tab. Add a separate Tab key step.";
 
 /// A `Type` whose text is longer than one step types.
 pub fn type_too_long() -> String {
@@ -88,7 +87,8 @@ pub fn type_too_long() -> String {
 }
 
 /// A `Type` whose text holds a character no key types.
-pub const TYPE_UNTYPABLE: &str = "The text after Type contains a character that cannot be entered with a keystroke.";
+pub const TYPE_UNTYPABLE: &str =
+    "The text after Type contains a character that cannot be entered with a keystroke.";
 
 /// What the messages about a quoted text call the text after `Type`.
 pub const QUOTED_TEXT: &str = "text";
@@ -175,9 +175,7 @@ pub fn label_holds_tab(what: &str, step: &str) -> String {
 
 /// A `what` after `step` longer than a label may be.
 pub fn label_too_long(what: &str, step: &str) -> String {
-    format!(
-        "The {what} after {step} exceeds the label limit of {LABEL_MAX} characters."
-    )
+    format!("The {what} after {step} exceeds the label limit of {LABEL_MAX} characters.")
 }
 
 /// A `what` after `step` with spaces the screen never shows.

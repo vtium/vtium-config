@@ -163,8 +163,7 @@ pub const NO_PROBLEMS: &str = "No problems found.";
 
 /// The Problems screen's summary before the check has run on the
 /// configuration as it is now.
-pub const NOT_CHECKED: &str =
-    "No results yet. The configuration has changed since the last check.";
+pub const NOT_CHECKED: &str = "No results yet. The configuration has changed since the last check.";
 
 /// The Problems screen's heading over the problems that stop Save.
 pub const STOP_HEADING: &str = "Fix these before you save";

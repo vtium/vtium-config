@@ -326,7 +326,8 @@ pub fn effect_console_vtlook(name: &str) -> String {
 }
 
 /// Why the picture leaves out a shader.
-pub const EFFECT_SHADER: &str = "The preview omits this shader. To see it, preview a vtlook that uses it.";
+pub const EFFECT_SHADER: &str =
+    "The preview omits this shader. To see it, preview a vtlook that uses it.";
 
 /// Why vtium cannot use a color map in the person's own folder, after
 /// "a color map that" in the line beside the picture.
@@ -349,9 +350,7 @@ pub fn map_unusable(why: &str) -> String {
     if why == MAP_OWN {
         format!("The preview omits this color map. vtium cannot use a color map that {why}.")
     } else {
-        format!(
-            "The preview omits this color map. vtium treats a color map that {why} as missing."
-        )
+        format!("The preview omits this color map. vtium treats a color map that {why} as missing.")
     }
 }
 
@@ -359,20 +358,15 @@ pub fn map_unusable(why: &str) -> String {
 /// reader's first error.
 pub fn effect_vtlook_broken(error: &str) -> Message {
     with_more(
-        "The preview uses the built-in vtlook because this vtlook contains an error."
-            .to_owned(),
-        format!(
-            "This vtlook contains an error. vtium uses the built-in vtlook instead. {error}"
-        ),
+        "The preview uses the built-in vtlook because this vtlook contains an error.".to_owned(),
+        format!("This vtlook contains an error. vtium uses the built-in vtlook instead. {error}"),
     )
 }
 
 /// Why the picture leaves out a vtlook that names the color map `map`,
 /// which `why`.
 pub fn vtlook_map_unusable(map: &str, why: &str) -> String {
-    format!(
-        "The preview uses the built-in vtlook because this vtlook's color map {map} {why}."
-    )
+    format!("The preview uses the built-in vtlook because this vtlook's color map {map} {why}.")
 }
 
 /// The line beside a picture of an effect of kind `what` that vtium could

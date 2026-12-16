@@ -92,8 +92,7 @@ pub fn look_of(look: &str, font: &str) -> String {
 /// What `u` says on the screen below the minimum size where vtium-config
 /// has not changed the console's font since it started or last saved, so
 /// there is nothing to put back.
-pub const NOTHING_TO_PUT_BACK: &str =
-    "The console font is unchanged. There is nothing to restore.";
+pub const NOTHING_TO_PUT_BACK: &str = "The console font is unchanged. There is nothing to restore.";
 
 /// The line once the console shows `font` again after Use went back.
 pub fn put_back(font: &str) -> Message {
@@ -328,7 +327,10 @@ pub fn font_untrusted(look: &str, font: &str, check: &str, own: bool) -> Message
 pub fn devices(came: &[String], went: &[String]) -> Message {
     let (connected, disconnected) = (came.join(", "), went.join(", "));
     let line = match (came.is_empty(), went.is_empty()) {
-        (true, true) => "Device scan complete. No devices connected or disconnected since the last scan.".to_owned(),
+        (true, true) => {
+            "Device scan complete. No devices connected or disconnected since the last scan."
+                .to_owned()
+        }
         (false, true) => format!("Device scan complete. Newly connected devices: {connected}."),
         (true, false) => format!("Device scan complete. Disconnected devices: {disconnected}."),
         (false, false) => {

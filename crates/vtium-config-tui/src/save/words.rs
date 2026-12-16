@@ -324,9 +324,7 @@ pub fn done_scratch(n: usize, target: &Path) -> String {
 pub fn done_fonts(installed: usize, activated: usize) -> String {
     match (installed, activated) {
         (1, 1) => "Installed 1 of your fonts system-wide and activated it.".to_owned(),
-        (1, _) => {
-            "Installed 1 of your fonts system-wide. The font remains inactive.".to_owned()
-        }
+        (1, _) => "Installed 1 of your fonts system-wide. The font remains inactive.".to_owned(),
         (n, a) if a >= n => {
             format!("Installed {n} of your fonts system-wide and activated them.")
         }
@@ -413,7 +411,9 @@ pub fn done_not_allowed(vt: u16) -> String {
 /// The screen's line for VT `vt`, whose vtium did not reload because a
 /// live trial of a configuration runs there.
 pub fn done_trial(vt: u16) -> String {
-    format!("VT {vt} did not reload: a live trial is running there. Save again when the live trial ends.")
+    format!(
+        "VT {vt} did not reload: a live trial is running there. Save again when the live trial ends."
+    )
 }
 
 /// The screen's line for VT `vt`, whose vtium does not know the request.

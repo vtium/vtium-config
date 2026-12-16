@@ -47,7 +47,8 @@ pub const REVISED_DROPPED: &str = "Took the revised route out of the configurati
 /// The message line for `a` when the roaming inputs are as they were.
 pub const SAME_ACTIVE: &str = "These inputs are already set to roam.";
 /// The message line for `a` when the route to Nowhere is as it was.
-pub const SAME_NONE: &str = "These displays are already off and these inputs are already set aside.";
+pub const SAME_NONE: &str =
+    "These displays are already off and these inputs are already set aside.";
 /// The message line once `a` has put the roaming inputs back.
 pub const ACTIVE_BACK: &str = "The roaming inputs are in CONFIGURATION.";
 /// The message line once `a` has put the route to Nowhere back.
