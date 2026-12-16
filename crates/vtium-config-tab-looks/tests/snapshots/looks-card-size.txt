@@ -13,7 +13,7 @@
  Save applies a n│ ○ 7 pt                   │nce.                                                   
                  │ ○ 8 pt                   │                                                       
  Fonts by role   │ ○ 9 pt                   │                                      ○ not all active 
-   Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] says why        
+   Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] Details         
                  │ ● 11 pt                  │                                                       
                  │ ○ 12 pt                  │                                                       
                  │ ○ 13 pt                  │                                                       
@@ -75,7 +75,7 @@
  Save applies a n│ ○ 7 pt                     │e.                               
                  │ ○ 8 pt                     │                                 
  Fonts by role   │ ○ 9 pt                     │                ○ not all active 
-   Text          │ ○ 10 pt                    │    ✗ missing  [Enter] says why  
+   Text          │ ○ 10 pt                    │    ✗ missing  [Enter] Details   
                  │ ● 11 pt                    │                                 
                  │ ○ 12 pt                    │                                 
                  │ ○ 13 pt                    │                                 
@@ -127,7 +127,7 @@
  Save applies a n│ ○ 7 pt                   │nce.                                                   
                  │ ○ 8 pt                   │                                                       
  Fonts by role   │ ○ 9 pt                   │                                      ○ not all active 
-   Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] says why        
+   Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] Details         
                  │ ● 11 pt                  │                                                       
                  │ ○ 12 pt                  │                                                       
                  │ ○ 13 pt                  │                                                       
@@ -189,7 +189,7 @@
  Save applies a n│ ○ 7 pt                     │e.                               
                  │ ○ 8 pt                     │                                 
  Fonts by role   │ ○ 9 pt                     │                ○ not all active 
-   Text          │ ○ 10 pt                    │    ✗ missing  [Enter] says why  
+   Text          │ ○ 10 pt                    │    ✗ missing  [Enter] Details   
                  │ ● 11 pt                    │                                 
                  │ ○ 12 pt                    │                                 
                  │ ○ 13 pt                    │                                 

@@ -13,7 +13,7 @@
  Save applies a n│ ○ amber                │ once.                                                   
                  │ ○ crt                  │                                                         
  Fonts by role   │ ○ green, does not read │                                        ○ not all active 
-   Text          │ ○ sepia                │                      ✗ missing  [Enter] says why        
+   Text          │ ○ sepia                │                      ✗ missing  [Enter] Details         
                  └────────────────────────┘                                                         
                                                                                                     
                                                                                                     
@@ -75,7 +75,7 @@
  Save applies a n│ ○ amber                │ once.                               
                  │ ○ crt                  │                                     
  Fonts by role   │ ○ green, does not read │                    ○ not all active 
-   Text          │ ○ sepia                │        ✗ missing  [Enter] says why  
+   Text          │ ○ sepia                │        ✗ missing  [Enter] Details   
                  └────────────────────────┘                                     
                                                                                 
                                                                                 
@@ -127,7 +127,7 @@
  Save applies a n│ ○ look-001                  │.                                                   
                  │ ○ look-002                  │                                                    
  Fonts by role   │ ○ look-003                  │                                   ○ not all active 
-   Text          │ ○ look-004                  │                 ✗ missing  [Enter] says why        
+   Text          │ ○ look-004                  │                 ✗ missing  [Enter] Details         
                  │ ○ look-005                  │                                                    
                  │ ○ look-006                  │                                                    
                  │ ○ look-007                  │                                                    
@@ -189,7 +189,7 @@
  Save applies a n│ ○ look-001                  │.                               
                  │ ○ look-002                  │                                
  Fonts by role   │ ○ look-003                  │               ○ not all active 
-   Text          │ ○ look-004                  │   ✗ missing  [Enter] says why  
+   Text          │ ○ look-004                  │   ✗ missing  [Enter] Details   
                  │ ○ look-005                  │                                
                  │ ○ look-006                  │                                
                  │ ○ look-007                  │                                
