@@ -13,7 +13,7 @@
  Save applies a n│ ○ vtium-builtin, built in │ce.                                                   
                  └───────────────────────────┘                                                      
  Fonts by role                                                                     ○ not all active 
-   Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
+   Text           JetBrains Mono                                 ✗ missing  [Enter] Details         
                                                                                                     
                                                                                                     
                                                                                                     
@@ -75,7 +75,7 @@
  Save applies a n│ ○ vtium-builtin, built in │ce.                               
                  └───────────────────────────┘                                  
  Fonts by role                                                 ○ not all active 
-   Text           JetBrains Mono                   ✗ missing  [Enter] says why  
+   Text           JetBrains Mono                   ✗ missing  [Enter] Details   
                                                                                 
                                                                                 
                                                                                 
@@ -127,7 +127,7 @@
  Save applies a n│ ○ set-06                   │e.                                                   
                  │ ○ set-07                   │                                                     
  Fonts by role   │ ○ set-08                   │                                    ○ not all active 
-   Text          │ ○ set-09                   │                  ✗ missing  [Enter] says why        
+   Text          │ ○ set-09                   │                  ✗ missing  [Enter] Details         
                  │ ○ set-10                   │                                                     
                  │ ○ set-11                   │                                                     
                  │ ○ set-12                   │                                                     
@@ -189,7 +189,7 @@
  Save applies a n│ ○ set-11                   │e.                               
                  │ ○ set-12                   │                                 
  Fonts by role   │ ○ set-13                   │                ○ not all active 
-   Text          │ ○ set-14                   │    ✗ missing  [Enter] says why  
+   Text          │ ○ set-14                   │    ✗ missing  [Enter] Details   
                  │ ○ set-15                   │                                 
                  │ ○ set-16                   │                                 
                  │ ○ set-17                   │                                 

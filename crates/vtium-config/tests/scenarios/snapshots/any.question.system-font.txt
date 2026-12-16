@@ -5,10 +5,10 @@
                                                                                                     
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder                         
    Kind        OpenType, outline, proportional                                                      
-               Proportional: text in this font looks uneven, because the console draws each         
-               character in its own grid cell.                                                      
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
    Covers      3000 characters: Latin                                                               
-   Sizes       any size, because the font has outlines                                              
+   Sizes       any size because the font has outlines                                               
    State       not usable yet                                                                       
                This font is in your own folder. vtium uses the font only after you install it as a  
                system font.                                                                         
@@ -67,10 +67,10 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
                                                                                 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder     
    Kind        OpenType, outline, proportional                                  
-               Proportional: text in this font looks uneven, because the console
+               Proportional: text in this font looks uneven because the console 
                draws each character in its own grid cell.                       
    Covers      3000 characters: Latin                                           
-   Sizes       any size, because the font has outlines                          
+   Sizes       any size because the font has outlines                           
    State       not usable yet                                                   
                This font is in your own folder. vtium uses the font only after  
                you install it as a system font.                                 
