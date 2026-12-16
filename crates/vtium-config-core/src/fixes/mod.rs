@@ -239,10 +239,15 @@ const USES_DEFAULT_LOOK: &str = " uses the default look, because "; // not on sc
 const CANNOT_BE: &str = "` cannot be "; // not on screen: the check's words, matched in its line
 
 /// The text of `text` after `head` and before the first `tail`, where
-/// `text` starts with `head` and what lies between is one word.
+/// `text` starts with `head` and what lies between is one word, without
+/// the double quotes the check puts around a name it quotes.
 fn between<'a>(text: &'a str, head: &str, tail: &str) -> Option<&'a str> {
     let rest = text.strip_prefix(head)?;
     let (item, _) = rest.split_once(tail)?;
+    let item = item
+        .strip_prefix('"')
+        .and_then(|i| i.strip_suffix('"'))
+        .unwrap_or(item);
     (!item.is_empty() && !item.contains(char::is_whitespace)).then_some(item)
 }
 
@@ -488,6 +493,36 @@ mod tests {
         }
     }
 
+    /// What vtium-settings says of the first error in the vtium.conf
+    /// `text`, as check-config prints it after the line's place.
+    fn first_error(text: &str) -> String {
+        let read = vtium_settings::reading(text.as_bytes());
+        read.errors
+            .errors
+            .first()
+            .map(|e| e.problem.to_string())
+            .unwrap_or_default()
+    }
+
+    /// What vtium-settings warns of first in the vtium.conf `text`, with
+    /// no font set installed, as check-config prints it.
+    fn first_warning(text: &str) -> String {
+        let read = vtium_settings::reading(text.as_bytes());
+        let against = vtium_settings::Against {
+            head_cap: 4,
+            total: 64,
+            frits: std::path::Path::new("/etc/vtium/frits"),
+            has_frit: &|_| false,
+        };
+        vtium_settings::warnings(&read.parsed, &against)
+            .first()
+            .map(ToString::to_string)
+            .unwrap_or_default()
+    }
+
+    /// Each line comes from the words that print it, so a rewording that
+    /// the sorting no longer recognises fails here. The line on a font
+    /// that is not active is vtium's own, which this crate cannot reach.
     #[test]
     fn each_line_of_the_check_sorts_into_its_kind_with_its_item() {
         let cases = [
@@ -495,7 +530,7 @@ mod tests {
                 finding(
                     None,
                     false,
-                    "Font set cullet-mono needs the font Noto Color Emoji, and its file /usr/share/fonts/noto/NotoColorEmoji.ttf is not active, so vtium treats the font as missing.",
+                    "Font set cullet-mono needs the font Noto Color Emoji, and the font file /usr/share/fonts/noto/NotoColorEmoji.ttf is not active. vtium treats the font as missing and draws its characters from the next font in the font set.",
                 ),
                 Fix::new(Kind::FontsNotActive),
             ),
@@ -515,7 +550,7 @@ mod tests {
                 finding(
                     None,
                     false,
-                    "Look big uses the font set monoid, but /etc/vtium/frits has no monoid.vtfrit. vtium then looks for a kbd font named monoid, and uses its built-in font if there is none. Put the font set in /etc/vtium/frits, or change the look's `font-name`.",
+                    &first_warning("version = 1\n[look big]\nfont-name = monoid\n"),
                 ),
                 Fix::with(Kind::LookFontSetMissing, "big"),
             ),
@@ -523,7 +558,7 @@ mod tests {
                 finding(
                     None,
                     false,
-                    "Head left uses the default look, because vtium.conf has no look named wide. Add a `[look NAME]` section with that name, or change the head's `look`.",
+                    &first_warning("version = 1\n[head left]\nlook = wide\n"),
                 ),
                 Fix::new(Kind::HeadLookMissing),
             ),
@@ -535,7 +570,7 @@ mod tests {
                 finding(
                     None,
                     false,
-                    "`font-size` cannot be \"huge\". Change it to a whole number from 6 to 72.",
+                    &first_error("version = 1\n[look a]\nfont-size = huge\n"),
                 ),
                 Fix::with(Kind::BadSetting, "font-size"),
             ),
@@ -543,7 +578,7 @@ mod tests {
                 finding(
                     None,
                     false,
-                    "This section has no key named \"colour\". Check the spelling, or remove the line.",
+                    &first_error("version = 1\n[look a]\ncolour = red\n"),
                 ),
                 Fix::new(Kind::ConfLine),
             ),
@@ -565,6 +600,7 @@ mod tests {
             ),
         ];
         for (finding, want) in cases {
+            assert!(!finding.text.is_empty(), "{want:?} has a line");
             assert_eq!(Fix::of_finding(&finding), want, "{}", finding.text);
         }
     }

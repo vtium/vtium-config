@@ -963,7 +963,7 @@ fn crt_reads_as_declared_and_the_picture_leaves_it_out() {
     );
     let inactive = dir.join("shaders/scanlines.vtshader");
     assert!(
-        matches!(&outcome, Outcome::Failed(why) if why.contains(&format!("{} is installed but not active", inactive.display()))),
+        matches!(&outcome, Outcome::Failed(why) if why.contains(&format!("{}, because the file is installed but not active", inactive.display()))),
         "{outcome:?}"
     );
     assert_eq!(none, blocks());
@@ -1106,7 +1106,7 @@ fn a_color_map_draws_only_when_the_draft_holds_it_active() {
     let (picture, outcome) = draw(&dir, Filter::Cube(dir.join("red.cube")), &[]);
     assert_eq!(picture, three_pixels());
     assert!(
-        matches!(&outcome, Outcome::Failed(why) if why.contains("it is not active")),
+        matches!(&outcome, Outcome::Failed(why) if why.contains("the file is not active")),
         "{outcome:?}"
     );
     let (picture, outcome) = draw(
