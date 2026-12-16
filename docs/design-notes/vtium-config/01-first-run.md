@@ -73,11 +73,11 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
      it. To fix the problem, give the file and each folder above it to root. Remove write access for
      all other users.
    cullet-mono.vtfrit line 1                                                                [f] Fix
-     The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vtium treats it as missing and
-     draws its characters from the next font in the set. A font is active while
-     /etc/vtium/batch.conf lists the file's path. To activate it, press Space on it in
-     vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the
-     change.
+     The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium treats the font as missing and
+     draws its characters from the next font in the font set. A font is active while
+     /etc/vtium/batch.conf lists the path of the font file. To activate the font, press [Space] on
+     it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then
+     install the change.
    vtium.conf                                                                               [f] Fix
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
      installed. To install a font that a font set needs, see
