@@ -21,8 +21,8 @@
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -136,8 +136,8 @@
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘

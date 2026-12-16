@@ -10,7 +10,7 @@
                                                                                                     
  Warnings                                                                                           
    Fonts                                                                                    [f] Fix 
-     1 font the configuration uses is not active                                                    
+     1 font that the configuration uses is not active                                               
      To fix the problem, activate the font. [f] runs Activate needed fonts.                         
    Fonts › NotoColorEmoji.ttf                                                               [f] Fix 
      it fails the trust rule                                                                        
@@ -72,7 +72,7 @@ bbbbbbbbb.......................................................................
                                                                                 
  Warnings                                                                       
    Fonts                                                                [f] Fix 
-     1 font the configuration uses is not active                                
+     1 font that the configuration uses is not active                           
      To fix the problem, activate the font. [f] runs Activate needed fonts.     
    Fonts › NotoColorEmoji.ttf                                           [f] Fix 
      it fails the trust rule                                                    

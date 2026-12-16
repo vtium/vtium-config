@@ -6,7 +6,7 @@
   Noto │ workstation    ● 1 not saved      open now                                         │       
   Unifo│                                                                                    │       
        │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │       
-       │ workstation is open, so it cannot be deleted; open another first.                  │       
+       │ vtium-config cannot delete workstation, because workstation is open. Open another… │       
        └────────────────────────────────────────────────────────────────────────────────────┘       
                                                                                                     
                                                                                                     
@@ -68,7 +68,7 @@
   │ workstation    ● 1 not saved      open now                               │  
   │                                                                          │  
   │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │  
-  │ workstation is open, so it cannot be deleted; open another first.        │  
+  │ vtium-config cannot delete workstation, because workstation is open. Op… │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 
@@ -130,7 +130,7 @@
        │ lab-11         ● 1 not saved                                                       │       
        │                                                                                    │       
        │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │       
-       │ lab is open, so it cannot be deleted; open another first.                          │       
+       │ vtium-config cannot delete lab, because lab is open. Open another configuration f… │       
        └────────────────────────────────────────────────────────────────────────────────────┘       
                                                                                                     
                                                                                                     
@@ -192,7 +192,7 @@
   │ lab-11         ● 1 not saved                                             │  
   │                                                                          │  
   │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │  
-  │ lab is open, so it cannot be deleted; open another first.                │  
+  │ vtium-config cannot delete lab, because lab is open. Open another confi… │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 

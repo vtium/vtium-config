@@ -7,51 +7,56 @@ Usage: vtium-config install [--force]
 
 Options:
   --force      install a draft that no connected
-               keyboard can type into, without
-               asking
+               keyboard can type into, and ask
+               nothing
   --overwrite  install a draft made before the
                installed file last changed, over
                that change
 
 Checks the current draft with vtium check-config,
-then installs it with sudo vtium-config apply DIR,
-which asks for your password (as root, it installs
-without sudo). It does not install a draft that
-fails the check (exit 1), or a draft made before
+then installs the draft with sudo vtium-config
+apply DIR. sudo asks for your password, and as
+root, install runs without sudo. install does not
+install a draft that fails the check (exit 1).
+install also does not install a draft made before
 the installed file last changed (exit 3). A
-missing installed file has not changed, because
-installing the draft overwrites nothing.
+missing installed file counts as not changed,
+because the install overwrites nothing.
 --overwrite installs a draft made before the
-installed file last changed, over that change;
-vtium-config keeps the file it replaces, as it
-keeps every file an install replaces. update
+installed file last changed, over that change.
+vtium-config keeps the file that the install
+replaces, as it does for every install. update
 brings that change into the draft instead. When
-the check exits 6, because its only warnings are
-about fonts that a font set needs and this machine
-lacks, install shows the warnings and installs the
-draft anyway. It exits 4 when sudo refuses. A
-draft whose only problem is that it has no
-complete path, so that no connected keyboard can
-type into a terminal on a connected display, is
-the one exception. At a terminal, install asks
-before it installs that draft. --force installs it
-without asking. Without a terminal and without
---force, install refuses it (exit 1). vtium-config
-keeps the file it replaces, so restore can bring
-it back. After it installs /etc/vtium/vtium.conf,
-install asks each running vtium to reload it, and
-says what each one applied now and what waits for
-the next session or a restart. The sessions keep
-running. install then enables vtium with sudo
-vtium console enable on each VT a head names where
-vtium is not enabled, and shows what vtium console
-says, refusals included. At a terminal, it then
-asks whether to start vtium on those VTs, and to
-restart it where a changed key waits for a restart
-or where a vtium runs that cannot reload. A
-restart keeps the sessions running, but each
-screen loses its scrollback. Without a terminal,
-install prints those commands instead.
+the check exits 6, install shows the warnings and
+installs the draft anyway. Exit 6 means that the
+only warnings are about fonts that a font set
+needs and this machine lacks. install exits 4 when
+sudo refuses. install treats a draft in a
+different way when its only problem is that it has
+no complete route. With no complete route, no
+connected keyboard can type into a terminal on a
+connected display. At a terminal, install asks
+before it installs that draft. --force installs
+that draft and asks nothing. Without a terminal
+and without --force, install refuses that draft
+(exit 1). vtium-config keeps the file that the
+install replaces, so restore can bring the file
+back. After install puts /etc/vtium/vtium.conf in
+place, install asks each vtium that runs to reload
+the file. install then says what each vtium
+applied now, and what waits for the next session
+or a restart. The sessions do not stop. install
+then enables vtium on each VT that a display group
+names where vtium is not enabled. For those VTs,
+install runs sudo vtium console enable, and shows
+what vtium console says, refusals included. At a
+terminal, install then asks whether to start vtium
+on those VTs. install also asks whether to restart
+vtium where a changed key waits for a restart, or
+where a vtium runs that cannot reload. A restart
+does not stop the sessions, but each screen loses
+its scrollback. Without a terminal, install prints
+those commands instead.
 
 Example: vtium-config install
 

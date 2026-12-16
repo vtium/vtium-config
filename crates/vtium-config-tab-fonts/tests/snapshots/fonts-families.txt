@@ -6,15 +6,15 @@
  ▾ Outline                        11 fonts · 2 active         │ file    NotoSerif-Bold.ttf          
    ▾ Monospace                    6 fonts · 2 active          │ folder  /usr/share/fonts/noto       
      ▸ Cullet Mono                ● active · Regular · 1 file │ kind    outline, proportional       
-     ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ Proportional: the console draws     
-     ▾ Liberation Mono            ○ not active · Regular Bold…│ each character in its grid cell, so 
-       Regular  LiberationMono-R… ○ not active                │ text in this font looks uneven.     
-       Bold  LiberationMono-Bold… ○ not active                │ covers  Latin                       
-       Italic  LiberationMono-It… ○ not active                │ sizes   any                         
-       Bold Italic  LiberationMo… ○ not active                │ state   ○ not active · fails trust  
-   ▸ Sans serif                   1 font · 0 active           │ trust   fails: /usr/share/fonts/no… 
-   ▾ Serif                        3 fonts · 0 active          │ used by no look                     
-     ▾ Noto Serif                 ○ not active · Regular Bold…│                                     
+     ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ Proportional: text in this font     
+     ▾ Liberation Mono            ○ not active · Regular Bold…│ looks uneven, because the console   
+       Regular  LiberationMono-R… ○ not active                │ draws each character in its own     
+       Bold  LiberationMono-Bold… ○ not active                │ grid cell.                          
+       Italic  LiberationMono-It… ○ not active                │ covers  Latin                       
+       Bold Italic  LiberationMo… ○ not active                │ sizes   any                         
+   ▸ Sans serif                   1 font · 0 active           │ state   ○ not active · fails trust  
+   ▾ Serif                        3 fonts · 0 active          │ trust   fails: /usr/share/fonts/no… 
+     ▾ Noto Serif                 ○ not active · Regular Bold…│ used by no look                     
        Regular  NotoSerif-Regula… ○ not active                │                                     
        Bold  NotoSerif-Bold.ttf   ○ not active · fails trust  │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
@@ -68,16 +68,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
      ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file    NotoSerif-Bold.ttf  
      ▾ Liberation Mono    ○ not active · Regular …│ folder  /usr/share/fonts/n… 
        Regular  Liberati… ○ not active            │ kind    outline, proportio… 
-       Bold  LiberationM… ○ not active            │ Proportional: the console   
-       Italic  Liberatio… ○ not active            │ draws each character in its 
-       Bold Italic  Libe… ○ not active            │ grid cell, so text in this  
-   ▸ Sans serif           1 font · 0 active       │ font looks uneven.          
-   ▾ Serif                3 fonts · 0 active      │ covers  Latin               
-     ▾ Noto Serif         ○ not active · Regular …│ sizes   any                 
-       Regular  NotoSeri… ○ not active            │ state   ○ not active · fai… 
-       Bold  NotoSerif-B… ○ not active · trust    │ trust   fails: /usr/share/… 
-┌ sample characters ────────────────────────────┐ │ used by no look             
-│                                               │ │                             
+       Bold  LiberationM… ○ not active            │ Proportional: text in this  
+       Italic  Liberatio… ○ not active            │ font looks uneven, because  
+       Bold Italic  Libe… ○ not active            │ the console draws each      
+   ▸ Sans serif           1 font · 0 active       │ character in its own grid   
+   ▾ Serif                3 fonts · 0 active      │ cell.                       
+     ▾ Noto Serif         ○ not active · Regular …│ covers  Latin               
+       Regular  NotoSeri… ○ not active            │ sizes   any                 
+       Bold  NotoSerif-B… ○ not active · trust    │ state   ○ not active · fai… 
+┌ sample characters ────────────────────────────┐ │ trust   fails: /usr/share/… 
+│                                               │ │ used by no look             
 │                                               │ │                             
 │                                               │ │                             
 │                                               │ │                             
