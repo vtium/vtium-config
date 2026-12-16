@@ -706,7 +706,7 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 │         -broken  (removed)                                                                       │
 │                                                                                                  │
 │  3 warnings: you can save with them, or fix them first.                                          │
-│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
+│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium … │
 │    Fonts                      1 font that the configuration uses is not active                   │
 │    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
