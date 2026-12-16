@@ -22,21 +22,23 @@ change:
                installed vtium.conf into the draft
 Display groups, rules and looks:
   rule         add, change, move or delete a rule
-  head         add, change or delete a head
+  head         add, change or delete a display
+               group
   look         add, change or delete a look
 Drafts and snapshots:
   draft        list, make, switch, rename or
                delete drafts
-  history      list the earlier vtium.conf files
-               that installs replaced
-  restore      copy an earlier vtium.conf into the
-               draft; --apply installs it
-  library      keep looks, heads and rules outside
-               any draft
+  history      list the snapshots: the earlier
+               vtium.conf files that installs
+               replaced
+  restore      copy a snapshot into the draft;
+               --apply installs it
+  library      keep looks, display groups and
+               rules outside any draft
 Fonts and resources:
   fonts        list the font sets and built-in
-               fonts, and the font files each is
-               missing
+               fonts, and the font files that each
+               one lacks
   check        check a font set (NAME.vtfrit) or a
                vtium.conf
   new-frit     make a font set from fonts, in your
@@ -44,14 +46,15 @@ Fonts and resources:
   remove-frit  remove a font set, in your draft
   activate     let vtium use a font, color scheme,
                color map, shader or pointer theme
-  deactivate   stop vtium using a resource
+  deactivate   deactivate a resource, so that
+               vtium does not use it
   active       list the resources vtium may use,
                with the draft's changes
   preview      show a preview of each font, as an
                image if this terminal supports
                images
-  use-frit     switch the running console to a
-               font set or built-in font
+  use-frit     switch this vtium console to a font
+               set or built-in font
 More:
   tui          open the full-screen tool
   report       collect what a bug report needs

@@ -12,7 +12,7 @@
   Menus and Save     │   [Ctrl+F] [?]  Opens the search row on this screen's list, which filters    
   Mouse              │                 the list as you type. [Ctrl+F] again, in the search row,     
   Commands           │                 opens Find over every tab with what you typed.               
-  About              │   [Ctrl+S]      Opens Save's review of what saving changes in                
+  About              │   [Ctrl+S]      Opens Save's review of what Save changes in                  
                      │                 /etc/vtium/vtium.conf. [Ctrl+S] there saves.                 
                      │                 Check the draft and install it as /etc/vtium/vtium.conf.     
                      │                 On the command line: vtium-config install                    
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 58  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 59  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
@@ -76,8 +76,8 @@
   Commands        │                 which filters the list as you type.         
   About           │                 [Ctrl+F] again, in the search row, opens    
                   │                 Find over every tab with what you typed.    
-                  │   [Ctrl+S]      Opens Save's review of what saving changes  
-                  │                 in /etc/vtium/vtium.conf. [Ctrl+S] there    
+                  │   [Ctrl+S]      Opens Save's review of what Save changes in 
+                  │                 /etc/vtium/vtium.conf. [Ctrl+S] there       
                   │                 saves.                                      
                   │                 Check the draft and install it as           
                   │                 /etc/vtium/vtium.conf.                      
@@ -126,7 +126,7 @@
   Menus and Save     │   [Ctrl+F] [?]  Opens the search row on this screen's list, which filters    
   Mouse              │                 the list as you type. [Ctrl+F] again, in the search row,     
   Commands           │                 opens Find over every tab with what you typed.               
-  About              │   [Ctrl+S]      Opens Save's review of what saving changes in                
+  About              │   [Ctrl+S]      Opens Save's review of what Save changes in                  
                      │                 /etc/vtium/vtium.conf. [Ctrl+S] there saves.                 
                      │                 Check the draft and install it as /etc/vtium/vtium.conf.     
                      │                 On the command line: vtium-config install                    
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 58  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 59  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
@@ -190,8 +190,8 @@
   Commands        │                 which filters the list as you type.         
   About           │                 [Ctrl+F] again, in the search row, opens    
                   │                 Find over every tab with what you typed.    
-                  │   [Ctrl+S]      Opens Save's review of what saving changes  
-                  │                 in /etc/vtium/vtium.conf. [Ctrl+S] there    
+                  │   [Ctrl+S]      Opens Save's review of what Save changes in 
+                  │                 /etc/vtium/vtium.conf. [Ctrl+S] there       
                   │                 saves.                                      
                   │                 Check the draft and install it as           
                   │                 /etc/vtium/vtium.conf.                      

@@ -2,30 +2,30 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                    workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a family, activates every file of it that passes the trust      │ 
- │                             rule, or deactivates them where they are all active, as one        │ 
- │                             change. On a style, activates its file, or deactivates it where it │ 
- │                             is active. Deactivating asks first when a look uses it. On a       │ 
- │                             family or a style of your own, asks whether to install every file  │ 
- │                             of it that is not installed yet as a system font and activate it,  │ 
- │                             as one change. Under Active fonts, deactivates the style or the    │ 
- │                             family in the same way, as one change, so it leaves the list. On   │ 
- │                             bitmap or outline, on a class and on Active fonts itself, does     │ 
- │                             nothing, since a whole group is too wide to activate, and the      │ 
- │                             action bar does not offer it there.                                │ 
+ │ [Space]    Activate         On a family, activates every file of the family that passes the    │ 
+ │                             trust rule, as one change. Where all those files are active,       │ 
+ │                             deactivates them as one change. On a style, activates the style's  │ 
+ │                             file, or deactivates the file where it is active. A deactivation   │ 
+ │                             asks first when a look uses the font. On a family or a style of    │ 
+ │                             your own, asks whether to install each of its files that is not a  │ 
+ │                             system font yet. The install also activates those files, as one    │ 
+ │                             change. Under Active fonts, deactivates the style or the family in │ 
+ │                             the same way, as one change, so the style or family leaves the     │ 
+ │                             list. On bitmap or outline, on a class and on Active fonts itself, │ 
+ │                             does nothing. A whole group is too wide to activate, and the       │ 
+ │                             action bar does not offer [Space] there.                           │ 
  │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
  │                             theme.                                                             │ 
  │                             On the command line: vtium-config activate                         │ 
- │                             Stop vtium using a resource.                                       │ 
+ │                             Deactivate a resource, so that vtium does not use it.              │ 
  │                             On the command line: vtium-config deactivate                       │ 
- │ [A]        Activate needed fonts Activates the fonts the configuration uses that are installed │ 
- │                                  and trusted but not active, as one change, which Undo takes   │ 
- │                                  back and Save makes real. Says what it activated.             │ 
+ │ [A]        Activate needed fonts Activates, as one change, the fonts that the configuration    │ 
+ │                                  uses and that are installed and trusted but not active. Undo  │ 
+ │                                  takes the change back, and Save makes it real. Says what it   │ 
+ │                                  activated.                                                    │ 
  │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
  │                             theme.                                                             │ 
  │                             On the command line: vtium-config activate                         │ 
- │ [Ctrl+F]   Search           Opens the search row on this screen's list, which filters the list │ 
- │                             as you type. [Ctrl+F] again, in the search row, opens Find over    │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                                                [q] Quit 
@@ -64,25 +64,25 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a family, activates every file of it that   │ 
- │                             passes the trust rule, or deactivates them     │ 
- │                             where they are all active, as one change. On a │ 
- │                             style, activates its file, or deactivates it   │ 
- │                             where it is active. Deactivating asks first    │ 
- │                             when a look uses it. On a family or a style of │ 
- │                             your own, asks whether to install every file   │ 
- │                             of it that is not installed yet as a system    │ 
- │                             font and activate it, as one change. Under     │ 
- │                             Active fonts, deactivates the style or the     │ 
- │                             family in the same way, as one change, so it   │ 
- │                             leaves the list. On bitmap or outline, on a    │ 
- │                             class and on Active fonts itself, does         │ 
- │                             nothing, since a whole group is too wide to    │ 
- │                             activate, and the action bar does not offer it │ 
- │                             there.                                         │ 
+ │ [Space]    Activate         On a family, activates every file of the       │ 
+ │                             family that passes the trust rule, as one      │ 
+ │                             change. Where all those files are active,      │ 
+ │                             deactivates them as one change. On a style,    │ 
+ │                             activates the style's file, or deactivates the │ 
+ │                             file where it is active. A deactivation asks   │ 
+ │                             first when a look uses the font. On a family   │ 
+ │                             or a style of your own, asks whether to        │ 
+ │                             install each of its files that is not a system │ 
+ │                             font yet. The install also activates those     │ 
+ │                             files, as one change. Under Active fonts,      │ 
+ │                             deactivates the style or the family in the     │ 
+ │                             same way, as one change, so the style or       │ 
+ │                             family leaves the list. On bitmap or outline,  │ 
+ │                             on a class and on Active fonts itself, does    │ 
+ │                             nothing. A whole group is too wide to          │ 
+ │                             activate, and the action bar does not offer    │ 
+ │                             [Space] there.                                 │ 
  │                             Let vtium use a font, color scheme, color map, │ 
- │                             shader or pointer theme.                       │ 
- │                             On the command line: vtium-config activate     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                            [q] Quit 
@@ -116,30 +116,30 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a family, activates every file of it that passes the trust      │ 
- │                             rule, or deactivates them where they are all active, as one        │ 
- │                             change. On a style, activates its file, or deactivates it where it │ 
- │                             is active. Deactivating asks first when a look uses it. On a       │ 
- │                             family or a style of your own, asks whether to install every file  │ 
- │                             of it that is not installed yet as a system font and activate it,  │ 
- │                             as one change. Under Active fonts, deactivates the style or the    │ 
- │                             family in the same way, as one change, so it leaves the list. On   │ 
- │                             bitmap or outline, on a class and on Active fonts itself, does     │ 
- │                             nothing, since a whole group is too wide to activate, and the      │ 
- │                             action bar does not offer it there.                                │ 
+ │ [Space]    Activate         On a family, activates every file of the family that passes the    │ 
+ │                             trust rule, as one change. Where all those files are active,       │ 
+ │                             deactivates them as one change. On a style, activates the style's  │ 
+ │                             file, or deactivates the file where it is active. A deactivation   │ 
+ │                             asks first when a look uses the font. On a family or a style of    │ 
+ │                             your own, asks whether to install each of its files that is not a  │ 
+ │                             system font yet. The install also activates those files, as one    │ 
+ │                             change. Under Active fonts, deactivates the style or the family in │ 
+ │                             the same way, as one change, so the style or family leaves the     │ 
+ │                             list. On bitmap or outline, on a class and on Active fonts itself, │ 
+ │                             does nothing. A whole group is too wide to activate, and the       │ 
+ │                             action bar does not offer [Space] there.                           │ 
  │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
  │                             theme.                                                             │ 
  │                             On the command line: vtium-config activate                         │ 
- │                             Stop vtium using a resource.                                       │ 
+ │                             Deactivate a resource, so that vtium does not use it.              │ 
  │                             On the command line: vtium-config deactivate                       │ 
- │ [A]        Activate needed fonts Activates the fonts the configuration uses that are installed │ 
- │                                  and trusted but not active, as one change, which Undo takes   │ 
- │                                  back and Save makes real. Says what it activated.             │ 
+ │ [A]        Activate needed fonts Activates, as one change, the fonts that the configuration    │ 
+ │                                  uses and that are installed and trusted but not active. Undo  │ 
+ │                                  takes the change back, and Save makes it real. Says what it   │ 
+ │                                  activated.                                                    │ 
  │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
  │                             theme.                                                             │ 
  │                             On the command line: vtium-config activate                         │ 
- │ [Ctrl+F]   Search           Opens the search row on this screen's list, which filters the list │ 
- │                             as you type. [Ctrl+F] again, in the search row, opens Find over    │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                                                [q] Quit 
@@ -178,25 +178,25 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a family, activates every file of it that   │ 
- │                             passes the trust rule, or deactivates them     │ 
- │                             where they are all active, as one change. On a │ 
- │                             style, activates its file, or deactivates it   │ 
- │                             where it is active. Deactivating asks first    │ 
- │                             when a look uses it. On a family or a style of │ 
- │                             your own, asks whether to install every file   │ 
- │                             of it that is not installed yet as a system    │ 
- │                             font and activate it, as one change. Under     │ 
- │                             Active fonts, deactivates the style or the     │ 
- │                             family in the same way, as one change, so it   │ 
- │                             leaves the list. On bitmap or outline, on a    │ 
- │                             class and on Active fonts itself, does         │ 
- │                             nothing, since a whole group is too wide to    │ 
- │                             activate, and the action bar does not offer it │ 
- │                             there.                                         │ 
+ │ [Space]    Activate         On a family, activates every file of the       │ 
+ │                             family that passes the trust rule, as one      │ 
+ │                             change. Where all those files are active,      │ 
+ │                             deactivates them as one change. On a style,    │ 
+ │                             activates the style's file, or deactivates the │ 
+ │                             file where it is active. A deactivation asks   │ 
+ │                             first when a look uses the font. On a family   │ 
+ │                             or a style of your own, asks whether to        │ 
+ │                             install each of its files that is not a system │ 
+ │                             font yet. The install also activates those     │ 
+ │                             files, as one change. Under Active fonts,      │ 
+ │                             deactivates the style or the family in the     │ 
+ │                             same way, as one change, so the style or       │ 
+ │                             family leaves the list. On bitmap or outline,  │ 
+ │                             on a class and on Active fonts itself, does    │ 
+ │                             nothing. A whole group is too wide to          │ 
+ │                             activate, and the action bar does not offer    │ 
+ │                             [Space] there.                                 │ 
  │                             Let vtium use a font, color scheme, color map, │ 
- │                             shader or pointer theme.                       │ 
- │                             On the command line: vtium-config activate     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                            [q] Quit 

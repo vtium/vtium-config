@@ -4,8 +4,8 @@
  Help                │ About                                                                        
                      │                                                                              
   Fonts              │ vtium-config VERSION                                                         
-  Effects            │ vtium-config sets up the vtium console: its fonts and font sets, its         
-  Looks              │ settings and heads, checked before they are saved.                           
+  Effects            │ vtium-config sets up the vtium console: its fonts, font sets, settings and   
+  Looks              │ display groups. vtium-config checks each change before it saves the change.  
   Flow               │                                                                              
   Settings           │                                                                              
   Help               │                                                                              
@@ -66,9 +66,9 @@
  Help             │ About                                                       
                   │                                                             
   Fonts           │ vtium-config VERSION                                        
-  Effects         │ vtium-config sets up the vtium console: its fonts and font  
-  Looks           │ sets, its settings and heads, checked before they are       
-  Flow            │ saved.                                                      
+  Effects         │ vtium-config sets up the vtium console: its fonts, font     
+  Looks           │ sets, settings and display groups. vtium-config checks each 
+  Flow            │ change before it saves the change.                          
   Settings        │                                                             
   Help            │                                                             
   Menus and Save  │                                                             
@@ -118,8 +118,8 @@
  Help                │ About                                                                        
                      │                                                                              
   Fonts              │ vtium-config VERSION                                                         
-  Effects            │ vtium-config sets up the vtium console: its fonts and font sets, its         
-  Looks              │ settings and heads, checked before they are saved.                           
+  Effects            │ vtium-config sets up the vtium console: its fonts, font sets, settings and   
+  Looks              │ display groups. vtium-config checks each change before it saves the change.  
   Flow               │                                                                              
   Settings           │                                                                              
   Help               │                                                                              
@@ -180,9 +180,9 @@
  Help             │ About                                                       
                   │                                                             
   Fonts           │ vtium-config VERSION                                        
-  Effects         │ vtium-config sets up the vtium console: its fonts and font  
-  Looks           │ sets, its settings and heads, checked before they are       
-  Flow            │ saved.                                                      
+  Effects         │ vtium-config sets up the vtium console: its fonts, font     
+  Looks           │ sets, settings and display groups. vtium-config checks each 
+  Flow            │ change before it saves the change.                          
   Settings        │                                                             
   Help            │                                                             
   Menus and Save  │                                                             

@@ -9,10 +9,10 @@
  ▾ Outline                        4 fonts · 2 active          │ used by big                         
    ▸ Monospace                    2 fonts · 2 active          │                                     
    ▸ Sans serif                   1 font · 0 active           │ No font file is installed for       
-   ▸ Symbols and glyphs           1 font · 0 active           │ font:JetBrains Mono. To resolve     
- ▾ Not installed                  named by a font set         │ this, make the font files available 
-   JetBrains Mono                 ✗ missing · big             │ on this machine. Install the        
-  ─────────────────────────────────────────────────────────── │ package ttf-jetbrains-mono.         
+   ▸ Symbols and glyphs           1 font · 0 active           │ font:JetBrains Mono. To resolve the 
+ ▾ Not installed                  named by a font set         │ problem, make the font files        
+   JetBrains Mono                 ✗ missing · big             │ available on this machine. Install  
+  ─────────────────────────────────────────────────────────── │ the package ttf-jetbrains-mono.     
  ▸ Active fonts                   3 fonts                     │                                     
                                                               │                                     
                                                               │                                     
@@ -72,9 +72,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Monospace            2 fonts · 2 active      │                             
    ▸ Sans serif           1 font · 0 active       │ No font file is installed   
    ▸ Symbols and glyphs   1 font · 0 active       │ for font:JetBrains Mono. To 
- ▾ Not installed          named by a font set     │ resolve this, make the font 
-   JetBrains Mono         ✗ missing · big         │ files available on this     
-  ─────────────────────────────────────────────── │ machine. Install the        
+ ▾ Not installed          named by a font set     │ resolve the problem, make   
+   JetBrains Mono         ✗ missing · big         │ the font files available on 
+  ─────────────────────────────────────────────── │ this machine. Install the   
  ▸ Active fonts           3 fonts                 │ package ttf-jetbrains-mono. 
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
@@ -123,8 +123,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
    ▸ Symbols and glyphs           350 fonts · 0 active        │ used by card0, card1, card2 and 7 … 
    ▸ Built into vtium             1 font · 1 active           │                                     
  ▾ Outline                        1800 fonts · 500 active     │ No font file is installed for       
-   ▸ Monospace                    400 fonts · 300 active      │ proof. To resolve this, make the    
-   ▸ Sans serif                   1000 fonts · 200 active     │ font files available on this        
+   ▸ Monospace                    400 fonts · 300 active      │ proof. To resolve the problem, make 
+   ▸ Sans serif                   1000 fonts · 200 active     │ the font files available on this    
    ▸ Symbols and glyphs           400 fonts · 0 active        │ machine.                            
  ▾ Not installed                  named by a font set         │                                     
    proof                          ✗ missing · card0           │                                     
@@ -185,10 +185,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Symbols and glyphs   350 fonts · 0 active    │ used by card0, card1, card… 
    ▸ Built into vtium     1 font · 1 active       │                             
  ▾ Outline                1800 fonts · 500 active │ No font file is installed   
-   ▸ Monospace            400 fonts · 300 active  │ for proof. To resolve this, 
-   ▸ Sans serif           1000 fonts · 200 active │ make the font files         
-   ▸ Symbols and glyphs   400 fonts · 0 active    │ available on this machine.  
- ▾ Not installed          named by a font set     │                             
+   ▸ Monospace            400 fonts · 300 active  │ for proof. To resolve the   
+   ▸ Sans serif           1000 fonts · 200 active │ problem, make the font      
+   ▸ Symbols and glyphs   400 fonts · 0 active    │ files available on this     
+ ▾ Not installed          named by a font set     │ machine.                    
    proof                  ✗ missing · card0       │                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
