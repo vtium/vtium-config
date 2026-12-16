@@ -12,10 +12,10 @@
      5  font-name = proof                                                                           
    6 -font-size = 11                                                                                
    6 +vtlook = sepia                                                                                
-     7  [head desk]                                                                                 
+     7  [display-group desk]                                                                        
    8 -look = big                                                                                    
    8 +look = proof                                                                                  
-     9  [head panel]                                                                                
+     9  [display-group panel]                                                                       
     10  [rules]                                                                                     
     11  display * -> desk                                                                           
   12 -input path:pci-0:3.3 -> panel                                                                 
@@ -74,10 +74,10 @@
      5  font-name = proof                                                       
    6 -font-size = 11                                                            
    6 +vtlook = sepia                                                            
-     7  [head desk]                                                             
+     7  [display-group desk]                                                    
    8 -look = big                                                                
    8 +look = proof                                                              
-     9  [head panel]                                                            
+     9  [display-group panel]                                                   
     10  [rules]                                                                 
     11  display * -> desk                                                       
   12 -input path:pci-0:3.3 -> panel                                             
