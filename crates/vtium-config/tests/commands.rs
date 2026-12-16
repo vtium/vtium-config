@@ -995,7 +995,7 @@ fn fonts_names_each_missing_or_different_font_and_its_page() {
             "Font set want needs the font No Such Family Anywhere, version 2.304 or later, and no font of that name is installed.".to_owned(),
             "You can get the font from https://example.org/nsfa.".to_owned(),
             format!(
-                "Font set want needs the font {}. The font file at that path lacks the character U+E0B0, so it is a different font, and vtium does not use it.",
+                "Font set want needs the font {}. The font file at that path is a different font, because that font lacks the character U+E0B0. vtium does not use that font.",
                 plain.display()
             ),
             // a font named by its path is a file, not an installed font
@@ -1003,14 +1003,11 @@ fn fonts_names_each_missing_or_different_font_and_its_page() {
             "Font set want needs the font Gone Layer Nowhere, version 1.5 or later, and no font of that name is installed.".to_owned(),
             "You can get the font from https://example.org/layer.".to_owned(),
             format!(
-                "Font set want asks for the font {}, version 3.1 or later, and the installed font is version 3.000. vtium still uses it.",
+                "Font set want asks for the font {}, version 3.1 or later. The installed font is version 3.000. vtium still uses the installed font.",
                 older.display()
             ),
             "You can get the font from https://example.org/older.".to_owned(),
-            format!(
-                "The font file {} that font set want names has a different SHA-256 from the one the font set gives, so it may be another version of the font. vtium still uses it.",
-                older.display()
-            ),
+            vtium_settings::messages::words::font_other_file(older.display(), "want"),
             "You can get the font from https://example.org/older.".to_owned(),
             "To install a font that a font set needs, see https://vtium.github.io/vtium/fonts/#install-a-missing-font.".to_owned(),
         ]
