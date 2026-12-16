@@ -30,3 +30,7 @@ vtium-settings.workspace = true
 # The reading of the terminal's replies, which the decoders call, and the
 # environment's rules for color, which `color::enabled` follows.
 vtium-config-terminal = { path = "../vtium-config-terminal" }
+
+[dev-dependencies]
+# the reader of the snapshots' unapproved list
+vtium-unapproved = { path = "../../tools/unapproved" }

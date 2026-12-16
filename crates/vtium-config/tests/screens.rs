@@ -844,14 +844,12 @@ fn dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/screens")
 }
 
-/// The unapproved baselines' names, from `tests/screens/unapproved.tsv`:
-/// the first field of each line that is not blank and not a comment.
+/// The unapproved baselines' names, from `tests/screens/unapproved.tsv`.
 fn unapproved() -> Vec<String> {
-    std::fs::read_to_string(dir().join("unapproved.tsv"))
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
-        .filter_map(|l| l.split('\t').next().map(str::to_owned))
+    vtium_unapproved::List::read_or_empty(dir().join("unapproved.tsv"))
+        .unwrap_or_else(|e| panic!("{e}"))
+        .keys()
+        .map(str::to_owned)
         .collect()
 }
 
