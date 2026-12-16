@@ -21,8 +21,8 @@
  @@ [look proof]
    6 +vtlook = sepia
 
- @@ [head desk]
-     7  [head desk]
+ @@ [display-group desk]
+     7  [display-group desk]
    8 -look = big
    8 +look = proof
                                                                               lines 1 to 23 of 29

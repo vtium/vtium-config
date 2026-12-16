@@ -20,20 +20,20 @@ rule.move	--dry-run	-	-	-	show the change and save nothing
 rule.move	--install	-	-	-	install the draft after the change
 rule.rm	--dry-run	-	-	-	show the change and save nothing
 rule.rm	--install	-	-	-	install the draft after the change
-head.add	--look	L	look	-	make the display group use the look L
-head.add	--dry-run	-	-	-	show the change and save nothing
-head.add	--install	-	-	-	install the draft after the change
-head.set	--name	NEW	new-name	-	rename the display group to NEW, with every rule that sends to it
-head.set	--look	L	look	-	make the display group use the look L
-head.set	--consoles	N	number	-	give the display group N consoles, from 1 to 50, and the group shows one at a time
-head.set	--login	CMD	text	-	run CMD on the display group's consoles in place of vtium.conf's login
-head.set	--when-display-lost	V	text	-	what the display group's sessions do when the group loses its last display: keep, hangup, or hangup DURATION
-head.set	--isolated	yes|no	choice	-	with yes, Ctrl-Alt-F<n> on the display group's keyboards reaches its session, and no roaming device types into it
-head.set	--switch-on-enter	yes|no	choice	-	with yes, Enter on the display group's own keyboard switches to the group's VT from another VT
-head.set	--dry-run	-	-	-	show the change and save nothing
-head.set	--install	-	-	-	install the draft after the change
-head.rm	--dry-run	-	-	-	show the change and save nothing
-head.rm	--install	-	-	-	install the draft after the change
+display-group.add	--look	L	look	-	make the display group use the look L
+display-group.add	--dry-run	-	-	-	show the change and save nothing
+display-group.add	--install	-	-	-	install the draft after the change
+display-group.set	--name	NEW	new-name	-	rename the display group to NEW, with every rule that sends to it
+display-group.set	--look	L	look	-	make the display group use the look L
+display-group.set	--consoles	N	number	-	give the display group N consoles, from 1 to 50, and the group shows one at a time
+display-group.set	--login	CMD	text	-	run CMD on the display group's consoles in place of vtium.conf's login
+display-group.set	--when-display-lost	V	text	-	what the display group's sessions do when the group loses its last display: keep, hangup, or hangup DURATION
+display-group.set	--isolated	yes|no	choice	-	with yes, Ctrl-Alt-F<n> on the display group's keyboards reaches its session, and no roaming device types into it
+display-group.set	--switch-on-enter	yes|no	choice	-	with yes, Enter on the display group's own keyboard switches to the group's VT from another VT
+display-group.set	--dry-run	-	-	-	show the change and save nothing
+display-group.set	--install	-	-	-	install the draft after the change
+display-group.rm	--dry-run	-	-	-	show the change and save nothing
+display-group.rm	--install	-	-	-	install the draft after the change
 look.add	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
 look.add	--size	PT	number	-	set font-size, the font size in points; 0 picks a size to suit each display
 look.add	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it

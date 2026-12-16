@@ -129,7 +129,7 @@ fn files(name: &str, installed: &str, draft: &str) -> PathBuf {
     dir
 }
 
-const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[head console]\nvt = 5\n";
+const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[display-group console]\nvt = 5\n";
 
 #[test]
 fn judge_judges_the_file_checks_after_a_step() {
@@ -193,7 +193,7 @@ fn judge_judges_the_file_checks_after_a_step() {
 #[test]
 fn judge_places_the_devices_it_is_given() {
     // rules for the guest's devices, which the case names as its own
-    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:QEM:0x1234:GUEST01 -> terminal-1\ninput id:0627:0001 -> terminal-1\n";
+    let draft = "version = 1\n[display-group display-group-1]\nvt = 7\n[rules]\ndisplay edid:QEM:0x1234:GUEST01 -> display-group-1\ninput id:0627:0001 -> display-group-1\n";
     let dir = files("judge-devices", INSTALLED, draft);
     let step = [
         "judge",
@@ -218,7 +218,7 @@ fn judge_places_the_devices_it_is_given() {
     let out = run(&args);
     assert!(out.status.success(), "{}", text(&out));
     assert!(
-        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:35 at the new path: draft input USB Keyboard reaches terminal-1"),
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:35 at the new path: draft input USB Keyboard reaches display-group-1"),
         "{}",
         text(&out)
     );
@@ -327,13 +327,13 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     );
     assert!(tsv.contains("\nmacro\t2\tClick \"Virtual-1\"\n"), "{tsv}");
     assert!(
-        tsv.contains("\tdraft input AT Translated Set 2 keyboard reaches terminal-1\n"),
+        tsv.contains("\tdraft input AT Translated Set 2 keyboard reaches display-group-1\n"),
         "{tsv}"
     );
 
     // the draft vtium-config wrote on the guest, its rules naming the
     // guest's display and keyboard
-    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:RHT:0x1234: -> terminal-1\ninput id:0001:0001 -> terminal-1\n";
+    let draft = "version = 1\n[display-group display-group-1]\nvt = 7\n[rules]\ndisplay edid:RHT:0x1234: -> display-group-1\ninput id:0001:0001 -> display-group-1\n";
     let files = files("guest-files", INSTALLED, draft);
     let out = run(&[
         "judge",
@@ -349,7 +349,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     assert!(out.status.success(), "{}", text(&out));
     assert!(
         text(&out).contains(&format!(
-            "ok {case}:35 at the new path: draft input AT Translated Set 2 keyboard reaches terminal-1"
+            "ok {case}:35 at the new path: draft input AT Translated Set 2 keyboard reaches display-group-1"
         )),
         "{}",
         text(&out)

@@ -176,7 +176,7 @@ fn without_commented(before: &str, after: &str) -> Option<String> {
     )
 }
 
-/// Adds `[head NAME]`, naming the look `look` where one is given; without
+/// Adds `[display-group NAME]`, naming the look `look` where one is given; without
 /// one the head takes the default look.
 pub fn head_add(text: &str, name: &str, look: Option<&str>) -> Result<String, Fail> {
     let added = add_section(text, Of::Head(name)).map_err(|e| refused(&e))?;
@@ -306,7 +306,7 @@ pub fn with_builtin_terminal(text: &str) -> Result<String, Fail> {
         if line.starts_with('[') {
             in_rules = line == "[rules]";
             if let Some(head) = line
-                .strip_prefix("[head ")
+                .strip_prefix("[display-group ")
                 .and_then(|l| l.strip_suffix(']'))
             {
                 out = head_add(&out, head, None)?;
@@ -334,7 +334,7 @@ pub fn rules_to(text: &str, head: &str) -> Vec<usize> {
         .collect()
 }
 
-/// Deletes `[head NAME]`. The rules that send to it stay, broken, until
+/// Deletes `[display-group NAME]`. The rules that send to it stay, broken, until
 /// each is pointed elsewhere or deleted; [`rules_to`] names them.
 pub fn head_rm(text: &str, name: &str) -> Result<String, Fail> {
     remove_section(text, Of::Head(name)).map_err(|e| refused(&e))
@@ -537,14 +537,14 @@ pub fn labels(text: &str, lines: &[String]) -> String {
 mod tests {
     use super::*;
 
-    const DESK: &str = "version = 1\n[head desk]\n[head panel]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming  # every keyboard\n";
+    const DESK: &str = "version = 1\n[display-group desk]\n[display-group panel]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming  # every keyboard\n";
 
     // the maintainer, 2026-11-11: a vtium.conf vtium-config writes holds
     // "only what's set", so unsetting a key takes its line out, and a key
     // set and unset over and over leaves the file as it was
     #[test]
     fn a_section_key_set_and_unset_leaves_no_line_behind() {
-        let start = "version = 1\n[look big]\nfont-size = 16  # big\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\n";
+        let start = "version = 1\n[look big]\nfont-size = 16  # big\n[display-group desk]\nlook = big\n[display-group panel]\n[rules]\ndisplay * -> desk\n";
         let keys: [(Of<'_>, &str, &str); 6] = [
             (Of::Head("panel"), "isolated", "yes"),
             (Of::Head("panel"), "switch-on-enter", "yes"),
@@ -566,7 +566,7 @@ mod tests {
         let unset = section_keys(start, Of::Look("big"), &[("font-size", None)]).unwrap();
         assert_eq!(
             unset,
-            "version = 1\n[look big]\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\n"
+            "version = 1\n[look big]\n[display-group desk]\nlook = big\n[display-group panel]\n[rules]\ndisplay * -> desk\n"
         );
     }
 
@@ -575,8 +575,7 @@ mod tests {
     // nothing, as setting one is
     #[test]
     fn unsetting_a_key_that_is_not_there_changes_no_line() {
-        let text =
-            "version = 1\n[head desk]\nconsoles = 2\nlogin = /bin/sh\n[rules]\ndisplay * -> desk\n";
+        let text = "version = 1\n[display-group desk]\nconsoles = 2\nlogin = /bin/sh\n[rules]\ndisplay * -> desk\n";
         for key in ["switch-on-enter", "isolated", "vt"] {
             assert_eq!(
                 section_keys(text, Of::Head("desk"), &[(key, None)]).unwrap(),
@@ -669,7 +668,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             out,
-            "version = 1\n[head desk]\n[head panel]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> panel  # every keyboard\n"
+            "version = 1\n[display-group desk]\n[display-group panel]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> panel  # every keyboard\n"
         );
     }
 
@@ -684,13 +683,13 @@ mod tests {
     fn moving_a_rule_last_puts_it_after_every_rule() {
         assert_eq!(
             rule_move(DESK, 1, To::Last).unwrap(),
-            "version = 1\n[head desk]\n[head panel]\n[rules]\ninput class:keyboard -> roaming  # every keyboard\ndisplay * -> desk\n"
+            "version = 1\n[display-group desk]\n[display-group panel]\n[rules]\ninput class:keyboard -> roaming  # every keyboard\ndisplay * -> desk\n"
         );
     }
 
     #[test]
     fn a_new_configuration_is_the_example_s_top_level_and_one_empty_look() {
-        let example = "# a comment\n#font-size=0\n\nversion = 1\n[head console]\n[rules]\ndisplay * -> console\n";
+        let example = "# a comment\n#font-size=0\n\nversion = 1\n[display-group console]\n[rules]\ndisplay * -> console\n";
         assert_eq!(
             new_text(example),
             "# a comment\n#font-size=0\n\nversion = 1\n\n[look default]\n"
@@ -722,7 +721,7 @@ mod tests {
         let out = with_flow("# mine\nfont-size=14\n");
         assert_eq!(
             out,
-            "# mine\nfont-size=14\n\nversion = 1\n\n[head console]\n\n[rules]\n\
+            "# mine\nfont-size=14\n\nversion = 1\n\n[display-group console]\n\n[rules]\n\
              display * -> console\n\
              input class:keyboard -> roaming\n\
              input class:mouse -> roaming\n\
@@ -797,14 +796,14 @@ mod tests {
         );
         assert!(vtium_settings::complete_route(&read.parsed.config, None).complete());
         // a draft with heads of its own is changed only where asked
-        let own = "version = 1\n[head desk]\n[rules]\ndisplay * -> desk\n";
+        let own = "version = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\n";
         assert!(head_keys(own, "console", &[("look", Some("big"))]).is_err());
         assert_eq!(with_builtin_terminal(own).unwrap(), own);
     }
 
     #[test]
     fn a_look_a_head_names_is_kept_without_force() {
-        let text = "version = 1\n[look big]\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\n";
+        let text = "version = 1\n[look big]\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\n";
         let e = look_rm(text, "big", false).unwrap_err();
         assert_eq!(e.code(), 2);
         assert!(e.text().contains("desk"), "{}", e.text());
@@ -812,14 +811,14 @@ mod tests {
         assert_eq!(rules_to(text, "desk"), [1]);
         assert_eq!(
             look_rm(text, "big", true).unwrap(),
-            "version = 1\n[head desk]\n[rules]\ndisplay * -> desk\n"
+            "version = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\n"
         );
     }
 
     #[test]
     fn a_removed_head_leaves_its_rules_for_the_check_to_list() {
         let out = head_rm(DESK, "panel").unwrap();
-        assert_eq!(out, DESK.replace("[head panel]\n", ""));
+        assert_eq!(out, DESK.replace("[display-group panel]\n", ""));
         let out = head_rm(DESK, "desk").unwrap();
         assert_eq!(rules_to(&out, "desk"), [1]);
         // and the broken rule is still the commands' to change
@@ -833,7 +832,7 @@ mod tests {
                 }
             )
             .unwrap(),
-            "version = 1\n[head panel]\n[rules]\ndisplay * -> panel\ninput class:keyboard -> roaming  # every keyboard\n"
+            "version = 1\n[display-group panel]\n[rules]\ndisplay * -> panel\ninput class:keyboard -> roaming  # every keyboard\n"
         );
     }
 }

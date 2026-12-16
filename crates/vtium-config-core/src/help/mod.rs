@@ -110,7 +110,7 @@ impl Command {
             Command::Revert => "revert",
             Command::New => "new",
             Command::Rule => "rule",
-            Command::Head => "head",
+            Command::Head => "display-group",
             Command::Look => "look",
             Command::Activate => "activate",
             Command::Deactivate => "deactivate",

@@ -298,13 +298,13 @@ fn new_path_stays_docked_at_the_foot_while_configuration_fills_the_viewer() {
         );
         let buf = screen(&shared, &t, 80, 25, false);
         let text = text_of(&buf);
-        assert_eq!(text.matches("new: terminal-1").count(), 1, "{text}");
+        assert_eq!(text.matches("new: display-group-1").count(), 1, "{text}");
         assert!(t.state().top > 0, "{text}");
         // back up in CONFIGURATION, NEW PATH docks again
         press(&shared, &mut t, "home.view.flow");
         let rows = rows_of(&screen(&shared, &t, 80, 25, false));
         let text = rows.join("\n");
-        assert_eq!(text.matches("new: terminal-1").count(), 1, "{text}");
+        assert_eq!(text.matches("new: display-group-1").count(), 1, "{text}");
         let bottom = rows
             .iter()
             .rposition(|r| r.contains('╚'))

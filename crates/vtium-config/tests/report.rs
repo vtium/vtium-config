@@ -59,7 +59,7 @@ impl Tree {
             "etc/vtium/vtium.conf",
             "# vtium.conf\nfont-name=monoid\n\n   # an indented comment\nno-mouse\n",
         );
-        t.file("etc/vtium/heads.conf", "[head desk]\n");
+        t.file("etc/vtium/heads.conf", "[display-group desk]\n");
         t.file("etc/vtium/fonts/monoid.vtfrit", "name=monoid\n");
         t.card();
         t.program("usr/bin/vtium", &vtium_script("vtium 9.9.9", ""));

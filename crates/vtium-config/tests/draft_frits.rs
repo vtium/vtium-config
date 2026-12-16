@@ -45,7 +45,7 @@ const OLD: &str = "source=builtin:unifont\n";
 
 const KEPT: &str = "source=builtin:unscii-8\n";
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 struct Fixture {
     root: PathBuf,
@@ -587,7 +587,7 @@ fn a_look_that_names_a_font_set_only_the_draft_adds_installs() {
     let draft = f.path("home/config/vtium/drafts/desk.conf");
     std::fs::write(
         &draft,
-        "font-size=12\nversion = 1\n[look big]\nfont-name = new\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n",
+        "font-size=12\nversion = 1\n[look big]\nfont-name = new\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n",
     )
     .expect("the draft");
     let checked = f.run(&["flow"]);

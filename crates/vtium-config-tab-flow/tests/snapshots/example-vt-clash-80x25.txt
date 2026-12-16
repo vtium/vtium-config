@@ -10,7 +10,7 @@
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
  ║ Display ║            ║ Display group                ║         ║ Input   ║    
- ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
+ ║ [Enter] ║            ║ new: display-group-1         ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
                                                                                 
  ────────────────────────────────────────────────────────────────────────────── 

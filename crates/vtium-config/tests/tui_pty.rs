@@ -1458,7 +1458,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&drafts).expect("the store");
     std::fs::write(
         drafts.join("pty.conf"),
-        format!("# the {name} test's draft\nversion = 1\n[look default]\n[head desk]\n[head terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"),
+        format!("# the {name} test's draft\nversion = 1\n[look default]\n[display-group desk]\n[display-group terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"),
     )
     .expect("the draft");
     std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")

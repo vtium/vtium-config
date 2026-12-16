@@ -357,7 +357,7 @@ fn without_color_each_state_of_a_box_keeps_its_word_or_its_glyph() {
 #[test]
 fn a_display_a_path_matches_by_a_glob_is_in_that_path() {
     // the rule names eDP-1 on any card, as a person writes it by hand
-    let text = "version = 1\n[head console]\n[rules]\ndisplay connector:*/eDP-1 -> console\ninput * -> console\n";
+    let text = "version = 1\n[display-group console]\n[rules]\ndisplay connector:*/eDP-1 -> console\ninput * -> console\n";
     let shared = machine("padnoir", text, examples::roaming().present.clone());
     let mut tab = tab_at(&shared, 100, 30);
     assert!(go_to(&shared, &mut tab, "eDP-1", "PARTS"));

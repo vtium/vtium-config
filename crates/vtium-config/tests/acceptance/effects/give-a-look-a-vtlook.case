@@ -9,7 +9,7 @@ file etc/vtium.conf
     font-name = vtium-builtin
     [look plain]
     palette = legacy
-    [head console]
+    [display-group console]
     vt = 5
     look = plain
     [rules]

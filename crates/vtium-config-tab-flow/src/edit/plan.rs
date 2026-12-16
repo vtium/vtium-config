@@ -310,10 +310,14 @@ pub fn valid_name(name: &str) -> bool {
         && !Special::ALL.iter().any(|s| s.name() == name)
 }
 
-/// The name a new terminal takes: `console`, the shipped default's, while
-/// the configuration has no terminal, else `terminal-N`, the smallest N
-/// that no head, no path and none of `made`, the terminals the person
-/// made in PARTS, has.
+/// The name a new display group takes: `console`, the shipped default's,
+/// while the configuration has no display group, else `display-group-N`,
+/// the smallest N that no display group, no path and none of `made`, the
+/// display groups the person made in PARTS, has.
+///
+/// References:
+/// - ADR-1520 D8, "One spelling": the name says display group, as
+///   vtium.conf's `[display-group NAME]` does.
 pub fn new_name_besides(flow: &Flow, doc: &Doc, made: &[String]) -> String {
     let taken = |n: &str| {
         flow.heads.iter().any(|h| h.name == n)
@@ -324,9 +328,9 @@ pub fn new_name_besides(flow: &Flow, doc: &Doc, made: &[String]) -> String {
         return "console".to_owned();
     }
     (1usize..)
-        .map(|n| format!("terminal-{n}"))
+        .map(|n| format!("display-group-{n}"))
         .find(|n| !taken(n))
-        .unwrap_or_else(|| "terminal".to_owned())
+        .unwrap_or_else(|| "display-group".to_owned())
 }
 
 /// The command a console of a head with no `login` of its own runs: the
@@ -459,7 +463,7 @@ fn labels_plan(doc: &Doc, rules: &[(Line, bool)]) -> Vec<String> {
 pub fn rank(kind: Kind, selector: &str) -> u8 {
     let selector = expand(selector).first().copied().unwrap_or(selector);
     let text = format!(
-        "version = 1\n[head h]\n[rules]\n{} {selector} -> h\n", // not on screen: vtium.conf that vtium-settings ranks the match in
+        "version = 1\n[display-group h]\n[rules]\n{} {selector} -> h\n", // not on screen: vtium.conf that vtium-settings ranks the match in
         kind_word(kind)
     );
     vtium_settings::parse_sections(&text)
@@ -743,7 +747,7 @@ mod tests {
         apply_all(text, &plan(&flow, doc)).unwrap_or_else(|e| format!("refused: {e:?}"))
     }
 
-    const TWO: &str = "version = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\nvt = 3\n[head side]\n[rules]\ndisplay connector:card0/DP-8 -> desk\ndisplay * -> side\ninput id:046d:c31c -> desk\ninput class:keyboard -> roaming\ninput class:key -> roaming\ninput * -> ignore\n[labels]\ndisplay connector:card0/DP-8 = Big screen\n";
+    const TWO: &str = "version = 1\n[look big]\nfont-name = proof\n[display-group desk]\nlook = big\nvt = 3\n[display-group side]\n[rules]\ndisplay connector:card0/DP-8 -> desk\ndisplay * -> side\ninput id:046d:c31c -> desk\ninput class:keyboard -> roaming\ninput class:key -> roaming\ninput * -> ignore\n[labels]\ndisplay connector:card0/DP-8 = Big screen\n";
 
     #[test]
     fn a_draft_that_says_its_paths_already_gets_no_edit() {
@@ -775,7 +779,7 @@ mod tests {
         let (_, doc) = read(TWO);
         let (rest, _) = revise(&doc, &Revising::Path("desk".into())).expect("desk");
         let text = apply(TWO, &rest);
-        assert!(!text.contains("[head desk]"), "{text}");
+        assert!(!text.contains("[display-group desk]"), "{text}");
         assert!(!text.contains("-> desk"), "{text}");
         assert!(
             text.contains("display connector:card0/DP-8 = Big screen"),
@@ -854,7 +858,7 @@ mod tests {
     /// second that the first shadows wherever both terminals run.
     fn twice(desk_vt: &str, side_vt: &str) -> String {
         format!(
-            "version = 1\n[head desk]\n{desk_vt}[head side]\n{side_vt}[rules]\ndisplay connector:card0/DP-8 -> desk\ndisplay * -> side\ninput id:046d:c31c -> desk\ninput id:046d:c31c -> side\ninput class:keyboard -> roaming\n"
+            "version = 1\n[display-group desk]\n{desk_vt}[display-group side]\n{side_vt}[rules]\ndisplay connector:card0/DP-8 -> desk\ndisplay * -> side\ninput id:046d:c31c -> desk\ninput id:046d:c31c -> side\ninput class:keyboard -> roaming\n"
         )
     }
 
@@ -904,12 +908,12 @@ mod tests {
 
     #[test]
     fn a_rename_keeps_the_head_s_other_keys_its_comments_and_its_rules_order() {
-        let text = "version = 1\n[head desk]\nlook = big\nsmooth-scroll = on\n# desk by the window\n[look big]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+        let text = "version = 1\n[display-group desk]\nlook = big\nsmooth-scroll = on\n# desk by the window\n[look big]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
         let (flow, mut doc) = read(text);
         doc.paths.get_mut(0).expect("desk").name = Some("work".into());
         assert_eq!(
             apply_all(text, &plan_with_rename(&flow, &doc, "desk", "work")).expect("renamed"),
-            text.replace("[head desk]", "[head work]")
+            text.replace("[display-group desk]", "[display-group work]")
                 .replace("-> desk", "-> work")
         );
         assert_eq!(

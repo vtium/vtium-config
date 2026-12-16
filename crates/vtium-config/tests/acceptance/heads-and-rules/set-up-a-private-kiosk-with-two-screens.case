@@ -10,7 +10,7 @@ terminal 100x50
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
-    [head console]
+    [display-group console]
     vt = 5
     [rules]
     display connector:pci-0000:00:01.0/eDP-1 -> console
@@ -43,8 +43,8 @@ note vtium-config says that changes are not saved, and that the draft keeps them
 Then
 at the policy
 check said lacks "no setting"
-check draft display HDMI-A-1 reaches terminal-1
-check draft input Left keyboard reaches terminal-1
-check draft display DP-1 reaches terminal-2
-check draft input Right keyboard reaches terminal-2
+check draft display HDMI-A-1 reaches display-group-1
+check draft input Left keyboard reaches display-group-1
+check draft display DP-1 reaches display-group-2
+check draft input Right keyboard reaches display-group-2
 check draft input Visitor keyboard reaches ignored

@@ -20,7 +20,7 @@ fn plan_of(kind: &str, body: &str) -> Result<Plan, String> {
         _ => "How do I work?",
     };
     let text = format!(
-        "kind {kind}\ntitle {title}\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = mono\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 10x20\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\ndevice keyboard 046d:c31c USB Keyboard\ndraft\n    version = 1\n    font-name = mono\n    # ROOT/etc/vtium.conf, ROOT and ROOTS\n\n{body}"
+        "kind {kind}\ntitle {title}\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = mono\n    [display-group console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 10x20\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\ndevice keyboard 046d:c31c USB Keyboard\ndraft\n    version = 1\n    font-name = mono\n    # ROOT/etc/vtium.conf, ROOT and ROOTS\n\n{body}"
     );
     let case = Case::parse("looks/work", &text).map_err(|e| format!("the case: {e}"))?;
     Plan::of(&case, &root())

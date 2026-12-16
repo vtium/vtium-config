@@ -319,7 +319,7 @@ fn a_bundle_that_accepts_every_problem_installs_a_file_the_check_refuses() {
 fn a_vtium_conf_whose_sections_hold_errors_is_refused() {
     let old = format!("font-frits={}\n", fixture_fonts("heads"));
     let f = fixture("heads", Some(&old));
-    let draft = f.draft(&f.conf_plan(&format!("{old}[head desk]\n")));
+    let draft = f.draft(&f.conf_plan(&format!("{old}[display-group desk]\n")));
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");
     assert!(
@@ -419,7 +419,7 @@ fn a_vtium_conf_with_sections_installs_as_one_file() {
         Some(&format!("font-frits={}\n", fixture_fonts("both"))),
     );
     let conf = format!(
-        "font-frits={}\nversion = 1\n[look small]\nfont-name = tiny\n[head desk]\nlook = small\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
+        "font-frits={}\nversion = 1\n[look small]\nfont-name = tiny\n[display-group desk]\nlook = small\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
         fixture_fonts("both")
     );
     let draft = f.draft(&f.conf_plan(&conf));
@@ -508,7 +508,7 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
     // font-frits names the fixture's frits' directory, so the console's
     // check finds the frits there
     let conf = format!(
-        "font-name=tiny\nfont-frits={}\nversion = 1\n[look big]\nfont-name = desk\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\n",
+        "font-name=tiny\nfont-frits={}\nversion = 1\n[look big]\nfont-name = desk\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\n",
         fixture_fonts("named-frit")
     );
     let f = fixture("named-frit", Some(&conf));

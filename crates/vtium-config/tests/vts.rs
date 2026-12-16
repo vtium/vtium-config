@@ -275,7 +275,7 @@ fn laptop() -> Machine {
     m
 }
 
-const CONF: &str = "version = 1\n[look default]\n[head desk]\n[head terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const CONF: &str = "version = 1\n[look default]\n[display-group desk]\n[display-group terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// Runs `reach` on `conf` against `machine`, answering `answer`, with no
 /// question when `answer` is `None`, where no vtium could reload: what it
@@ -1024,7 +1024,7 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
 #[test]
 fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
     let mut m = laptop();
-    let conf = CONF.replace("vt = 12\n", "vt = 12\n[head terminal-2]\nvt = 7\n");
+    let conf = CONF.replace("vt = 12\n", "vt = 12\n[display-group terminal-2]\nvt = 7\n");
     let mut out = Vec::new();
     let mut as_root = |argv: &[OsString]| {
         let mut argv = argv.to_vec();
@@ -1318,7 +1318,10 @@ fn a_save_that_changes_a_heads_mode_or_rules_asks_no_restart() {
     }
     let status = vts::read_status(&laptop().status()).expect("the table");
     let rebuilt = format!("mode = 1024x768\nno-mouse\nno-hwaccel\n{conf}")
-        .replace("[head desk]\n", "[head desk]\nconsoles = 3\n")
+        .replace(
+            "[display-group desk]\n",
+            "[display-group desk]\nconsoles = 3\n",
+        )
         .replace(
             "display * -> desk",
             "display connector:HDMI-A-1 -> terminal-1\ndisplay * -> desk",

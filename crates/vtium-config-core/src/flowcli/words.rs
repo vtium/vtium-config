@@ -1,7 +1,8 @@
 //! What the flow's commands say on the command line: `flow`, `diff`,
-//! `install`, `update`, `get`, `set`, `revert`, `new`, `rule`, `head`,
-//! `look`, `draft`, `history`, `restore`, `library` and `edit`, their
-//! usage errors and the lines they print as they change the draft.
+//! `install`, `update`, `get`, `set`, `revert`, `new`, `rule`,
+//! `display-group`, `look`, `draft`, `history`, `restore`, `library` and
+//! `edit`, their usage errors, the lines they print as they change the
+//! draft, and the note on the old words of a renamed command.
 //!
 //! References:
 //! - ADR-1514 D1, D2: each text lives beside the code that shows it, as a
@@ -44,24 +45,24 @@ pub const RULE_MOVE_WHERE: &str = "rule move takes --before M or --last";
 /// `rule rm`'s usage error.
 pub const RULE_RM_TAKES: &str = "rule rm takes N";
 
-/// `head`'s usage error with no subcommand.
-pub const HEAD_TAKES: &str = "head takes add, set, rm or active";
+/// `display-group`'s usage error with no subcommand.
+pub const HEAD_TAKES: &str = "display-group takes add, set, rm or active";
 
-/// `head add`'s usage error.
-pub const HEAD_ADD_TAKES: &str = "head add takes NAME";
+/// `display-group add`'s usage error.
+pub const HEAD_ADD_TAKES: &str = "display-group add takes NAME";
 
-/// `head set`'s usage error without a head's name.
-pub const HEAD_SET_TAKES: &str = "head set takes NAME and the settings to change";
+/// `display-group set`'s usage error without a display group's name.
+pub const HEAD_SET_TAKES: &str = "display-group set takes NAME and the settings to change";
 
-/// `head set`'s usage error without a setting to change.
-pub const HEAD_SET_NEEDS: &str = "head set needs at least one setting to change";
+/// `display-group set`'s usage error without a setting to change.
+pub const HEAD_SET_NEEDS: &str = "display-group set needs at least one setting to change";
 
-/// `head rm`'s usage error.
-pub const HEAD_RM_TAKES: &str = "head rm takes NAME";
+/// `display-group rm`'s usage error.
+pub const HEAD_RM_TAKES: &str = "display-group rm takes NAME";
 
-/// Why `head active` does nothing yet.
+/// Why `display-group active` does nothing yet.
 pub const HEAD_ACTIVE_NOT_YET: &str =
-    "head active does not work yet: vtium has no way to receive the request";
+    "display-group active does not work yet: vtium has no way to receive the request";
 
 /// `look`'s usage error with no subcommand.
 pub const LOOK_TAKES: &str = "look takes add, set or rm";
@@ -179,7 +180,7 @@ pub const DEFAULT_DRY_RUN_PROBLEMS: &str =
 pub const LIBRARY_TAKES: &str = "library takes list, add, take or rm";
 
 /// `library`'s usage error for a form it does not take, which lists its forms.
-pub const LIBRARY_FORMS: &str = "library takes list, add look|head NAME, add rule N, take look|head NAME, take rule N or rm look|head NAME or rm rule N";
+pub const LIBRARY_FORMS: &str = "library takes list, add look|display-group NAME, add rule N, take look|display-group NAME, take rule N or rm look|display-group NAME or rm rule N";
 
 /// `edit`'s usage error.
 pub const EDIT_TAKES: &str = "edit takes only --install";
@@ -253,23 +254,36 @@ pub fn rule_not(sub: &str) -> String {
     format!("rule takes add, set, move or rm, not {sub}")
 }
 
-/// `head set`'s usage error for a `--switch-on-enter` value it does not
-/// take.
+/// `display-group set`'s usage error for a `--switch-on-enter` value it
+/// does not take.
 pub fn yes_or_no(value: &str) -> String {
     format!("--switch-on-enter takes yes or no, not {value}.")
 }
 
-/// What `head rm` says of the `rules`, separated by commas, that still
-/// send to the head it removed.
+/// What `display-group rm` says of the `rules`, separated by commas, that
+/// still send to the display group it removed.
 pub fn rules_still_send(rules: &str, name: &str) -> String {
     format!(
         "rules {rules} still send to {name}. The check reports these rules until you change or remove each one"
     )
 }
 
-/// `head`'s usage error for a subcommand it does not take.
+/// `display-group`'s usage error for a subcommand it does not take.
 pub fn head_not(sub: &str) -> String {
-    format!("head takes add, set, rm or active, not {sub}")
+    format!("display-group takes add, set, rm or active, not {sub}")
+}
+
+/// The note on standard error when a command line names `old`, the old
+/// words of the command `new`, such as `head` for `display-group`. For
+/// one release vtium-config runs the old words as the new command.
+///
+/// References:
+/// - ADR-1520 D8, "The migration": a renamed command still runs for one
+///   release and prints a warning that names the new word.
+pub fn old_command(old: &str, new: &str) -> String {
+    format!(
+        "vtium-config {old} is the old name of this command. vtium-config runs it as vtium-config {new}. Write vtium-config {new}."
+    )
 }
 
 /// `look`'s usage error for a subcommand it does not take.

@@ -33,7 +33,7 @@ use vtium_config_widgets::tab::Tab;
 /// built-in look `vt-console`, and three terminals: `desk` draws `big`,
 /// `panel` draws `builtin`, which has no section, and `side` draws
 /// `vt-console`.
-const TEXT: &str = "version = 1\n[look big]\nfont-name = proof\n[look vt-console]\nfont-size = 20\n[head desk]\nlook = big\n[head panel]\nlook = builtin\n[head side]\nlook = vt-console\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\ninput path:pci-0:3.3 -> panel\ninput path:pci-0:9.9 -> side\n";
+const TEXT: &str = "version = 1\n[look big]\nfont-name = proof\n[look vt-console]\nfont-size = 20\n[display-group desk]\nlook = big\n[display-group panel]\nlook = builtin\n[display-group side]\nlook = vt-console\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\ninput path:pci-0:3.3 -> panel\ninput path:pci-0:9.9 -> side\n";
 
 fn model() -> Model {
     let shared = machine("flow-looks", TEXT, fixture::padnoir::present());

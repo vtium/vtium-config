@@ -41,6 +41,9 @@ struct Options {
     /// are the command's own, so `help`, `--help` and `-h` there ask for
     /// nothing.
     before_dashes: Option<usize>,
+    /// The note that [`Options::words`] named a renamed command by its old
+    /// word, which they now name by the new one.
+    old_word: Option<String>,
 }
 
 impl Options {
@@ -241,6 +244,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
             _ => o.words.push(arg),
         }
     }
+    o.old_word = crate::flowcli::respell(&mut o.words);
     Ok(o)
 }
 
@@ -385,6 +389,9 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
             return usage_error(&mut err, &why);
         }
     };
+    if let Some(note) = &o.old_word {
+        let _ = writeln!(err, "{note}");
+    }
     let route = route(&o.words, o.before_dashes);
     let reached = match &route {
         Route::Run { node, .. } => contract::command(node),
@@ -744,17 +751,25 @@ mod tests {
         ),
         ("rule rm N", "rule rm 1", "rule.rm"),
         (
-            "head add NAME [--look L]",
-            "head add main --look big",
-            "head.add",
+            "display-group add NAME [--look L]",
+            "display-group add main --look big",
+            "display-group.add",
         ),
         (
-            "head set NAME [--name NEW] [--look L] [--consoles N] [--login CMD] [--when-display-lost V] [--isolated yes|no] [--switch-on-enter yes|no]",
-            "head set main --name m --look L --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
-            "head.set",
+            "display-group set NAME [--name NEW] [--look L] [--consoles N] [--login CMD] [--when-display-lost V] [--isolated yes|no] [--switch-on-enter yes|no]",
+            "display-group set main --name m --look L --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
+            "display-group.set",
         ),
-        ("head rm NAME", "head rm main", "head.rm"),
-        ("head active NAME", "head active main", "head.active"),
+        (
+            "display-group rm NAME",
+            "display-group rm main",
+            "display-group.rm",
+        ),
+        (
+            "display-group active NAME",
+            "display-group active main",
+            "display-group.active",
+        ),
         (
             "look add NAME [--frit F] [--size PT] [--cell WxH]",
             "look add big --frit F --size 12 --cell 8x16",
@@ -798,37 +813,37 @@ mod tests {
         ),
         ("library list", "library list", "library.list"),
         (
-            "library add look|head NAME",
+            "library add look|display-group NAME",
             "library add look big",
             "library.add.look",
         ),
         (
-            "library add look|head NAME",
-            "library add head main",
-            "library.add.head",
+            "library add look|display-group NAME",
+            "library add display-group main",
+            "library.add.display-group",
         ),
         (
-            "library take look|head NAME",
+            "library take look|display-group NAME",
             "library take look big",
             "library.take.look",
         ),
         (
-            "library take look|head NAME",
-            "library take head main",
-            "library.take.head",
+            "library take look|display-group NAME",
+            "library take display-group main",
+            "library.take.display-group",
         ),
         (
-            "library rm look|head|rule NAME",
+            "library rm look|display-group|rule NAME",
             "library rm look big",
             "library.rm.look",
         ),
         (
-            "library rm look|head|rule NAME",
-            "library rm head main",
-            "library.rm.head",
+            "library rm look|display-group|rule NAME",
+            "library rm display-group main",
+            "library.rm.display-group",
         ),
         (
-            "library rm look|head|rule NAME",
+            "library rm look|display-group|rule NAME",
             "library rm rule 1",
             "library.rm.rule",
         ),
@@ -996,6 +1011,60 @@ mod tests {
                     .map(|w| w.iter().map(|w| w.to_string_lossy().into_owned()).collect())
             );
         }
+    }
+    // ADR-1520 D8: for one release the old words of the renamed commands
+    // still run.
+
+    /// Each old form of a renamed command parses to the route of its new
+    /// form, a card's included, and keeps the note that names the new
+    /// command, which `run` prints on standard error.
+    #[test]
+    fn the_old_words_of_a_renamed_command_route_as_the_new_words() {
+        let route_of = |line: &str| {
+            let o = parse_args(&split(line)).unwrap();
+            (route(&o.words, o.before_dashes), o.old_word)
+        };
+        let head = crate::flowcli::words::old_command("head", "display-group");
+        for (old, new, note) in [
+            (
+                "head add main --look big",
+                "display-group add main --look big",
+                head.clone(),
+            ),
+            ("head rm main", "display-group rm main", head.clone()),
+            (
+                "--configdir /c head active main",
+                "--configdir /c display-group active main",
+                head.clone(),
+            ),
+            ("help head set", "help display-group set", head.clone()),
+            ("head set --help", "display-group set --help", head),
+            (
+                "library add head main",
+                "library add display-group main",
+                crate::flowcli::words::old_command("library add head", "library add display-group"),
+            ),
+            (
+                "library take head main",
+                "library take display-group main",
+                crate::flowcli::words::old_command(
+                    "library take head",
+                    "library take display-group",
+                ),
+            ),
+            (
+                "library rm head main",
+                "library rm display-group main",
+                crate::flowcli::words::old_command("library rm head", "library rm display-group"),
+            ),
+        ] {
+            let (old_route, old_note) = route_of(old);
+            assert_eq!(route_of(new), (old_route, None), "{old}");
+            assert_eq!(old_note, Some(note), "{old}");
+        }
+        // head as a name, after the command's own words, is only a name
+        assert_eq!(route_of("look add head").1, None);
+        assert_eq!(route_of("display-group add head").1, None);
     }
 
     /// Each way of asking for help reaches the card of the node that the

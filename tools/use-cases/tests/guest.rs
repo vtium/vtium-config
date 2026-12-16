@@ -9,7 +9,7 @@ title How do I show a terminal on a display?
 Given
 file etc/vtium.conf
     version = 1
-    [head console]
+    [display-group console]
     vt = 5
     [rules]
     display edid:GSM:0x5b88:LEFT0001 -> console

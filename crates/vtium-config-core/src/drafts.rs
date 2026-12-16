@@ -333,6 +333,27 @@ impl Session<'_> {
         Ok((name, text))
     }
 
+    /// The current draft's name and text, as [`Session::current`] gives
+    /// them, with each old spelling of vtium.conf's words written as the
+    /// new one, such as `[head NAME]` as `[display-group NAME]`. Where that
+    /// changes the text, the draft is written first. `install` installs
+    /// this text, so the draft and the installed file agree, as after the
+    /// TUI's Save.
+    ///
+    /// References:
+    /// - ADR-1520 D8, "The migration": vtium-config's Save writes the new
+    ///   spelling over the old one.
+    /// - ADR-1407 D1, "The same operation reads the same in both": `install`
+    ///   and [Ctrl+S] Save change a draft the same way.
+    pub fn current_respelled(&self) -> Result<(String, String), Fail> {
+        let (name, text) = self.current()?;
+        let new = vtium_settings::respell(&text);
+        if new != text {
+            self.store.write_draft(&name, &new)?;
+        }
+        Ok((name, new))
+    }
+
     /// Makes the draft `name` from `from`, records its base and makes it
     /// current; returns its text.
     pub fn make(&self, name: &str, from: From) -> Result<String, Fail> {

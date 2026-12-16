@@ -201,7 +201,7 @@ fn remove_frit_keeps_the_removal_in_the_draft_until_install() {
     std::fs::write(
         f.etc().join("vtium.conf"),
         format!(
-            "font-frits={}\nversion = 1\n[look big]\nfont-name = tiny\n[head a]\nlook = big\n",
+            "font-frits={}\nversion = 1\n[look big]\nfont-name = tiny\n[display-group a]\nlook = big\n",
             fonts.display()
         ),
     )
@@ -748,7 +748,7 @@ fn check_passes_the_missing_fonts_status_through() {
     // binary, which fonts a look's font set lacks
     let conf = f.root.join("mine.conf");
     let text = format!(
-        "font-helper={}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[head a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
+        "font-helper={}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[display-group a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
         font_helper::program().display(),
         f.etc().join("fonts").display()
     );
@@ -830,7 +830,7 @@ fn check_judges_a_file_of_sections_as_the_console_reads_it() {
     let heads = dir.join("heads.conf");
     std::fs::write(
         &heads,
-        "version = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
+        "version = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
     )
     .expect("a head file");
     let ran = f.run(&["check", heads.to_str().expect("a path")]);
@@ -838,7 +838,7 @@ fn check_judges_a_file_of_sections_as_the_console_reads_it() {
     assert_eq!(ran.out, format!("ok\t{}\n", heads.display()));
     std::fs::write(
         &heads,
-        "version = 1\n[head desk]\nfrobnicate = 2\n[rules]\ndisplay * -> desk\n",
+        "version = 1\n[display-group desk]\nfrobnicate = 2\n[rules]\ndisplay * -> desk\n",
     )
     .expect("a head file");
     let ran = f.run(&["check", heads.to_str().expect("a path")]);

@@ -1286,7 +1286,7 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
             "revert",
             "new",
             "rule",
-            "head",
+            "display-group",
             "look",
             "draft",
             "history",
@@ -1314,7 +1314,7 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
     for verb in ["add", "take", "rm"] {
         let node = contract::command(&format!("library.{verb}")).ok_or(verb)?;
         let kinds: Vec<&str> = node.children().map(|c| c.word).collect();
-        assert_eq!(kinds, ["look", "head", "rule"], "library {verb}");
+        assert_eq!(kinds, ["look", "display-group", "rule"], "library {verb}");
     }
     let take = contract::command("library.take.look").ok_or("library take look")?;
     let args: Vec<(&str, &str, bool, bool)> = take

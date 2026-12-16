@@ -116,7 +116,7 @@ pub enum RuleState {
     Error(String),
 }
 
-/// A `[head NAME]` section.
+/// A `[display-group NAME]` section.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Head {
     pub name: String,

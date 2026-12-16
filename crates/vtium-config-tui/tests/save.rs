@@ -441,7 +441,7 @@ fn w_shows_the_whole_file_and_esc_goes_back_without_saving() {
         screen.contains(vtium_config_tui::save::words::WHOLE_FILE),
         "{screen}"
     );
-    assert!(screen.contains("[head desk]"), "{screen}");
+    assert!(screen.contains("[display-group desk]"), "{screen}");
     keys(&mut app, &["w"]);
     assert!(!text(&app).contains(vtium_config_tui::save::words::WHOLE_FILE));
     assert!(press(&mut app, plain(Code::Escape)).is_empty());
@@ -1011,16 +1011,16 @@ fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
 }
 
 /// The test machine's installed file, before anything changes.
-const BASE: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 10\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const BASE: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 10\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// The person's change: both sizes.
-const MINE: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 11\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const MINE: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 11\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// The change made on disk meanwhile: both sizes, otherwise.
-const DISK: &str = "font-size=13\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const DISK: &str = "font-size=13\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// Mine at the first place, the installed file's at the second.
-const SETTLED: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const SETTLED: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// A machine in the test's own folder, with `BASE` installed, a stand-in
 /// console whose check passes every file, and an empty store.
@@ -1629,4 +1629,55 @@ fn reading_what_is_installed_makes_no_draft() {
     assert_eq!(installed.text.as_deref(), Some(BASE));
     assert!(store.drafts().expect("the drafts").is_empty());
     assert_eq!(store.settings().expect("the settings").draft, None);
+}
+
+// ADR-1520 D8: for one release vtium reads the old spellings of
+// vtium.conf's words, and Save writes the new spelling over them.
+
+/// A draft that still says `[head NAME]` and `head-consoles-max`, with a
+/// comment above the heading, as a person wrote it before the rename.
+const OLD_SPELLING: &str = "# mine\nfont-size=12\nhead-consoles-max = 4\nversion = 1\n[look big]\nfont-name = proof\n# the desk by the window\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+
+/// The same draft as Save writes it: every other byte, the comments and
+/// the order of the lines as they were.
+const NEW_SPELLING: &str = "# mine\nfont-size=12\ndisplay-group-consoles-max = 4\nversion = 1\n[look big]\nfont-name = proof\n# the desk by the window\n[display-group desk]\nlook = big\n[display-group panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+
+/// Save writes `[head desk]` as `[display-group desk]` and
+/// `head-consoles-max` as `display-group-consoles-max`, and keeps the
+/// comment above the heading. The review shows the new spelling, so Save
+/// saves what it showed, and the draft on disk holds it before the
+/// privileged step reads it.
+#[test]
+fn save_writes_the_new_spelling_of_an_old_heading_and_key() {
+    let mut shared = Machine::Map.shared();
+    shared
+        .change(Change::new(
+            "an old draft",
+            Edit::Text(OLD_SPELLING.to_owned()),
+        ))
+        .expect("the old draft");
+    let (mut app, _, _) = common::app_on(shared, (100, 30), true);
+    let read = installed(&app);
+    open(&mut app, read);
+    assert_eq!(app.node(), "any.save");
+    assert_eq!(app.shared().document().text(), NEW_SPELLING);
+    let screen = text(&app);
+    assert!(
+        screen.contains("+display-group-consoles-max = 4"),
+        "{screen}"
+    );
+    assert!(!screen.contains("head"), "{screen}");
+    assert_eq!(
+        app.shared()
+            .documents
+            .desk()
+            .read(vtium_config_core::fixture::padnoir::NAME)
+            .expect("the draft")
+            .map(|c| c.text),
+        Some(NEW_SPELLING.to_owned())
+    );
+    assert_eq!(
+        press(&mut app, ctrl_s()),
+        vec![Effect::Install(Plan::default())]
+    );
 }

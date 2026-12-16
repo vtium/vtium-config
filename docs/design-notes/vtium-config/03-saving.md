@@ -28,7 +28,7 @@ The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 │ Quit                         q   │nd a display. Press [a] to add the route.
 └──────────────────────────────────┘═════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -132,7 +132,7 @@ File › Show changes, or its letter `c`, shows the document's changes against `
    4 -font-size = 10
    4 +font-size = 11
      5  palette = vga
-     6  [head console]
+     6  [display-group console]
      7  look = My-Look
      8  [rules]
      9  display connector:pci-0000:00:02.0/eDP-1 -> console
@@ -262,7 +262,7 @@ Enter goes back to the tab. The top row has lost its ●, and the message row sa
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -303,7 +303,7 @@ With nothing changed since the save, File's items that act on changes are greyed
 │ Quit                                     q   │. Press [a] to add the route.
 └──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────

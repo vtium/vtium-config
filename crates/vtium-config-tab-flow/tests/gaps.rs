@@ -16,7 +16,7 @@ use vtium_config_tab_flow::{FlowTab, words};
 
 /// The configuration the test starts from: one terminal, desk, which
 /// every display shows and every keyboard types into.
-const TEXT: &str = "version = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\n";
+const TEXT: &str = "version = 1\n[look big]\nfont-name = proof\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\n";
 
 #[test]
 fn a_rule_to_a_terminal_that_does_not_exist_is_counted_as_in_no_path() {

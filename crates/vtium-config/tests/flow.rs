@@ -46,7 +46,7 @@ fn stand_in() -> String {
     )
 }
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 struct Fixture {
     root: PathBuf,
@@ -165,7 +165,7 @@ fn a_rule_without_before_goes_before_the_first_wider_rule() {
     );
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput path:pci-0000:15:00.0-usb-0:3.3 -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput path:pci-0000:15:00.0-usb-0:3.3 -> desk\ninput class:keyboard -> roaming\n"
     );
     assert_eq!(f.installed(), INSTALLED, "nothing is installed");
 }
@@ -267,12 +267,12 @@ fn an_unfinished_draft_is_written_and_the_command_exits_0() {
     // the line editor adds a new key after the last top-level line
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\nfont-name=BAD\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\nfont-name=BAD\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
     // flow --json counts the problem as the state line does
     let json = f.run(&["flow", "--json"]);
     assert!(
-        json.out.starts_with(r#"{"version":1,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":1},"#),
+        json.out.starts_with(r#"{"version":2,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":1},"#),
         "{}",
         json.out
     );
@@ -300,7 +300,7 @@ fn set_writes_vtiums_own_keys_as_a_person_writes_them() {
     assert_eq!(f.run(&["set", "key-reset", ""]).status, 0);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\nkey-scroll-up=<Alt>k\nkey-reset=\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\nkey-scroll-up=<Alt>k\nkey-reset=\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
     assert_eq!(
         f.run(&["get", "key-scroll-up"]).out,
@@ -319,7 +319,8 @@ fn set_writes_vtiums_own_keys_as_a_person_writes_them() {
 #[test]
 fn set_moves_a_key_binding_from_its_old_name() {
     let f = fixture("old-name");
-    let alpha6 = "grab-paste=<Alt>p\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\n";
+    let alpha6 =
+        "grab-paste=<Alt>p\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\n";
     std::fs::write(f.path("etc/vtium.conf"), alpha6).expect("vtium.conf");
     f.desk();
     assert_eq!(
@@ -329,7 +330,7 @@ fn set_moves_a_key_binding_from_its_old_name() {
     assert_eq!(f.run(&["set", "key-paste", "<Alt>n"]).status, 0);
     assert_eq!(
         f.draft(),
-        "#grab-paste=<Alt>p\nversion = 1\nkey-paste=<Alt>n\n[head desk]\n[rules]\ndisplay * -> desk\n"
+        "#grab-paste=<Alt>p\nversion = 1\nkey-paste=<Alt>n\n[display-group desk]\n[rules]\ndisplay * -> desk\n"
     );
 }
 
@@ -345,7 +346,7 @@ fn set_policy_writes_the_policy_and_get_reads_it() {
     assert_eq!(f.run(&["set", "policy", "closed"]).status, 0);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\npolicy=closed\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\npolicy=closed\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
     assert_eq!(f.run(&["get", "policy"]).out, "policy\tclosed\tdraft\n");
     assert_eq!(f.run(&["set", "policy", "open"]).status, 0);
@@ -364,8 +365,7 @@ fn set_policy_writes_the_policy_and_get_reads_it() {
 #[test]
 fn set_policy_open_leaves_no_line_that_closes_the_file() {
     let f = fixture("policy-twice");
-    let twice =
-        "policy = closed\nversion = 1\npolicy = closed\n[head desk]\n[rules]\ndisplay * -> desk\n";
+    let twice = "policy = closed\nversion = 1\npolicy = closed\n[display-group desk]\n[rules]\ndisplay * -> desk\n";
     std::fs::write(f.path("etc/vtium.conf"), twice).expect("vtium.conf");
     f.desk();
     assert_eq!(f.run(&["get", "policy"]).out, "policy\tclosed\tdraft\n");
@@ -517,7 +517,7 @@ fn each_configuration_directory_has_its_own_installed_history() {
     // a trial directory with a vtium.conf of its own, installed into
     // later, through the same store
     std::fs::create_dir_all(f.path("try")).expect("the trial directory");
-    let trial = "font-size=20\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+    let trial = "font-size=20\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
     std::fs::write(f.path("try/vtium.conf"), trial).expect("the trial's vtium.conf");
     let try_dir = f.path("try");
     let at_try = |words: &[&str]| {
@@ -804,19 +804,20 @@ fn flow_json_carries_its_version_and_the_draft_s_state() {
     assert_eq!(
         ran.out,
         concat!(
-            r#"{"version":1,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":0},"policy":"open","#,
+            r#"{"version":2,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":0},"policy":"open","#,
             r#""base":{"set":[{"key":"font-size","value":"12"}],"defaults":"#,
             "@DEFAULTS@",
             r#"},"displays":[],"#,
             r#""rules":[{"number":1,"line":5,"kind":"display","selector":"*","target":"desk","state":"matches-nothing","words":"matches no connected display"},"#,
             r#"{"number":2,"line":6,"kind":"input","selector":"serial:046d:c31c:X","target":"desk","state":"needs-udev","words":"needs udev"},"#,
             r#"{"number":3,"line":7,"kind":"input","selector":"class:keyboard","target":"roaming","state":"matches-nothing","words":"matches no connected device"}],"#,
-            r#""heads":[{"name":"desk","consoles":1,"look":"default","keys":[]}],"looks":[],"frits":[],"schemes":[],"#,
+            r#""display-groups":[{"name":"desk","consoles":1,"look":"default","keys":[]}],"looks":[],"frits":[],"schemes":[],"#,
             r#""inputs":[{"name":"046d:c31c:X","detail":"","keys":["serial:046d:c31c:X"],"found":false,"rule":2}],"problems":[],"missing":[]}"#,
             "\n"
         )
         .replace("@DEFAULTS@", &defaults().to_string())
     );
+    assert!(!ran.out.contains(r#""heads""#), "{}", ran.out);
 }
 
 /// How many keys a file's top level may set less the one the fixture
@@ -875,7 +876,7 @@ fn a_command_that_cannot_be_used_exits_2_and_changes_nothing() {
         (&["rule", "rm", "9"][..], "no rule 9"),
         (&["rule", "add", "input * ->"], "not a valid rule"),
         (
-            &["head", "set", "nobody", "--consoles", "2"],
+            &["display-group", "set", "nobody", "--consoles", "2"],
             "no section named",
         ),
         (&["set", "colour", "red"], "there is no setting named"),
@@ -898,7 +899,7 @@ fn a_command_that_cannot_be_used_exits_2_and_changes_nothing() {
         (&["set"], "set takes KEY VALUE"),
         (&["rule", "frob"], "rule takes add"),
         (
-            &["head", "active", "desk"],
+            &["display-group", "active", "desk"],
             "has no way to receive the request",
         ),
     ] {
@@ -937,16 +938,19 @@ fn head_set_turns_switch_on_enter_on_and_off() {
     let f = fixture("head-switch");
     f.desk();
     let before = f.draft();
-    let on = f.run(&["head", "set", "desk", "--switch-on-enter", "yes"]);
+    let on = f.run(&["display-group", "set", "desk", "--switch-on-enter", "yes"]);
     assert_eq!(on.status, 0, "{}", on.err);
     assert_eq!(
         f.draft(),
-        before.replace("[head desk]\n", "[head desk]\nswitch-on-enter = yes\n")
+        before.replace(
+            "[display-group desk]\n",
+            "[display-group desk]\nswitch-on-enter = yes\n"
+        )
     );
-    let off = f.run(&["head", "set", "desk", "--switch-on-enter", "no"]);
+    let off = f.run(&["display-group", "set", "desk", "--switch-on-enter", "no"]);
     assert_eq!(off.status, 0, "{}", off.err);
     assert_eq!(f.draft(), before);
-    let refused = f.run(&["head", "set", "desk", "--switch-on-enter", "maybe"]);
+    let refused = f.run(&["display-group", "set", "desk", "--switch-on-enter", "maybe"]);
     assert_eq!(refused.status, 2);
     assert!(
         refused
@@ -962,14 +966,14 @@ fn head_set_turns_switch_on_enter_on_and_off() {
 fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
     let f = fixture("head-rm");
     f.desk();
-    assert_eq!(f.run(&["head", "add", "panel"]).status, 0);
-    let rename = f.run(&["head", "set", "desk", "--name", "office"]);
+    assert_eq!(f.run(&["display-group", "add", "panel"]).status, 0);
+    let rename = f.run(&["display-group", "set", "desk", "--name", "office"]);
     assert_eq!(rename.status, 0, "{}", rename.err);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head office]\n[head panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group office]\n[display-group panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
     );
-    let ran = f.run(&["head", "rm", "office"]);
+    let ran = f.run(&["display-group", "rm", "office"]);
     assert_eq!(
         (ran.status, ran.out.as_str()),
         (
@@ -983,7 +987,7 @@ fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
     );
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
     );
     // the broken rule is still the commands' to fix
     assert_eq!(f.run(&["rule", "set", "1", "--target", "panel"]).status, 0);
@@ -1063,7 +1067,11 @@ fn a_look_in_use_is_kept_unless_forced_to_the_default() {
             .status,
         0
     );
-    assert_eq!(f.run(&["head", "set", "desk", "--look", "big"]).status, 0);
+    assert_eq!(
+        f.run(&["display-group", "set", "desk", "--look", "big"])
+            .status,
+        0
+    );
     let kept = f.run(&["look", "rm", "big"]);
     assert_eq!(kept.status, 2);
     assert!(
@@ -1074,7 +1082,7 @@ fn a_look_in_use_is_kept_unless_forced_to_the_default() {
     assert_eq!(f.run(&["look", "rm", "big", "--force"]).status, 0);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
 }
 
@@ -1101,7 +1109,11 @@ fn the_look_commands_and_install_name_a_look_that_no_head_uses() {
         "{}",
         install.out
     );
-    assert_eq!(f.run(&["head", "set", "desk", "--look", "big"]).status, 0);
+    assert_eq!(
+        f.run(&["display-group", "set", "desk", "--look", "big"])
+            .status,
+        0
+    );
     let set = f.run(&["look", "set", "big", "--size", "22"]);
     assert_eq!(set.status, 0, "{}", set.err);
     assert!(!set.out.contains(&unused_look_note()), "{}", set.out);
@@ -1147,7 +1159,7 @@ fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
     );
     // once console draws big, no head uses the look default, which is
     // built in and so draws no note
-    let given = f.run(&["head", "set", "console", "--look", "big"]);
+    let given = f.run(&["display-group", "set", "console", "--look", "big"]);
     assert_eq!(given.status, 0, "{}{}", given.out, given.err);
     assert!(!given.out.contains(&unused_look_note()), "{}", given.out);
     let draft = f.draft();
@@ -1192,7 +1204,7 @@ fn with_no_head_the_unused_look_note_gives_commands_that_make_one() {
         "{}",
         added.out
     );
-    let head = f.run(&["head", "add", "console", "--look", "big"]);
+    let head = f.run(&["display-group", "add", "console", "--look", "big"]);
     assert_eq!(head.status, 0, "{}{}", head.out, head.err);
     let rule = f.run(&["rule", "add", "display * -> console"]);
     assert_eq!(rule.status, 0, "{}{}", rule.out, rule.err);
@@ -1603,4 +1615,51 @@ fn install_shows_a_missing_font_and_installs_anyway_but_no_other_problem() {
     let refused = f.run(&["install"]);
     assert_eq!(refused.status, 1, "{}{}", refused.out, refused.err);
     assert!(!f.installed().contains("BAD"), "{}", f.installed());
+}
+
+// ADR-1520 D8: for one release the old words of the renamed commands still
+// run, and each run prints one note that names the new command.
+
+/// `vtium-config head add NAME`, the old words of `display-group add`,
+/// adds the display group and names the new command on standard error.
+#[test]
+fn the_old_command_head_still_adds_a_display_group_and_names_the_new_command() {
+    let f = fixture("old-head");
+    f.desk();
+    let ran = f.run(&["head", "add", "panel"]);
+    assert_eq!(ran.status, 0, "{}", ran.err);
+    assert!(
+        f.draft().contains("[display-group panel]\n"),
+        "{}",
+        f.draft()
+    );
+    assert_eq!(
+        ran.err,
+        format!("{}\n", fw::old_command("head", "display-group"))
+    );
+    let new = f.run(&["display-group", "rm", "panel"]);
+    assert_eq!((new.status, new.err.as_str()), (0, ""));
+}
+
+/// `library add head NAME`, the old words of `library add display-group`,
+/// saves the display group and names the new command on standard error.
+#[test]
+fn library_add_head_still_saves_a_display_group_and_names_the_new_command() {
+    let f = fixture("old-library-head");
+    f.desk();
+    let ran = f.run(&["library", "add", "head", "desk"]);
+    assert_eq!(ran.status, 0, "{}", ran.err);
+    assert_eq!(
+        ran.err,
+        format!(
+            "{}\n",
+            fw::old_command("library add head", "library add display-group")
+        )
+    );
+    assert_eq!(f.run(&["library", "list"]).out, "display-group desk\n");
+    assert!(
+        std::fs::read_to_string(f.path("home/config/vtium/library.conf"))
+            .expect("the library")
+            .contains("[display-group desk]\n")
+    );
 }
