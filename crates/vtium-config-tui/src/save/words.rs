@@ -441,10 +441,6 @@ pub const DONE_UNREAD: &str =
 /// of the system's file.
 pub const DONE_AT_START: &str = "vtium reads the new file when it next starts on a VT.";
 
-/// The screen's line after a save to a folder that `--configdir` names:
-/// the fact first, then the reason.
-pub const DONE_ELSEWHERE: &str = "No console restarts. vtium does not read this folder.";
-
 /// The screen's line for a VT `vtium console` did not enable vtium on,
 /// with the terminals, the heads of vtium.conf, that name it.
 pub fn done_refused(vt: u16, heads: &[String]) -> String {
@@ -586,9 +582,9 @@ pub const FONT_SETS_CHANGED: &str = "Font sets that Save changes";
 /// The review's heading over the color schemes the save changes.
 pub const SCHEMES_CHANGED: &str = "Color schemes that Save changes";
 
-/// The review's line where the check reports nothing. Save checks the
-/// draft, so Save is who finds the problems.
-pub const NO_PROBLEMS: &str = "Save finds no problems.";
+/// The review's line where the check reports nothing, in the
+/// maintainer's words.
+pub const NO_PROBLEMS: &str = "No problems with saved configuration.";
 
 /// The review's first line's count of the `n` changes to what is active:
 /// by the kind's name, `kinds`, where they are all of one kind, as "2

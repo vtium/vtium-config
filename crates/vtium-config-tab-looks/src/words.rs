@@ -240,14 +240,15 @@ pub fn look_gone(name: &str) -> String {
     format!("The look {name} is no longer in the configuration. [Esc] goes back.")
 }
 
-/// Which heads draw a look.
-pub fn drawn_by(heads: &[String]) -> String {
-    match heads {
-        [] => "used by no head".to_owned(),
-        [one] => format!("used by the head {one}"),
+/// Which display groups draw a look, at the right of the look card's
+/// title.
+pub fn drawn_by(groups: &[String]) -> String {
+    match groups {
+        [] => "No display shows this look".to_owned(),
+        [one] => format!("The display group {one} uses this look"),
         many => {
             let names = many.join(", ");
-            format!("used by the heads {names}")
+            format!("The display groups {names} use this look")
         }
     }
 }

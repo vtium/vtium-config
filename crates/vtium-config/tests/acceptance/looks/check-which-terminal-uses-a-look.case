@@ -1,6 +1,6 @@
 kind check-if
 title Check if a terminal uses a look.
-intro The Looks tab lists the looks of the draft. Beside the highlighted look, vtium-config says which terminals use it. Looking changes nothing.
+intro The Looks tab lists the looks of the draft. Beside the highlighted look, vtium-config says which display groups use it. Looking changes nothing.
 see looks/make-a-look-and-use-it-on-the-console
 
 Given
@@ -28,10 +28,10 @@ When
 2. Highlight small.
 Then
 at small is highlighted
-check screen shows "used by the head console"
+check screen shows "The display group console uses this look"
 
 When
 3. Highlight big.
 Then
 at big is highlighted
-check screen shows "used by no head"
+check screen shows "No display shows this look"

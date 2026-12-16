@@ -76,7 +76,7 @@ fn the_page_shows_its_three_sections_and_the_highlight_on_each_machine() {
             for must in [
                 "CONFIGURATION",
                 "DISPLAYS",
-                "HEADS",
+                words::TERMINALS,
                 "INPUTS",
                 "[Space] Pick",
                 "[Enter] Open",

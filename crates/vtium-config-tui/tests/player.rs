@@ -44,7 +44,7 @@ use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::live::machine::{Machine as Loop, Ready};
 use vtium_config_tui::player::debug::Debug;
 use vtium_config_tui::player::headless::{self, Headless};
-use vtium_config_tui::player::{Log, Options, Outcome, Pace, Player};
+use vtium_config_tui::player::{Log, Options, Outcome, Pace, Player, words};
 use vtium_config_tui::port::{self, Port, Wake};
 use vtium_config_tui::save::Saved;
 use vtium_config_widgets::frame::Mode;
@@ -659,6 +659,21 @@ fn the_second_macro_of_adr_1208_plays_to_its_end() {
     }
 }
 
+/// Every node of ADR-1403's interface tree has a person's name, and no
+/// two share one, so a failed `Expect At` names each place it reports
+/// apart from the others and never by its id.
+#[test]
+fn every_node_of_the_tree_has_a_name_of_its_own_for_a_failed_expect_at() {
+    let mut named = std::collections::BTreeMap::new();
+    for node in vtium_config_widgets::contract::nodes() {
+        let name = words::place(node.id);
+        assert_ne!(name, node.id, "the node {} has no name", node.id);
+        if let Some(other) = named.insert(name.clone(), node.id) {
+            panic!("the nodes {other} and {} share the name {name}", node.id);
+        }
+    }
+}
+
 #[test]
 fn a_failing_expect_at_names_its_line_and_the_keys_that_replay_to_its_screen() {
     // The TUI rests in the look's card, not in Fonts, so line 7 fails.
@@ -669,11 +684,13 @@ fn a_failing_expect_at_names_its_line_and_the_keys_that_replay_to_its_screen() {
             let run = play("fail.vtmacro", text, machine, size);
             let report = report(&run);
             let mut lines = report.lines();
-            assert_eq!(
-                lines.next(),
-                Some("fail.vtmacro:7: Expect At fonts: vtium-config is at looks.look.list."),
-                "{what}"
+            let first = words::expected_at(
+                "fail.vtmacro",
+                7,
+                &words::place("fonts"),
+                &words::place("looks.look.list"),
             );
+            assert_eq!(lines.next(), Some(first.as_str()), "{what}");
             assert_eq!(
                 lines.next(),
                 Some("Keys from the start: Alt+L Enter Down Down Enter Down Down"),
@@ -1426,10 +1443,12 @@ fn the_message_row_names_a_failure_and_f1_opens_its_report() {
     screens(
         "player-failure",
         Mode::ScratchCopy,
-        &vtium_config_tui::player::words::failed(&format!(
-            "fail.vtmacro:7: Expect At looks: {}",
-            vtium_config_tui::player::words::is_at("fonts")
+        &words::failed(&words::expected_at(
+            "fail.vtmacro",
+            7,
+            &words::place("looks"),
+            &words::place("fonts"),
         )),
-        "fail.vtmacro:7",
+        "fail.vtmacro, line 7",
     );
 }

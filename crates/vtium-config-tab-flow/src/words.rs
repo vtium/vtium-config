@@ -33,8 +33,9 @@ pub const NEW_PATH: &str = "NEW ROUTE";
 pub const PARTS: &str = "PARTS";
 /// The heading of a path's column of displays, and of PARTS' displays.
 pub const DISPLAYS: &str = "DISPLAYS";
-/// The heading of a path's column of heads, and of PARTS' heads.
-pub const TERMINALS: &str = "HEADS";
+/// The heading of a path's column of display groups, and of PARTS'
+/// display groups.
+pub const TERMINALS: &str = "DISPLAY GROUPS";
 /// The heading of a path's column of inputs, and of PARTS' inputs.
 pub const INPUTS: &str = "INPUTS";
 /// The heading of PARTS' looks.
@@ -57,8 +58,8 @@ pub const MORE_BELOW: &str = "↓ more below";
 /// The policy, beside CONFIGURATION's heading.
 pub fn policy(policy: &str) -> &'static str {
     match policy {
-        "closed" => "policy closed: vtium ignores a keyboard that no rule names",
-        _ => "policy open: vtium sends a keyboard that no rule names to the active terminal",
+        "closed" => "policy closed: vtium ignores keyboards that the rules don't identify",
+        _ => "policy open: keyboards that the rules don't identify go to the active terminal",
     }
 }
 
@@ -217,11 +218,15 @@ pub const DEFAULT_LOOK_DETAIL: &str = "what vtium.conf sets";
 /// vtium carries, which needs no `[look NAME]` section.
 pub const BUILT_IN_LOOK: &str = "built-in look";
 
+/// The title of the display group's template in PARTS, of NEW ROUTE's
+/// display group box, and of its maker's crumb.
+pub const DISPLAY_GROUP: &str = "Display group";
+
 /// The second line of a template's box in PARTS.
 pub fn template_add(stage: Stage) -> &'static str {
     match stage {
         Stage::Display => "Add display… [Enter]",
-        Stage::Terminal => "Add head… [Enter]",
+        Stage::Terminal => "Add display group… [Enter]",
         Stage::Input => "Add input… [Enter]",
         Stage::Look => "Add look… [Enter]",
     }

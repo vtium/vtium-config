@@ -249,7 +249,10 @@ fn the_review_of_a_save_to_another_directory_offers_no_restart() {
     shared.installs.target = std::path::PathBuf::from("/srv/tries/vtium.conf");
     assert_eq!(
         takes_effect(&shared),
-        [" No console restarts. vtium does not read this folder."]
+        [format!(
+            " {}",
+            vtium_config_core::effect::words::elsewhere()
+        )]
     );
 }
 
@@ -527,7 +530,9 @@ fn save_names_the_file_it_saves_under_a_configdir() {
             review.contains("┌ Save to /home/me/try/vtium.conf "),
             "{review}"
         );
-        assert!(!review.contains("/etc/vtium"), "{review}");
+        // the review names the folder vtium reads, and never the
+        // system's file as the one it saves
+        assert!(!review.contains(vtium_settings::CONF_FILE), "{review}");
         assert!(
             done.starts_with("Saved /home/me/try/vtium.conf: 1 change."),
             "{done}"
