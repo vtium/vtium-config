@@ -89,7 +89,7 @@ pub fn display_off(display: &str) -> String {
 /// Why a display group cannot take the name `name`, taken by another.
 pub fn name_taken(name: &str) -> String {
     let name = quoted(name);
-    format!("A display group named {name} already exists. Choose a different name.")
+    format!("Display group {name} already exists. Choose another name.")
 }
 
 /// Why no display group can take the name `name`.
