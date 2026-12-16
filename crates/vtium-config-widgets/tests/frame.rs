@@ -646,11 +646,9 @@ fn snapshot(name: &str, text: &str) {
 fn unapproved(name: &str) -> bool {
     let list =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/snapshots/unapproved.tsv");
-    std::fs::read_to_string(list)
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .any(|l| l.split('\t').next() == Some(name))
+    vtium_unapproved::List::read_or_empty(list)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .contains(name)
 }
 
 /// Every cell the color look draws in a color keeps an attribute without

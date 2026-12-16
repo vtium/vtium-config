@@ -154,10 +154,13 @@ fn an_unapproved_baseline_that_moved_is_reported_and_fails_nothing() {
     // approved: the row goes
     std::fs::write(s.dir.join(UNAPPROVED), "# head\n").expect("the list");
     assert!(s.judge(name, "two\n", false).is_err());
-    // a row that is not NAME, a tab and why fails
+    // a row that is not the key, a tab and why fails
     std::fs::write(s.dir.join(UNAPPROVED), "install/c/step-3\n").expect("the list");
     let e = s.unapproved().expect_err("a row without why");
-    assert!(e.ends_with(":1: a row is NAME, a tab and why"), "{e}");
+    assert!(
+        e.ends_with(":1: this row has no tab. A row is the key, a tab and the reason."),
+        "{e}"
+    );
 }
 
 #[test]

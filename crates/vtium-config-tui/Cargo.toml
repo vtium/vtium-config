@@ -57,6 +57,8 @@ vtium-settings.workspace = true
 test-hooks = []
 
 [dev-dependencies]
+# the reader of the snapshots' unapproved list
+vtium-unapproved = { path = "../../tools/unapproved" }
 # The crate's own test hooks, for its integration tests.
 vtium-config-tui = { path = ".", features = ["test-hooks"] }
 # The screen map's machine and the large machine that the shell's tests

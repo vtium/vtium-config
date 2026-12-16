@@ -149,11 +149,9 @@ fn snapshot_path(node: &str) -> PathBuf {
 fn unapproved(node: &str) -> bool {
     let list =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios/snapshots/unapproved.tsv");
-    std::fs::read_to_string(list)
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .any(|l| l.split('\t').next() == Some(node))
+    vtium_unapproved::List::read_or_empty(list)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .contains(node)
 }
 
 /// Every node the map reaches, drawn at both sizes on both machines, each
