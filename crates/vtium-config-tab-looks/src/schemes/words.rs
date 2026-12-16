@@ -129,5 +129,5 @@ pub fn cannot_edit_removed(name: &str) -> String {
 
 /// The editor's line once its scheme is gone, as after an undo.
 pub fn scheme_gone(name: &str) -> String {
-    format!("The color scheme {name} is no longer in the configuration. [Esc] goes back.")
+    format!("The color scheme {name} is no longer in the configuration. Press [Esc] to go back.")
 }

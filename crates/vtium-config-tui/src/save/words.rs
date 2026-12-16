@@ -131,7 +131,7 @@ pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
     let them = if n == 1 { "it" } else { "them" };
     let mut out = vec![
         format!("To fix {them}: [Esc] goes back, and [Alt+P] there lists the problems."),
-        "To come back later, stop here. The draft keeps your changes.".to_owned(),
+        "You can stop here and resume later. Your changes are still in the draft.".to_owned(),
         "To save anyway, press [Ctrl+S] again. vtium-config asks first.".to_owned(),
     ];
     out.push(if no_route {
@@ -323,18 +323,16 @@ pub fn done_scratch(n: usize, target: &Path) -> String {
 /// person's own as system fonts, and activated `activated` of them.
 pub fn done_fonts(installed: usize, activated: usize) -> String {
     match (installed, activated) {
-        (1, 1) => "Installed 1 font of your own as a system font and activated it.".to_owned(),
-        (1, _) => {
-            "Installed 1 font of your own as a system font. The font is not active.".to_owned()
-        }
+        (1, 1) => "Installed 1 of your fonts system-wide and activated it.".to_owned(),
+        (1, _) => "Installed 1 of your fonts system-wide. The font remains inactive.".to_owned(),
         (n, a) if a >= n => {
-            format!("Installed {n} fonts of your own as system fonts and activated them.")
+            format!("Installed {n} of your fonts system-wide and activated them.")
         }
         (n, 0) => {
-            format!("Installed {n} fonts of your own as system fonts. The fonts are not active.")
+            format!("Installed {n} of your fonts system-wide. They remain inactive.")
         }
         (n, a) => {
-            format!("Installed {n} fonts of your own as system fonts and activated {a} of them.")
+            format!("Installed {n} of your fonts system-wide and activated {a} of them.")
         }
     }
 }
@@ -413,7 +411,9 @@ pub fn done_not_allowed(vt: u16) -> String {
 /// The screen's line for VT `vt`, whose vtium did not reload because a
 /// live trial of a configuration runs there.
 pub fn done_trial(vt: u16) -> String {
-    format!("VT {vt} did not reload: a live trial runs there. Save again when the live trial ends.")
+    format!(
+        "VT {vt} did not reload: a live trial is running there. Save again when the live trial ends."
+    )
 }
 
 /// The screen's line for VT `vt`, whose vtium does not know the request.
@@ -467,7 +467,7 @@ pub fn done_refused(vt: u16, heads: &[String]) -> String {
 }
 
 /// The line under what the save did: History keeps the old file.
-pub const DONE_HISTORY: &str = "History keeps the file this save replaced.";
+pub const DONE_HISTORY: &str = "The previous version of the file is available in History.";
 
 /// The screen's first line after a save that failed: the first line of
 /// what the step said.
@@ -479,7 +479,7 @@ pub fn done_not_saved(why: &str) -> String {
 /// Why nothing was saved when the live trial on VT `vt` went back, which
 /// follows "Nothing saved:" on the last screen and the tab's message row.
 pub fn went_back(vt: u16) -> String {
-    format!("the live trial on VT {vt} went back.")
+    format!("vtium restored the previous configuration on VT {vt} after the live trial.")
 }
 
 /// The heading of Save's screen while `apply` tries the new file on the
@@ -501,7 +501,7 @@ pub fn trial_switch(vt: u16, seconds: u64) -> String {
 pub const TRIAL_ESC: &str = "[Esc] here ends the live trial and saves nothing.";
 
 /// The line under a failure.
-pub const DONE_KEPT: &str = "vtium-config keeps your changes and opens them at the next start.";
+pub const DONE_KEPT: &str = "vtium-config will reopen your changes the next time it starts.";
 
 /// The hint at the foot of the screen, while the full output is hidden.
 pub const DONE_MORE: &str = "[o] shows everything the save printed.";
@@ -525,8 +525,8 @@ pub const NO_BASE: &str = "vtium-config cannot show that change. vtium-config do
 pub fn touch(n: usize) -> String {
     match n {
         0 => "Your changes do not touch those lines.".to_owned(),
-        1 => "Your changes and the file's change touch the same lines in 1 place.".to_owned(),
-        n => format!("Your changes and the file's change touch the same lines in {n} places."),
+        1 => "Your edits conflict with changes on disk in 1 place.".to_owned(),
+        n => format!("Your edits conflict with changes on disk in {n} places."),
     }
 }
 
@@ -613,7 +613,7 @@ pub fn activates_heading(kinds: &str) -> String {
 }
 
 /// Why the save could not run: it has no command to install with.
-pub const NO_COMMAND: &str = "no command to install with";
+pub const NO_COMMAND: &str = "no installation command specified";
 
 /// The first line of what the save printed, which `[o]` shows: it saves
 /// the configuration `name` to `target`.
@@ -626,7 +626,7 @@ pub fn saving(name: &str, target: &Path) -> String {
 /// name and this machine lacks.
 pub fn lacks(n: usize) -> String {
     match n {
-        1 => "A font set names a font that this machine lacks:".to_owned(),
+        1 => "A font required by a font set is missing:".to_owned(),
         n => format!("Font sets name {n} fonts that this machine lacks:"),
     }
 }

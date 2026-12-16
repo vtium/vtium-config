@@ -215,7 +215,7 @@ pub fn no_unit_loaded(boot: &str) -> String {
 }
 
 /// The consoles part: a unit whose `systemctl show` gives no state.
-pub const NO_STATE: &str = "systemctl gives no state";
+pub const NO_STATE: &str = "systemctl returned no status";
 
 /// The consoles part: when a unit entered its state.
 pub fn since(since: &str) -> String {
@@ -318,10 +318,10 @@ pub fn no_dir(dir: &str) -> String {
 }
 
 /// The logs part's first line: where the helpers' lines are.
-pub const HELPERS_IN_UNIT: &str = "Each console's log holds the lines of its font helper and image helper, because both run inside the console's unit.";
+pub const HELPERS_IN_UNIT: &str = "Each console's log holds the lines of its font helper and image helper because both run inside the console's unit.";
 
 /// The logs part on a machine without journalctl.
-pub const NO_JOURNALCTL: &str = "The report has no log, because journalctl is not on this machine.";
+pub const NO_JOURNALCTL: &str = "The report omits logs because journalctl is unavailable.";
 
 /// The logs part when the user cannot read the journal, with what
 /// journalctl said.
@@ -389,5 +389,4 @@ pub fn journalctl_failed(code: &str, err: &str) -> String {
 }
 
 /// Where the report lists the units, on a machine without systemctl.
-pub const NO_SYSTEMCTL: &str =
-    "The report has no list of units, because systemctl is not on this machine.";
+pub const NO_SYSTEMCTL: &str = "The report omits the unit list because systemctl is unavailable.";

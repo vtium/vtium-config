@@ -546,11 +546,11 @@ pub const DOES_NOT_READ: &str = "with 1 error";
 pub const FALLS_BACK: &str = "A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where the error is.";
 
 /// What a hidden preset's file line adds in its detail.
-pub const HIDDEN_BY: &str = "hidden by the administrator's vtlook of this name";
+pub const HIDDEN_BY: &str = "overridden by the administrator's vtlook with the same name";
 
 /// What the file line adds in the detail of an administrator's vtlook
 /// that hides a preset.
-pub const HIDES: &str = "hides the preset of this name";
+pub const HIDES: &str = "overrides the preset with the same name";
 
 /// The heading in a vtlook's detail over the filters of its color layer.
 pub const COLOR_LAYER: &str = "Color layer, in order";
@@ -566,7 +566,7 @@ pub const SPATIAL_LAYER_NONE: &str = "Spatial layer   none";
 pub const COLOR_LAYER_NONE: &str = "Color layer     none";
 
 /// The heading of the color maps a vtlook names.
-pub const MAPS_NAMED: &str = "Color maps this vtlook names";
+pub const MAPS_NAMED: &str = "Color maps used by this vtlook";
 
 /// Where a color map a vtlook names stands.
 pub const MAP_MISSING: &str = "✗ not installed";
@@ -603,7 +603,7 @@ pub const SPACE_ON_FILTER: &str =
 
 /// Space on a vtlook, which is no file to activate.
 pub const SPACE_ON_VTLOOK: &str =
-    "You do not activate a vtlook. A look names its vtlook on the look's card.";
+    "To use a vtlook, select it on the look's card. No activation is required.";
 
 /// Space on a filter, which is part of vtium.
 pub const SPACE_ON_KNOWN: &str =
@@ -624,7 +624,7 @@ pub fn space_own(kind: &str, path: &str) -> (String, String) {
 /// Space on a resource that fails the trust rule.
 pub fn space_untrusted(kind: &str, why: &str) -> (String, String) {
     (
-        format!("vtium cannot activate this {kind}: it fails the trust rule. [F1] says why."),
+        format!("Cannot activate this {kind}: the {kind} failed the trust check. [F1] Details"),
         format!(
             "vtium cannot activate this {kind}. The {kind} fails the trust rule. The trust rule: root owns the file and each folder above it, and nobody else can write them. {why}"
         ),

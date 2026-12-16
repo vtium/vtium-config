@@ -46,10 +46,10 @@ pub const A_DEVICE: &str = "a device";
 pub fn farewell(name: &str, n: usize) -> String {
     match n {
         1 => format!(
-            "vtium-config: {name} has 1 change that is not saved. Run vtium config tui to open {name} again."
+            "vtium-config: {name} has 1 unsaved change. Run vtium config tui to reopen {name}."
         ),
         n => format!(
-            "vtium-config: {name} has {n} changes that are not saved. Run vtium config tui to open {name} again."
+            "vtium-config: {name} has {n} unsaved changes. Run vtium config tui to reopen {name}."
         ),
     }
 }
@@ -60,7 +60,7 @@ pub fn farewell(name: &str, n: usize) -> String {
 /// Cancel, which stays.
 pub fn quit_question(n: usize) -> String {
     match n {
-        1 => "1 change is not saved. If you quit, the draft keeps the change.".to_owned(),
-        n => format!("{n} changes are not saved. If you quit, the draft keeps the changes."),
+        1 => "1 unsaved change. If you quit, the change stays in the draft.".to_owned(),
+        n => format!("{n} unsaved changes. If you quit, the changes stay in the draft."),
     }
 }

@@ -49,7 +49,7 @@ pub const TOPIC_ABOUT: &str = "About";
 /// program asks for Shift with XTSHIFTESCAPE, which vtium-config never
 /// sends.
 pub const SELECT_WITH_SHIFT: &str =
-    "To select text to copy while vtium-config has the mouse, hold [Shift] and drag.";
+    "Hold [Shift] and drag to select text while vtium-config controls the mouse.";
 
 /// What the Commands topic says first, over the commands.
 pub const COMMANDS_FROM_A_SHELL: &str =
