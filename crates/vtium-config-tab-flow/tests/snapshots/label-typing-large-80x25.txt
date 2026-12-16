@@ -3,7 +3,7 @@
  Flow › DP-1                                                                    
                                                                                 
  DISPLAY PART  DP-1                                                             
-   Label     Big screen_                [Enter] keeps it; blank removes it      
+   Label     Big screen_                [Enter] Accept   Leave blank to remove  
                                                                                 
  CHOOSE WHICH DISPLAYS THIS PART MATCHES  from the widest to the narrowest; [E… 
    ○ All displays   every display, connected now or later                       

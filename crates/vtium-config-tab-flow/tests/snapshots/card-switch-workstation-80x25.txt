@@ -12,8 +12,8 @@
    Switch on Enter                ● off   ○ on                                  
                                                                                 
    Switch on Enter: [Enter] on a keyboard of this route switches to its VT.     
-   Does nothing: the display group is on every VT. Press [e] and choose a VT.   
-   Press [e] to revise this route and change its parts.                         
+   This group uses all VTs. Press [e] and select a VT to use Switch on Enter.   
+   Press [e] to edit this route.                                                
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set proof  →  look big  →  All displays                                 

@@ -11,7 +11,7 @@
    If its display is unplugged    keep the sessions                                                 
    Switch on Enter                off                                                               
                                                                                                     
-   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.                         
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected part.                
                                                                                                     
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
    Font set from vtium.conf  →  default look  →  no display                                         
