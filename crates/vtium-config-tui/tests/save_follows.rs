@@ -347,7 +347,19 @@ fn review_and_save_open(app: &mut App) {
 
 #[test]
 fn the_review_says_sudo_asks_only_where_sudo_runs() {
-    let sudo = " sudo asks for your password once.".to_owned();
+    use vtium_config_core::effect::{Parts, words::takes_effect};
+    // the last line on when a change to the system's vtium.conf applies,
+    // with sudo and without
+    let last_of = |sudo: bool| {
+        let lines = takes_effect(Parts {
+            conf: true,
+            system: true,
+            sudo,
+            ..Parts::default()
+        });
+        format!(" {}", lines.last().expect("a line"))
+    };
+    let sudo = last_of(true);
     let last = |shared: &Shared| {
         Review::of(shared, None)
             .lines()
@@ -361,8 +373,5 @@ fn the_review_says_sudo_asks_only_where_sudo_runs() {
     shared.installs.euid = 0;
     let lines = last(&shared).expect("a last line");
     assert_ne!(lines, sudo);
-    assert_eq!(
-        lines,
-        " Before saving, vtium-config offers a restart where a change needs one."
-    );
+    assert_eq!(lines, last_of(false));
 }

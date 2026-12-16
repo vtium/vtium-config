@@ -42,6 +42,7 @@ use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::found::{Fonts, Kind, Origin, Resource};
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
+use vtium_config_core::ui::Shared;
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
 use vtium_config_widgets::contract;
@@ -114,11 +115,14 @@ enum Tape {
     Act(&'static str),
     /// The screen shows this text, read with one space between each word.
     Shows(&'static str),
+    /// The screen shows the text that a words item gives, called with the
+    /// TUI's state where the text counts something of it.
+    ShowsWords(fn(&Shared) -> String),
     /// No change waits to be saved.
     Saved,
 }
 
-use Tape::{Act, Saved, Shows};
+use Tape::{Act, Saved, Shows, ShowsWords};
 
 /// One link of the key table: its row, the command it names, the machine
 /// it starts from, the macro that does the row's key in the TUI with the
@@ -213,7 +217,7 @@ const PAIRS: &[Pair] = &[
             Act("Down"),
             Shows("Font set a-pair"),
             Act("r"),
-            Shows("Font set a-pair is removed at the next save."),
+            ShowsWords(|_| vtium_config_tab_looks::forms::words::removal_marked("a-pair")),
         ],
         words: &["remove-frit", "a-pair"],
     },
@@ -273,7 +277,7 @@ const PAIRS: &[Pair] = &[
             Act("Ctrl+S"),
             Act("Expect At any.save.changed"),
             Act("r"),
-            Shows("Reload the file from disk and drop your changes?"),
+            ShowsWords(vtium_config_tui::save::words::revert_question),
             Act("y"),
         ],
         words: &["revert"],
@@ -370,7 +374,7 @@ const PAIRS: &[Pair] = &[
             Act("Expect At any.menu.file.manage"),
             Act("Down"),
             Act("Delete"),
-            Shows("Delete spare?"),
+            ShowsWords(|_| vtium_config_tui::sheets::words::delete("spare", 0)),
             Act("y"),
         ],
         words: &["draft", "rm", "spare"],
@@ -419,9 +423,9 @@ const PAIRS: &[Pair] = &[
             Act("Type \"Pair Mono\""),
             Act("Enter"),
             Act("Click \"Pair Mono\""),
-            Shows("[Space] Activate 1 font"),
+            ShowsWords(|_| vtium_config_tab_fonts::words::family_hint(1, false)),
             Act("Space"),
-            Shows("[Space] Deactivate 1 font"),
+            ShowsWords(|_| vtium_config_tab_fonts::words::family_hint(1, true)),
         ],
         words: &["activate", "{font}"],
     },
@@ -436,9 +440,9 @@ const PAIRS: &[Pair] = &[
             Act("Type \"Pair Mono\""),
             Act("Enter"),
             Act("Click \"Pair Mono\""),
-            Shows("[Space] Deactivate 1 font"),
+            ShowsWords(|_| vtium_config_tab_fonts::words::family_hint(1, true)),
             Act("Space"),
-            Shows("[Space] Activate 1 font"),
+            ShowsWords(|_| vtium_config_tab_fonts::words::family_hint(1, false)),
         ],
         words: &["deactivate", "{font}"],
     },
@@ -450,7 +454,7 @@ const PAIRS: &[Pair] = &[
             Act("Alt+N"),
             Act("Expect At fonts"),
             Act("A"),
-            Shows("Activated 1 font the configuration uses."),
+            ShowsWords(|_| vtium_config_core::fontuse::activate::words::activated(1)),
         ],
         words: &["activate", "--needed"],
     },
@@ -974,6 +978,10 @@ fn judge(sim: &Sim, check: Tape) -> Result<(), String> {
         Act(_) => Ok(()),
         Shows(text) if sim.shows(text) => Ok(()),
         Shows(text) => Err(format!("the screen does not show {text:?}")),
+        ShowsWords(words) => match words(sim.app.shared()) {
+            text if sim.shows(&text) => Ok(()),
+            text => Err(format!("the screen does not show {text:?}")),
+        },
         Saved => match sim.app.shared().document().count() {
             0 => Ok(()),
             n => Err(format!("{n} changes wait to be saved")),

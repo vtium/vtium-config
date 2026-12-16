@@ -216,7 +216,7 @@ fn the_loop_plays_a_fix_ahead_of_the_source_and_then_hands_the_source_its_turn()
     let mut port = Paced::new(None);
     port::drive_with(&mut port, &mut Nowhere, app, Some(&mut player)).expect("the loop");
     assert_eq!(player.outcome(), &Outcome::Passed);
-    ended_saying(&player, "No automatic fix: the font's owner");
+    ended_saying(&player, words::FAILS_TRUST);
 }
 
 /// A port that ends each wait the update starts, such as the one for
@@ -492,5 +492,5 @@ fn a_fix_that_waits_for_the_font_helper_says_so_until_it_starts() {
         "the line went once the answer came, before the fix's first key"
     );
     assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
-    ended_saying(&player, "No automatic fix: the font's owner");
+    ended_saying(&player, words::FAILS_TRUST);
 }

@@ -71,8 +71,11 @@ fn saved(machine: Machine) -> Shared {
 enum Holds {
     /// The screen shows this text, read with one space between each word.
     Shows(&'static str),
-    /// The screen does not show this text.
-    Lacks(&'static str),
+    /// The screen shows the text this words item gives, read with one
+    /// space between each word.
+    ShowsWords(fn() -> String),
+    /// The screen does not show the text this words item gives.
+    LacksWords(fn() -> String),
     /// A line of the viewer begins with this label, as a line `Click`
     /// reaches does.
     Listed(&'static str),
@@ -80,7 +83,12 @@ enum Holds {
     Saved,
 }
 
-use Holds::{Lacks, Listed, Saved, Shows};
+use Holds::{LacksWords, Listed, Saved, Shows, ShowsWords};
+
+/// Delete's question about spare, which has 1 change not saved.
+fn delete_spare() -> String {
+    vtium_config_tui::sheets::words::delete("spare", 1)
+}
 
 /// The checks of the macros of the folder: the macro, the line it has
 /// played to with that line's text, and what the TUI holds there. The
@@ -92,14 +100,14 @@ const CHECKS: &[(&str, usize, &str, &[Holds])] = &[
         "delete-configuration.vtmacro",
         12,
         "Up",
-        &[Lacks("Delete spare?")],
+        &[LacksWords(delete_spare)],
     ),
     // Delete asks about the highlighted configuration
     (
         "delete-configuration.vtmacro",
         14,
         "Expect At any.question.confirm",
-        &[Shows("Delete spare?")],
+        &[ShowsWords(delete_spare)],
     ),
     // Escape keeps spare on its line, and changes nothing
     (
@@ -126,8 +134,14 @@ fn judge(sim: &Sim, holds: Holds) -> Result<(), String> {
     match holds {
         Shows(text) if sim.shows(text) => Ok(()),
         Shows(text) => Err(format!("the screen does not show {text:?}")),
-        Lacks(text) if sim.shows(text) => Err(format!("the screen shows {text:?}")),
-        Lacks(_) => Ok(()),
+        ShowsWords(words) => match words() {
+            text if sim.shows(&text) => Ok(()),
+            text => Err(format!("the screen does not show {text:?}")),
+        },
+        LacksWords(words) => match words() {
+            text if sim.shows(&text) => Err(format!("the screen shows {text:?}")),
+            _ => Ok(()),
+        },
         Listed(name) if label::viewer_hits(&screen, name).is_empty() => {
             Err(format!("no line of the viewer begins with {name:?}"))
         }

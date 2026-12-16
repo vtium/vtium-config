@@ -446,7 +446,7 @@ fn the_binary_run_as_root_refuses_more_than_one_tools_user() {
         stderr(&o)
     );
     assert!(
-        stderr(&o).contains("Nothing was installed"),
+        stderr(&o).contains(vtium_config_core::apply::words::NOTHING_INSTALLED),
         "{}",
         stderr(&o)
     );

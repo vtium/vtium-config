@@ -13,6 +13,7 @@ use std::process::{Command, Output};
 use std::time::{Duration, SystemTime};
 
 use vtium_config::report::{Machine, file_name, marker, report};
+use vtium_config_core::report::words as w;
 
 #[path = "common/console.rs"]
 mod console;
@@ -331,7 +332,10 @@ fn the_vtium_part_names_each_binary_its_version_and_its_features() {
     assert!(p.contains("version: vtium 9.9.10\n"), "{p}");
     assert!(p.contains("revision: v9.9.10-3-gabc1234\n"), "{p}");
     assert!(
-        p.contains("features: gpu images, as its --version lists them\n"),
+        p.contains(&format!(
+            "{}\n",
+            w::features(&w::features_listed("gpu images"))
+        )),
         "{p}"
     );
     assert!(
@@ -380,7 +384,8 @@ fn the_report_reads_the_revision_and_features_the_console_prints() {
     assert!(p.contains(&format!("  revision: {revision}\n")), "{p}");
     assert!(
         p.contains(&format!(
-            "  features: {features}, as its --version lists them\n"
+            "  {}\n",
+            w::features(&w::features_listed(&features))
         )),
         "{p}"
     );
@@ -484,14 +489,14 @@ fn the_system_part_reads_the_kernel_the_distribution_and_systemd() {
     assert!(p.contains("kernel: 6.9.1-test\n"), "{p}");
     assert!(p.contains("architecture: aarch64\n"), "{p}");
     assert!(p.contains("distribution: Test Linux, version 42\n"), "{p}");
-    assert!(p.contains("systemd: running as the init system\n"), "{p}");
-    assert!(p.contains("logind: runs\n"), "{p}");
+    assert!(p.contains(&format!("{}\n", w::SYSTEMD_INIT)), "{p}");
+    assert!(p.contains(&format!("{}\n", w::LOGIND_RUNS)), "{p}");
 
     fs::remove_dir_all(t.path("run/systemd")).expect("removed");
     let doc = report(&t.machine(1000));
     let p = part(&doc, "System");
-    assert!(p.contains("systemd: not the init system\n"), "{p}");
-    assert!(p.contains("logind: not running\n"), "{p}");
+    assert!(p.contains(&format!("{}\n", w::SYSTEMD_NOT_INIT)), "{p}");
+    assert!(p.contains(&format!("{}\n", w::LOGIND_NOT_RUNNING)), "{p}");
 }
 
 #[test]
@@ -547,9 +552,12 @@ fn the_displays_part_names_each_card_and_connector() {
         "{p}"
     );
     assert!(
-        p.contains(
-            "  DP-1: connected, enabled, preferred mode 2560x1440, monitor TESTMON, 600x340 mm\n"
-        ),
+        p.contains(&format!(
+            "  DP-1: connected, enabled, {}, {}, {}\n",
+            w::preferred_mode("2560x1440"),
+            w::monitor("TESTMON"),
+            w::size_mm(600, 340)
+        )),
         "{p}"
     );
     assert!(p.contains("  HDMI-A-1: disconnected, disabled\n"), "{p}");
@@ -616,10 +624,7 @@ fn no_vtium_conf_says_vtium_runs_with_its_defaults() {
     fs::remove_file(t.path("etc/vtium/vtium.conf")).expect("removed");
     let doc = report(&t.machine(1000));
     let p = part(&doc, "Configuration");
-    assert!(
-        p.contains("There is no /etc/vtium/vtium.conf, so vtium uses its defaults."),
-        "{p}"
-    );
+    assert!(p.contains(&w::no_conf("/etc/vtium/vtium.conf")), "{p}");
 }
 
 #[test]
@@ -630,7 +635,10 @@ fn the_logs_part_holds_each_unit_s_latest_lines() {
     let doc = report(&m);
     let p = part(&doc, "Logs");
     assert!(
-        p.contains("vtium@tty2.service, its last 7 lines in this boot:\n"),
+        p.contains(&format!(
+            "{}\n",
+            w::last_lines("vtium@tty2.service", 7, w::THIS_BOOT)
+        )),
         "{p}"
     );
     assert!(
@@ -638,11 +646,11 @@ fn the_logs_part_holds_each_unit_s_latest_lines() {
         "{p}"
     );
     assert!(
-        p.contains("vtium-dev@tty5.service, its last 7 lines"),
+        p.contains(&w::last_lines("vtium-dev@tty5.service", 7, w::THIS_BOOT)),
         "{p}"
     );
     assert!(
-        p.contains("vtium-getty@tty3.service, its last 7 lines"),
+        p.contains(&w::last_lines("vtium-getty@tty3.service", 7, w::THIS_BOOT)),
         "{p}"
     );
     assert!(p.contains("session opened for user alice"), "{p}");
@@ -697,7 +705,12 @@ fn a_journal_with_no_previous_boot_says_so() {
     m.previous_boot = true;
     let doc = report(&m);
     let p = part(&doc, "Logs");
-    assert!(p.contains("The journal has no earlier boot"), "{p}");
+    assert!(
+        p.contains(&w::no_previous_boot(
+            "No journal boot entry found for the specified boot (-1)."
+        )),
+        "{p}"
+    );
     assert!(p.contains("/var/log/journal"), "{p}");
     assert!(
         p.contains("No journal boot entry found for the specified boot (-1)."),
@@ -722,9 +735,14 @@ fn a_failed_log_run_shows_what_journalctl_said() {
     let doc = report(&t.machine(1000));
     let p = part(&doc, "Logs");
     assert!(
-        p.contains(
-            "vtium@tty2.service, its last 300 lines in this boot:\n    journalctl exits 1: Failed to iterate through journal: Bad message\n"
-        ),
+        p.contains(&format!(
+            "{}\n    {}\n",
+            w::last_lines("vtium@tty2.service", 300, w::THIS_BOOT),
+            w::journalctl_failed(
+                &w::exits(1),
+                "Failed to iterate through journal: Bad message"
+            )
+        )),
         "{p}"
     );
 }
@@ -740,7 +758,10 @@ fn the_previous_boot_s_logs_are_read_on_request() {
     assert!(doc.contains("with the logs of the previous boot."), "{doc}");
     let p = part(&doc, "Logs");
     assert!(
-        p.contains("vtium@tty2.service, its last 300 lines in the previous boot:\n"),
+        p.contains(&format!(
+            "{}\n",
+            w::last_lines("vtium@tty2.service", 300, w::PREVIOUS_BOOT)
+        )),
         "{p}"
     );
     assert!(
@@ -760,13 +781,29 @@ fn as_root_the_kernel_display_state_is_read_and_as_a_user_it_names_sudo() {
         k.contains("card0, from /sys/kernel/debug/dri/0/state:\n    plane[31]: plane-0\n"),
         "{k}"
     );
-    assert!(root.contains("run as root"), "{root}");
+    assert!(
+        root.contains(&w::made(
+            env!("CARGO_PKG_VERSION"),
+            "2026-11-03 20:30:44",
+            true,
+            w::THIS_BOOT
+        )),
+        "{root}"
+    );
 
     let user = report(&t.machine(1000));
     let k = part(&user, vtium_config_core::report::words::KERNEL_STATE);
     assert!(k.contains("needs root: sudo vtium-config report"), "{k}");
     assert!(!k.contains("plane[31]"), "{k}");
-    assert!(user.contains("run as a user"), "{user}");
+    assert!(
+        user.contains(&w::made(
+            env!("CARGO_PKG_VERSION"),
+            "2026-11-03 20:30:44",
+            false,
+            w::THIS_BOOT
+        )),
+        "{user}"
+    );
 }
 
 #[test]
@@ -794,7 +831,10 @@ fn neither_the_hostname_nor_a_serial_appears() {
     assert!(doc.contains("[serial]"), "{doc}");
     // the raw EDID never appears, in bytes or in hex
     assert!(!doc.contains("00ffffffffffff00"), "{doc}");
-    let what = part(&doc, vtium_config_core::report::words::CONTAINS);
+    let what = part(&doc, w::CONTAINS);
+    assert!(what.contains(w::HOLDS), "{what}");
+    // the warnings the opening part must give, whatever its wording
+    let what = what.to_lowercase();
     for warned in [
         "a login writes the user's name",
         "vtium console status names the user",
@@ -836,7 +876,10 @@ fn the_command_prints_to_standard_output_by_default() {
         String::from_utf8_lossy(&o.stderr)
     );
     assert!(out.starts_with("vtium report\n"), "{out}");
-    assert!(out.contains("its last 5 lines"), "{out}");
+    assert!(
+        out.contains(&w::last_lines("vtium@tty2.service", 5, w::THIS_BOOT)),
+        "{out}"
+    );
 }
 
 #[test]
