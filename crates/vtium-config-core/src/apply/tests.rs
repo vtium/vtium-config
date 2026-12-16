@@ -163,15 +163,15 @@ fn a_system_font_goes_to_the_administrators_folder_alone() {
 fn vtium_s_own_fonts_and_kbd_s_console_fonts_are_not_installed_again() {
     let base = base("system-font-owned");
     for (folder, said) in [
-        ("vtium-fonts", "vtium installed this font in "),
-        ("console-fonts", "kbd installed this console font in "),
+        ("vtium-fonts", "vtium installed the font in "),
+        ("console-fonts", "kbd installed the font in "),
     ] {
         let font = base.join(folder).join("A.psf");
         std::fs::create_dir_all(font.parent().unwrap()).unwrap();
         std::fs::write(&font, b"\x36\x04").unwrap();
         let why = SystemFont::read(&font, &targets_in(&base)).unwrap_err();
         assert!(why.contains(said), "{why}");
-        assert!(why.contains("so it is a system font already"), "{why}");
+        assert!(why.contains("is a system font already"), "{why}");
     }
     let system: Vec<PathBuf> = owned_font_folders(&Targets::system())
         .into_iter()
@@ -243,17 +243,16 @@ fn a_system_font_has_the_name_of_a_font_file() {
 #[test]
 fn a_name_a_system_font_may_not_have_says_why() {
     for (name, why) in [
-        (".hidden.ttf", "starts with a dot"),
-        ("a\u{1b}[31m.ttf", "holds a control character"),
-        ("notes.txt", "does not end like a font file's"),
-        ("Font.ttf.gz", "does not end like a font file's"),
-        ("a/b.ttf", "not the name of a file"),
+        (".hidden.ttf", words::NAME_HIDDEN),
+        ("a\u{1b}[31m.ttf", words::NAME_CONTROL),
+        ("notes.txt", words::NAME_NOT_A_FONT),
+        ("Font.ttf.gz", words::NAME_NOT_A_FONT),
+        ("a/b.ttf", words::NOT_A_FILE_NAME),
     ] {
-        let said = font_name_refusal(name).unwrap_or_default();
-        assert!(said.contains(why), "{name:?}: {said}");
+        assert_eq!(font_name_refusal(name), Some(why), "{name:?}");
     }
     let long = format!("{}.ttf", "a".repeat(252));
-    assert!(font_name_refusal(&long).unwrap().contains("255 bytes"));
+    assert_eq!(font_name_refusal(&long), Some(words::NAME_TOO_LONG));
     assert_eq!(font_name_refusal("ter-v16n.psf.gz"), None);
 }
 
@@ -398,7 +397,10 @@ fn a_system_font_the_font_helper_cannot_describe_is_refused() {
     )
     .unwrap_err();
     assert!(
-        why.starts_with("system-font/A.ttf: vtium-config does not install this file as a system font, because the font helper gave no description of it: cannot start the font helper /nonexistent/vtium-config: "),
+        why.starts_with(&words::not_described_why(
+            "system-font/A.ttf",
+            "cannot start the font helper /nonexistent/vtium-config: "
+        )),
         "{why}"
     );
     assert!(!base.join("local-fonts").exists());
@@ -501,7 +503,7 @@ fn a_name_already_taken_is_never_reused() {
     let why = Scratch::new(&base, &mut || Ok("taken".to_owned()), euid())
         .err()
         .expect("no free name");
-    assert!(why.contains("no free directory"), "{why}");
+    assert!(why.contains("no free folder name"), "{why}");
     assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
 }
 
@@ -532,7 +534,7 @@ fn a_directory_made_but_not_held_is_removed() {
         .err()
         .expect("another owner's directory is not held");
     assert!(
-        why.contains("is not a directory this process made"),
+        why.contains("is not a folder that this process made"),
         "{why}"
     );
     assert!(entries_of(&base).is_empty(), "{:?}", entries_of(&base));
@@ -687,7 +689,7 @@ fn a_frits_directory_reached_through_a_link_in_an_open_folder_is_refused() {
         .err()
         .expect("apply refuses the directory");
     assert!(
-        why.contains("so the install writes none there: other users can change")
+        why.contains("because vtium reads no font set there: other users can change")
             && why.contains(&format!("{:?}", open.display().to_string())),
         "{why}"
     );
@@ -785,14 +787,8 @@ fn step_two_reads_an_installed_frit_only_through_the_checked_directory() {
     };
     let right = hash(b"the secret\n");
     let wrong = hash(b"a guess\n");
-    let open_to_others = format!(
-        "vtium reads no font set in {}, so the install writes none there: other users can change",
-        fonts.display()
-    );
-    let not_regular = format!(
-        "{} is not a regular file, so the install does not read or replace it",
-        fonts.join("old.vtfrit").display()
-    );
+    let open_to_others = words::writes_none_there(fonts.display(), "other users can change");
+    let not_regular = words::not_regular_not_replaced(fonts.join("old.vtfrit").display());
     let release = |fifo: &Path| {
         // a reader stuck on the FIFO returns once a writer opens it
         drop(rustix::fs::open(
@@ -833,7 +829,7 @@ fn step_two_reads_an_installed_frit_only_through_the_checked_directory() {
     let big = vec![b'#'; FRIT_BYTES_MAX + 1];
     std::fs::write(fonts.join("old.vtfrit"), &big).unwrap();
     let why = run(&hash(&big)).unwrap_err();
-    assert!(why.contains("is larger than a font set may be"), "{why}");
+    assert!(why.contains("bytes that a font set may hold"), "{why}");
     assert_eq!(entries_of(&fonts), ["old.vtfrit"]);
 }
 
@@ -859,13 +855,7 @@ fn a_frit_replaced_between_the_look_and_the_open_is_refused() {
         )
         .unwrap();
     });
-    assert_eq!(
-        swapped,
-        Err(format!(
-            "{} is not a regular file, so the install does not read or replace it",
-            old.display()
-        ))
-    );
+    assert_eq!(swapped, Err(words::not_regular_not_replaced(old.display())));
 }
 
 /// The re-review's probe of a new frit's name: apply looks the name up
