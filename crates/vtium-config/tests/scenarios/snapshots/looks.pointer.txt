@@ -4,7 +4,7 @@
  Pointer theme stray                                                                                
                                                                                                     
    Folder    /usr/share/icons/stray                                                                 
-             every file in it is active while the folder is                                         
+             each file in the folder is active while the folder is active                           
    State     ○ not active · fails trust                                                             
    Trust     /usr/share/icons/stray/cursors/left_ptr: this symbolic link leaves the theme's folder. 
    Used by   no look                                                                                
@@ -66,7 +66,7 @@
  Pointer theme stray                                                            
                                                                                 
    Folder    /usr/share/icons/stray                                             
-             every file in it is active while the folder is                     
+             each file in the folder is active while the folder is active       
    State     ○ not active · fails trust                                         
    Trust     /usr/share/icons/stray/cursors/left_ptr: this symbolic link leave… 
    Used by   no look                                                            
@@ -118,7 +118,7 @@
  Pointer theme Theme-39                                                                             
                                                                                                     
    Folder    /usr/share/icons/Theme-39                                                              
-             every file in it is active while the folder is                                         
+             each file in the folder is active while the folder is active                           
    State     ○ not active · trusted                                                                 
    Used by   no look                                                                                
                                                                                                     
@@ -180,7 +180,7 @@
  Pointer theme Theme-39                                                         
                                                                                 
    Folder    /usr/share/icons/Theme-39                                          
-             every file in it is active while the folder is                     
+             each file in the folder is active while the folder is active       
    State     ○ not active · trusted                                             
    Used by   no look                                                            
                                                                                 

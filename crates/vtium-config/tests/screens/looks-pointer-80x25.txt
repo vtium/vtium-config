@@ -3,7 +3,7 @@
  Pointer theme Adwaita
 
    Folder    /usr/share/icons/Adwaita
-             every file in it is active while the folder is
+             each file in the folder is active while the folder is active
    State     ○ not active · trusted
    Used by   no look
 

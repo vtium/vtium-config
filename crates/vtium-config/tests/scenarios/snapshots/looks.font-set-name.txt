@@ -4,10 +4,10 @@
    big · 1 font missing           │ Rename broken                                                   
  Font sets                        │                                                                 
    broken                         │ Name         broken                                             
-   latin1                         │ Follows it   no look                                            
+   latin1                         │ Used by      no look                                            
    minspec-16                     │                                                                 
    proof · 1 font missing         │                                                                 
-   tiny5                          │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   tiny5                          │ [Enter] keeps the name as one change. [Esc] cancels.            
  Color schemes                    │                                                                 
    legacy                         │                                                                 
    vga                            │                                                                 
@@ -26,7 +26,7 @@
    vtium's own pictures           │                                                                 
    Adwaita                        │                                                                 
    stray                          │                                                                 
- Type the new name of broken, then press [Enter]. Looks that name it follow.                        
+ Type a new name and press [Enter]. Looks that use broken follow the rename.                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -66,10 +66,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    broken                 │ Rename broken                                       
    latin1                 │                                                     
    minspec-16             │ Name         broken                                 
-   proof · 1 font missing │ Follows it   no look                                
+   proof · 1 font missing │ Used by      no look                                
    tiny5                  │                                                     
  Color schemes            │                                                     
-   legacy                 │ [Enter] keeps it, as one change. [Esc] cancels.     
+   legacy                 │ [Enter] keeps the name as one change. [Esc] cancel… 
    vga                    │                                                     
    nord                   │                                                     
    solarized              │                                                     
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    loose                  │                                                     
    broken                 │                                                     
  Pointer themes           │                                                     
- Type the new name of broken, then press [Enter]. Looks that name it follow.    
+ Type a new name and press [Enter]. Looks that use broken follow the rename.    
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
@@ -118,10 +118,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbb.....................................
    set-00                         │ Rename set-00                                                   
    set-01                         │                                                                 
    set-02                         │ Name         set-00                                             
-   set-03                         │ Follows it   no look                                            
+   set-03                         │ Used by      no look                                            
    set-04                         │                                                                 
    set-05                         │                                                                 
-   set-06                         │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   set-06                         │ [Enter] keeps the name as one change. [Esc] cancels.            
    set-07                         │                                                                 
    set-08                         │                                                                 
    set-09                         │                                                                 
@@ -140,7 +140,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbb.....................................
    vga                            │                                                                 
    nord                           │                                                                 
    solarized                      │                                                                 
- Type the new name of set-00, then press [Enter]. Looks that name it follow.                        
+ Type a new name and press [Enter]. Looks that use set-00 follow the rename.                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -180,10 +180,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbb.............................
    set-00                 │ Rename set-00                                       
    set-01                 │                                                     
    set-02                 │ Name         set-00                                 
-   set-03                 │ Follows it   no look                                
+   set-03                 │ Used by      no look                                
    set-04                 │                                                     
    set-05                 │                                                     
-   set-06                 │ [Enter] keeps it, as one change. [Esc] cancels.     
+   set-06                 │ [Enter] keeps the name as one change. [Esc] cancel… 
    set-07                 │                                                     
    set-08                 │                                                     
    set-09                 │                                                     
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbb.............................
    set-17                 │                                                     
    set-18                 │                                                     
    set-19                 │                                                     
- Type the new name of set-00, then press [Enter]. Looks that name it follow.    
+ Type a new name and press [Enter]. Looks that use set-00 follow the rename.    
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --

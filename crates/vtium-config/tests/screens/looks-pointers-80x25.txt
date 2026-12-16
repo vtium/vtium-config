@@ -3,19 +3,19 @@
    minspec-16             │ Pointer theme Adwaita
    proof · 1 font missing │
    tiny5                  │ Folder    /usr/share/icons/Adwaita
- Color schemes            │           every file in it is active while the fol…
+ Color schemes            │           each file in the folder is active while …
    legacy                 │ State     ○ not active · trusted
    vga                    │ Used by   no look
    nord                   │
    solarized              │
    solarized-black        │
    solarized-white        │
-   soft-black             │ ┌ its pointers at 16 px ──────────────────────────┐
+   soft-black             │ ┌ pointers at 16 px ──────────────────────────────┐
    base16-dark            │ │ arrow   the usual pointer                       │
-   base16-light           │ │ text    over text you can select                │
+   base16-light           │ │ text    over text that you can select           │
    paper                  │ │ hand    over a link or a button                 │
    dusk                   │ │ wait    while a program is busy                 │
-   loose                  │ │ resize  over an edge you can drag sideways      │
+   loose                  │ │ resize  over an edge that you can drag sideways │
    broken                 │ │                                                 │
  Pointer themes           │ │                                                 │
    vtium's own pictures   │ │                                                 │

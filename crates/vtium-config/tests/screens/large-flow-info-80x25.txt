@@ -4,9 +4,9 @@
 
  DISPLAY  DP-1   by its connector
    Matched by      connector:card0/DP-1
-   Where it goes   in the terminal gpu0, every VT
+   Where it goes   in display group gpu0, every VT
 
- What a path joins changes only when you revise it: [e].
+ Press [e] to revise this route and change its parts.
 
 
 

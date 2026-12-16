@@ -20,6 +20,6 @@
    solarized-white        │ │grey red green yellow magenta cyan white         │
    soft-black             │ │Bold text and italic text beside plain text.     │
    base16-dark            │ └─────────────────────────────────────────────────┘
-   base16-light           │ Saving applies a size to the consoles at once.
+   base16-light           │ Save applies a new size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit

@@ -3924,7 +3924,7 @@ vtium flow +unsaved	Ctrl-F	vtium any.find +unsaved
 vtium flow +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
 vtium flow +unsaved	Down	vtium flow(LOOKS) +unsaved	
 vtium flow +unsaved	Down	vtium flow(PARTS) +unsaved	
-vtium flow +unsaved	Enter	vtium flow.new-card(THE) +unsaved	
+vtium flow +unsaved	Enter	vtium flow.new-card(NEW) +unsaved	
 vtium flow +unsaved	Enter	vtium flow.others +unsaved	
 vtium flow +unsaved	Esc	vtium flow(NEW; undo) +unsaved	change
 vtium flow +unsaved	F1	vtium any.about +unsaved	
@@ -3964,7 +3964,7 @@ vtium flow(DISPLAY)	Ctrl-C	vtium left	exit 0
 vtium flow(DISPLAY)	Ctrl-F	vtium any.find	
 vtium flow(DISPLAY)	Down	vtium flow	
 vtium flow(DISPLAY)	End	vtium flow	
-vtium flow(DISPLAY)	Enter	vtium flow.card(TERMINAL)	
+vtium flow(DISPLAY)	Enter	vtium flow.card(DISPLAY)	
 vtium flow(DISPLAY)	F1	vtium any.about	
 vtium flow(DISPLAY)	F10	vtium any.menu.file(item 0)	
 vtium flow(DISPLAY)	Home	vtium flow(DISPLAYS)	
@@ -3999,7 +3999,7 @@ vtium flow(DISPLAY) +unsaved	Ctrl-F	vtium any.find +unsaved
 vtium flow(DISPLAY) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
 vtium flow(DISPLAY) +unsaved	Down	vtium flow +unsaved	
 vtium flow(DISPLAY) +unsaved	End	vtium flow +unsaved	
-vtium flow(DISPLAY) +unsaved	Enter	vtium flow.card(TERMINAL) +unsaved	
+vtium flow(DISPLAY) +unsaved	Enter	vtium flow.card(DISPLAY) +unsaved	
 vtium flow(DISPLAY) +unsaved	F1	vtium any.about +unsaved	
 vtium flow(DISPLAY) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
 vtium flow(DISPLAY) +unsaved	Home	vtium flow(DISPLAYS) +unsaved	
@@ -4034,7 +4034,7 @@ vtium flow(DISPLAY; undo)	Ctrl-F	vtium any.find(undo)
 vtium flow(DISPLAY; undo)	Ctrl-Z	vtium flow(DISPLAY) +unsaved	change
 vtium flow(DISPLAY; undo)	Down	vtium flow(undo)	
 vtium flow(DISPLAY; undo)	End	vtium flow(undo)	
-vtium flow(DISPLAY; undo)	Enter	vtium flow.card(TERMINAL; undo)	
+vtium flow(DISPLAY; undo)	Enter	vtium flow.card(DISPLAY; undo)	
 vtium flow(DISPLAY; undo)	F1	vtium any.about(undo)	
 vtium flow(DISPLAY; undo)	F10	vtium any.menu.file(item 0; undo)	
 vtium flow(DISPLAY; undo)	Home	vtium flow(DISPLAYS; undo)	
@@ -4071,7 +4071,7 @@ vtium flow(DISPLAY; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium flow(DISPLAY; undo) +unsaved	Ctrl-Z	vtium flow(DISPLAY) +unsaved	change
 vtium flow(DISPLAY; undo) +unsaved	Down	vtium flow(undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	End	vtium flow(undo) +unsaved	
-vtium flow(DISPLAY; undo) +unsaved	Enter	vtium flow.card(TERMINAL; undo) +unsaved	
+vtium flow(DISPLAY; undo) +unsaved	Enter	vtium flow.card(DISPLAY; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Home	vtium flow(DISPLAYS; undo) +unsaved	
@@ -5041,77 +5041,77 @@ vtium flow(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved
 vtium flow(undo) +unsaved	Tab	vtium settings(Settings; undo) +unsaved	
 vtium flow(undo) +unsaved	d	vtium flow(undo) +unsaved	devices
 vtium flow(undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium flow.card(TERMINAL)	.	vtium any.menu.actions(item 0)	
-vtium flow.card(TERMINAL)	?	vtium any.find	
-vtium flow.card(TERMINAL)	Click button	vtium flow.card.typing(TERMINAL)	
-vtium flow.card(TERMINAL)	Ctrl-C	vtium left	exit 0
-vtium flow.card(TERMINAL)	Ctrl-F	vtium any.find	
-vtium flow.card(TERMINAL)	Enter	vtium flow.card.typing(TERMINAL)	
-vtium flow.card(TERMINAL)	Esc	vtium flow(DISPLAY)	
-vtium flow.card(TERMINAL)	F1	vtium any.about	
-vtium flow.card(TERMINAL)	Shrink	vtium any.too-small	
-vtium flow.card(TERMINAL)	e	vtium flow	
-vtium flow.card(TERMINAL)	q	vtium left	exit 0
-vtium flow.card(TERMINAL) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
-vtium flow.card(TERMINAL) +unsaved	?	vtium any.find +unsaved	
-vtium flow.card(TERMINAL) +unsaved	Click button	vtium flow.card.typing(TERMINAL) +unsaved	
-vtium flow.card(TERMINAL) +unsaved	Ctrl-C	vtium left	exit 0
-vtium flow.card(TERMINAL) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium flow.card(TERMINAL) +unsaved	Enter	vtium flow.card.typing(TERMINAL) +unsaved	
-vtium flow.card(TERMINAL) +unsaved	Esc	vtium flow(DISPLAY) +unsaved	
-vtium flow.card(TERMINAL) +unsaved	F1	vtium any.about +unsaved	
-vtium flow.card(TERMINAL) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium flow.card(TERMINAL) +unsaved	e	vtium flow +unsaved	
-vtium flow.card(TERMINAL) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium flow.card(TERMINAL; undo)	.	vtium any.menu.actions(item 0; undo)	
-vtium flow.card(TERMINAL; undo)	?	vtium any.find(undo)	
-vtium flow.card(TERMINAL; undo)	Click button	vtium flow.card.typing(TERMINAL; undo)	
-vtium flow.card(TERMINAL; undo)	Ctrl-C	vtium left	exit 0
-vtium flow.card(TERMINAL; undo)	Ctrl-F	vtium any.find(undo)	
-vtium flow.card(TERMINAL; undo)	Ctrl-Z	vtium flow.card(TERMINAL) +unsaved	change
-vtium flow.card(TERMINAL; undo)	Enter	vtium flow.card.typing(TERMINAL; undo)	
-vtium flow.card(TERMINAL; undo)	Esc	vtium flow(DISPLAY; undo)	
-vtium flow.card(TERMINAL; undo)	F1	vtium any.about(undo)	
-vtium flow.card(TERMINAL; undo)	Shrink	vtium any.too-small(undo)	
-vtium flow.card(TERMINAL; undo)	e	vtium flow(undo)	
-vtium flow.card(TERMINAL; undo)	q	vtium left	exit 0
-vtium flow.card(TERMINAL; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	?	vtium any.find(undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	Click button	vtium flow.card.typing(TERMINAL; undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium flow.card(TERMINAL; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	Ctrl-Z	vtium flow.card(TERMINAL) +unsaved	change
-vtium flow.card(TERMINAL; undo) +unsaved	Enter	vtium flow.card.typing(TERMINAL; undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	Esc	vtium flow(DISPLAY; undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	e	vtium flow(undo) +unsaved	
-vtium flow.card(TERMINAL; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium flow.card.typing(TERMINAL)	Click button	vtium flow.card(TERMINAL)	
-vtium flow.card.typing(TERMINAL)	Ctrl-C	vtium left	exit 0
-vtium flow.card.typing(TERMINAL)	Enter	vtium flow.card(TERMINAL)	
-vtium flow.card.typing(TERMINAL)	Esc	vtium flow.card(TERMINAL)	
-vtium flow.card.typing(TERMINAL)	Shrink	vtium any.too-small	
-vtium flow.card.typing(TERMINAL) +unsaved	Click button	vtium flow.card(TERMINAL) +unsaved	
-vtium flow.card.typing(TERMINAL) +unsaved	Ctrl-C	vtium left	exit 0
-vtium flow.card.typing(TERMINAL) +unsaved	Enter	vtium flow.card(TERMINAL) +unsaved	
-vtium flow.card.typing(TERMINAL) +unsaved	Esc	vtium flow.card(TERMINAL) +unsaved	
-vtium flow.card.typing(TERMINAL) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium flow.card.typing(TERMINAL; undo)	Click button	vtium flow.card(TERMINAL; undo)	
-vtium flow.card.typing(TERMINAL; undo)	Ctrl-C	vtium left	exit 0
-vtium flow.card.typing(TERMINAL; undo)	Enter	vtium flow.card(TERMINAL; undo)	
-vtium flow.card.typing(TERMINAL; undo)	Esc	vtium flow.card(TERMINAL; undo)	
-vtium flow.card.typing(TERMINAL; undo)	Shrink	vtium any.too-small(undo)	
-vtium flow.card.typing(TERMINAL; undo) +unsaved	Click button	vtium flow.card(TERMINAL; undo) +unsaved	
-vtium flow.card.typing(TERMINAL; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium flow.card.typing(TERMINAL; undo) +unsaved	Enter	vtium flow.card(TERMINAL; undo) +unsaved	
-vtium flow.card.typing(TERMINAL; undo) +unsaved	Esc	vtium flow.card(TERMINAL; undo) +unsaved	
-vtium flow.card.typing(TERMINAL; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium flow.card.typing(THE) +unsaved	Click button	vtium flow.new-card(THE) +unsaved	
-vtium flow.card.typing(THE) +unsaved	Ctrl-C	vtium left	exit 0
-vtium flow.card.typing(THE) +unsaved	Enter	vtium flow.new-card(THE) +unsaved	
-vtium flow.card.typing(THE) +unsaved	Esc	vtium flow.new-card(THE) +unsaved	
-vtium flow.card.typing(THE) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium flow.card(DISPLAY)	.	vtium any.menu.actions(item 0)	
+vtium flow.card(DISPLAY)	?	vtium any.find	
+vtium flow.card(DISPLAY)	Click button	vtium flow.card.typing(DISPLAY)	
+vtium flow.card(DISPLAY)	Ctrl-C	vtium left	exit 0
+vtium flow.card(DISPLAY)	Ctrl-F	vtium any.find	
+vtium flow.card(DISPLAY)	Enter	vtium flow.card.typing(DISPLAY)	
+vtium flow.card(DISPLAY)	Esc	vtium flow(DISPLAY)	
+vtium flow.card(DISPLAY)	F1	vtium any.about	
+vtium flow.card(DISPLAY)	Shrink	vtium any.too-small	
+vtium flow.card(DISPLAY)	e	vtium flow	
+vtium flow.card(DISPLAY)	q	vtium left	exit 0
+vtium flow.card(DISPLAY) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
+vtium flow.card(DISPLAY) +unsaved	?	vtium any.find +unsaved	
+vtium flow.card(DISPLAY) +unsaved	Click button	vtium flow.card.typing(DISPLAY) +unsaved	
+vtium flow.card(DISPLAY) +unsaved	Ctrl-C	vtium left	exit 0
+vtium flow.card(DISPLAY) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium flow.card(DISPLAY) +unsaved	Enter	vtium flow.card.typing(DISPLAY) +unsaved	
+vtium flow.card(DISPLAY) +unsaved	Esc	vtium flow(DISPLAY) +unsaved	
+vtium flow.card(DISPLAY) +unsaved	F1	vtium any.about +unsaved	
+vtium flow.card(DISPLAY) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium flow.card(DISPLAY) +unsaved	e	vtium flow +unsaved	
+vtium flow.card(DISPLAY) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium flow.card(DISPLAY; undo)	.	vtium any.menu.actions(item 0; undo)	
+vtium flow.card(DISPLAY; undo)	?	vtium any.find(undo)	
+vtium flow.card(DISPLAY; undo)	Click button	vtium flow.card.typing(DISPLAY; undo)	
+vtium flow.card(DISPLAY; undo)	Ctrl-C	vtium left	exit 0
+vtium flow.card(DISPLAY; undo)	Ctrl-F	vtium any.find(undo)	
+vtium flow.card(DISPLAY; undo)	Ctrl-Z	vtium flow.card(DISPLAY) +unsaved	change
+vtium flow.card(DISPLAY; undo)	Enter	vtium flow.card.typing(DISPLAY; undo)	
+vtium flow.card(DISPLAY; undo)	Esc	vtium flow(DISPLAY; undo)	
+vtium flow.card(DISPLAY; undo)	F1	vtium any.about(undo)	
+vtium flow.card(DISPLAY; undo)	Shrink	vtium any.too-small(undo)	
+vtium flow.card(DISPLAY; undo)	e	vtium flow(undo)	
+vtium flow.card(DISPLAY; undo)	q	vtium left	exit 0
+vtium flow.card(DISPLAY; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	?	vtium any.find(undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	Click button	vtium flow.card.typing(DISPLAY; undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium flow.card(DISPLAY; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	Ctrl-Z	vtium flow.card(DISPLAY) +unsaved	change
+vtium flow.card(DISPLAY; undo) +unsaved	Enter	vtium flow.card.typing(DISPLAY; undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	Esc	vtium flow(DISPLAY; undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	e	vtium flow(undo) +unsaved	
+vtium flow.card(DISPLAY; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium flow.card.typing(DISPLAY)	Click button	vtium flow.card(DISPLAY)	
+vtium flow.card.typing(DISPLAY)	Ctrl-C	vtium left	exit 0
+vtium flow.card.typing(DISPLAY)	Enter	vtium flow.card(DISPLAY)	
+vtium flow.card.typing(DISPLAY)	Esc	vtium flow.card(DISPLAY)	
+vtium flow.card.typing(DISPLAY)	Shrink	vtium any.too-small	
+vtium flow.card.typing(DISPLAY) +unsaved	Click button	vtium flow.card(DISPLAY) +unsaved	
+vtium flow.card.typing(DISPLAY) +unsaved	Ctrl-C	vtium left	exit 0
+vtium flow.card.typing(DISPLAY) +unsaved	Enter	vtium flow.card(DISPLAY) +unsaved	
+vtium flow.card.typing(DISPLAY) +unsaved	Esc	vtium flow.card(DISPLAY) +unsaved	
+vtium flow.card.typing(DISPLAY) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium flow.card.typing(DISPLAY; undo)	Click button	vtium flow.card(DISPLAY; undo)	
+vtium flow.card.typing(DISPLAY; undo)	Ctrl-C	vtium left	exit 0
+vtium flow.card.typing(DISPLAY; undo)	Enter	vtium flow.card(DISPLAY; undo)	
+vtium flow.card.typing(DISPLAY; undo)	Esc	vtium flow.card(DISPLAY; undo)	
+vtium flow.card.typing(DISPLAY; undo)	Shrink	vtium any.too-small(undo)	
+vtium flow.card.typing(DISPLAY; undo) +unsaved	Click button	vtium flow.card(DISPLAY; undo) +unsaved	
+vtium flow.card.typing(DISPLAY; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium flow.card.typing(DISPLAY; undo) +unsaved	Enter	vtium flow.card(DISPLAY; undo) +unsaved	
+vtium flow.card.typing(DISPLAY; undo) +unsaved	Esc	vtium flow.card(DISPLAY; undo) +unsaved	
+vtium flow.card.typing(DISPLAY; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium flow.card.typing(NEW) +unsaved	Click button	vtium flow.new-card(NEW) +unsaved	
+vtium flow.card.typing(NEW) +unsaved	Ctrl-C	vtium left	exit 0
+vtium flow.card.typing(NEW) +unsaved	Enter	vtium flow.new-card(NEW) +unsaved	
+vtium flow.card.typing(NEW) +unsaved	Esc	vtium flow.new-card(NEW) +unsaved	
+vtium flow.card.typing(NEW) +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium flow.detail(DISPLAY)	?	vtium any.find	
 vtium flow.detail(DISPLAY)	Click button	vtium flow(PARTS)	
 vtium flow.detail(DISPLAY)	Ctrl-C	vtium left	exit 0
@@ -5310,15 +5310,15 @@ vtium flow.maker(ADD; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved
 vtium flow.maker(ADD; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium flow.maker(ADD; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium flow.maker(ADD; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium flow.new-card(THE) +unsaved	?	vtium any.find +unsaved	
-vtium flow.new-card(THE) +unsaved	Click button	vtium flow +unsaved	
-vtium flow.new-card(THE) +unsaved	Ctrl-C	vtium left	exit 0
-vtium flow.new-card(THE) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium flow.new-card(THE) +unsaved	Enter	vtium flow.card.typing(THE) +unsaved	
-vtium flow.new-card(THE) +unsaved	Esc	vtium flow +unsaved	
-vtium flow.new-card(THE) +unsaved	F1	vtium any.about +unsaved	
-vtium flow.new-card(THE) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium flow.new-card(THE) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium flow.new-card(NEW) +unsaved	?	vtium any.find +unsaved	
+vtium flow.new-card(NEW) +unsaved	Click button	vtium flow +unsaved	
+vtium flow.new-card(NEW) +unsaved	Ctrl-C	vtium left	exit 0
+vtium flow.new-card(NEW) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium flow.new-card(NEW) +unsaved	Enter	vtium flow.card.typing(NEW) +unsaved	
+vtium flow.new-card(NEW) +unsaved	Esc	vtium flow +unsaved	
+vtium flow.new-card(NEW) +unsaved	F1	vtium any.about +unsaved	
+vtium flow.new-card(NEW) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium flow.new-card(NEW) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium flow.others +unsaved	?	vtium any.find +unsaved	
 vtium flow.others +unsaved	Click button	vtium flow +unsaved	
 vtium flow.others +unsaved	Ctrl-C	vtium left	exit 0
@@ -8675,7 +8675,7 @@ vtium settings(Settings)	Click row	vtium settings.section(Font)
 vtium settings(Settings)	Click tab	vtium looks(Looks)	
 vtium settings(Settings)	Ctrl-C	vtium left	exit 0
 vtium settings(Settings)	Ctrl-F	vtium any.search	
-vtium settings(Settings)	End	vtium settings(^The)	
+vtium settings(Settings)	End	vtium settings(^This)	
 vtium settings(Settings)	Enter	vtium settings.section(Font)	
 vtium settings(Settings)	F1	vtium any.about	
 vtium settings(Settings)	F10	vtium any.menu.file(item 0)	
@@ -8704,7 +8704,7 @@ vtium settings(Settings) +unsaved	Click tab	vtium looks(Looks) +unsaved
 vtium settings(Settings) +unsaved	Ctrl-C	vtium left	exit 0
 vtium settings(Settings) +unsaved	Ctrl-F	vtium any.search +unsaved	
 vtium settings(Settings) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
-vtium settings(Settings) +unsaved	End	vtium settings(^The) +unsaved	
+vtium settings(Settings) +unsaved	End	vtium settings(^This) +unsaved	
 vtium settings(Settings) +unsaved	Enter	vtium settings.section(Font) +unsaved	
 vtium settings(Settings) +unsaved	F1	vtium any.about +unsaved	
 vtium settings(Settings) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
@@ -8734,7 +8734,7 @@ vtium settings(Settings; undo)	Click tab	vtium looks(Looks; undo)
 vtium settings(Settings; undo)	Ctrl-C	vtium left	exit 0
 vtium settings(Settings; undo)	Ctrl-F	vtium any.search(undo)	
 vtium settings(Settings; undo)	Ctrl-Z	vtium settings(Settings) +unsaved	change
-vtium settings(Settings; undo)	End	vtium settings(^The; undo)	
+vtium settings(Settings; undo)	End	vtium settings(^This; undo)	
 vtium settings(Settings; undo)	Enter	vtium settings.section(Font; undo)	
 vtium settings(Settings; undo)	F1	vtium any.about(undo)	
 vtium settings(Settings; undo)	F10	vtium any.menu.file(item 0; undo)	
@@ -8766,7 +8766,7 @@ vtium settings(Settings; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium settings(Settings; undo) +unsaved	Ctrl-F	vtium any.search(undo) +unsaved	
 vtium settings(Settings; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium settings(Settings; undo) +unsaved	Ctrl-Z	vtium settings(Settings) +unsaved	change
-vtium settings(Settings; undo) +unsaved	End	vtium settings(^The; undo) +unsaved	
+vtium settings(Settings; undo) +unsaved	End	vtium settings(^This; undo) +unsaved	
 vtium settings(Settings; undo) +unsaved	Enter	vtium settings.section(Font; undo) +unsaved	
 vtium settings(Settings; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium settings(Settings; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
@@ -8774,125 +8774,125 @@ vtium settings(Settings; undo) +unsaved	Shift-Tab	vtium flow(NEW; undo) +unsaved
 vtium settings(Settings; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium settings(Settings; undo) +unsaved	Tab	vtium help(Help; undo) +unsaved	
 vtium settings(Settings; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium settings(^The)	1	vtium fonts(=Show:)	
-vtium settings(^The)	2	vtium effects(=Show:)	
-vtium settings(^The)	3	vtium looks(Looks)	
-vtium settings(^The)	4	vtium flow(DISPLAYS)	
-vtium settings(^The)	6	vtium help(Help)	
-vtium settings(^The)	?	vtium any.search	
-vtium settings(^The)	Alt-A	vtium any.menu.actions(item 0)	
-vtium settings(^The)	Alt-E	vtium effects(=Show:)	
-vtium settings(^The)	Alt-F	vtium any.menu.file(item 0)	
-vtium settings(^The)	Alt-H	vtium help(Help)	
-vtium settings(^The)	Alt-L	vtium looks(Looks)	
-vtium settings(^The)	Alt-N	vtium fonts(=Show:)	
-vtium settings(^The)	Alt-O	vtium flow(DISPLAYS)	
-vtium settings(^The)	Alt-P	vtium any.problems	
-vtium settings(^The)	Click File	vtium any.menu.file(item 0)	
-vtium settings(^The)	Click row	vtium settings(Settings)	
-vtium settings(^The)	Click tab	vtium looks(Looks)	
-vtium settings(^The)	Ctrl-C	vtium left	exit 0
-vtium settings(^The)	Ctrl-F	vtium any.search	
-vtium settings(^The)	F1	vtium any.about	
-vtium settings(^The)	F10	vtium any.menu.file(item 0)	
-vtium settings(^The)	Home	vtium settings(Settings)	
-vtium settings(^The)	PgUp	vtium settings(Settings)	
-vtium settings(^The)	Shift-Tab	vtium flow(DISPLAYS)	
-vtium settings(^The)	Shrink	vtium any.too-small	
-vtium settings(^The)	Tab	vtium help(Help)	
-vtium settings(^The)	Up	vtium settings(Settings)	
-vtium settings(^The)	q	vtium left	exit 0
-vtium settings(^The) +unsaved	1	vtium fonts(=Show:) +unsaved	
-vtium settings(^The) +unsaved	2	vtium effects(=Show:) +unsaved	
-vtium settings(^The) +unsaved	3	vtium looks(Looks) +unsaved	
-vtium settings(^The) +unsaved	4	vtium flow(DISPLAYS) +unsaved	
-vtium settings(^The) +unsaved	6	vtium help(Help) +unsaved	
-vtium settings(^The) +unsaved	?	vtium any.search +unsaved	
-vtium settings(^The) +unsaved	Alt-A	vtium any.menu.actions(item 0) +unsaved	
-vtium settings(^The) +unsaved	Alt-E	vtium effects(=Show:) +unsaved	
-vtium settings(^The) +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
-vtium settings(^The) +unsaved	Alt-H	vtium help(Help) +unsaved	
-vtium settings(^The) +unsaved	Alt-L	vtium looks(Looks) +unsaved	
-vtium settings(^The) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved	
-vtium settings(^The) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
-vtium settings(^The) +unsaved	Alt-P	vtium any.problems +unsaved	
-vtium settings(^The) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
-vtium settings(^The) +unsaved	Click row	vtium settings(Settings) +unsaved	
-vtium settings(^The) +unsaved	Click tab	vtium looks(Looks) +unsaved	
-vtium settings(^The) +unsaved	Ctrl-C	vtium left	exit 0
-vtium settings(^The) +unsaved	Ctrl-F	vtium any.search +unsaved	
-vtium settings(^The) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
-vtium settings(^The) +unsaved	F1	vtium any.about +unsaved	
-vtium settings(^The) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
-vtium settings(^The) +unsaved	Home	vtium settings(Settings) +unsaved	
-vtium settings(^The) +unsaved	PgUp	vtium settings(Settings) +unsaved	
-vtium settings(^The) +unsaved	Shift-Tab	vtium flow(DISPLAYS) +unsaved	
-vtium settings(^The) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium settings(^The) +unsaved	Tab	vtium help(Help) +unsaved	
-vtium settings(^The) +unsaved	Up	vtium settings(Settings) +unsaved	
-vtium settings(^The) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium settings(^The; undo)	.	vtium any.menu.actions(item 0; undo)	
-vtium settings(^The; undo)	1	vtium fonts(=Show:; undo)	
-vtium settings(^The; undo)	2	vtium effects(=Show:; undo)	
-vtium settings(^The; undo)	3	vtium looks(Looks; undo)	
-vtium settings(^The; undo)	4	vtium flow(DISPLAYS; undo)	
-vtium settings(^The; undo)	6	vtium help(Help; undo)	
-vtium settings(^The; undo)	?	vtium any.search(undo)	
-vtium settings(^The; undo)	Alt-A	vtium any.menu.actions(item 0; undo)	
-vtium settings(^The; undo)	Alt-E	vtium effects(=Show:; undo)	
-vtium settings(^The; undo)	Alt-F	vtium any.menu.file(item 0; undo)	
-vtium settings(^The; undo)	Alt-H	vtium help(Help; undo)	
-vtium settings(^The; undo)	Alt-L	vtium looks(Looks; undo)	
-vtium settings(^The; undo)	Alt-N	vtium fonts(=Show:; undo)	
-vtium settings(^The; undo)	Alt-O	vtium flow(DISPLAYS; undo)	
-vtium settings(^The; undo)	Alt-P	vtium any.problems(undo)	
-vtium settings(^The; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium settings(^The; undo)	Click row	vtium settings(Settings; undo)	
-vtium settings(^The; undo)	Click tab	vtium looks(Looks; undo)	
-vtium settings(^The; undo)	Ctrl-C	vtium left	exit 0
-vtium settings(^The; undo)	Ctrl-F	vtium any.search(undo)	
-vtium settings(^The; undo)	Ctrl-Z	vtium settings(^The) +unsaved	change
-vtium settings(^The; undo)	F1	vtium any.about(undo)	
-vtium settings(^The; undo)	F10	vtium any.menu.file(item 0; undo)	
-vtium settings(^The; undo)	Home	vtium settings(Settings; undo)	
-vtium settings(^The; undo)	PgUp	vtium settings(Settings; undo)	
-vtium settings(^The; undo)	Shift-Tab	vtium flow(DISPLAYS; undo)	
-vtium settings(^The; undo)	Shrink	vtium any.too-small(undo)	
-vtium settings(^The; undo)	Tab	vtium help(Help; undo)	
-vtium settings(^The; undo)	Up	vtium settings(Settings; undo)	
-vtium settings(^The; undo)	q	vtium left	exit 0
-vtium settings(^The; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	2	vtium effects(=Show:; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	3	vtium looks(Looks; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	4	vtium flow(NEW; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	6	vtium help(Help; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	?	vtium any.search(undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-A	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-E	vtium effects(=Show:; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-H	vtium help(Help; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-L	vtium looks(Looks; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-N	vtium fonts(=Show:; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-O	vtium flow(NEW; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Click row	vtium settings(Settings; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium settings(^The; undo) +unsaved	Ctrl-F	vtium any.search(undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
-vtium settings(^The; undo) +unsaved	Ctrl-Z	vtium settings(^The) +unsaved	change
-vtium settings(^The; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium settings(^The; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Home	vtium settings(Settings; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	PgUp	vtium settings(Settings; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Shift-Tab	vtium flow(NEW; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Tab	vtium help(Help; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	Up	vtium settings(Settings; undo) +unsaved	
-vtium settings(^The; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium settings(^This)	1	vtium fonts(=Show:)	
+vtium settings(^This)	2	vtium effects(=Show:)	
+vtium settings(^This)	3	vtium looks(Looks)	
+vtium settings(^This)	4	vtium flow(DISPLAYS)	
+vtium settings(^This)	6	vtium help(Help)	
+vtium settings(^This)	?	vtium any.search	
+vtium settings(^This)	Alt-A	vtium any.menu.actions(item 0)	
+vtium settings(^This)	Alt-E	vtium effects(=Show:)	
+vtium settings(^This)	Alt-F	vtium any.menu.file(item 0)	
+vtium settings(^This)	Alt-H	vtium help(Help)	
+vtium settings(^This)	Alt-L	vtium looks(Looks)	
+vtium settings(^This)	Alt-N	vtium fonts(=Show:)	
+vtium settings(^This)	Alt-O	vtium flow(DISPLAYS)	
+vtium settings(^This)	Alt-P	vtium any.problems	
+vtium settings(^This)	Click File	vtium any.menu.file(item 0)	
+vtium settings(^This)	Click row	vtium settings(Settings)	
+vtium settings(^This)	Click tab	vtium looks(Looks)	
+vtium settings(^This)	Ctrl-C	vtium left	exit 0
+vtium settings(^This)	Ctrl-F	vtium any.search	
+vtium settings(^This)	F1	vtium any.about	
+vtium settings(^This)	F10	vtium any.menu.file(item 0)	
+vtium settings(^This)	Home	vtium settings(Settings)	
+vtium settings(^This)	PgUp	vtium settings(Settings)	
+vtium settings(^This)	Shift-Tab	vtium flow(DISPLAYS)	
+vtium settings(^This)	Shrink	vtium any.too-small	
+vtium settings(^This)	Tab	vtium help(Help)	
+vtium settings(^This)	Up	vtium settings(Settings)	
+vtium settings(^This)	q	vtium left	exit 0
+vtium settings(^This) +unsaved	1	vtium fonts(=Show:) +unsaved	
+vtium settings(^This) +unsaved	2	vtium effects(=Show:) +unsaved	
+vtium settings(^This) +unsaved	3	vtium looks(Looks) +unsaved	
+vtium settings(^This) +unsaved	4	vtium flow(DISPLAYS) +unsaved	
+vtium settings(^This) +unsaved	6	vtium help(Help) +unsaved	
+vtium settings(^This) +unsaved	?	vtium any.search +unsaved	
+vtium settings(^This) +unsaved	Alt-A	vtium any.menu.actions(item 0) +unsaved	
+vtium settings(^This) +unsaved	Alt-E	vtium effects(=Show:) +unsaved	
+vtium settings(^This) +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
+vtium settings(^This) +unsaved	Alt-H	vtium help(Help) +unsaved	
+vtium settings(^This) +unsaved	Alt-L	vtium looks(Looks) +unsaved	
+vtium settings(^This) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved	
+vtium settings(^This) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
+vtium settings(^This) +unsaved	Alt-P	vtium any.problems +unsaved	
+vtium settings(^This) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium settings(^This) +unsaved	Click row	vtium settings(Settings) +unsaved	
+vtium settings(^This) +unsaved	Click tab	vtium looks(Looks) +unsaved	
+vtium settings(^This) +unsaved	Ctrl-C	vtium left	exit 0
+vtium settings(^This) +unsaved	Ctrl-F	vtium any.search +unsaved	
+vtium settings(^This) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
+vtium settings(^This) +unsaved	F1	vtium any.about +unsaved	
+vtium settings(^This) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium settings(^This) +unsaved	Home	vtium settings(Settings) +unsaved	
+vtium settings(^This) +unsaved	PgUp	vtium settings(Settings) +unsaved	
+vtium settings(^This) +unsaved	Shift-Tab	vtium flow(DISPLAYS) +unsaved	
+vtium settings(^This) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium settings(^This) +unsaved	Tab	vtium help(Help) +unsaved	
+vtium settings(^This) +unsaved	Up	vtium settings(Settings) +unsaved	
+vtium settings(^This) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium settings(^This; undo)	.	vtium any.menu.actions(item 0; undo)	
+vtium settings(^This; undo)	1	vtium fonts(=Show:; undo)	
+vtium settings(^This; undo)	2	vtium effects(=Show:; undo)	
+vtium settings(^This; undo)	3	vtium looks(Looks; undo)	
+vtium settings(^This; undo)	4	vtium flow(DISPLAYS; undo)	
+vtium settings(^This; undo)	6	vtium help(Help; undo)	
+vtium settings(^This; undo)	?	vtium any.search(undo)	
+vtium settings(^This; undo)	Alt-A	vtium any.menu.actions(item 0; undo)	
+vtium settings(^This; undo)	Alt-E	vtium effects(=Show:; undo)	
+vtium settings(^This; undo)	Alt-F	vtium any.menu.file(item 0; undo)	
+vtium settings(^This; undo)	Alt-H	vtium help(Help; undo)	
+vtium settings(^This; undo)	Alt-L	vtium looks(Looks; undo)	
+vtium settings(^This; undo)	Alt-N	vtium fonts(=Show:; undo)	
+vtium settings(^This; undo)	Alt-O	vtium flow(DISPLAYS; undo)	
+vtium settings(^This; undo)	Alt-P	vtium any.problems(undo)	
+vtium settings(^This; undo)	Click File	vtium any.menu.file(item 0; undo)	
+vtium settings(^This; undo)	Click row	vtium settings(Settings; undo)	
+vtium settings(^This; undo)	Click tab	vtium looks(Looks; undo)	
+vtium settings(^This; undo)	Ctrl-C	vtium left	exit 0
+vtium settings(^This; undo)	Ctrl-F	vtium any.search(undo)	
+vtium settings(^This; undo)	Ctrl-Z	vtium settings(^This) +unsaved	change
+vtium settings(^This; undo)	F1	vtium any.about(undo)	
+vtium settings(^This; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium settings(^This; undo)	Home	vtium settings(Settings; undo)	
+vtium settings(^This; undo)	PgUp	vtium settings(Settings; undo)	
+vtium settings(^This; undo)	Shift-Tab	vtium flow(DISPLAYS; undo)	
+vtium settings(^This; undo)	Shrink	vtium any.too-small(undo)	
+vtium settings(^This; undo)	Tab	vtium help(Help; undo)	
+vtium settings(^This; undo)	Up	vtium settings(Settings; undo)	
+vtium settings(^This; undo)	q	vtium left	exit 0
+vtium settings(^This; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	2	vtium effects(=Show:; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	3	vtium looks(Looks; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	4	vtium flow(NEW; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	6	vtium help(Help; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	?	vtium any.search(undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-A	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-E	vtium effects(=Show:; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-H	vtium help(Help; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-L	vtium looks(Looks; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-N	vtium fonts(=Show:; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-O	vtium flow(NEW; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Click row	vtium settings(Settings; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium settings(^This; undo) +unsaved	Ctrl-F	vtium any.search(undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
+vtium settings(^This; undo) +unsaved	Ctrl-Z	vtium settings(^This) +unsaved	change
+vtium settings(^This; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium settings(^This; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Home	vtium settings(Settings; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	PgUp	vtium settings(Settings; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Shift-Tab	vtium flow(NEW; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Tab	vtium help(Help; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	Up	vtium settings(Settings; undo) +unsaved	
+vtium settings(^This; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium settings.section(Font)	.	vtium any.menu.actions(item 0)	
 vtium settings.section(Font)	?	vtium any.search	
 vtium settings.section(Font)	Click button	vtium settings.section.typing(Font)	

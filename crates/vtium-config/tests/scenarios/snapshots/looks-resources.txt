@@ -4,19 +4,19 @@
    builtin · built in             │ Pointer theme stray                                             
    big · 1 font missing           │                                                                 
  Font sets                        │ Folder    /usr/share/icons/stray                                
-   broken                         │           every file in it is active while the folder is        
+   broken                         │           each file in the folder is active while the folder i… 
    latin1                         │ State     ○ not active · fails trust                            
    minspec-16                     │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symbol… 
    proof · 1 font missing         │ Used by   no look                                               
    tiny5                          │                                                                 
  Color schemes                    │ vtium treats a theme that fails the trust rule as missing.      
    legacy                         │                                                                 
-   vga                            │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+   vga                            │ ┌ pointers at 16 px ──────────────────────────────────────────┐ 
    nord                           │ │ arrow   the usual pointer                                   │ 
-   solarized                      │ │ text    over text you can select                            │ 
+   solarized                      │ │ text    over text that you can select                       │ 
    solarized-black                │ │ hand    over a link or a button                             │ 
    solarized-white                │ │ wait    while a program is busy                             │ 
-   soft-black                     │ │ resize  over an edge you can drag sideways                  │ 
+   soft-black                     │ │ resize  over an edge that you can drag sideways             │ 
    base16-dark                    │ │                                                             │ 
    base16-light                   │ │                                                             │ 
    paper                          │ │                                                             │ 
@@ -66,19 +66,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    minspec-16             │ Pointer theme stray                                 
    proof · 1 font missing │                                                     
    tiny5                  │ Folder    /usr/share/icons/stray                    
- Color schemes            │           every file in it is active while the fol… 
+ Color schemes            │           each file in the folder is active while … 
    legacy                 │ State     ○ not active · fails trust                
    vga                    │ Trust     /usr/share/icons/stray/cursors/left_ptr:… 
    nord                   │ Used by   no look                                   
    solarized              │                                                     
    solarized-black        │ vtium treats a theme that fails the trust rule as … 
    solarized-white        │                                                     
-   soft-black             │ ┌ its pointers at 16 px ──────────────────────────┐ 
+   soft-black             │ ┌ pointers at 16 px ──────────────────────────────┐ 
    base16-dark            │ │ arrow   the usual pointer                       │ 
-   base16-light           │ │ text    over text you can select                │ 
+   base16-light           │ │ text    over text that you can select           │ 
    paper                  │ │ hand    over a link or a button                 │ 
    dusk                   │ │ wait    while a program is busy                 │ 
-   loose                  │ │ resize  over an edge you can drag sideways      │ 
+   loose                  │ │ resize  over an edge that you can drag sideways │ 
    broken                 │ │                                                 │ 
  Pointer themes           │ │                                                 │ 
    vtium's own pictures   │ │                                                 │ 
@@ -118,19 +118,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    Theme-14                       │ Pointer theme Theme-39                                          
    Theme-15                       │                                                                 
    Theme-16                       │ Folder    /usr/share/icons/Theme-39                             
-   Theme-17                       │           every file in it is active while the folder is        
+   Theme-17                       │           each file in the folder is active while the folder i… 
    Theme-18                       │ State     ○ not active · trusted                                
    Theme-19                       │ Used by   no look                                               
    Theme-20                       │                                                                 
    Theme-21                       │                                                                 
    Theme-22                       │                                                                 
    Theme-23                       │                                                                 
-   Theme-24                       │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+   Theme-24                       │ ┌ pointers at 16 px ──────────────────────────────────────────┐ 
    Theme-25                       │ │ arrow   the usual pointer                                   │ 
-   Theme-26                       │ │ text    over text you can select                            │ 
+   Theme-26                       │ │ text    over text that you can select                       │ 
    Theme-27                       │ │ hand    over a link or a button                             │ 
    Theme-28                       │ │ wait    while a program is busy                             │ 
-   Theme-29                       │ │ resize  over an edge you can drag sideways                  │ 
+   Theme-29                       │ │ resize  over an edge that you can drag sideways             │ 
    Theme-30                       │ │                                                             │ 
    Theme-31                       │ │                                                             │ 
    Theme-32                       │ │                                                             │ 
@@ -180,19 +180,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    Theme-19               │ Pointer theme Theme-39                              
    Theme-20               │                                                     
    Theme-21               │ Folder    /usr/share/icons/Theme-39                 
-   Theme-22               │           every file in it is active while the fol… 
+   Theme-22               │           each file in the folder is active while … 
    Theme-23               │ State     ○ not active · trusted                    
    Theme-24               │ Used by   no look                                   
    Theme-25               │                                                     
    Theme-26               │                                                     
    Theme-27               │                                                     
    Theme-28               │                                                     
-   Theme-29               │ ┌ its pointers at 16 px ──────────────────────────┐ 
+   Theme-29               │ ┌ pointers at 16 px ──────────────────────────────┐ 
    Theme-30               │ │ arrow   the usual pointer                       │ 
-   Theme-31               │ │ text    over text you can select                │ 
+   Theme-31               │ │ text    over text that you can select           │ 
    Theme-32               │ │ hand    over a link or a button                 │ 
    Theme-33               │ │ wait    while a program is busy                 │ 
-   Theme-34               │ │ resize  over an edge you can drag sideways      │ 
+   Theme-34               │ │ resize  over an edge that you can drag sideways │ 
    Theme-35               │ │                                                 │ 
    Theme-36               │ │                                                 │ 
    Theme-37               │ │                                                 │ 

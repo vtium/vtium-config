@@ -3,14 +3,14 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies in full now?                                         │
-│  vtium on VTs 2 to 6 cannot reload, so only a restart applies the new file there.                │
+│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old to reload.            │
 │                                                                                                  │
 │  [y] Yes: start vtium on VT 12, and restart it on VTs 2 to 6.                                    │
-│      Sessions keep running, but each screen loses its scrollback.                                │
-│      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.                            │
-│  [n] No: the rest waits until vtium next starts on each VT.                                      │
+│      Sessions stay open. Each screen loses its scrollback.                                       │
+│      On VT 12, vtium replaces getty@tty12 and ends its sessions.                                 │
+│  [n] No: the other changes wait until vtium next starts on each VT.                              │
 │                                                                                                  │
-│  Either way, vtium-config enables vtium on VT 12 for the terminal side.                          │
+│  Either way, vtium-config enables vtium on VT 12 for the display group side.                     │
 │                                                                                                  │
 │  sudo asks for your password once, after you answer.                                             │
 │                                                                                                  │
@@ -65,14 +65,14 @@
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies in full now?                     │
-│  vtium on VTs 2 to 6 cannot reload, so only a restart applies the new file … │
+│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old … │
 │                                                                              │
 │  [y] Yes: start vtium on VT 12, and restart it on VTs 2 to 6.                │
-│      Sessions keep running, but each screen loses its scrollback.            │
-│      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.        │
-│  [n] No: the rest waits until vtium next starts on each VT.                  │
+│      Sessions stay open. Each screen loses its scrollback.                   │
+│      On VT 12, vtium replaces getty@tty12 and ends its sessions.             │
+│  [n] No: the other changes wait until vtium next starts on each VT.          │
 │                                                                              │
-│  Either way, vtium-config enables vtium on VT 12 for the terminal side.      │
+│  Either way, vtium-config enables vtium on VT 12 for the display group side. │
 │                                                                              │
 │  sudo asks for your password once, after you answer.                         │
 │                                                                              │
@@ -117,14 +117,14 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies in full now?                                         │
-│  vtium on VTs 2 to 6 cannot reload, so only a restart applies the new file there.                │
+│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old to reload.            │
 │                                                                                                  │
 │  [y] Yes: start vtium on VT 12, and restart it on VTs 2 to 6.                                    │
-│      Sessions keep running, but each screen loses its scrollback.                                │
-│      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.                            │
-│  [n] No: the rest waits until vtium next starts on each VT.                                      │
+│      Sessions stay open. Each screen loses its scrollback.                                       │
+│      On VT 12, vtium replaces getty@tty12 and ends its sessions.                                 │
+│  [n] No: the other changes wait until vtium next starts on each VT.                              │
 │                                                                                                  │
-│  Either way, vtium-config enables vtium on VT 12 for the terminal side.                          │
+│  Either way, vtium-config enables vtium on VT 12 for the display group side.                     │
 │                                                                                                  │
 │  sudo asks for your password once, after you answer.                                             │
 │                                                                                                  │
@@ -179,14 +179,14 @@
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies in full now?                     │
-│  vtium on VTs 2 to 6 cannot reload, so only a restart applies the new file … │
+│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old … │
 │                                                                              │
 │  [y] Yes: start vtium on VT 12, and restart it on VTs 2 to 6.                │
-│      Sessions keep running, but each screen loses its scrollback.            │
-│      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.        │
-│  [n] No: the rest waits until vtium next starts on each VT.                  │
+│      Sessions stay open. Each screen loses its scrollback.                   │
+│      On VT 12, vtium replaces getty@tty12 and ends its sessions.             │
+│  [n] No: the other changes wait until vtium next starts on each VT.          │
 │                                                                              │
-│  Either way, vtium-config enables vtium on VT 12 for the terminal side.      │
+│  Either way, vtium-config enables vtium on VT 12 for the display group side. │
 │                                                                              │
 │  sudo asks for your password once, after you answer.                         │
 │                                                                              │

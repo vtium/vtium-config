@@ -15,7 +15,7 @@
  │ by its conn… │ │                                       │      │ USB 3.5    │
  └──────────────┘ │                                       │      └────────────┘
                   ↓ DP…                                   ↓ Mou…
- ↓ 10 more paths ──────────────────────────────────────────────────────────────
+ ↓ 10 more routes ─────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
  ║ Display ║            ║ Display group                ║         ║ Input   ║

@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                            DISPLAY GROUPS                                INPUTS
- vtium's built-in default: all displays show the console, and every input types into it.
+ vtium's built-in default: all displays and input devices go to the console.
  ┏━━━━━━━━━━━━━━━━━━━━━━━┓           ┌──────────────────────────────┐
  ┃ All displays          ┃━━━━━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄┄┄┄┄┄roaming inputs
  ┃ every display, conne… ┃           │ default look · every VT      │
@@ -10,8 +10,8 @@
 
                                      ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐              ┌──────────────────────────────────┐
  ROAMING                             ┆ Active terminal              ┆◄┄┬┄┄┄┄┄┄┄┄┄┄┄│ All keyboards                    │
- These inputs type into the active   ┆ the terminal on screen       ┆  ┆           │ every keyboard, connected now o… │
- terminal.                           └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆           └──────────────────────────────────┘
+ These input devices go to the       ┆ the terminal on screen       ┆  ┆           │ every keyboard, connected now o… │
+ active terminal.                    └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆           └──────────────────────────────────┘
                                                                        ┆           ┌──────────────────────────────────┐
                                                                        └┄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads           │
                                                                                    │ mice, touchpads, trackballs      │

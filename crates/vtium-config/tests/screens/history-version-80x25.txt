@@ -2,11 +2,11 @@
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to th…
  DISPLAYS               DISPLAY GROUPS                           INPUTS
- ┏┌ The version of 2026-11-27 09:00 ────────────────────────────────────── × ┐
- ┃│ Installed until 2026-11-27 09:00, when a save of workstation replaced it │s
+ ┏┌ Snapshot of 2026-11-27 09:00 ───────────────────────────────────────── × ┐
+ ┃│ Installed until 2026-11-27 09:00. Then workstation replaced the file.    │s
  ┃│                                                                          │
- ┗│ [v] View changes       what it would change in the open document, read-o │
-  │ [a] Use this version   loads it as one change; [Ctrl+Z] takes it back    │
+ ┗│ [v] View changes       the snapshot against the open document, read-only │
+  │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes     │
   └──────────────────────────────────────────────────────────────────────────┘┐
                         │ panel                        │◄─┬──────│ pci-0:3.3  │
                         │ default look · every VT      │  ┆      │ not conne… │
@@ -22,4 +22,4 @@
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
 ────────────────────────────────────────────────────────────────────────────────
- [v] View changes  [a] Use this version  [Esc] Close
+ [v] View changes  [a] Use this snapshot  [Esc] Close

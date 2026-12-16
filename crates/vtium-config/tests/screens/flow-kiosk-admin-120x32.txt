@@ -15,8 +15,8 @@
 
                                      ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐              ┌──────────────────────────────────┐
  ROAMING                             ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄┄┄┄│ inputs on USB 3.3                │
- These inputs type into the active   ┆ the terminal on screen       ┆              │ every input on that port         │
- terminal.                           └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘              └──────────────────────────────────┘
+ These input devices go to the       ┆ the terminal on screen       ┆              │ every input on that port         │
+ active terminal.                    └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘              └──────────────────────────────────┘
  Every connected device is in a route.
  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.

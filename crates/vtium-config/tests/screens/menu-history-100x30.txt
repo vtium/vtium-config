@@ -16,7 +16,7 @@
 ├──────────────────────────────────┤└──────────────────────┘┄┐           ┌────────────────────────┐
 │ Quit                         q   │ve terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ every keyboard         │
 └──────────────────────────────────┘terminal on screen       ┆           │ every input of that t… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
  Every connected device is in a route.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
