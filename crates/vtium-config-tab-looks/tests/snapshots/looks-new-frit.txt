@@ -12,7 +12,7 @@
    Name               made from the text font                                                       
    Add this font set                                                                                
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -74,7 +74,7 @@
    Name               made from the text font                                   
    Add this font set                                                            
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 
@@ -126,7 +126,7 @@
    Name               made from the text font                                                       
    Add this font set                                                                                
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -188,7 +188,7 @@
    Name               made from the text font                                   
    Add this font set                                                            
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 

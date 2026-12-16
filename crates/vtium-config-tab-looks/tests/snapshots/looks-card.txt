@@ -10,7 +10,7 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                     ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
@@ -72,7 +72,7 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                 ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] says why  
@@ -124,7 +124,7 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                     ○ not all active 
    Text           proof                                          ✗ missing  [Enter] says why        
@@ -186,7 +186,7 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                 ○ not all active 
    Text           proof                            ✗ missing  [Enter] says why  

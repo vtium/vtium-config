@@ -648,7 +648,7 @@ fn the_questions_fit_the_message_line_at_80_columns() {
     let (question, _) = asked(&act(&mut tab, &shared, "r.view.looks"));
     assert_eq!(
         question,
-        "Delete the look big? The terminal desk then takes the default look."
+        forms::words::delete_question("big", &["desk".to_owned()])
     );
     let (question, _) = asked(&pointer_used(&shared).1);
     assert!(

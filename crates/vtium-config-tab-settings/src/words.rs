@@ -16,11 +16,11 @@ pub const SETTINGS: &str = "Settings";
 pub const CHANGED_SETTINGS: &str = "Changed settings";
 
 /// What Changed settings holds, along the foot while it is highlighted.
-pub const CHANGED_ABOUT: &str = "The settings whose values differ from the configuration as it was loaded, each with its section, the value it had then and its value now.";
+pub const CHANGED_ABOUT: &str = "This list shows each setting whose value changed since vtium-config loaded the configuration. Each row gives the section, the old value and the new value.";
 
 /// Changed settings while no setting differs from the configuration as it
 /// was loaded.
-pub const NO_CHANGE: &str = "No setting has changed since the configuration was loaded.";
+pub const NO_CHANGE: &str = "No setting has changed since vtium-config loaded the configuration.";
 
 /// Between a changed setting's value when the configuration was loaded and
 /// its value now.
@@ -50,11 +50,11 @@ pub const UNSET: &str = "unset";
 pub const OTHER: &str = "Other…";
 
 /// The foot while a value is typed.
-pub const TYPING: &str = "Type the value and press [Enter]. Leave it empty to use the default.";
+pub const TYPING: &str = "Type the value, then press [Enter]. An empty value uses the default.";
 
 /// The foot while a key binding is typed: an empty value binds no key, so
 /// programs get it, and the word `default` returns it to its default.
-pub const TYPING_BINDING: &str = "Type key combinations, separated by commas, and press [Enter]. Empty binds no key; default restores it.";
+pub const TYPING_BINDING: &str = "Type keys, separated by commas, then press [Enter]. Empty binds no key. default restores the default.";
 
 /// The right pane while the search matches no key.
 pub const NO_MATCH: &str = "No setting matches. [Esc] clears the search.";

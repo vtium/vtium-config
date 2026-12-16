@@ -26,7 +26,7 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-  The settings whose values differ from the configuration as it was loaded, each with its section,… 
+  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                           │                                                     
                           │                                                     
                           │                                                     
-  The settings whose values differ from the configuration as it was loaded, ea… 
+  This list shows each setting whose value changed since vtium-config loaded t… 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-  The settings whose values differ from the configuration as it was loaded, each with its section,… 
+  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                           │                                                     
                           │                                                     
                           │                                                     
-  The settings whose values differ from the configuration as it was loaded, ea… 
+  This list shows each setting whose value changed since vtium-config loaded t… 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --

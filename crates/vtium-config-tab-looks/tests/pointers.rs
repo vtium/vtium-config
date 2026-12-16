@@ -125,7 +125,7 @@ fn a_pointer_theme_s_card_asks_for_its_pointers_and_shows_them_under_its_facts()
             let rows = rows_of(&screen(&tab, &shared, w, h, true));
             let text = rows.join("\n");
             assert!(
-                text.contains(&format!("its pointers at {size} px")),
+                text.contains(&words::pointers_title(size)),
                 "{machine} at {w}×{h}:\n{text}"
             );
             let want =

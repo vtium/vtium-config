@@ -16,7 +16,7 @@
   Foreground       │ ○ ██  9 bright red     #848c94 │██ #181818                                     
   Cursor           │ ○ ██ 10 bright green   #9098a0 │not set                                        
                    │ ○ ██ 11 bright yellow  #9ca4ac │                                               
-  No cursor color i│ ○ ██ 12 bright blue    #a8b0b8 │haracter under it.                             
+  No cursor color i│ ○ ██ 12 bright blue    #a8b0b8 │rs of the character under the cursor.          
                    │ ○ ██ 13 bright magenta #b4bcc4 │                                               
                    │ ○ ██ 14 bright cyan    #c0c8d0 │                                               
                    │ ○ ██ 15 bright white   #ccd4dc │                                               
@@ -78,7 +78,7 @@
   Foreground       │ ○ ██  9 bright red     #848c94 │██ #181818                 
   Cursor           │ ○ ██ 10 bright green   #9098a0 │not set                    
                    │ ○ ██ 11 bright yellow  #9ca4ac │                           
-  No cursor color i│ ○ ██ 12 bright blue    #a8b0b8 │haracter under it.         
+  No cursor color i│ ○ ██ 12 bright blue    #a8b0b8 │rs of the character under… 
                    │ ○ ██ 13 bright magenta #b4bcc4 │                           
                    │ ○ ██ 14 bright cyan    #c0c8d0 │                           
                    │ ○ ██ 15 bright white   #ccd4dc │                           
@@ -130,7 +130,7 @@
   Foreground       │ ○ ██  9 bright red     #6c747c │██ #000000                                     
   Cursor           │ ○ ██ 10 bright green   #788088 │not set                                        
                    │ ○ ██ 11 bright yellow  #848c94 │                                               
-  No cursor color i│ ○ ██ 12 bright blue    #9098a0 │haracter under it.                             
+  No cursor color i│ ○ ██ 12 bright blue    #9098a0 │rs of the character under the cursor.          
                    │ ○ ██ 13 bright magenta #9ca4ac │                                               
                    │ ○ ██ 14 bright cyan    #a8b0b8 │                                               
                    │ ○ ██ 15 bright white   #b4bcc4 │                                               
@@ -192,7 +192,7 @@
   Foreground       │ ○ ██  9 bright red     #6c747c │██ #000000                 
   Cursor           │ ○ ██ 10 bright green   #788088 │not set                    
                    │ ○ ██ 11 bright yellow  #848c94 │                           
-  No cursor color i│ ○ ██ 12 bright blue    #9098a0 │haracter under it.         
+  No cursor color i│ ○ ██ 12 bright blue    #9098a0 │rs of the character under… 
                    │ ○ ██ 13 bright magenta #9ca4ac │                           
                    │ ○ ██ 14 bright cyan    #a8b0b8 │                           
                    │ ○ ██ 15 bright white   #b4bcc4 │                           

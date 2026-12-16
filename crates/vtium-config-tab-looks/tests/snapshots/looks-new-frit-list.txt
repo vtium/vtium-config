@@ -12,7 +12,7 @@
    Name              └─────────────────────────────────────────────────────────────┘                
    Add this font set                                                                                
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -74,7 +74,7 @@
    Name          └─────────────────────────────────────────────────────────────┘
    Add this font set                                                            
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 
@@ -126,7 +126,7 @@
    Name              │ ○ Family 0008    /usr/share/fonts/family-000/Family0008-Regular.ttf   │      
    Add this font set │ ○ Family 0011    /usr/share/vtium/fonts/vtium-0011.otf · proportional │      
                      │ ○ Family 0016    /usr/share/fonts/family-001/Family0016-Regular.ttf   │      
- vtium tries the font│ ○ Family 0020    /usr/share/kbd/consolefonts/console-0020.psf.gz      │      
+ Fonts in lower rows │ ○ Family 0020    /usr/share/kbd/consolefonts/console-0020.psf.gz      │      
                      │ ○ Family 0021    /usr/share/vtium/fonts/vtium-0021.otf · proportional │      
                      │ ○ Family 0024    /usr/share/fonts/family-002/Family0024-Regular.ttf   │      
                      │ ○ Family 0028    /usr/share/fonts/family-002/Family0028-Regular.ttf   │      
@@ -188,7 +188,7 @@
    Name│ ○ Family 0008    /usr/share/fonts/family-000/Family0008-Regular.ttf   │
    Add │ ○ Family 0011    /usr/share/vtium/fonts/vtium-0011.otf · proportional │
        │ ○ Family 0016    /usr/share/fonts/family-001/Family0016-Regular.ttf   │
- vtium │ ○ Family 0020    /usr/share/kbd/consolefonts/console-0020.psf.gz      │
+ Fonts │ ○ Family 0020    /usr/share/kbd/consolefonts/console-0020.psf.gz      │
        │ ○ Family 0021    /usr/share/vtium/fonts/vtium-0021.otf · proportional │
        │ ○ Family 0024    /usr/share/fonts/family-002/Family0024-Regular.ttf   │
        │ ○ Family 0028    /usr/share/fonts/family-002/Family0028-Regular.ttf   │

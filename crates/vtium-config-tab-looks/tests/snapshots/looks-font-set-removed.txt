@@ -7,7 +7,7 @@
    builtin · built in             │ No font set of this name is installed or added.                 
    big · 1 font missing           │                                                                 
  Font sets                        │ Fonts by role                                                   
-   broken · removed at the next … │   No look uses it, so vtium-config does not check its fonts.    
+   broken · removed at the next … │   vtium-config does not check these fonts. No look uses this f… 
    latin1                         │                                                                 
    minspec-16                     │                                                                 
    proof · 1 font missing         │                                                                 
@@ -69,7 +69,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    builtin · built in     │ No font set of this name is installed or added.     
    big · 1 font missing   │                                                     
  Font sets                │ Fonts by role                                       
-   broken · removed at t… │   No look uses it, so vtium-config does not check … 
+   broken · removed at t… │   vtium-config does not check these fonts. No look… 
    latin1                 │                                                     
    minspec-16             │                                                     
    proof · 1 font missing │                                                     
@@ -121,7 +121,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    builtin · built in             │ No font set of this name is installed or added.                 
    card0 · 1 font missing         │                                                                 
    card1 · 1 font missing         │ Fonts by role                                                   
-   card2 · 1 font missing         │   No look uses it, so vtium-config does not check its fonts.    
+   card2 · 1 font missing         │   vtium-config does not check these fonts. No look uses this f… 
    card3 · 1 font missing         │                                                                 
    card4 · 1 font missing         │                                                                 
    card5 · 1 font missing         │                                                                 
@@ -183,7 +183,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    builtin · built in     │ No font set of this name is installed or added.     
    card0 · 1 font missing │                                                     
    card1 · 1 font missing │ Fonts by role                                       
-   card2 · 1 font missing │   No look uses it, so vtium-config does not check … 
+   card2 · 1 font missing │   vtium-config does not check these fonts. No look… 
    card3 · 1 font missing │                                                     
    card4 · 1 font missing │                                                     
    card5 · 1 font missing │                                                     

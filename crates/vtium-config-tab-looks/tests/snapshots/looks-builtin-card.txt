@@ -10,10 +10,10 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  8x16, built in                                                                    
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                         ● all active 
-   The font set names no font file vtium-config can check.                                          
+   The font set names no font file that vtium-config can check.                                     
                                                                                                     
                                                                                                     
                                                                                                     
@@ -72,10 +72,10 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  8x16, built in                                                
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                     ● all active 
-   The font set names no font file vtium-config can check.                      
+   The font set names no font file that vtium-config can check.                 
                                                                                 
                                                                                 
                                                                                 
@@ -124,10 +124,10 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  8x16, built in                                                                    
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                         ● all active 
-   The font set names no font file vtium-config can check.                                          
+   The font set names no font file that vtium-config can check.                                     
                                                                                                     
                                                                                                     
                                                                                                     
@@ -186,10 +186,10 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  8x16, built in                                                
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                     ● all active 
-   The font set names no font file vtium-config can check.                      
+   The font set names no font file that vtium-config can check.                 
                                                                                 
                                                                                 
                                                                                 
