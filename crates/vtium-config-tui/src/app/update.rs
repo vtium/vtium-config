@@ -136,7 +136,7 @@ pub enum Route {
     Version,
     /// View changes on the version's sheet.
     ViewVersion,
-    /// Use this version on the version's sheet.
+    /// Use this snapshot on the version's sheet.
     UseVersion,
     /// The row is the shell's, and does nothing where it acts, as Ctrl+Z
     /// while a value is typed.

@@ -288,7 +288,7 @@ fn a_click_on_a_button_s_line_or_on_the_bar_acts_as_its_key() {
     click(&mut app, x + 5, y);
     assert_eq!(app.node(), "any.history.view");
     keys(&mut app, &["Esc"]);
-    let (x, y) = locate(&app, "[a] Use this version");
+    let (x, y) = locate(&app, &format!("[a] {}", history::words::USE));
     click(&mut app, x + 5, y);
     assert_eq!(app.node(), "flow");
     assert_eq!(app.shared().document().text(), fixture::padnoir::VERSION);
@@ -401,7 +401,7 @@ fn a_version_s_sheet_at_both_sizes_with_both_fixtures() {
         &[
             vtium_config_tui::history::words::title("2026-").as_str(),
             "[v] View changes",
-            "[a] Use this version",
+            format!("[a] {}", vtium_config_tui::history::words::USE).as_str(),
             "[Esc] Close",
         ],
     );

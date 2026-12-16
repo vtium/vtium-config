@@ -7,7 +7,7 @@ the Flow tab's diagram
        │ Installed until 2026-11-27 09:00. Then workstation replaced the file.              │       
        │                                                                                    │       
        │ [v] View changes       the snapshot against the open document, read-only           │       
-       │ [a] Use this version   loads it as one change, which [Ctrl+Z] undoes               │       
+       │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes               │       
        └────────────────────────────────────────────────────────────────────────────────────┘       
                                                                                                     
                                                                                                     
@@ -69,7 +69,7 @@ the Flow tab's diagram
   │ Installed until 2026-11-27 09:00. Then workstation replaced the file.    │  
   │                                                                          │  
   │ [v] View changes       the snapshot against the open document, read-only │  
-  │ [a] Use this version   loads it as one change, which [Ctrl+Z] undoes     │  
+  │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes     │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 
@@ -121,7 +121,7 @@ the Flow tab's diagram
        │ Installed until 2026-11-02 06:00. Then lab replaced the file.                      │       
        │                                                                                    │       
        │ [v] View changes       the snapshot against the open document, read-only           │       
-       │ [a] Use this version   loads it as one change, which [Ctrl+Z] undoes               │       
+       │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes               │       
        └────────────────────────────────────────────────────────────────────────────────────┘       
                                                                                                     
                                                                                                     
@@ -183,7 +183,7 @@ the Flow tab's diagram
   │ Installed until 2026-11-02 06:00. Then lab replaced the file.            │  
   │                                                                          │  
   │ [v] View changes       the snapshot against the open document, read-only │  
-  │ [a] Use this version   loads it as one change, which [Ctrl+Z] undoes     │  
+  │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes     │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 

@@ -71,7 +71,7 @@ enum Start {
     /// configuration with one look that the console uses.
     Mine,
     /// The screen map's machine, padnoir, with its configuration's change
-    /// saved and an earlier version in History.
+    /// saved and an earlier snapshot in History.
     Padnoir,
 }
 
@@ -286,7 +286,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 9,
                 "Expect At any.history.version",
-                Then::Shows("[a] Use this version"),
+                Then::Shows(vtium_config_tui::history::words::USE),
             ),
             after(
                 10,
