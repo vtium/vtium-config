@@ -4,7 +4,7 @@
  Show: All fonts ▾ · matching $vga               0 of 6 fonts │ 5 fonts found                       
  ○ not all active · workstation's fonts: 1 missing            │                                     
  No font's family or file name matches $vga.                  │ A filter other than All fonts       
- [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font       
+ [Backspace] edits the pattern. [Esc] clears it.              │ leaves out each font the font       
                                                               │ helper has not described.           
                                                               │                                     
                                                               │ [Enter] lists the filters           
@@ -66,7 +66,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  Show: All fonts ▾ · matching $vga   0 of 6 fonts │ 5 fonts found               
  ○ not all active · workstation's fonts: 1 missing│                             
  No font's family or file name matches $vga.      │ A filter other than All     
- [Backspace] edits the pattern; [Esc] clears it.  │ fonts leaves out each font  
+ [Backspace] edits the pattern. [Esc] clears it.  │ fonts leaves out each font  
                                                   │ the font helper has not     
                                                   │ described.                  
                                                   │                             
@@ -118,7 +118,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  Show: All fonts ▾ · matching $vga            0 of 3001 fonts │ 3000 fonts found                    
  ○ not all active · lab's fonts: 1 missing                    │                                     
  No font's family or file name matches $vga.                  │ A filter other than All fonts       
- [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font       
+ [Backspace] edits the pattern. [Esc] clears it.              │ leaves out each font the font       
                                                               │ helper has not described.           
                                                               │                                     
                                                               │ [Enter] lists the filters           
@@ -180,7 +180,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  Show: All fonts ▾ · matching $v… 0 of 3001 fonts │ 3000 fonts found            
  ○ not all active · lab's fonts: 1 missing        │                             
  No font's family or file name matches $vga.      │ A filter other than All     
- [Backspace] edits the pattern; [Esc] clears it.  │ fonts leaves out each font  
+ [Backspace] edits the pattern. [Esc] clears it.  │ fonts leaves out each font  
                                                   │ the font helper has not     
                                                   │ described.                  
                                                   │                             

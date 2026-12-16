@@ -20,6 +20,7 @@ use common::{SIZES, Searching, act, click, machines, repeat, rows_of, screen, sc
 use vtium_config_core::batch::Change as BatchChange;
 use vtium_config_core::document::{Change as DocChange, Edit};
 use vtium_config_core::fixture;
+use vtium_config_core::found;
 use vtium_config_core::found::effects::{Built, Group, Paths};
 use vtium_config_core::preview::{Applied, Previewed, Shows};
 use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
@@ -410,7 +411,7 @@ fn the_group_of_filters_says_which_paths_draw_each_filter() {
     );
     let made = act(&mut tab, &shared, "space.view.resources");
     assert!(
-        matches!(made.as_slice(), [Command::Change(Change::Say(m))] if m.line.contains("A filter needs no activating")),
+        matches!(made.as_slice(), [Command::Change(Change::Say(m))] if m.line == words::SPACE_ON_KNOWN),
         "{made:?}"
     );
     act(&mut tab, &shared, "enter.view.effects");
@@ -478,8 +479,13 @@ fn space_on_a_color_map_a_look_uses_asks_first_and_yes_deactivates_it() {
     let [Command::Request(Request::Ask { question, then })] = made.as_slice() else {
         panic!("no question: {made:?}");
     };
+    let uses = [("evening".to_owned(), Some("sepia".to_owned()))];
     assert!(
-        question.contains("evening uses it through the vtlook sepia"),
+        question.contains(&words::deactivate_question(
+            found::words::COLOR_MAP,
+            "sepia.cube",
+            &uses
+        )),
         "{question}"
     );
     assert_eq!(then.row, "y.question");

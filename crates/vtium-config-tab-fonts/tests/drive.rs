@@ -174,7 +174,7 @@ fn space_on_a_font_turned_off_on_purpose_turns_it_on_and_on_an_active_one_asks_f
         panic!("{made:?}");
     };
     assert!(
-        question.contains("Deactivate DejaVuSansMono.ttf? big uses it"),
+        question.contains(&words::deactivate_question("DejaVuSansMono.ttf", "big")),
         "{question}"
     );
     let made = tab.update(&shared, then.clone());

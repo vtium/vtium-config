@@ -8,10 +8,10 @@
                Proportional: the console draws each character in its grid cell, so text in this font
                looks uneven.                                                                        
    Covers      3000 characters: Latin                                                               
-   Sizes       any size, since it has outlines                                                      
+   Sizes       any size, because the font has outlines                                              
    State       not usable yet                                                                       
-               This font is in your own folder. vtium uses a font from there once you install it as 
-               a system font.                                                                       
+               This font is in your own folder. vtium uses the font only after you install it as a  
+               system font.                                                                         
    Used by     no look                                                                              
                                                                                                     
                                                                                                     
@@ -70,10 +70,10 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
                Proportional: the console draws each character in its grid cell, 
                so text in this font looks uneven.                               
    Covers      3000 characters: Latin                                           
-   Sizes       any size, since it has outlines                                  
+   Sizes       any size, because the font has outlines                          
    State       not usable yet                                                   
-               This font is in your own folder. vtium uses a font from there    
-               once you install it as a system font.                            
+               This font is in your own folder. vtium uses the font only after  
+               you install it as a system font.                                 
    Used by     no look                                                          
                                                                                 
                                                                                 
@@ -120,10 +120,10 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
    File        /home/user/.local/share/fonts/Mine-0002.ttf   your folder                            
    Kind        OpenType, outline, monospaced · belongs to color emoji                               
    Covers      3000 characters: Cyrillic, Armenian, Hebrew                                          
-   Sizes       any size, since it has outlines                                                      
+   Sizes       any size, because the font has outlines                                              
    State       not usable yet                                                                       
-               This font is in your own folder. vtium uses a font from there once you install it as 
-               a system font.                                                                       
+               This font is in your own folder. vtium uses the font only after you install it as a  
+               system font.                                                                         
    Used by     no look                                                                              
                                                                                                     
                                                                                                     
@@ -182,10 +182,10 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
    File        /home/user/.local/share/fonts/Mine-0002.ttf   your folder        
    Kind        OpenType, outline, monospaced · belongs to color emoji           
    Covers      3000 characters: Cyrillic, Armenian, Hebrew                      
-   Sizes       any size, since it has outlines                                  
+   Sizes       any size, because the font has outlines                          
    State       not usable yet                                                   
-               This font is in your own folder. vtium uses a font from there    
-               once you install it as a system font.                            
+               This font is in your own folder. vtium uses the font only after  
+               you install it as a system font.                                 
    Used by     no look                                                          
                                                                                 
                                                                                 
