@@ -957,7 +957,7 @@ fn the_views_table_follows_the_tab_bar() -> Result<(), String> {
         let digit = format!("{}.view", i + 1);
         let row = contract::row(&digit).ok_or(format!("no row {digit}"))?;
         let view = col(tab, "view");
-        assert_eq!(row.means, format!("Goes straight to the {view} tab."));
+        assert_eq!(row.means, format!("Opens the {view} tab."));
         assert_eq!(col(tab, "letter"), alt, "{view}");
     }
     Ok(())

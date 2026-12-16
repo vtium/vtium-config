@@ -680,7 +680,7 @@ fn lines_both_sides_changed_are_settled_one_at_a_time() {
         let disk = same_lines(machine, &installed(&app).text.expect("installed"));
         let read = on_disk(&app, &disk);
         open(&mut app, read);
-        assert!(text(&app).contains("touch the same lines in 1 place"));
+        assert!(text(&app).contains(&vtium_config_tui::save::words::touch(1)));
         keys(&mut app, &["u"]);
         assert_eq!(app.node(), "any.save.settle");
         let screen = text(&app);

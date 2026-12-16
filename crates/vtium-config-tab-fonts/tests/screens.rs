@@ -230,7 +230,7 @@ fn the_search_keeps_the_fonts_whose_family_or_file_matches() {
 fn a_search_that_matches_nothing_says_so() {
     check_screen(
         "fonts-search-empty",
-        &["No font's family or file name matches $vga.", "0 of"],
+        &[&words::none_match("$vga"), "0 of"],
         true,
         |tab, shared, w, h| {
             screen(tab, shared, w, h, true);

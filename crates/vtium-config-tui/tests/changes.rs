@@ -169,7 +169,7 @@ fn figure() -> Shared {
 
 /// The viewer of ADR-1403 D11's figure, rows 2 to 27 of 100×30.
 const FIGURE: &str =
-    " Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file
+    " Unsaved changes  against /etc/vtium/vtium.conf                   ✓ Changes only    Whole file
 
  @@ settings
    7 +font-size=11

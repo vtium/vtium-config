@@ -45,7 +45,7 @@ fn a_stream_holds_at_most_steps_max_lines() {
     assert_eq!(steps.len(), STEPS_MAX + 1);
     assert_eq!(
         steps.last().unwrap().as_ref().unwrap_err(),
-        "line 10001: The macro has more than 10000 lines, the most a macro holds."
+        &format!("line {}: {}", STEPS_MAX + 1, words::macro_too_long())
     );
 }
 

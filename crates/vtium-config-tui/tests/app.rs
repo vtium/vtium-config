@@ -690,7 +690,7 @@ fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     assert!(press(&mut app, Key::char('q')).is_empty());
     let screen = text(&app);
     for part in [
-        "1 change is not saved.",
+        "1 unsaved change.",
         "[s] Save, then quit",
         "[Esc] Cancel",
         "[q] Quit",
