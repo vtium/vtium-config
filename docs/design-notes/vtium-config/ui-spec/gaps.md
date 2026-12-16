@@ -4,7 +4,7 @@ The 30 acceptance test cases under `crates/vtium-config/tests/acceptance/` recor
 
 The review changes no code and no case. A finding that shows on many screens is asked once, under [Rules on every screen](#rules-on-every-screen), and a family's row points to it.
 
-The maintainer's guidelines of 2026-12-16 settle some of the questions. Each such row says **Settled** or **Partly settled**, and links the rule on [every-screen.md](every-screen.md) or on a family's page that settles it. The rules were renumbered when the maintainer's later statements replaced Keep with Use, and each row names the rule by its number today. The steering session then answered every other question on 2026-12-16, by the maintainer's guidelines and rules. Each such answer reads **Steering's call (override)**, and the maintainer can override it by its family and number. [Questions still open](#questions-still-open) lists the two calls that need the maintainer's word.
+The maintainer's guidelines of 2026-12-16 settle some of the questions. Each such row says **Settled** or **Partly settled**, and links the rule on [every-screen.md](every-screen.md) or on a family's page that settles it. The rules were renumbered when the maintainer's later statements replaced Keep with Use, and each row names the rule by its number today. The steering session then answered every other question on 2026-12-16, by the maintainer's guidelines and rules. Each such answer reads **Steering's call (override)**, and the maintainer can override it by its family and number. The maintainer settled the last two calls on 2026-12-16 ([Questions still open](#questions-still-open)).
 
 ## How to read a row
 
