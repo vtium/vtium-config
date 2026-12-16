@@ -4,17 +4,17 @@ This spec says how a person does each task with vtium-config's full-screen tool,
 
 Each task then becomes an acceptance test case, a file under `crates/vtium-config/tests/acceptance/` that states the task's preconditions, steps and expected results in Given/When/Then form. The case is written before the code changes, so it fails at first. It passes once a change to the code makes the TUI follow the spec. Where the TUI and the spec differ, the TUI is what changes. [vtium-config in use](../index.md) shows the TUI as it is built today.
 
-No task is written yet. Each section below names a family of tasks, which matches a folder of acceptance test cases, and says what the family's page will hold. A task names its case once the case passes.
+Each section below names a family of tasks, which matches a folder of acceptance test cases, and links the family's page. The first tasks are drafts from the maintainer's guidelines of 2026-12-16, and they wait for the maintainer's approval. A family without a page yet says what its page will hold. A task names its case once the case passes.
 
 [Gaps in today's flow](gaps.md) reviews today's cases family by family. It lists each detour a case takes, such as Escape pressed before Ctrl+S, as a numbered question for the family's page.
 
 ## Rules on every screen
 
-The page `every-screen.md` will state once the rules that every task relies on, such as which key saves and which key leaves a place.
+[Rules on every screen](every-screen.md) states once the rules that every task relies on, such as which key saves, how vtium's banner confirms Use, and how the person quits without saving. It also lists what each rule changes in the code, the records to amend first, and the cases whose steps change, so each card knows its first failing case.
 
 ## Looks
 
-The page `looks.md` will hold the tasks of the 13 cases under `looks/`, in which a person makes, changes, checks, tries and uses a look.
+[Looks](looks.md) holds the tasks of the 13 cases under `looks/`, in which a person makes, changes, checks, tries and uses a look.
 
 ## Fonts
 
@@ -26,11 +26,11 @@ The page `effects.md` will hold the tasks of the 3 cases under `effects/`, in wh
 
 ## Displays and keyboards
 
-The page `heads-and-rules.md` will hold the tasks of the 5 cases under `heads-and-rules/`, in which a person shows terminals on displays and types into them.
+[Displays and keyboards](heads-and-rules.md) holds the tasks of the 5 cases under `heads-and-rules/`, in which a person shows terminals on displays and types into them.
 
 ## Installing and putting back
 
-The page `install-and-restore.md` will hold the tasks of the 4 cases under `install-and-restore/`, in which a person saves, installs and puts back a configuration.
+[Installing and putting back](install-and-restore.md) holds the tasks of the 4 cases under `install-and-restore/`, in which a person saves, installs and puts back a configuration.
 
 ## References
 
