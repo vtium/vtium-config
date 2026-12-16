@@ -43,7 +43,7 @@ The person wants to see how far padnoir has come since 10:20, before Evening and
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, P, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab, and in the submenu `2026-11-28 11:00`.*
 
-Picking that entry opens a sheet that counts nothing and asks nothing. It says how long the version was installed: `Installed until 2026-11-28 11:00, when a save of padnoir replaced it.` `[v]` shows what the version would change, and `[a]` uses it. Esc closes the sheet. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps History's words, View changes and Use this version.
+Picking that entry opens a sheet that counts nothing and asks nothing. It says how long the version was installed: `Installed until 2026-11-28 11:00. Then padnoir replaced the file.` `[v]` shows what the version would change, and `[a]` uses it. Esc closes the sheet. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps History's words, View changes and Use this version.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -314,7 +314,7 @@ The submenu's last item, Manage configurations…, opens a sheet that opens, ren
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and the row `travel  ● 1 not saved  open now`.*
 
-travel is open, so `d` or Del on it only says why it stays: `travel is open, so it cannot be deleted; open another first.` vtium-config always has a configuration open. `r` types a new name in place. The person starts on travel-2026, then keeps travel with Esc.
+travel is open, so `d` or Del on it only says why it stays: `vtium-config cannot delete travel, because travel is open. Open another configuration first.` vtium-config always has a configuration open. `r` types a new name in place. The person starts on travel-2026, then keeps travel with Esc.
 
 The kiosk work is done for today, and the person deletes kiosk-test. Delete asks once, on the message row, and names what is lost: the configuration's changes not saved and its font sets. It never touches `/etc`.
 

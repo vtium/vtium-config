@@ -310,7 +310,7 @@ A key set back to its loaded value leaves the list, and an empty list says so. v
 
 File › Edit as text… opens a copy of the configuration in the person's editor: `$VISUAL`, else `$EDITOR`, else vi. It is the path `vtium config edit` already takes. While the editor runs, vtium-config turns mouse reporting off, leaves its screen, and gives the terminal its own mode back. The person's editor is vim, and they change My-Look's `font-size = 12` to 13 by hand.
 
-When the editor exits, vtium-config runs `vtium check-config` on the copy and puts the text in the configuration as one change. The message row says what the edit changed: "Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] takes it back." Had they typed `13pt`, the check would have found a problem. The message row would then ask "The check found 1 problem: …. Edit again?", and `y` would open the editor again. The configuration keeps the text either way, since it may be unfinished, but Save refuses a configuration that fails the check. So nothing broken reaches `/etc`.
+When the editor exits, vtium-config runs `vtium check-config` on the copy and puts the text in the configuration as one change. The message row says what the edit changed: "Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] undoes the edit." Had they typed `13pt`, the check would have found a problem. The message row would then ask "The check found 1 problem: …. Edit again?", and `y` would open the editor again. The configuration keeps the text either way, since it may be unfinished, but Save refuses a configuration that fails the check. So nothing broken reaches `/etc`.
 
 A look's `font-size` is not a top-level key, so Changed settings stays empty, and the Looks tab shows the new size. Where no editor can run, as on the machine this book's screens are drawn on, the message row says "Edit as text cannot run an editor here."
 
@@ -353,6 +353,6 @@ In the console's preview, 13 pt looks no better than 12 pt, and the person no lo
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab. The book's machine has no editor, so this screen was drawn with the edited text as the open configuration.*
 
-`y` reverts, and the top row loses its ●. The message row says "Reverted to saved, as /etc/vtium/vtium.conf holds it. [Ctrl+Z] brings back the change." Revert is one step of the undo history, so Ctrl+Z straight after it brings the change back.
+`y` reverts, and the top row loses its ●. The message row says "Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the change." Revert is one step of the undo history, so Ctrl+Z straight after it brings the change back.
 
 Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with no change not saved: `padnoir · 4 problems`. My-Look draws at 12 pt, and History lists four versions.
