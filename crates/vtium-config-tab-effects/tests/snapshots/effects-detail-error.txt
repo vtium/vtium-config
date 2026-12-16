@@ -4,11 +4,11 @@
  vtlook green   administrator's   used by no look                                                   
                                                                                                     
    File      /etc/vtium/looks/green.vtlook                                                          
-             hides the preset of this name                                                          
+             overrides the preset with the same name                                                
    Reads     with 1 error                                                                           
                                                                                                     
-   /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma,   
-   contrast, tint, color-blind, cube or levels                                                      
+   /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, expected       
+   gamma, contrast, tint, color-blind, cube or levels                                               
                                                                                                     
  A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where   
  the error is.                                                                                      
@@ -66,11 +66,11 @@ bbbbbbbbbbbbb...................................................................
  vtlook green   administrator's   used by no look                               
                                                                                 
    File      /etc/vtium/looks/green.vtlook                                      
-             hides the preset of this name                                      
+             overrides the preset with the same name                            
    Reads     with 1 error                                                       
                                                                                 
    /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found  
-   glow, needs gamma, contrast, tint, color-blind, cube or levels               
+   glow, expected gamma, contrast, tint, color-blind, cube or levels            
                                                                                 
  A display group that names this vtlook draws the built-in vtlook instead.      
  vtium's log says where the error is.                                           
@@ -121,7 +121,7 @@ bbbbbbbbbbbbb...................................................................
    Reads     with 1 error                                                                           
                                                                                                     
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom: checking: found bloom,   
-   needs scanlines, sharpen, mask, curvature, glow or crt                                           
+   expected scanlines, sharpen, mask, curvature, glow or crt                                        
                                                                                                     
  A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where   
  the error is.                                                                                      
@@ -183,7 +183,7 @@ bbbbbbbbbbbbbbbb................................................................
    Reads     with 1 error                                                       
                                                                                 
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom:      
-   checking: found bloom, needs scanlines, sharpen, mask, curvature, glow or    
+   checking: found bloom, expected scanlines, sharpen, mask, curvature, glow or 
    crt                                                                          
                                                                                 
  A display group that names this vtlook draws the built-in vtlook instead.      
