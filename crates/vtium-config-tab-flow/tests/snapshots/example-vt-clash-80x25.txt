@@ -7,9 +7,9 @@
  terminal.                                                                      
  1 keyboard is in no path yet.                                                  
  ────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.              
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
- ║ Display ║            ║ Terminal                     ║         ║ Input   ║    
+ ║ Display ║            ║ Display group                ║         ║ Input   ║    
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║    
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
                                                                                 

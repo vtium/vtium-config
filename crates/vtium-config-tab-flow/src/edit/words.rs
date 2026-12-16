@@ -38,13 +38,13 @@ fn capital(text: &str) -> String {
 
 /// The message line for `e` where the cursor is on no path.
 pub const REVISE_WHERE: &str = "Highlight a path in CONFIGURATION, then [e] revises it.";
-/// The message line for `e` while NEW PATH holds parts.
+/// The message line for `e` while NEW ROUTE holds parts.
 pub const EDITOR_BUSY: &str =
-    "NEW PATH holds parts: [a] adds them or [Esc] clears them, then [e] again.";
-/// The message line once `e` has taken the roaming inputs into NEW PATH.
+    "NEW ROUTE holds parts: [a] adds them or [Esc] clears them, then [e] again.";
+/// The message line once `e` has taken the roaming inputs into NEW ROUTE.
 pub const ACTIVE_REVISED: &str =
     "Revising the roaming inputs: change them, then [a] adds them back.";
-/// The message line once `e` has taken the path to Nowhere into NEW PATH.
+/// The message line once `e` has taken the path to Nowhere into NEW ROUTE.
 pub const NONE_REVISED: &str = "Revising the path to Nowhere: change it, then [a] adds it back.";
 /// The message line once Esc has cleared a revised path, which leaves the
 /// configuration without it.
@@ -58,7 +58,7 @@ pub const ACTIVE_BACK: &str = "The roaming inputs are in CONFIGURATION.";
 /// The message line once `a` has put the path to Nowhere back.
 pub const NONE_BACK: &str = "The path to Nowhere is in CONFIGURATION.";
 
-/// What `e` says once the path of the terminal `head` is in NEW PATH.
+/// What `e` says once the path of the terminal `head` is in NEW ROUTE.
 pub fn path_revised(head: &str) -> String {
     let head = quoted(head);
     format!("Revising {head}'s path: change a part, then [a] adds it back.")
@@ -101,7 +101,7 @@ pub fn name_invalid(name: &str) -> String {
     format!("{name:?} cannot name a terminal: use letters, digits, . _ + or -.")
 }
 
-/// What `p` says while the console previews NEW PATH.
+/// What `p` says while the console previews NEW ROUTE.
 pub const PREVIEWING: &str =
     "Previewing the path on the console: [k] there within 10 seconds keeps it.";
 
@@ -113,11 +113,11 @@ pub fn preview_kept(added: &str) -> String {
 }
 
 /// What the message line says when the preview ended without `k`.
-pub const PREVIEW_NOT_KEPT: &str = "The preview ended without [k]: the path stays in NEW PATH.";
+pub const PREVIEW_NOT_KEPT: &str = "The preview ended without [k]: the path stays in NEW ROUTE.";
 
 /// What the message line says when no preview ran, as when sudo refused
 /// or no vtium answered.
-pub const PREVIEW_NOT_RUN: &str = "No preview ran: the path stays in NEW PATH.";
+pub const PREVIEW_NOT_RUN: &str = "No preview ran: the path stays in NEW ROUTE.";
 
 /// The name of the change that adds the path of `head`, which Undo and
 /// the File menu name.
@@ -152,7 +152,7 @@ pub const DISPLAY: &str = "Display";
 /// The card's line of an input of the path.
 pub const INPUT: &str = "Input";
 /// The heading of the new path's card, before its terminal has a path.
-pub const NEW_TERMINAL: &str = "THE NEW PATH'S TERMINAL";
+pub const NEW_TERMINAL: &str = "THE NEW ROUTE'S TERMINAL";
 /// The heading of a terminal's card.
 pub const TERMINAL: &str = "TERMINAL";
 /// The choice of When its screen is unplugged that leaves the sessions
@@ -378,7 +378,7 @@ pub fn picker_about(key: &str) -> &'static str {
 /// PATH.`
 pub fn part_made(title: &str) -> String {
     let title = quoted(title);
-    format!("Added {title}: [Space] puts it in NEW PATH.")
+    format!("Added {title}: [Space] puts it in NEW ROUTE.")
 }
 
 /// A typed value that holds a mark a rule's match cannot.

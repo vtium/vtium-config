@@ -3299,7 +3299,7 @@ other flow	Alt-N	other fonts(=Show:)
 other flow	Alt-P	other any.problems	
 other flow	Alt-S	other settings(Settings)	
 other flow	Click File	other any.menu.file(item 0)	
-other flow	Click row	other flow(TERMINALS)	
+other flow	Click row	other flow(DISPLAY)	
 other flow	Click tab	other looks(Looks)	
 other flow	Ctrl-C	other left	exit 0
 other flow	Ctrl-F	other any.find	
@@ -3348,9 +3348,150 @@ other flow +unsaved	Shift-Tab	other looks(Looks) +unsaved
 other flow +unsaved	Shrink	other any.too-small +unsaved	
 other flow +unsaved	Tab	other settings(Settings) +unsaved	
 other flow +unsaved	Up	other flow(INPUTS) +unsaved	
-other flow +unsaved	a	other flow(TERMINALS) +unsaved	
+other flow +unsaved	a	other flow(DISPLAY) +unsaved	
 other flow +unsaved	d	other flow +unsaved	devices
 other flow +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other flow(DISPLAY)	.	other any.menu.actions(item 0)	
+other flow(DISPLAY)	1	other fonts(=Show:)	
+other flow(DISPLAY)	2	other effects(=Show:)	
+other flow(DISPLAY)	3	other looks(Looks)	
+other flow(DISPLAY)	5	other settings(Settings)	
+other flow(DISPLAY)	6	other help(Help)	
+other flow(DISPLAY)	?	other any.find	
+other flow(DISPLAY)	Alt-A	other any.menu.actions(item 0)	
+other flow(DISPLAY)	Alt-E	other effects(=Show:)	
+other flow(DISPLAY)	Alt-F	other any.menu.file(item 0)	
+other flow(DISPLAY)	Alt-H	other help(Help)	
+other flow(DISPLAY)	Alt-L	other looks(Looks)	
+other flow(DISPLAY)	Alt-N	other fonts(=Show:)	
+other flow(DISPLAY)	Alt-P	other any.problems	
+other flow(DISPLAY)	Alt-S	other settings(Settings)	
+other flow(DISPLAY)	Click File	other any.menu.file(item 0)	
+other flow(DISPLAY)	Click row	other flow(DISPLAYS)	
+other flow(DISPLAY)	Click tab	other looks(Looks)	
+other flow(DISPLAY)	Ctrl-C	other left	exit 0
+other flow(DISPLAY)	Ctrl-F	other any.find	
+other flow(DISPLAY)	Down	other flow	
+other flow(DISPLAY)	End	other flow	
+other flow(DISPLAY)	Enter	other flow.card(TERMINAL)	
+other flow(DISPLAY)	F1	other any.about	
+other flow(DISPLAY)	F10	other any.menu.file(item 0)	
+other flow(DISPLAY)	Home	other flow(DISPLAYS)	
+other flow(DISPLAY)	PgDn	other flow(DISPLAYS)	
+other flow(DISPLAY)	Right	other flow(INPUTS)	
+other flow(DISPLAY)	Shift-Tab	other looks(Looks)	
+other flow(DISPLAY)	Shrink	other any.too-small	
+other flow(DISPLAY)	Tab	other settings(Settings)	
+other flow(DISPLAY)	d	other flow(DISPLAY)	devices
+other flow(DISPLAY)	e	other flow	
+other flow(DISPLAY)	q	other left	exit 0
+other flow(DISPLAY) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other flow(DISPLAY) +unsaved	1	other fonts(=Show:) +unsaved	
+other flow(DISPLAY) +unsaved	2	other effects(=Show:) +unsaved	
+other flow(DISPLAY) +unsaved	3	other looks(Looks) +unsaved	
+other flow(DISPLAY) +unsaved	5	other settings(Settings) +unsaved	
+other flow(DISPLAY) +unsaved	6	other help(Help) +unsaved	
+other flow(DISPLAY) +unsaved	?	other any.find +unsaved	
+other flow(DISPLAY) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
+other flow(DISPLAY) +unsaved	Alt-E	other effects(=Show:) +unsaved	
+other flow(DISPLAY) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other flow(DISPLAY) +unsaved	Alt-H	other help(Help) +unsaved	
+other flow(DISPLAY) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other flow(DISPLAY) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
+other flow(DISPLAY) +unsaved	Alt-P	other any.problems +unsaved	
+other flow(DISPLAY) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other flow(DISPLAY) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other flow(DISPLAY) +unsaved	Click row	other flow(DISPLAYS) +unsaved	
+other flow(DISPLAY) +unsaved	Click tab	other looks(Looks) +unsaved	
+other flow(DISPLAY) +unsaved	Ctrl-C	other left	exit 0
+other flow(DISPLAY) +unsaved	Ctrl-F	other any.find +unsaved	
+other flow(DISPLAY) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other flow(DISPLAY) +unsaved	Down	other flow +unsaved	
+other flow(DISPLAY) +unsaved	End	other flow +unsaved	
+other flow(DISPLAY) +unsaved	Enter	other flow.card(TERMINAL) +unsaved	
+other flow(DISPLAY) +unsaved	F1	other any.about +unsaved	
+other flow(DISPLAY) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other flow(DISPLAY) +unsaved	Home	other flow(DISPLAYS) +unsaved	
+other flow(DISPLAY) +unsaved	PgDn	other flow(DISPLAYS) +unsaved	
+other flow(DISPLAY) +unsaved	Right	other flow(INPUTS) +unsaved	
+other flow(DISPLAY) +unsaved	Shift-Tab	other looks(Looks) +unsaved	
+other flow(DISPLAY) +unsaved	Shrink	other any.too-small +unsaved	
+other flow(DISPLAY) +unsaved	Tab	other settings(Settings) +unsaved	
+other flow(DISPLAY) +unsaved	d	other flow(DISPLAY) +unsaved	devices
+other flow(DISPLAY) +unsaved	e	other flow +unsaved	
+other flow(DISPLAY) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other flow(DISPLAY; undo)	.	other any.menu.actions(item 0; undo)	
+other flow(DISPLAY; undo)	1	other fonts(=Show:; undo)	
+other flow(DISPLAY; undo)	2	other effects(=Show:; undo)	
+other flow(DISPLAY; undo)	3	other looks(Looks; undo)	
+other flow(DISPLAY; undo)	5	other settings(Settings; undo)	
+other flow(DISPLAY; undo)	6	other help(Help; undo)	
+other flow(DISPLAY; undo)	?	other any.find(undo)	
+other flow(DISPLAY; undo)	Alt-A	other any.menu.actions(item 0; undo)	
+other flow(DISPLAY; undo)	Alt-E	other effects(=Show:; undo)	
+other flow(DISPLAY; undo)	Alt-F	other any.menu.file(item 0; undo)	
+other flow(DISPLAY; undo)	Alt-H	other help(Help; undo)	
+other flow(DISPLAY; undo)	Alt-L	other looks(Looks; undo)	
+other flow(DISPLAY; undo)	Alt-N	other fonts(=Show:; undo)	
+other flow(DISPLAY; undo)	Alt-P	other any.problems(undo)	
+other flow(DISPLAY; undo)	Alt-S	other settings(Settings; undo)	
+other flow(DISPLAY; undo)	Click File	other any.menu.file(item 0; undo)	
+other flow(DISPLAY; undo)	Click row	other flow(DISPLAYS; undo)	
+other flow(DISPLAY; undo)	Click tab	other looks(Looks; undo)	
+other flow(DISPLAY; undo)	Ctrl-C	other left	exit 0
+other flow(DISPLAY; undo)	Ctrl-F	other any.find(undo)	
+other flow(DISPLAY; undo)	Ctrl-Z	other flow(DISPLAY) +unsaved	change
+other flow(DISPLAY; undo)	Down	other flow(undo)	
+other flow(DISPLAY; undo)	End	other flow(undo)	
+other flow(DISPLAY; undo)	Enter	other flow.card(TERMINAL; undo)	
+other flow(DISPLAY; undo)	F1	other any.about(undo)	
+other flow(DISPLAY; undo)	F10	other any.menu.file(item 0; undo)	
+other flow(DISPLAY; undo)	Home	other flow(DISPLAYS; undo)	
+other flow(DISPLAY; undo)	PgDn	other flow(DISPLAYS; undo)	
+other flow(DISPLAY; undo)	Right	other flow(INPUTS; undo)	
+other flow(DISPLAY; undo)	Shift-Tab	other looks(Looks; undo)	
+other flow(DISPLAY; undo)	Shrink	other any.too-small(undo)	
+other flow(DISPLAY; undo)	Tab	other settings(Settings; undo)	
+other flow(DISPLAY; undo)	d	other flow(DISPLAY; undo)	devices
+other flow(DISPLAY; undo)	e	other flow(undo)	
+other flow(DISPLAY; undo)	q	other left	exit 0
+other flow(DISPLAY; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	?	other any.find(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Click row	other flow(DISPLAYS; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Ctrl-C	other left	exit 0
+other flow(DISPLAY; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other flow(DISPLAY; undo) +unsaved	Ctrl-Z	other flow(DISPLAY) +unsaved	change
+other flow(DISPLAY; undo) +unsaved	Down	other flow(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	End	other flow(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Enter	other flow.card(TERMINAL; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Home	other flow(DISPLAYS; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	PgDn	other flow(DISPLAYS; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Right	other flow(INPUTS; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	d	other flow(DISPLAY; undo) +unsaved	devices
+other flow(DISPLAY; undo) +unsaved	e	other flow(undo) +unsaved	
+other flow(DISPLAY; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other flow(DISPLAYS)	.	other any.menu.actions(item 0)	
 other flow(DISPLAYS)	1	other fonts(=Show:)	
 other flow(DISPLAYS)	2	other effects(=Show:)	
@@ -3371,12 +3512,12 @@ other flow(DISPLAYS)	Click row	other flow.info
 other flow(DISPLAYS)	Click tab	other looks(Looks)	
 other flow(DISPLAYS)	Ctrl-C	other left	exit 0
 other flow(DISPLAYS)	Ctrl-F	other any.find	
-other flow(DISPLAYS)	Down	other flow(TERMINALS)	
+other flow(DISPLAYS)	Down	other flow(DISPLAY)	
 other flow(DISPLAYS)	End	other flow	
 other flow(DISPLAYS)	Enter	other flow.info	
 other flow(DISPLAYS)	F1	other any.about	
 other flow(DISPLAYS)	F10	other any.menu.file(item 0)	
-other flow(DISPLAYS)	Right	other flow(TERMINALS)	
+other flow(DISPLAYS)	Right	other flow(DISPLAY)	
 other flow(DISPLAYS)	Shift-Tab	other looks(Looks)	
 other flow(DISPLAYS)	Shrink	other any.too-small	
 other flow(DISPLAYS)	Tab	other settings(Settings)	
@@ -3404,12 +3545,12 @@ other flow(DISPLAYS) +unsaved	Click tab	other looks(Looks) +unsaved
 other flow(DISPLAYS) +unsaved	Ctrl-C	other left	exit 0
 other flow(DISPLAYS) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(DISPLAYS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other flow(DISPLAYS) +unsaved	Down	other flow(TERMINALS) +unsaved	
+other flow(DISPLAYS) +unsaved	Down	other flow(DISPLAY) +unsaved	
 other flow(DISPLAYS) +unsaved	End	other flow +unsaved	
 other flow(DISPLAYS) +unsaved	Enter	other flow.info +unsaved	
 other flow(DISPLAYS) +unsaved	F1	other any.about +unsaved	
 other flow(DISPLAYS) +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other flow(DISPLAYS) +unsaved	Right	other flow(TERMINALS) +unsaved	
+other flow(DISPLAYS) +unsaved	Right	other flow(DISPLAY) +unsaved	
 other flow(DISPLAYS) +unsaved	Shift-Tab	other looks(Looks) +unsaved	
 other flow(DISPLAYS) +unsaved	Shrink	other any.too-small +unsaved	
 other flow(DISPLAYS) +unsaved	Tab	other settings(Settings) +unsaved	
@@ -3437,12 +3578,12 @@ other flow(DISPLAYS; undo)	Click tab	other looks(Looks; undo)
 other flow(DISPLAYS; undo)	Ctrl-C	other left	exit 0
 other flow(DISPLAYS; undo)	Ctrl-F	other any.find(undo)	
 other flow(DISPLAYS; undo)	Ctrl-Z	other flow(DISPLAYS) +unsaved	change
-other flow(DISPLAYS; undo)	Down	other flow(TERMINALS; undo)	
+other flow(DISPLAYS; undo)	Down	other flow(DISPLAY; undo)	
 other flow(DISPLAYS; undo)	End	other flow(undo)	
 other flow(DISPLAYS; undo)	Enter	other flow.info(undo)	
 other flow(DISPLAYS; undo)	F1	other any.about(undo)	
 other flow(DISPLAYS; undo)	F10	other any.menu.file(item 0; undo)	
-other flow(DISPLAYS; undo)	Right	other flow(TERMINALS; undo)	
+other flow(DISPLAYS; undo)	Right	other flow(DISPLAY; undo)	
 other flow(DISPLAYS; undo)	Shift-Tab	other looks(Looks; undo)	
 other flow(DISPLAYS; undo)	Shrink	other any.too-small(undo)	
 other flow(DISPLAYS; undo)	Tab	other settings(Settings; undo)	
@@ -3472,12 +3613,12 @@ other flow(DISPLAYS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(DISPLAYS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other flow(DISPLAYS; undo) +unsaved	Ctrl-Z	other flow(DISPLAYS) +unsaved	change
-other flow(DISPLAYS; undo) +unsaved	Down	other flow(TERMINALS; undo) +unsaved	
+other flow(DISPLAYS; undo) +unsaved	Down	other flow(DISPLAY; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	End	other flow(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Enter	other flow.info(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other flow(DISPLAYS; undo) +unsaved	Right	other flow(TERMINALS; undo) +unsaved	
+other flow(DISPLAYS; undo) +unsaved	Right	other flow(DISPLAY; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
@@ -3510,13 +3651,13 @@ other flow(INPUTS)	Enter	other flow.info
 other flow(INPUTS)	F1	other any.about	
 other flow(INPUTS)	F10	other any.menu.file(item 0)	
 other flow(INPUTS)	Home	other flow(DISPLAYS)	
-other flow(INPUTS)	Left	other flow(TERMINALS)	
+other flow(INPUTS)	Left	other flow(DISPLAY)	
 other flow(INPUTS)	PgDn	other flow(DISPLAYS)	
 other flow(INPUTS)	Right	other flow	
 other flow(INPUTS)	Shift-Tab	other looks(Looks)	
 other flow(INPUTS)	Shrink	other any.too-small	
 other flow(INPUTS)	Tab	other settings(Settings)	
-other flow(INPUTS)	Up	other flow(TERMINALS)	
+other flow(INPUTS)	Up	other flow(DISPLAY)	
 other flow(INPUTS)	d	other flow(INPUTS)	devices
 other flow(INPUTS)	e	other flow	
 other flow(INPUTS)	q	other left	exit 0
@@ -3553,7 +3694,7 @@ other flow(INPUTS) +unsaved	Right	other flow +unsaved
 other flow(INPUTS) +unsaved	Shift-Tab	other looks(Looks) +unsaved	
 other flow(INPUTS) +unsaved	Shrink	other any.too-small +unsaved	
 other flow(INPUTS) +unsaved	Tab	other settings(Settings) +unsaved	
-other flow(INPUTS) +unsaved	Up	other flow(TERMINALS) +unsaved	
+other flow(INPUTS) +unsaved	Up	other flow(DISPLAY) +unsaved	
 other flow(INPUTS) +unsaved	d	other flow(INPUTS) +unsaved	devices
 other flow(INPUTS) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other flow(INPUTS; undo)	.	other any.menu.actions(item 0; undo)	
@@ -3583,13 +3724,13 @@ other flow(INPUTS; undo)	Enter	other flow.info(undo)
 other flow(INPUTS; undo)	F1	other any.about(undo)	
 other flow(INPUTS; undo)	F10	other any.menu.file(item 0; undo)	
 other flow(INPUTS; undo)	Home	other flow(DISPLAYS; undo)	
-other flow(INPUTS; undo)	Left	other flow(TERMINALS; undo)	
+other flow(INPUTS; undo)	Left	other flow(DISPLAY; undo)	
 other flow(INPUTS; undo)	PgDn	other flow(DISPLAYS; undo)	
 other flow(INPUTS; undo)	Right	other flow(undo)	
 other flow(INPUTS; undo)	Shift-Tab	other looks(Looks; undo)	
 other flow(INPUTS; undo)	Shrink	other any.too-small(undo)	
 other flow(INPUTS; undo)	Tab	other settings(Settings; undo)	
-other flow(INPUTS; undo)	Up	other flow(TERMINALS; undo)	
+other flow(INPUTS; undo)	Up	other flow(DISPLAY; undo)	
 other flow(INPUTS; undo)	d	other flow(INPUTS; undo)	devices
 other flow(INPUTS; undo)	e	other flow(undo)	
 other flow(INPUTS; undo)	q	other left	exit 0
@@ -3622,13 +3763,13 @@ other flow(INPUTS; undo) +unsaved	Enter	other flow.info(undo) +unsaved
 other flow(INPUTS; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Home	other flow(DISPLAYS; undo) +unsaved	
-other flow(INPUTS; undo) +unsaved	Left	other flow(TERMINALS; undo) +unsaved	
+other flow(INPUTS; undo) +unsaved	Left	other flow(DISPLAY; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	PgDn	other flow(DISPLAYS; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Right	other flow(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
-other flow(INPUTS; undo) +unsaved	Up	other flow(TERMINALS; undo) +unsaved	
+other flow(INPUTS; undo) +unsaved	Up	other flow(DISPLAY; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	d	other flow(INPUTS; undo) +unsaved	devices
 other flow(INPUTS; undo) +unsaved	e	other flow(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -3648,7 +3789,7 @@ other flow(LOOKS) +unsaved	Alt-N	other fonts(=Show:) +unsaved
 other flow(LOOKS) +unsaved	Alt-P	other any.problems +unsaved	
 other flow(LOOKS) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(LOOKS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other flow(LOOKS) +unsaved	Click row	other flow(TERMINALS) +unsaved	
+other flow(LOOKS) +unsaved	Click row	other flow(DISPLAY) +unsaved	
 other flow(LOOKS) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(LOOKS) +unsaved	Ctrl-C	other left	exit 0
 other flow(LOOKS) +unsaved	Ctrl-F	other any.find +unsaved	
@@ -3667,6 +3808,150 @@ other flow(LOOKS) +unsaved	Tab	other settings(Settings) +unsaved
 other flow(LOOKS) +unsaved	Up	other flow +unsaved	
 other flow(LOOKS) +unsaved	d	other flow(LOOKS) +unsaved	devices
 other flow(LOOKS) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other flow(NEW Display)	.	other any.menu.actions(item 0)	
+other flow(NEW Display)	1	other fonts(=Show:)	
+other flow(NEW Display)	2	other effects(=Show:)	
+other flow(NEW Display)	3	other looks(Looks)	
+other flow(NEW Display)	5	other settings(Settings)	
+other flow(NEW Display)	6	other help(Help)	
+other flow(NEW Display)	?	other any.find	
+other flow(NEW Display)	Alt-A	other any.menu.actions(item 0)	
+other flow(NEW Display)	Alt-E	other effects(=Show:)	
+other flow(NEW Display)	Alt-F	other any.menu.file(item 0)	
+other flow(NEW Display)	Alt-H	other help(Help)	
+other flow(NEW Display)	Alt-L	other looks(Looks)	
+other flow(NEW Display)	Alt-N	other fonts(=Show:)	
+other flow(NEW Display)	Alt-P	other any.problems	
+other flow(NEW Display)	Alt-S	other settings(Settings)	
+other flow(NEW Display)	Click File	other any.menu.file(item 0)	
+other flow(NEW Display)	Click tab	other looks(Looks)	
+other flow(NEW Display)	Ctrl-C	other left	exit 0
+other flow(NEW Display)	Ctrl-F	other any.find	
+other flow(NEW Display)	Down	other flow(PARTS)	
+other flow(NEW Display)	End	other flow	
+other flow(NEW Display)	Enter	other flow.maker(ADD)	
+other flow(NEW Display)	F1	other any.about	
+other flow(NEW Display)	F10	other any.menu.file(item 0)	
+other flow(NEW Display)	Home	other flow	
+other flow(NEW Display)	Left	other flow(NEW)	
+other flow(NEW Display)	PgDn	other flow	
+other flow(NEW Display)	Right	other flow(NEW Input)	
+other flow(NEW Display)	Shift-Tab	other looks(Looks)	
+other flow(NEW Display)	Shrink	other any.too-small	
+other flow(NEW Display)	Tab	other settings(Settings)	
+other flow(NEW Display)	Up	other flow	
+other flow(NEW Display)	d	other flow(NEW Display)	devices
+other flow(NEW Display)	q	other left	exit 0
+other flow(NEW Display) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other flow(NEW Display) +unsaved	1	other fonts(=Show:) +unsaved	
+other flow(NEW Display) +unsaved	2	other effects(=Show:) +unsaved	
+other flow(NEW Display) +unsaved	3	other looks(Looks) +unsaved	
+other flow(NEW Display) +unsaved	5	other settings(Settings) +unsaved	
+other flow(NEW Display) +unsaved	6	other help(Help) +unsaved	
+other flow(NEW Display) +unsaved	?	other any.find +unsaved	
+other flow(NEW Display) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
+other flow(NEW Display) +unsaved	Alt-E	other effects(=Show:) +unsaved	
+other flow(NEW Display) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other flow(NEW Display) +unsaved	Alt-H	other help(Help) +unsaved	
+other flow(NEW Display) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other flow(NEW Display) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
+other flow(NEW Display) +unsaved	Alt-P	other any.problems +unsaved	
+other flow(NEW Display) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other flow(NEW Display) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other flow(NEW Display) +unsaved	Click row	other flow(NEW) +unsaved	
+other flow(NEW Display) +unsaved	Click tab	other looks(Looks) +unsaved	
+other flow(NEW Display) +unsaved	Ctrl-C	other left	exit 0
+other flow(NEW Display) +unsaved	Ctrl-F	other any.find +unsaved	
+other flow(NEW Display) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other flow(NEW Display) +unsaved	Ctrl-Y	other flow(NEW Display; undo) +unsaved	change
+other flow(NEW Display) +unsaved	Down	other flow(PARTS) +unsaved	
+other flow(NEW Display) +unsaved	End	other flow +unsaved	
+other flow(NEW Display) +unsaved	Enter	other flow.maker(ADD) +unsaved	
+other flow(NEW Display) +unsaved	F1	other any.about +unsaved	
+other flow(NEW Display) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other flow(NEW Display) +unsaved	Home	other flow +unsaved	
+other flow(NEW Display) +unsaved	Left	other flow(NEW) +unsaved	
+other flow(NEW Display) +unsaved	PgDn	other flow +unsaved	
+other flow(NEW Display) +unsaved	Right	other flow(NEW Input) +unsaved	
+other flow(NEW Display) +unsaved	Shift-Tab	other looks(Looks) +unsaved	
+other flow(NEW Display) +unsaved	Shrink	other any.too-small +unsaved	
+other flow(NEW Display) +unsaved	Tab	other settings(Settings) +unsaved	
+other flow(NEW Display) +unsaved	Up	other flow +unsaved	
+other flow(NEW Display) +unsaved	d	other flow(NEW Display) +unsaved	devices
+other flow(NEW Display) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other flow(NEW Display; undo)	.	other any.menu.actions(item 0; undo)	
+other flow(NEW Display; undo)	1	other fonts(=Show:; undo)	
+other flow(NEW Display; undo)	2	other effects(=Show:; undo)	
+other flow(NEW Display; undo)	3	other looks(Looks; undo)	
+other flow(NEW Display; undo)	5	other settings(Settings; undo)	
+other flow(NEW Display; undo)	6	other help(Help; undo)	
+other flow(NEW Display; undo)	?	other any.find(undo)	
+other flow(NEW Display; undo)	Alt-A	other any.menu.actions(item 0; undo)	
+other flow(NEW Display; undo)	Alt-E	other effects(=Show:; undo)	
+other flow(NEW Display; undo)	Alt-F	other any.menu.file(item 0; undo)	
+other flow(NEW Display; undo)	Alt-H	other help(Help; undo)	
+other flow(NEW Display; undo)	Alt-L	other looks(Looks; undo)	
+other flow(NEW Display; undo)	Alt-N	other fonts(=Show:; undo)	
+other flow(NEW Display; undo)	Alt-P	other any.problems(undo)	
+other flow(NEW Display; undo)	Alt-S	other settings(Settings; undo)	
+other flow(NEW Display; undo)	Click File	other any.menu.file(item 0; undo)	
+other flow(NEW Display; undo)	Click tab	other looks(Looks; undo)	
+other flow(NEW Display; undo)	Ctrl-C	other left	exit 0
+other flow(NEW Display; undo)	Ctrl-F	other any.find(undo)	
+other flow(NEW Display; undo)	Ctrl-Z	other flow(NEW Display) +unsaved	change
+other flow(NEW Display; undo)	Down	other flow(PARTS; undo)	
+other flow(NEW Display; undo)	End	other flow(undo)	
+other flow(NEW Display; undo)	Enter	other flow.maker(ADD; undo)	
+other flow(NEW Display; undo)	F1	other any.about(undo)	
+other flow(NEW Display; undo)	F10	other any.menu.file(item 0; undo)	
+other flow(NEW Display; undo)	Home	other flow(undo)	
+other flow(NEW Display; undo)	Left	other flow(NEW; undo)	
+other flow(NEW Display; undo)	PgDn	other flow(undo)	
+other flow(NEW Display; undo)	Right	other flow(NEW Input; undo)	
+other flow(NEW Display; undo)	Shift-Tab	other looks(Looks; undo)	
+other flow(NEW Display; undo)	Shrink	other any.too-small(undo)	
+other flow(NEW Display; undo)	Tab	other settings(Settings; undo)	
+other flow(NEW Display; undo)	Up	other flow(undo)	
+other flow(NEW Display; undo)	d	other flow(NEW Display; undo)	devices
+other flow(NEW Display; undo)	q	other left	exit 0
+other flow(NEW Display; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	?	other any.find(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Ctrl-C	other left	exit 0
+other flow(NEW Display; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other flow(NEW Display; undo) +unsaved	Ctrl-Z	other flow(NEW Display) +unsaved	change
+other flow(NEW Display; undo) +unsaved	Down	other flow(PARTS; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	End	other flow(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Enter	other flow.maker(ADD; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Home	other flow(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Left	other flow(NEW; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	PgDn	other flow(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Right	other flow(NEW Input; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	Up	other flow(undo) +unsaved	
+other flow(NEW Display; undo) +unsaved	d	other flow(NEW Display; undo) +unsaved	devices
+other flow(NEW Display; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other flow(NEW Input)	.	other any.menu.actions(item 0)	
 other flow(NEW Input)	1	other fonts(=Show:)	
 other flow(NEW Input)	2	other effects(=Show:)	
@@ -3692,7 +3977,7 @@ other flow(NEW Input)	Enter	other flow.maker(ADD)
 other flow(NEW Input)	F1	other any.about	
 other flow(NEW Input)	F10	other any.menu.file(item 0)	
 other flow(NEW Input)	Home	other flow	
-other flow(NEW Input)	Left	other flow(NEW Terminal)	
+other flow(NEW Input)	Left	other flow(NEW Display)	
 other flow(NEW Input)	PgDn	other flow	
 other flow(NEW Input)	Right	other flow(DISPLAYS)	
 other flow(NEW Input)	Shift-Tab	other looks(Looks)	
@@ -3736,7 +4021,7 @@ other flow(NEW Input) +unsaved	Shift-Tab	other looks(Looks) +unsaved
 other flow(NEW Input) +unsaved	Shrink	other any.too-small +unsaved	
 other flow(NEW Input) +unsaved	Tab	other settings(Settings) +unsaved	
 other flow(NEW Input) +unsaved	Up	other flow +unsaved	
-other flow(NEW Input) +unsaved	a	other flow(TERMINALS) +unsaved	
+other flow(NEW Input) +unsaved	a	other flow(DISPLAY) +unsaved	
 other flow(NEW Input) +unsaved	d	other flow(NEW Input) +unsaved	devices
 other flow(NEW Input) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other flow(NEW Input; undo)	.	other any.menu.actions(item 0; undo)	
@@ -3765,7 +4050,7 @@ other flow(NEW Input; undo)	Enter	other flow.maker(ADD; undo)
 other flow(NEW Input; undo)	F1	other any.about(undo)	
 other flow(NEW Input; undo)	F10	other any.menu.file(item 0; undo)	
 other flow(NEW Input; undo)	Home	other flow(undo)	
-other flow(NEW Input; undo)	Left	other flow(NEW Terminal; undo)	
+other flow(NEW Input; undo)	Left	other flow(NEW Display; undo)	
 other flow(NEW Input; undo)	PgDn	other flow(undo)	
 other flow(NEW Input; undo)	Right	other flow(DISPLAYS; undo)	
 other flow(NEW Input; undo)	Shift-Tab	other looks(Looks; undo)	
@@ -3803,7 +4088,7 @@ other flow(NEW Input; undo) +unsaved	Enter	other flow.maker(ADD; undo) +unsaved
 other flow(NEW Input; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	Home	other flow(undo) +unsaved	
-other flow(NEW Input; undo) +unsaved	Left	other flow(NEW Terminal; undo) +unsaved	
+other flow(NEW Input; undo) +unsaved	Left	other flow(NEW Display; undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	PgDn	other flow(undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	Right	other flow(DISPLAYS; undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
@@ -3812,150 +4097,6 @@ other flow(NEW Input; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved
 other flow(NEW Input; undo) +unsaved	Up	other flow(undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	d	other flow(NEW Input; undo) +unsaved	devices
 other flow(NEW Input; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other flow(NEW Terminal)	.	other any.menu.actions(item 0)	
-other flow(NEW Terminal)	1	other fonts(=Show:)	
-other flow(NEW Terminal)	2	other effects(=Show:)	
-other flow(NEW Terminal)	3	other looks(Looks)	
-other flow(NEW Terminal)	5	other settings(Settings)	
-other flow(NEW Terminal)	6	other help(Help)	
-other flow(NEW Terminal)	?	other any.find	
-other flow(NEW Terminal)	Alt-A	other any.menu.actions(item 0)	
-other flow(NEW Terminal)	Alt-E	other effects(=Show:)	
-other flow(NEW Terminal)	Alt-F	other any.menu.file(item 0)	
-other flow(NEW Terminal)	Alt-H	other help(Help)	
-other flow(NEW Terminal)	Alt-L	other looks(Looks)	
-other flow(NEW Terminal)	Alt-N	other fonts(=Show:)	
-other flow(NEW Terminal)	Alt-P	other any.problems	
-other flow(NEW Terminal)	Alt-S	other settings(Settings)	
-other flow(NEW Terminal)	Click File	other any.menu.file(item 0)	
-other flow(NEW Terminal)	Click tab	other looks(Looks)	
-other flow(NEW Terminal)	Ctrl-C	other left	exit 0
-other flow(NEW Terminal)	Ctrl-F	other any.find	
-other flow(NEW Terminal)	Down	other flow(PARTS)	
-other flow(NEW Terminal)	End	other flow	
-other flow(NEW Terminal)	Enter	other flow.maker(ADD)	
-other flow(NEW Terminal)	F1	other any.about	
-other flow(NEW Terminal)	F10	other any.menu.file(item 0)	
-other flow(NEW Terminal)	Home	other flow	
-other flow(NEW Terminal)	Left	other flow(NEW)	
-other flow(NEW Terminal)	PgDn	other flow	
-other flow(NEW Terminal)	Right	other flow(NEW Input)	
-other flow(NEW Terminal)	Shift-Tab	other looks(Looks)	
-other flow(NEW Terminal)	Shrink	other any.too-small	
-other flow(NEW Terminal)	Tab	other settings(Settings)	
-other flow(NEW Terminal)	Up	other flow	
-other flow(NEW Terminal)	d	other flow(NEW Terminal)	devices
-other flow(NEW Terminal)	q	other left	exit 0
-other flow(NEW Terminal) +unsaved	.	other any.menu.actions(item 0) +unsaved	
-other flow(NEW Terminal) +unsaved	1	other fonts(=Show:) +unsaved	
-other flow(NEW Terminal) +unsaved	2	other effects(=Show:) +unsaved	
-other flow(NEW Terminal) +unsaved	3	other looks(Looks) +unsaved	
-other flow(NEW Terminal) +unsaved	5	other settings(Settings) +unsaved	
-other flow(NEW Terminal) +unsaved	6	other help(Help) +unsaved	
-other flow(NEW Terminal) +unsaved	?	other any.find +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-E	other effects(=Show:) +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-H	other help(Help) +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-L	other looks(Looks) +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-P	other any.problems +unsaved	
-other flow(NEW Terminal) +unsaved	Alt-S	other settings(Settings) +unsaved	
-other flow(NEW Terminal) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other flow(NEW Terminal) +unsaved	Click row	other flow(NEW) +unsaved	
-other flow(NEW Terminal) +unsaved	Click tab	other looks(Looks) +unsaved	
-other flow(NEW Terminal) +unsaved	Ctrl-C	other left	exit 0
-other flow(NEW Terminal) +unsaved	Ctrl-F	other any.find +unsaved	
-other flow(NEW Terminal) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other flow(NEW Terminal) +unsaved	Ctrl-Y	other flow(NEW Terminal; undo) +unsaved	change
-other flow(NEW Terminal) +unsaved	Down	other flow(PARTS) +unsaved	
-other flow(NEW Terminal) +unsaved	End	other flow +unsaved	
-other flow(NEW Terminal) +unsaved	Enter	other flow.maker(ADD) +unsaved	
-other flow(NEW Terminal) +unsaved	F1	other any.about +unsaved	
-other flow(NEW Terminal) +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other flow(NEW Terminal) +unsaved	Home	other flow +unsaved	
-other flow(NEW Terminal) +unsaved	Left	other flow(NEW) +unsaved	
-other flow(NEW Terminal) +unsaved	PgDn	other flow +unsaved	
-other flow(NEW Terminal) +unsaved	Right	other flow(NEW Input) +unsaved	
-other flow(NEW Terminal) +unsaved	Shift-Tab	other looks(Looks) +unsaved	
-other flow(NEW Terminal) +unsaved	Shrink	other any.too-small +unsaved	
-other flow(NEW Terminal) +unsaved	Tab	other settings(Settings) +unsaved	
-other flow(NEW Terminal) +unsaved	Up	other flow +unsaved	
-other flow(NEW Terminal) +unsaved	d	other flow(NEW Terminal) +unsaved	devices
-other flow(NEW Terminal) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
-other flow(NEW Terminal; undo)	.	other any.menu.actions(item 0; undo)	
-other flow(NEW Terminal; undo)	1	other fonts(=Show:; undo)	
-other flow(NEW Terminal; undo)	2	other effects(=Show:; undo)	
-other flow(NEW Terminal; undo)	3	other looks(Looks; undo)	
-other flow(NEW Terminal; undo)	5	other settings(Settings; undo)	
-other flow(NEW Terminal; undo)	6	other help(Help; undo)	
-other flow(NEW Terminal; undo)	?	other any.find(undo)	
-other flow(NEW Terminal; undo)	Alt-A	other any.menu.actions(item 0; undo)	
-other flow(NEW Terminal; undo)	Alt-E	other effects(=Show:; undo)	
-other flow(NEW Terminal; undo)	Alt-F	other any.menu.file(item 0; undo)	
-other flow(NEW Terminal; undo)	Alt-H	other help(Help; undo)	
-other flow(NEW Terminal; undo)	Alt-L	other looks(Looks; undo)	
-other flow(NEW Terminal; undo)	Alt-N	other fonts(=Show:; undo)	
-other flow(NEW Terminal; undo)	Alt-P	other any.problems(undo)	
-other flow(NEW Terminal; undo)	Alt-S	other settings(Settings; undo)	
-other flow(NEW Terminal; undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(NEW Terminal; undo)	Click tab	other looks(Looks; undo)	
-other flow(NEW Terminal; undo)	Ctrl-C	other left	exit 0
-other flow(NEW Terminal; undo)	Ctrl-F	other any.find(undo)	
-other flow(NEW Terminal; undo)	Ctrl-Z	other flow(NEW Terminal) +unsaved	change
-other flow(NEW Terminal; undo)	Down	other flow(PARTS; undo)	
-other flow(NEW Terminal; undo)	End	other flow(undo)	
-other flow(NEW Terminal; undo)	Enter	other flow.maker(ADD; undo)	
-other flow(NEW Terminal; undo)	F1	other any.about(undo)	
-other flow(NEW Terminal; undo)	F10	other any.menu.file(item 0; undo)	
-other flow(NEW Terminal; undo)	Home	other flow(undo)	
-other flow(NEW Terminal; undo)	Left	other flow(NEW; undo)	
-other flow(NEW Terminal; undo)	PgDn	other flow(undo)	
-other flow(NEW Terminal; undo)	Right	other flow(NEW Input; undo)	
-other flow(NEW Terminal; undo)	Shift-Tab	other looks(Looks; undo)	
-other flow(NEW Terminal; undo)	Shrink	other any.too-small(undo)	
-other flow(NEW Terminal; undo)	Tab	other settings(Settings; undo)	
-other flow(NEW Terminal; undo)	Up	other flow(undo)	
-other flow(NEW Terminal; undo)	d	other flow(NEW Terminal; undo)	devices
-other flow(NEW Terminal; undo)	q	other left	exit 0
-other flow(NEW Terminal; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	6	other help(Help; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	?	other any.find(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Ctrl-C	other left	exit 0
-other flow(NEW Terminal; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
-other flow(NEW Terminal; undo) +unsaved	Ctrl-Z	other flow(NEW Terminal) +unsaved	change
-other flow(NEW Terminal; undo) +unsaved	Down	other flow(PARTS; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	End	other flow(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Enter	other flow.maker(ADD; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Home	other flow(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Left	other flow(NEW; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	PgDn	other flow(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Right	other flow(NEW Input; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Up	other flow(undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	d	other flow(NEW Terminal; undo) +unsaved	devices
-other flow(NEW Terminal; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other flow(NEW)	.	other any.menu.actions(item 0)	
 other flow(NEW)	1	other fonts(=Show:)	
 other flow(NEW)	2	other effects(=Show:)	
@@ -3983,7 +4124,7 @@ other flow(NEW)	F10	other any.menu.file(item 0)
 other flow(NEW)	Home	other flow	
 other flow(NEW)	Left	other flow	
 other flow(NEW)	PgDn	other flow	
-other flow(NEW)	Right	other flow(NEW Terminal)	
+other flow(NEW)	Right	other flow(NEW Display)	
 other flow(NEW)	Shift-Tab	other looks(Looks)	
 other flow(NEW)	Shrink	other any.too-small	
 other flow(NEW)	Tab	other settings(Settings)	
@@ -4025,7 +4166,7 @@ other flow(NEW) +unsaved	Shift-Tab	other looks(Looks) +unsaved
 other flow(NEW) +unsaved	Shrink	other any.too-small +unsaved	
 other flow(NEW) +unsaved	Tab	other settings(Settings) +unsaved	
 other flow(NEW) +unsaved	Up	other flow +unsaved	
-other flow(NEW) +unsaved	a	other flow(TERMINALS) +unsaved	
+other flow(NEW) +unsaved	a	other flow(DISPLAY) +unsaved	
 other flow(NEW) +unsaved	d	other flow(NEW) +unsaved	devices
 other flow(NEW) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other flow(NEW; undo)	.	other any.menu.actions(item 0; undo)	
@@ -4056,7 +4197,7 @@ other flow(NEW; undo)	F10	other any.menu.file(item 0; undo)
 other flow(NEW; undo)	Home	other flow(undo)	
 other flow(NEW; undo)	Left	other flow(undo)	
 other flow(NEW; undo)	PgDn	other flow(undo)	
-other flow(NEW; undo)	Right	other flow(NEW Terminal; undo)	
+other flow(NEW; undo)	Right	other flow(NEW Display; undo)	
 other flow(NEW; undo)	Shift-Tab	other looks(Looks; undo)	
 other flow(NEW; undo)	Shrink	other any.too-small(undo)	
 other flow(NEW; undo)	Tab	other settings(Settings; undo)	
@@ -4094,7 +4235,7 @@ other flow(NEW; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved
 other flow(NEW; undo) +unsaved	Home	other flow(undo) +unsaved	
 other flow(NEW; undo) +unsaved	Left	other flow(undo) +unsaved	
 other flow(NEW; undo) +unsaved	PgDn	other flow(undo) +unsaved	
-other flow(NEW; undo) +unsaved	Right	other flow(NEW Terminal; undo) +unsaved	
+other flow(NEW; undo) +unsaved	Right	other flow(NEW Display; undo) +unsaved	
 other flow(NEW; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
 other flow(NEW; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other flow(NEW; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
@@ -4170,7 +4311,7 @@ other flow(PARTS) +unsaved	Shift-Tab	other looks(Looks) +unsaved
 other flow(PARTS) +unsaved	Shrink	other any.too-small +unsaved	
 other flow(PARTS) +unsaved	Tab	other settings(Settings) +unsaved	
 other flow(PARTS) +unsaved	Up	other flow +unsaved	
-other flow(PARTS) +unsaved	a	other flow(TERMINALS) +unsaved	
+other flow(PARTS) +unsaved	a	other flow(DISPLAY) +unsaved	
 other flow(PARTS) +unsaved	d	other flow(PARTS) +unsaved	devices
 other flow(PARTS) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other flow(PARTS; undo)	.	other any.menu.actions(item 0; undo)	
@@ -4243,150 +4384,9 @@ other flow(PARTS; undo) +unsaved	Right	other flow(DISPLAYS; undo) +unsaved
 other flow(PARTS; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
 other flow(PARTS; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other flow(PARTS; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
-other flow(PARTS; undo) +unsaved	Up	other flow(NEW Terminal; undo) +unsaved	
+other flow(PARTS; undo) +unsaved	Up	other flow(NEW Display; undo) +unsaved	
 other flow(PARTS; undo) +unsaved	d	other flow(PARTS; undo) +unsaved	devices
 other flow(PARTS; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other flow(TERMINALS)	.	other any.menu.actions(item 0)	
-other flow(TERMINALS)	1	other fonts(=Show:)	
-other flow(TERMINALS)	2	other effects(=Show:)	
-other flow(TERMINALS)	3	other looks(Looks)	
-other flow(TERMINALS)	5	other settings(Settings)	
-other flow(TERMINALS)	6	other help(Help)	
-other flow(TERMINALS)	?	other any.find	
-other flow(TERMINALS)	Alt-A	other any.menu.actions(item 0)	
-other flow(TERMINALS)	Alt-E	other effects(=Show:)	
-other flow(TERMINALS)	Alt-F	other any.menu.file(item 0)	
-other flow(TERMINALS)	Alt-H	other help(Help)	
-other flow(TERMINALS)	Alt-L	other looks(Looks)	
-other flow(TERMINALS)	Alt-N	other fonts(=Show:)	
-other flow(TERMINALS)	Alt-P	other any.problems	
-other flow(TERMINALS)	Alt-S	other settings(Settings)	
-other flow(TERMINALS)	Click File	other any.menu.file(item 0)	
-other flow(TERMINALS)	Click row	other flow(DISPLAYS)	
-other flow(TERMINALS)	Click tab	other looks(Looks)	
-other flow(TERMINALS)	Ctrl-C	other left	exit 0
-other flow(TERMINALS)	Ctrl-F	other any.find	
-other flow(TERMINALS)	Down	other flow	
-other flow(TERMINALS)	End	other flow	
-other flow(TERMINALS)	Enter	other flow.card(TERMINAL)	
-other flow(TERMINALS)	F1	other any.about	
-other flow(TERMINALS)	F10	other any.menu.file(item 0)	
-other flow(TERMINALS)	Home	other flow(DISPLAYS)	
-other flow(TERMINALS)	PgDn	other flow(DISPLAYS)	
-other flow(TERMINALS)	Right	other flow(INPUTS)	
-other flow(TERMINALS)	Shift-Tab	other looks(Looks)	
-other flow(TERMINALS)	Shrink	other any.too-small	
-other flow(TERMINALS)	Tab	other settings(Settings)	
-other flow(TERMINALS)	d	other flow(TERMINALS)	devices
-other flow(TERMINALS)	e	other flow	
-other flow(TERMINALS)	q	other left	exit 0
-other flow(TERMINALS) +unsaved	.	other any.menu.actions(item 0) +unsaved	
-other flow(TERMINALS) +unsaved	1	other fonts(=Show:) +unsaved	
-other flow(TERMINALS) +unsaved	2	other effects(=Show:) +unsaved	
-other flow(TERMINALS) +unsaved	3	other looks(Looks) +unsaved	
-other flow(TERMINALS) +unsaved	5	other settings(Settings) +unsaved	
-other flow(TERMINALS) +unsaved	6	other help(Help) +unsaved	
-other flow(TERMINALS) +unsaved	?	other any.find +unsaved	
-other flow(TERMINALS) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
-other flow(TERMINALS) +unsaved	Alt-E	other effects(=Show:) +unsaved	
-other flow(TERMINALS) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
-other flow(TERMINALS) +unsaved	Alt-H	other help(Help) +unsaved	
-other flow(TERMINALS) +unsaved	Alt-L	other looks(Looks) +unsaved	
-other flow(TERMINALS) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
-other flow(TERMINALS) +unsaved	Alt-P	other any.problems +unsaved	
-other flow(TERMINALS) +unsaved	Alt-S	other settings(Settings) +unsaved	
-other flow(TERMINALS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other flow(TERMINALS) +unsaved	Click row	other flow(DISPLAYS) +unsaved	
-other flow(TERMINALS) +unsaved	Click tab	other looks(Looks) +unsaved	
-other flow(TERMINALS) +unsaved	Ctrl-C	other left	exit 0
-other flow(TERMINALS) +unsaved	Ctrl-F	other any.find +unsaved	
-other flow(TERMINALS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other flow(TERMINALS) +unsaved	Down	other flow +unsaved	
-other flow(TERMINALS) +unsaved	End	other flow +unsaved	
-other flow(TERMINALS) +unsaved	Enter	other flow.card(TERMINAL) +unsaved	
-other flow(TERMINALS) +unsaved	F1	other any.about +unsaved	
-other flow(TERMINALS) +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other flow(TERMINALS) +unsaved	Home	other flow(DISPLAYS) +unsaved	
-other flow(TERMINALS) +unsaved	PgDn	other flow(DISPLAYS) +unsaved	
-other flow(TERMINALS) +unsaved	Right	other flow(INPUTS) +unsaved	
-other flow(TERMINALS) +unsaved	Shift-Tab	other looks(Looks) +unsaved	
-other flow(TERMINALS) +unsaved	Shrink	other any.too-small +unsaved	
-other flow(TERMINALS) +unsaved	Tab	other settings(Settings) +unsaved	
-other flow(TERMINALS) +unsaved	d	other flow(TERMINALS) +unsaved	devices
-other flow(TERMINALS) +unsaved	e	other flow +unsaved	
-other flow(TERMINALS) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
-other flow(TERMINALS; undo)	.	other any.menu.actions(item 0; undo)	
-other flow(TERMINALS; undo)	1	other fonts(=Show:; undo)	
-other flow(TERMINALS; undo)	2	other effects(=Show:; undo)	
-other flow(TERMINALS; undo)	3	other looks(Looks; undo)	
-other flow(TERMINALS; undo)	5	other settings(Settings; undo)	
-other flow(TERMINALS; undo)	6	other help(Help; undo)	
-other flow(TERMINALS; undo)	?	other any.find(undo)	
-other flow(TERMINALS; undo)	Alt-A	other any.menu.actions(item 0; undo)	
-other flow(TERMINALS; undo)	Alt-E	other effects(=Show:; undo)	
-other flow(TERMINALS; undo)	Alt-F	other any.menu.file(item 0; undo)	
-other flow(TERMINALS; undo)	Alt-H	other help(Help; undo)	
-other flow(TERMINALS; undo)	Alt-L	other looks(Looks; undo)	
-other flow(TERMINALS; undo)	Alt-N	other fonts(=Show:; undo)	
-other flow(TERMINALS; undo)	Alt-P	other any.problems(undo)	
-other flow(TERMINALS; undo)	Alt-S	other settings(Settings; undo)	
-other flow(TERMINALS; undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(TERMINALS; undo)	Click row	other flow(DISPLAYS; undo)	
-other flow(TERMINALS; undo)	Click tab	other looks(Looks; undo)	
-other flow(TERMINALS; undo)	Ctrl-C	other left	exit 0
-other flow(TERMINALS; undo)	Ctrl-F	other any.find(undo)	
-other flow(TERMINALS; undo)	Ctrl-Z	other flow(TERMINALS) +unsaved	change
-other flow(TERMINALS; undo)	Down	other flow(undo)	
-other flow(TERMINALS; undo)	End	other flow(undo)	
-other flow(TERMINALS; undo)	Enter	other flow.card(TERMINAL; undo)	
-other flow(TERMINALS; undo)	F1	other any.about(undo)	
-other flow(TERMINALS; undo)	F10	other any.menu.file(item 0; undo)	
-other flow(TERMINALS; undo)	Home	other flow(DISPLAYS; undo)	
-other flow(TERMINALS; undo)	PgDn	other flow(DISPLAYS; undo)	
-other flow(TERMINALS; undo)	Right	other flow(INPUTS; undo)	
-other flow(TERMINALS; undo)	Shift-Tab	other looks(Looks; undo)	
-other flow(TERMINALS; undo)	Shrink	other any.too-small(undo)	
-other flow(TERMINALS; undo)	Tab	other settings(Settings; undo)	
-other flow(TERMINALS; undo)	d	other flow(TERMINALS; undo)	devices
-other flow(TERMINALS; undo)	e	other flow(undo)	
-other flow(TERMINALS; undo)	q	other left	exit 0
-other flow(TERMINALS; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	6	other help(Help; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	?	other any.find(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Click row	other flow(DISPLAYS; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Ctrl-C	other left	exit 0
-other flow(TERMINALS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
-other flow(TERMINALS; undo) +unsaved	Ctrl-Z	other flow(TERMINALS) +unsaved	change
-other flow(TERMINALS; undo) +unsaved	Down	other flow(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	End	other flow(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Enter	other flow.card(TERMINAL; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Home	other flow(DISPLAYS; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	PgDn	other flow(DISPLAYS; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Right	other flow(INPUTS; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	d	other flow(TERMINALS; undo) +unsaved	devices
-other flow(TERMINALS; undo) +unsaved	e	other flow(undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other flow(undo)	.	other any.menu.actions(item 0; undo)	
 other flow(undo)	1	other fonts(=Show:; undo)	
 other flow(undo)	2	other effects(=Show:; undo)	
@@ -4403,7 +4403,7 @@ other flow(undo)	Alt-N	other fonts(=Show:; undo)
 other flow(undo)	Alt-P	other any.problems(undo)	
 other flow(undo)	Alt-S	other settings(Settings; undo)	
 other flow(undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(undo)	Click row	other flow(TERMINALS; undo)	
+other flow(undo)	Click row	other flow(DISPLAY; undo)	
 other flow(undo)	Click tab	other looks(Looks; undo)	
 other flow(undo)	Ctrl-C	other left	exit 0
 other flow(undo)	Ctrl-F	other any.find(undo)	
@@ -4438,10 +4438,10 @@ other flow(undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other flow(undo) +unsaved	Ctrl-Z	other flow +unsaved	change
-other flow(undo) +unsaved	Down	other flow(NEW Terminal; undo) +unsaved	
+other flow(undo) +unsaved	Down	other flow(NEW Display; undo) +unsaved	
 other flow(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other flow(undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other flow(undo) +unsaved	PgUp	other flow(TERMINALS; undo) +unsaved	
+other flow(undo) +unsaved	PgUp	other flow(DISPLAY; undo) +unsaved	
 other flow(undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
 other flow(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other flow(undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
@@ -4453,7 +4453,7 @@ other flow.card(TERMINAL)	Click button	other flow.card.typing(TERMINAL)
 other flow.card(TERMINAL)	Ctrl-C	other left	exit 0
 other flow.card(TERMINAL)	Ctrl-F	other any.find	
 other flow.card(TERMINAL)	Enter	other flow.card.typing(TERMINAL)	
-other flow.card(TERMINAL)	Esc	other flow(TERMINALS)	
+other flow.card(TERMINAL)	Esc	other flow(DISPLAY)	
 other flow.card(TERMINAL)	F1	other any.about	
 other flow.card(TERMINAL)	Shrink	other any.too-small	
 other flow.card(TERMINAL)	e	other flow	
@@ -4464,7 +4464,7 @@ other flow.card(TERMINAL) +unsaved	Click button	other flow.card.typing(TERMINAL)
 other flow.card(TERMINAL) +unsaved	Ctrl-C	other left	exit 0
 other flow.card(TERMINAL) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow.card(TERMINAL) +unsaved	Enter	other flow.card.typing(TERMINAL) +unsaved	
-other flow.card(TERMINAL) +unsaved	Esc	other flow(TERMINALS) +unsaved	
+other flow.card(TERMINAL) +unsaved	Esc	other flow(DISPLAY) +unsaved	
 other flow.card(TERMINAL) +unsaved	F1	other any.about +unsaved	
 other flow.card(TERMINAL) +unsaved	Shrink	other any.too-small +unsaved	
 other flow.card(TERMINAL) +unsaved	e	other flow +unsaved	
@@ -4476,7 +4476,7 @@ other flow.card(TERMINAL; undo)	Ctrl-C	other left	exit 0
 other flow.card(TERMINAL; undo)	Ctrl-F	other any.find(undo)	
 other flow.card(TERMINAL; undo)	Ctrl-Z	other flow.card(TERMINAL) +unsaved	change
 other flow.card(TERMINAL; undo)	Enter	other flow.card.typing(TERMINAL; undo)	
-other flow.card(TERMINAL; undo)	Esc	other flow(TERMINALS; undo)	
+other flow.card(TERMINAL; undo)	Esc	other flow(DISPLAY; undo)	
 other flow.card(TERMINAL; undo)	F1	other any.about(undo)	
 other flow.card(TERMINAL; undo)	Shrink	other any.too-small(undo)	
 other flow.card(TERMINAL; undo)	e	other flow(undo)	
@@ -4488,7 +4488,7 @@ other flow.card(TERMINAL; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow.card(TERMINAL; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow.card(TERMINAL; undo) +unsaved	Ctrl-Z	other flow.card(TERMINAL) +unsaved	change
 other flow.card(TERMINAL; undo) +unsaved	Enter	other flow.card.typing(TERMINAL; undo) +unsaved	
-other flow.card(TERMINAL; undo) +unsaved	Esc	other flow(TERMINALS; undo) +unsaved	
+other flow.card(TERMINAL; undo) +unsaved	Esc	other flow(DISPLAY; undo) +unsaved	
 other flow.card(TERMINAL; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other flow.card(TERMINAL; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other flow.card(TERMINAL; undo) +unsaved	e	other flow(undo) +unsaved	

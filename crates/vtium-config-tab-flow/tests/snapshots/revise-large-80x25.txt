@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  ────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     This path is complete: [a] adds it.                               
+ NEW ROUTE    This path is complete: [a] adds it.                               
  ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐       ┏┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┓         ┌┄┄┄┄┄┄┄┄┄┄┄┄┐ 
  ┆ DP-1         ┆┅┳┅┅┅┅▶┇ gpu0                         ┇◀┅┳┅┅┅┅┅┅┆ Keyboard … ┆ 
  ┆ by its conn… ┆ ┇     ┇ look card0 · every VT        ┇  ┇      ┆ USB 1.1    ┆ 

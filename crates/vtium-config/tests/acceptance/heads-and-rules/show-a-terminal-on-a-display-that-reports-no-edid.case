@@ -47,7 +47,7 @@ at the path
 check screen shows "This path is complete"
 
 When
-12. Press a to add path.
+12. Press a to add route.
 Then
 check screen lacks "This is not a valid rule"
 at the new path

@@ -28,7 +28,7 @@ note The Flow tab lists the connected displays and input devices under PARTS. NE
 4. Highlight USB Keyboard.
 5. Press Space to pick.
 note NEW PATH now holds the display and the keyboard, and makes a new terminal for them.
-6. Press a to add path.
+6. Press a to add route.
 Then
 at the new path
 check draft display HDMI-A-1 reaches terminal-1

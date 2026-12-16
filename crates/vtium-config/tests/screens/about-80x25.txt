@@ -19,7 +19,7 @@
 ││            leaves the list. On bitmap or outline, on a class and on Active │
 ││            fonts itself, does nothing, since a whole group is too wide to  │
 ││            activate, and the action bar does not offer it there.           │
-││   [A]      Activates the fonts the configuration uses that are installed   │
+││            Let vtium use a font, color scheme, color map, shader or        │
 └└────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                            [q] Quit

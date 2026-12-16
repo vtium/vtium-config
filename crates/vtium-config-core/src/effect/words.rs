@@ -9,6 +9,17 @@
 
 use super::{Offer, Parts};
 
+/// What an install to a folder that `--configdir` names says, in Save's
+/// review, on Save's last screen and from `vtium config restore N
+/// --apply`: the fact first, then the folder vtium reads, the folder of
+/// [`vtium_settings::CONF_FILE`]. 75 characters, so it fits Save's review
+/// at 80 columns.
+pub fn elsewhere() -> String {
+    let conf = std::path::Path::new(vtium_settings::CONF_FILE);
+    let configdir = conf.parent().unwrap_or(conf).display();
+    format!("Console will not restart. vtium reads only the configuration in {configdir}.")
+}
+
 /// When each part of the install that `parts` describes takes effect, a
 /// line each, the longest 75 characters, so each fits Save's review at
 /// 80 columns.
@@ -23,7 +34,7 @@ use super::{Offer, Parts};
 pub fn takes_effect(parts: Parts) -> Vec<String> {
     let mut out = Vec::new();
     if !parts.system {
-        out.push("The vtium on each VT does not read this folder, so nothing restarts.".to_owned());
+        out.push(elsewhere());
         return out;
     }
     let read: Vec<&str> = [

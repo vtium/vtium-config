@@ -1,9 +1,9 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Add a display to finish this path.
+ NEW ROUTE    Add a display to finish this path.
  ╔═════════════════╗                 ╔══════════════════════════════╗              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐
- ║ Display         ║                 ║ Terminal                     ║◄┄┄┄┄┄┄┄┄┄┄┄┄┄┆ keyboard (by id) ┆
+ ║ Display         ║                 ║ Display group                ║◄┄┄┄┄┄┄┄┄┄┄┄┄┄┆ keyboard (by id) ┆
  ║ Choose… [Enter] ║                 ║ new: terminal-1              ║              ┆ id 046d:c31c     ┆
  ╚═════════════════╝                 ╚══════════════════════════════╝              └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘
 
@@ -15,11 +15,11 @@
  ║ Add display… [Enter] ║  │ in the terminal desk │  │ in the terminal desk │  │ in the terminal desk │
  ╚══════════════════════╝  └──────────────────────┘  └──────────────────────┘  └──────────────────────┘
 
- TERMINALS
- ╔═══════════════════════╗  ┌────────────────────────┐
- ║ Terminal              ║  │ Active terminal        │
- ║ Add terminal… [Enter] ║  │ the terminal on screen │
- ╚═══════════════════════╝  └────────────────────────┘
+ DISPLAY GROUPS
+ ╔════════════════════════════╗  ┌────────────────────────┐
+ ║ Display group              ║  │ Active terminal        │
+ ║ Add display group… [Enter] ║  │ the terminal on screen │
+ ╚════════════════════════════╝  └────────────────────────┘
 
  INPUTS
  ╔════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━┓  ┌───────────────┐  ┌────────────────┐  ┌───────────────┐
@@ -29,4 +29,4 @@
 
  Picked the keyboard. Now pick a display.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [e] Revise  [Esc] Clear  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [e] Revise  [Esc] Clear  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

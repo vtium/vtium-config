@@ -27,4 +27,4 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More      [q] Quit 
+ [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit 

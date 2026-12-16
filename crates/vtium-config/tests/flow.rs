@@ -461,10 +461,10 @@ fn restore_apply_installs_the_earlier_file_as_install_does() {
     assert_eq!(f.installed(), INSTALLED);
     // the folder --configdir names is not the system's, so nothing
     // restarts, and the install runs as the user
-    let effect = "The vtium on each VT does not read this folder, so nothing restarts.\n";
+    let effect = format!("{}\n", vtium_config_core::effect::words::elsewhere());
     let at = ran
         .out
-        .find(effect)
+        .find(&effect)
         .unwrap_or_else(|| panic!("{}", ran.out));
     let kept = ran
         .out
@@ -584,9 +584,10 @@ fn restore_apply_dry_run_installs_nothing() {
         ran.out
     );
     assert!(
-        ran.out.ends_with(
-            "The vtium on each VT does not read this folder, so nothing restarts.\nthe check passes; nothing was copied into the draft or installed (--dry-run)\n"
-        ),
+        ran.out.ends_with(&format!(
+            "{}\nthe check passes; nothing was copied into the draft or installed (--dry-run)\n",
+            vtium_config_core::effect::words::elsewhere()
+        )),
         "{}",
         ran.out
     );
@@ -662,8 +663,9 @@ fn restore_default_yes_installs_the_default_and_restore_brings_the_replaced_file
     assert_eq!(f.installed(), default);
     assert!(
         ran.out.contains(&format!(
-            "{}\nThe vtium on each VT does not read this folder, so nothing restarts.\n",
-            words::default_replaces("ROOT/etc/vtium.conf")
+            "{}\n{}\n",
+            words::default_replaces("ROOT/etc/vtium.conf"),
+            vtium_config_core::effect::words::elsewhere()
         )),
         "{}",
         ran.out

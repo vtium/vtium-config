@@ -22,4 +22,4 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this path  [.] More                           [q] Quit 
+ [Enter] Set  [e] Revise this route  [.] More                          [q] Quit 

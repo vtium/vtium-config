@@ -50,7 +50,7 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
 use vtium_config_core::ui::Message;
-use vtium_config_macro::{KeyPath, Macro, Parser, Step, failure_report};
+use vtium_config_macro::{Expectation, KeyPath, Macro, Parser, Step, failure_report};
 use vtium_config_widgets::frame::Mode;
 
 use crate::app::{App, Event};
@@ -124,8 +124,14 @@ pub enum Outcome {
     Playing,
     /// Every step passed.
     Passed,
-    /// A step failed: its line, and the report.
-    Failed { line: usize, report: String },
+    /// A step failed: its line, the report, and why, the part of the
+    /// report's first line that names no macro, which a fix's message row
+    /// shows.
+    Failed {
+        line: usize,
+        report: String,
+        why: String,
+    },
     /// A key from the terminal stopped the run before the step on `line`
     /// was done.
     Stopped { line: usize },
@@ -381,12 +387,36 @@ impl Player {
         }
     }
 
-    /// The step on `line` failed for `reason`: the report goes to the
-    /// debug folder, to standard output in headless play, and to the
-    /// message row in visible play.
+    /// The step on `line` failed for `reason`.
     fn fail(&mut self, app: &App, line: usize, step: &Step, reason: &str) -> Next {
+        let report = failure_report(&self.options.file, line, step, reason, &self.path);
+        self.failed(app, line, report, reason.to_owned())
+    }
+
+    /// The `Expect At` on `line`, the step `step`, expected the node
+    /// `expected` and found vtium-config at the node `at`. The report's
+    /// first line names both places as a person calls them, in place of
+    /// the step and a reason, and the keys' line follows it as for every
+    /// other step.
+    fn missed(&mut self, app: &App, line: usize, step: &Step, expected: &str, at: &str) -> Next {
+        let at = words::place(at);
+        let first = words::expected_at(&self.options.file, line, &words::place(expected), &at);
+        let report = failure_report(&self.options.file, line, step, "", &self.path);
+        let keys = report.split_once('\n').map_or("", |(_, keys)| keys);
+        self.failed(
+            app,
+            line,
+            [first.as_str(), keys].join("\n"),
+            words::is_on(&at),
+        )
+    }
+
+    /// The step on `line` failed, with the first lines of its report,
+    /// `report`, and `why`: the report and the screen go to the debug
+    /// folder, to standard output in headless play, and to the message
+    /// row in visible play.
+    fn failed(&mut self, app: &App, line: usize, mut report: String, why: String) -> Next {
         let screen = Screen::of(app).rows();
-        let mut report = failure_report(&self.options.file, line, step, reason, &self.path);
         report.push('\n');
         report.push_str(words::THE_SCREEN);
         report.push('\n');
@@ -399,7 +429,7 @@ impl Player {
         self.work.clear();
         self.current = None;
         let first = report.lines().next().unwrap_or_default().to_owned();
-        self.outcome = Outcome::Failed { line, report };
+        self.outcome = Outcome::Failed { line, report, why };
         if self.headless() {
             return Next::Leave(1);
         }
@@ -622,6 +652,12 @@ impl Player {
                 }
             }
             _ => {}
+        }
+        if let Step::Expect(expectation) = step {
+            let Expectation::At(node) = expectation;
+            return step::expect(app, expectation)
+                .err()
+                .map(|at| self.missed(app, line, step, node.as_str(), at));
         }
         match step::begin(app, step, &mut self.encoder) {
             Ok(work) => {

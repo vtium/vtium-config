@@ -5,16 +5,16 @@
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
-  Looks              │   [Space]       Picks the highlighted part into NEW PATH, or takes it out.   
-  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a path's card, a 
-  Settings           │                 template's part maker, or the list of other inputs.          
-  Help               │   [a]           Adds the path in NEW PATH to the configuration.              
-  Menus and Save     │   [e]           Takes the highlighted path out of the configuration into NEW 
-  Mouse              │                 PATH, to change it. On a box that is not a path, it says how 
-  Commands           │                 to choose one.                                               
-  About              │   [Esc]         Clears NEW PATH. If you were revising a path, the path       
-                     │                 leaves the configuration. While NEW PATH is empty, says that 
-                     │                 there is nothing to clear.                                   
+  Looks              │   [Space]       Picks the highlighted part into NEW ROUTE, or takes it out.  
+  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
+  Settings           │                 a template's part maker, or the list of other inputs.        
+  Help               │   [a]           Adds the route in NEW ROUTE to the configuration.            
+  Menus and Save     │   [e]           Takes the highlighted route out of the configuration into    
+  Mouse              │                 NEW ROUTE, to change it. On a box that is not a route, it    
+  Commands           │                 says how to choose one.                                      
+  About              │   [Esc]         Clears NEW ROUTE. If you were revising a route, the route    
+                     │                 leaves the configuration. While NEW ROUTE is empty, says     
+                     │                 that there is nothing to clear.                              
                      │   [Up]          Moves to the box above.                                      
                      │   [Down]        Moves to the box below.                                      
                      │   [Left]        Moves to the box before, and on to the line before.          
@@ -24,9 +24,9 @@
                      │   [PgUp]        Scrolls up by a window.                                      
                      │   [PgDn]        Scrolls down by a window.                                    
                      │   [d]           Reads the connected displays and input devices again.        
-                     │   [p]           Previews the complete path in NEW PATH on the console for 10 
-                     │                 seconds, then vtium goes back. [k] pressed there keeps the   
-                     │                 path, as [a] adds it. In another terminal it says that a     
+                     │   [p]           Previews the complete route in NEW ROUTE on the console for  
+                     │                 10 seconds, then vtium goes back. [k] pressed there keeps    
+                     │                 the route, as [a] adds it. In another terminal it says that  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -67,21 +67,21 @@
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             
-  Looks           │   [Space]       Picks the highlighted part into NEW PATH,   
+  Looks           │   [Space]       Picks the highlighted part into NEW ROUTE,  
   Flow            │                 or takes it out.                            
   Settings        │   [Enter]       Opens the highlighted box: a part's detail, 
-  Help            │                 a path's card, a template's part maker, or  
+  Help            │                 a route's card, a template's part maker, or 
   Menus and Save  │                 the list of other inputs.                   
-  Mouse           │   [a]           Adds the path in NEW PATH to the            
+  Mouse           │   [a]           Adds the route in NEW ROUTE to the          
   Commands        │                 configuration.                              
-  About           │   [e]           Takes the highlighted path out of the       
-                  │                 configuration into NEW PATH, to change it.  
-                  │                 On a box that is not a path, it says how to 
-                  │                 choose one.                                 
-                  │   [Esc]         Clears NEW PATH. If you were revising a     
-                  │                 path, the path leaves the configuration.    
-                  │                 While NEW PATH is empty, says that there is 
-                  │                 nothing to clear.                           
+  About           │   [e]           Takes the highlighted route out of the      
+                  │                 configuration into NEW ROUTE, to change it. 
+                  │                 On a box that is not a route, it says how   
+                  │                 to choose one.                              
+                  │   [Esc]         Clears NEW ROUTE. If you were revising a    
+                  │                 route, the route leaves the configuration.  
+                  │                 While NEW ROUTE is empty, says that there   
+                  │                 is nothing to clear.                        
                   │   [Up]          Moves to the box above.                     
                   │   [Down]        Moves to the box below.                     
 ────────────────────────────────────────────────────────────────────────────────
@@ -119,16 +119,16 @@
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
-  Looks              │   [Space]       Picks the highlighted part into NEW PATH, or takes it out.   
-  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a path's card, a 
-  Settings           │                 template's part maker, or the list of other inputs.          
-  Help               │   [a]           Adds the path in NEW PATH to the configuration.              
-  Menus and Save     │   [e]           Takes the highlighted path out of the configuration into NEW 
-  Mouse              │                 PATH, to change it. On a box that is not a path, it says how 
-  Commands           │                 to choose one.                                               
-  About              │   [Esc]         Clears NEW PATH. If you were revising a path, the path       
-                     │                 leaves the configuration. While NEW PATH is empty, says that 
-                     │                 there is nothing to clear.                                   
+  Looks              │   [Space]       Picks the highlighted part into NEW ROUTE, or takes it out.  
+  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
+  Settings           │                 a template's part maker, or the list of other inputs.        
+  Help               │   [a]           Adds the route in NEW ROUTE to the configuration.            
+  Menus and Save     │   [e]           Takes the highlighted route out of the configuration into    
+  Mouse              │                 NEW ROUTE, to change it. On a box that is not a route, it    
+  Commands           │                 says how to choose one.                                      
+  About              │   [Esc]         Clears NEW ROUTE. If you were revising a route, the route    
+                     │                 leaves the configuration. While NEW ROUTE is empty, says     
+                     │                 that there is nothing to clear.                              
                      │   [Up]          Moves to the box above.                                      
                      │   [Down]        Moves to the box below.                                      
                      │   [Left]        Moves to the box before, and on to the line before.          
@@ -138,9 +138,9 @@
                      │   [PgUp]        Scrolls up by a window.                                      
                      │   [PgDn]        Scrolls down by a window.                                    
                      │   [d]           Reads the connected displays and input devices again.        
-                     │   [p]           Previews the complete path in NEW PATH on the console for 10 
-                     │                 seconds, then vtium goes back. [k] pressed there keeps the   
-                     │                 path, as [a] adds it. In another terminal it says that a     
+                     │   [p]           Previews the complete route in NEW ROUTE on the console for  
+                     │                 10 seconds, then vtium goes back. [k] pressed there keeps    
+                     │                 the route, as [a] adds it. In another terminal it says that  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -181,21 +181,21 @@
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             
-  Looks           │   [Space]       Picks the highlighted part into NEW PATH,   
+  Looks           │   [Space]       Picks the highlighted part into NEW ROUTE,  
   Flow            │                 or takes it out.                            
   Settings        │   [Enter]       Opens the highlighted box: a part's detail, 
-  Help            │                 a path's card, a template's part maker, or  
+  Help            │                 a route's card, a template's part maker, or 
   Menus and Save  │                 the list of other inputs.                   
-  Mouse           │   [a]           Adds the path in NEW PATH to the            
+  Mouse           │   [a]           Adds the route in NEW ROUTE to the          
   Commands        │                 configuration.                              
-  About           │   [e]           Takes the highlighted path out of the       
-                  │                 configuration into NEW PATH, to change it.  
-                  │                 On a box that is not a path, it says how to 
-                  │                 choose one.                                 
-                  │   [Esc]         Clears NEW PATH. If you were revising a     
-                  │                 path, the path leaves the configuration.    
-                  │                 While NEW PATH is empty, says that there is 
-                  │                 nothing to clear.                           
+  About           │   [e]           Takes the highlighted route out of the      
+                  │                 configuration into NEW ROUTE, to change it. 
+                  │                 On a box that is not a route, it says how   
+                  │                 to choose one.                              
+                  │   [Esc]         Clears NEW ROUTE. If you were revising a    
+                  │                 route, the route leaves the configuration.  
+                  │                 While NEW ROUTE is empty, says that there   
+                  │                 is nothing to clear.                        
                   │   [Up]          Moves to the box above.                     
                   │   [Down]        Moves to the box below.                     
 ────────────────────────────────────────────────────────────────────────────────

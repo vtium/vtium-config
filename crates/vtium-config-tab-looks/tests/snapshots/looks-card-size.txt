@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                      used by the terminal desk 
+ big                                                          The display group desk uses this look 
                                                                                                     
    Name           big                                                                               
    Font set       proof                                                                             
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big                                                  used by the terminal desk 
+ big                                      The display group desk uses this look 
                                                                                 
    Name           big                                                           
    Font set       proof                                                         
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0                                                                    used by the terminal gpu0 
+ card0                                                        The display group gpu0 uses this look 
                                                                                                     
    Name           card0                                                                             
    Font set       proof                                                                             
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0                                                used by the terminal gpu0 
+ card0                                    The display group gpu0 uses this look 
                                                                                 
    Name           card0                                                         
    Font set       proof                                                         

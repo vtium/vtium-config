@@ -147,7 +147,7 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
         assert!(head.ends_with(" · 1 color scheme change"), "{head}");
         let at = lines
             .iter()
-            .position(|l| l == " Color schemes it changes")
+            .position(|l| l == " Color schemes that Save changes")
             .unwrap_or_else(|| panic!("no schemes in {lines:#?}"));
         assert_eq!(
             lines.get(at + 1).map(String::as_str),
@@ -249,7 +249,10 @@ fn the_review_of_a_save_to_another_directory_offers_no_restart() {
     shared.installs.target = std::path::PathBuf::from("/srv/tries/vtium.conf");
     assert_eq!(
         takes_effect(&shared),
-        [" The vtium on each VT does not read this folder, so nothing restarts."]
+        [format!(
+            " {}",
+            vtium_config_core::effect::words::elsewhere()
+        )]
     );
 }
 
@@ -310,12 +313,12 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
         assert!(
             !lines
                 .iter()
-                .any(|l| l == " Fonts it activates or deactivates"),
+                .any(|l| l == " Fonts that Save activates or deactivates"),
             "{lines:#?}"
         );
         let at = lines
             .iter()
-            .position(|l| l == " Color schemes it activates or deactivates")
+            .position(|l| l == " Color schemes that Save activates or deactivates")
             .unwrap_or_else(|| panic!("no activations in {lines:#?}"));
         assert_eq!(
             lines.get(at + 1),
@@ -379,20 +382,20 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
         assert!(
             !lines
                 .iter()
-                .any(|l| l == " Fonts it activates or deactivates"),
+                .any(|l| l == " Fonts that Save activates or deactivates"),
             "{lines:#?}"
         );
         for (heading, first) in [
             (
-                " Pointer themes it activates or deactivates",
+                " Pointer themes that Save activates or deactivates",
                 "/usr/share/icons/Test-Theme",
             ),
             (
-                " Color maps it activates or deactivates",
+                " Color maps that Save activates or deactivates",
                 "/etc/vtium/looks/test-map.cube",
             ),
             (
-                " Shaders it activates or deactivates",
+                " Shaders that Save activates or deactivates",
                 "/etc/vtium/looks/test-crt.vtshader",
             ),
         ] {
@@ -527,7 +530,9 @@ fn save_names_the_file_it_saves_under_a_configdir() {
             review.contains("┌ Save to /home/me/try/vtium.conf "),
             "{review}"
         );
-        assert!(!review.contains("/etc/vtium"), "{review}");
+        // the review names the folder vtium reads, and never the
+        // system's file as the one it saves
+        assert!(!review.contains(vtium_settings::CONF_FILE), "{review}");
         assert!(
             done.starts_with("Saved /home/me/try/vtium.conf: 1 change."),
             "{done}"
