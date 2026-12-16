@@ -11,7 +11,7 @@
    If its display is unplugged │ ○ vt-console   │ns
    Switch on Enter             │ ○ builtin      │
                                └────────────────┘
-   Press [e] to revise this route and change its parts.
+   Press [e] to edit this route.
 
  WHAT THIS DISPLAY GROUP DRAWS
    Font set proof  →  look big  →  All displays

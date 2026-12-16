@@ -12,7 +12,7 @@
  Save applies a n│ ○ vtium-builtin, built in │ce.
                  └───────────────────────────┘
  Fonts by role                                                 ○ not all active
-   Text           JetBrains Mono                   ✗ missing  [Enter] says why
+   Text           JetBrains Mono                   ✗ missing  [Enter] Details
 
 
 

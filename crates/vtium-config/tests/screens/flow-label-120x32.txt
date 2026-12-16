@@ -3,7 +3,7 @@
  Flow › keyboard
 
  INPUT PART  keyboard
-   Label     Left desk_                 [Enter] keeps it; blank removes it
+   Label     Left desk_                 [Enter] Accept   Leave blank to remove
 
  CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one
    ○ All keyboards        every keyboard, connected now or later
