@@ -686,7 +686,7 @@ fn new_path_s_card_names_the_terminal_and_sets_its_vts() {
                 edit_words::NEW_TERMINAL,
                 edit_words::NAME,
                 edit_words::VTS,
-                "terminal-",
+                "display-group-",
                 "[Space]",
             ] {
                 assert!(text.contains(must), "{must}\n{text}");
