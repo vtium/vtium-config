@@ -5,10 +5,10 @@
                                                                                                     
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder                            
    Kind        OpenType, outline, proportional · belongs to color emoji                             
-               Proportional: text in this font looks uneven, because the console draws each         
-               character in its own grid cell.                                                      
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
    Covers      3000 characters, and no script in full                                               
-   Sizes       any size, because the font has outlines                                              
+   Sizes       any size because the font has outlines                                               
    State       ○ not active · fails trust                                                           
    Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and 
                only root may own it.                                                                
@@ -67,10 +67,10 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
                                                                                 
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder        
    Kind        OpenType, outline, proportional · belongs to color emoji         
-               Proportional: text in this font looks uneven, because the console
+               Proportional: text in this font looks uneven because the console 
                draws each character in its own grid cell.                       
    Covers      3000 characters, and no script in full                           
-   Sizes       any size, because the font has outlines                          
+   Sizes       any size because the font has outlines                           
    State       ○ not active · fails trust                                       
    Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file       
                belongs to user 1000, and only root may own it.                  
@@ -119,10 +119,10 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
                                                                                                     
    File        /usr/local/share/fonts/Local-0013.ttf   system folder                                
    Kind        OpenType, outline, proportional · belongs to box drawing                             
-               Proportional: text in this font looks uneven, because the console draws each         
-               character in its own grid cell.                                                      
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
    Covers      3000 characters: Malayalam, Sinhala                                                  
-   Sizes       any size, because the font has outlines                                              
+   Sizes       any size because the font has outlines                                               
    State       ○ not active · fails trust                                                           
    Trust       fails: /usr/local/share/fonts/Local-0013.ttf: the file belongs to user 1000, and only
                root may own it.                                                                     
@@ -181,10 +181,10 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................
                                                                                 
    File        /usr/local/share/fonts/Local-0013.ttf   system folder            
    Kind        OpenType, outline, proportional · belongs to box drawing         
-               Proportional: text in this font looks uneven, because the console
+               Proportional: text in this font looks uneven because the console 
                draws each character in its own grid cell.                       
    Covers      3000 characters: Malayalam, Sinhala                              
-   Sizes       any size, because the font has outlines                          
+   Sizes       any size because the font has outlines                           
    State       ○ not active · fails trust                                       
    Trust       fails: /usr/local/share/fonts/Local-0013.ttf: the file belongs to
                user 1000, and only root may own it.                             

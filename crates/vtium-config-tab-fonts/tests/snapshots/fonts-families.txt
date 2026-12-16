@@ -7,7 +7,7 @@
    ▾ Monospace                    6 fonts · 2 active          │ folder  /usr/share/fonts/noto       
      ▸ Cullet Mono                ● active · Regular · 1 file │ kind    outline, proportional       
      ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ Proportional: text in this font     
-     ▾ Liberation Mono            ○ not active · Regular Bold…│ looks uneven, because the console   
+     ▾ Liberation Mono            ○ not active · Regular Bold…│ looks uneven because the console    
        Regular  LiberationMono-R… ○ not active                │ draws each character in its own     
        Bold  LiberationMono-Bold… ○ not active                │ grid cell.                          
        Italic  LiberationMono-It… ○ not active                │ covers  Latin                       
@@ -69,7 +69,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
      ▾ Liberation Mono    ○ not active · Regular …│ folder  /usr/share/fonts/n… 
        Regular  Liberati… ○ not active            │ kind    outline, proportio… 
        Bold  LiberationM… ○ not active            │ Proportional: text in this  
-       Italic  Liberatio… ○ not active            │ font looks uneven, because  
+       Italic  Liberatio… ○ not active            │ font looks uneven because   
        Bold Italic  Libe… ○ not active            │ the console draws each      
    ▸ Sans serif           1 font · 0 active       │ character in its own grid   
    ▾ Serif                3 fonts · 0 active      │ cell.                       
