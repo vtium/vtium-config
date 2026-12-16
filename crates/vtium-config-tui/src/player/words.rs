@@ -387,7 +387,7 @@ pub fn scratch_font(source: &Path) -> String {
 
 /// A Save on a scratch copy whose draft `name` is missing.
 pub fn scratch_no_draft(name: &str) -> String {
-    format!("The scratch copy holds no draft {name}.")
+    format!("Draft {name} is missing from the scratch copy.")
 }
 
 /// A Save on a scratch copy whose draft `name` the check refuses, with

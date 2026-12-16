@@ -112,19 +112,19 @@ pub fn removal_marked(name: &str) -> String {
 /// What the message line says after `r` takes a font set's mark for
 /// removal back.
 pub fn removal_taken_back(name: &str) -> String {
-    format!("The font set {name} stays. Save no longer removes the font set.")
+    format!("Canceled removal of font set {name}. Saving will keep it.")
 }
 
 /// What the message line says after `r` on a font set only the
 /// configuration adds, which takes it back out.
 pub fn new_set_taken_back(name: &str) -> String {
-    format!("The configuration no longer holds the new font set {name}.")
+    format!("Removed the new font set {name} from the configuration.")
 }
 
 /// Why `r` cannot remove a font set that ships with vtium, on the message
 /// line. F1 opens the refusal of `remove-frit`, which names the set's file.
 pub fn cannot_remove_shipped_set(name: &str) -> String {
-    format!("You cannot remove {name}, which ships with vtium. [F1] says more.")
+    format!("Cannot remove {name}, which comes with vtium. [F1] Details")
 }
 
 /// Why `r` cannot remove a font set that is neither installed nor added.
@@ -265,8 +265,8 @@ pub const ABOUT_FONT_SETS: [&str; 11] = [
     "Scripts: fonts for writing systems that the text font lacks, such as Arabic or Han. A font set can hold more than one.",
     "Symbols and icons: a Nerd Fonts or Powerline font for the icons that shell prompts draw.",
     "Emoji: a color emoji font.",
-    "Fallback: any font. vtium tries the fallback last, for the characters that no other font has.",
-    "Name: the font set's name. An empty name takes the name of the text font.",
+    "Fallback: any font. Used last for characters missing from all other fonts.",
+    "Name: the font set name. Leave blank to use the text font's name.",
     "",
     "A role's list shows only the active fonts that fit the role. To use another font, activate the font on the Fonts tab, or pick Other… and type the font's family. Add this font set adds the font set to the configuration as one change. Save installs the font set.",
 ];
@@ -321,7 +321,7 @@ pub fn scheme_taken(name: &str) -> String {
 
 /// Why a scheme cannot be copied.
 pub fn cannot_copy(name: &str) -> String {
-    format!("vtium-config cannot read or copy {name}. [Enter] says why.")
+    format!("Cannot read or copy {name}. [Enter] Details")
 }
 
 /// Why a built-in or shipped scheme cannot be renamed.
@@ -409,7 +409,7 @@ pub fn scheme_kept(name: &str) -> String {
 
 /// What the message line says after Remove takes a mark back.
 pub fn scheme_removal_taken_back(name: &str) -> String {
-    format!("The color scheme {name} stays. Save no longer removes the scheme.")
+    format!("Canceled removal of color scheme {name}. Saving will keep it.")
 }
 
 /// The naming pane's title while a new color scheme is named.
@@ -478,7 +478,7 @@ pub const NAME_ON_EDIT: &str =
 /// What the message line says when the form on a font set of your own
 /// closes on its last row with nothing changed, which writes nothing.
 pub fn set_unchanged(name: &str) -> String {
-    format!("No change to the font set {name}. vtium-config writes nothing.")
+    format!("Font set {name} is unchanged. No files written.")
 }
 
 /// The name of the change that writes an edited font set.

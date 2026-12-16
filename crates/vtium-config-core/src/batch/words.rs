@@ -40,7 +40,7 @@ pub fn needs_paths(command: &str) -> String {
 pub const DRY_RUN_OR_INSTALL: &str = "give --dry-run or --install, not both";
 
 /// `active` given an argument.
-pub const ACTIVE_TAKES_NONE: &str = "active takes no argument";
+pub const ACTIVE_TAKES_NONE: &str = "active takes no arguments";
 
 /// The state of the built-in font, in `active`'s third column and the tabs.
 pub const ALWAYS_ACTIVE: &str = "always active";
@@ -115,11 +115,11 @@ pub fn too_long(kib: usize, len: usize) -> String {
 
 /// The line after the reasons a change was refused.
 pub fn nothing_changed(name: &str) -> String {
-    format!("Nothing changed: draft {name} keeps its active resources.")
+    format!("No changes made. The same resources are active in draft {name}.")
 }
 
 /// The last line of `activate` or `deactivate` with `--dry-run`.
-pub const DRY_RUN_SAVED_NOTHING: &str = "vtium-config changed nothing (--dry-run)";
+pub const DRY_RUN_SAVED_NOTHING: &str = "Dry run only. vtium-config made no changes (--dry-run).";
 
 /// `activate` of the built-in font.
 pub const BUILT_IN_ALWAYS_ACTIVE: &str = "The built-in font is always active.";
@@ -223,7 +223,7 @@ pub const BATCH_FILE_TURNS_OFF: &str = "a line of batch.conf turns off this reso
 /// table.
 pub fn no_mount_table(path: &str, e: &dyn std::fmt::Display) -> String {
     format!(
-        "{path}: vtium-config cannot check this file, because vtium-config cannot read the mount table: {e}."
+        "{path}: vtium-config cannot check this file because it cannot read the mount table: {e}."
     )
 }
 

@@ -79,7 +79,7 @@ pub const UNREADABLE: &str = "Cannot be read";
 /// mount table, which the trust rule needs.
 pub fn no_mount_table(e: &dyn std::fmt::Display) -> String {
     format!(
-        "vtium-config cannot judge the font files, because vtium-config cannot read the mount table: {e}."
+        "vtium-config cannot check the font files because it cannot read the mount table: {e}."
     )
 }
 

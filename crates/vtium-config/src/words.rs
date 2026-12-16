@@ -27,13 +27,13 @@ pub const TRY_HELP: &str = "Try vtium-config --help.";
 /// The binary cannot close the descriptors it inherited on exec, with
 /// the error `e`, so it runs no command.
 pub fn cannot_start_safely(e: &dyn Display) -> String {
-    format!("runs no command: cannot mark its inherited file descriptors close-on-exec: {e}")
+    format!("cannot run the command safely because inherited file descriptors could not be marked close-on-exec: {e}")
 }
 
 /// As root, the path or program option `option` is refused.
 pub fn option_as_root(option: &str) -> String {
     format!(
-        "{option} does not work as root. As root, vtium-config reads and writes only /etc/vtium and its font set folder. As root, vtium-config checks files only with the vtium program that it was built with."
+        "{option} is unavailable when running as root. In this mode, vtium-config reads and writes only /etc/vtium and its font set folder. vtium-config checks files only with the version of vtium it was built with."
     )
 }
 
@@ -41,22 +41,22 @@ pub fn option_as_root(option: &str) -> String {
 /// another program is refused.
 pub fn internal_step_as_root(arg: &str) -> String {
     format!(
-        "{arg} does not work as root. {arg} is an internal step of the full-screen tool. The full-screen tool runs as your user."
+        "{arg} is reserved for the full-screen tool, which must run under your user account. You cannot use {arg} as root."
     )
 }
 
 /// As root, `tui` and `new-frit` alone, which open the TUI, are refused.
-pub const TUI_NOT_AS_ROOT: &str = "do not open the full-screen tool as root. Run vtium config as yourself. vtium config asks for sudo when it installs a file.";
+pub const TUI_NOT_AS_ROOT: &str = "Run vtium config under your regular user account. The full-screen tool uses sudo when installing files.";
 
 /// As root, the TUI refuses to start, should it be reached past the
 /// command line's own refusal.
-pub const START_NOT_AS_ROOT: &str = "do not open the full-screen tool as root. Run vtium-config as yourself. vtium-config asks for sudo when it installs a file.";
+pub const START_NOT_AS_ROOT: &str = "Run vtium-config under your regular user account. The full-screen tool uses sudo when installing files.";
 
 /// As root, the command `command`, which reads files the user names or
 /// starts the glyph helper, is refused.
 pub fn command_as_root(command: &str) -> String {
     format!(
-        "run vtium config {command} as yourself, not as root. The command needs no root. As root, the command could read files that only you should choose."
+        "Run vtium config {command} under your regular user account. This command needs no special privileges. Running it as root could give it access to files only you should choose."
     )
 }
 
@@ -80,15 +80,15 @@ pub fn unknown_option(option: &str) -> String {
 /// A usage error: `command`, `new-frit`, with nothing after it opens the
 /// TUI, so it needs a terminal.
 pub fn fonts_away_from_terminal(command: &str) -> String {
-    format!("without a terminal, {command} needs FONT..., --from FILE or --template")
+    format!("Without a terminal, {command} requires FONT..., --from FILE, or --template")
 }
 
 /// A usage error: `tui` with an argument that is not one of its options.
-pub const TUI_TAKES_NO_ARGUMENT: &str = "tui takes no argument";
+pub const TUI_TAKES_NO_ARGUMENT: &str = "tui takes no arguments";
 
 /// A usage error: `tui` away from a terminal, with no macro to play.
 pub const TUI_NEEDS_TERMINAL: &str =
-    "tui needs a terminal. Without a terminal, give tui --macro FILE to play a macro.";
+    "tui requires a terminal. To run a macro without a terminal, use tui --macro FILE.";
 
 /// A usage error: a command of the flow's that reached the command line's
 /// last arm, which only works on the draft.
@@ -96,7 +96,7 @@ pub const WORKS_ON_DRAFT: &str = "this command works on the draft";
 
 /// A usage error of `tui`: the option `option` is given twice.
 pub fn given_twice(option: &str) -> String {
-    format!("{option} is given twice")
+    format!("duplicate option {option}")
 }
 
 /// A usage error of `tui`: `other` is none of its options.
@@ -105,16 +105,16 @@ pub fn tui_takes(other: &str) -> String {
 }
 
 /// A usage error of `tui`: `--live` with no macro to play.
-pub const LIVE_NEEDS_MACRO: &str = "--live needs --macro FILE, the macro that --live plays";
+pub const LIVE_NEEDS_MACRO: &str = "--live requires --macro FILE to specify the macro to run";
 
 /// A usage error of `tui`: `--macro-debug` with no macro to play.
-pub const DEBUG_NEEDS_MACRO: &str = "--macro-debug needs --macro";
+pub const DEBUG_NEEDS_MACRO: &str = "--macro-debug requires --macro";
 
 /// A live macro run refused because the switch `key` is off in the
 /// vtium.conf at `conf`.
 pub fn live_runs_off(key: &str, conf: &Path) -> String {
     let conf = conf.display();
-    format!("live macro runs are off on this machine: {key} is off in {conf}.")
+    format!("Live macros are disabled because {key} is off in {conf}.")
 }
 
 /// Why a vtium.conf that fails its check fails it, when the check names
@@ -126,7 +126,7 @@ pub const CANNOT_BE_READ: &str = "vtium-config cannot read the file";
 pub fn live_runs_unknown(conf: &Path, why: &str, key: &str) -> String {
     let conf = conf.display();
     format!(
-        "live macro runs are off: {conf} fails its check ({why}). vtium-config cannot know whether {key} allows live runs."
+        "Live macros are disabled. Validation failed for {conf} ({why}), so vtium-config cannot verify that {key} allows live macros."
     )
 }
 
@@ -135,7 +135,7 @@ pub fn live_runs_unknown(conf: &Path, why: &str, key: &str) -> String {
 /// below say the way back.
 pub fn start_too_small(cols: u16, rows: u16, need_cols: u16, need_rows: u16) -> String {
     format!(
-        "did not start and changed nothing. This terminal is {cols}×{rows}, and vtium-config needs at least {need_cols}×{need_rows}."
+        "Terminal too small ({cols}×{rows}). vtium-config requires at least {need_cols}×{need_rows}. No changes made."
     )
 }
 
@@ -186,15 +186,15 @@ pub fn cannot_read_macro(path: &Path, e: &dyn Display) -> String {
 }
 
 /// A usage error of `preview`: `--size` without a size from 1 to 96.
-pub const PREVIEW_SIZE_RANGE: &str = "preview's --size takes 1 to 96 points";
+pub const PREVIEW_SIZE_RANGE: &str = "preview --size must be between 1 and 96 points";
 
 /// A usage error of `preview`: the option `option` is not one it takes.
 pub fn preview_no_option(option: &str) -> String {
-    format!("preview has no option {option}")
+    format!("unknown option for preview: {option}")
 }
 
 /// A usage error of `preview`: no font named.
-pub const PREVIEW_NEEDS_FONT: &str = "preview needs at least one font";
+pub const PREVIEW_NEEDS_FONT: &str = "preview requires at least one font";
 
 /// The size field of a line of `preview`: `points` points.
 pub fn points(points: u32) -> String {

@@ -24,7 +24,7 @@ pub fn bad_name(scheme: &str) -> String {
 
 /// Why the scheme `scheme` cannot be removed.
 pub fn nothing_to_remove(scheme: &str) -> String {
-    format!("Nothing to remove: no color scheme of your own has the name {scheme}.")
+    format!("No personal color scheme named {scheme} to remove.")
 }
 
 /// Why the install refuses the scheme `scheme`, whose line `line` the
@@ -82,7 +82,7 @@ pub fn folder_refused(
 /// folder above it exists.
 pub fn no_folder_above(above: &dyn std::fmt::Display, path: &dyn std::fmt::Display) -> String {
     format!(
-        "The install cannot make the color scheme folder {path}, because the folder {above} does not exist."
+        "Cannot create the color scheme folder {path}. The parent folder {above} does not exist."
     )
 }
 

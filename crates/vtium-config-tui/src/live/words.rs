@@ -47,7 +47,7 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
             "At start, vtium-config asks this terminal what kind of terminal it is. vtium-config waits at most one second for the answers.",
         ),
         Live::NotVtium => (
-            "Use is off: this terminal is not a vtium console. [F1] says more.",
+            "Use requires a vtium console. This terminal is not one. [F1] Details",
             "Only a vtium console switches its font when vtium-config asks. You can still change looks and save them. When you save, the console takes the saved looks and the fonts that you activate. To use a look at once, run vtium-config on the vtium console.",
         ),
         Live::OpsOff => (
@@ -93,7 +93,7 @@ pub fn look_of(look: &str, font: &str) -> String {
 /// has not changed the console's font since it started or last saved, so
 /// there is nothing to put back.
 pub const NOTHING_TO_PUT_BACK: &str =
-    "Nothing to put back: vtium-config has not changed the console's font.";
+    "The console font is unchanged. There is nothing to restore.";
 
 /// The line once the console shows `font` again after Use went back.
 pub fn put_back(font: &str) -> Message {
@@ -115,7 +115,7 @@ pub fn asking(what: &str) -> String {
 pub fn not_kept(look: &str, font: &str) -> Message {
     let font = shown(font);
     Message {
-        line: format!("The console shows {font} again. The draft keeps {look}, not saved."),
+        line: format!("Restored {font} on the console. The draft still has unsaved look {look}."),
         more: None,
     }
 }
@@ -140,7 +140,7 @@ pub fn use_step(look: &str, group: &str) -> String {
 /// the look.
 pub fn no_head() -> Message {
     Message {
-        line: "Use cannot tell which display group this console shows. [F1] says more.".to_owned(),
+        line: "Use cannot identify this console's display group. [F1] Details".to_owned(),
         more: Some(
             "The configuration has several display groups. vtium did not say which display group this console belongs to. Give the look to a display group on the Flow tab's card. Then save."
                 .to_owned(),
@@ -153,7 +153,7 @@ pub fn no_head() -> Message {
 pub fn kept_its_font(kept: &str, tried: &str) -> Message {
     let (kept, tried) = (shown(kept), shown(tried));
     Message {
-        line: format!("The console kept {kept} and did not take {tried}. [F1] says more."),
+        line: format!("The console rejected {tried} and kept {kept}. [F1] Details"),
         more: Some(
             "The console takes only fonts that root installed in the console's font folders and that pass the trust rule. The console's log names the test that the font failed."
                 .to_owned(),
@@ -186,7 +186,7 @@ pub fn size_kept(font: &str, points: u32) -> Message {
 /// Use sends: it left the trial's query unanswered.
 pub fn older_console() -> Message {
     Message {
-        line: "The console on this VT runs an older vtium. [F1] says how to restart vtium.".to_owned(),
+        line: "This VT runs an older version of vtium. [F1] Restart instructions".to_owned(),
         more: Some(
             "The console still runs vtium from before an update. That version of vtium does not know how vtium-config uses looks. To use looks, restart the console: log out and in again. Or press [Ctrl+S] Save and answer [y] to restart vtium on this VT."
                 .to_owned(),
@@ -248,7 +248,7 @@ pub fn use_after_save(name: &str) -> Message {
 /// in the look `u` would use, with the rest of what the check says,
 /// `more`.
 pub fn check_problem(text: &str, more: Option<&str>) -> Message {
-    let fix = "[Alt+P] Problems shows the problem with its [f] Fix.";
+    let fix = "Press [Alt+P] to open Problems and see the suggested fix [f].";
     Message {
         line: format!("Use waits for you to fix a problem: {text}"),
         more: Some(match more {
@@ -301,7 +301,7 @@ pub fn asks_root(look: &str, n: usize) -> Message {
 pub fn not_granted(look: &str, why: &str) -> Message {
     Message {
         line: format!(
-            "Nothing changed: root did not let the console try the look {look}. [F1] says why."
+            "Look {look} was not authorized for a live trial. No changes made. [F1] Details"
         ),
         more: Some(why.to_owned()),
     }
@@ -312,9 +312,9 @@ pub fn not_granted(look: &str, why: &str) -> Message {
 /// own folders.
 pub fn font_untrusted(look: &str, font: &str, check: &str, own: bool) -> Message {
     let line = if own {
-        format!("Use cannot draw the look {look}: {font} is in your own folder. [F1] says more.")
+        format!("Use requires a trusted font. {font} for {look} is in your folder. [F1] Details")
     } else {
-        format!("Use cannot draw the look {look}: {font} fails the trust rule. [F1] says why.")
+        format!("Cannot use look {look}. Font {font} failed the trust check. [F1] Details")
     };
     Message {
         line,
@@ -328,11 +328,11 @@ pub fn font_untrusted(look: &str, font: &str, check: &str, own: bool) -> Message
 pub fn devices(came: &[String], went: &[String]) -> Message {
     let (connected, disconnected) = (came.join(", "), went.join(", "));
     let line = match (came.is_empty(), went.is_empty()) {
-        (true, true) => "Read devices again: no device came or went.".to_owned(),
-        (false, true) => format!("Read devices again: connected {connected}."),
-        (true, false) => format!("Read devices again: disconnected {disconnected}."),
+        (true, true) => "Device scan complete. No devices connected or disconnected since the last scan.".to_owned(),
+        (false, true) => format!("Device scan complete. Newly connected devices: {connected}."),
+        (true, false) => format!("Device scan complete. Disconnected devices: {disconnected}."),
         (false, false) => {
-            format!("Read devices again: connected {connected}; disconnected {disconnected}.")
+            format!("Device scan complete. Connected: {connected}. Disconnected: {disconnected}.")
         }
     };
     Message { line, more: None }
@@ -342,16 +342,16 @@ pub fn devices(came: &[String], went: &[String]) -> Message {
 /// with how many font files `came` and `went` since they were read last.
 pub fn fonts_read(came: usize, went: usize) -> Message {
     let line = match (came, went) {
-        (0, 0) => "Read fonts again: no font file came or went.".to_owned(),
-        (1, 0) => "Read fonts again: 1 font file is new.".to_owned(),
-        (came, 0) => format!("Read fonts again: {came} font files are new."),
-        (0, 1) => "Read fonts again: 1 font file is gone.".to_owned(),
-        (0, went) => format!("Read fonts again: {went} font files are gone."),
-        (1, 1) => "Read fonts again: 1 font file is new, and 1 is gone.".to_owned(),
-        (1, went) => format!("Read fonts again: 1 font file is new, and {went} are gone."),
-        (came, 1) => format!("Read fonts again: {came} font files are new, and 1 is gone."),
+        (0, 0) => "Font scan complete. No files added or removed.".to_owned(),
+        (1, 0) => "Font scan complete. 1 file added.".to_owned(),
+        (came, 0) => format!("Font scan complete. {came} files added."),
+        (0, 1) => "Font scan complete. 1 file removed.".to_owned(),
+        (0, went) => format!("Font scan complete. {went} files removed."),
+        (1, 1) => "Font scan complete. 1 file added, 1 removed.".to_owned(),
+        (1, went) => format!("Font scan complete. 1 file added, {went} removed."),
+        (came, 1) => format!("Font scan complete. {came} files added, 1 removed."),
         (came, went) => {
-            format!("Read fonts again: {came} font files are new, and {went} are gone.")
+            format!("Font scan complete. {came} files added, {went} removed.")
         }
     };
     Message { line, more: None }
@@ -457,7 +457,7 @@ pub fn install_only(name: &str) -> Message {
 /// The line when the font is already installed with the same bytes.
 pub fn system_font_identical(target: &str) -> Message {
     Message {
-        line: format!("Nothing to do: {target} already holds this font."),
+        line: format!("This font is already installed at {target}."),
         more: None,
     }
 }
@@ -465,7 +465,7 @@ pub fn system_font_identical(target: &str) -> Message {
 /// The line when the install of a system font failed, and why.
 pub fn system_font_failed(why: &str) -> Message {
     Message {
-        line: "vtium-config did not install the font. [F1] says why.".to_owned(),
+        line: "Font installation failed. [F1] Details".to_owned(),
         more: Some(why.to_owned()),
     }
 }
@@ -524,7 +524,7 @@ pub fn use_lacks(look: &str, set: &str, fonts: &[String]) -> String {
         }
         _ => {
             let font = fonts.join(", ");
-            format!("Font set {set} names {font}, which is not installed. Use {look} anyway?")
+            format!("Font {font} in font set {set} is not installed. Use {look} anyway?")
         }
     }
 }

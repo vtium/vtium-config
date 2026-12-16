@@ -35,7 +35,7 @@ fn with_more(text: String, more: String) -> Message {
 /// none is connected.
 fn display_words((w, h): (u32, u32), assumed: bool) -> String {
     if assumed {
-        format!("an assumed {w}×{h} display, because none is connected")
+        format!("an assumed {w}×{h} display because none is connected")
     } else {
         format!("this {w}×{h} display")
     }
@@ -224,7 +224,7 @@ pub const LOOK_NO_PICTURES: &str = "Pictures need a terminal with kitty graphics
 /// What F1 opens behind [`LOOK_NO_PICTURES`]: what the preview shows in
 /// place of the picture, what the picture needs, and that a Save, which
 /// reloads the running consoles, applies a size.
-pub const LOOK_NO_PICTURES_MORE: &str = "The preview is the sample in the console's current font and size, because this console shows no pictures. A picture of the look in its font set, size and color scheme needs a terminal that draws kitty graphics. Save applies a new size to the consoles at once.";
+pub const LOOK_NO_PICTURES_MORE: &str = "This console cannot display images, so the preview uses the current console font and size. To preview the look's font set, size, and color scheme, use a terminal that supports kitty graphics. Saving applies the new size to the consoles immediately.";
 
 /// The line beside the console's own preview of the font set `name`,
 /// which only the document adds. The console reads only installed font
@@ -237,7 +237,7 @@ pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
         ""
     };
     with_more(
-        format!("The font set {name} is not saved yet. [Ctrl+S] Save installs it."),
+        format!("Font set {name} is unsaved. Press [Ctrl+S] to save and install it."),
         format!(
             "The console draws this sample in its current font. The font set {name} is in the document and is not saved yet. After [Ctrl+S] Save installs the font set, [u] can use a look with that font set.{size}"
         ),
@@ -246,11 +246,11 @@ pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
 
 /// The Effects tab's line where this terminal shows no pictures.
 pub const EFFECT_NO_PICTURES: &str =
-    "vtium-config cannot show effects here, because this terminal shows no pictures.";
+    "This terminal cannot display images, so effects cannot be previewed here.";
 
 /// The Effects tab's line where no font can be read.
 pub const EFFECT_NO_FONT: &str =
-    "vtium-config cannot draw the preview, because vtium-config can read none of the fonts.";
+    "Cannot display the preview. vtium-config could not read any of the fonts.";
 
 /// The Effects tab's line where the picture has no room.
 pub const EFFECT_NO_ROOM: &str = "The terminal is too small to show the preview.";
@@ -259,16 +259,16 @@ pub const EFFECT_NO_ROOM: &str = "The terminal is too small to show the preview.
 pub const EFFECT_NOT_DRAWN: &str = "vtium-config cannot draw the preview of this effect.";
 
 /// The line beside the picture of the filter line or of No filter.
-pub const EFFECT_PLAIN: &str = "The picture shows the sample screen with no filter.";
+pub const EFFECT_PLAIN: &str = "Preview of the sample screen without filters.";
 
 /// The line beside the picture through the vtlook `name`.
 pub fn effect_vtlook(name: &str) -> String {
-    format!("The picture shows the sample screen through the vtlook {name}.")
+    format!("Preview of the sample screen with vtlook {name}.")
 }
 
 /// The line beside the picture through the color map `name`.
 pub fn effect_map(name: &str) -> String {
-    format!("The picture shows the sample screen through the color map {name}.")
+    format!("Preview of the sample screen with color map {name}.")
 }
 
 /// The line beside the picture through the vtlook `name`, which leaves
@@ -281,26 +281,26 @@ pub fn effect_left_out(name: &str, left_out: &[String], no_gpu: bool) -> Message
     if gpu && left_out.len() == 1 {
         with_more(
             format!(
-                "The picture shows the vtlook {name} without {filters}, which has no active shader file."
+                "The preview of vtlook {name} omits {filters} because the filter has no active shader file."
             ),
             format!(
-                "The picture shows the sample screen through the vtlook {name}. Here and on the console, vtium draws the vtlook without {filters}. vtium finds no active shader file for that filter."
+                "The sample screen uses vtlook {name}. Both the preview and the console omit {filters} because the filter has no active shader file."
             ),
         )
     } else if gpu {
         with_more(
             format!(
-                "The picture shows the vtlook {name} without {filters}, which have no active shader files."
+                "The preview of vtlook {name} omits {filters} because these filters have no active shader files."
             ),
             format!(
-                "The picture shows the sample screen through the vtlook {name}. Here and on the console, vtium draws the vtlook without {filters}. vtium finds no active shader files for those filters."
+                "The sample screen uses vtlook {name}. Both the preview and the console omit {filters} because these filters have no active shader files."
             ),
         )
     } else {
         with_more(
             format!("No GPU here: the picture shows the vtlook {name} without {filters}."),
             format!(
-                "The picture shows the vtlook {name} as the console draws that vtlook on the CPU, because no GPU works here. On the CPU, the console draws the color filters, the scanlines and the mask. The picture leaves out {filters}."
+                "No GPU is available. The preview uses the same CPU rendering as the console for vtlook {name}. The preview includes the color filters, scanlines, and mask but omits {filters}."
             ),
         )
     }
@@ -326,7 +326,7 @@ pub fn effect_console_vtlook(name: &str) -> String {
 }
 
 /// Why the picture leaves out a shader.
-pub const EFFECT_SHADER: &str = "The picture leaves out this shader. A shader draws only through a vtlook that names the shader.";
+pub const EFFECT_SHADER: &str = "The preview omits this shader. To see it, preview a vtlook that uses it.";
 
 /// Why vtium cannot use a color map in the person's own folder, after
 /// "a color map that" in the line beside the picture.
@@ -347,10 +347,10 @@ pub const MAP_MISSING: &str = "is not installed";
 /// Why the picture leaves out the highlighted color map, which `why`.
 pub fn map_unusable(why: &str) -> String {
     if why == MAP_OWN {
-        format!("The picture leaves out this color map. vtium cannot use a color map that {why}.")
+        format!("The preview omits this color map. vtium cannot use a color map that {why}.")
     } else {
         format!(
-            "The picture leaves out this color map. vtium treats a color map that {why} as not installed."
+            "The preview omits this color map. vtium treats a color map that {why} as missing."
         )
     }
 }
@@ -359,10 +359,10 @@ pub fn map_unusable(why: &str) -> String {
 /// reader's first error.
 pub fn effect_vtlook_broken(error: &str) -> Message {
     with_more(
-        "The picture leaves out this vtlook, because the vtlook has an error. vtium draws the built-in vtlook."
+        "The preview uses the built-in vtlook because this vtlook contains an error."
             .to_owned(),
         format!(
-            "vtium draws the built-in vtlook in place of this vtlook, because this vtlook has an error. {error}"
+            "This vtlook contains an error. vtium uses the built-in vtlook instead. {error}"
         ),
     )
 }
@@ -371,7 +371,7 @@ pub fn effect_vtlook_broken(error: &str) -> Message {
 /// which `why`.
 pub fn vtlook_map_unusable(map: &str, why: &str) -> String {
     format!(
-        "The picture leaves out this vtlook, because its color map {map} {why}. vtium draws the built-in vtlook."
+        "The preview uses the built-in vtlook because this vtlook's color map {map} {why}."
     )
 }
 
@@ -385,9 +385,9 @@ pub fn effect_failed(what: &str, error: &str) -> Message {
         ""
     };
     with_more(
-        format!("The picture leaves out this {what}, because vtium cannot read this {what}."),
+        format!("vtium cannot read this {what}. The preview omits the {what}."),
         format!(
-            "The picture shows the sample screen without this {what}, because vtium cannot read this {what}: {error}.{instead}"
+            "vtium cannot read this {what}. The preview omits the {what} due to this error: {error}.{instead}"
         ),
     )
 }
@@ -395,7 +395,7 @@ pub fn effect_failed(what: &str, error: &str) -> Message {
 /// The line beside a pointer theme's box where this terminal shows no
 /// pictures.
 pub const POINTERS_IN_WORDS: &str =
-    "The box names the theme's pointers, because this terminal shows no pictures.";
+    "This terminal cannot display images, so the box lists the theme's pointer names.";
 
 /// The line beside a pointer theme's box where the picture has no room.
 pub const POINTERS_NO_ROOM: &str = "The terminal is too small to show the pointers.";
@@ -406,7 +406,7 @@ pub const POINTERS_NOT_DRAWN: &str = "vtium-config cannot draw this theme's poin
 
 /// The message where the font helper drew no picture of the pointers.
 pub fn no_pointer_picture(why: impl Display) -> String {
-    format!("No picture of the pointers: {why}")
+    format!("Cannot preview the pointers: {why}")
 }
 
 /// `words` as a list: "a", "a and b", "a, b and c".

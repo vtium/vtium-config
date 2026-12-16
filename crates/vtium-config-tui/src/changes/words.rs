@@ -12,7 +12,7 @@
 //!   its checked pair and its headings.
 
 /// The title of Changes only.
-pub const CHANGES: &str = "Changes not saved";
+pub const CHANGES: &str = "Unsaved changes";
 
 /// The grey words after the title of Changes only.
 pub const AGAINST: &str = "against /etc/vtium/vtium.conf";

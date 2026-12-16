@@ -179,7 +179,7 @@ pub const ANOTHER_APPLY: &str =
     "another install runs on this machine. Wait until that install ends, then install again.";
 
 /// The line after `apply`'s failure.
-pub const NOTHING_INSTALLED: &str = "vtium-config installed nothing.";
+pub const NOTHING_INSTALLED: &str = "vtium-config did not install anything.";
 
 /// What names a font set or a color scheme: the top level's `key` in
 /// vtium.conf.
@@ -218,7 +218,7 @@ pub fn bad_font_set_line(name: &str, n: usize) -> String {
 
 /// Why `apply` does not remove the font set at `path`: `by` uses it.
 pub fn not_removed(path: impl Display, by: &str) -> String {
-    format!("The install does not remove {path}, because {by} uses this font set")
+    format!("Installation leaves {path} in place because {by} uses this font set")
 }
 
 /// `apply`'s line for a file it did not write, after one failed: the
@@ -344,7 +344,7 @@ pub fn no_nobody(name: &str) -> String {
 
 /// Why a font file is no font: it maps no character to a glyph.
 pub const MAPS_NOTHING: &str =
-    "the file maps no character to a glyph. vtium could draw nothing from the file";
+    "the file contains no character-to-glyph mappings, so vtium cannot render any text with it";
 
 /// Why apply does not install the system font `name`: the font helper
 /// cannot read it as a font, for `why`.
@@ -480,7 +480,7 @@ pub fn trial_older(vt: u16) -> String {
 /// installed configuration.
 pub fn trial_back_before_installed(vt: u16) -> String {
     format!(
-        "vtium on VT {vt} went back to its earlier configuration before the install ended. That vtium now reloads the installed configuration."
+        "vtium restored the previous configuration on VT {vt} before installation finished. vtium now reloads the installed configuration."
     )
 }
 
@@ -500,7 +500,7 @@ pub fn trial_closed(vt: u16) -> String {
 /// stopped the trial on VT `vt`.
 pub fn trial_stopped(vt: u16) -> String {
     format!(
-        "The live trial on VT {vt} stopped before you pressed k. vtium on VT {vt} went back to its earlier configuration."
+        "The live trial on VT {vt} ended before you pressed [k]. vtium on VT {vt} restored the previous configuration."
     )
 }
 
@@ -509,7 +509,7 @@ pub fn trial_stopped(vt: u16) -> String {
 /// configuration that `/etc/vtium` does not hold.
 pub fn trial_not_installed(vt: u16) -> String {
     format!(
-        "vtium-config could not write a file of the new configuration. vtium on VT {vt} went back to its earlier configuration."
+        "vtium-config could not write one of the new configuration files. vtium restored the previous configuration on VT {vt}."
     )
 }
 

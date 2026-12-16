@@ -353,7 +353,7 @@ pub fn detail_covers(n: u32, scripts: &[&str]) -> String {
 /// its bitmap sizes.
 pub fn detail_sizes(outline: bool, strikes: &[String]) -> String {
     match (outline, strikes.is_empty()) {
-        (true, true) => "any size, because the font has outlines".to_owned(),
+        (true, true) => "any size because the font has outlines".to_owned(),
         (true, false) => {
             let strikes = strikes.join(", ");
             format!("any size, because the font has outlines, and bitmaps for {strikes}")
@@ -545,14 +545,14 @@ pub const FILTER_LEAVES_OUT: &str =
     "A filter other than All fonts leaves out each font the font helper has not described.";
 
 /// The list's line when the scan found no font.
-pub const EMPTY: &str = "vtium-config found no font files in the folders it looks in.";
+pub const EMPTY: &str = "No font files found in the configured search folders.";
 
 /// The list's line when no font passes the filter.
-pub const NONE_PASS: &str = "No font passes this filter.";
+pub const NONE_PASS: &str = "No fonts match this filter.";
 
 /// The list's line when the search matches no font, and how to go on.
 pub fn none_match(entry: &str) -> String {
-    format!("No font's family or file name matches {entry}.")
+    format!("No font family or file name matches {entry}.")
 }
 
 /// How to go on after a search matched nothing.

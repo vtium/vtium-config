@@ -17,7 +17,7 @@ pub const STEP: &str = "Edit as text";
 pub const NO_EDITOR: &str = "Edit as text cannot run an editor here.";
 
 /// The message line when the editor left the text as it was.
-pub const UNCHANGED: &str = "Edit as text changed nothing.";
+pub const UNCHANGED: &str = "No changes made in Edit as text.";
 
 /// The message line when the editor `editor` ended with a failure.
 pub fn failed(editor: &str) -> String {
