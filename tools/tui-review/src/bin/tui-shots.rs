@@ -33,6 +33,7 @@ use std::process::ExitCode;
 use vtium_specimens::draw::Image;
 use vtium_term::{Glyph, Terminal};
 use vtium_tier2::draw::{Screen, draw};
+use vtium_unapproved::{FILE, List};
 
 /// The grid a baseline's name ends in, as `-100x30`.
 fn grid(name: &str) -> Option<(usize, usize)> {
@@ -72,16 +73,11 @@ fn text(bytes: &[u8], cols: usize, rows: usize) -> String {
         .collect()
 }
 
-/// The names `unapproved.tsv` in `screens` lists: the first field of each
-/// line that is not blank and not a comment. A missing file lists none.
-fn unapproved(screens: &Path) -> Vec<String> {
-    std::fs::read_to_string(screens.join("unapproved.tsv"))
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
-        .filter_map(|l| l.split('\t').next())
-        .map(str::to_owned)
-        .collect()
+/// The names `unapproved.tsv` in `screens` lists. A missing file lists
+/// none.
+fn unapproved(screens: &Path) -> Result<Vec<String>, String> {
+    let list = List::read_or_empty(screens.join(FILE))?;
+    Ok(list.keys().map(str::to_owned).collect())
 }
 
 /// The baselines in `screens`: the name of each `NAME-COLSxROWS.txt` file,
@@ -198,7 +194,13 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let listed = unapproved(screens);
+    let listed = match unapproved(screens) {
+        Ok(listed) => listed,
+        Err(e) => {
+            eprintln!("tui-shots: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
     let (mut failed, mut drawn_unapproved) = (0usize, 0usize);
     for name in &names {
         let is_unapproved = listed.contains(name);
@@ -294,7 +296,7 @@ mod tests {
     }
 
     #[test]
-    fn the_unapproved_list_is_the_first_field_of_each_line_that_is_not_a_comment() {
+    fn the_unapproved_list_is_the_key_of_each_row() {
         let dir = std::env::temp_dir().join(format!("tui-shots-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a directory");
         std::fs::write(
@@ -302,7 +304,7 @@ mod tests {
             "# names\nhelp-80x25\tthe Help view\n\nflow-default-120x32\tthe Flow view\n",
         )
         .expect("the list");
-        let got = unapproved(&dir);
+        let got = unapproved(&dir).expect("the list read");
         std::fs::remove_dir_all(&dir).expect("the directory removed");
         assert_eq!(got, ["help-80x25", "flow-default-120x32"]);
     }

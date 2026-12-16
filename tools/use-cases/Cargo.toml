@@ -27,6 +27,8 @@ workspace = true
 vtium-settings.workspace = true
 # the macro steps a plan holds, written in the format's canonical text
 vtium-config-macro = { path = "../../crates/vtium-config-macro" }
+# the reader and writer of the baselines' unapproved list
+vtium-unapproved = { path = "../unapproved" }
 
 [dev-dependencies]
 # the font helper's own reader, which reads the fonts a plan writes
