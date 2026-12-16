@@ -20,8 +20,8 @@ Two of padnoir's four problems come from `vtium check-config`, the console's own
 
  Warnings: Save still works
    Fonts                                                                                    [f] Fix
-     1 font the configuration uses is not active
-     To resolve this, activate it: [f] runs Activate needed fonts.
+     1 font that the configuration uses is not active
+     To fix the problem, activate the font. [f] runs Activate needed fonts.
    Fonts                                                                                    [f] Fix
      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.
      /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
@@ -37,7 +37,7 @@ Two of padnoir's four problems come from `vtium check-config`, the console's own
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
      installed. To install a font that a font set needs, see
      https://vtium.github.io/vtium/fonts/#install-a-missing-font.
-     To resolve this, make the font files available on this machine. Install the package
+     To resolve the problem, make the font files available on this machine. Install the package
      ttf-nerd-fonts-symbols-mono.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit
@@ -79,7 +79,7 @@ Some problems have no fix that vtium-config can make. Their macro only goes to t
                                   │   Text          …l/share/fonts/NotoColorEmoji.ttf ○ not active
                                   │   Text          Symbols Nerd Font Mono            ✗ missing
                                   │
-                                  │ ┌ as the console draws it ────────────────────────────────────┐
+                                  │ ┌ drawn in the console's current font ────────────────────────┐
                                   │ │                                                             │
                                   │ │                                                             │
                                   │ │                                                             │
@@ -197,7 +197,7 @@ The Fonts tab's second row offers to activate them, with the count, and so does 
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │ used by My-Look, Evening
    ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  a font set names it         │ [Space] or [A] activates it
+ ▾ Not installed                  named by a font set         │ [Space] or [A] activates it
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
  ▸ Active fonts                   3 fonts                     │
@@ -234,7 +234,7 @@ The person goes back to the Problems screen and presses `[f]` on its first probl
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │         changed, not saved
    ▸ Symbols and glyphs           1 font · 0 active           │ used by My-Look, Evening
- ▾ Not installed                  a font set names it         │
+ ▾ Not installed                  named by a font set         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
   ─────────────────────────────────────────────────────────── │
  ▸ Active fonts                   4 fonts                     │
@@ -275,10 +275,10 @@ The top row now counts two problems. The document itself activates Terminus, so 
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
      installed. To install a font that a font set needs, see
      https://vtium.github.io/vtium/fonts/#install-a-missing-font.
-     To resolve this, make the font files available on this machine. Install the package
+     To resolve the problem, make the font files available on this machine. Install the package
      ttf-nerd-fonts-symbols-mono.
 
- Problems that stop Save come first, then warnings, each group in the tabs' order.
+ Problems that stop Save come first, then warnings. Each group follows the order of the tabs.
 
 
 
@@ -308,7 +308,7 @@ A fix is a change like any other, so Ctrl+Z takes it back. The message row names
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │ used by My-Look, Evening
    ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  a font set names it         │ [Space] or [A] activates it
+ ▾ Not installed                  named by a font set         │ [Space] or [A] activates it
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
  ▸ Active fonts                   3 fonts                     │
@@ -349,17 +349,17 @@ Warnings never stop a save, but an error makes `vtium check-config` refuse the f
 │  1 problem to fix: vtium check-config refuses the file as it is.                                 │
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
 │  To fix it: [Esc] goes back, and [Alt+P] there lists the problems.                               │
-│  To come back later, stop here: your changes are kept and open next time.                        │
-│  To save anyway, press [Ctrl+S] again, and vtium-config asks first.                              │
-│    If vtium cannot use the file, it may fall back to its defaults.                               │
-│    A running vtium does not reload a file it cannot use, and keeps its                           │
-│    configuration; you can decline any restart vtium-config offers.                               │
-│    History keeps the file this replaces, and Use this version puts it back.                      │
+│  To come back later, stop here. The draft keeps your changes.                                    │
+│  To save anyway, press [Ctrl+S] again. vtium-config asks first.                                  │
+│    If vtium cannot use the file, vtium may fall back to its defaults.                            │
+│    vtium keeps its current configuration if vtium cannot use the file.                           │
+│    You can decline each restart that vtium-config offers.                                        │
+│    History keeps the replaced file. Use this snapshot puts the file back.                        │
 │  1 warning: you can save with it, or fix it first.                                               │
-│    Flow  1 keyboard and 2 pointers are in no path                                                │
+│    Flow  1 keyboard and 2 pointers are in no route                                               │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │

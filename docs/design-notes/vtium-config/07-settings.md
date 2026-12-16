@@ -147,7 +147,7 @@ A key whose value is typed takes the text on its own line, and an empty value me
                                  │ Blinking
                                  │   blink                  on                      default
                                  │   blink-text             partial                 default
-  Type the value and press [Enter]. Leave it empty to use the default.
+  Type the value, then press [Enter]. An empty value uses the default.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit
 ```
@@ -225,7 +225,7 @@ Changed settings acts as a section does. Its keys stand under their sections' ti
                                  │
                                  │
                                  │
-  The settings whose values differ from the configuration as it was loaded, each with its section,…
+  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help  [.] More   [F10] Menu  [q] Quit
 ```
@@ -345,8 +345,8 @@ In the console's preview, 13 pt looks no better than 12 pt, and the person no lo
                                  │
                                  │
                                  │
-  The settings whose values differ from the configuration as it was loaded, each with its section,…
- Drop every change since the last save? 1 change is lost: 1 line added, 1 removed.
+  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea…
+ Drop every change since the last save? You lose 1 change: 1 line added, 1 removed.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```

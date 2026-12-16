@@ -55,7 +55,7 @@ The pointer themes come last. A pointer theme's card shows its pointers at the c
    builtin · built in             │ Pointer theme Adwaita
    My-Look · 1 font missing, 2 n… │
  Font sets                        │ Folder    /usr/share/icons/Adwaita
-   broken                         │           every file in it is active while the folder is
+   broken                         │           each file in the folder is active while the folder i…
    cullet-mono · 1 font missing   │ State     ○ not active · trusted
    latin1                         │ Used by   no look
    minspec-16                     │
@@ -215,7 +215,7 @@ The person leaves nord-dark's colors as they are for now, and Esc goes back to t
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ My-Look                            used by the terminal console
+   builtin · built in             │ My-Look                The display group console uses this look
    My-Look · 1 font missing, 2 n… │
  Font sets                        │ Font set       cullet-mono
    broken                         │ Size           12 pt
@@ -225,7 +225,7 @@ The person leaves nord-dark's colors as they are for now, and Esc goes back to t
    proof                          │ Smallest cell  any
    tiny5                          │ Fonts          ○ 1 font missing, 2 not active
  Color schemes                    │                [Enter] says which and why
-   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
+   legacy                         │ ┌ drawn in the console's current font ────────────────────────┐
    vga                            │ │user@desk:~/notes$ ls -l                                     │
    nord                           │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    solarized                      │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
@@ -262,11 +262,11 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
    builtin · built in             │ No font set of this name is installed or added.
    My-Look · 1 font missing, 2 n… │
  Font sets                        │ Fonts by role
-   broken · removed at the next … │   No look uses it, so vtium-config does not check its fonts.
+   broken · removed at the next … │   vtium-config does not check these fonts. No look uses this f…
    cullet-mono · 1 font missing   │
    latin1                         │
    minspec-16                     │
-   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
+   proof                          │ ┌ drawn in the console's current font ────────────────────────┐
    tiny5                          │ │user@desk:~/notes$ ls -l                                     │
  Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │

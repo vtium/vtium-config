@@ -1,6 +1,6 @@
-# Change the configuration: "Restore an earlier version". File › History
-# lists the files that earlier saves replaced. Use this version loads one
-# as one change, Ctrl+Z would take it back, and Save installs it.
+# Change the configuration: "Restore a snapshot". File › History lists
+# the snapshots, the files that earlier saves replaced. Use this snapshot
+# loads one as one change, Ctrl+Z would take it back, and Save installs it.
 Alt+F
 Expect At any.menu.file
 h

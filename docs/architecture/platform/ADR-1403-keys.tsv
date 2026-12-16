@@ -266,7 +266,7 @@ delete.layer.manage	Delete	layer:manage	Asks once, and names what is lost. Then 
 d.layer.manage	d	layer:manage	Does what [Del] does: asks once, then deletes the highlighted configuration.	supported		ADR-1403 D8, D11	#479	-		-
 esc.layer.manage	Esc	layer:manage	Closes the sheet.	supported		ADR-1403 D11	#479	Close		-
 v.layer.history-version	v, Click on View changes	layer:history-version	Shows this snapshot against the configuration, read-only, as Show changes does.	supported		ADR-1403 D11	#479	View changes		-
-a.layer.history-version	a, Click on Use this version	layer:history-version	Loads this snapshot into the configuration as one change. Undo takes the change back, and Save makes it real.	supported		ADR-1403 D11	#479	Use this snapshot		restore
+a.layer.history-version	a, Click on Use this snapshot	layer:history-version	Loads this snapshot into the configuration as one change. Undo takes the change back, and Save makes it real.	supported		ADR-1403 D11	#479	Use this snapshot		restore
 esc.layer.history-version	Esc	layer:history-version	Closes the sheet. Nothing changes.	supported		ADR-1403 D11	#479	Close		-
 w.layer.history-view	w, Click on the checked pair	layer:history-view	Switches between the changes only and the whole file.	supported		ADR-1403 D11	#479	Whole file		-
 scroll.layer.history-view	Up, Down, PgUp, PgDn, Home, End	layer:history-view	Scrolls the changes.	supported		ADR-1403 D11	#479	move		-

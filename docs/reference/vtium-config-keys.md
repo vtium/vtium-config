@@ -175,7 +175,7 @@ Vtium-config's TUI, run at a terminal of at least 80×25.
 
 ## `flow`
 
-The Flow tab: CONFIGURATION, NEW PATH and PARTS.
+The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 
 **Open it:** The TUI opens here; Tab from the tab before it, Shift-Tab from the tab after it, in the views table's order.
 
@@ -284,9 +284,9 @@ A part's label being typed.
 
 ## `flow.detail.choices`
 
-A part's narrowing choices: the narrower parts the part's detail offers to pick into NEW PATH.
+A part's narrowing choices: the narrower parts the part's detail offers to pick into NEW ROUTE.
 
-**Open it:** Down from the label line of a part's detail; Enter on a display or an input in NEW PATH, which opens on the part's own choice.
+**Open it:** Down from the label line of a part's detail; Enter on a display or an input in NEW ROUTE, which opens on the part's own choice.
 
 **Leave it:** Up from the first choice, Home, and PgUp near the top go to flow.detail; Enter picks a choice and goes to flow; Esc goes to flow.
 
@@ -320,7 +320,7 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 
 **Open it:** Enter on a display or an input of a path in CONFIGURATION, of the roaming inputs, or of Nowhere.
 
-**Leave it:** Esc to flow; e takes the path into NEW PATH and goes to flow.
+**Leave it:** Esc to flow; e takes the path into NEW ROUTE and goes to flow.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -408,7 +408,7 @@ The list box under a line of the card: the looks, the VTs or the number of conso
 
 A field of a terminal card being typed: the new terminal's name, or a login command.
 
-**Open it:** Enter on the name field of NEW PATH's card, or on a choice of a card that is typed, such as Other… on the login line.
+**Open it:** Enter on the name field of NEW ROUTE's card, or on a choice of a card that is typed, such as Other… on the login line.
 
 **Leave it:** Enter keeps it and Esc drops it, both to the card.
 
@@ -431,9 +431,9 @@ A field of a terminal card being typed: the new terminal's name, or a login comm
 
 ## `flow.new-card`
 
-NEW PATH's terminal card: the new terminal's name, its settings, and the displays and inputs it takes.
+NEW ROUTE's terminal card: the new terminal's name, its settings, and the displays and inputs it takes.
 
-**Open it:** Enter on NEW PATH's terminal box.
+**Open it:** Enter on NEW ROUTE's terminal box.
 
 **Leave it:** Esc to flow.
 
@@ -463,9 +463,9 @@ NEW PATH's terminal card: the new terminal's name, its settings, and the display
 
 ## `flow.maker`
 
-A part maker: a template's choices, or an empty place in NEW PATH.
+A part maker: a template's choices, or an empty place in NEW ROUTE.
 
-**Open it:** Enter on a template in PARTS or an empty place in NEW PATH.
+**Open it:** Enter on a template in PARTS or an empty place in NEW ROUTE.
 
 **Leave it:** Esc to flow; Enter on a choice that makes a part goes to flow.
 
@@ -1779,7 +1779,7 @@ A configuration's new name being typed.
 
 ## `any.history.version`
 
-The sheet of a version chosen from History, with View changes and Use this version.
+The sheet of a version chosen from History, with View changes and Use this snapshot.
 
 **Open it:** Enter on a version in History's submenu.
 
@@ -1788,7 +1788,7 @@ The sheet of a version chosen from History, with View changes and Use this versi
 | Key | Shown as | What it does |
 |---|---|---|
 | v, Click on View changes | View changes | Shows this snapshot against the configuration, read-only, as Show changes does. |
-| a, Click on Use this version | Use this snapshot | Loads this snapshot into the configuration as one change. Undo takes the change back, and Save makes it real. |
+| a, Click on Use this snapshot | Use this snapshot | Loads this snapshot into the configuration as one change. Undo takes the change back, and Save makes it real. |
 | Esc | Close | Closes the sheet. Nothing changes. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
