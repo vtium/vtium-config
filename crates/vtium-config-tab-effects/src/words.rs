@@ -168,7 +168,7 @@ pub const NO_FILTERS: &str = "no filters: changes no color";
 /// The one line a vtlook that does not read gets beside the list; F1 and
 /// the detail give the error whole.
 pub fn does_not_read(error: &str) -> String {
-    format!("does not read, draws No filter: {error}")
+    format!("has an error, draws No filter: {error}")
 }
 
 /// The color maps a vtlook names, in one line beside the list.
@@ -244,7 +244,9 @@ pub const fn reads_motion(motion: Motion) -> &'static str {
 /// reads, then what it costs.
 pub fn shader_motion(motion: Motion) -> String {
     let reads = reads_motion(motion);
-    format!("{reads}, so the console redraws the screen at each refresh while a look uses it")
+    format!(
+        "{reads}. While a look uses this effect, the console redraws the screen at each refresh."
+    )
 }
 
 /// The motion line of an animated vtlook's detail: the filters that move
@@ -252,7 +254,7 @@ pub fn shader_motion(motion: Motion) -> String {
 pub fn vtlook_motion(filters: &[String]) -> String {
     let filters = filters.join(", ");
     format!(
-        "animated by {filters}: the console shows the motion, and redraws the screen at each refresh while it shows this vtlook. The picture beside the list shows its first frame."
+        "animated by {filters}. The console shows the motion. While the console shows this vtlook, it redraws the screen at each refresh. The picture beside the list shows the first frame."
     )
 }
 
@@ -344,7 +346,7 @@ pub const fn does(built: Built) -> &'static str {
         }) => "drawn on the CPU path and the GPU path",
         Built::Drawn(Paths { cpu: false, .. }) => "drawn on the GPU path",
         Built::Drawn(Paths { cpu: true, .. }) => "drawn on the CPU path",
-        Built::Declared => "no shader file, so vtium leaves it out",
+        Built::Declared => "left out: no shader file",
         Built::Unknown => UNKNOWN,
     }
 }
@@ -353,7 +355,7 @@ pub const fn does(built: Built) -> &'static str {
 pub const fn layer_runs(layer: Layer) -> &'static str {
     match layer {
         Layer::Color => "color: runs on both paths, after the turn",
-        Layer::Spatial => "spatial: runs before the turn; CPU path: scanlines, mask only",
+        Layer::Spatial => "spatial: runs before the turn. CPU path: only scanlines and mask.",
     }
 }
 
@@ -408,7 +410,7 @@ pub const D_DOES: &str = "Does";
 pub const D_SETTINGS: &str = "Settings, with their defaults";
 
 /// The heading in a filter's detail over the vtlooks that name it.
-pub const D_NAMED: &str = "vtlooks that name it";
+pub const D_NAMED: &str = "vtlooks that name this filter";
 
 /// What a filter's detail says under the heading of the vtlooks that name
 /// it while none does.
@@ -439,7 +441,7 @@ pub const fn shader_runs(p: Paths, active: bool) -> &'static str {
 /// Where a shader runs that vtium does not read: one whose header does not
 /// read, hidden by another of its name, in the person's own folder or
 /// failing the trust rule.
-pub const RUNS_NOWHERE: &str = "nowhere: vtium does not read it";
+pub const RUNS_NOWHERE: &str = "nowhere: vtium does not read this shader";
 
 /// Where a shader in Ghostty's dialect runs, once it is active: on the GPU
 /// path, on a GPU that offers desktop OpenGL. The CPU path leaves it out.
@@ -464,9 +466,9 @@ pub const D_PIXELS: &str = "Reads";
 /// detail.
 pub fn reads_pixels(n: u32) -> String {
     if n == 1 {
-        "1 pixel for each pixel it writes".to_owned()
+        "1 pixel for each pixel that the shader writes".to_owned()
     } else {
-        format!("{n} pixels for each pixel it writes")
+        format!("{n} pixels for each pixel that the shader writes")
     }
 }
 
@@ -475,12 +477,12 @@ pub const D_HEADER: &str = "Header";
 
 /// The first fault of a shader's header that does not read, at `line`.
 pub fn header_fault(line: usize, message: &str) -> String {
-    format!("does not read: line {line}: {message}")
+    format!("error at line {line}: {message}")
 }
 
 /// The first fault of a shader file that does not read, at no line.
 pub fn file_fault(message: &str) -> String {
-    format!("does not read: {message}")
+    format!("error: {message}")
 }
 
 /// What a Ghostty shader's detail says of its header.
@@ -538,11 +540,10 @@ pub const BUILT_IN_FILE: &str = "none: built into vtium";
 pub const READS: &str = "without errors";
 
 /// A vtlook that does not read, before its error whole.
-pub const DOES_NOT_READ: &str = "does not read: 1 error";
+pub const DOES_NOT_READ: &str = "with 1 error";
 
 /// What the detail of a vtlook that does not read says it does.
-pub const FALLS_BACK: &str =
-    "A head that names this vtlook draws the built-in vtlook instead, and its log says where.";
+pub const FALLS_BACK: &str = "A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where the error is.";
 
 /// What a hidden preset's file line adds in its detail.
 pub const HIDDEN_BY: &str = "hidden by the administrator's vtlook of this name";
@@ -565,7 +566,7 @@ pub const SPATIAL_LAYER_NONE: &str = "Spatial layer   none";
 pub const COLOR_LAYER_NONE: &str = "Color layer     none";
 
 /// The heading of the color maps a vtlook names.
-pub const MAPS_NAMED: &str = "Color maps it names";
+pub const MAPS_NAMED: &str = "Color maps this vtlook names";
 
 /// Where a color map a vtlook names stands.
 pub const MAP_MISSING: &str = "✗ not installed";
@@ -579,13 +580,12 @@ pub const REQUIRES_NOT_SHOWN: &str = "in the file's [requires] section, not show
 pub const DISPLAYS_NOT_SHOWN: &str = "not shown here yet";
 
 /// What a preset's detail says about changing it.
-pub const CHANGE_PRESET: &str =
-    "To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.";
+pub const CHANGE_PRESET: &str = "To change a preset, copy the preset to /etc/vtium/looks with the same name. vtium then reads the copy.";
 
 /// A resource in the person's own folder, in its detail.
 pub fn own_detail(kind: &str) -> String {
     let folder = system_folder(kind);
-    format!("in your own folder. vtium uses a {kind} from there once root copies it into {folder}")
+    format!("in your own folder. vtium uses this {kind} only after root copies it into {folder}")
 }
 
 /// Where root installs a resource of `kind`.
@@ -599,24 +599,24 @@ fn system_folder(kind: &str) -> &'static str {
 
 /// Space on the filter line.
 pub const SPACE_ON_FILTER: &str =
-    "[Space] activates a color map or shader: move down to one first.";
+    "[Space] activates a color map or a shader. Move down to one first.";
 
 /// Space on a vtlook, which is no file to activate.
 pub const SPACE_ON_VTLOOK: &str =
-    "A vtlook needs no activating: a look uses one by naming it on the look's card.";
+    "You do not activate a vtlook. A look names its vtlook on the look's card.";
 
 /// Space on a filter, which is part of vtium.
 pub const SPACE_ON_KNOWN: &str =
-    "A filter needs no activating: a vtlook uses one by naming it in a section.";
+    "You do not activate a filter. A vtlook names each filter in a section.";
 
 /// Space on a resource in the person's own folder: the line, and what
 /// `[F1]` opens behind it, with the file's `path`.
 pub fn space_own(kind: &str, path: &str) -> (String, String) {
     let folder = system_folder(kind);
     (
-        format!("This {kind} is in your own folder. [F1] says how vtium can use it."),
+        format!("This {kind} is in your own folder. [F1] says how vtium can use the {kind}."),
         format!(
-            "{path} is in your own folder. vtium uses a {kind} from there once root copies it into {folder}. Activate the copy here."
+            "{path} is in your own folder. vtium uses this {kind} only after root copies it into {folder}. Then activate the copy here."
         ),
     )
 }
@@ -626,7 +626,7 @@ pub fn space_untrusted(kind: &str, why: &str) -> (String, String) {
     (
         format!("vtium cannot activate this {kind}: it fails the trust rule. [F1] says why."),
         format!(
-            "vtium cannot activate this {kind}, because it fails the trust rule: the file and each folder above it must belong to root, and nobody else may write them. {why}"
+            "vtium cannot activate this {kind}. The {kind} fails the trust rule. The trust rule: root owns the file and each folder above it, and nobody else can write them. {why}"
         ),
     )
 }
@@ -637,12 +637,16 @@ pub fn deactivate_question(kind: &str, name: &str, uses: &[(String, Option<Strin
     let mut said = Vec::new();
     for (look, through) in uses {
         match through {
-            Some(vtlook) => said.push(format!("{look} uses it through the vtlook {vtlook}")),
-            None => said.push(format!("{look} uses it")),
+            Some(vtlook) => said.push(format!(
+                "{look} uses the {kind} through the vtlook {vtlook}"
+            )),
+            None => said.push(format!("{look} uses the {kind}")),
         }
     }
     let said = said.join("; ");
-    format!("Deactivate the {kind} {name}? {said}; once saved, those looks draw with no filter.")
+    format!(
+        "Deactivate the {kind} {name}? {said}. After you save, these looks draw with no filter."
+    )
 }
 
 /// The name of the change that activates a resource, as Undo and the

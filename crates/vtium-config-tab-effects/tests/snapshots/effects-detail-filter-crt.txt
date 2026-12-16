@@ -3,15 +3,15 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Filter crt   spatial filter · no shader file   in no vtlook                                        
                                                                                                     
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only                          
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.                      
    Does      Draws the picture as a CRT: scanlines, a phosphor mask and a warp.                     
-   State     no shader file, so vtium leaves it out                                                 
+   State     left out: no shader file                                                               
                                                                                                     
  Settings, with their defaults                                                                      
    pitch-x    1        integer, 1 to 8: pixels across one beam texel                                
    pitch-y    3        integer, 1 to 8: pixels down one beam texel                                  
                                                                                                     
- vtlooks that name it                                                                               
+ vtlooks that name this filter                                                                      
    none                                                                                             
                                                                                                     
                                                                                                     
@@ -65,15 +65,15 @@ bbbbbbbbbbb.....................................................................
 ────────────────────────────────────────────────────────────────────────────────
  Filter crt   spatial filter · no shader file   in no vtlook                    
                                                                                 
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only      
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.  
    Does      Draws the picture as a CRT: scanlines, a phosphor mask and a warp. 
-   State     no shader file, so vtium leaves it out                             
+   State     left out: no shader file                                           
                                                                                 
  Settings, with their defaults                                                  
    pitch-x    1        integer, 1 to 8: pixels across one beam texel            
    pitch-y    3        integer, 1 to 8: pixels down one beam texel              
                                                                                 
- vtlooks that name it                                                           
+ vtlooks that name this filter                                                  
    none                                                                         
                                                                                 
                                                                                 
@@ -117,15 +117,15 @@ bbbbbbbbbbb.....................................................................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Filter crt   spatial filter · no shader file   in no vtlook                                        
                                                                                                     
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only                          
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.                      
    Does      Draws the picture as a CRT: scanlines, a phosphor mask and a warp.                     
-   State     no shader file, so vtium leaves it out                                                 
+   State     left out: no shader file                                                               
                                                                                                     
  Settings, with their defaults                                                                      
    pitch-x    1        integer, 1 to 8: pixels across one beam texel                                
    pitch-y    3        integer, 1 to 8: pixels down one beam texel                                  
                                                                                                     
- vtlooks that name it                                                                               
+ vtlooks that name this filter                                                                      
    none                                                                                             
                                                                                                     
                                                                                                     
@@ -179,15 +179,15 @@ bbbbbbbbbbb.....................................................................
 ────────────────────────────────────────────────────────────────────────────────
  Filter crt   spatial filter · no shader file   in no vtlook                    
                                                                                 
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only      
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.  
    Does      Draws the picture as a CRT: scanlines, a phosphor mask and a warp. 
-   State     no shader file, so vtium leaves it out                             
+   State     left out: no shader file                                           
                                                                                 
  Settings, with their defaults                                                  
    pitch-x    1        integer, 1 to 8: pixels across one beam texel            
    pitch-y    3        integer, 1 to 8: pixels down one beam texel              
                                                                                 
- vtlooks that name it                                                           
+ vtlooks that name this filter                                                  
    none                                                                         
                                                                                 
                                                                                 
