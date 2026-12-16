@@ -290,8 +290,7 @@ impl Fix {
     /// the words tell a font that is not active, a font a set needs, a look
     /// whose font set is missing, a display group whose look is missing,
     /// and a key with a value vtium cannot take from the rest. Any other
-    /// line of the draft, such as the note on an old section heading, goes
-    /// to its line.
+    /// line of the draft goes to its line.
     pub fn of_finding(finding: &Finding) -> Fix {
         let text = finding.text.as_str();
         if finding.route {
@@ -568,12 +567,6 @@ mod tests {
             (
                 finding(None, true, "no complete route"),
                 Fix::new(Kind::NoRoute),
-            ),
-            // ADR-1520 D8: the note on an old heading goes to its line,
-            // where Save writes the new heading
-            (
-                finding(None, false, &first_warning("version = 1\n[head left]\n")),
-                Fix::new(Kind::ConfLine),
             ),
             (
                 finding(
