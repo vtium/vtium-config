@@ -12,7 +12,6 @@ fonts.font	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshot
 looks.scheme-edit.list	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 looks.scheme-edit	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 looks.scheme-edit.typing	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
-settings.section.list	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 settings.section	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 settings	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 any.about	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
