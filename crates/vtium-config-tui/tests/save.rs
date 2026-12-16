@@ -19,6 +19,7 @@ use std::ffi::OsString;
 use vtium_config_core::document::{Base, Change, Documents, Edit, Installed, OnDisk};
 use vtium_config_core::draft::{Accepts, After, Plan};
 use vtium_config_core::drafts::Session;
+use vtium_config_core::effect::{Offer, Parts};
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
@@ -147,7 +148,7 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
         assert!(head.ends_with(" · 1 color scheme change"), "{head}");
         let at = lines
             .iter()
-            .position(|l| l == " Color schemes it changes")
+            .position(|l| l == " Color schemes that Save changes")
             .unwrap_or_else(|| panic!("no schemes in {lines:#?}"));
         assert_eq!(
             lines.get(at + 1).map(String::as_str),
@@ -169,6 +170,21 @@ fn takes_effect(shared: &Shared) -> Vec<String> {
         .rposition(|l| l.is_empty())
         .expect("a blank line before the last part");
     lines.get(after + 1..).expect("the last part").to_vec()
+}
+
+/// The review's lines on when an install of `parts` takes effect, each
+/// indented a column, as the review shows them: the system's files, saved
+/// through sudo, with the restart offered before saving.
+fn effect_lines(parts: Parts) -> Vec<String> {
+    vtium_config_core::effect::words::takes_effect(Parts {
+        system: true,
+        sudo: true,
+        offer: Offer::BeforeSaving,
+        ..parts
+    })
+    .into_iter()
+    .map(|line| format!(" {line}"))
+    .collect()
 }
 
 /// The map machine's document with an activation of a font, the batch
@@ -193,11 +209,10 @@ fn the_review_says_a_change_to_vtium_conf_applies_on_a_reload() {
     let shared = Machine::Map.shared();
     assert_eq!(
         takes_effect(&shared),
-        [
-            " Running vtiums reload the new vtium.conf.",
-            " Before saving, vtium-config offers a restart where a change needs one.",
-            " sudo asks for your password once.",
-        ]
+        effect_lines(Parts {
+            conf: true,
+            ..Parts::default()
+        })
     );
 }
 
@@ -216,10 +231,10 @@ fn the_review_says_an_activation_alone_applies_at_once() {
     activate(&mut shared);
     assert_eq!(
         takes_effect(&shared),
-        [
-            " What it activates or deactivates takes effect at once.",
-            " sudo asks for your password once.",
-        ]
+        effect_lines(Parts {
+            batch: true,
+            ..Parts::default()
+        })
     );
 }
 
@@ -231,12 +246,11 @@ fn the_review_says_when_each_part_of_a_mixed_save_applies() {
     activate(&mut shared);
     assert_eq!(
         takes_effect(&shared),
-        [
-            " Running vtiums reload the new vtium.conf.",
-            " What it activates or deactivates takes effect at once.",
-            " Before saving, vtium-config offers a restart where a change needs one.",
-            " sudo asks for your password once.",
-        ]
+        effect_lines(Parts {
+            conf: true,
+            batch: true,
+            ..Parts::default()
+        })
     );
 }
 
@@ -249,7 +263,10 @@ fn the_review_of_a_save_to_another_directory_offers_no_restart() {
     shared.installs.target = std::path::PathBuf::from("/srv/tries/vtium.conf");
     assert_eq!(
         takes_effect(&shared),
-        [" The vtium on each VT does not read this folder, so nothing restarts."]
+        [format!(
+            " {}",
+            vtium_config_core::effect::words::elsewhere()
+        )]
     );
 }
 
@@ -310,12 +327,12 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
         assert!(
             !lines
                 .iter()
-                .any(|l| l == " Fonts it activates or deactivates"),
+                .any(|l| l == " Fonts that Save activates or deactivates"),
             "{lines:#?}"
         );
         let at = lines
             .iter()
-            .position(|l| l == " Color schemes it activates or deactivates")
+            .position(|l| l == " Color schemes that Save activates or deactivates")
             .unwrap_or_else(|| panic!("no activations in {lines:#?}"));
         assert_eq!(
             lines.get(at + 1),
@@ -379,20 +396,20 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
         assert!(
             !lines
                 .iter()
-                .any(|l| l == " Fonts it activates or deactivates"),
+                .any(|l| l == " Fonts that Save activates or deactivates"),
             "{lines:#?}"
         );
         for (heading, first) in [
             (
-                " Pointer themes it activates or deactivates",
+                " Pointer themes that Save activates or deactivates",
                 "/usr/share/icons/Test-Theme",
             ),
             (
-                " Color maps it activates or deactivates",
+                " Color maps that Save activates or deactivates",
                 "/etc/vtium/looks/test-map.cube",
             ),
             (
-                " Shaders it activates or deactivates",
+                " Shaders that Save activates or deactivates",
                 "/etc/vtium/looks/test-crt.vtshader",
             ),
         ] {
@@ -527,7 +544,9 @@ fn save_names_the_file_it_saves_under_a_configdir() {
             review.contains("┌ Save to /home/me/try/vtium.conf "),
             "{review}"
         );
-        assert!(!review.contains("/etc/vtium"), "{review}");
+        // the review names the folder vtium reads, and never the
+        // system's file as the one it saves
+        assert!(!review.contains(vtium_settings::CONF_FILE), "{review}");
         assert!(
             done.starts_with("Saved /home/me/try/vtium.conf: 1 change."),
             "{done}"
@@ -726,7 +745,9 @@ fn revert_asks_then_starts_again_from_the_file_on_disk() {
     open(&mut app, read);
     keys(&mut app, &["r"]);
     assert_eq!(app.node(), "any.question.confirm");
-    assert!(text(&app).contains("Reload the file from disk and drop your changes?"));
+    let question = vtium_config_tui::save::words::revert_question(app.shared());
+    let asks = question.split_inclusive('?').next().unwrap_or_default();
+    assert!(text(&app).contains(asks), "{asks}");
     keys(&mut app, &["y"]);
     assert_eq!(app.node(), "fonts");
     assert_eq!(app.shared().document().text(), disk);
@@ -814,15 +835,12 @@ fn a_problem_the_check_refuses_keeps_save_and_says_what_to_do() {
             let what = format!("save-stopped on {} at {cols}x{rows}", machine.name());
             common::rows_fit(&buf, &what);
             let screen = common::rows(&buf).join("\n");
-            for words in [
-                "1 problem to fix: vtium check-config refuses the file as it is.",
-                "To fix it: [Esc] goes back, and [Alt+P] there lists the problems.",
-                "To come back later, stop here: your changes are kept and open next time.",
-                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
-                "If vtium cannot use the file, it may fall back to its defaults.",
-                "1 warning: you can save with it, or fix it first.",
-            ] {
-                assert!(screen.contains(words), "{what}: {words}\n{screen}");
+            let choices = vtium_config_tui::save::words::choices(1, false, false);
+            let mut wanted = vec![vtium_config_tui::save::words::refused(1)];
+            wanted.extend(choices.iter().take(4).map(|l| l.trim().to_owned()));
+            wanted.push(vtium_config_tui::save::words::warnings(1));
+            for words in &wanted {
+                assert!(screen.contains(words.as_str()), "{what}: {words}\n{screen}");
             }
             out.push_str(&format!("== {what}\n{}", common::snapshot_text(&buf)));
         }
@@ -869,10 +887,11 @@ fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway(
             assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
             assert_eq!(app.node(), "any.question.confirm", "{what}");
             let screen = text(&app);
+            let choices = vtium_config_tui::save::words::choices(1, false, true);
             for words in [
                 "Save anyway, with 1 problem? vtium may fall back to its defaults.",
-                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
-                "History keeps the file this replaces, and Use this version puts it back.",
+                choices[2].as_str(),
+                choices.last().map_or("", |l| l.trim()),
             ] {
                 assert!(screen.contains(words), "{what}: {words}\n{screen}");
             }
@@ -937,9 +956,10 @@ fn the_question_scrolls_the_refused_problems_and_what_saving_anyway_means_into_v
     assert!(!screen.contains("1 problem to fix"), "{screen}");
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
     let screen = text(&app);
+    let choices = vtium_config_tui::save::words::choices(1, false, true);
     for words in [
         "1 problem to fix: vtium check-config refuses the file as it is.",
-        "History keeps the file this replaces, and Use this version puts it back.",
+        choices.last().map_or("", |l| l.trim()),
         "Save anyway, with 1 problem? vtium may fall back to its defaults.",
     ] {
         assert!(screen.contains(words), "{words}\n{screen}");
@@ -970,11 +990,15 @@ fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
     assert_eq!(app.node(), "any.question.confirm");
     let screen = text(&app);
+    let review = Review::of(app.shared(), None);
+    let choices = vtium_config_tui::save::words::choices(1, true, false);
     for words in [
-        "Save anyway, with no complete path? Nobody at this machine may be able to type.",
-        "After a restart, nobody at this machine may be able to type into vtium.",
+        vtium_config_tui::save::words::anyway_question(&review),
+        choices
+            .get(3)
+            .map_or(String::new(), |l| l.trim().to_owned()),
     ] {
-        assert!(screen.contains(words), "{words}\n{screen}");
+        assert!(screen.contains(words.as_str()), "{words}\n{screen}");
     }
     assert_eq!(
         press(&mut app, Key::char('y')),
@@ -1268,12 +1292,21 @@ fn the_step_refuses_a_file_that_changed_on_disk_after_the_review() {
     };
     let done = privileged::step(&session, &name, &Plan::default(), &mut run);
     let why = done.expect_err("refused");
-    assert!(why.contains("changed after draft"), "{why}");
+    assert!(
+        why.contains(&vtium_config_core::words::changed_since_draft(
+            session.installed_path().display(),
+            &name
+        )),
+        "{why}"
+    );
     assert_eq!(ran, 0, "nothing reached sudo");
     let now = std::fs::read_to_string(session.installed_path()).expect("installed");
     assert_eq!(now, DISK);
     assert!(
-        why.contains(&format!("\nvtium-config is saving {name} to ")),
+        why.contains(&format!(
+            "\n{}",
+            vtium_config_tui::save::words::saving(&name, session.installed_path().as_path())
+        )),
         "{why}"
     );
 }
@@ -1422,7 +1455,7 @@ fn a_save_whose_records_fail_after_the_install_is_saved_and_says_so() {
     };
     let path = session.installed_path();
     assert!(
-        why.starts_with(&format!("{} is installed, but ", path.display())),
+        why.starts_with(&vtium_config_core::words::unrecorded(path.display(), "")),
         "{why}"
     );
     assert!(saved.said.contains(why.as_str()), "{}", saved.said);

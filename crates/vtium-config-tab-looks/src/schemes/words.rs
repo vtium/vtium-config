@@ -67,11 +67,11 @@ pub const NOT_SET: &str = "not set";
 /// The line under the colors while the cursor color is unset, which says
 /// what the console draws instead.
 pub const CURSOR_NOT_SET: &str =
-    "No cursor color is set, so the cursor inverts the character under it.";
+    "No cursor color is set. The cursor inverts the colors of the character under the cursor.";
 
 /// The line under the colors while the selection color is unset.
 pub const SELECTION_NOT_SET: &str =
-    "No selection color is set, so selected text is shown inverted.";
+    "No selection color is set. Selected text shows in inverse colors.";
 
 /// The first choice of a color's list box, which lets the person type
 /// the color.
@@ -124,7 +124,7 @@ pub fn edited_comment(scheme: &str) -> String {
 
 /// Why the editor does not open on a scheme the document removes.
 pub fn cannot_edit_removed(name: &str) -> String {
-    format!("{name} is removed at the next save, so it cannot be edited. [r] keeps it.")
+    format!("You cannot edit {name}: Save removes the scheme. [r] cancels the removal.")
 }
 
 /// The editor's line once its scheme is gone, as after an undo.

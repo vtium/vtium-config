@@ -3,10 +3,10 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Font set broken                                                                    used by no look 
                                                                                                     
-   It does not read: broken.vtfrit:2: antialias= takes auto or no                                   
+   Not readable: broken.vtfrit:2: antialias= takes auto or no                                       
                                                                                                     
    Fonts by role                                                                                    
-     No look uses it, so vtium-config does not check its fonts.                                     
+     vtium-config does not check these fonts. No look uses this font set.                           
                                                                                                     
                                                                                                     
                                                                                                     
@@ -65,10 +65,10 @@
 ────────────────────────────────────────────────────────────────────────────────
  Font set broken                                                used by no look 
                                                                                 
-   It does not read: broken.vtfrit:2: antialias= takes auto or no               
+   Not readable: broken.vtfrit:2: antialias= takes auto or no                   
                                                                                 
    Fonts by role                                                                
-     No look uses it, so vtium-config does not check its fonts.                 
+     vtium-config does not check these fonts. No look uses this font set.       
                                                                                 
                                                                                 
                                                                                 
@@ -117,11 +117,11 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Font set set-00                                                                    used by no look 
                                                                                                     
-   The console reads it without errors.                                                             
+   The console reads this font set without errors.                                                  
                                                                                                     
    Fonts by role                                                                                    
      Text          unifont                                                                          
-     No look uses it, so vtium-config does not check its fonts.                                     
+     vtium-config does not check these fonts. No look uses this font set.                           
                                                                                                     
                                                                                                     
                                                                                                     
@@ -179,11 +179,11 @@
 ────────────────────────────────────────────────────────────────────────────────
  Font set set-00                                                used by no look 
                                                                                 
-   The console reads it without errors.                                         
+   The console reads this font set without errors.                              
                                                                                 
    Fonts by role                                                                
      Text          unifont                                                      
-     No look uses it, so vtium-config does not check its fonts.                 
+     vtium-config does not check these fonts. No look uses this font set.       
                                                                                 
                                                                                 
                                                                                 

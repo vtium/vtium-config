@@ -357,10 +357,9 @@ mod tests {
         assert_eq!(m.highlighted().map(|k| k.name.as_str()), Some("north"));
         assert_eq!(m.key(&Key::char('d'), "d.layer.manage"), Act::Stay);
         assert_eq!(m.asked(), None);
-        assert!(
-            m.note
-                .as_deref()
-                .is_some_and(|n| n.contains("open another first"))
+        assert_eq!(
+            m.note.as_deref(),
+            Some(vtium_config_core::document::desk::words::open_now("north").as_str())
         );
     }
 

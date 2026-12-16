@@ -12,7 +12,7 @@
    Name              └─────────────────────────────────────────────────────────────┘                
    Keep the changes                                                                                 
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -74,7 +74,7 @@
    Name          └─────────────────────────────────────────────────────────────┘
    Keep the changes                                                             
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 
@@ -118,8 +118,8 @@
  Show: All fonts ▾                    3001 fonts · 901 active │ Add Family 0008 Regular to a font   
  ○ not all active · lab's fonts: 1 missing                    │ set                                 
        Regular  Family0008-Regul… ● active                    │                                     
- ┌────────────────────────────┐   ● active · Regular · 1 file │ Which font set? [Enter] picks it.   
- │ ○ New font set             │   ● active · Regular · 1 file │                                     
+ ┌────────────────────────────┐   ● active · Regular · 1 file │ Which font set? [Enter] picks the   
+ │ ○ New font set             │   ● active · Regular · 1 file │ font set.                           
  │ ○ set-00                   │   not usable yet · Regular · …│                                     
  │ ○ set-01                   │   ● active · Regular · 1 file │                                     
  │ ○ set-02                   │   not usable yet · Regular · …│                                     
@@ -181,7 +181,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  ○ not all active · lab's fonts: 1 missing        │ a font set                  
        Regular  Family00… ● active                │                             
  ┌────────────────────────────┐ive · Regular · 1 …│ Which font set? [Enter]     
- │ ○ New font set             │ive · Regular · 1 …│ picks it.                   
+ │ ○ New font set             │ive · Regular · 1 …│ picks the font set.         
  │ ○ set-00                   │sable yet · Regula…│                             
  │ ○ set-01                   │ive · Regular · 1 …│                             
  │ ○ set-02                   │sable yet · Regula…│                             

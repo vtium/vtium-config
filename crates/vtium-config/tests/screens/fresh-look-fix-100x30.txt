@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     fresh ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- my-look                                                               used by the terminal console
+ my-look                                                   The display group console uses this look
 
    Name           my-look
    Font set       jetbrains-mono                                                              ◂ ▸
@@ -9,12 +9,12 @@
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
- Saving applies a size to the consoles at once.
+ Save applies a new size to the consoles at once.
 
  Fonts by role                                                    3 fonts not active · [A] Activate
-   Text           JetBrains Mono                                 ○ not active  [A] activates it
+   Text           JetBrains Mono                                 ○ not active  [A] activates the f…
    Nerd-symbols   Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
-   Noto-emoji     Noto Color Emoji                               ○ not active  [A] activates it
+   Noto-emoji     Noto Color Emoji                               ○ not active  [A] activates the f…
    Unifont        /usr/share/vtium/fonts/unifont_all-17.0.03.hex ● active
 
 

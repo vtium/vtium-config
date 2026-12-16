@@ -200,7 +200,7 @@ Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                               used by the terminal console
+ My-Look                                                   The display group console uses this look
 
    Name           My-Look
    Font set       cullet-mono
@@ -209,11 +209,11 @@ Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
- Saving applies a size to the consoles at once.
+ Save applies a new size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
@@ -237,7 +237,7 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                               used by the terminal console
+ My-Look                                                   The display group console uses this look
 
    Name           My-Look
    Font set       cullet-mono
@@ -246,11 +246,11 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
    vtlook        │ ● cullet-mono             │
    Pointer theme │ ○ minspec-16              │tium.conf
    Smallest cell │ ○ proof                   │
- Saving applies a│ ○ tiny5                   │.
+ Save applies a n│ ○ tiny5                   │ce.
                  │ ○ vtium-builtin, built in │
  Fonts by role   └───────────────────────────┘                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
@@ -274,7 +274,7 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                               used by the terminal console
+ My-Look                                                   The display group console uses this look
 
    Name           My-Look
    Font set       cullet-mono
@@ -283,11 +283,11 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
    vtlook        │ ○ automatic, from vtium.conf │
    Pointer theme │ ○ automatic                  │m.conf
    Smallest cell │ ○ 6 pt                       │
- Saving applies a│ ○ 7 pt                       │
+ Save applies a n│ ○ 7 pt                       │
                  │ ○ 8 pt                       │
  Fonts by role   │ ○ 9 pt                       │                  1 font not active · [A] Activate
    Text          │ ● 10 pt                      │                ● active
-   Text          │ ○ 11 pt                      │otb             ○ not active  [A] activates it
+   Text          │ ○ 11 pt                      │otb             ○ not active  [A] activates the f…
    Text          │ ○ 12 pt                      │rEmoji.ttf      ○ not active · fails trust  [Ente…
    Text          │ ○ 13 pt                      │                ✗ missing  [Enter] says why
                  │ ○ 14 pt                      │
@@ -311,7 +311,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                               used by the terminal console
+ My-Look                                                   The display group console uses this look
 
    Name           My-Look
    Font set       cullet-mono
@@ -320,11 +320,11 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
- Saving applies a size to the consoles at once.
+ Save applies a new size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
@@ -348,7 +348,7 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
 ```text
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 4 problems
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ My-Look                used by the terminal console
+ Looks                    │ My-Look    The display group console uses this look
    default · built in     │
    vt-console · built in  │ Font set       cullet-mono
    builtin · built in     │ Size           11 pt
@@ -358,7 +358,7 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
    cullet-mono · 1 font … │ Smallest cell  any
    latin1                 │ Fonts          ○ 1 font missing, 2 not active
    minspec-16             │                [Enter] says which and why
-   proof                  │ ┌ as the console draws it ────────────────────────┐
+   proof                  │ ┌ drawn in the console's current font ────────────┐
    tiny5                  │ │user@desk:~/notes$ ls -l                         │
  Color schemes            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
    legacy                 │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
@@ -382,7 +382,7 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                     │                           used by the terminal console
+│ New…                                     │               The display group console uses this look
 │ Open                                   › │
 ├──────────────────────────────────────────┤       cullet-mono
 │ Undo font-size = 11 in My-Look  Ctrl+Z   │       11 pt
@@ -392,7 +392,7 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 │ Show changes                             │ cell  any
 │ Problems                         Alt+P   │       ○ 1 font missing, 2 not active
 │ Edit as text…                            │       [Enter] says which and why
-├──────────────────────────────────────────┤ console draws it ────────────────────────────────────┐
+├──────────────────────────────────────────┤in the console's current font ────────────────────────┐
 │ Revert to saved…                         │sk:~/notes$ ls -l                                     │
 │ History                                › │r-x  2 user user 4096 Nov 10 09:12 drafts             │
 ├──────────────────────────────────────────┤r--  1 user user 1823 Nov 10 09:14 plan.txt           │
@@ -419,7 +419,7 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                            used by the terminal console
+ Looks                            │ My-Look                The display group console uses this look
    default · built in             │
    vt-console · built in          │ Font set       cullet-mono
    builtin · built in             │ Size           10 pt
@@ -429,7 +429,7 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
    cullet-mono · 1 font missing   │ Smallest cell  any
    latin1                         │ Fonts          ○ 1 font missing, 2 not active
    minspec-16                     │                [Enter] says which and why
-   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
+   proof                          │ ┌ drawn in the console's current font ────────────────────────┐
    tiny5                          │ │user@desk:~/notes$ ls -l                                     │
  Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
@@ -466,13 +466,13 @@ The Fonts and Effects tabs preview a font or an effect and send nothing to the c
 Use needs a vtium console with `allow-font-ops` on, and padnoir's console is one. Elsewhere `u` says why it cannot run, in one line on the message row, and F1 opens the rest of the reason.
 
 - In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Use is off: this terminal is not a vtium console. [F1] says more."
-- On a vtium console whose `allow-font-ops` is off, it reads "Use is off: allow-font-ops is off. Settings › Fonts and text turns it on."
+- On a vtium console whose `allow-font-ops` is off, it reads "Use is off: allow-font-ops is off. Turn it on in Settings › Fonts and text."
 - On a look whose font the console will not take, it reads "The console kept cullet-mono and did not take DejaVuSansMono.ttf. [F1] says more."
 
 ## Quitting
 
-`q` asks first, because one change is not saved: "1 change is not saved. If you quit, the draft keeps it.", with `[s] Save, then quit  [Esc] Cancel  [q] Quit` on the action bar. The person presses `q` again, and vtium-config quits. The draft already holds the change, and one line on the shell says that it waits:
+`q` asks first, because one change is not saved: "1 change is not saved. If you quit, the draft keeps the change.", with `[s] Save, then quit  [Esc] Cancel  [q] Quit` on the action bar. The person presses `q` again, and vtium-config quits. The draft already holds the change, and one line on the shell says that it waits:
 
-`vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.`
+`vtium-config: padnoir has 1 change that is not saved. Run vtium config tui to open padnoir again.`
 
 Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 4 problems`. The console draws cullet-mono at 10 pt, and History is empty.

@@ -1,6 +1,6 @@
 kind check-if
 title Check if activating a font file would change anything.
-intro `vtium-config activate --dry-run` says what `vtium-config activate` would add to the draft's active fonts, and saves nothing.
+intro `vtium-config activate --dry-run` says what `vtium-config activate` would add to the draft's active fonts, and changes nothing.
 see fonts/use-a-font-file-that-is-not-active
 
 Given
@@ -22,4 +22,4 @@ When
 Then
 at the dry run
 check said shows "wide.bdf"
-check said shows "nothing was saved"
+check said shows "vtium-config changed nothing (--dry-run)"

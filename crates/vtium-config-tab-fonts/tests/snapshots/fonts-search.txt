@@ -9,7 +9,7 @@
        Regular  cullet-mono.otf   ● active                    │ covers  Latin, Greek, Cyrillic      
      ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ sizes   any                         
        Regular  DejaVuSansMono.t… ● active                    │ state   ● active                    
- ▾ Not installed                  a font set names it         │ trust   trusted                     
+ ▾ Not installed                  named by a font set         │ trust   trusted                     
    JetBrains Mono                 ✗ missing · big             │ set by  the vtium-fonts package ac… 
   ─────────────────────────────────────────────────────────── │ used by no look                     
  ▸ Active fonts                   2 fonts                     │                                     
@@ -71,7 +71,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
        Regular  cullet-m… ● active                │ covers  Latin, Greek, Cyri… 
      ▾ DejaVu Sans Mono   ● active · Regular · 1 …│ sizes   any                 
        Regular  DejaVuSa… ● active                │ state   ● active            
- ▾ Not installed          a font set names it     │ trust   trusted             
+ ▾ Not installed          named by a font set     │ trust   trusted             
    JetBrains Mono         ✗ missing · big         │ set by  the vtium-fonts pa… 
   ─────────────────────────────────────────────── │ used by no look             
  ▸ Active fonts           2 fonts                 │                             
@@ -118,7 +118,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  Show: All fonts ▾ · matching mono            0 of 3001 fonts │ 3000 fonts found                    
  ○ not all active · lab's fonts: 1 missing                    │                                     
  No font's family or file name matches mono.                  │ A filter other than All fonts       
- [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font       
+ [Backspace] edits the pattern. [Esc] clears it.              │ leaves out each font the font       
                                                               │ helper has not described.           
                                                               │                                     
                                                               │ [Enter] lists the filters           
@@ -180,7 +180,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  Show: All fonts ▾ · matching mo… 0 of 3001 fonts │ 3000 fonts found            
  ○ not all active · lab's fonts: 1 missing        │                             
  No font's family or file name matches mono.      │ A filter other than All     
- [Backspace] edits the pattern; [Esc] clears it.  │ fonts leaves out each font  
+ [Backspace] edits the pattern. [Esc] clears it.  │ fonts leaves out each font  
                                                   │ the font helper has not     
                                                   │ described.                  
                                                   │                             

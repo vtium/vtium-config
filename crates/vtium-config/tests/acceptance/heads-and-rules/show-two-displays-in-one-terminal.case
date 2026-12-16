@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I show one terminal on two displays?
-intro A path can hold several displays. Every display in the path shows the same terminal, and the keyboard in the path types into it.
+intro A route can hold several displays. Every display in the route shows the same terminal, and the keyboard in the route types into it.
 see heads-and-rules/show-a-terminal-on-a-display
 
 Given
@@ -30,7 +30,7 @@ When
 5. Press Space to pick.
 6. Highlight USB Keyboard.
 7. Press Space to pick.
-8. Press a to add path.
+8. Press a to add route.
 Then
 at the new path
 check draft display HDMI-A-1 reaches terminal-1

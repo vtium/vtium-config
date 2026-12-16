@@ -243,7 +243,11 @@ fn use_frit_names_a_frit_with_no_store() {
     let (status, err) = cli(&["--frits", frits, "use-frit", "nosuch"]);
     assert_eq!(status, 1, "{err}");
     assert!(
-        err.contains("there is no font set named nosuch: font sets are in ") && err.contains(frits),
+        err.contains(&vtium_config_core::words::no_font_set_here(
+            "nosuch",
+            frits,
+            &[]
+        )),
         "{err}"
     );
 }

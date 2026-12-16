@@ -146,10 +146,14 @@ pub(super) fn begin(app: &App, step: &Step, encoder: &mut super::encode::Encoder
         Step::Choose(l) => choose(app, l.as_str()),
         Step::ChooseFor { value, field } => choose_for(app, value.as_str(), field.as_str()),
         Step::Erase => erase(app),
-        Step::Expect(e) => expect(app, e).map(|()| Vec::new()),
-        Step::Sleep(_) | Step::Screenshot(_) | Step::SetLive | Step::Comment(_) | Step::Blank => {
-            Ok(Vec::new())
-        }
+        // the player checks an Expect itself, since its report names both
+        // places (`expect`)
+        Step::Expect(_)
+        | Step::Sleep(_)
+        | Step::Screenshot(_)
+        | Step::SetLive
+        | Step::Comment(_)
+        | Step::Blank => Ok(Vec::new()),
     }
 }
 
@@ -717,15 +721,12 @@ impl Erase {
     }
 }
 
-/// Whether the TUI, at rest, is where `expectation` says, or why not.
-pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), String> {
+/// Whether the TUI, at rest, is where `expectation` says, or else the
+/// node it is at.
+pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), &'static str> {
     let Expectation::At(node) = expectation;
     let at = app.node();
-    if at == node.as_str() {
-        Ok(())
-    } else {
-        Err(words::is_at(at))
-    }
+    if at == node.as_str() { Ok(()) } else { Err(at) }
 }
 
 /// What a step does once the TUI has left with `status`: a comment, a

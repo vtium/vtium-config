@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │oard no rule names types into the active t…
-│ Open                           › │                             INPUTS
+│ New…                             │rds that the rules don't identify go to th…
+│ Open                           › │PS                           INPUTS
 ├──────────────────────────────────┤───────────────────┐
 │ Undo · nothing to undo  Ctrl+Z   │                   │◄┄┄┄┄┄┄┄┄roaming inputs
 │ Redo · nothing to redo  Ctrl+Y   │ every VT          │
@@ -16,9 +16,9 @@
 ├──────────────────────────────────┤└──────────────────────┘     ┌────────────┐
 │ Quit                         q   │minal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
 └──────────────────────────────────┘───────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
- ║ Display ║            ║ Terminal                     ║         ║ Input   ║
+ ║ Display ║            ║ Display group                ║         ║ Input   ║
  ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
 ────────────────────────────────────────────────────────────────────────────────

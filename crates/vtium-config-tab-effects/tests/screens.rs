@@ -412,7 +412,7 @@ fn a_shader_s_detail_shows_its_header_parameters_and_license() {
                 &[
                     "Shader mask.vtshader",
                     "MIT",
-                    "1 pixel for each pixel it writes",
+                    "1 pixel for each pixel that the shader writes",
                     "kind       grille",
                     "grille, grille-lite, slot, shadow",
                     "on the CPU and GPU paths",

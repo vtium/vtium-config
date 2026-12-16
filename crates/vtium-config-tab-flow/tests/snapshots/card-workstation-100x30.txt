@@ -2,18 +2,18 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › desk                                                                                        
                                                                                                     
- TERMINAL desk · every VT                                                                           
+ DISPLAY GROUP desk · every VT                                                                      
    Name                           desk  [Enter] types a new name                                    
    Look                           big                                                               
    VTs                            every VT                                                          
    Consoles                       1                                                                 
    Login                          Default: /bin/login -p                                            
-   When its screen is unplugged   keep the sessions running                                         
+   If its display is unplugged    keep the sessions                                                 
    Switch on Enter                off                                                               
                                                                                                     
-   What a path joins changes only when you revise it: [e].                                          
+   Press [e] to revise this route and change its parts.                                             
                                                                                                     
- WHAT THIS TERMINAL DRAWS                                                                           
+ WHAT THIS DISPLAY GROUP DRAWS                                                                      
    Font set proof  →  look big  →  All displays                                                     
    Effects: No filter, the built-in vtlook, which changes no color.                                 
                                                                                                     
@@ -27,4 +27,4 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More      [q] Quit 
+ [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit 

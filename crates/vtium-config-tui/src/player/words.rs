@@ -72,7 +72,7 @@ pub fn ended(file: &str, line: usize) -> String {
 /// The message row after a step failed: the report's first line, and F1
 /// for the rest.
 pub fn failed(first: &str) -> String {
-    format!("{first} [F1] says more.")
+    format!("{first} Press [F1] for more.")
 }
 
 /// The heading in a failure report over the screen as it was, which
@@ -85,9 +85,104 @@ pub fn step_ok(file: &str, line: usize, step: &impl Display) -> String {
     format!("{file}:{line}: {step}: ok")
 }
 
-/// Why `Expect At` failed: the TUI is at the node `at`.
-pub fn is_at(at: &str) -> String {
-    format!("the TUI is at {at}.")
+/// The first line of the report of an `Expect At` that failed: the macro
+/// `file`, the step's `line`, the place the step expects, `expected`, and
+/// the place vtium-config is on, `at`, each a name that [`place`] gives.
+pub fn expected_at(file: &str, line: usize, expected: &str, at: &str) -> String {
+    let is_on = is_on(at);
+    format!("{file}, line {line}, expects {expected}. {is_on}")
+}
+
+/// Where vtium-config is when an `Expect At` failed, `at`, a name that
+/// [`place`] gives: the second sentence of the report's first line, and
+/// the message row of a fix whose macro failed there.
+pub fn is_on(at: &str) -> String {
+    format!("vtium-config is on {at}.")
+}
+
+/// A person's name for the node `node` of ADR-1403's interface tree, as
+/// a failed `Expect At` names the place it expects and the place
+/// vtium-config is on. A node with no name here keeps its id.
+pub fn place(node: &str) -> String {
+    match node {
+        "tui" => "the TUI",
+        "flow" => "the Flow tab",
+        "flow.detail" => "a part's detail on the Flow tab",
+        "flow.detail.typing" => "the label field of a part's detail",
+        "flow.detail.choices" => "the choices of a part's detail",
+        "flow.info" => "the detail of a part in CONFIGURATION",
+        "flow.card" => "a route's card",
+        "flow.card.list" => "the list box of a route's card",
+        "flow.card.typing" => "a text field of a route's card",
+        "flow.new-card" => "the card of NEW ROUTE",
+        "flow.maker" => "a part maker on the Flow tab",
+        "flow.maker.picker" => "the filter picker of a part maker",
+        "flow.maker.picker.typing" => "the text field of the filter picker",
+        "flow.others" => "the list of other inputs",
+        "looks" => "the Looks tab",
+        "looks-resources" => "the color schemes and pointer themes of the Looks tab",
+        "looks.look" => "a look's card",
+        "looks.look.list" => "the list box of a look's card",
+        "looks.look.typing" => "a text field of a look's card",
+        "looks.font-set" => "a font set's detail",
+        "looks.palette" => "a color scheme's detail",
+        "looks.pointer" => "a pointer theme's detail",
+        "looks.scheme-name" => "the name field of a color scheme",
+        "looks.scheme-edit" => "the color scheme editor",
+        "looks.scheme-edit.list" => "the list box of the color scheme editor",
+        "looks.scheme-edit.typing" => "a color field of the color scheme editor",
+        "looks.new-frit" => "the form for a new font set",
+        "looks.new-frit.typing" => "a text field of the font set form",
+        "looks.new-frit.list" => "the list box of the font set form",
+        "looks.font-set-name" => "the name field of a font set",
+        "fonts" => "the Fonts tab",
+        "fonts.filter" => "the filters of the Fonts tab",
+        "fonts.add-to-set" => "the question of Add to a font set",
+        "fonts.font" => "a font's detail",
+        "effects" => "the Effects tab",
+        "effects.filter" => "the filters of the Effects tab",
+        "effects.effect" => "an item's detail on the Effects tab",
+        "settings" => "the Settings tab",
+        "settings.section" => "a section of the Settings tab",
+        "settings.section.typing" => "the value field of a setting",
+        "settings.section.list" => "the list box of a setting",
+        "help" => "the Help tab",
+        "any" => "a screen over a tab",
+        "any.question.confirm" => "the question before an action",
+        "any.question.deactivate" => "the question before a deactivation",
+        "any.question.system-font" => "the question before a system font install",
+        "any.question.missing-font" => "the question about a missing font",
+        "any.question.window-ops" => "the question about Text area size set by programs",
+        "any.question.quit" => "the question before Quit",
+        "any.question.edit-again" => "the question to edit the configuration again",
+        "any.use" => "the countdown of Use",
+        "any.too-small" => "the screen for a terminal that is too small",
+        "any.about" => "the help that [F1] opens",
+        "any.search" => "the search row",
+        "any.search.list" => "the search row of a list box",
+        "any.filter" => "a list with a filter",
+        "any.find" => "Find",
+        "any.menu.file" => "the File menu",
+        "any.menu.file.open" => "the Open submenu",
+        "any.menu.file.history" => "the History submenu",
+        "any.menu.file.manage" => "Manage configurations",
+        "any.menu.file.manage.typing" => "the name field of Manage configurations",
+        "any.menu.actions" => "the Actions menu",
+        "any.history.version" => "the sheet of a snapshot",
+        "any.history.view" => "the changes of a snapshot",
+        "any.problems" => "the Problems screen",
+        "any.save" => "Save's review",
+        "any.save.changed" => "Save's review of a change on disk",
+        "any.save.settle" => "Save's screen for the lines that both changes edit",
+        "any.save.restart" => "Save's question about a restart",
+        "any.save.done" => "Save's last screen",
+        "any.save.trial" => "Save's live trial screen",
+        "any.changes" => "Show changes",
+        "any.editor" => "Edit as text",
+        "any.new" => "File › New…",
+        _ => node,
+    }
+    .to_owned()
 }
 
 /// Why a step failed after the TUI exited with `status`: every step
@@ -312,7 +407,7 @@ pub fn scratch_refused(name: &str, problems: &[String]) -> String {
 pub fn scratch_saved(command: &str, files: &[String]) -> String {
     let files = files.join(", ");
     format!(
-        "On a scratch copy, Save changes nothing. It would run {command}, which would change {files}."
+        "On a scratch copy, Save changes nothing. Save would run {command}, which would change {files}."
     )
 }
 

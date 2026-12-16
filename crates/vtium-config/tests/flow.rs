@@ -9,12 +9,22 @@
 mod checker;
 #[path = "common/home.rs"]
 mod home;
+use vtium_config_core::flowcli::words as fw;
+use vtium_config_core::words as cw;
 use vtium_testscript as script;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
+
+/// The start of the note on a look that no display shows, whichever look
+/// it names.
+fn unused_look_note() -> String {
+    let note = cw::no_head_uses("\0", None);
+    let (start, _) = note.split_once('\0').expect("the look's place");
+    start.to_owned()
+}
 
 /// The stand-in console: [`checker::CHECKER`], which reads its
 /// arguments as `vtium check-config` does and prints `FILE:N: BAD is not a
@@ -383,7 +393,11 @@ fn install_refuses_a_draft_made_before_the_installed_file_changed() {
         (ran.status, ran.err.as_str()),
         (
             3,
-            "vtium-config: Nothing installed: ROOT/etc/vtium.conf changed after draft desk was made from it. Run vtium config update to bring that change into the draft, vtium config install --overwrite to install the draft over it, or vtium config revert to start again from the installed file.\n"
+            format!(
+                "vtium-config: {}\n",
+                cw::changed_since_draft("ROOT/etc/vtium.conf", "desk")
+            )
+            .as_str()
         )
     );
     assert_eq!(f.installed(), by_hand);
@@ -393,7 +407,7 @@ fn install_refuses_a_draft_made_before_the_installed_file_changed() {
         .find(|(n, _)| *n == 3)
         .expect("exit status 3");
     for way in ["update", "install --overwrite", "revert"] {
-        assert!(ran.err.contains(&format!("vtium config {way} ")), "{way}");
+        assert!(ran.err.contains(&format!("vtium config {way}")), "{way}");
         assert!(status_3.contains(&format!("{way} ")), "{way}: {status_3}");
     }
 }
@@ -461,10 +475,10 @@ fn restore_apply_installs_the_earlier_file_as_install_does() {
     assert_eq!(f.installed(), INSTALLED);
     // the folder --configdir names is not the system's, so nothing
     // restarts, and the install runs as the user
-    let effect = "The vtium on each VT does not read this folder, so nothing restarts.\n";
+    let effect = format!("{}\n", vtium_config_core::effect::words::elsewhere());
     let at = ran
         .out
-        .find(effect)
+        .find(&effect)
         .unwrap_or_else(|| panic!("{}", ran.out));
     let kept = ran
         .out
@@ -584,9 +598,11 @@ fn restore_apply_dry_run_installs_nothing() {
         ran.out
     );
     assert!(
-        ran.out.ends_with(
-            "The vtium on each VT does not read this folder, so nothing restarts.\nthe check passes; nothing was copied into the draft or installed (--dry-run)\n"
-        ),
+        ran.out.ends_with(&format!(
+            "{}\n{}\n",
+            vtium_config_core::effect::words::elsewhere(),
+            fw::APPLY_DRY_RUN_PASSES
+        )),
         "{}",
         ran.out
     );
@@ -662,8 +678,9 @@ fn restore_default_yes_installs_the_default_and_restore_brings_the_replaced_file
     assert_eq!(f.installed(), default);
     assert!(
         ran.out.contains(&format!(
-            "{}\nThe vtium on each VT does not read this folder, so nothing restarts.\n",
-            words::default_replaces("ROOT/etc/vtium.conf")
+            "{}\n{}\n",
+            words::default_replaces("ROOT/etc/vtium.conf"),
+            vtium_config_core::effect::words::elsewhere()
         )),
         "{}",
         ran.out
@@ -739,10 +756,7 @@ fn history_says_so_when_no_install_has_replaced_a_vtium_conf() {
     let history = f.run(&["history"]);
     assert_eq!(
         (history.status, history.out.as_str()),
-        (
-            0,
-            "Nothing to restore: no install has replaced a vtium.conf yet, so there is no earlier file.\n"
-        )
+        (0, format!("{}\n", cw::NO_HISTORY).as_str())
     );
 }
 
@@ -861,11 +875,17 @@ fn a_command_that_cannot_be_used_exits_2_and_changes_nothing() {
         (&["get", "colour"], "there is no setting named"),
         (
             &["set", "configdir", "/x"],
-            "can be set only on vtium's command line",
+            &vtium_config_core::commands::words::command_line_only("configdir"),
         ),
         (&["set", "allow-font-ops", "maybe"], "on or off"),
         (&["set", "font-hinting", "heavy"], "light, full"),
-        (&["set", "font-name", "a\nb"], "cannot be set to"),
+        (
+            &["set", "font-name", "a\nb"],
+            &cw::conf_edit(&vtium_settings::ConfEdit::BadValue {
+                key: "font-name".into(),
+                value: "a\nb".into(),
+            }),
+        ),
         (&["set", "font-frits", "fonts"], "the path must be absolute"),
         (&["set", "font-frits", ""], "the path must be absolute"),
         (&["set"], "set takes KEY VALUE"),
@@ -889,7 +909,10 @@ fn dry_run_prints_the_change_and_writes_nothing() {
     let ran = f.run(&["rule", "move", "2", "--before", "1", "--dry-run"]);
     assert_eq!(
         ran.out,
-        "--- ROOT/home/config/vtium/drafts/desk.conf\n+++ ROOT/home/config/vtium/drafts/desk.conf (after)\n@@ line 5\n-display * -> desk\n@@ line 6\n+display * -> desk\nROOT/home/config/vtium/drafts/desk.conf: checked\nthe check passes; nothing was saved (--dry-run)\n"
+        format!(
+            "--- ROOT/home/config/vtium/drafts/desk.conf\n+++ ROOT/home/config/vtium/drafts/desk.conf (after)\n@@ line 5\n-display * -> desk\n@@ line 6\n+display * -> desk\nROOT/home/config/vtium/drafts/desk.conf: checked\n{}\n",
+            fw::DRY_RUN_PASSES
+        )
     );
     assert_eq!(f.draft(), INSTALLED);
     let revert = f.run(&["revert", "--dry-run"]);
@@ -944,7 +967,11 @@ fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
         (ran.status, ran.out.as_str()),
         (
             0,
-            "rules 1 still send to office; the check reports them until you change or remove each one\nwrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf: checked\ndraft desk: 3 lines added, 2 removed · no problems\n"
+            format!(
+                "{}\nwrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf: checked\ndraft desk: 3 lines added, 2 removed · no problems\n",
+                fw::rules_still_send("1", "office")
+            )
+            .as_str()
         )
     );
     assert_eq!(
@@ -1033,8 +1060,7 @@ fn a_look_in_use_is_kept_unless_forced_to_the_default() {
     let kept = f.run(&["look", "rm", "big"]);
     assert_eq!(kept.status, 2);
     assert!(
-        kept.err
-            .contains("Head desk uses look big. Switch it to another look first"),
+        kept.err.contains(&cw::head_uses_look("desk", "big")),
         "{}",
         kept.err
     );
@@ -1052,26 +1078,26 @@ fn a_look_in_use_is_kept_unless_forced_to_the_default() {
 /// that gives it to a head. Once a head uses the look, they say nothing.
 #[test]
 fn the_look_commands_and_install_name_a_look_that_no_head_uses() {
-    const NOTE: &str = "No head uses look big, so it changes nothing on screen. To use it, run vtium config head set desk --look big.";
+    let note = cw::no_head_uses("big", Some("desk"));
     let f = fixture("look-unused");
     f.desk();
     let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
     assert_eq!(added.status, 0, "{}", added.err);
-    assert!(added.out.ends_with(&format!("{NOTE}\n")), "{}", added.out);
+    assert!(added.out.ends_with(&format!("{note}\n")), "{}", added.out);
     let set = f.run(&["look", "set", "big", "--size", "20"]);
     assert_eq!(set.status, 0, "{}", set.err);
-    assert!(set.out.ends_with(&format!("{NOTE}\n")), "{}", set.out);
+    assert!(set.out.ends_with(&format!("{note}\n")), "{}", set.out);
     let install = f.run(&["install"]);
     assert_eq!(install.status, 0, "{}{}", install.out, install.err);
     assert!(
-        install.out.starts_with(&format!("{NOTE}\n")),
+        install.out.starts_with(&format!("{note}\n")),
         "{}",
         install.out
     );
     assert_eq!(f.run(&["head", "set", "desk", "--look", "big"]).status, 0);
     let set = f.run(&["look", "set", "big", "--size", "22"]);
     assert_eq!(set.status, 0, "{}", set.err);
-    assert!(!set.out.contains("No head uses"), "{}", set.out);
+    assert!(!set.out.contains(&unused_look_note()), "{}", set.out);
 }
 
 /// A draft that defines no head and no rule runs vtium's built-in
@@ -1098,11 +1124,17 @@ fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
     f.desk();
     let default = f.run(&["look", "add", "default", "--size", "20"]);
     assert_eq!(default.status, 0, "{}", default.err);
-    assert!(!default.out.contains("No head uses"), "{}", default.out);
+    assert!(
+        !default.out.contains(&unused_look_note()),
+        "{}",
+        default.out
+    );
     let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
     assert_eq!(added.status, 0, "{}", added.err);
     assert!(
-        added.out.ends_with("No head uses look big, so it changes nothing on screen. To use it, run vtium config head set console --look big.\n"),
+        added
+            .out
+            .ends_with(&format!("{}\n", cw::no_head_uses("big", Some("console")))),
         "{}",
         added.out
     );
@@ -1110,7 +1142,7 @@ fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
     // built in and so draws no note
     let given = f.run(&["head", "set", "console", "--look", "big"]);
     assert_eq!(given.status, 0, "{}{}", given.out, given.err);
-    assert!(!given.out.contains("No head uses"), "{}", given.out);
+    assert!(!given.out.contains(&unused_look_note()), "{}", given.out);
     let draft = f.draft();
     let read = vtium_settings::sections(draft.as_bytes()).expect("sections");
     let config = read.parsed.config;
@@ -1147,7 +1179,9 @@ fn with_no_head_the_unused_look_note_gives_commands_that_make_one() {
     let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
     assert_eq!(added.status, 0, "{}", added.err);
     assert!(
-        added.out.ends_with("No head uses look big, so it changes nothing on screen. The draft has no head yet. To use the look, run vtium config head add console --look big, then vtium config rule add 'display * -> console'.\n"),
+        added
+            .out
+            .ends_with(&format!("{}\n", cw::no_head_uses("big", None))),
         "{}",
         added.out
     );
@@ -1155,7 +1189,7 @@ fn with_no_head_the_unused_look_note_gives_commands_that_make_one() {
     assert_eq!(head.status, 0, "{}{}", head.out, head.err);
     let rule = f.run(&["rule", "add", "display * -> console"]);
     assert_eq!(rule.status, 0, "{}{}", rule.out, rule.err);
-    assert!(!rule.out.contains("No head uses"), "{}", rule.out);
+    assert!(!rule.out.contains(&unused_look_note()), "{}", rule.out);
 }
 
 #[test]
@@ -1364,7 +1398,7 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
         (refused.status, refused.err.as_str()),
         (
             1,
-            "vtium-config: This draft has no complete path: no connected display is sent to a head that a connected keyboard reaches. To install it anyway, run vtium config install --force.\n"
+            format!("vtium-config: {}\n", cw::no_route_force()).as_str()
         ),
         "{}",
         refused.out

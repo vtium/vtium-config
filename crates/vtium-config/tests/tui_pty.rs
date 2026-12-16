@@ -32,6 +32,7 @@ use std::time::Duration;
 
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{LocalModes, Winsize, tcgetattr, tcsetwinsize};
+use vtium_config::words as w;
 use vtium_config_core::ui::Live;
 use vtium_term::{FontTrial, Glyph, Terminal};
 
@@ -770,14 +771,19 @@ fn a_start_below_80x25_changes_nothing_and_says_how_to_restore() {
     assert_eq!(code, 1);
     c.drained(&slave);
     let written = String::from_utf8_lossy(&c.written()).replace('\r', "");
+    let words = |line: &str| format!("{line}\n");
+    let commands = |line: &str| format!("  {line}\n");
     assert_eq!(
         written,
-        "vtium-config: this terminal is 72×22, and vtium-config needs at least 80×25, so it did not start and changed nothing.\n\
-         To put back the vtium.conf that the last install replaced (2026-11-29 18:04 UTC), run:\n  \
-         vtium-config restore 1 --apply\n\
-         vtium-config history lists the earlier files, and vtium-config restore N --apply puts back file N.\n\
-         If none of them gives a usable console, install vtium's default configuration, which asks you first:\n  \
-         vtium-config restore --default\n"
+        [
+            words(&w::says(&w::start_too_small(72, 22, 80, 25))),
+            words(&w::start_restore_last(Some("2026-11-29 18:04"))),
+            commands(w::START_RESTORE_COMMAND),
+            words(w::START_RESTORE_OTHERS),
+            words(w::START_RESTORE_DEFAULT),
+            commands(w::START_DEFAULT_COMMAND),
+        ]
+        .concat()
     );
     assert!(
         !root.join("config/vtium/drafts").exists(),
@@ -1827,7 +1833,16 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     );
     assert!(
         out.contains(
-            "Running vtiums reload the new vtium.conf.\nAfter installing, vtium-config prints the restarts a change needs.\nsudo asks for your password once.\n"
+            &vtium_config_core::effect::words::takes_effect(vtium_config_core::effect::Parts {
+                conf: true,
+                system: true,
+                sudo: true,
+                offer: vtium_config_core::effect::Offer::PrintsCommands,
+                ..Default::default()
+            })
+            .into_iter()
+            .map(|line| format!("{line}\n"))
+            .collect::<String>()
         ),
         "{out}"
     );

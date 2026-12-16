@@ -13,7 +13,7 @@ use vtium_config_core::versions::revert::Lost;
 use vtium_config_core::versions::words;
 
 /// The message line, with nothing to drop.
-pub const NOTHING: &str = "Nothing to revert: the configuration is what is saved.";
+pub const NOTHING: &str = "Nothing to revert. The configuration is the same as the saved file.";
 
 /// The File menu's reason beside the greyed item, with nothing to drop.
 pub const NOTHING_TO_DROP: &str = "nothing to drop";
@@ -28,12 +28,10 @@ pub fn question(lost: &Lost) -> String {
 /// The message line after the revert of `n` changes.
 pub fn done(n: usize) -> String {
     match n {
-        1 => {
-            "Reverted to saved, as /etc/vtium/vtium.conf holds it. [Ctrl+Z] brings back the change."
-                .to_owned()
-        }
+        1 => "Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the change."
+            .to_owned(),
         n => format!(
-            "Reverted to saved, as /etc/vtium/vtium.conf holds it. [Ctrl+Z] brings back the {n} changes."
+            "Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the {n} changes."
         ),
     }
 }

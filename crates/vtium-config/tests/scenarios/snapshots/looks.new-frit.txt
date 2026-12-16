@@ -12,7 +12,7 @@
    Name               proof                                                                         
    Keep the changes                                                                                 
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- No automatic fix: pick a font for this role, or install the font it names.                         
+ No automatic fix: pick a font for this role, or install the named font.                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find                           [q] Quit 
 -- attributes without color --
@@ -74,7 +74,7 @@
    Name               proof                                                     
    Keep the changes                                                             
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- No automatic fix: pick a font for this role, or install the font it names.     
+ No automatic fix: pick a font for this role, or install the named font.        
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find       [q] Quit 
 -- attributes without color --
@@ -126,7 +126,7 @@
    Name               made from the text font                                                       
    Add this font set                                                                                
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -188,7 +188,7 @@
    Name               made from the text font                                   
    Add this font set                                                            
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 

@@ -1,10 +1,10 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big › What it still misses                                                                         
+ big › What the look still misses                                                                   
                                                                                                     
-   Text: JetBrains Mono is ✗ missing: it is not installed. To resolve this, make the font files     
-   available on this machine. Install the package ttf-jetbrains-mono.                               
+   Text: JetBrains Mono is ✗ missing: the font is not installed. To resolve the problem, make the   
+   font files available on this machine. Install the package ttf-jetbrains-mono.                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -32,7 +32,7 @@
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbbbb.........................................................................
+.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,11 +63,11 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big › What it still misses                                                     
+ big › What the look still misses                                               
                                                                                 
-   Text: JetBrains Mono is ✗ missing: it is not installed. To resolve this,     
-   make the font files available on this machine. Install the package           
-   ttf-jetbrains-mono.                                                          
+   Text: JetBrains Mono is ✗ missing: the font is not installed. To resolve     
+   the problem, make the font files available on this machine. Install the      
+   package ttf-jetbrains-mono.                                                  
                                                                                 
                                                                                 
                                                                                 
@@ -89,7 +89,7 @@
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbbbb.....................................................
+.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,10 +115,10 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0 › What it still misses                                                                       
+ card0 › What the look still misses                                                                 
                                                                                                     
-   Text: proof is ✗ missing: it is not installed. To resolve this, make the font files available    
-   on this machine.                                                                                 
+   Text: proof is ✗ missing: the font is not installed. To resolve the problem, make the font       
+   files available on this machine.                                                                 
                                                                                                     
                                                                                                     
                                                                                                     
@@ -146,7 +146,7 @@
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................................................
+.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -177,10 +177,10 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0 › What it still misses                                                   
+ card0 › What the look still misses                                             
                                                                                 
-   Text: proof is ✗ missing: it is not installed. To resolve this, make the     
-   font files available on this machine.                                        
+   Text: proof is ✗ missing: the font is not installed. To resolve the          
+   problem, make the font files available on this machine.                      
                                                                                 
                                                                                 
                                                                                 
@@ -203,7 +203,7 @@
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................
+.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............................................
 ................................................................................
 ................................................................................
 ................................................................................

@@ -9,7 +9,7 @@
 //! - [`merge`] is Update's three-way merge, with the places both sides
 //!   changed for the person to settle one at a time.
 //! - [`overwrite`], [`revert`] and [`history`] build Overwrite's, Revert
-//!   to saved's and Use this version's changes, and History's View
+//!   to saved's and Use this snapshot's changes, and History's View
 //!   changes.
 //! - [`diff`] gives the hunks Show changes shows, with the words that
 //!   changed inside a line.

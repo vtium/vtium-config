@@ -11,41 +11,43 @@
 /// name.
 pub fn built_in(scheme: &str) -> String {
     format!(
-        "{scheme} is a built-in color scheme. Give your color scheme another name, and copy {scheme} to start from its colors."
+        "{scheme} is a built-in color scheme. Give your color scheme another name. To start from the colors of {scheme}, copy {scheme}."
     )
 }
 
 /// Why a scheme cannot have the name `scheme`.
 pub fn bad_name(scheme: &str) -> String {
     format!(
-        "A color scheme cannot be named {scheme:?}. A color scheme's name has 1 to 64 letters, digits, ., _, + and -."
+        "{scheme:?} cannot be the name of a color scheme. A color scheme's name has 1 to 64 letters, digits, ., _, + and -."
     )
 }
 
 /// Why the scheme `scheme` cannot be removed.
 pub fn nothing_to_remove(scheme: &str) -> String {
-    format!("No color scheme of your own is named {scheme}, so there is nothing to remove.")
+    format!("Nothing to remove: no color scheme of your own has the name {scheme}.")
 }
 
 /// Why the install refuses the scheme `scheme`, whose line `line` the
 /// strict reader cannot read, for `why`.
 pub fn unreadable_line(scheme: &str, line: usize, why: &str) -> String {
     format!(
-        "The color scheme {scheme} is not installed, because vtium cannot read its line {line}: {why}"
+        "The install leaves out the color scheme {scheme}, because vtium cannot read line {line} of the scheme: {why}"
     )
 }
 
 /// Why the install refuses the scheme `scheme`, which the strict
 /// reader cannot read as a whole, for `why`.
 pub fn unreadable(scheme: &str, why: &str) -> String {
-    format!("The color scheme {scheme} is not installed, because vtium cannot read it: {why}")
+    format!(
+        "The install leaves out the color scheme {scheme}, because vtium cannot read the scheme: {why}"
+    )
 }
 
 /// Why the install refuses to remove the scheme `scheme`, which `by`
 /// in vtium.conf names.
 pub fn named(scheme: &str, by: &str) -> String {
     format!(
-        "The color scheme {scheme} is not removed, because {by} uses it. Choose another color scheme there first."
+        "The install does not remove the color scheme {scheme}, because {by} uses that scheme. Choose another color scheme there first."
     )
 }
 
@@ -71,14 +73,16 @@ pub fn folder_refused(
     at: &dyn std::fmt::Display,
     why: &dyn std::fmt::Display,
 ) -> String {
-    format!("vtium reads no color scheme in {path}, so the install writes none there: {at}: {why}")
+    format!(
+        "The install writes no color scheme in {path}, because vtium reads none there: {at}: {why}"
+    )
 }
 
 /// The install's refusal when neither the color scheme folder nor the
 /// folder above it exists.
 pub fn no_folder_above(above: &dyn std::fmt::Display, path: &dyn std::fmt::Display) -> String {
     format!(
-        "The folder {above} does not exist, so the install cannot make the color scheme folder {path} in it."
+        "The install cannot make the color scheme folder {path}, because the folder {above} does not exist."
     )
 }
 
@@ -88,21 +92,21 @@ pub const NO_FILE_NAME: &str = "no file name";
 /// The install's refusal of an installed color scheme that is not a
 /// regular file.
 pub fn not_regular(shown: &dyn std::fmt::Display) -> String {
-    format!("{shown} is not a regular file, so the install does not read or replace it")
+    format!("{shown} is not a regular file. The install does not read or replace the file")
 }
 
 /// The install's refusal of an installed color scheme larger than vtium
 /// reads.
 pub fn too_large(shown: &dyn std::fmt::Display, max: u64) -> String {
     format!(
-        "{shown} is larger than a color scheme may be, {max} bytes, so the install does not replace it"
+        "{shown} is larger than the {max} bytes that a color scheme may hold. The install does not replace the file"
     )
 }
 
 /// The install's refusal of a color scheme folder it made that another
 /// user owns.
 pub fn belongs_to(path: &dyn std::fmt::Display, uid: u32) -> String {
-    format!("{path} belongs to user {uid}, not to the user the install runs as")
+    format!("{path} belongs to user {uid}, not to the user that the install runs as")
 }
 
 /// The error of a write into the color scheme folder before it is open.
@@ -122,7 +126,7 @@ pub const NOT_UTF8: &str = "this color scheme is not UTF-8 text";
 
 /// An entry of a draft's color scheme folder that is not a regular file.
 pub const NOT_REGULAR_CHANGE: &str =
-    "this is not a regular file, so it is not a color scheme change";
+    "this entry is not a regular file. A color scheme change is a regular file";
 
 /// A file of a draft's color scheme folder with neither of the two
 /// endings.

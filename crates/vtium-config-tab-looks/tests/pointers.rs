@@ -89,7 +89,7 @@ fn a_pointer_theme_s_card_asks_for_its_pointers_and_shows_them_under_its_facts()
                 height: 20,
                 rgba: vec![0; 40 * 20 * 4],
             };
-            let shapes = SHAPES
+            let shapes: Vec<(PointerShape, Got)> = SHAPES
                 .iter()
                 .map(|&(s, _)| {
                     (
@@ -102,6 +102,9 @@ fn a_pointer_theme_s_card_asks_for_its_pointers_and_shows_them_under_its_facts()
                     )
                 })
                 .collect();
+            // the caption the card shows under the picture of these shapes
+            let want =
+                vtium_config_core::preview::words::pointers_caption(size, Some(&shapes)).line;
             let came = pictures.pointered(
                 &preview,
                 place,
@@ -125,11 +128,9 @@ fn a_pointer_theme_s_card_asks_for_its_pointers_and_shows_them_under_its_facts()
             let rows = rows_of(&screen(&tab, &shared, w, h, true));
             let text = rows.join("\n");
             assert!(
-                text.contains(&format!("its pointers at {size} px")),
+                text.contains(&words::pointers_title(size)),
                 "{machine} at {w}×{h}:\n{text}"
             );
-            let want =
-                format!("At {size} px: arrow, text, wait and resize; vtium draws its own hand.");
             let line = under_box(&rows);
             assert!(
                 want.starts_with(line.trim_end_matches('…')) && line.len() > 30,

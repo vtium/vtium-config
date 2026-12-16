@@ -60,7 +60,7 @@ impl Stage {
     pub const fn name(self) -> &'static str {
         match self {
             Stage::Display => "Display",
-            Stage::Terminal => "Terminal",
+            Stage::Terminal => crate::words::DISPLAY_GROUP,
             Stage::Input => "Input",
             Stage::Look => "Look",
         }

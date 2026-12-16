@@ -11,11 +11,11 @@
    ▾ Monospace                    2 fonts · 1 active          │ trust   trusted                     
      ▸ Cullet Mono                ● active · Regular · 1 file │ used by big                         
      ▸ DejaVu Sans Mono           ○ turned off on purpose · b…│                                     
-   ▾ Sans serif                   1 font · 0 active           │ [Space] activates its 1 font        
+   ▾ Sans serif                   1 font · 0 active           │ [Space] Activate 1 font             
      ▸ Mine                       not usable yet · big · Regu…│                                     
    ▾ Symbols and glyphs           1 font · 0 active           │                                     
      ▸ Noto Color Emoji           ○ not active · fails trust …│                                     
- ▾ Not installed                  a font set names it         │                                     
+ ▾ Not installed                  named by a font set         │                                     
    JetBrains Mono                 ✗ missing · big             │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
@@ -73,7 +73,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▾ Monospace            2 fonts · 1 active      │ trust   trusted             
      ▸ Cullet Mono        ● active · Regular · 1 …│ used by big                 
      ▸ DejaVu Sans Mono   ○ turned off on purpose…│                             
-   ▾ Sans serif           1 font · 0 active       │ [Space] activates its 1 fo… 
+   ▾ Sans serif           1 font · 0 active       │ [Space] Activate 1 font     
      ▸ Mine               not usable yet · big · …│                             
    ▾ Symbols and glyphs   1 font · 0 active       │                             
 ┌ sample characters ────────────────────────────┐ │                             
@@ -125,7 +125,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
      ▸ Family 2968                ● active · Regular · 1 file │ trust   trusted                     
      ▸ Family 2972                not usable yet · Regular · …│ used by card0, card1, card2 and 7 … 
      ▸ Family 2984                ● active · Regular · 1 file │                                     
-     ▸ Family 2992                not usable yet · Regular · …│ [Space] activates its 1 font        
+     ▸ Family 2992                not usable yet · Regular · …│ [Space] Activate 1 font             
      ▸ Family 2996                ● active · Regular · 1 file │                                     
    ▾ Sans serif                   1000 fonts · 200 active     │                                     
      ▸ Family 0001                ● active · Regular · 1 file │                                     
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
      ▸ Family 2992        not usable yet · Regula…│ trust   trusted             
      ▸ Family 2996        ● active · Regular · 1 …│ used by card0, card1, card… 
    ▾ Sans serif           1000 fonts · 200 active │                             
-     ▸ Family 0001        ● active · Regular · 1 …│ [Space] activates its 1 fo… 
+     ▸ Family 0001        ● active · Regular · 1 …│ [Space] Activate 1 font     
      ▸ Family 0005        ○ not active · card0 · …│                             
      ▸ Family 0007        ○ not active · Regular …│                             
 ┌ sample characters ────────────────────────────┐ │                             

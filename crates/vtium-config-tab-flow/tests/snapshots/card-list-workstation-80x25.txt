@@ -2,18 +2,18 @@
 ────────────────────────────────────────────────────────────────────────────────
  Flow › desk                                                                    
                                                                                 
- TERMINAL desk · every VT                                                       
+ DISPLAY GROUP desk · every VT                                                  
    Name                           desk                                          
    Look                           big                                           
    VTs                            every VT                                      
    Consoles                       1                                             
    Login                       ┌─────┐ult: /bin/login -p                        
-   When its screen is unplugged│ ● 1 │ the sessions running                     
+   If its display is unplugged │ ● 1 │ the sessions                             
    Switch on Enter             │ ○ 2 │                                          
                                │ ○ 3 │                                          
-   What a path joins changes on│ ○ 4 │ you revise it: [e].                      
+   Press [e] to revise this rou│ ○ 4 │change its parts.                         
                                │ ○ 5 │                                          
- WHAT THIS TERMINAL DRAWS      │ ○ 6 │                                          
+ WHAT THIS DISPLAY GROUP DRAWS │ ○ 6 │                                          
    Font set proof  →  look big └─────┘ displays                                 
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 

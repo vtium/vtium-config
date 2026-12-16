@@ -6,25 +6,25 @@
  │ then below a divider Active fonts, every font the configuration presents to vtium by family    │
  │ and style, each with where its activation comes from, with a preview of the highlighted font   │
  │                                                                                                │
- │   [Space]  On a family, activates every file of it that passes the trust rule, or deactivates  │
- │            them where they are all active, as one change. On a style, activates its file, or   │
- │            deactivates it where it is active. Deactivating asks first when a look uses it. On  │
- │            a family or a style of your own, asks whether to install every file of it that is   │
- │            not installed yet as a system font and activate it, as one change. Under Active     │
- │            fonts, deactivates the style or the family in the same way, as one change, so it    │
+ │   [Space]  On a family, activates every file of the family that passes the trust rule, as one  │
+ │            change. Where all those files are active, deactivates them as one change. On a      │
+ │            style, activates the style's file, or deactivates the file where it is active. A    │
+ │            deactivation asks first when a look uses the font. On a family or a style of your   │
+ │            own, asks whether to install each of its files that is not a system font yet. The   │
+ │            install also activates those files, as one change. Under Active fonts, deactivates  │
+ │            the style or the family in the same way, as one change, so the style or family      │
  │            leaves the list. On bitmap or outline, on a class and on Active fonts itself, does  │
- │            nothing, since a whole group is too wide to activate, and the action bar does not   │
- │            offer it there.                                                                     │
- │   [A]      Activates the fonts the configuration uses that are installed and trusted but not   │
-┌│            active, as one change, which Undo takes back and Save makes real. Says what it      │
-││            activated.                                                                          │
-││   [Enter]  On the filter line, shows the filters as a list. On bitmap or outline, a class, a   │
-││            family or Active fonts, opens it to show what is in it, or closes it where it is    │
-││            open. On a style or another font, opens its detail: its files, what it covers, its  │
-││            sizes, its trust mark and the looks that use it. On Activate needed fonts,          │
-││            activates them as [A] does.                                                         │
-││   [Right]  Opens the highlighted bitmap or outline, class, family or Active fonts, and on an   │
-││            open one moves to its first row.                                                    │
+ │            nothing. A whole group is too wide to activate, and the action bar does not offer   │
+ │            [Space] there.                                                                      │
+┌│            Let vtium use a font, color scheme, color map, shader or pointer theme.             │
+││            On the command line: vtium-config activate                                          │
+││            Deactivate a resource, so that vtium does not use it.                               │
+││            On the command line: vtium-config deactivate                                        │
+││   [A]      Activates, as one change, the fonts that the configuration uses and that are        │
+││            installed and trusted but not active. Undo takes the change back, and Save makes it │
+││            real. Says what it activated.                                                       │
+││            Let vtium use a font, color scheme, color map, shader or pointer theme.             │
+││            On the command line: vtium-config activate                                          │
 └└────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                                                [q] Quit

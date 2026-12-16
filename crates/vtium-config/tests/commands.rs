@@ -15,6 +15,8 @@ use std::path::{Path, PathBuf};
 mod console;
 use console::vtium;
 
+use vtium_config_core::apply::words as aw;
+use vtium_config_core::commands::words as cmdw;
 use vtium_testscript as script;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
@@ -216,16 +218,13 @@ fn remove_frit_keeps_the_removal_in_the_draft_until_install() {
         assert_eq!(ran.status, 1, "{name}: {}", ran.out);
         assert!(ran.err.contains(says), "{name}: {}", ran.err);
     }
-    // the refusal's words, written out here so that a change to them shows,
-    // and the TUI's r refuses the catalog's set in the same words
+    // the refusal names the catalog's file, and the TUI's r refuses the
+    // catalog's set in the same words
     let why =
         vtium_config::commands::removal_refusal(Some(&fonts), "cat").expect("the catalog's set");
     assert_eq!(
         why,
-        format!(
-            "cat is a font set of vtium's catalog, {}, and vtium-config does not remove a font set of the catalog",
-            fonts.join("console/cat.vtfrit").display()
-        )
+        cmdw::catalog_not_removed("cat", fonts.join("console/cat.vtfrit").display())
     );
     assert_eq!(
         f.run(&["remove-frit", "cat"]).err,
@@ -434,7 +433,7 @@ fn new_frit_writes_its_layers_in_the_order_of_their_roles() {
         ),
         (
             &["new-frit", "x", "--layer", "arabic", "--layer", "arabic"],
-            "--layer arabic is named twice",
+            &cmdw::layer_twice("arabic"),
         ),
         (
             &[
@@ -1550,14 +1549,17 @@ fn apply_installs_only_a_font_the_font_helper_describes() {
     let applied = f.apply_printed(&ran);
     assert_eq!(applied.status, 1, "{}{}", applied.out, applied.err);
     assert!(
-        applied.err.starts_with(
-            "vtium-config: system-font/MyMono.ttf: vtium-config does not install this file as a system font, because the font helper cannot read it as a font: "
-        ),
+        applied.err.starts_with(&format!(
+            "vtium-config: {}",
+            aw::not_a_font("system-font/MyMono.ttf", "")
+        )),
         "{}",
         applied.err
     );
     assert!(
-        applied.err.ends_with("\nNothing was installed.\n"),
+        applied
+            .err
+            .ends_with(&format!("\n{}\n", aw::NOTHING_INSTALLED)),
         "{}",
         applied.err
     );
@@ -1608,8 +1610,10 @@ fn a_name_with_an_escape_sequence_is_refused_as_text() {
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(!ran.err.contains('\u{1b}'), "{:?}", ran.err);
     assert!(
-        ran.err
-            .contains("\u{fffd}[31mred\u{fffd}[0m.ttf: this file's name holds a control character"),
+        ran.err.contains(&format!(
+            "\u{fffd}[31mred\u{fffd}[0m.ttf: {}",
+            aw::NAME_CONTROL
+        )),
         "{:?}",
         ran.err
     );
@@ -1696,7 +1700,12 @@ fn a_file_that_is_no_font_or_a_target_changed_since_installs_nothing() {
     std::fs::write(&notes, "just text").expect("the file");
     let ran = f.run(&["fonts", "--install-system", notes.to_str().expect("a path")]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
-    assert!(ran.err.contains("cannot read it as a font"), "{}", ran.err);
+    assert!(
+        ran.err
+            .contains(&cmdw::not_a_font(notes.to_str().expect("a path"), "")),
+        "{}",
+        ran.err
+    );
     assert!(!f.etc().join("local-fonts").exists());
     // the draft the helper read the copy from is removed
     assert!(drafts_left(&f).is_empty(), "{:?}", drafts_left(&f));
@@ -1943,10 +1952,11 @@ fn install_names_the_setting_that_uses_a_font_set_it_would_remove() {
     let ran = f.run(&["install", "--force"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.err.contains(&format!(
-            "{} is not removed: font-name in vtium.conf uses it",
-            f.etc().join("fonts/tiny.vtfrit").display()
-        )),
+        ran.err
+            .contains(&vtium_config_core::words::not_removed_in_use(
+                f.etc().join("fonts/tiny.vtfrit").display(),
+                &aw::named_at_top("font-name")
+            )),
         "{}",
         ran.err
     );

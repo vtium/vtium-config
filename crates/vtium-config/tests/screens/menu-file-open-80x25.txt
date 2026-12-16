@@ -9,7 +9,7 @@
 │ Save…                   Ctrl+S   │2 active      │
 │ Show changes                     │ active       │ [Enter] lists the filters
 │ Problems                 Alt+P   │ active       │
-│ Edit as text…                    │ names it     │
+│ Edit as text…                    │ font set     │
 ├──────────────────────────────────┤· big         │
 │ Revert to saved…                 │───────────── │
 │ History                        › │              │

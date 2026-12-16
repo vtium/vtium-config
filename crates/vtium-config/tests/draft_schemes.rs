@@ -12,6 +12,7 @@
 
 #[path = "common/home.rs"]
 mod home;
+use vtium_config_core::schemes::words as sw;
 use vtium_testscript as script;
 
 use std::os::unix::fs::PermissionsExt;
@@ -259,18 +260,16 @@ fn install_refuses_a_scheme_vtium_cannot_read() {
     let ran = f.run(&["install"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.out.contains(
-            "The color scheme mine is not installed, because vtium cannot read its line 2: The color number"
-        ),
+        ran.out
+            .contains(&sw::unreadable_line("mine", 2, "The color number")),
         "{}{}",
         ran.out,
         ran.err
     );
     // the install's own check refuses the draft before the privileged step
     assert!(
-        ran.err.contains(
-            "nothing installed: draft desk holds a color scheme change that cannot be installed."
-        ),
+        ran.err
+            .contains(&vtium_config_core::words::scheme_refused("desk")),
         "{}{}",
         ran.out,
         ran.err
@@ -296,9 +295,7 @@ fn apply_refuses_a_bundle_whose_scheme_vtium_cannot_read() {
     let ran = f.apply(&plan);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.err.contains(
-            "The color scheme mine is not installed, because vtium cannot read its line 2: "
-        ),
+        ran.err.contains(&sw::unreadable_line("mine", 2, "")),
         "{}{}",
         ran.out,
         ran.err
@@ -357,8 +354,11 @@ fn install_refuses_to_remove_a_scheme_a_look_names() {
     f.keep("dusk.removed", "");
     let ran = f.run(&["install"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
-    let named = "The color scheme dusk is not removed, because `palette` in `[look evening]`, vtium.conf line 8, uses it.";
-    assert!(ran.out.contains(named), "{}{}", ran.out, ran.err);
+    let named = sw::named(
+        "dusk",
+        &vtium_config_core::apply::words::named_in_look("palette", "evening", 8),
+    );
+    assert!(ran.out.contains(&named), "{}{}", ran.out, ran.err);
     let plan = Plan {
         removals: vec![vtium_config::draft::Removal {
             path: f.path("etc/palettes/dusk.palette"),
@@ -368,7 +368,7 @@ fn install_refuses_to_remove_a_scheme_a_look_names() {
     };
     let ran = f.apply(&plan);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
-    assert!(ran.err.contains(named), "{}{}", ran.out, ran.err);
+    assert!(ran.err.contains(&named), "{}{}", ran.out, ran.err);
     assert_eq!(f.read("etc/palettes/dusk.palette").as_deref(), Some(DUSK));
 }
 
@@ -385,9 +385,11 @@ fn install_refuses_a_palette_folder_others_can_write() {
     std::fs::set_permissions(&palettes, std::fs::Permissions::from_mode(0o755)).expect("the mode");
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "vtium reads no color scheme in ROOT/etc/palettes, so the install writes none there"
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&sw::folder_refused(
+            &"ROOT/etc/palettes",
+            &"ROOT/etc/palettes",
+            &""
+        )),
         "{}{}",
         ran.out,
         ran.err

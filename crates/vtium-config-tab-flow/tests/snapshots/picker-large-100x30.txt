@@ -2,10 +2,10 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                                     
                                                                                                     
- ADD A DISPLAY   Which displays should this include?                                                
+ ADD A DISPLAY   Which displays should this route include?                                          
    ○ All displays    every display, connected now or later                                          
    OR CHOOSE BY                                                                                     
-   ○ This monitor    each monitor lists what matches it now                                         
+   ○ This display    each display lists what matches it now                                         
    ○ Connector     ┌─────────────────────────────┐ such as HDMI-A-1                                 
    ○ Hub port      │ ○ edid:AAA:0x0001:PANEL0001 │DisplayPort hub                                   
    ○ Graphics card │     DP-1                    │ card                                             

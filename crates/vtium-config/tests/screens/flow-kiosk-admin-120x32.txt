@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                                             kiosk-admin
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy closed: vtium ignores a keyboard no rule names
- DISPLAYS                            TERMINALS                                     INPUTS
+ CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't identify
+ DISPLAYS                            DISPLAY GROUPS                                INPUTS
  ┏━━━━━━━━━━━━━━━━━━━━━━━┓           ┌──────────────────────────────┐              ┌──────────────────────────────────┐
  ┃ DP-1                  ┃━━━━━━━━━━▶│ kiosk                        │◄─────────────│ keyboards on USB 3.1             │
  ┃ KIOSK00001 · by EDID  ┃           │ default look · every VT      │              │ every input on that port         │
@@ -15,13 +15,13 @@
 
                                      ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐              ┌──────────────────────────────────┐
  ROAMING                             ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄┄┄┄│ inputs on USB 3.3                │
- These inputs type into the active   ┆ the terminal on screen       ┆              │ every input on that port         │
- terminal.                           └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘              └──────────────────────────────────┘
- Every connected device is in a path.
+ These input devices go to the       ┆ the terminal on screen       ┆              │ every input on that port         │
+ active terminal.                    └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘              └──────────────────────────────────┘
+ Every connected device is in a route.
  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗                 ╔══════════════════════════════╗              ╔═════════════════╗
- ║ Display         ║                 ║ Terminal                     ║              ║ Input           ║
+ ║ Display         ║                 ║ Display group                ║              ║ Input           ║
  ║ Choose… [Enter] ║                 ║ new: terminal-1              ║              ║ Choose… [Enter] ║
  ╚═════════════════╝                 ╚══════════════════════════════╝              ╚═════════════════╝
 
@@ -29,4 +29,4 @@
  PARTS
  DISPLAYS
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [e] Revise  [Esc] Clear  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [e] Revise  [Esc] Clear  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

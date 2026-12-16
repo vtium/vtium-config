@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I show a terminal on a display that reports no EDID?
-intro Without a udev daemon, vtium tells a display apart by its monitor's EDID, its identity, or by its connector on a card that has a path, such as a graphics card on PCI. A display that reports no EDID on a card with no path, such as a virtual card, has neither, so vtium-config does not pick it as itself. It can still show a terminal through a rule for every display, after the rules that name the other displays.
+intro Without a udev daemon, vtium tells a display apart by the display's EDID, its identity, or by its connector on a card that has a path, such as a graphics card on PCI. A display that reports no EDID on a card with no path, such as a virtual card, has neither, so vtium-config does not pick it as itself. It can still show a terminal through a rule for every display, after the rules that name the other displays.
 see heads-and-rules/show-a-terminal-on-a-display
 
 Given
@@ -28,8 +28,8 @@ When
 note vtium-config cannot pick the display as itself, and says how to show a terminal on it.
 Then
 at the display picked as itself
-check screen shows "vtium cannot tell DVI-I-1 apart: pick All displays in its place."
-check screen lacks "This path is complete"
+check screen shows "vtium cannot identify DVI-I-1. Pick All displays in its place."
+check screen lacks "This route is complete"
 
 When
 4. Press Left.
@@ -44,10 +44,10 @@ note PARTS now holds All displays, which matches every display that no rule abov
 11. Press Space to pick.
 Then
 at the path
-check screen shows "This path is complete"
+check screen shows "This route is complete"
 
 When
-12. Press a to add path.
+12. Press a to add route.
 Then
 check screen lacks "This is not a valid rule"
 at the new path

@@ -4,15 +4,15 @@ Where this chapter starts: vtium-config has quit, and padnoir holds one change n
 
 ## Coming back to the change
 
-When vtium-config quit, it said in one line where the change waits: `vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.` padnoir is a draft, vtium-config's own copy of vtium.conf under `~/.config/vtium/drafts/`. Every change goes into the draft at once, so nothing was lost when vtium-config quit.
+When vtium-config quit, it said in one line where the change waits: `vtium-config: padnoir has 1 change that is not saved. Run vtium config tui to open padnoir again.` padnoir is a draft, vtium-config's own copy of vtium.conf under `~/.config/vtium/drafts/`. Every change goes into the draft at once, so nothing was lost when vtium-config quit.
 
 The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow tab, and the top row still counts one change not saved.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
  ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
@@ -21,24 +21,24 @@ The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
@@ -48,8 +48,8 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                             │oard no rule names types into the active terminal
-│ Open                           › │ALS                                  INPUTS
+│ New…                             │rds that the rules don't identify go to the active terminal
+│ Open                           › │Y GROUPS                             INPUTS
 ├──────────────────────────────────┤─────────────────────────┐           ┌────────────────────────┐
 │ Undo · nothing to undo  Ctrl+Z   │ole                      │◄─┬────────│ AT Translated Set 2 k… │
 │ Redo · nothing to redo  Ctrl+Y   │ My-Look · every VT      │  ┆        │ id 0001:0001           │
@@ -60,20 +60,20 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 │ Edit as text…                    │ve terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
 ├──────────────────────────────────┤terminal on screen       ┆           │ mice, touchpads, trac… │
 │ Revert to saved…                 │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
-│ History                        › │path yet.
+│ History                        › │route yet.
 ├──────────────────────────────────┤───────────────────────────────────────────────────────────────
-│ Quit                         q   │splay, then [a] adds the path.
+│ Quit                         q   │nd a display. Press [a] to add the route.
 └──────────────────────────────────┘═════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
@@ -166,10 +166,10 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font set names a font that this machine lacks:                                                │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
 │  @@ [look My-Look]                                                                               │
 │      2  [look My-Look]                                                                           │
@@ -180,12 +180,12 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 │                                                                                                  │
 │  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
+│    Fonts                      1 font that the configuration uses is not active                   │
+│    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -210,8 +210,8 @@ Save's last screen says what the save did: the file it saved, that `k` kept the 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
-│  The vtium on VT 1 keeps the new configuration, because k was pressed at the machine.            │
-│  VT 1 reloaded the new file now, and its sessions keep running.                                  │
+│  vtium on VT 1 keeps the new configuration, because a person pressed [k] at the machine.         │
+│  VT 1 reloaded the new file. The sessions there stay open.                                       │
 │  History keeps the file this save replaced.                                                      │
 │                                                                                                  │
 │  [o] shows everything the save printed.                                                          │
@@ -245,8 +245,8 @@ Enter goes back to the tab. The top row has lost its ●, and the message row sa
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
  ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
@@ -255,24 +255,24 @@ Enter goes back to the tab. The top row has lost its ●, and the message row sa
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
  Saved /etc/vtium/vtium.conf: 1 change. History keeps the old file. [F1] More
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
@@ -286,7 +286,7 @@ With nothing changed since the save, File's items that act on changes are greyed
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │ names types into the active terminal
+│ New…                                         │ rules don't identify go to the active terminal
 │ Open                                       › │                         INPUTS
 ├──────────────────────────────────────────────┤─────────────┐           ┌────────────────────────┐
 │ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ AT Translated Set 2 k… │
@@ -300,18 +300,18 @@ With nothing changed since the save, File's items that act on changes are greyed
 │ Revert to saved… · nothing to drop           │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
 │ History                                    › │
 ├──────────────────────────────────────────────┤───────────────────────────────────────────────────
-│ Quit                                     q   │[a] adds the path.
+│ Quit                                     q   │. Press [a] to add the route.
 └──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```

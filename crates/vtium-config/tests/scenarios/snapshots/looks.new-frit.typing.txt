@@ -12,7 +12,7 @@
    Name               proof                                                                         
    Keep the changes                                                                                 
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Type a family, such as JetBrains Mono, or a font set file's name for it, such as kbd:ter-v16n.     
+ Type a family, such as JetBrains Mono, or the spelling of a font set file, such as kbd:ter-v16n.   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -74,7 +74,7 @@
    Name               proof                                                     
    Keep the changes                                                             
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- Type a family, such as JetBrains Mono, or a font set file's name for it, such …
+ Type a family, such as JetBrains Mono, or the spelling of a font set file, suc…
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
@@ -126,7 +126,7 @@
    Name                                                                                             
    Add this font set                                                                                
                                                                                                     
- vtium tries the fonts in row order; each one supplies what those above lack.                       
+ Fonts in lower rows add the characters that the rows above lack.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Type the font set's name: letters, digits, '.', '_', '+' or '-', up to 64 of them.                 
+ Type the font set's name: up to 64 letters, digits, '.', '_', '+' or '-'.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -188,7 +188,7 @@
    Name                                                                         
    Add this font set                                                            
                                                                                 
- vtium tries the fonts in row order; each one supplies what those above lack.   
+ Fonts in lower rows add the characters that the rows above lack.               
                                                                                 
                                                                                 
                                                                                 
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- Type the font set's name: letters, digits, '.', '_', '+' or '-', up to 64 of t…
+ Type the font set's name: up to 64 letters, digits, '.', '_', '+' or '-'.      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --

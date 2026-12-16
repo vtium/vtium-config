@@ -213,6 +213,7 @@ fn new_copy_and_rename_refuse_a_bad_or_taken_name_with_the_reason() {
     for (machine, build) in machines() {
         let shared = build();
         let (_, own) = on(&shared, Kind::Own);
+        let bad = vtium_config_core::schemes::words::bad_name("a/b");
         for (row, kind) in [
             ("n.view.resources", Kind::BuiltIn),
             ("c.view.resources", Kind::Shipped),
@@ -220,7 +221,7 @@ fn new_copy_and_rename_refuse_a_bad_or_taken_name_with_the_reason() {
         ] {
             for (name, why) in [
                 ("legacy", "is a built-in color scheme"),
-                ("a/b", "cannot be named"),
+                ("a/b", bad.as_str()),
                 ("custom", "custom"),
                 (own.as_str(), "exists already"),
             ] {
@@ -458,7 +459,9 @@ fn e_on_a_shipped_scheme_copies_it_first_and_opens_the_editor_on_the_copy() {
             let made = act(&mut tab, &shared, "e.view.resources");
             fits(&made);
             assert!(
-                said(&made).iter().any(|l| l.contains("makes a copy")),
+                said(&made)
+                    .iter()
+                    .any(|l| l.contains("makes your own copy")),
                 "{made:?}"
             );
             assert_eq!(tab.node(), "looks.scheme-name", "{machine} {kind:?}");

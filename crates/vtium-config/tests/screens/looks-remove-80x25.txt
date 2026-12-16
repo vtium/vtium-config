@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   big · 1 font missing   │ big                       used by the terminal desk
+   big · 1 font missing   │ big           The display group desk uses this look
  Font sets                │
    broken                 │ Font set       proof
    latin1                 │ Size           11 pt
@@ -10,7 +10,7 @@
  Color schemes            │ Smallest cell  any
    legacy                 │ Fonts          ○ 1 font missing
    vga                    │                [Enter] says which and why
-   nord                   │ ┌ as the console draws it ────────────────────────┐
+   nord                   │ ┌ drawn in the console's current font ────────────┐
    solarized              │ │user@desk:~/notes$ ls -l                         │
    solarized-black        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
    solarized-white        │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
@@ -19,7 +19,7 @@
    base16-light           │ │red green yellow magenta cyan white              │
    paper                  │ │grey red green yellow magenta cyan white         │
    dusk                   │ └─────────────────────────────────────────────────┘
-   loose                  │ Saving applies a size to the consoles at once.
- Delete the look big? The terminal desk then takes the default look.
+   loose                  │ Save applies a new size to the consoles at once.
+ Delete the look big? The display group desk then uses the default look.
 ────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel

@@ -13,8 +13,8 @@
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
                                                                                                     
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
-                                                                                                    
+ To change a preset, copy the preset to /etc/vtium/looks with the same name. vtium then reads the   
+ copy.                                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -75,8 +75,8 @@ bbbbbbbbbbbbb...................................................................
  Requires   in the file's [requires] section, not shown here yet                
  Displays   not shown here yet                                                  
                                                                                 
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium     
- reads the copy.                                                                
+ To change a preset, copy the preset to /etc/vtium/looks with the same name.    
+ vtium then reads the copy.                                                     
                                                                                 
                                                                                 
                                                                                 
@@ -129,8 +129,8 @@ bbbbbbbbbbbbb...................................................................
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
                                                                                                     
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
-                                                                                                    
+ To change a preset, copy the preset to /etc/vtium/looks with the same name. vtium then reads the   
+ copy.                                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -191,8 +191,8 @@ bbbbbbbbbbbbbbbb................................................................
  Requires   in the file's [requires] section, not shown here yet                
  Displays   not shown here yet                                                  
                                                                                 
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium     
- reads the copy.                                                                
+ To change a preset, copy the preset to /etc/vtium/looks with the same name.    
+ vtium then reads the copy.                                                     
                                                                                 
                                                                                 
                                                                                 

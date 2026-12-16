@@ -72,8 +72,8 @@ impl Playing {
                 line: line.to_owned(),
                 more: None,
             }),
-            Outcome::Failed { report, .. } => Some(Message {
-                line: words::failed(&reason(report)),
+            Outcome::Failed { report, why, .. } => Some(Message {
+                line: words::failed(why),
                 more: Some(report.clone()),
             }),
             Outcome::Refused { why, .. } => Some(Message {
@@ -82,17 +82,6 @@ impl Playing {
             }),
         }
     }
-}
-
-/// The reason in the first line of a failure's report, which names the
-/// macro, its line and the step before it.
-fn reason(report: &str) -> String {
-    let first = report.lines().next().unwrap_or_default();
-    // the report's first line reads `FILE:LINE: STEP: REASON`
-    first
-        .splitn(3, ": ")
-        .nth(2)
-        .map_or_else(|| first.to_owned(), str::to_owned)
 }
 
 impl Source for Playing {

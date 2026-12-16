@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 108  [PgUp] [PgDn]                                   
+ Help                │ Looks  lines 1 to 24 of 111  [PgUp] [PgDn]                                   
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
@@ -23,10 +23,10 @@
                      │            On the command line: vtium-config look rm                         
                      │            Remove a font set, in your draft.                                 
                      │            On the command line: vtium-config remove-frit                     
-                     │   [e]      On a font set of your own, opens the form for a new font set      
-                     │            filled in with its roles, read from its file. [Enter] on the      
-                     │            form's last row writes the changed font set into the              
-                     │            configuration as one change. On a font set that ships with vtium, 
+                     │   [e]      On a font set of your own, opens the font set's form, filled in   
+                     │            with its roles from its file. [Enter] on the form's last row      
+                     │            writes the changed font set into the configuration as one change. 
+                     │            On a font set that ships with vtium, opens the form filled in     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 137  [PgUp] [PgDn]                  
+ Help             │ Looks  lines 1 to 19 of 142  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 108  [PgUp] [PgDn]                                   
+ Help                │ Looks  lines 1 to 24 of 111  [PgUp] [PgDn]                                   
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
@@ -137,10 +137,10 @@
                      │            On the command line: vtium-config look rm                         
                      │            Remove a font set, in your draft.                                 
                      │            On the command line: vtium-config remove-frit                     
-                     │   [e]      On a font set of your own, opens the form for a new font set      
-                     │            filled in with its roles, read from its file. [Enter] on the      
-                     │            form's last row writes the changed font set into the              
-                     │            configuration as one change. On a font set that ships with vtium, 
+                     │   [e]      On a font set of your own, opens the font set's form, filled in   
+                     │            with its roles from its file. [Enter] on the form's last row      
+                     │            writes the changed font set into the configuration as one change. 
+                     │            On a font set that ships with vtium, opens the form filled in     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 137  [PgUp] [PgDn]                  
+ Help             │ Looks  lines 1 to 19 of 142  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     

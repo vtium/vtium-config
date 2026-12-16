@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- default                                                                 used by the terminal panel 
+ default                                                     The display group panel uses this look 
                                                                                                     
    Name           default                                                                           
    Font set       cullet-mono, then terminus, built in                                              
@@ -10,10 +10,10 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  8x16, built in                                                                    
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                         ● all active 
-   The font set names no font file vtium-config can check.                                          
+   The font set names no font file that vtium-config can check.                                     
                                                                                                     
                                                                                                     
                                                                                                     
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- default                                             used by the terminal panel 
+ default                                 The display group panel uses this look 
                                                                                 
    Name           default                                                       
    Font set       cullet-mono, then terminus, built in                          
@@ -72,10 +72,10 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  8x16, built in                                                
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                     ● all active 
-   The font set names no font file vtium-config can check.                      
+   The font set names no font file that vtium-config can check.                 
                                                                                 
                                                                                 
                                                                                 
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- default                                                                        used by no terminal 
+ default                                                                 No display shows this look 
                                                                                                     
    Name           default                                                                           
    Font set       cullet-mono, then terminus, built in                                              
@@ -124,10 +124,10 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  8x16, built in                                                                    
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                         ● all active 
-   The font set names no font file vtium-config can check.                                          
+   The font set names no font file that vtium-config can check.                                     
                                                                                                     
                                                                                                     
                                                                                                     
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- default                                                    used by no terminal 
+ default                                             No display shows this look 
                                                                                 
    Name           default                                                       
    Font set       cullet-mono, then terminus, built in                          
@@ -186,10 +186,10 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  8x16, built in                                                
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                     ● all active 
-   The font set names no font file vtium-config can check.                      
+   The font set names no font file that vtium-config can check.                 
                                                                                 
                                                                                 
                                                                                 

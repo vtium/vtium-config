@@ -205,9 +205,12 @@ fn a_failing_step_prints_its_report_and_exits_1() {
     let out = play("fails", "Alt+N\nExpect At looks\n", &[]);
     let stdout = text(&out.stdout);
     assert_eq!(out.status.code(), Some(1), "{}", said(&out));
-    let report = format!(
-        "fails.vtmacro:2: Expect At looks: {}",
-        vtium_config_tui::player::words::is_at("fonts")
+    let words = |node| vtium_config_tui::player::words::place(node);
+    let report = vtium_config_tui::player::words::expected_at(
+        "fails.vtmacro",
+        2,
+        &words("looks"),
+        &words("fonts"),
     );
     assert!(stdout.contains(&report), "{}", said(&out));
     assert!(

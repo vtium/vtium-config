@@ -1312,22 +1312,18 @@ mod tests {
         std::fs::create_dir_all(dir.join("console")).expect("the folder");
         std::fs::write(dir.join("console/terminus.vtfrit"), "source=kbd:x\n").expect("the set");
         let why = crate::switch::unheld(&dir, "terminus").expect_err("held");
-        assert!(
-            why.starts_with("The font set terminus is already installed as "),
-            "{why}"
-        );
-        assert!(
-            why.contains(&dir.join("console/terminus.vtfrit").display().to_string()),
-            "{why}"
+        assert_eq!(
+            why,
+            crate::words::in_catalog("terminus", dir.join("console/terminus.vtfrit").display())
         );
         assert_eq!(crate::switch::unheld(&dir, "mine"), Ok(()));
         // a link at the name holds it, wherever the link points
         std::os::unix::fs::symlink(dir.join("missing"), dir.join("console/dangling.vtfrit"))
             .expect("the link");
         let why = crate::switch::unheld(&dir, "dangling").expect_err("held");
-        assert!(
-            why.starts_with("The font set dangling is already installed as "),
-            "{why}"
+        assert_eq!(
+            why,
+            crate::words::in_catalog("dangling", dir.join("console/dangling.vtfrit").display())
         );
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -1349,7 +1345,7 @@ mod tests {
         assert_eq!(value_text(paste, None), ("<Shift>Insert".to_owned(), false));
         assert_eq!(
             conf_key("grab-paste").err().as_deref(),
-            Some("grab-paste is now called key-paste. Use key-paste instead.")
+            Some(words::renamed("grab-paste", "key-paste").as_str())
         );
     }
 

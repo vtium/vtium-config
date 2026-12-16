@@ -9,7 +9,8 @@ Copy a saved look into the draft.
 
 Copies the library's look NAME into the draft. The look stays in the library,
 and the draft gets a copy of it. A look of that name already in the draft
-becomes the library's copy, and the heads that use it draw with that copy.
+becomes the library's copy, and the display groups that use it draw with that
+copy.
 
 \e[1;32mExample:\e[0m \e[33;3mvtium-config library take look big\e[0m
 

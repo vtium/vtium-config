@@ -16,8 +16,8 @@
 │      5 +font-size = 11                                                                           │
 │                                                                                                  │
 │    [u] Update      bring the file's change into yours, then review again                         │
-│    [o] Overwrite   save yours; the version they replace stays in History                         │
-│    [r] Revert      reload the file from disk and drop your changes                               │
+│    [o] Overwrite   save yours; History keeps the file that they replace                          │
+│    [r] Revert      read the file from disk again and drop your changes                           │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -78,8 +78,8 @@
 │      5 +font-size = 11                                                       │
 │                                                                              │
 │    [u] Update      bring the file's change into yours, then review again     │
-│    [o] Overwrite   save yours; the version they replace stays in History     │
-│    [r] Revert      reload the file from disk and drop your changes           │
+│    [o] Overwrite   save yours; History keeps the file that they replace      │
+│    [r] Revert      read the file from disk again and drop your changes       │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -132,8 +132,8 @@
 │      6 +font-size = 11                                                                           │
 │                                                                                                  │
 │    [u] Update      bring the file's change into yours, then review again                         │
-│    [o] Overwrite   save yours; the version they replace stays in History                         │
-│    [r] Revert      reload the file from disk and drop your changes                               │
+│    [o] Overwrite   save yours; History keeps the file that they replace                          │
+│    [r] Revert      read the file from disk again and drop your changes                           │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -194,8 +194,8 @@
 │      6 +font-size = 11                                                       │
 │                                                                              │
 │    [u] Update      bring the file's change into yours, then review again     │
-│    [o] Overwrite   save yours; the version they replace stays in History     │
-│    [r] Revert      reload the file from disk and drop your changes           │
+│    [o] Overwrite   save yours; History keeps the file that they replace      │
+│    [r] Revert      read the file from disk again and drop your changes       │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────

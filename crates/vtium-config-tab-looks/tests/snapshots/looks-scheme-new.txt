@@ -7,7 +7,7 @@
    builtin · built in             │ Colors from  legacy                                             
    big · 1 font missing           │                                                                 
  Font sets                        │                                                                 
-   broken                         │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   broken                         │ [Enter] keeps the name as one change. [Esc] cancels.            
    latin1                         │                                                                 
    minspec-16                     │                                                                 
    proof · 1 font missing         │                                                                 
@@ -69,7 +69,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    builtin · built in     │ Colors from  legacy                                 
    big · 1 font missing   │                                                     
  Font sets                │                                                     
-   broken                 │ [Enter] keeps it, as one change. [Esc] cancels.     
+   broken                 │ [Enter] keeps the name as one change. [Esc] cancel… 
    latin1                 │                                                     
    minspec-16             │                                                     
    proof · 1 font missing │                                                     
@@ -121,7 +121,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
  Font sets                        │ Colors from  legacy                                             
    set-00                         │                                                                 
    set-01                         │                                                                 
-   set-02                         │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   set-02                         │ [Enter] keeps the name as one change. [Esc] cancels.            
    set-03                         │                                                                 
    set-04                         │                                                                 
    set-05                         │                                                                 
@@ -183,7 +183,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    set-04                 │ Colors from  legacy                                 
    set-05                 │                                                     
    set-06                 │                                                     
-   set-07                 │ [Enter] keeps it, as one change. [Esc] cancels.     
+   set-07                 │ [Enter] keeps the name as one change. [Esc] cancel… 
    set-08                 │                                                     
    set-09                 │                                                     
    set-10                 │                                                     

@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ big                       used by the terminal desk
+ Looks                    │ big           The display group desk uses this look
    default · built in     │
    vt-console · built in  │ Font set       proof
    builtin · built in     │ Size           11 pt
@@ -10,7 +10,7 @@
    latin1                 │ Smallest cell  any
    minspec-16             │ Fonts          ○ 1 font missing
    proof · 1 font missing │                [Enter] says which and why
-   tiny5                  │ ┌ as the console draws it ────────────────────────┐
+   tiny5                  │ ┌ drawn in the console's current font ────────────┐
  Color schemes            │ │user@desk:~/notes$ ls -l                         │
    legacy                 │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
    vga                    │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
@@ -20,6 +20,6 @@
    solarized-white        │ │grey red green yellow magenta cyan white         │
    soft-black             │ │Bold text and italic text beside plain text.     │
    base16-dark            │ └─────────────────────────────────────────────────┘
-   base16-light           │ Saving applies a size to the consoles at once.
+   base16-light           │ Save applies a new size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit

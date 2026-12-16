@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ default                              used by the terminal panel 
+ Looks                            │ default                  The display group panel uses this look 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       cullet-mono, then terminus, built in             
    builtin · built in             │ Size           12 pt, from vtium.conf                           
@@ -11,7 +11,7 @@
    latin1                         │ Smallest cell  8x16, built in                                   
    minspec-16                     │ Fonts          ● all active                                     
    proof · 1 font missing         │                                                                 
-   tiny5                          │ ┌ as the console draws it ────────────────────────────────────┐ 
+   tiny5                          │ ┌ drawn in the console's current font ────────────────────────┐ 
  Color schemes                    │ │                                                             │ 
    legacy                         │ │                                                             │ 
    vga                            │ │                                                             │ 
@@ -26,7 +26,7 @@
    dusk                           │ │                                                             │ 
    loose                          │ │                                                             │ 
    broken                         │ └─────────────────────────────────────────────────────────────┘ 
- Pointer themes                   │ Saving applies a size to the consoles at once.                  
+ Pointer themes                   │ Save applies a new size to the consoles at once.                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ default                  used by the terminal panel 
+ Looks                    │ default      The display group panel uses this look 
    default · built in     │                                                     
    vt-console · built in  │ Font set       cullet-mono, then terminus, built in 
    builtin · built in     │ Size           12 pt, from vtium.conf               
@@ -73,7 +73,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    latin1                 │ Smallest cell  8x16, built in                       
    minspec-16             │ Fonts          ● all active                         
    proof · 1 font missing │                                                     
-   tiny5                  │ ┌ as the console draws it ────────────────────────┐ 
+   tiny5                  │ ┌ drawn in the console's current font ────────────┐ 
  Color schemes            │ │                                                 │ 
    legacy                 │ │                                                 │ 
    vga                    │ │                                                 │ 
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    solarized-white        │ │                                                 │ 
    soft-black             │ │                                                 │ 
    base16-dark            │ └─────────────────────────────────────────────────┘ 
-   base16-light           │ Saving applies a size to the consoles at once.      
+   base16-light           │ Save applies a new size to the consoles at once.    
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ default                                     used by no terminal 
+ Looks                            │ default                              No display shows this look 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       cullet-mono, then terminus, built in             
    builtin · built in             │ Size           12 pt, from vtium.conf                           
@@ -125,7 +125,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    card3 · 1 font missing         │ Smallest cell  8x16, built in                                   
    card4 · 1 font missing         │ Fonts          ● all active                                     
    card5 · 1 font missing         │                                                                 
-   card6 · 1 font missing         │ ┌ as the console draws it ────────────────────────────────────┐ 
+   card6 · 1 font missing         │ ┌ drawn in the console's current font ────────────────────────┐ 
    card7 · 1 font missing         │ │                                                             │ 
    card8 · 1 font missing         │ │                                                             │ 
    card9 · 1 font missing         │ │                                                             │ 
@@ -140,7 +140,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    set-07                         │ │                                                             │ 
    set-08                         │ │                                                             │ 
    set-09                         │ └─────────────────────────────────────────────────────────────┘ 
-   set-10                         │ Saving applies a size to the consoles at once.                  
+   set-10                         │ Save applies a new size to the consoles at once.                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ default                         used by no terminal 
+ Looks                    │ default                  No display shows this look 
    default · built in     │                                                     
    vt-console · built in  │ Font set       cullet-mono, then terminus, built in 
    builtin · built in     │ Size           12 pt, from vtium.conf               
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card3 · 1 font missing │ Smallest cell  8x16, built in                       
    card4 · 1 font missing │ Fonts          ● all active                         
    card5 · 1 font missing │                                                     
-   card6 · 1 font missing │ ┌ as the console draws it ────────────────────────┐ 
+   card6 · 1 font missing │ ┌ drawn in the console's current font ────────────┐ 
    card7 · 1 font missing │ │                                                 │ 
    card8 · 1 font missing │ │                                                 │ 
    card9 · 1 font missing │ │                                                 │ 
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    set-02                 │ │                                                 │ 
    set-03                 │ │                                                 │ 
    set-04                 │ └─────────────────────────────────────────────────┘ 
-   set-05                 │ Saving applies a size to the consoles at once.      
+   set-05                 │ Save applies a new size to the consoles at once.    
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --

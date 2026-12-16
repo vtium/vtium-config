@@ -9,6 +9,7 @@
 
 #[path = "common/home.rs"]
 mod home;
+use vtium_config_core::batch::words as w;
 use vtium_testscript as script;
 
 use std::os::unix::fs::PermissionsExt;
@@ -145,7 +146,10 @@ fn a_dry_run_saves_nothing_and_says_so_and_a_real_run_prints_the_state() {
     let dry = f.ok(&["activate", &mine, "--dry-run"]);
     assert_eq!(
         dry.out,
-        "activate\tfont\tROOT/res/mine.ttf\nnothing was saved (--dry-run)\n"
+        format!(
+            "activate\tfont\tROOT/res/mine.ttf\n{}\n",
+            w::DRY_RUN_SAVED_NOTHING
+        )
     );
     assert!(!f.changes("desk").exists());
     let ran = f.ok(&["activate", &mine]);
@@ -452,9 +456,7 @@ fn deactivating_a_font_that_a_look_uses_warns_and_names_the_look() {
     f.desk();
     let ran = f.ok(&["deactivate", &mine]);
     assert!(
-        ran.out.contains(
-            "Look big uses this font through the font set monoid. Once the change is installed, look big renders without it."
-        ),
+        ran.out.contains(&w::deactivate_font(Some("big"), "monoid")),
         "{}",
         ran.out
     );
@@ -495,9 +497,7 @@ fn deactivating_the_pointer_theme_vtium_conf_names_warns() {
     f.desk();
     let ran = f.ok(&["deactivate", &theme]);
     assert!(
-        ran.out.contains(
-            "vtium.conf's pointer-theme names this pointer theme. Once the change is installed, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place."
-        ),
+        ran.out.contains(&w::deactivate_pointer_theme(None)),
         "{}",
         ran.out
     );
@@ -526,9 +526,7 @@ fn deactivating_a_pointer_theme_a_look_names_warns_of_that_look() {
     f.desk();
     let ran = f.ok(&["deactivate", &theme]);
     assert!(
-        ran.out.contains(
-            "Look big uses this pointer theme. Once the change is installed, look big shows vtium's own pointer pictures in its place."
-        ),
+        ran.out.contains(&w::deactivate_pointer_theme(Some("big"))),
         "{}",
         ran.out
     );
@@ -799,18 +797,21 @@ fn activating_more_than_the_batch_file_holds_is_refused_and_nothing_is_kept() {
     args.extend(fonts.iter().map(String::as_str));
     let ran = f.run(&args);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
-    assert!(
-        ran.err.starts_with(
-            "vtium-config: These changes would make the list of active resources too long. vtium reads at most 64 KiB of the list, about a thousand paths,"
-        ),
-        "{}",
-        ran.err
-    );
-    assert!(
-        ran.err
-            .contains("Nothing was changed: draft desk keeps the active resources it had."),
-        "{}",
-        ran.err
+    // the length the refusal names, which must be past the bound
+    let len: usize = ran
+        .err
+        .split_once("the list is ")
+        .and_then(|(_, rest)| rest.split_once(' '))
+        .and_then(|(n, _)| n.parse().ok())
+        .unwrap_or_else(|| panic!("no length in {}", ran.err));
+    assert!(len > 64 * 1024, "{len}");
+    assert_eq!(
+        ran.err,
+        format!(
+            "{}\n{}\n",
+            w::failed(&w::too_long(64, len)),
+            w::nothing_changed("desk")
+        )
     );
     assert_eq!(ran.err.lines().count(), 2, "said once: {}", ran.err);
     assert!(!f.changes("desk").exists(), "nothing is kept");
@@ -874,10 +875,7 @@ fn one_activation_past_the_bound_is_refused_and_the_draft_keeps_the_rest() {
         }
     }
     let (font, why) = refused.expect("an activation past the bound is refused");
-    assert_eq!(
-        why,
-        "The list of active resources is full. vtium reads at most 64 KiB of the list, about a thousand paths, so vtium-config did not activate this font. Deactivate resources you do not use to make room."
-    );
+    assert_eq!(why, w::list_full(64, "activate", "font"));
     assert_eq!(resources.state(Path::new(&font)), State::Inactive);
     let kept = resources.list().len();
     assert!(kept > fonts.len() / 2, "{kept}");
@@ -1061,7 +1059,7 @@ fn activate_needed_activates_the_fonts_the_draft_uses_and_lists_the_rest_apart()
     f.desk();
     let listed = "activate\tfont\tROOT/res/mine.ttf\nstays off\tfont\tROOT/res/off.ttf\tturned off on purpose in batch.conf\ncannot activate\tfont\tROOT/res/gone.ttf\tnot installed\n";
     let dry = f.ok(&["activate", "--needed", "--dry-run"]);
-    assert_eq!(dry.out, format!("{listed}nothing was saved (--dry-run)\n"));
+    assert_eq!(dry.out, format!("{listed}{}\n", w::DRY_RUN_SAVED_NOTHING));
     assert!(!f.changes("desk").exists(), "a dry run saves nothing");
     // the console's own words for a font that is not active, which the
     // check no longer says of a font the draft activates
@@ -1107,7 +1105,13 @@ fn activate_needed_says_when_every_font_is_active_and_takes_no_path() {
     let f = fixture("missing-none");
     f.desk();
     let ran = f.ok(&["activate", "--needed"]);
-    assert_eq!(ran.out, "Every font the configuration uses is active.\n");
+    assert_eq!(
+        ran.out,
+        format!(
+            "{}\n",
+            vtium_config_core::fontuse::activate::words::ALL_ACTIVE
+        )
+    );
     let both = f.run(&["activate", "--needed", &f.arg("res/mine.ttf")]);
     assert_eq!(both.status, 2, "{}{}", both.out, both.err);
     assert!(

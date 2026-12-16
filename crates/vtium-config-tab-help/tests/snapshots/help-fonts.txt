@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
+ Help                │ Fonts  lines 1 to 24 of 68  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font   
@@ -9,24 +9,24 @@
   Flow               │ every font the configuration presents to vtium by family and style, each     
   Settings           │ with where its activation comes from, with a preview of the highlighted font 
   Help               │                                                                              
-  Menus and Save     │   [Space]  On a family, activates every file of it that passes the trust     
-  Mouse              │            rule, or deactivates them where they are all active, as one       
-  Commands           │            change. On a style, activates its file, or deactivates it where   
-  About              │            it is active. Deactivating asks first when a look uses it. On a   
-                     │            family or a style of your own, asks whether to install every file 
-                     │            of it that is not installed yet as a system font and activate it, 
-                     │            as one change. Under Active fonts, deactivates the style or the   
-                     │            family in the same way, as one change, so it leaves the list. On  
-                     │            bitmap or outline, on a class and on Active fonts itself, does    
-                     │            nothing, since a whole group is too wide to activate, and the     
-                     │            action bar does not offer it there.                               
+  Menus and Save     │   [Space]  On a family, activates every file of the family that passes the   
+  Mouse              │            trust rule, as one change. Where all those files are active,      
+  Commands           │            deactivates them as one change. On a style, activates the style's 
+  About              │            file, or deactivates the file where it is active. A deactivation  
+                     │            asks first when a look uses the font. On a family or a style of   
+                     │            your own, asks whether to install each of its files that is not a 
+                     │            system font yet. The install also activates those files, as one   
+                     │            change. Under Active fonts, deactivates the style or the family   
+                     │            in the same way, as one change, so the style or family leaves the 
+                     │            list. On bitmap or outline, on a class and on Active fonts        
+                     │            itself, does nothing. A whole group is too wide to activate, and  
+                     │            the action bar does not offer [Space] there.                      
                      │            Let vtium use a font, color scheme, color map, shader or pointer  
                      │            theme.                                                            
                      │            On the command line: vtium-config activate                        
-                     │            Stop vtium using a resource.                                      
+                     │            Deactivate a resource, so that vtium does not use it.             
                      │            On the command line: vtium-config deactivate                      
-                     │   [A]      Activates the fonts the configuration uses that are installed and 
-                     │            trusted but not active, as one change, which Undo takes back and  
+                     │   [A]      Activates, as one change, the fonts that the configuration uses   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -56,14 +56,14 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.........................bbb........................................................................
 ....................................................................................................
+.........................bbb........................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 84  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 88  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts found on   
   Effects         │ this system as a tree of bitmap or outline, the class, the  
@@ -73,17 +73,17 @@
   Help            │ each with where its activation comes from, with a preview   
   Menus and Save  │ of the highlighted font                                     
   Mouse           │                                                             
-  Commands        │   [Space]  On a family, activates every file of it that     
-  About           │            passes the trust rule, or deactivates them where 
-                  │            they are all active, as one change. On a style,  
-                  │            activates its file, or deactivates it where it   
-                  │            is active. Deactivating asks first when a look   
-                  │            uses it. On a family or a style of your own,     
-                  │            asks whether to install every file of it that is 
-                  │            not installed yet as a system font and activate  
-                  │            it, as one change. Under Active fonts,           
-                  │            deactivates the style or the family in the same  
-                  │            way, as one change, so it leaves the list. On    
+  Commands        │   [Space]  On a family, activates every file of the family  
+  About           │            that passes the trust rule, as one change. Where 
+                  │            all those files are active, deactivates them as  
+                  │            one change. On a style, activates the style's    
+                  │            file, or deactivates the file where it is        
+                  │            active. A deactivation asks first when a look    
+                  │            uses the font. On a family or a style of your    
+                  │            own, asks whether to install each of its files   
+                  │            that is not a system font yet. The install also  
+                  │            activates those files, as one change. Under      
+                  │            Active fonts, deactivates the style or the       
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
+ Help                │ Fonts  lines 1 to 24 of 68  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font   
@@ -123,24 +123,24 @@
   Flow               │ every font the configuration presents to vtium by family and style, each     
   Settings           │ with where its activation comes from, with a preview of the highlighted font 
   Help               │                                                                              
-  Menus and Save     │   [Space]  On a family, activates every file of it that passes the trust     
-  Mouse              │            rule, or deactivates them where they are all active, as one       
-  Commands           │            change. On a style, activates its file, or deactivates it where   
-  About              │            it is active. Deactivating asks first when a look uses it. On a   
-                     │            family or a style of your own, asks whether to install every file 
-                     │            of it that is not installed yet as a system font and activate it, 
-                     │            as one change. Under Active fonts, deactivates the style or the   
-                     │            family in the same way, as one change, so it leaves the list. On  
-                     │            bitmap or outline, on a class and on Active fonts itself, does    
-                     │            nothing, since a whole group is too wide to activate, and the     
-                     │            action bar does not offer it there.                               
+  Menus and Save     │   [Space]  On a family, activates every file of the family that passes the   
+  Mouse              │            trust rule, as one change. Where all those files are active,      
+  Commands           │            deactivates them as one change. On a style, activates the style's 
+  About              │            file, or deactivates the file where it is active. A deactivation  
+                     │            asks first when a look uses the font. On a family or a style of   
+                     │            your own, asks whether to install each of its files that is not a 
+                     │            system font yet. The install also activates those files, as one   
+                     │            change. Under Active fonts, deactivates the style or the family   
+                     │            in the same way, as one change, so the style or family leaves the 
+                     │            list. On bitmap or outline, on a class and on Active fonts        
+                     │            itself, does nothing. A whole group is too wide to activate, and  
+                     │            the action bar does not offer [Space] there.                      
                      │            Let vtium use a font, color scheme, color map, shader or pointer  
                      │            theme.                                                            
                      │            On the command line: vtium-config activate                        
-                     │            Stop vtium using a resource.                                      
+                     │            Deactivate a resource, so that vtium does not use it.             
                      │            On the command line: vtium-config deactivate                      
-                     │   [A]      Activates the fonts the configuration uses that are installed and 
-                     │            trusted but not active, as one change, which Undo takes back and  
+                     │   [A]      Activates, as one change, the fonts that the configuration uses   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -170,14 +170,14 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.........................bbb........................................................................
 ....................................................................................................
+.........................bbb........................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 84  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 88  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts found on   
   Effects         │ this system as a tree of bitmap or outline, the class, the  
@@ -187,17 +187,17 @@
   Help            │ each with where its activation comes from, with a preview   
   Menus and Save  │ of the highlighted font                                     
   Mouse           │                                                             
-  Commands        │   [Space]  On a family, activates every file of it that     
-  About           │            passes the trust rule, or deactivates them where 
-                  │            they are all active, as one change. On a style,  
-                  │            activates its file, or deactivates it where it   
-                  │            is active. Deactivating asks first when a look   
-                  │            uses it. On a family or a style of your own,     
-                  │            asks whether to install every file of it that is 
-                  │            not installed yet as a system font and activate  
-                  │            it, as one change. Under Active fonts,           
-                  │            deactivates the style or the family in the same  
-                  │            way, as one change, so it leaves the list. On    
+  Commands        │   [Space]  On a family, activates every file of the family  
+  About           │            that passes the trust rule, as one change. Where 
+                  │            all those files are active, deactivates them as  
+                  │            one change. On a style, activates the style's    
+                  │            file, or deactivates the file where it is        
+                  │            active. A deactivation asks first when a look    
+                  │            uses the font. On a family or a style of your    
+                  │            own, asks whether to install each of its files   
+                  │            that is not a system font yet. The install also  
+                  │            activates those files, as one change. Under      
+                  │            Active fonts, deactivates the style or the       
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --

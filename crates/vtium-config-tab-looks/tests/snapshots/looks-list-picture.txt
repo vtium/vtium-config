@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ big                                   used by the terminal desk 
+ Looks                            │ big                       The display group desk uses this look 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       proof                                            
    builtin · built in             │ Size           11 pt                                            
@@ -26,7 +26,7 @@
    dusk                           │ │                                                             │ 
    loose                          │ │                                                             │ 
    broken                         │ └─────────────────────────────────────────────────────────────┘ 
- Pointer themes                   │ Saving applies a size to the consoles at once.                  
+ Pointer themes                   │ Save applies a new size to the consoles at once.                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ big                       used by the terminal desk 
+ Looks                    │ big           The display group desk uses this look 
    default · built in     │                                                     
    vt-console · built in  │ Font set       proof                                
    builtin · built in     │ Size           11 pt                                
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    solarized-white        │ │                                                 │ 
    soft-black             │ │                                                 │ 
    base16-dark            │ └─────────────────────────────────────────────────┘ 
-   base16-light           │ Saving applies a size to the consoles at once.      
+   base16-light           │ Save applies a new size to the consoles at once.    
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ card0                                 used by the terminal gpu0 
+ Looks                            │ card0                     The display group gpu0 uses this look 
    default · built in             │                                                                 
    vt-console · built in          │ Font set       proof                                            
    builtin · built in             │ Size           11 pt                                            
@@ -125,7 +125,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    card3 · 1 font missing         │ Smallest cell  any                                              
    card4 · 1 font missing         │ Fonts          ○ 1 font missing                                 
    card5 · 1 font missing         │                [Enter] says which and why                       
-   card6 · 1 font missing         │ ┌ as the console draws it ────────────────────────────────────┐ 
+   card6 · 1 font missing         │ ┌ drawn in the console's current font ────────────────────────┐ 
    card7 · 1 font missing         │ │user@desk:~/notes$ ls -l                                     │ 
    card8 · 1 font missing         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │ 
    card9 · 1 font missing         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │ 
@@ -140,7 +140,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    set-07                         │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    set-08                         │ │└──────────┴──────────┘                                      │ 
    set-09                         │ └─────────────────────────────────────────────────────────────┘ 
-   set-10                         │ Saving applies a size to the consoles at once.                  
+   set-10                         │ Save applies a new size to the consoles at once.                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ card0                     used by the terminal gpu0 
+ Looks                    │ card0         The display group gpu0 uses this look 
    default · built in     │                                                     
    vt-console · built in  │ Font set       proof                                
    builtin · built in     │ Size           11 pt                                
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card3 · 1 font missing │ Smallest cell  any                                  
    card4 · 1 font missing │ Fonts          ○ 1 font missing                     
    card5 · 1 font missing │                [Enter] says which and why           
-   card6 · 1 font missing │ ┌ as the console draws it ────────────────────────┐ 
+   card6 · 1 font missing │ ┌ drawn in the console's current font ────────────┐ 
    card7 · 1 font missing │ │user@desk:~/notes$ ls -l                         │ 
    card8 · 1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │ 
    card9 · 1 font missing │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│ 
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    set-02                 │ │grey red green yellow magenta cyan white         │ 
    set-03                 │ │Bold text and italic text beside plain text.     │ 
    set-04                 │ └─────────────────────────────────────────────────┘ 
-   set-05                 │ Saving applies a size to the consoles at once.      
+   set-05                 │ Save applies a new size to the consoles at once.    
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --

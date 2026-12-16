@@ -19,6 +19,7 @@ use vtium_config::apply::{
 mod console;
 use console::vtium;
 use vtium_config::draft::{Accepts, FileEdit, Plan, Removal};
+use vtium_config_core::apply::words as aw;
 
 /// A fixture: a configuration directory with `conf` as vtium.conf, a
 /// frits directory, and a drafts directory, all of the test's own.
@@ -525,15 +526,13 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
         accepts: Accepts::Nothing,
     };
     for (name, says) in [
-        ("tiny", "font-name in vtium.conf uses it"),
-        (
-            "desk",
-            "desk.vtfrit is not removed: `font-name` in `[look big]`, vtium.conf line 5, uses it",
-        ),
+        ("tiny", aw::named_at_top("font-name")),
+        ("desk", aw::named_in_look("font-name", "big", 5)),
     ] {
+        let says = aw::not_removed(fonts.join(format!("{name}.vtfrit")).display(), &says);
         let (status, out, err) = f.apply(&f.draft(&removal(name)));
         assert_eq!(status, 1, "{name}: {out}{err}");
-        assert!(err.contains(says), "{name}: {err}");
+        assert!(err.contains(&says), "{name}: {err}");
         assert!(!err.contains("check-config"), "{name}: {err}");
         assert!(fonts.join(format!("{name}.vtfrit")).exists(), "{name} kept");
         assert!(!fonts.join(format!("{name}.vtfrit.bak")).exists(), "{name}");
@@ -717,10 +716,9 @@ fn the_user_a_draft_belongs_to_comes_from_sudo_pkexec_or_doas() {
         for name in named {
             assert!(why.contains(name), "{pairs:?}: {why}");
         }
-        assert!(
-            why.contains("at least one came from your own environment"),
-            "{why}"
-        );
+        let refusal = aw::several_set("\0");
+        let (before, after) = refusal.split_once('\0').expect("the names' place");
+        assert!(why.starts_with(before) && why.ends_with(after), "{why}");
     }
 }
 

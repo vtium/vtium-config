@@ -156,10 +156,10 @@ A live run starts only from a saved configuration, so its Save installs only wha
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font set names a font that this machine lacks:                                                │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
 │  @@ [look My-Look]                                                                               │
 │      3  [look My-Look]                                                                           │
@@ -170,12 +170,12 @@ A live run starts only from a saved configuration, so its Save installs only wha
 │                                                                                                  │
 │  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
+│    Fonts                      1 font that the configuration uses is not active                   │
+│    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘

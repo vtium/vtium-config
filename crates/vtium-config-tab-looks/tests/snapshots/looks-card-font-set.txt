@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                      used by the terminal desk 
+ big                                                          The display group desk uses this look 
                                                                                                     
    Name           big                                                                               
    Font set       proof                                                                             
@@ -10,7 +10,7 @@
    vtlook        │ ○ minspec-16              │                                                      
    Pointer theme │ ● proof                   │tium.conf                                             
    Smallest cell │ ○ tiny5                   │                                                      
- Saving applies a│ ○ vtium-builtin, built in │.                                                     
+ Save applies a n│ ○ vtium-builtin, built in │ce.                                                   
                  └───────────────────────────┘                                                      
  Fonts by role                                                                     ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big                                                  used by the terminal desk 
+ big                                      The display group desk uses this look 
                                                                                 
    Name           big                                                           
    Font set       proof                                                         
@@ -72,7 +72,7 @@
    vtlook        │ ○ minspec-16              │                                  
    Pointer theme │ ● proof                   │tium.conf                         
    Smallest cell │ ○ tiny5                   │                                  
- Saving applies a│ ○ vtium-builtin, built in │.                                 
+ Save applies a n│ ○ vtium-builtin, built in │ce.                               
                  └───────────────────────────┘                                  
  Fonts by role                                                 ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] says why  
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0                                                                    used by the terminal gpu0 
+ card0                                                        The display group gpu0 uses this look 
                                                                                                     
    Name           card0                                                                             
    Font set       proof                                                                             
@@ -124,7 +124,7 @@
    vtlook        │ ○ set-03                   │                                                     
    Pointer theme │ ○ set-04                   │ium.conf                                             
    Smallest cell │ ○ set-05                   │                                                     
- Saving applies a│ ○ set-06                   │                                                     
+ Save applies a n│ ○ set-06                   │e.                                                   
                  │ ○ set-07                   │                                                     
  Fonts by role   │ ○ set-08                   │                                    ○ not all active 
    Text          │ ○ set-09                   │                  ✗ missing  [Enter] says why        
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0                                                used by the terminal gpu0 
+ card0                                    The display group gpu0 uses this look 
                                                                                 
    Name           card0                                                         
    Font set       proof                                                         
@@ -186,7 +186,7 @@
    vtlook        │ ○ set-08                   │                                 
    Pointer theme │ ○ set-09                   │ium.conf                         
    Smallest cell │ ○ set-10                   │                                 
- Saving applies a│ ○ set-11                   │                                 
+ Save applies a n│ ○ set-11                   │e.                               
                  │ ○ set-12                   │                                 
  Fonts by role   │ ○ set-13                   │                ○ not all active 
    Text          │ ○ set-14                   │    ✗ missing  [Enter] says why  

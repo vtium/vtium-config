@@ -439,7 +439,7 @@ fn q_view_asks_while_changes_are_not_saved_and_the_farewell_counts_them() {
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
     assert_eq!(
         app.farewell().as_deref(),
-        Some("vtium-config: workstation has 1 change, not saved. vtium config tui opens it again.")
+        Some(words_app::farewell("workstation", 1).as_str())
     );
     assert!(
         press(&mut app, Key::char('q')).is_empty(),
@@ -449,9 +449,7 @@ fn q_view_asks_while_changes_are_not_saved_and_the_farewell_counts_them() {
     keys(&mut app, &["Space", "Space", "q", "q"]);
     assert_eq!(
         app.farewell().as_deref(),
-        Some(
-            "vtium-config: workstation has 3 changes, not saved. vtium config tui opens them again."
-        )
+        Some(words_app::farewell("workstation", 3).as_str())
     );
 }
 
@@ -685,7 +683,7 @@ fn every_item_of_the_file_menu_acts() {
 fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     let (mut app, ..) = common::app(Machine::Map, (60, 20));
     assert_eq!(app.node(), "any.too-small");
-    assert!(text(&app).starts_with("vtium-config needs 80×25; this screen is 60×20."));
+    assert!(text(&app).starts_with(&vtium_config_tui::words::too_small(80, 25, 60, 20)));
     keys(&mut app, &["Tab"]);
     assert_eq!(app.nav().tab(), 0);
     // one change is not saved, so q asks first, on the row below
@@ -868,9 +866,7 @@ fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
     assert_eq!(left.status, 0);
     assert_eq!(
         left.line.as_deref(),
-        Some(
-            "vtium-config: workstation has 2 changes, not saved. vtium config tui opens them again."
-        )
+        Some(words_app::farewell("workstation", 2).as_str())
     );
     let written = String::from_utf8_lossy(&port.written);
     assert!(written.contains("Terminus"), "the first frame is drawn");

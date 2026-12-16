@@ -29,13 +29,13 @@ pub fn not_built(what: &str) -> String {
 /// The message line while a fix that `[f] Fix` asked for waits to start,
 /// because the font helper has not answered everything the TUI asked it,
 /// such as what each font found is on a first start.
-pub const FIX_WAITS: &str = "The fix starts once the font helper has finished its work.";
+pub const FIX_WAITS: &str = "The fix waits for the font helper to finish its work.";
 
 /// The message line of the first screen while vtium-config reads the
 /// fonts, effects, color schemes and pointer themes on this machine, which
 /// it reads once that screen shows.
 pub const READING: &str =
-    "Reading the fonts, effects, color schemes and pointer themes on this machine…";
+    "vtium-config reads the fonts, effects, color schemes and pointer themes here…";
 
 /// A device that came or went, in the line after Read devices again,
 /// where it has neither a connector nor a name.
@@ -46,10 +46,10 @@ pub const A_DEVICE: &str = "a device";
 pub fn farewell(name: &str, n: usize) -> String {
     match n {
         1 => format!(
-            "vtium-config: {name} has 1 change, not saved. vtium config tui opens it again."
+            "vtium-config: {name} has 1 change that is not saved. Run vtium config tui to open {name} again."
         ),
         n => format!(
-            "vtium-config: {name} has {n} changes, not saved. vtium config tui opens them again."
+            "vtium-config: {name} has {n} changes that are not saved. Run vtium config tui to open {name} again."
         ),
     }
 }
@@ -60,7 +60,7 @@ pub fn farewell(name: &str, n: usize) -> String {
 /// Cancel, which stays.
 pub fn quit_question(n: usize) -> String {
     match n {
-        1 => "1 change is not saved. If you quit, the draft keeps it.".to_owned(),
-        n => format!("{n} changes are not saved. If you quit, the draft keeps them."),
+        1 => "1 change is not saved. If you quit, the draft keeps the change.".to_owned(),
+        n => format!("{n} changes are not saved. If you quit, the draft keeps the changes."),
     }
 }

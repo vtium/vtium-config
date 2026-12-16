@@ -9,10 +9,10 @@
 │      4  font-name = proof                                                                        │
 │      5 +font-size = 11                                                                           │
 │                                                                                                  │
-│  The check reports no problems.                                                                  │
+│  No problems with saved configuration.                                                           │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -71,10 +71,10 @@
 │      4  font-name = proof                                                    │
 │      5 +font-size = 11                                                       │
 │                                                                              │
-│  The check reports no problems.                                              │
+│  No problems with saved configuration.                                       │
 │                                                                              │
-│  Running vtiums reload the new vtium.conf.                                   │
-│  Before saving, vtium-config offers a restart where a change needs one.      │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
 │  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │
@@ -124,10 +124,10 @@
 │      6 -font-size = 10                                                                           │
 │      6 +font-size = 11                                                                           │
 │                                                                                                  │
-│  The check reports no problems.                                                                  │
+│  No problems with saved configuration.                                                           │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf.                                                       │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -186,10 +186,10 @@
 │      6 -font-size = 10                                                       │
 │      6 +font-size = 11                                                       │
 │                                                                              │
-│  The check reports no problems.                                              │
+│  No problems with saved configuration.                                       │
 │                                                                              │
-│  Running vtiums reload the new vtium.conf.                                   │
-│  Before saving, vtium-config offers a restart where a change needs one.      │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
 │  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │

@@ -71,7 +71,7 @@ enum Start {
     /// configuration with one look that the console uses.
     Mine,
     /// The screen map's machine, padnoir, with its configuration's change
-    /// saved and an earlier version in History.
+    /// saved and an earlier snapshot in History.
     Padnoir,
 }
 
@@ -101,8 +101,16 @@ enum Before {
 enum Then {
     /// The screen shows the text, read with one space between each word.
     Shows(&'static str),
+    /// The screen shows the text that this words item gives, read with
+    /// one space between each word as the screen is.
+    ShowsWords(fn() -> String),
     /// No change waits to be saved.
     Saved,
+}
+
+/// The step Activate needed fonts makes of 3 fonts, as Undo names it.
+fn activate_3() -> String {
+    vtium_config_core::fontuse::activate::words::step(3)
 }
 
 /// A check of a scenario: once the step on the macro's line `line`, whose
@@ -167,22 +175,22 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 13,
                 "Expect At any.problems",
-                Then::Shows("3 fonts the configuration uses are not active"),
+                Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::problem(3)),
             ),
             after(
                 15,
                 "Expect At fonts",
-                Then::Shows("Activated 3 fonts the configuration uses."),
+                Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::activated(3)),
             ),
             after(
                 16,
                 "Ctrl+Z",
-                Then::Shows("Undid Activate needed fonts (3)."),
+                Then::ShowsWords(|| vtium_config_core::document::words::undid(&activate_3())),
             ),
             after(
                 17,
                 "Ctrl+Y",
-                Then::Shows("Redid Activate needed fonts (3)."),
+                Then::ShowsWords(|| vtium_config_core::document::words::redid(&activate_3())),
             ),
             after(
                 19,
@@ -200,7 +208,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 18,
                 "A",
-                Then::Shows("Activated 1 font the configuration uses."),
+                Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::activated(1)),
             ),
             after(19, "Alt+P", Then::Shows("No problems")),
             after(
@@ -251,7 +259,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 14,
                 "f",
-                Then::Shows("Activated 3 fonts the configuration uses."),
+                Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::activated(3)),
             ),
             after(
                 17,
@@ -279,12 +287,12 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 9,
                 "Expect At any.history.version",
-                Then::Shows("[a] Use this version"),
+                Then::ShowsWords(|| vtium_config_tui::history::words::USE.to_owned()),
             ),
             after(
                 10,
                 "a",
-                Then::Shows("Using the version of 2026-11-27 09:00"),
+                Then::Shows("Restored the snapshot of 2026-11-27 09:00"),
             ),
             after(13, "Ctrl+S", Then::Saved),
         ],
@@ -519,6 +527,10 @@ fn holds(app: &App, then: Then) -> Result<(), String> {
     let why = match then {
         Then::Shows(text) if words.contains(text) => return Ok(()),
         Then::Shows(text) => format!("the screen does not show {text:?}"),
+        Then::ShowsWords(text) => match text().split_whitespace().collect::<Vec<_>>().join(" ") {
+            text if words.contains(&text) => return Ok(()),
+            text => format!("the screen does not show {text:?}"),
+        },
         Then::Saved if count == 0 => return Ok(()),
         Then::Saved => format!("{count} changes wait to be saved"),
     };

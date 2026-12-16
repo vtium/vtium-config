@@ -3,7 +3,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file      
                                                                                                     
- Nothing is changed: the configuration is what /etc/vtium/vtium.conf holds.                         
+ No changes. The configuration is the same as /etc/vtium/vtium.conf.                                
                                                                                                     
                                                                                                     
                                                                                                     
@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Edit as text: 1 line removed, not saved. [Ctrl+Z] takes it back.                                   
+ Edit as text: 1 line removed, not saved. [Ctrl+Z] undoes the edit.                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                               [q] Quit 
 -- attributes without color --
@@ -65,7 +65,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf  ✓ Changes only    Whole file 
                                                                                 
- Nothing is changed: the configuration is what /etc/vtium/vtium.conf holds.     
+ No changes. The configuration is the same as /etc/vtium/vtium.conf.            
                                                                                 
                                                                                 
                                                                                 
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- Edit as text: 1 line removed, not saved. [Ctrl+Z] takes it back.               
+ Edit as text: 1 line removed, not saved. [Ctrl+Z] undoes the edit.             
 ────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --
@@ -117,7 +117,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file      
                                                                                                     
- Nothing is changed: the configuration is what /etc/vtium/vtium.conf holds.                         
+ No changes. The configuration is the same as /etc/vtium/vtium.conf.                                
                                                                                                     
                                                                                                     
                                                                                                     
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] takes it back.                          
+ Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] undoes the edit.                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                               [q] Quit 
 -- attributes without color --
@@ -179,7 +179,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf  ✓ Changes only    Whole file 
                                                                                 
- Nothing is changed: the configuration is what /etc/vtium/vtium.conf holds.     
+ No changes. The configuration is the same as /etc/vtium/vtium.conf.            
                                                                                 
                                                                                 
                                                                                 
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] takes it back.      
+ Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] undoes the edit.    
 ────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --

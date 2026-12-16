@@ -76,7 +76,7 @@ fn the_page_shows_its_three_sections_and_the_highlight_on_each_machine() {
             for must in [
                 "CONFIGURATION",
                 "DISPLAYS",
-                "TERMINALS",
+                words::TERMINALS,
                 "INPUTS",
                 "[Space] Pick",
                 "[Enter] Open",
@@ -115,15 +115,13 @@ fn the_six_example_pages_draw_as_the_catalog_does() {
                     .as_ref()
                     .map(|m| m.line.clone())
                     .unwrap_or_default();
-                assert_eq!(
-                    line,
-                    "eDP-1 is already in the terminal console on VT 1: one path for each VT."
-                );
+                assert_eq!(line, words::display_taken("eDP-1", "console", Some(1)).0);
             }
             let plain = check(&shared, &mut tab, &format!("example-{name}"), cols, rows);
             let text = text_of(&plain);
+            let held = words::in_terminal("console");
             let must = if name == "vt-clash" {
-                "already in the terminal console"
+                held.as_str()
             } else {
                 "CONFIGURATION"
             };
@@ -153,8 +151,8 @@ fn a_page_with_no_path_gives_each_line_its_own_row() {
                     )
                 })
         };
-        let none = at("No paths yet.");
-        let waiting = at("in no path yet.");
+        let none = at("No routes yet.");
+        let waiting = at("in no route yet.");
         assert_eq!(
             waiting,
             none.saturating_add(1),
@@ -352,7 +350,8 @@ fn without_color_each_state_of_a_box_keeps_its_word_or_its_glyph() {
     let said = press(&shared, &mut tab, "space.view.flow");
     with_message(&mut shared, &said);
     let plain = screen(&shared, &tab, 100, 30, false);
-    assert!(text_of(&plain).contains("already in the terminal console on every VT"));
+    let (taken, _) = words::display_taken("eDP-1", "console", None);
+    assert!(text_of(&plain).contains(&taken));
 }
 
 #[test]
@@ -363,8 +362,8 @@ fn a_display_a_path_matches_by_a_glob_is_in_that_path() {
     let mut tab = tab_at(&shared, 100, 30);
     assert!(go_to(&shared, &mut tab, "eDP-1", "PARTS"));
     let text = text_of(&screen(&shared, &tab, 100, 30, true));
-    assert!(text.contains("in the terminal console"), "{text}");
-    assert!(!text.contains("display is in no path"), "{text}");
+    assert!(text.contains(&words::in_terminal("console")), "{text}");
+    assert!(!text.contains("display is in no route"), "{text}");
 }
 
 /// The display parts PARTS shows on `shared`'s page, laid out 100 columns

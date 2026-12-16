@@ -216,7 +216,7 @@ fn the_loop_plays_a_fix_ahead_of_the_source_and_then_hands_the_source_its_turn()
     let mut port = Paced::new(None);
     port::drive_with(&mut port, &mut Nowhere, app, Some(&mut player)).expect("the loop");
     assert_eq!(player.outcome(), &Outcome::Passed);
-    ended_saying(&player, "No automatic fix: the font's owner");
+    ended_saying(&player, words::FAILS_TRUST);
 }
 
 /// A port that ends each wait the update starts, such as the one for
@@ -312,12 +312,20 @@ fn a_fix_whose_step_fails_in_the_session_says_why_in_one_line_with_the_report_be
         playing.outcome()
     );
     let said = app.shared().message.clone().expect("a line");
-    assert_eq!(said.line, words::failed("the TUI is at looks."));
-    let more = said.more.expect("the report behind F1");
-    assert!(
-        more.starts_with("font-fails-trust.vtmacro:4: Expect At fonts: the TUI is at looks."),
-        "{more}"
+    let player = vtium_config_tui::player::words::place;
+    let at = player("looks");
+    assert_eq!(
+        said.line,
+        words::failed(&vtium_config_tui::player::words::is_on(&at))
     );
+    let more = said.more.expect("the report behind F1");
+    let first = vtium_config_tui::player::words::expected_at(
+        "font-fails-trust.vtmacro",
+        4,
+        &player("fonts"),
+        &at,
+    );
+    assert!(more.starts_with(&format!("{first}\n")), "{more}");
     assert_eq!(
         playing.rested(&app),
         Next::Idle,
@@ -484,5 +492,5 @@ fn a_fix_that_waits_for_the_font_helper_says_so_until_it_starts() {
         "the line went once the answer came, before the fix's first key"
     );
     assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
-    ended_saying(&player, "No automatic fix: the font's owner");
+    ended_saying(&player, words::FAILS_TRUST);
 }

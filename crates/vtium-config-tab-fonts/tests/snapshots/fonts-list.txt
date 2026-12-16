@@ -10,10 +10,10 @@
    ▾ Monospace                    2 fonts · 2 active          │ sizes   any                         
      ▸ Cullet Mono                ● active · Regular · 1 file │ state   ● active                    
      ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ trust   trusted                     
-       Regular  DejaVuSansMono.t… ● active                    │ set by  batch.conf lists it.        
+       Regular  DejaVuSansMono.t… ● active                    │ set by  batch.conf lists this reso… 
    ▸ Sans serif                   1 font · 0 active           │ used by no look                     
    ▸ Symbols and glyphs           1 font · 0 active           │                                     
- ▾ Not installed                  a font set names it         │                                     
+ ▾ Not installed                  named by a font set         │                                     
    JetBrains Mono                 ✗ missing · big             │                                     
   ─────────────────────────────────────────────────────────── │                                     
  ▸ Active fonts                   3 fonts                     │                                     
@@ -72,10 +72,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▾ Monospace            2 fonts · 2 active      │ sizes   any                 
      ▸ Cullet Mono        ● active · Regular · 1 …│ state   ● active            
      ▾ DejaVu Sans Mono   ● active · Regular · 1 …│ trust   trusted             
-       Regular  DejaVuSa… ● active                │ set by  batch.conf lists i… 
+       Regular  DejaVuSa… ● active                │ set by  batch.conf lists t… 
    ▸ Sans serif           1 font · 0 active       │ used by no look             
    ▸ Symbols and glyphs   1 font · 0 active       │                             
- ▾ Not installed          a font set names it     │                             
+ ▾ Not installed          named by a font set     │                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             
@@ -124,7 +124,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
    ▸ Built into vtium             1 font · 1 active           │ sizes   any                         
  ▾ Outline                        1800 fonts · 500 active     │ state   ● active                    
    ▾ Monospace                    400 fonts · 300 active      │ trust   trusted                     
-     ▾ Family 0004                ● active · Regular · 1 file │ set by  batch.conf lists it.        
+     ▾ Family 0004                ● active · Regular · 1 file │ set by  batch.conf lists this reso… 
        Regular  Family0004-Regul… ● active                    │ used by no look                     
      ▸ Family 0008                ● active · Regular · 1 file │                                     
      ▸ Family 0016                ● active · Regular · 1 file │                                     
@@ -186,7 +186,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Built into vtium     1 font · 1 active       │ sizes   any                 
  ▾ Outline                1800 fonts · 500 active │ state   ● active            
    ▾ Monospace            400 fonts · 300 active  │ trust   trusted             
-     ▾ Family 0004        ● active · Regular · 1 …│ set by  batch.conf lists i… 
+     ▾ Family 0004        ● active · Regular · 1 …│ set by  batch.conf lists t… 
        Regular  Family00… ● active                │ used by no look             
      ▸ Family 0008        ● active · Regular · 1 …│                             
      ▸ Family 0016        ● active · Regular · 1 …│                             

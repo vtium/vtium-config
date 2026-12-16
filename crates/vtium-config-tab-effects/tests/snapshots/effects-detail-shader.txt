@@ -9,7 +9,7 @@
    Runs      on the CPU and GPU paths                                                               
    Does      Multiplies the picture by a CRT phosphor pattern.                                      
    License   MIT                                                                                    
-   Reads     1 pixel for each pixel it writes                                                       
+   Reads     1 pixel for each pixel that the shader writes                                          
                                                                                                     
  Settings, with their defaults                                                                      
    kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.                      
@@ -71,7 +71,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
    Runs      on the CPU and GPU paths                                           
    Does      Multiplies the picture by a CRT phosphor pattern.                  
    License   MIT                                                                
-   Reads     1 pixel for each pixel it writes                                   
+   Reads     1 pixel for each pixel that the shader writes                      
                                                                                 
  Settings, with their defaults                                                  
    kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.  
@@ -123,7 +123,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
    Runs      on the GPU path, once active                                                           
    Does      Passes the picture through.                                                            
    License   MIT                                                                                    
-   Reads     1 pixel for each pixel it writes                                                       
+   Reads     1 pixel for each pixel that the shader writes                                          
                                                                                                     
  Settings, with their defaults                                                                      
    no settings                                                                                      
@@ -185,7 +185,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
    Runs      on the GPU path, once active                                       
    Does      Passes the picture through.                                        
    License   MIT                                                                
-   Reads     1 pixel for each pixel it writes                                   
+   Reads     1 pixel for each pixel that the shader writes                      
                                                                                 
  Settings, with their defaults                                                  
    no settings                                                                  

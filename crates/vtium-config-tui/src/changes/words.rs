@@ -20,7 +20,7 @@ pub const AGAINST: &str = "against /etc/vtium/vtium.conf";
 /// The grey words after the whole file's title.
 pub const AS_SAVED: &str = "as it will be saved";
 
-/// The grey words after a version's title.
+/// The grey words after a snapshot's title.
 pub const READ_ONLY: &str = "against the open document, read-only";
 
 /// The toggle's label on the action bar while the whole file shows.
@@ -33,20 +33,19 @@ pub const CHANGES_ONLY_CHECKED: &str = "✓ Changes only    Whole file";
 pub const WHOLE_FILE_CHECKED: &str = "  Changes only  ✓ Whole file";
 
 /// Changes only, with nothing changed.
-pub const NOTHING: &str =
-    "Nothing is changed: the configuration is what /etc/vtium/vtium.conf holds.";
+pub const NOTHING: &str = "No changes. The configuration is the same as /etc/vtium/vtium.conf.";
 
-/// A version with the open document's text.
-pub const SAME_VERSION: &str = "This version holds the text the open document holds.";
+/// A snapshot with the open document's text.
+pub const SAME_VERSION: &str = "This snapshot is the same as the open document.";
 
 /// The whole file's title, which names the configuration `name`.
 pub fn file(name: &str) -> String {
     format!("{name}'s vtium.conf")
 }
 
-/// A version's title, by `when` it was replaced.
+/// A snapshot's title, by `when` it was replaced.
 pub fn version(when: &str) -> String {
-    format!("Version {when}")
+    format!("Snapshot of {when}")
 }
 
 /// The heading over the font set changes.

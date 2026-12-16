@@ -27,13 +27,13 @@ pub const TRY_HELP: &str = "Try vtium-config --help.";
 /// The binary cannot close the descriptors it inherited on exec, with
 /// the error `e`, so it runs no command.
 pub fn cannot_start_safely(e: &dyn Display) -> String {
-    format!("cannot start safely: cannot mark inherited file descriptors close-on-exec: {e}")
+    format!("runs no command: cannot mark its inherited file descriptors close-on-exec: {e}")
 }
 
 /// As root, the path or program option `option` is refused.
 pub fn option_as_root(option: &str) -> String {
     format!(
-        "{option} cannot be used as root: as root, vtium-config reads and writes only /etc/vtium and its font set directory, and checks files with the vtium it was built with"
+        "{option} does not work as root. As root, vtium-config reads and writes only /etc/vtium and its font set folder. As root, vtium-config checks files only with the vtium program that it was built with."
     )
 }
 
@@ -41,24 +41,22 @@ pub fn option_as_root(option: &str) -> String {
 /// another program is refused.
 pub fn internal_step_as_root(arg: &str) -> String {
     format!(
-        "{arg} cannot be used as root: it is an internal step of the full-screen tool, which runs as your user"
+        "{arg} does not work as root. {arg} is an internal step of the full-screen tool. The full-screen tool runs as your user."
     )
 }
 
 /// As root, `tui` and `new-frit` alone, which open the TUI, are refused.
-pub const TUI_NOT_AS_ROOT: &str =
-    "do not run this as root. Run vtium config as yourself; it asks for sudo when it installs.";
+pub const TUI_NOT_AS_ROOT: &str = "do not open the full-screen tool as root. Run vtium config as yourself. vtium config asks for sudo when it installs a file.";
 
 /// As root, the TUI refuses to start, should it be reached past the
 /// command line's own refusal.
-pub const START_NOT_AS_ROOT: &str =
-    "do not run this as root. Run it as yourself; it asks for sudo when it installs.";
+pub const START_NOT_AS_ROOT: &str = "do not open the full-screen tool as root. Run vtium-config as yourself. vtium-config asks for sudo when it installs a file.";
 
 /// As root, the command `command`, which reads files the user names or
 /// starts the glyph helper, is refused.
 pub fn command_as_root(command: &str) -> String {
     format!(
-        "run vtium config {command} as yourself, not as root: it needs no root, and as root it could read files that only you should choose"
+        "run vtium config {command} as yourself, not as root. The command needs no root. As root, the command could read files that only you should choose."
     )
 }
 
@@ -82,14 +80,15 @@ pub fn unknown_option(option: &str) -> String {
 /// A usage error: `command`, `new-frit`, with nothing after it opens the
 /// TUI, so it needs a terminal.
 pub fn fonts_away_from_terminal(command: &str) -> String {
-    format!("{command} takes FONT..., --from FILE or --template away from a terminal")
+    format!("without a terminal, {command} needs FONT..., --from FILE or --template")
 }
 
 /// A usage error: `tui` with an argument that is not one of its options.
 pub const TUI_TAKES_NO_ARGUMENT: &str = "tui takes no argument";
 
 /// A usage error: `tui` away from a terminal, with no macro to play.
-pub const TUI_NEEDS_TERMINAL: &str = "tui needs a terminal, or --macro FILE to play with none";
+pub const TUI_NEEDS_TERMINAL: &str =
+    "tui needs a terminal. Without a terminal, give tui --macro FILE to play a macro.";
 
 /// A usage error: a command of the flow's that reached the command line's
 /// last arm, which only works on the draft.
@@ -106,7 +105,7 @@ pub fn tui_takes(other: &str) -> String {
 }
 
 /// A usage error of `tui`: `--live` with no macro to play.
-pub const LIVE_NEEDS_MACRO: &str = "--live plays a macro, so it needs --macro";
+pub const LIVE_NEEDS_MACRO: &str = "--live needs --macro FILE, the macro that --live plays";
 
 /// A usage error of `tui`: `--macro-debug` with no macro to play.
 pub const DEBUG_NEEDS_MACRO: &str = "--macro-debug needs --macro";
@@ -120,14 +119,14 @@ pub fn live_runs_off(key: &str, conf: &Path) -> String {
 
 /// Why a vtium.conf that fails its check fails it, when the check names
 /// no error.
-pub const CANNOT_BE_READ: &str = "it cannot be read";
+pub const CANNOT_BE_READ: &str = "vtium-config cannot read the file";
 
 /// A live macro run refused because the vtium.conf at `conf` fails its
 /// owner and mode check for `why`, so the switch `key` cannot be trusted.
 pub fn live_runs_unknown(conf: &Path, why: &str, key: &str) -> String {
     let conf = conf.display();
     format!(
-        "live macro runs are off: {conf} does not pass its check ({why}), so whether {key} allows them is unknown."
+        "live macro runs are off: {conf} fails its check ({why}). vtium-config cannot know whether {key} allows live runs."
     )
 }
 
@@ -136,7 +135,7 @@ pub fn live_runs_unknown(conf: &Path, why: &str, key: &str) -> String {
 /// below say the way back.
 pub fn start_too_small(cols: u16, rows: u16, need_cols: u16, need_rows: u16) -> String {
     format!(
-        "this terminal is {cols}×{rows}, and vtium-config needs at least {need_cols}×{need_rows}, so it did not start and changed nothing."
+        "did not start and changed nothing. This terminal is {cols}×{rows}, and vtium-config needs at least {need_cols}×{need_rows}."
     )
 }
 
@@ -146,9 +145,9 @@ pub fn start_too_small(cols: u16, rows: u16, need_cols: u16, need_rows: u16) -> 
 pub fn start_restore_last(when: Option<&str>) -> String {
     match when {
         Some(when) => {
-            format!("To put back the vtium.conf that the last install replaced ({when} UTC), run:")
+            format!("To restore the vtium.conf that the last install replaced ({when} UTC), run:")
         }
-        None => "To put back the vtium.conf that the last install replaced, run:".to_owned(),
+        None => "To restore the vtium.conf that the last install replaced, run:".to_owned(),
     }
 }
 
@@ -157,18 +156,18 @@ pub fn start_restore_last(when: Option<&str>) -> String {
 pub const START_RESTORE_COMMAND: &str = "vtium-config restore 1 --apply";
 
 /// Below [`START_RESTORE_COMMAND`]: how to choose another earlier vtium.conf.
-pub const START_RESTORE_OTHERS: &str = "vtium-config history lists the earlier files, and vtium-config restore N --apply puts back file N.";
+pub const START_RESTORE_OTHERS: &str =
+    "vtium-config history lists the snapshots. vtium-config restore N --apply restores snapshot N.";
 
 /// Below [`START_RESTORE_OTHERS`]: the line before the command that
 /// installs vtium's default configuration, the way back when no earlier
 /// vtium.conf gives a usable console.
-pub const START_RESTORE_DEFAULT: &str = "If none of them gives a usable console, install vtium's default configuration, which asks you first:";
+pub const START_RESTORE_DEFAULT: &str = "If no snapshot gives a usable console, install vtium's default configuration. This command asks you first:";
 
 /// Below the line that says no install has replaced a vtium.conf yet:
 /// the line before the command that installs vtium's default
 /// configuration.
-pub const START_DEFAULT_ONLY: &str =
-    "To install vtium's default configuration instead, which asks you first, run:";
+pub const START_DEFAULT_ONLY: &str = "To install vtium's default configuration instead, run this command. The command asks you first:";
 
 /// Below [`START_RESTORE_DEFAULT`] or [`START_DEFAULT_ONLY`], indented
 /// on a line of its own: the command that installs vtium's default
@@ -206,9 +205,7 @@ pub fn points(points: u32) -> String {
 /// measured: the character cell, `width` by `height` pixels, and how many
 /// of the specimen's `of` characters the font draws itself, `covered`.
 pub fn cell_summary(width: u32, height: u32, covered: usize, of: usize) -> String {
-    format!(
-        "character cell {width}x{height}\tcan display {covered} of the preview's {of} characters"
-    )
+    format!("character cell {width}x{height}\tcan show {covered} of the preview's {of} characters")
 }
 
 /// The summary field of a line of `preview` on a measured display: the
@@ -224,20 +221,18 @@ pub fn cell_summary_on_console(
     of: usize,
 ) -> String {
     format!(
-        "character cell {width}x{height}, console {columns}x{rows} characters\tcan display {covered} of the preview's {of} characters"
+        "character cell {width}x{height}, console {columns}x{rows} characters\tcan show {covered} of the preview's {of} characters"
     )
 }
 
 /// What the journal's socket returns when it took only part of a live
 /// run's line.
-pub const JOURNAL_TOOK_PART: &str = "the journal took part of the line";
+pub const JOURNAL_TOOK_PART: &str = "the journal took only part of the line";
 
 /// A live run's line refused by the journal at `socket`, for `journal`,
 /// and by standard error, for `e`, so the step fails and its command does
 /// not run.
 pub fn journal_and_stderr_refused(socket: &Path, journal: &dyn Display, e: &dyn Display) -> String {
     let socket = socket.display();
-    format!(
-        "the journal at {socket} cannot take it ({journal}), and standard error cannot either ({e})"
-    )
+    format!("neither the journal at {socket} ({journal}) nor standard error ({e}) took the line")
 }

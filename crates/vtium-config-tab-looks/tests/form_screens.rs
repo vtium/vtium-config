@@ -94,7 +94,7 @@ fn the_form_for_a_new_font_set() {
             forms::words::FIELD_BOX,
             "Fallback",
             forms::words::ADD,
-            "row order",
+            "rows above lack",
             "[Enter]",
         ],
         open_form,

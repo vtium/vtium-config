@@ -972,20 +972,15 @@ fn leaving_with_the_start_font_shown_sends_nothing() {
 // - ADR-1201 D4, its note of 2026-11-29: Use says why where the console cannot take the look.
 #[test]
 fn u_says_why_where_the_console_cannot_take_the_look_and_sends_nothing() {
-    for (terminal, line) in [
-        (
-            Terminal::Other,
-            "Use is off: this terminal is not a vtium console. [F1] says more.",
-        ),
-        (
-            Terminal::OpsOff,
-            "Use is off: allow-font-ops is off. Settings › Fonts and text turns it on.",
-        ),
+    for (terminal, live) in [
+        (Terminal::Other, Live::NotVtium),
+        (Terminal::OpsOff, Live::OpsOff),
     ] {
+        let line = live_words::off(live).map(|m| m.line);
         let mut app = app(Machine::Map, MAP);
         started(&mut app, terminal);
         assert!(used(&mut app).is_empty(), "{terminal:?}");
-        assert_eq!(message(&app).as_deref(), Some(line));
+        assert_eq!(message(&app), line);
         assert!(app.live().using.is_none());
         assert!(
             app.shared()
@@ -1215,7 +1210,7 @@ fn actions_read_devices_again_says_what_came_and_what_went() {
     assert!(app.event(Event::Devices(Some(old.clone()))).is_empty());
     assert_eq!(
         message(&app).as_deref(),
-        Some("Read devices again: nothing came or went.")
+        Some(live_words::devices(&[], &[]).line.as_str())
     );
     let mut fewer = old.clone();
     let gone = fewer.devices.pop().expect("a device that goes");
@@ -1504,7 +1499,7 @@ fn a_kept_look_that_was_not_saved_says_so() {
             app.event(Event::Save(Came::Read(Ok(installed))));
             keys(app, &["Esc"]);
         },
-        &["evening is not saved, so the console shows unifont again."],
+        &[&live_words::not_kept("evening", "unifont").line],
     );
 }
 
@@ -1532,7 +1527,7 @@ fn use_waits_for_the_console_s_answer() {
             keys(app, &["Alt-L"]);
             common::use_look(app);
         },
-        &["Asking the console to use"],
+        &[live_words::asking("").trim_end_matches('…')],
     );
 }
 
@@ -1561,7 +1556,7 @@ fn no_answer_in_time_says_so() {
             common::use_look(app);
             app.event(Event::Timeout);
         },
-        &["The console gave no answer in time"],
+        &[&live_words::no_answer().line],
     );
 }
 

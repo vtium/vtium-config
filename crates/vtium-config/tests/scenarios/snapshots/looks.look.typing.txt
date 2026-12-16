@@ -1,7 +1,7 @@
 == map machine, 100×30: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big-copy                                                                       used by no terminal 
+ big-copy                                                                No display shows this look 
                                                                                                     
    Name           big-copy                                                                          
    Font set       proof                                                                             
@@ -10,7 +10,7 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                     ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Copied the look big into big-copy. Type its name, then press [Enter].                              
+ New look big-copy, a copy of big. Type the look's name, then press [Enter].                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@
 == map machine, 80×25: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big-copy                                                   used by no terminal 
+ big-copy                                            No display shows this look 
                                                                                 
    Name           big-copy                                                      
    Font set       proof                                                         
@@ -72,7 +72,7 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                 ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] says why  
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- Copied the look big into big-copy. Type its name, then press [Enter].          
+ New look big-copy, a copy of big. Type the look's name, then press [Enter].    
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@
 == large machine, 100×30: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0-copy                                                                     used by no terminal 
+ card0-copy                                                              No display shows this look 
                                                                                                     
    Name           card0-copy                                                                        
    Font set       proof                                                                             
@@ -124,7 +124,7 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
- Saving applies a size to the consoles at once.                                                     
+ Save applies a new size to the consoles at once.                                                   
                                                                                                     
  Fonts by role                                                                     ○ not all active 
    Text           proof                                          ✗ missing  [Enter] says why        
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Copied the look card0 into card0-copy. Type its name, then press [Enter].                          
+ New look card0-copy, a copy of card0. Type the look's name, then press [Enter].                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@
 == large machine, 80×25: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0-copy                                                 used by no terminal 
+ card0-copy                                          No display shows this look 
                                                                                 
    Name           card0-copy                                                    
    Font set       proof                                                         
@@ -186,7 +186,7 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
- Saving applies a size to the consoles at once.                                 
+ Save applies a new size to the consoles at once.                               
                                                                                 
  Fonts by role                                                 ○ not all active 
    Text           proof                            ✗ missing  [Enter] says why  
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- Copied the look card0 into card0-copy. Type its name, then press [Enter].      
+ New look card0-copy, a copy of card0. Type the look's name, then press [Enter].
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --

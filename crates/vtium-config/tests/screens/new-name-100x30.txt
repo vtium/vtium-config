@@ -11,7 +11,7 @@
    Name
    Add this font set
 
- vtium tries the fonts in row order; each one supplies what those above lack.
+ Fonts in lower rows add the characters that the rows above lack.
 
 
 
@@ -25,6 +25,6 @@
 
 
 
- Type the font set's name: letters, digits, '.', '_', '+' or '-', up to 64 of them.
+ Type the font set's name: up to 64 letters, digits, '.', '_', '+' or '-'.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit

@@ -193,7 +193,7 @@ impl Done {
             return if self.system {
                 vec![(words::DONE_AT_START.to_owned(), Role::Row)]
             } else {
-                vec![(words::DONE_ELSEWHERE.to_owned(), Role::Row)]
+                vec![(vtium_config_core::effect::words::elsewhere(), Role::Row)]
             };
         };
         let mut out = Vec::new();

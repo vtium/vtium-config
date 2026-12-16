@@ -12,12 +12,31 @@
 
 #[path = "common/home.rs"]
 mod home;
+use vtium_config_core::apply::words as aw;
+use vtium_config_core::words as cw;
 use vtium_testscript as script;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
+
+/// What vtium says of the folder `path` of mode 0777, in vtium-settings'
+/// words, as apply passes it on.
+fn open_to_others(path: &str) -> String {
+    struct Why<'a>(&'a str);
+    impl std::fmt::Display for Why<'_> {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            vtium_settings::messages::words::reason_writable(
+                f,
+                format_args!("{:?}", self.0),
+                0o777,
+                format_args!("chmod go-w {}", self.0),
+            )
+        }
+    }
+    Why(path).to_string()
+}
 
 /// The stand-in console: `check-config` passes every file.
 const CHECKER: &str = "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\nexit 0\n";
@@ -320,7 +339,7 @@ fn install_refuses_a_folder_that_holds_anything_else() {
     f.keep("gone.removed", "");
     let ran = f.ok(&["install"]);
     assert!(
-        ran.out.contains("no installed font set is named gone"),
+        ran.out.contains(&cw::removes_nothing("desk", "gone")),
         "{}",
         ran.out
     );
@@ -521,9 +540,10 @@ fn install_refuses_a_removal_that_the_top_level_font_name_names() {
     let ran = f.run(&["install", "--force"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.err.contains(
-            "nothing installed: ROOT/etc/fonts/old.vtfrit is not removed: font-name in vtium.conf uses it."
-        ),
+        ran.err.contains(&cw::not_removed_in_use(
+            "ROOT/etc/fonts/old.vtfrit",
+            &aw::named_at_top("font-name")
+        )),
         "{}{}",
         ran.out,
         ran.err
@@ -799,12 +819,14 @@ fn the_install_s_refusal_names_a_check_with_the_same_verdict() {
         let said = format!("{}{}", ran.out, ran.err);
         assert_ne!(ran.status, 0, "{said}");
         assert!(
-            said.contains("the installed vtium.conf line 3: vtium check-config refused this line"),
+            said.contains(&aw::refused_line(aw::INSTALLED_CONF, "3")),
             "{said}"
         );
+        let report = aw::full_report("\0");
+        let (before, after) = report.split_once('\0').expect("the command's place");
         let command = said
-            .split_once("To see the full report, run ")
-            .and_then(|(_, rest)| rest.split_once(" as yourself."))
+            .split_once(before)
+            .and_then(|(_, rest)| rest.split_once(after))
             .map(|(command, _)| command)
             .unwrap_or_else(|| panic!("a command to run: {said}"));
         let words: Vec<&str> = command.split(' ').collect();
@@ -892,9 +914,10 @@ fn the_install_refuses_a_frits_directory_others_can_write() {
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     // the install passes on what apply says
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "vtium reads no font set in ROOT/etc/fonts, so the install writes none there: other users can change \"ROOT/etc/fonts\" (mode 777)."
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&aw::writes_none_there(
+            "ROOT/etc/fonts",
+            open_to_others("ROOT/etc/fonts")
+        )),
         "{}{}",
         ran.out,
         ran.err
@@ -929,9 +952,10 @@ fn the_install_refuses_a_frits_directory_others_can_write_without_vtium_conf() {
     std::fs::set_permissions(&fonts, std::fs::Permissions::from_mode(0o755)).expect("the mode");
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "vtium reads no font set in ROOT/etc/fonts, so the install writes none there: other users can change \"ROOT/etc/fonts\" (mode 777)."
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&aw::writes_none_there(
+            "ROOT/etc/fonts",
+            open_to_others("ROOT/etc/fonts")
+        )),
         "{}{}",
         ran.out,
         ran.err
@@ -1022,9 +1046,7 @@ fn an_install_with_no_runtime_folder_is_refused() {
     let ran = f.run_in(c);
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "The install has no private folder for its check of the draft's font sets. As root it makes one under /run, and as a user under XDG_RUNTIME_DIR. XDG_RUNTIME_DIR is not set to an absolute path."
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&aw::no_runtime_dir()),
         "{}{}",
         ran.out,
         ran.err
@@ -1065,9 +1087,10 @@ fn an_install_whose_runtime_folder_others_can_write_is_refused() {
     assert_ne!(ran.status, 0, "{said}");
     // the fixture's output names its root folder ROOT
     assert!(
-        said.contains(
-            "The install has no private folder for its check of the draft's font sets. As root it makes one under /run, and as a user under XDG_RUNTIME_DIR. vtium reads no font set in ROOT/open-run, so the install makes no copies there: other users can change \"ROOT/open-run\" (mode 777)."
-        ),
+        said.contains(&aw::untrusted_base(
+            "ROOT/open-run",
+            open_to_others("ROOT/open-run")
+        )),
         "{said}"
     );
     assert_eq!(

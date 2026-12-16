@@ -5,8 +5,8 @@
   Culle│ spare          saved                                                               │       
   Noto │ workstation    ● 1 not saved      open now                                         │       
   Unifo│                                                                                    │       
-       │ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │       
-       │ workstation is open, so it cannot be deleted; open another first.                  │       
+       │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │       
+       │ vtium-config cannot delete workstation, because workstation is open. Open another… │       
        └────────────────────────────────────────────────────────────────────────────────────┘       
                                                                                                     
                                                                                                     
@@ -67,8 +67,8 @@
   │ spare          saved                                                     │  
   │ workstation    ● 1 not saved      open now                               │  
   │                                                                          │  
-  │ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is │  
-  │ workstation is open, so it cannot be deleted; open another first.        │  
+  │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │  
+  │ vtium-config cannot delete workstation, because workstation is open. Op… │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 
@@ -129,8 +129,8 @@
        │ lab-10         ● 1 not saved                                                       │       
        │ lab-11         ● 1 not saved                                                       │       
        │                                                                                    │       
-       │ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │       
-       │ lab is open, so it cannot be deleted; open another first.                          │       
+       │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │       
+       │ vtium-config cannot delete lab, because lab is open. Open another configuration f… │       
        └────────────────────────────────────────────────────────────────────────────────────┘       
                                                                                                     
                                                                                                     
@@ -191,8 +191,8 @@
   │ lab-10         ● 1 not saved                                             │  
   │ lab-11         ● 1 not saved                                             │  
   │                                                                          │  
-  │ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is │  
-  │ lab is open, so it cannot be deleted; open another first.                │  
+  │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │  
+  │ vtium-config cannot delete lab, because lab is open. Open another confi… │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 

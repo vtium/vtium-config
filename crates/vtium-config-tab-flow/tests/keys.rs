@@ -281,7 +281,8 @@ fn new_path_stays_docked_at_the_foot_while_configuration_fills_the_viewer() {
         let rows = rows_of(&buf);
         let text = rows.join("\n");
         assert!(text.contains(words::CONFIGURATION), "{text}");
-        let (x, y) = find(&buf, "║ Terminal").expect("NEW PATH's terminal in the dock");
+        let (x, y) = find(&buf, &format!("║ {}", words::DISPLAY_GROUP))
+            .expect("NEW ROUTE's display group in the dock");
         // the dock's last row stands on the action bar's rule
         let bottom = rows
             .iter()

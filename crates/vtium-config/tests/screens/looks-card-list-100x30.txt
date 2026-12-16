@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                      used by the terminal desk
+ big                                                          The display group desk uses this look
 
    Name           big
    Font set       proof
@@ -9,7 +9,7 @@
    vtlook        │ ○ minspec-16              │
    Pointer theme │ ● proof                   │tium.conf
    Smallest cell │ ○ tiny5                   │
- Saving applies a│ ○ vtium-builtin, built in │.
+ Save applies a n│ ○ vtium-builtin, built in │ce.
                  └───────────────────────────┘
  Fonts by role                                                                     ○ not all active
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why

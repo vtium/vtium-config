@@ -473,11 +473,11 @@ fn what_a_look_misses_says_why_for_each_font() {
     act(&mut tab, &shared, "enter.layer.look");
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(
-        all.contains("Text: ter-u16n.otb is installed and ○ not active."),
+        all.contains("Text: ter-u16n.otb is installed but ○ not active."),
         "{all}"
     );
     assert!(
-        all.contains("NotoColorEmoji.ttf is ○ not active: it fails trust"),
+        all.contains("NotoColorEmoji.ttf is ○ not active and fails the trust rule"),
         "{all}"
     );
     assert!(all.contains("[A] activates the 1 font"), "{all}");

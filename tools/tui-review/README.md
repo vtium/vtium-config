@@ -57,4 +57,14 @@ Each screenshot lands as `NAME.txt`, beside every step's screen as `step-NNNN.tx
 
 ## The book's test
 
-`cargo test -p vtium-tui-review --test book`, which `make test-tools` runs, plays each macro above on the laptop as its chapter starts, in a vtium console. It checks that the chapter prints every screenshot the macro takes, row for row, each in a block of its own. A macro takes its screenshots in the order its chapter prints them, so a screenshot that draws another one's screen fails. It also checks that the Actions menu offers the same items in either terminal, with no Try live, and that the laptop's Save reloads vtium and asks about a restart only for a key that waits for one. When a change to the TUI moves one of those screens, the test names the chapter and the screen and shows how the TUI draws it now. Draw the chapter's screens again with its command above, and replace each moved block in the chapter.
+`cargo test -p vtium-tui-review --test book`, which `make test-tools` runs, plays each macro above on the laptop as its chapter starts, in a vtium console. It checks that the chapter prints every screenshot the macro takes, row for row, each in a block of its own. A macro takes its screenshots in the order its chapter prints them, so a screenshot that draws another one's screen fails. It also checks that the Actions menu offers the same items in either terminal, with no Try live, and that the laptop's Save reloads vtium and asks about a restart only for a key that waits for one. When a change to the TUI moves one of those screens, the test names the chapter and the screen and shows how the TUI draws it now.
+
+To draw the book again, run the test with `VTIUM_CONFIG_BLESS=1`:
+
+```sh
+VTIUM_CONFIG_BLESS=1 cargo test -p vtium-tui-review --test book -- --nocapture
+```
+
+The test then writes each moved screen into its chapter, in place, and passes. It prints the chapter and line of each block it rewrote. A moved screen's block lies between the blocks of the screenshots before and after it, and no other screenshot takes it. The block also has as many rows as the screen, and at least half of those rows are the same. The test rewrites only that block's rows, so the prose, the other blocks and the line endings stay as they were. Where no block fits a moved screen, the test names the screen, leaves its chapter as it was, and fails. Replace that block by hand.
+
+The *Marks* line under a block says which letters are bold and which row is highlighted, which a text screenshot does not show. The test keeps that line as written, so check it against each screen the test rewrote.

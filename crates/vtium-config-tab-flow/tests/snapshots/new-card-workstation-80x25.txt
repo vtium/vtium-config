@@ -1,25 +1,25 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Flow › NEW PATH                                                                
+ Flow › NEW ROUTE                                                               
                                                                                 
- THE NEW PATH'S TERMINAL · every VT                                             
+ NEW ROUTE'S DISPLAY GROUP · every VT                                           
    Name                           terminal-1  [Enter] types a new name          
    Look                           default look                                  
    VTs                            every VT                                      
    Consoles                       1                                             
    Login                          Default: /bin/login -p                        
-   When its screen is unplugged   keep the sessions running                     
+   If its display is unplugged    keep the sessions                             
    Switch on Enter                off                                           
                                                                                 
-   [Space] on a part in PARTS joins it; [Enter] on a part here takes it out.    
+   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.     
                                                                                 
- WHAT THIS TERMINAL DRAWS                                                       
+ WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set from vtium.conf  →  default look  →  no display                     
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 
                                                                                 
                                                                                 
                                                                                 
- Picked terminal-1 into NEW PATH.                                               
+ Picked terminal-1 into NEW ROUTE.                                              
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Set  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More       [q] Quit 

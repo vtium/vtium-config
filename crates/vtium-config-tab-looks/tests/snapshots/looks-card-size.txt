@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                      used by the terminal desk 
+ big                                                          The display group desk uses this look 
                                                                                                     
    Name           big                                                                               
    Font set       proof                                                                             
@@ -10,7 +10,7 @@
    vtlook        │ ○ 12 pt, from vtium.conf │                                                       
    Pointer theme │ ○ automatic              │vtium.conf                                             
    Smallest cell │ ○ 6 pt                   │                                                       
- Saving applies a│ ○ 7 pt                   │e.                                                     
+ Save applies a n│ ○ 7 pt                   │nce.                                                   
                  │ ○ 8 pt                   │                                                       
  Fonts by role   │ ○ 9 pt                   │                                      ○ not all active 
    Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] says why        
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big                                                  used by the terminal desk 
+ big                                      The display group desk uses this look 
                                                                                 
    Name           big                                                           
    Font set       proof                                                         
@@ -72,7 +72,7 @@
    vtlook        │ ○ 12 pt, from vtium.conf   │                                 
    Pointer theme │ ○ automatic                │ium.conf                         
    Smallest cell │ ○ 6 pt                     │                                 
- Saving applies a│ ○ 7 pt                     │                                 
+ Save applies a n│ ○ 7 pt                     │e.                               
                  │ ○ 8 pt                     │                                 
  Fonts by role   │ ○ 9 pt                     │                ○ not all active 
    Text          │ ○ 10 pt                    │    ✗ missing  [Enter] says why  
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0                                                                    used by the terminal gpu0 
+ card0                                                        The display group gpu0 uses this look 
                                                                                                     
    Name           card0                                                                             
    Font set       proof                                                                             
@@ -124,7 +124,7 @@
    vtlook        │ ○ 12 pt, from vtium.conf │                                                       
    Pointer theme │ ○ automatic              │vtium.conf                                             
    Smallest cell │ ○ 6 pt                   │                                                       
- Saving applies a│ ○ 7 pt                   │e.                                                     
+ Save applies a n│ ○ 7 pt                   │nce.                                                   
                  │ ○ 8 pt                   │                                                       
  Fonts by role   │ ○ 9 pt                   │                                      ○ not all active 
    Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] says why        
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0                                                used by the terminal gpu0 
+ card0                                    The display group gpu0 uses this look 
                                                                                 
    Name           card0                                                         
    Font set       proof                                                         
@@ -186,7 +186,7 @@
    vtlook        │ ○ 12 pt, from vtium.conf   │                                 
    Pointer theme │ ○ automatic                │ium.conf                         
    Smallest cell │ ○ 6 pt                     │                                 
- Saving applies a│ ○ 7 pt                     │                                 
+ Save applies a n│ ○ 7 pt                     │e.                               
                  │ ○ 8 pt                     │                                 
  Fonts by role   │ ○ 9 pt                     │                ○ not all active 
    Text          │ ○ 10 pt                    │    ✗ missing  [Enter] says why  

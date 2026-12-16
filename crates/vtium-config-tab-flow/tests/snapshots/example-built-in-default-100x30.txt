@@ -1,8 +1,8 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                             padnoir
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal               
- DISPLAYS                     TERMINALS                                  INPUTS                     
- vtium's built-in default: all displays show the console, and every input types into it.            
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal     
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS                     
+ vtium's built-in default: all displays and input devices go to the console.                        
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐                                      
  ┃ All displays     ┃━━━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄┄┄roaming inputs             
  ┃ every display, … ┃         │ default look · every VT      │                                      
@@ -10,8 +10,8 @@
                                                                                                     
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
  ROAMING                      ┆ Active terminal              ┆◄┄┬┄┄┄┄┄┄┄┄│ All keyboards          │ 
- These inputs type into the   ┆ the terminal on screen       ┆  ┆        │ every keyboard, conne… │ 
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆        └────────────────────────┘ 
+ These input devices go to    ┆ the terminal on screen       ┆  ┆        │ every keyboard, conne… │ 
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆        └────────────────────────┘ 
                                                                 ┆        ┌────────────────────────┐ 
                                                                 └┄┄┄┄┄┄┄┄│ All mice and touchpads │ 
                                                                          │ mice, touchpads, trac… │ 
@@ -21,10 +21,10 @@
                               │ Nowhere                      │◄──────────│ All input devices      │ 
                               │ displays off, inputs ignored │           │ keyboards, pointers a… │ 
  ↓ more below ───────────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.                                  
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit 
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
