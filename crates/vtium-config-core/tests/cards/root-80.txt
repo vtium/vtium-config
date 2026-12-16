@@ -13,11 +13,11 @@ Your draft, the copy of vtium.conf that commands change:
   new          start the draft over from the defaults
   edit         edit the draft in your editor
   update       bring a change made to the installed vtium.conf into the draft
-Heads, rules and looks:
+Display groups, rules and looks:
   rule         add, change, move or delete a rule
   head         add, change or delete a head
   look         add, change or delete a look
-Drafts and earlier versions:
+Drafts and snapshots:
   draft        list, make, switch, rename or delete drafts
   history      list the earlier vtium.conf files that installs replaced
   restore      copy an earlier vtium.conf into the draft; --apply installs it
