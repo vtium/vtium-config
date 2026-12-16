@@ -80,7 +80,7 @@ Enter on a part of a path says what the part matches and where it goes. What a p
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-`d`, or Actions › Read devices again, reads the connected displays and inputs again. Nothing was plugged in or out, so the message row says "Read devices again: nothing came or went." Reading the devices changes nothing in the document. A device that came would show as a new part in PARTS, and the line would name it.
+`d`, or Actions › Read devices again, reads the connected displays and inputs again. Nothing was plugged in or out, so the message row says "Read devices again: no device came or went." Reading the devices changes nothing in the document. A device that came would show as a new part in PARTS, and the line would name it.
 
 ## Labels
 
@@ -310,7 +310,7 @@ Switch on Enter has no effect while the terminal runs on every VT, and the two l
 
 ## Revising a path
 
-The console runs on every VT, so it must give VT 2 up to work. On a path that is in the configuration, Enter on VTs only says "The VTs change only when you revise the path: [e]." So the person presses `e`, which takes console's path out of CONFIGURATION into NEW PATH. Its parts there have dashed borders, and the ✓ in PARTS marks each part the new path holds.
+The console runs on every VT, so it must give VT 2 up to work. On a path that is in the configuration, Enter on VTs only says "Press [e] to revise the route and change the VTs." So the person presses `e`, which takes console's path out of CONFIGURATION into NEW PATH. Its parts there have dashed borders, and the ✓ in PARTS marks each part the new path holds.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 4 problems
@@ -914,7 +914,7 @@ Ctrl+S again asks first whether to restart vtium, on a screen of the TUI, under 
 
 ### When a save would leave nobody typing
 
-A configuration needs at least one complete path: a connected display that goes to a terminal a connected keyboard reaches. Had the person taken out every path, the check would refuse the file. The review would list the problem under "1 problem to fix: vtium check-config refuses the file as it is." and then say what the person can do. One of the choices is to save anyway, and the review warns that after a restart, nobody at this machine may be able to type into vtium. Ctrl+S would then ask on the message row: "Save anyway, with no complete path? Nobody at this machine may be able to type." A yes saves the file all the same.
+A configuration needs at least one complete path: a connected display that goes to a terminal a connected keyboard reaches. Had the person taken out every path, the check would refuse the file. The review would list the problem under "1 problem to fix: vtium check-config refuses the file as it is." and then say what the person can do. One of the choices is to save anyway, and the review warns that after a restart, nobody at this machine may be able to type into vtium. Ctrl+S would then ask on the message row: "Save anyway? No complete route: nobody at this machine may be able to type." A yes saves the file all the same.
 
 ### A page from another machine
 

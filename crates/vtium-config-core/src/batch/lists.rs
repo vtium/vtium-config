@@ -244,7 +244,7 @@ pub fn list_lines(view: &View) -> Vec<String> {
 
 /// The detail line that says where the activation of a resource that the
 /// tabs show comes from, as in "Active: the vtium-fonts package activates
-/// it.", or `None` when nothing activates it.
+/// this resource.", or `None` when nothing activates it.
 pub fn activated_by(origin: &crate::found::Origin) -> Option<String> {
     let from = activation_source(origin)?;
     Some(match origin {
@@ -255,7 +255,7 @@ pub fn activated_by(origin: &crate::found::Origin) -> Option<String> {
 
 /// Where the activation of a resource comes from, the detail line of
 /// [`activated_by`] without its opening "Active:" or "Not active:", as in
-/// "the vtium-fonts package activates it.", or `None` when nothing
+/// "the vtium-fonts package activates this resource.", or `None` when nothing
 /// activates it. The Fonts tab shows it where its state line already says
 /// whether the resource is active.
 pub fn activation_source(origin: &crate::found::Origin) -> Option<String> {

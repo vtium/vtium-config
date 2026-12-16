@@ -45,7 +45,7 @@ Two of padnoir's four problems come from `vtium check-config`, the console's own
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font the configuration uses is not active`. On padnoir itself the check names line 2 of cullet-mono.vtfrit, the line that names ter-u16n.otb; the machine that drew this screen always writes line 1.*
 
-Nothing is cut at the screen's edge. Where the check's words say what is missing but not what to do, the screen adds it. For Symbols Nerd Font Mono it reads "To resolve this, make the font files available on this machine.", and names the package that installs the font, since vtium's catalog knows it: ttf-nerd-fonts-symbols-mono. The order's note sits under the last problem, out of view here, and PgDn shows it.
+Nothing is cut at the screen's edge. Where the check's words say what is missing but not what to do, the screen adds it. For Symbols Nerd Font Mono it reads "To resolve the problem, make the font files available on this machine.", and names the package that installs the font, since vtium's catalog knows it: ttf-nerd-fonts-symbols-mono. The order's note sits under the last problem, out of view here, and PgDn shows it.
 
 ## `[f] Fix`
 

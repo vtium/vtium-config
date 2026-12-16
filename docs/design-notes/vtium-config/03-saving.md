@@ -4,7 +4,7 @@ Where this chapter starts: vtium-config has quit, and padnoir holds one change n
 
 ## Coming back to the change
 
-When vtium-config quit, it said in one line where the change waits: `vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.` padnoir is a draft, vtium-config's own copy of vtium.conf under `~/.config/vtium/drafts/`. Every change goes into the draft at once, so nothing was lost when vtium-config quit.
+When vtium-config quit, it said in one line where the change waits: `vtium-config: padnoir has 1 change that is not saved. Run vtium config tui to open padnoir again.` padnoir is a draft, vtium-config's own copy of vtium.conf under `~/.config/vtium/drafts/`. Every change goes into the draft at once, so nothing was lost when vtium-config quit.
 
 The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow tab, and the top row still counts one change not saved.
 

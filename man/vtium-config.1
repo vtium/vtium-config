@@ -6,11 +6,11 @@ vtium-config, vtcfg \- set up the fonts and settings of vtium, a terminal for th
 .SH SYNOPSIS
 \fBvtium\-config\fR [\fIOPTION\fR]... [\fICOMMAND\fR [\fIARG\fR]...]
 .SH DESCRIPTION
-Sets up the vtium console's fonts and settings, and can use a look on a vtium console, with 10 seconds to keep it.
+vtium-config sets up the fonts and settings of the vtium console. A live trial shows a look on a vtium console, and you have 10 seconds to keep the look.
 .PP
-With no command, vtium-config lists its commands, and vtium-config COMMAND help shows a command's help card. To open the full-screen tool, run vtium-config tui.
+With no command, vtium-config lists its commands. vtium-config COMMAND help shows the help card of a command. To open the full-screen tool, run vtium-config tui.
 .PP
-The commands from flow to edit, and update, change your draft, a copy of vtium.conf in ~/.config/vtium/drafts/NAME.conf; only install writes /etc/vtium/vtium.conf. activate and deactivate keep their changes beside the draft, in NAME.batch, and install writes them to /etc/vtium/batch.conf. The font set commands (new-frit, remove-frit) keep their changes beside the draft too, in NAME.frits/, and install writes them to the font sets' directory.
+The commands from flow to edit, and update, change your draft. Your draft is a copy of vtium.conf in ~/.config/vtium/drafts/NAME.conf. Only install writes /etc/vtium/vtium.conf. activate and deactivate keep their changes beside the draft, in NAME.batch. install writes these changes to /etc/vtium/batch.conf. The font set commands new-frit and remove-frit keep their changes in NAME.frits/, beside the draft. install writes these changes to the font set folder.
 .PP
 vtium reads \fB/etc/vtium/vtium.conf\fR only when it starts on a VT, so a change that install makes takes effect when vtium starts again. install offers to restart vtium on the VTs it runs on. See vtium.conf(5) for the file and its settings.
 .PP
@@ -836,7 +836,7 @@ vtium\-config restore 1 \-\-apply
 .fi
 .RE
 .PP
-In the TUI: [a] Use this version, in a version that File \[u203A] History lists
+In the TUI: [a] Use this version, in a snapshot that File \[u203A] History lists
 .PP
 See also: history, install
 .SS library
@@ -1489,22 +1489,22 @@ See also: completion
 The options come before the command. Run as root, vtium-config refuses each option that names a path or a program. As root, it reads and writes only \fB/etc/vtium\fR and its font set directory, and runs only the programs it was built with. It runs each by its full path, and the commands that enable, start and restart vtium with a PATH of the system's own folders.
 .TP
 \fB\-\-configdir\fR \fIDIR\fR
-the directory of vtium.conf, instead of /etc/vtium
+the folder of vtium.conf, instead of /etc/vtium
 .TP
 \fB\-\-frits\fR \fIDIR\fR
-the font set directory, instead of the one font-frits names
+the font set folder, instead of the folder that font-frits names
 .TP
 \fB\-\-sudo\fR \fIPROGRAM\fR
 the program that runs apply as root, instead of sudo
 .TP
 \fB\-\-vtium\fR \fIPROGRAM\fR
-the vtium binary apply checks files with, instead of /usr/bin/vtium
+the vtium binary that apply checks files with, instead of /usr/bin/vtium
 .TP
 \fB\-\-kbd\-dir\fR \fIDIR\fR
-a kbd data directory, instead of the built-in list (repeatable)
+a kbd data folder, instead of the built-in list (repeatable)
 .TP
 \fB\-\-font\-dir\fR \fIDIR\fR
-an outline font directory, instead of the built-in list (repeatable)
+an outline font folder, instead of the built-in list (repeatable)
 .TP
 \fB\-\-vconsole\-conf\fR \fIFILE\fR
 vconsole.conf, instead of /etc/vconsole.conf
@@ -1513,7 +1513,7 @@ vconsole.conf, instead of /etc/vconsole.conf
 the kernel command line, instead of /proc/cmdline
 .TP
 \fB\-\-sys\fR \fIDIR\fR
-sysfs, where displays and input devices are read, instead of /sys
+sysfs, where vtium-config reads displays and input devices, instead of /sys
 .TP
 \fB\-\-udev\-data\fR \fIDIR\fR
 udev's database, instead of /run/udev/data
@@ -1522,7 +1522,7 @@ udev's database, instead of /run/udev/data
 the font helper to start, instead of vtium-font-helper beside this program
 .TP
 \fB\-\-root\fR \fIDIR\fR
-the root directory report reads the machine under, instead of /
+the root folder that report reads the machine under, instead of /
 .TP
 \fB\-\-help\fR, \fB\-h\fR
 print the help card of the command before it, and exit
@@ -1541,16 +1541,16 @@ The command failed. For install, the draft failed vtium check-config. For update
 The command line is wrong.
 .TP
 \fB3\fR
-install did not install the draft, because the installed vtium.conf changed after the draft was made. update brings that change into the draft, install \-\-overwrite installs the draft over it, and revert starts the draft again from the installed file.
+install did not install the draft, because the installed vtium.conf changed after vtium-config made the draft. update copies that change into the draft. install \-\-overwrite installs the draft over that change. revert starts the draft again from the installed file.
 .TP
 \fB4\fR
 sudo refused to run apply.
 .TP
 \fB5\fR
-A file could not be read or written.
+vtium-config could not read or write a file.
 .TP
 \fB6\fR
-check found no problem in FILE but fonts that a font set needs and this machine lacks: a font that is not installed, or one that lacks a character the set checks for. vtium check-config exits 6 in the same case.
+The only problem that check found in FILE is missing fonts. A font is missing when a font set needs the font and the font is not installed. A font is also missing when it lacks a character that the font set checks for. vtium check-config exits 6 in the same case.
 .SH ENVIRONMENT
 .TP
 \fBVISUAL\fR, \fBEDITOR\fR

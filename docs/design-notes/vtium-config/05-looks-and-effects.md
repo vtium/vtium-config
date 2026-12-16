@@ -206,7 +206,7 @@ Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card 
 
 *This block is the Looks tab's screen baseline `looks-scheme-edit`, drawn on the screen map's machine with its own scheme dusk, so its names differ from the person's. Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and color 0, black.*
 
-The person leaves nord-dark's colors as they are for now, and Esc goes back to the list. F2 renames it nord-night, with the same form as the copy. The form's "Follows it" line names the looks that follow the new name, and here it reads "no look". Then `r` asks "Remove the color scheme nord-night? No look uses it." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
+The person leaves nord-dark's colors as they are for now, and Esc goes back to the list. F2 renames it nord-night, with the same form as the copy. The form's "Follows it" line names the looks that follow the new name, and here it reads "no look". Then `r` asks "Remove the scheme nord-night? No look uses the scheme." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
 
 ## Two questions on the way
 
@@ -247,11 +247,11 @@ The person leaves nord-dark's colors as they are for now, and Esc goes back to t
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 1 font missing, 2 n…`.*
 
-`r` on a look deletes it, so it asks first too: "Delete the look My-Look? The terminal console then takes the default look." The person presses Esc again.
+`r` on a look deletes it, so it asks first too: "Delete the look My-Look? The display group console then uses the default look." The person presses Esc again.
 
 ## Removing a font set
 
-The font set broken does not read: its card says "It does not read: broken.vtfrit:2: antialias= takes auto or no". No look uses it. `r` on it marks it for removal at the next save, without a question, and `r` again takes the mark back. The mark is one change.
+The font set broken does not read: its card says "Not readable: broken.vtfrit:2: antialias= takes auto or no". No look uses it. `r` on it marks it for removal at the next save, without a question, and `r` again takes the mark back. The mark is one change.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
@@ -594,7 +594,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-The administrator's green vtlook hides the preset of the same name, and it does not read. Its detail gives the error whole: "/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind, cube or levels". It adds that "A head that names this vtlook draws the built-in vtlook instead, and its log says where."
+The administrator's green vtlook hides the preset of the same name, and it does not read. Its detail gives the error whole: "/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind, cube or levels". It adds that "A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where the error is."
 
 Enter on scanlines shows its layer, what it does, which paths draw it, its shader file, and its settings with their defaults. The crt preset is the one vtlook that names it here. vtium also declares a filter named crt, which has no shader file, so its row says `no file`. A vtlook can name it, and vtium checks its settings and leaves it out of the picture.
 
@@ -633,7 +633,7 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-A filter needs no activating, and Space on one says so: "A filter needs no activating: a vtlook uses one by naming it in a section." A color map does need it. Space on a color map that a look uses asks first and names that look, and the person presses Esc.
+A filter needs no activating, and Space on one says so: "You do not activate a filter. A vtlook names each filter in a section." A color map does need it. Space on a color map that a look uses asks first and names that look, and the person presses Esc.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
