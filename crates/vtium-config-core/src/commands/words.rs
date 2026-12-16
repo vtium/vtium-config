@@ -47,32 +47,32 @@ pub fn no_such_file(file: &str) -> String {
 
 /// Why `set` refuses `key`: vtium takes it only on its command line.
 pub fn command_line_only(key: &str) -> String {
-    format!("{key} can be set only on vtium's command line, not in vtium.conf")
+    format!("you can set {key} only on vtium's command line, not in vtium.conf")
 }
 
 /// Why `set` refuses `key`: it belongs in a look, which `option` of `look
 /// set` sets.
 pub fn look_only(key: &str, option: &str) -> String {
     format!(
-        "{key} can be set only in a [look NAME] section. Use vtium-config look set NAME {option} VALUE."
+        "You can set {key} only in a [look NAME] section. Use vtium-config look set NAME {option} VALUE."
     )
 }
 
 /// Why `get` or `set` refuses `old`: the setting is now called `key`.
 pub fn renamed(old: &str, key: &str) -> String {
-    format!("{old} is now called {key}. Use {key} instead.")
+    format!("The new name of {old} is {key}. Use {key} instead.")
 }
 
 /// Why `get` or `set` refuses `key`: there is no such setting.
 pub fn no_setting(key: &str) -> String {
     format!(
-        "there is no setting named {key:?}. The Settings view of vtium-config tui, and docs/config.md, list them all."
+        "there is no setting named {key:?}. The Settings tab of vtium-config tui and docs/config.md list all settings."
     )
 }
 
 /// Why `set` refuses a switch's value.
 pub fn on_or_off(key: &str) -> String {
-    format!("{key} is on or off")
+    format!("{key} takes on or off")
 }
 
 /// Why `set` refuses a choice's value: the `choices` it takes, separated
@@ -95,7 +95,7 @@ pub fn no_font_set_named(name: &str) -> String {
 /// at `held`.
 pub fn catalog_not_removed(name: &str, held: impl Display) -> String {
     format!(
-        "{name} is a font set of vtium's catalog, {held}, and vtium-config does not remove a font set of the catalog"
+        "{name} is a font set of vtium's catalog, {held}. vtium-config does not remove a font set of the catalog"
     )
 }
 
@@ -135,7 +135,7 @@ pub fn bad_layer_name(name: &str, rule: &str) -> String {
 
 /// Why `new-frit` refuses a layer it was given twice.
 pub fn layer_twice(name: &str) -> String {
-    format!("--layer {name} is named twice")
+    format!("the command names --layer {name} twice")
 }
 
 /// Why `new-frit` refuses a layer whose file at `file` does not exist.
@@ -145,13 +145,13 @@ pub fn no_layer(name: &str, file: impl Display) -> String {
 
 /// Why `new-frit` refuses two layers of a `role` a font set holds once.
 pub fn layer_role_twice(other: &str, name: &str, role: impl Display) -> String {
-    format!("{other} and {name} are both {role} layers, and a font set holds one {role} layer")
+    format!("{other} and {name} are both {role} layers. A font set holds only one {role} layer")
 }
 
 /// Why `new-frit` refuses `name` as a new font set's name.
 pub fn bad_new_font_set_name(name: &str) -> String {
     format!(
-        "{name:?} cannot be a font set's name: a name has 1 to 64 letters, digits, '.', '_', '+' or '-', and cannot be a built-in font's name"
+        "{name:?} cannot be a font set's name. A font set's name has 1 to 64 letters, digits, '.', '_', '+' or '-', and is not the name of a built-in font"
     )
 }
 
@@ -159,7 +159,7 @@ pub fn bad_new_font_set_name(name: &str) -> String {
 /// the name `name` it would be installed as.
 pub fn names_differ(said: &str, name: &str) -> String {
     format!(
-        "the font set says name={said}, but it would be installed as {name}. Make the two names the same."
+        "the font set says name={said}, but new-frit installs the font set as {name}. Make the two names the same."
     )
 }
 
@@ -177,7 +177,9 @@ pub const NEW_FRIT_TAKES: &str = "new-frit takes FONT... with --name, --cell, --
 /// Why `fonts --files` and `fonts --install-system` stop: the mount table
 /// cannot be read.
 pub fn mount_table_unreadable(e: impl Display) -> String {
-    format!("vtium-config cannot read the mount table, so it cannot judge the fonts it finds: {e}")
+    format!(
+        "vtium-config cannot judge the fonts that it finds, because vtium-config cannot read the mount table: {e}"
+    )
 }
 
 /// `fonts --install-system`'s usage error.
@@ -188,7 +190,7 @@ pub const INSTALL_SYSTEM_TAKES: &str =
 /// read the file at `path` as a font.
 pub fn not_a_font(path: &str, why: &str) -> String {
     format!(
-        "{path}: vtium-config cannot install this file as a system font, because the font helper cannot read it as a font: {why}"
+        "{path}: vtium-config cannot install this file as a system font, because the font helper cannot read the file as a font: {why}"
     )
 }
 
@@ -196,7 +198,7 @@ pub fn not_a_font(path: &str, why: &str) -> String {
 /// `path` already.
 pub fn already_installed(path: &str) -> String {
     format!(
-        "This font is already installed as {path}, and the two files are the same. Nothing changed."
+        "This font is already installed as {path}. The two files are the same, so nothing changed."
     )
 }
 

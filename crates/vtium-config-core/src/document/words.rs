@@ -15,7 +15,7 @@ pub fn built_in(set: &str) -> String {
 /// Why a font set cannot have the name `set`.
 pub fn bad_name(set: &str) -> String {
     format!(
-        "A font set cannot be named {set:?}. A font set's name uses letters, digits, ., _, + and -."
+        "{set:?} cannot be a font set's name. A font set's name holds only letters, digits, ., _, + and -."
     )
 }
 

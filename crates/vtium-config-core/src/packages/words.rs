@@ -7,7 +7,8 @@
 //!   and where it shows.
 
 /// What resolves a font that is named but not found.
-pub const MAKE_AVAILABLE: &str = "To resolve this, make the font files available on this machine.";
+pub const MAKE_AVAILABLE: &str =
+    "To resolve the problem, make the font files available on this machine.";
 
 /// The package that installs a missing font.
 pub fn install(package: &str) -> String {

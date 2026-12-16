@@ -17,6 +17,6 @@ pub const COMPLETION_TAKES: &str =
 /// shell vtium-config writes a script for.
 pub fn no_such_shell(shell: &str) -> String {
     format!(
-        "{shell} is not a shell vtium-config writes a completion script for. It writes one for zsh, bash and fish."
+        "vtium-config has no completion script for {shell}. vtium-config writes completion scripts for zsh, bash and fish."
     )
 }

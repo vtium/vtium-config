@@ -55,22 +55,22 @@ pub fn takes_effect(parts: Parts) -> Vec<String> {
         }
     };
     if let Some(reloads) = &reloads {
-        out.push(format!("Running vtiums reload the new {reloads}."));
+        out.push(format!("vtium on each VT reloads the new {reloads}."));
     }
     if parts.batch {
-        out.push("What it activates or deactivates takes effect at once.".to_owned());
+        out.push("Activations and deactivations apply at once.".to_owned());
     }
     if reloads.is_some() {
         out.push(
             match parts.offer {
                 Offer::BeforeSaving => {
-                    "Before saving, vtium-config offers a restart where a change needs one."
+                    "Before the install, vtium-config offers a restart where a change needs one."
                 }
                 Offer::AfterInstalling => {
-                    "After installing, vtium-config offers a restart where a change needs one."
+                    "After the install, vtium-config offers a restart where a change needs one."
                 }
                 Offer::PrintsCommands => {
-                    "After installing, vtium-config prints the restarts a change needs."
+                    "After the install, vtium-config prints the restarts that a change needs."
                 }
             }
             .to_owned(),

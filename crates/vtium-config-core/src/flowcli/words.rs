@@ -61,7 +61,7 @@ pub const HEAD_RM_TAKES: &str = "head rm takes NAME";
 
 /// Why `head active` does nothing yet.
 pub const HEAD_ACTIVE_NOT_YET: &str =
-    "head active does not work yet: the running vtium has no way to receive the request";
+    "head active does not work yet: vtium has no way to receive the request";
 
 /// `look`'s usage error with no subcommand.
 pub const LOOK_TAKES: &str = "look takes add, set or rm";
@@ -84,10 +84,10 @@ pub const LOOK_SET_NEEDS: &str = "look set needs at least one setting to change"
 pub fn no_such_font(look: &str, font: &str, folder: Option<impl Display>, kbd: &str) -> String {
     match folder {
         Some(folder) => format!(
-            "Look {look} cannot use the font {font}, because this machine has no font of that name. vtium-config looked for the font set file {font}.vtfrit in {folder} and the category folders inside it, and for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
+            "Look {look} cannot use the font {font}, because this machine has no font of that name. vtium-config looked for the font set file {font}.vtfrit in {folder} and in its category folders. vtium-config also looked for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
         ),
         None => format!(
-            "Look {look} cannot use the font {font}, because this machine has no font of that name. There is no font sets' directory to look in, and vtium-config looked for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
+            "Look {look} cannot use the font {font}, because this machine has no font of that name. There is no font set folder to look in. vtium-config looked for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
         ),
     }
 }
@@ -115,17 +115,15 @@ pub const HISTORY_TAKES: &str = "history takes no argument";
 pub const RESTORE_TAKES: &str = "restore takes at most one number";
 
 /// What `restore N --apply --dry-run` says last when the check passes.
-pub const APPLY_DRY_RUN_PASSES: &str =
-    "the check passes; nothing was copied into the draft or installed (--dry-run)";
+pub const APPLY_DRY_RUN_PASSES: &str = "the check passes. vtium-config copied nothing into the draft and installed nothing (--dry-run)";
 
 /// What `restore N --apply --dry-run` says last when the check finds
 /// problems.
-pub const APPLY_DRY_RUN_PROBLEMS: &str =
-    "the check finds problems; nothing was copied into the draft or installed (--dry-run)";
+pub const APPLY_DRY_RUN_PROBLEMS: &str = "the check finds problems. vtium-config copied nothing into the draft and installed nothing (--dry-run)";
 
 /// `restore --default`'s usage error, for a number or `--apply` beside it.
 pub const RESTORE_DEFAULT_TAKES: &str =
-    "restore --default takes only --yes and --dry-run; it installs, so it needs no --apply";
+    "restore --default takes only --yes and --dry-run, and installs without --apply";
 
 /// `restore`'s usage error for `--yes` without `--default`.
 pub const YES_GOES_WITH_DEFAULT: &str = "--yes goes with restore --default";
@@ -136,7 +134,7 @@ pub const DEFAULT_DRAFT: &str = "default";
 
 /// Why `restore --default` installs nothing with no terminal to ask at
 /// and no `--yes`.
-pub const DEFAULT_NEEDS_YES: &str = "Nothing installed: restore --default asks before it replaces vtium.conf, and standard input is not a terminal, so it cannot ask. Run vtium-config restore --default --yes to install vtium's default configuration without asking.";
+pub const DEFAULT_NEEDS_YES: &str = "Nothing installed: restore --default asks before it replaces vtium.conf, but standard input is not a terminal. To install vtium's default configuration with no question, run vtium-config restore --default --yes.";
 
 /// What `restore --default` says when the installed vtium.conf at `path`
 /// is already vtium's default configuration.
@@ -148,7 +146,7 @@ pub fn already_default(path: impl Display) -> String {
 /// shows: the vtium.conf at `path`, which the history then keeps.
 pub fn default_replaces(path: impl Display) -> String {
     format!(
-        "This replaces {path} with vtium's default configuration. vtium-config keeps the file it replaces, and vtium-config restore 1 --apply puts it back."
+        "restore --default replaces {path} with vtium's default configuration. vtium-config keeps the replaced file as a snapshot. vtium-config restore 1 --apply puts the snapshot back."
     )
 }
 
@@ -156,7 +154,7 @@ pub fn default_replaces(path: impl Display) -> String {
 /// installed at `path`.
 pub fn default_replaces_nothing(path: impl Display) -> String {
     format!(
-        "This installs vtium's default configuration as {path}, where no vtium.conf is installed now."
+        "restore --default installs vtium's default configuration as {path}. No vtium.conf is installed there now."
     )
 }
 
@@ -165,16 +163,17 @@ pub fn default_replaces_nothing(path: impl Display) -> String {
 pub const DEFAULT_QUESTION: &str = "Install vtium's default configuration?";
 
 /// Why `restore --default` installs nothing after a no to its question.
-pub const DEFAULT_NOT_INSTALLED: &str = "Nothing installed: you answered no. The installed vtium.conf and your drafts are as they were.";
+pub const DEFAULT_NOT_INSTALLED: &str =
+    "Nothing installed: you answered no. The installed vtium.conf and your drafts did not change.";
 
 /// What `restore --default --dry-run` says last when the check passes.
 pub const DEFAULT_DRY_RUN_PASSES: &str =
-    "the check passes; no draft was made and nothing was installed (--dry-run)";
+    "the check passes. vtium-config made no draft and installed nothing (--dry-run)";
 
 /// What `restore --default --dry-run` says last when the check finds
 /// problems.
 pub const DEFAULT_DRY_RUN_PROBLEMS: &str =
-    "the check finds problems; no draft was made and nothing was installed (--dry-run)";
+    "the check finds problems. vtium-config made no draft and installed nothing (--dry-run)";
 
 /// `library`'s usage error with no subcommand.
 pub const LIBRARY_TAKES: &str = "library takes list, add, take or rm";
@@ -197,7 +196,7 @@ pub fn unknown_option(option: &str) -> String {
 
 /// The usage error for a rule number that is not one.
 pub fn not_a_rule_number(word: &str) -> String {
-    format!("{word:?} is not a rule number; rules are numbered from 1")
+    format!("{word:?} is not a rule number. Rule numbers start at 1")
 }
 
 /// The name `diff` gives the file at `path` as installing the draft would
@@ -207,10 +206,11 @@ pub fn after_install(path: &str) -> String {
 }
 
 /// What `--dry-run` says when the check passes.
-pub const DRY_RUN_PASSES: &str = "the check passes; nothing was saved (--dry-run)";
+pub const DRY_RUN_PASSES: &str = "the check passes. vtium-config wrote nothing (--dry-run)";
 
 /// What `--dry-run` says when the check finds problems.
-pub const DRY_RUN_PROBLEMS: &str = "the check finds problems; nothing was saved (--dry-run)";
+pub const DRY_RUN_PROBLEMS: &str =
+    "the check finds problems. vtium-config wrote nothing (--dry-run)";
 
 /// What a command says when its change leaves the draft as it was.
 pub fn unchanged(name: &str) -> String {
@@ -263,7 +263,7 @@ pub fn yes_or_no(value: &str) -> String {
 /// send to the head it removed.
 pub fn rules_still_send(rules: &str, name: &str) -> String {
     format!(
-        "rules {rules} still send to {name}; the check reports them until you change or remove each one"
+        "rules {rules} still send to {name}. The check reports these rules until you change or remove each one"
     )
 }
 
@@ -280,7 +280,7 @@ pub fn look_not(sub: &str) -> String {
 /// Why `draft new` refuses `name` as a draft's name.
 pub fn bad_draft_name(name: &str) -> String {
     format!(
-        "{name:?} cannot be a draft's name: a name has 1 to 64 letters, digits, '.', '_', '+' or '-'"
+        "{name:?} cannot be a draft's name. A draft's name has 1 to 64 letters, digits, '.', '_', '+' or '-'"
     )
 }
 
@@ -296,7 +296,7 @@ pub fn removed_draft(name: &str) -> String {
 
 /// Why `restore` restores nothing: there is no earlier file `n`.
 pub fn no_earlier_file(n: usize) -> String {
-    format!("there is no earlier file {n}; vtium config history lists them")
+    format!("there is no snapshot {n}. vtium config history lists the snapshots")
 }
 
 /// Why `edit` leaves the draft as it was: the editor failed.
