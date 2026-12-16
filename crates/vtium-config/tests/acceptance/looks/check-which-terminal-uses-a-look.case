@@ -12,7 +12,7 @@ file etc/vtium.conf
     font-size = 24
     [look small]
     font-name = mono
-    [head console]
+    [display-group console]
     vt = 5
     look = small
     [rules]

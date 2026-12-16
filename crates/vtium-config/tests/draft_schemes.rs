@@ -27,7 +27,7 @@ const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 /// The stand-in console: `check-config` passes every file.
 const CHECKER: &str = "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\nexit 0\n";
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n[look evening]\npalette = dusk\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n[look evening]\npalette = dusk\n";
 
 /// The installed scheme dusk, which the look evening names.
 const DUSK: &str = "background = #101010\nforeground = #e0e0e0\n";
@@ -506,7 +506,7 @@ fn a_look_that_names_a_scheme_only_the_draft_adds_installs() {
     let draft = f.path("home/config/vtium/drafts/desk.conf");
     let naming = |scheme: &str| {
         format!(
-            "font-size=12\nversion = 1\n[look big]\npalette = {scheme}\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+            "font-size=12\nversion = 1\n[look big]\npalette = {scheme}\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
         )
     };
     f.desk();

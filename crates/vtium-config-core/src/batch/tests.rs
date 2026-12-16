@@ -189,9 +189,9 @@ fn a_look_that_takes_the_top_level_s_vtlook_uses_its_files() {
     };
     let some = |n: &str| Some(n.to_owned());
     assert_eq!(named(looks), [None, some("desk"), some("own")]);
-    let headed = format!("{looks}[head h]\nlook = desk\n");
+    let headed = format!("{looks}[display-group h]\nlook = desk\n");
     assert_eq!(named(&headed), [some("desk"), some("own")]);
-    let bare = format!("{looks}[head h]\nlook = desk\n[head g]\n");
+    let bare = format!("{looks}[display-group h]\nlook = desk\n[display-group g]\n");
     assert_eq!(named(&bare), [None, some("desk"), some("own")]);
     assert_eq!(
         uses(sepia, &headed, &places)

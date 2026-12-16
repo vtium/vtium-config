@@ -509,7 +509,7 @@ const SHIPPED: Start = Start::Conf {
 /// Two heads that share every display, desk on VT 3 and panel on VT 4.
 const SHARED_VTS: Start = Start::Conf {
     name: "vts",
-    conf: "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\nvt = 3\n[head panel]\nvt = 4\n[rules]\ndisplay * -> desk\ndisplay * -> panel\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n",
+    conf: "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[display-group desk]\nlook = big\nvt = 3\n[display-group panel]\nvt = 4\n[rules]\ndisplay * -> desk\ndisplay * -> panel\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n",
     devices: map_devices,
 };
 

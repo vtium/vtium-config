@@ -143,7 +143,7 @@ pub fn check_typed(stage: Stage, key: &str, typed: &str) -> Result<String, Strin
         Kind::Display => "display",
         Kind::Input => "input",
     };
-    let text = format!("version = 1\n[head t]\n[rules]\n{kind} {sel} -> t\n"); // not on screen: vtium.conf that the reader checks the typed value in
+    let text = format!("version = 1\n[display-group t]\n[rules]\n{kind} {sel} -> t\n"); // not on screen: vtium.conf that the reader checks the typed value in
     let read = vtium_settings::reading(text.as_bytes());
     // the parser's sentence names a rule, and the person typed a value of
     // the picker's kind, so the refusal names that

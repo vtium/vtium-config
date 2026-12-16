@@ -9,7 +9,7 @@ file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
     allow-window-ops
-    [head console]
+    [display-group console]
     vt = 5
     [rules]
     display connector:pci-0000:00:01.0/Virtual-1 -> console
