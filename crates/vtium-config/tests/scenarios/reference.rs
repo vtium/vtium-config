@@ -78,8 +78,8 @@ pub fn kind(id: &str) -> &'static str {
     }
 }
 
-/// The tabs in the top row's order, by the digits' rows: "Goes straight
-/// to the Fonts tab." for 1 names `fonts`.
+/// The tabs in the top row's order, by the digits' rows: "Opens the
+/// Fonts tab." for 1 names `fonts`.
 pub fn order() -> &'static [String] {
     static ORDER: OnceLock<Vec<String>> = OnceLock::new();
     ORDER.get_or_init(|| {
@@ -91,11 +91,9 @@ pub fn order() -> &'static [String] {
     })
 }
 
-/// The tab a row's meaning names, as "Goes straight to the Looks tab.".
+/// The tab a row's meaning names, as "Opens the Looks tab.".
 fn goes_to(means: &str) -> Option<String> {
-    let tab = means
-        .strip_prefix("Goes straight to the ")?
-        .strip_suffix(" tab.")?;
+    let tab = means.strip_prefix("Opens the ")?.strip_suffix(" tab.")?;
     Some(tab.to_lowercase())
 }
 
@@ -164,29 +162,32 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     let means = |start: &str| rows.iter().any(|r| r.means(start));
     match kind {
         "question" if matches!(key, "Esc" | "Ctrl-C") => return Some(Expect::LeavesQuestion),
-        "question" if means("Does nothing") => return Some(Expect::At(from.to_owned())),
+        "question" if rows.iter().any(|r| r.idle()) => return Some(Expect::At(from.to_owned())),
         "question" => return None,
         "use" if key.starts_with("Click") || key.starts_with("Wheel") => return None,
         "use" if key == "Ctrl-C" => return Some(Expect::Quits { at_once: false }),
-        "use" if means("Puts the console back") => return Some(Expect::LeavesUse),
+        "use" if means("Restores the console settings from before Use") => {
+            return Some(Expect::LeavesUse);
+        }
         "use" => return None,
         _ => {}
     }
-    if means("Quits vtium-config at once") {
+    if means("Immediately quits vtium-config") {
         return Some(Expect::Quits { at_once: true });
     }
     if key == "q" && means("Quits vtium-config. With changes that are not saved, it asks first") {
         return Some(Expect::QuitsOrAsks);
     }
     if matches!(key, "q" | "Ctrl-C")
-        && (means("Saves the changes") || means("Quits vtium-config once"))
+        && (means("Saves the changes")
+            || means("Restores the console font and size before quitting"))
     {
         return Some(Expect::Quits { at_once: false });
     }
-    if means("Does nothing") {
+    if rows.iter().any(|r| r.idle()) {
         return Some(Expect::At(from.to_owned()));
     }
-    if means("Opens the buttons the action bar has no room for") {
+    if means("Opens a menu of actions that do not fit on the action bar") {
         return Some(Expect::OneOf(vec![
             from.to_owned(),
             "any.menu.actions".to_owned(),
@@ -242,10 +243,7 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         return order.contains(&to).then_some(Expect::InTab(to));
     }
     // a tab's Alt letter: the row lists the keys and the tabs in one order
-    if let Some(row) = rows
-        .iter()
-        .find(|r| r.means("Goes straight to the tab whose letter"))
-    {
+    if let Some(row) = rows.iter().find(|r| r.means("Opens the tab whose letter")) {
         let names = row
             .means
             .split(": ")
