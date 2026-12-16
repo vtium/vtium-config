@@ -76,6 +76,8 @@ ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"
 ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+# the reader of the screens' and the walk's unapproved lists
+vtium-unapproved = { path = "../../tools/unapproved" }
 # The parser's wall-clock bound that tests/common/parser.rs kills it past.
 vtium-font-helper = { workspace = true, features = ["test-hooks"] }
 # A pty for `set`'s and the banner's tests, and the stand-in vtium's

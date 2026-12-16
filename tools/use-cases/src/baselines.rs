@@ -35,12 +35,14 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use vtium_unapproved::List;
+
 /// The folder of the baselines, under the cases' folder.
 pub const BASELINES: &str = "baselines";
 
 /// The list of the baselines that wait for the maintainer, in the
 /// baselines' folder.
-pub const UNAPPROVED: &str = "unapproved.tsv";
+pub use vtium_unapproved::FILE as UNAPPROVED;
 
 /// The variable whose presence makes a run write each baseline that is
 /// missing or moved, as the scenario tests' other text snapshots do.
@@ -226,26 +228,8 @@ impl Store {
 
     /// The names the unapproved list gives, in its order.
     pub fn unapproved(&self) -> Result<Vec<String>, String> {
-        let list = self.dir.join(UNAPPROVED);
-        let text = match std::fs::read_to_string(&list) {
-            Ok(text) => text,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(e) => return Err(format!("{}: {e}", list.display())),
-        };
-        text.lines()
-            .enumerate()
-            .filter(|(_, l)| !l.trim().is_empty() && !l.starts_with('#'))
-            .map(|(n, l)| match l.split_once('\t') {
-                Some((name, why)) if !name.is_empty() && !why.trim().is_empty() => {
-                    Ok(name.to_owned())
-                }
-                _ => Err(format!(
-                    "{}:{}: a row is NAME, a tab and why",
-                    list.display(),
-                    n + 1
-                )),
-            })
-            .collect()
+        let list = List::read_or_empty(self.dir.join(UNAPPROVED))?;
+        Ok(list.keys().map(str::to_owned).collect())
     }
 
     /// Judges the masked screen `screen` against the baseline `name`, and
@@ -291,16 +275,16 @@ impl Store {
         let _held = LIST
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if self.unapproved()?.iter().any(|n| n == name) {
-            return Ok(());
+        let path = self.dir.join(UNAPPROVED);
+        let mut list = if path.exists() {
+            List::read(&path)?
+        } else {
+            List::parse(&path, HEAD)?
+        };
+        if list.add(name, WRITTEN)? {
+            list.write()?;
         }
-        let list = self.dir.join(UNAPPROVED);
-        let mut text = std::fs::read_to_string(&list).unwrap_or_else(|_| HEAD.to_owned());
-        if !text.is_empty() && !text.ends_with('\n') {
-            text.push('\n');
-        }
-        text.push_str(&format!("{name}\t{WRITTEN}\n"));
-        std::fs::write(&list, text).map_err(|e| format!("{}: {e}", list.display()))
+        Ok(())
     }
 
     /// Each stray of the store: a baseline whose name `named` lacks, as no
