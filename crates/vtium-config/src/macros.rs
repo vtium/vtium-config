@@ -356,7 +356,7 @@ mod tests {
         let d = conf_dir("writable");
         let f = write(&d, "allow-macro-live\n", 0o666);
         let why = lock(&f, &trust(&d)).unwrap_err();
-        assert!(why.contains("does not pass its check"), "{why}");
+        assert!(why.contains("fails its check"), "{why}");
         // owned by the test's user, so root's trust refuses it too
         write(&d, "allow-macro-live\n", 0o644);
         if !rustix::process::geteuid().is_root() {
