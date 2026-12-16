@@ -280,18 +280,21 @@ mod tests {
         };
         assert_eq!(
             misses(&used, "big"),
-            [
-                "Text: JetBrains Mono is ✗ missing: the font is not installed. To resolve this, make the font files available on this machine. Install the package ttf-jetbrains-mono."
-            ]
+            [format!(
+                "Text: JetBrains Mono is ✗ missing: the font is not installed. {} {}",
+                vtium_config_core::packages::words::MAKE_AVAILABLE,
+                vtium_config_core::packages::words::install("ttf-jetbrains-mono")
+            )]
         );
         let used = Used {
             fonts: vec![missing("font:Nothing Like It")],
         };
         assert_eq!(
             misses(&used, "big"),
-            [
-                "Text: Nothing Like It is ✗ missing: the font is not installed. To resolve this, make the font files available on this machine."
-            ]
+            [format!(
+                "Text: Nothing Like It is ✗ missing: the font is not installed. {}",
+                vtium_config_core::packages::words::MAKE_AVAILABLE
+            )]
         );
     }
 

@@ -349,9 +349,13 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
             "{machine}: a font turned off on purpose was activated"
         );
         let line = said(&made).unwrap_or_default();
-        assert!(line.contains("1 stays off on purpose"), "{machine}: {line}");
         assert!(
-            line.contains("cannot be activated ([F1])"),
+            line.contains(&activate::words::stays_off(1)),
+            "{machine}: {line}"
+        );
+        // the count of fonts it cannot activate is each machine's own
+        assert!(
+            (1..=100).any(|n| line.ends_with(&activate::words::cannot(n, false))),
             "{machine}: {line}"
         );
         assert!(line.chars().count() <= 80, "{line}");
