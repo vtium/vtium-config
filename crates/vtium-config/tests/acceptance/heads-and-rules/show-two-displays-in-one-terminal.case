@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I show one terminal on two displays?
-intro A path can hold several displays. Every display in the path shows the same terminal, and the keyboard in the path types into it.
+intro A route can hold several displays. Every display in the route shows the same terminal, and the keyboard in the route types into it.
 see heads-and-rules/show-a-terminal-on-a-display
 
 Given
