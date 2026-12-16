@@ -13,8 +13,8 @@
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐   
    │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │   
    │                                                                                            │   
-   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │   
-   │ change back before then.                                                                   │   
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before then, [Ctrl+Z]      │   
+   │ undoes the change.                                                                         │   
    └────────────────────────────────────────────────────────────────────────────────────────────┘   
                                                                                                     
                                                                                                     
@@ -72,8 +72,8 @@
   ┌ Install as a system font ────────────────────────────────────────────────┐  
   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.        │  
   │                                                                          │  
-  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and      │  
-  │ [Ctrl+Z] takes this change back before then.                             │  
+  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before   │  
+  │ then, [Ctrl+Z] undoes the change.                                        │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 
@@ -127,8 +127,8 @@
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐   
    │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │   
    │                                                                                            │   
-   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │   
-   │ change back before then.                                                                   │   
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before then, [Ctrl+Z]      │   
+   │ undoes the change.                                                                         │   
    └────────────────────────────────────────────────────────────────────────────────────────────┘   
                                                                                                     
                                                                                                     
@@ -186,8 +186,8 @@
   ┌ Install as a system font ────────────────────────────────────────────────┐  
   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.        │  
   │                                                                          │  
-  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and      │  
-  │ [Ctrl+Z] takes this change back before then.                             │  
+  │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before   │  
+  │ then, [Ctrl+Z] undoes the change.                                        │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 
