@@ -621,7 +621,10 @@ fn root_s_change_installs_through_a_draft_of_its_own_and_leaves_nothing_behind()
         &mut out,
     );
     let why = refused.unwrap_err();
-    assert!(why.contains("already installed as"), "{why}");
+    assert_eq!(
+        why,
+        crate::words::in_catalog("mine", console.join("mine.vtfrit").display())
+    );
     assert!(!fonts.join("mine.vtfrit").exists());
     std::fs::remove_dir_all(&console).unwrap();
     // a change every check takes lands in the targets
@@ -915,13 +918,7 @@ fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
     let to_nothing = run();
     assert_eq!(to_a_file, to_nothing, "a link's target changes nothing");
     let why = to_a_file.0.unwrap_err();
-    assert_eq!(
-        why,
-        format!(
-            "The font set probe is already installed as {}, a set of vtium's catalog. Give your font set another name.",
-            link.display()
-        )
-    );
+    assert_eq!(why, crate::words::in_catalog("probe", link.display()));
     assert!(!to_a_file.1);
     std::fs::remove_file(&link).unwrap();
     // a category folder that is a link, to a folder that holds the
@@ -937,13 +934,7 @@ fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
         "what the linked folder holds changes nothing"
     );
     let why = holding.0.unwrap_err();
-    assert!(
-        why.starts_with(&format!(
-            "The catalog folder {} is a symbolic link.",
-            code.display()
-        )),
-        "{why}"
-    );
+    assert_eq!(why, crate::words::catalog_linked(code.display(), "probe"));
     assert!(!holding.1);
 }
 

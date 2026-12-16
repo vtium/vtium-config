@@ -9,40 +9,37 @@
 
 /// A system font that fails the trust rule. Each line of what to do fits
 /// the message line at 80 columns.
-pub const FAILS_TRUST: &str =
-    "No automatic fix: the font's owner or mode must change, and [F1] says how.";
+pub const FAILS_TRUST: &str = "No automatic fix: change the font's owner or mode. [F1] says how.";
 /// A font in the person's own folder, which installs as a system font.
 pub const OWN_FOLDER: &str = "No automatic fix: [Enter] on the font installs it as a system font.";
 /// A font a font set needs and this machine lacks, said once its fix has
 /// opened the font set's form on the role that names the font.
 pub const FONT_MISSING: &str =
-    "No automatic fix: pick a font for this role, or install the font it names.";
+    "No automatic fix: pick a font for this role, or install the named font.";
 /// A look whose font set this machine lacks.
-pub const FONT_SET_MISSING: &str = "No automatic fix: pick a font set this machine has.";
+pub const FONT_SET_MISSING: &str = "No automatic fix: pick a font set that this machine has.";
 /// A head whose look vtium.conf does not have.
 pub const LOOK_MISSING: &str =
-    "No automatic fix: give the head a look that vtium.conf has, or add the look.";
+    "No automatic fix: add the look, or give the display group another look.";
 /// A configuration with no complete route from a display to an input.
-pub const NO_ROUTE: &str =
-    "No automatic fix: wire a display to an input here, then [Ctrl+S] saves it.";
+pub const NO_ROUTE: &str = "No automatic fix: add a route here, then press [Ctrl+S] to save.";
 /// A key with a value vtium cannot take.
 pub const BAD_SETTING: &str =
-    "No automatic fix: [Enter] on the key changes its value to one vtium can take.";
+    "No automatic fix: [Enter] on the key changes its value to a valid one.";
 /// A line of vtium.conf that vtium cannot read.
 pub const CONF_LINE: &str = "No automatic fix: [e] opens the configuration in your editor.";
 /// A problem in a font set's file.
-pub const FONT_SET_FILE: &str =
-    "No automatic fix: the font set's file needs a change in your editor.";
+pub const FONT_SET_FILE: &str = "No automatic fix: change the font set's file in your editor.";
 /// A problem in another file vtium reads.
 pub const OTHER_FILE: &str =
-    "No automatic fix: vtium-config does not edit the file the problem names.";
+    "No automatic fix: vtium-config does not edit the file that the problem names.";
 
 /// A fix whose macro needs an item that the problem does not name.
 pub const NO_ITEM: &str = "The fix cannot run: the problem does not name its item.";
 
 /// An item no macro step can hold.
 pub fn unquotable(item: &str) -> String {
-    format!("The fix cannot run: {item:?} cannot be written in a macro.")
+    format!("The fix cannot run: a macro cannot hold {item:?}.")
 }
 
 /// A macro of the table that does not parse.
