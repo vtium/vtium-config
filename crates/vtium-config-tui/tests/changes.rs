@@ -742,7 +742,7 @@ fn the_text_the_editor_brings_back_is_one_change_and_ctrl_z_takes_it_back() {
         assert_eq!(app.shared().documents.history().made(), made + 1);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Edit as text: 1 line added, not saved. [Ctrl+Z] takes it back.")
+            Some(editor::words::changed(1, 0).as_str())
         );
         assert_eq!(app.node(), "flow", "no question when the check passes");
         keys(&mut app, &["Ctrl-Z"]);
@@ -800,7 +800,7 @@ fn an_editor_that_did_not_run_or_changed_nothing_only_says_so() {
     app.event(Event::Edited(Err(editor::words::failed("vi"))));
     assert_eq!(
         message(&app).as_deref(),
-        Some("The editor vi failed, so the configuration is unchanged.")
+        Some(editor::words::failed("vi").as_str())
     );
     let same = app.shared().document().text().to_owned();
     app.event(Event::Edited(Ok(Edited {
@@ -865,9 +865,7 @@ fn the_loop_runs_the_editor_while_the_tui_steps_aside_and_draws_the_next_frame_w
     assert!(common::at(after, b"diagram").is_some());
     assert_eq!(
         left.line.as_deref(),
-        Some(
-            "vtium-config: workstation has 2 changes, not saved. vtium config tui opens them again."
-        )
+        Some(vtium_config_tui::app::words::farewell("workstation", 2).as_str())
     );
 }
 

@@ -2,7 +2,7 @@
                                                                                                     
                                                                                                     
  Problems                                                                                           
- 4 problems, and 1 stops Save. [f] goes to the highlighted one.                                     
+ 4 problems, and 1 stops Save. [f] goes to the highlighted problem.                                 
                                                                                                     
  Fix these before you save                                                                          
    Looks › big                                                                              [f] Fix 
@@ -11,13 +11,13 @@
  Warnings                                                                                           
    Fonts                                                                                    [f] Fix 
      1 font the configuration uses is not active                                                    
-     To resolve this, activate it: [f] runs Activate needed fonts.                                  
+     To fix the problem, activate the font. [f] runs Activate needed fonts.                         
    Fonts › NotoColorEmoji.ttf                                                               [f] Fix 
      it fails the trust rule                                                                        
    Flow › PARTS                                                                             [f] Fix 
      1 keyboard and 2 pointers are in no path                                                       
                                                                                                     
- Problems that stop Save come first, then warnings, each group in the tabs' order.                  
+ Problems that stop Save come first, then warnings. Each group follows the order of the tabs.       
                                                                                                     
                                                                                                     
                                                                                                     
@@ -64,7 +64,7 @@ bbbbbbbbb.......................................................................
                                                                                 
                                                                                 
  Problems                                                                       
- 4 problems, and 1 stops Save. [f] goes to the highlighted one.                 
+ 4 problems, and 1 stops Save. [f] goes to the highlighted problem.             
                                                                                 
  Fix these before you save                                                      
    Looks › big                                                          [f] Fix 
@@ -73,14 +73,14 @@ bbbbbbbbb.......................................................................
  Warnings                                                                       
    Fonts                                                                [f] Fix 
      1 font the configuration uses is not active                                
-     To resolve this, activate it: [f] runs Activate needed fonts.              
+     To fix the problem, activate the font. [f] runs Activate needed fonts.     
    Fonts › NotoColorEmoji.ttf                                           [f] Fix 
      it fails the trust rule                                                    
    Flow › PARTS                                                         [f] Fix 
      1 keyboard and 2 pointers are in no path                                   
                                                                                 
- Problems that stop Save come first, then warnings, each group in the tabs'     
- order.                                                                         
+ Problems that stop Save come first, then warnings. Each group follows the      
+ order of the tabs.                                                             
                                                                                 
                                                                                 
                                                                                 

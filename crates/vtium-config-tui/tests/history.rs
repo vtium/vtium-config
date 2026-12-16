@@ -149,7 +149,10 @@ fn history_lists_the_versions_newest_first_and_enter_opens_the_one_chosen() {
     let Some(Sheet::Version(sheet)) = top(&app) else {
         panic!("no version's sheet");
     };
-    assert_eq!(sheet.title(), "The version of 2026-11-02 04:00");
+    assert_eq!(
+        sheet.title(),
+        vtium_config_tui::history::words::title("2026-11-02 04:00")
+    );
     let versions = app.shared().documents.desk().versions().expect("versions");
     assert_eq!(Some(sheet.version()), versions.get(2));
     // the sheet counts nothing
@@ -166,10 +169,12 @@ fn with_no_earlier_version_history_holds_one_greyed_line() {
     keys(&mut app, &["Alt-F", "h"]);
     assert_eq!(app.node(), "any.menu.file.history");
     let screen = text(&app);
-    assert!(
-        screen.contains("No earlier version · no save replaced one yet"),
-        "{screen}"
+    let none = format!(
+        "{} · {}",
+        vtium_config_tui::history::words::NONE,
+        vtium_config_tui::history::words::NONE_WHY
     );
+    assert!(screen.contains(&none), "{screen}");
     keys(&mut app, &["Enter"]);
     assert_eq!(
         app.node(),
@@ -239,7 +244,10 @@ fn view_changes_shows_the_version_read_only_and_esc_goes_back_to_its_sheet() {
         };
         assert!(matches!(view.against(), Against::Version(_)));
         let screen = text(&app);
-        assert!(screen.contains("Version 2026-"), "{screen}");
+        assert!(
+            screen.contains(&vtium_config_tui::changes::words::version("2026-")),
+            "{screen}"
+        );
         assert!(screen.contains("[w] Whole file  [Esc] Back"), "{screen}");
         // the keys that edit elsewhere do nothing here
         keys(&mut app, &["e", "Ctrl-S", "a", "w"]);
@@ -305,9 +313,7 @@ fn revert_asks_first_counting_what_is_lost_and_is_one_step() {
         assert_eq!(document.count(), 0);
         assert_eq!(
             message(&app).as_deref(),
-            Some(
-                "Reverted to saved, as /etc/vtium/vtium.conf holds it. [Ctrl+Z] brings back the change."
-            )
+            Some(vtium_config_tui::revert::words::done(1).as_str())
         );
         keys(&mut app, &["Ctrl-Z"]);
         assert_eq!(app.shared().document().content(), &before);
@@ -384,7 +390,7 @@ fn a_version_s_sheet_at_both_sizes_with_both_fixtures() {
         "history-version",
         &|app| pick(app, 0),
         &[
-            "The version of 2026-",
+            vtium_config_tui::history::words::title("2026-").as_str(),
             "[v] View changes",
             "[a] Use this version",
             "[Esc] Close",
@@ -400,7 +406,11 @@ fn a_version_s_view_at_both_sizes_with_both_fixtures() {
             pick(app, 0);
             keys(app, &["v"]);
         },
-        &["Version 2026-", "✓ Changes only", "[Esc] Back"],
+        &[
+            vtium_config_tui::changes::words::version("2026-").as_str(),
+            "✓ Changes only",
+            "[Esc] Back",
+        ],
     );
 }
 
@@ -412,7 +422,11 @@ fn a_version_s_view_of_the_whole_file_at_both_sizes_with_both_fixtures() {
             pick(app, 0);
             keys(app, &["v", "w"]);
         },
-        &["Version 2026-", "✓ Whole file", "[w] Changes only"],
+        &[
+            vtium_config_tui::changes::words::version("2026-").as_str(),
+            "✓ Whole file",
+            "[w] Changes only",
+        ],
     );
 }
 

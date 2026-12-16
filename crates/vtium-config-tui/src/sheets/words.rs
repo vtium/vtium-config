@@ -63,12 +63,11 @@ pub const OPEN_NOW: &str = "open now";
 /// The line under the Manage sheet's list: where the configurations
 /// live, and which file holds what is saved.
 pub const WHERE: &str =
-    "They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.";
+    "The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the saved one.";
 
 /// Why the name typed on File › New… or for a rename on the Manage sheet
 /// cannot be a configuration's name.
-pub const BAD_NAME: &str =
-    "A name has 1 to 64 letters, digits, '.', '_', '+' or '-', and cannot start with '.' or '-'.";
+pub const BAD_NAME: &str = "A name has 1 to 64 letters, digits, '.', '_', '+' or '-'. A name cannot start with '.' or '-'.";
 
 /// The Manage sheet's line after a rename.
 pub fn renamed(from: &str, to: &str) -> String {
@@ -85,12 +84,12 @@ pub fn deleted(name: &str) -> String {
 /// for a short name.
 pub fn delete(name: &str, count: usize) -> String {
     match count {
-        0 => format!("Delete {name}? Its text and font sets are lost; /etc is untouched."),
+        0 => format!("Delete {name} with its text and font sets? /etc does not change."),
         1 => format!(
-            "Delete {name}? Its 1 change not saved and font sets are lost; /etc is untouched."
+            "Delete {name} with its font sets and 1 change not saved? /etc does not change."
         ),
         n => format!(
-            "Delete {name}? Its {n} changes not saved and font sets are lost; /etc is untouched."
+            "Delete {name} with its font sets and {n} changes not saved? /etc does not change."
         ),
     }
 }
@@ -103,8 +102,8 @@ pub const NEW_TITLE: &str = "New configuration";
 pub fn new_keeps(open: &str, n: usize) -> String {
     match n {
         0 => format!("{open} stays under File › Open."),
-        1 => format!("{open} keeps its 1 change, not saved; File › Open brings it back."),
-        n => format!("{open} keeps its {n} changes, not saved; File › Open brings them back."),
+        1 => format!("{open} keeps its 1 change, not saved, under File › Open."),
+        n => format!("{open} keeps its {n} changes, not saved, under File › Open."),
     }
 }
 
@@ -130,7 +129,7 @@ pub const FROM_DEFAULTS: &str =
 
 /// Why File › New… cannot make a configuration with the name typed.
 pub fn taken(name: &str) -> String {
-    format!("{name} is taken: another configuration has that name.")
+    format!("Another configuration has the name {name}.")
 }
 
 /// The message line when File › Open names a configuration that does not
@@ -165,7 +164,7 @@ pub const NO_PROBLEMS: &str = "No problems found.";
 /// The Problems screen's summary before the check has run on the
 /// configuration as it is now.
 pub const NOT_CHECKED: &str =
-    "No problems listed yet: the check has not run on the configuration as it is now.";
+    "No problems listed yet. The check has not run since the last change.";
 
 /// The Problems screen's heading over the problems that stop Save.
 pub const STOP_HEADING: &str = "Fix these before you save";
@@ -175,7 +174,7 @@ pub const WARN_HEADING: &str = "Warnings";
 
 /// The Problems screen's line on the order of its list.
 pub const ORDER: &str =
-    "Problems that stop Save come first, then warnings, each group in the tabs' order.";
+    "Problems that stop Save come first, then warnings. Each group follows the order of the tabs.";
 
 /// The key at the end of each problem's first line on the Problems
 /// screen.
@@ -203,19 +202,19 @@ pub fn stopping(n: usize, s: usize) -> String {
 
 /// The end of the Problems screen's summary, with one problem, whose fix
 /// makes the change.
-pub const F_FIXES_IT: &str = "[f] fixes it.";
+pub const F_FIXES_IT: &str = "[f] fixes the problem.";
 
 /// The end of the Problems screen's summary, with one problem, whose fix
 /// only goes to its place, since vtium-config cannot resolve it itself.
-pub const F_GOES_TO_IT: &str = "[f] goes to it.";
+pub const F_GOES_TO_IT: &str = "[f] goes to the problem.";
 
 /// The end of the Problems screen's summary, with several problems, when
 /// the highlighted one's fix makes the change.
-pub const F_FIXES_HIGHLIGHTED: &str = "[f] fixes the highlighted one.";
+pub const F_FIXES_HIGHLIGHTED: &str = "[f] fixes the highlighted problem.";
 
 /// The end of the Problems screen's summary, with several problems, when
 /// the highlighted one's fix only goes to its place.
-pub const F_GOES_TO_HIGHLIGHTED: &str = "[f] goes to the highlighted one.";
+pub const F_GOES_TO_HIGHLIGHTED: &str = "[f] goes to the highlighted problem.";
 
 /// A problem's place on the Problems screen and in Save's review, when
 /// the check finds the same problem in `n` more places.
@@ -237,28 +236,28 @@ pub fn file_line(file: &str, n: usize) -> String {
 /// A problem on the Problems screen: a font that fails the trust rule,
 /// which Activate needed fonts leaves.
 pub fn fails_trust(name: &str) -> String {
-    format!("{name} cannot be activated: it fails the trust rule.")
+    format!("You cannot activate {name}. The font fails the trust rule.")
 }
 
 /// What resolves a font that fails the trust rule, after `check`, the
 /// check it failed.
 pub fn fails_trust_advice(check: &str) -> String {
     format!(
-        "{check} To resolve this, make root the owner of the file and of each folder above it, and let nobody else write them."
+        "{check} To fix the problem, give the file and each folder above it to root. Remove write access for all other users."
     )
 }
 
 /// A problem on the Problems screen: a font in the person's own folders,
 /// which vtium takes only once it is installed as a system font.
 pub fn own_font(name: &str) -> String {
-    format!("{name} is not usable yet: it is in your own fonts folder.")
+    format!("vtium cannot use {name} yet. The font is in your own fonts folder.")
 }
 
 /// What resolves a font in the person's own folders, after `check`, what
 /// the check says of it.
 pub fn own_font_advice(check: &str) -> String {
     format!(
-        "{check} To resolve this, install it as a system font: [f] goes to the font, and [Enter] there installs it."
+        "{check} To fix the problem, install the font as a system font. [f] goes to the font, and [Enter] there installs it."
     )
 }
 
@@ -266,7 +265,7 @@ pub fn own_font_advice(check: &str) -> String {
 /// active.
 pub fn inactive_advice(n: usize) -> String {
     match n {
-        1 => "To resolve this, activate it: [f] runs Activate needed fonts.".to_owned(),
-        _ => "To resolve this, activate them: [f] runs Activate needed fonts.".to_owned(),
+        1 => "To fix the problem, activate the font. [f] runs Activate needed fonts.".to_owned(),
+        _ => "To fix the problem, activate the fonts. [f] runs Activate needed fonts.".to_owned(),
     }
 }

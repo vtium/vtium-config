@@ -731,7 +731,9 @@ fn revert_asks_then_starts_again_from_the_file_on_disk() {
     open(&mut app, read);
     keys(&mut app, &["r"]);
     assert_eq!(app.node(), "any.question.confirm");
-    assert!(text(&app).contains("Reload the file from disk and drop your changes?"));
+    let question = vtium_config_tui::save::words::revert_question(app.shared());
+    let asks = question.split_inclusive('?').next().unwrap_or_default();
+    assert!(text(&app).contains(asks), "{asks}");
     keys(&mut app, &["y"]);
     assert_eq!(app.node(), "fonts");
     assert_eq!(app.shared().document().text(), disk);
@@ -819,15 +821,12 @@ fn a_problem_the_check_refuses_keeps_save_and_says_what_to_do() {
             let what = format!("save-stopped on {} at {cols}x{rows}", machine.name());
             common::rows_fit(&buf, &what);
             let screen = common::rows(&buf).join("\n");
-            for words in [
-                "1 problem to fix: vtium check-config refuses the file as it is.",
-                "To fix it: [Esc] goes back, and [Alt+P] there lists the problems.",
-                "To come back later, stop here: your changes are kept and open next time.",
-                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
-                "If vtium cannot use the file, it may fall back to its defaults.",
-                "1 warning: you can save with it, or fix it first.",
-            ] {
-                assert!(screen.contains(words), "{what}: {words}\n{screen}");
+            let choices = vtium_config_tui::save::words::choices(1, false, false);
+            let mut wanted = vec![vtium_config_tui::save::words::refused(1)];
+            wanted.extend(choices.iter().take(4).map(|l| l.trim().to_owned()));
+            wanted.push(vtium_config_tui::save::words::warnings(1));
+            for words in &wanted {
+                assert!(screen.contains(words.as_str()), "{what}: {words}\n{screen}");
             }
             out.push_str(&format!("== {what}\n{}", common::snapshot_text(&buf)));
         }
@@ -874,10 +873,11 @@ fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway(
             assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
             assert_eq!(app.node(), "any.question.confirm", "{what}");
             let screen = text(&app);
+            let choices = vtium_config_tui::save::words::choices(1, false, true);
             for words in [
                 "Save anyway, with 1 problem? vtium may fall back to its defaults.",
-                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
-                "History keeps the file this replaces, and Use this version puts it back.",
+                choices[2].as_str(),
+                choices.last().map_or("", |l| l.trim()),
             ] {
                 assert!(screen.contains(words), "{what}: {words}\n{screen}");
             }
@@ -942,9 +942,10 @@ fn the_question_scrolls_the_refused_problems_and_what_saving_anyway_means_into_v
     assert!(!screen.contains("1 problem to fix"), "{screen}");
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
     let screen = text(&app);
+    let choices = vtium_config_tui::save::words::choices(1, false, true);
     for words in [
         "1 problem to fix: vtium check-config refuses the file as it is.",
-        "History keeps the file this replaces, and Use this version puts it back.",
+        choices.last().map_or("", |l| l.trim()),
         "Save anyway, with 1 problem? vtium may fall back to its defaults.",
     ] {
         assert!(screen.contains(words), "{words}\n{screen}");
@@ -975,11 +976,15 @@ fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
     assert_eq!(app.node(), "any.question.confirm");
     let screen = text(&app);
+    let review = Review::of(app.shared(), None);
+    let choices = vtium_config_tui::save::words::choices(1, true, false);
     for words in [
-        "Save anyway, with no complete path? Nobody at this machine may be able to type.",
-        "After a restart, nobody at this machine may be able to type into vtium.",
+        vtium_config_tui::save::words::anyway_question(&review),
+        choices
+            .get(3)
+            .map_or(String::new(), |l| l.trim().to_owned()),
     ] {
-        assert!(screen.contains(words), "{words}\n{screen}");
+        assert!(screen.contains(words.as_str()), "{words}\n{screen}");
     }
     assert_eq!(
         press(&mut app, Key::char('y')),
@@ -1278,7 +1283,10 @@ fn the_step_refuses_a_file_that_changed_on_disk_after_the_review() {
     let now = std::fs::read_to_string(session.installed_path()).expect("installed");
     assert_eq!(now, DISK);
     assert!(
-        why.contains(&format!("\nvtium-config is saving {name} to ")),
+        why.contains(&format!(
+            "\n{}",
+            vtium_config_tui::save::words::saving(&name, session.installed_path().as_path())
+        )),
         "{why}"
     );
 }
