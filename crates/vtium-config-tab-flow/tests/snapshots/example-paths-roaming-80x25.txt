@@ -10,10 +10,10 @@
                                                                                 
                         ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐ 
  ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ All mice … │ 
- These inputs type      ┆ the terminal on screen       ┆         │ mice, tou… │ 
- into the active        └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘         └────────────┘ 
+ These input devices    ┆ the terminal on screen       ┆         │ mice, tou… │ 
+ go to the active       └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘         └────────────┘ 
  terminal.                                                                      
- 1 keyboard is in no path yet.                                                  
+ 1 keyboard is in no route yet.                                                 
  ────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    

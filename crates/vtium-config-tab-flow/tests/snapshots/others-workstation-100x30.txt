@@ -2,8 +2,8 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › other inputs                                                                                
                                                                                                     
- OTHER INPUTS   neither keyboards nor pointers, so none types into a terminal                       
-   Power Button    no rule names it                                                                 
+ OTHER INPUTS   none goes to a terminal: none is a keyboard or a pointer                            
+   Power Button    no rule names this input                                                         
                                                                                                     
                                                                                                     
                                                                                                     

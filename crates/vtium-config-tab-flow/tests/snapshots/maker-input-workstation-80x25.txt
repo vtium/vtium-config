@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Input                                                                   
                                                                                 
- ADD AN INPUT   Which inputs should this include?                               
+ ADD AN INPUT   Which input devices should this route include?                  
    ○ No input                 display only, no keyboard or mouse                
    ○ All keyboards            every keyboard, connected now or later            
    ○ All mice and touchpads   mice, touchpads, trackballs                       
