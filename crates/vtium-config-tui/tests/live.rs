@@ -1222,12 +1222,12 @@ fn actions_read_devices_again_says_what_came_and_what_went() {
         .unwrap_or_else(|| vtium_config_tui::app::words::A_DEVICE.to_owned());
     assert_eq!(
         message(&app),
-        Some(format!("Read devices again: disconnected {name}."))
+        Some(live_words::devices(&[], std::slice::from_ref(&name)).line)
     );
     app.event(Event::Devices(Some(old)));
     assert_eq!(
         message(&app),
-        Some(format!("Read devices again: connected {name}."))
+        Some(live_words::devices(std::slice::from_ref(&name), &[]).line)
     );
     app.event(Event::Devices(None));
     assert_eq!(
@@ -1395,6 +1395,12 @@ fn the_install_s_n_installs_the_font_and_leaves_it_not_active() {
 
 // The screens.
 
+/// A message line as the screen shows it in full at 80 columns: the
+/// sentences before the `[F1]` that opens the rest.
+fn said(line: String) -> String {
+    line.split(" [F1]").next().unwrap_or_default().to_owned()
+}
+
 /// Draws the screen that `setup` reaches, on both machines at both sizes,
 /// checks that each row is the screen's width, that no mark is carried by
 /// color alone, and that `musts` show at both sizes, and compares the four
@@ -1514,7 +1520,7 @@ fn the_console_refused_the_font() {
             reply(app, Reply::Font(START.into()));
             reply(app, Reply::Font("trial:".into()));
         },
-        &["The console kept unifont and did not take proof."],
+        &[&said(live_words::kept_its_font("unifont", "proof").line)],
     );
 }
 
@@ -1542,7 +1548,7 @@ fn an_older_console_says_so() {
             reply(app, Reply::Font(START.into()));
             reply(app, Reply::Attributes);
         },
-        &["The console on this VT runs an older vtium."],
+        &[&said(live_words::older_console().line)],
     );
 }
 
@@ -1569,7 +1575,9 @@ fn use_refused_outside_a_vtium_console() {
             keys(app, &["Alt-L"]);
             common::use_look(app);
         },
-        &["Use is off: this terminal is not a vtium console."],
+        &[&said(
+            live_words::off(Live::NotVtium).expect("Use is off").line,
+        )],
     );
 }
 
@@ -1600,7 +1608,7 @@ fn read_devices_again_names_what_came() {
             now.devices.push(more);
             app.event(Event::Devices(Some(now)));
         },
-        &["Read devices again: connected HDMI-A-9."],
+        &[&live_words::devices(&["HDMI-A-9".to_owned()], &[]).line],
     );
 }
 

@@ -210,7 +210,11 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
                 "A",
                 Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::activated(1)),
             ),
-            after(19, "Alt+P", Then::Shows("No problems")),
+            after(
+                19,
+                "Alt+P",
+                Then::ShowsWords(|| vtium_config_tui::sheets::words::NOT_CHECKED.to_owned()),
+            ),
             after(
                 22,
                 "Expect At any.save",

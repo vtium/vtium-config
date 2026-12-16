@@ -572,10 +572,9 @@ fn an_effect_is_drawn_through_with_the_active_color_maps() {
     let broken = preview(Applied::Vtlook(green));
     assert_eq!(broken.wanted().and_then(|w| w.filter), None);
     let said = broken.line(&pictures).expect("a line");
-    assert!(
-        said.line.contains("leaves out this vtlook"),
-        "{}",
-        said.line
+    assert_eq!(
+        said.line,
+        vtium_config_core::preview::words::effect_vtlook_broken("").line
     );
     assert!(said.more.is_some_and(|m| m.contains("glow")));
     let warm = effects

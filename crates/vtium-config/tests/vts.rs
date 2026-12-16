@@ -43,7 +43,7 @@ struct Machine {
     others: BTreeMap<u16, String>,
     /// Every command run, with `root` before it when sudo ran it.
     ran: Vec<String>,
-    /// Whether vtium can split into a root process and a drawing process
+    /// Whether vtium can split into a root process and a rendering process
     /// here, so `vtium console enable --seat` turns on the split's seat
     /// unit, as the real one does.
     split: bool,
@@ -170,7 +170,7 @@ impl Machine {
                     return Ok((
                         false,
                         format!(
-                            "vtium console {words}: this command needs root, because the command changes systemd units. For example: sudo vtium console {words}\n"
+                            "vtium console {words}: this command needs root because the command changes systemd units. For example: sudo vtium console {words}\n"
                         ),
                     ));
                 }
@@ -247,7 +247,7 @@ fn mode_words(mode: Mode) -> &'static str {
     match mode {
         Mode::Direct => "direct mode",
         Mode::Seat => "seat mode",
-        Mode::SeatSplit => "seat mode, split into a root process and a drawing process,",
+        Mode::SeatSplit => "seat mode, split into a root process and a rendering process,",
     }
 }
 
@@ -466,10 +466,16 @@ fn the_mode_is_the_one_vtium_s_vts_use_else_direct_mode() {
     mixed.enabled.remove(&12);
     mixed.running.remove(&12);
     let (out, _, _) = reach(CONF, &mut mixed, None);
-    assert!(out.contains("vtium-config enables vtium there in direct mode, because vtium uses direct mode on some VTs and seat mode on others:"), "{out}");
+    assert!(
+        out.contains(&cw::mode_chosen(Mode::Direct, vts::Chosen::Mixed)),
+        "{out}"
+    );
     let mut none = Machine::default();
     let (out, asked, _) = reach(CONF, &mut none, Some(true));
-    assert!(out.contains("vtium-config enables vtium there in direct mode, because vtium is not enabled on any VT yet:"), "{out}");
+    assert!(
+        out.contains(&cw::mode_chosen(Mode::Direct, vts::Chosen::NoVt)),
+        "{out}"
+    );
     assert_eq!(asked, ["Start vtium on VT 12?"]);
 }
 

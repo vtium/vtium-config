@@ -54,7 +54,7 @@ echo "conf $mode" >> "$log"
 case "$mode" in
   *[4567]) exit 0 ;;
 esac
-echo "$file: after the install, vtium's drawing process could not read this file. The drawing process runs as the account vtium, and the file's mode 0$mode does not let that account read the file. Install the file with mode 644, so that every account can read the file." >&2
+echo "$file: after the install, vtium's rendering process could not read this file. The rendering process runs as the account vtium, and the file's mode 0$mode does not let that account read the file. Install the file with mode 644, so that every account can read the file." >&2
 exit 1
 "#;
 
@@ -142,12 +142,12 @@ fn both_checks_of_a_draft_judge_the_copies_by_the_mode_save_installs() {
     let (status, said) = f.run(&["set", "font-size", "14"]);
     assert_eq!(status, 0, "the check of the draft: {said}");
     assert!(
-        !said.contains("drawing process"),
+        !said.contains("rendering process"),
         "the check of the draft: {said}"
     );
     let (status, said) = f.run(&["install"]);
     assert_eq!(status, 0, "the install: {said}");
-    assert!(!said.contains("drawing process"), "the install: {said}");
+    assert!(!said.contains("rendering process"), "the install: {said}");
     let log = std::fs::read_to_string(f.path("log")).expect("the stand-in's log");
     let lines: Vec<&str> = log.lines().collect();
     // the check after the change, the install's check of the draft and

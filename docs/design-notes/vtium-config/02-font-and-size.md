@@ -465,14 +465,14 @@ The Fonts and Effects tabs preview a font or an effect and send nothing to the c
 
 Use needs a vtium console with `allow-font-ops` on, and padnoir's console is one. Elsewhere `u` says why it cannot run, in one line on the message row, and F1 opens the rest of the reason.
 
-- In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Use is off: this terminal is not a vtium console. [F1] says more."
+- In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Use requires a vtium console. This terminal is not one. [F1] Details"
 - On a vtium console whose `allow-font-ops` is off, it reads "Use is off: allow-font-ops is off. Turn it on in Settings › Fonts and text."
-- On a look whose font the console will not take, it reads "The console kept cullet-mono and did not take DejaVuSansMono.ttf. [F1] says more."
+- On a look whose font the console will not take, it reads "The console rejected DejaVuSansMono.ttf and kept cullet-mono. [F1] Details"
 
 ## Quitting
 
-`q` asks first, because one change is not saved: "1 change is not saved. If you quit, the draft keeps the change.", with `[s] Save, then quit  [Esc] Cancel  [q] Quit` on the action bar. The person presses `q` again, and vtium-config quits. The draft already holds the change, and one line on the shell says that it waits:
+`q` asks first, because one change is not saved: "1 unsaved change. If you quit, the change stays in the draft.", with `[s] Save, then quit  [Esc] Cancel  [q] Quit` on the action bar. The person presses `q` again, and vtium-config quits. The draft already holds the change, and one line on the shell says that it waits:
 
-`vtium-config: padnoir has 1 change that is not saved. Run vtium config tui to open padnoir again.`
+`vtium-config: padnoir has 1 unsaved change. Run vtium config tui to reopen padnoir.`
 
 Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 4 problems`. The console draws cullet-mono at 10 pt, and History is empty.

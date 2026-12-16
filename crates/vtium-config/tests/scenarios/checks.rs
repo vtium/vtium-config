@@ -420,8 +420,12 @@ fn keeps_what_it_should(t: &Tables, step: &Step, before: &Before) -> Result<(), 
         return Ok(());
     };
     let rows = t.rows_for(node, step.key);
-    let moves = ["Moves", "Goes to the", "Scrolls", "Move ", "Does nothing"];
-    if !rows.is_empty() && rows.iter().all(|r| moves.iter().any(|m| r.means(m))) {
+    let moves = ["Moves", "Goes to the", "Scrolls", "Move "];
+    if !rows.is_empty()
+        && rows
+            .iter()
+            .all(|r| r.idle() || moves.iter().any(|m| r.means(m)))
+    {
         if changed {
             return Err(format!(
                 "{} in {} changed the configuration, and its rows only move or do nothing",
@@ -437,7 +441,7 @@ fn keeps_what_it_should(t: &Tables, step: &Step, before: &Before) -> Result<(), 
     }
     // a node whose rows say the key does nothing there, as File › New…'s
     // name entry says of Ctrl-Z, keeps the configuration as it is
-    let idle = !rows.is_empty() && rows.iter().all(|r| r.means("Does nothing"));
+    let idle = !rows.is_empty() && rows.iter().all(|r| r.idle());
     let acting = matches!(step.from.kind, StateKind::View | StateKind::Layer)
         && !step.from.node.starts_with("any.save")
         && !idle;

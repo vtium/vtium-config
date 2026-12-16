@@ -22,4 +22,4 @@ When
 Then
 at the dry run
 check said shows "wide.bdf"
-check said shows "vtium-config changed nothing (--dry-run)"
+check said shows "Dry run only. vtium-config made no changes (--dry-run)."

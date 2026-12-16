@@ -134,7 +134,7 @@ The undo history survives the save, so File's first step still names the merge: 
 
 ## When both sides changed the same line
 
-Had root also changed My-Look's size, say back to 10 pt, the review would say `Your changes and the file's change touch the same lines in 1 place.` Update then lists that place to settle, as a merge tool lists a conflict. The installed line sits above the person's, each with its own line number. `[m]` keeps the person's line and `[i]` takes the installed one, one place at a time, and the first line counts how many are settled. Esc cancels the update.
+Had root also changed My-Look's size, say back to 10 pt, the review would say `Your edits conflict with changes on disk in 1 place.` Update then lists that place to settle, as a merge tool lists a conflict. The installed line sits above the person's, each with its own line number. `[m]` keeps the person's line and `[i]` takes the installed one, one place at a time, and the first line counts how many are settled. Esc cancels the update.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems

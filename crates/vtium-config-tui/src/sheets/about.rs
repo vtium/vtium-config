@@ -261,7 +261,7 @@ mod tests {
         let lines: Vec<&str> = about.lines.iter().map(|(l, _)| l.as_str()).collect();
         let at = |needle: &str| lines.iter().position(|l| l.contains(needle));
         let update = at("[u]");
-        let summary = at("Bring a change made to the installed vtium.conf into the");
+        let summary = at("Merge changes from the installed vtium.conf into the draft.");
         let named = at("On the command line: vtium-config update");
         assert!(update.is_some(), "{lines:#?}");
         assert!(update < summary && summary < named, "{lines:#?}");

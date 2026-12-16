@@ -175,11 +175,19 @@ fn the_answers_clusters_are_checked() {
     // out of order, or twice
     let mut bad = o.clone();
     bad.strikes[0].clusters.reverse();
-    refused(&bad.encode(), &req, "not sorted");
+    refused(
+        &bad.encode(),
+        &req,
+        vtium_font_helper::words::CLUSTERS_SORTED_NAME_ONE_TWICE,
+    );
     let mut bad = o.clone();
     let first = bad.strikes[0].clusters[0].clone();
     bad.strikes[0].clusters[1] = first;
-    refused(&bad.encode(), &req, "not sorted");
+    refused(
+        &bad.encode(),
+        &req,
+        vtium_font_helper::words::CLUSTERS_SORTED_NAME_ONE_TWICE,
+    );
     // more clusters than were asked for
     let mut bad = o.clone();
     let first = bad.strikes[0].clusters[0].clone();

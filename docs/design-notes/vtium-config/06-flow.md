@@ -80,7 +80,7 @@ Enter on a part of a path says what the part matches and where it goes. What a p
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-`d`, or Actions › Read devices again, reads the connected displays and inputs again. Nothing was plugged in or out, so the message row says "Read devices again: no device came or went." Reading the devices changes nothing in the document. A device that came would show as a new part in PARTS, and the line would name it.
+`d`, or Actions › Read devices again, reads the connected displays and inputs again. Nothing was plugged in or out, so the message row says "Device scan complete. No devices connected or disconnected since the last scan." Reading the devices changes nothing in the document. A device that came would show as a new part in PARTS, and the line would name it.
 
 ## Labels
 
