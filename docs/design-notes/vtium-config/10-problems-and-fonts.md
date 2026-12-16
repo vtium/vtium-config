@@ -28,11 +28,11 @@ Two of padnoir's four problems come from `vtium check-config`, the console's own
      it. To resolve this, make root the owner of the file and of each folder above it, and let
      nobody else write them.
    cullet-mono.vtfrit line 1                                                                [f] Fix
-     The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vtium treats it as missing and
-     draws its characters from the next font in the set. A font is active while
-     /etc/vtium/batch.conf lists the file's path. To activate it, press Space on it in
-     vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the
-     change.
+     The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium treats the font as missing and
+     draws its characters from the next font in the font set. A font is active while
+     /etc/vtium/batch.conf lists the path of the font file. To activate the font, press [Space] on
+     it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then
+     install the change.
    vtium.conf                                                                               [f] Fix
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
      installed. To install a font that a font set needs, see
