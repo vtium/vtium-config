@@ -7,8 +7,6 @@ effects-filter-100x30	the Effects tab's list of filters, at 100×30; unapproved 
 effects-filter-80x25	the Effects tab's list of filters, at 80×25; unapproved until the maintainer approves the new TUI's layout
 looks-palettes-100x30	the Looks tab with the color scheme paper highlighted, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
 looks-palettes-80x25	the Looks tab with the color scheme paper highlighted, at 80×25; unapproved until the maintainer approves the new TUI's layout
-changes-100x30	the changes not saved, against the installed vtium.conf, at 100×30; unapproved until the maintainer approves the new TUI's layout
-changes-80x25	the changes not saved, against the installed vtium.conf, at 80×25; unapproved until the maintainer approves the new TUI's layout
 search-100x30	the search row over the Fonts tab, at 100×30; unapproved until the maintainer approves the new TUI's layout
 search-80x25	the search row over the Fonts tab, at 80×25; unapproved until the maintainer approves the new TUI's layout
 search-filter-100x30	the Fonts list filtered by the search row, once [Enter] keeps what is typed, at 100×30; unapproved until the maintainer approves the new TUI's layout
@@ -19,45 +17,6 @@ flow-part-120x32	the display part DP-8 and the choices of what it matches, at 12
 flow-part-80x25	the display part DP-8 and the choices of what it matches, at 80×25; unapproved until the maintainer approves the new TUI's layout
 flow-part-choices-120x32	the display part DP-8 with the cursor in its choices, at 120×32; unapproved until the maintainer approves the new TUI's layout
 flow-part-choices-80x25	the display part DP-8 with the cursor in its choices, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-label-120x32	the input part keyboard with the label Left desk being typed, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-label-80x25	the input part keyboard with the label Left desk being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-fonts-detail-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-fonts-detail-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-fonts-system-font-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-fonts-system-font-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-card-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-card-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-use-lacks-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-use-lacks-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-use-refused-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-use-refused-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-card-name-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-card-name-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-card-list-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-looks-card-list-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 help-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-save-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-save-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 about-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-new-configuration-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-new-configuration-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-fresh-look-fix-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-fresh-look-fix-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-info-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-info-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-terminal-card-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-terminal-card-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-terminal-name-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-terminal-name-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-terminal-looks-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-terminal-looks-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-login-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-login-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-switch-on-enter-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-switch-on-enter-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-new-terminal-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 flow-new-terminal-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-others-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-flow-others-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-large-flow-info-120x32	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
-large-flow-info-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
