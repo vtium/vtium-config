@@ -10,7 +10,7 @@
    vtlook        │ ○ minspec-16              │                                                      
    Pointer theme │ ● proof                   │tium.conf                                             
    Smallest cell │ ○ tiny5                   │                                                      
- Saving applies a│ ○ vtium-builtin, built in │.                                                     
+ Save applies a n│ ○ vtium-builtin, built in │ce.                                                   
                  └───────────────────────────┘                                                      
  Fonts by role                                                                     ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
@@ -72,7 +72,7 @@
    vtlook        │ ○ minspec-16              │                                  
    Pointer theme │ ● proof                   │tium.conf                         
    Smallest cell │ ○ tiny5                   │                                  
- Saving applies a│ ○ vtium-builtin, built in │.                                 
+ Save applies a n│ ○ vtium-builtin, built in │ce.                               
                  └───────────────────────────┘                                  
  Fonts by role                                                 ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] says why  
@@ -124,7 +124,7 @@
    vtlook        │ ○ set-03                   │                                                     
    Pointer theme │ ○ set-04                   │ium.conf                                             
    Smallest cell │ ○ set-05                   │                                                     
- Saving applies a│ ○ set-06                   │                                                     
+ Save applies a n│ ○ set-06                   │e.                                                   
                  │ ○ set-07                   │                                                     
  Fonts by role   │ ○ set-08                   │                                    ○ not all active 
    Text          │ ○ set-09                   │                  ✗ missing  [Enter] says why        
@@ -186,7 +186,7 @@
    vtlook        │ ○ set-08                   │                                 
    Pointer theme │ ○ set-09                   │ium.conf                         
    Smallest cell │ ○ set-10                   │                                 
- Saving applies a│ ○ set-11                   │                                 
+ Save applies a n│ ○ set-11                   │e.                               
                  │ ○ set-12                   │                                 
  Fonts by role   │ ○ set-13                   │                ○ not all active 
    Text          │ ○ set-14                   │    ✗ missing  [Enter] says why  

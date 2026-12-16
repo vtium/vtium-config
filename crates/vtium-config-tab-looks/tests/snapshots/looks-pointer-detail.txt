@@ -118,7 +118,7 @@
  Pointer theme Theme-00                                                                             
                                                                                                     
    Folder    /usr/share/icons/Theme-00                                                              
-             every file in it is active while the folder is                                         
+             each file in the folder is active while the folder is active                           
    State     ● active · trusted                                                                     
    Used by   no look                                                                                
                                                                                                     
@@ -180,7 +180,7 @@
  Pointer theme Theme-00                                                         
                                                                                 
    Folder    /usr/share/icons/Theme-00                                          
-             every file in it is active while the folder is                     
+             each file in the folder is active while the folder is active       
    State     ● active · trusted                                                 
    Used by   no look                                                            
                                                                                 

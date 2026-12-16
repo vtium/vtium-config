@@ -4,10 +4,10 @@
  Looks                            │ Rename dusk                                                     
    default · built in             │                                                                 
    vt-console · built in          │ Name         dusk                                               
-   builtin · built in             │ Follows it   vtium.conf                                         
+   builtin · built in             │ Used by      vtium.conf                                         
    big · 1 font missing           │                                                                 
  Font sets                        │                                                                 
-   broken                         │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   broken                         │ [Enter] keeps the name as one change. [Esc] cancels.            
    latin1                         │                                                                 
    minspec-16                     │                                                                 
    proof · 1 font missing         │                                                                 
@@ -66,10 +66,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    vt-console · built in  │ Rename dusk                                         
    builtin · built in     │                                                     
    big · 1 font missing   │ Name         dusk                                   
- Font sets                │ Follows it   vtium.conf                             
+ Font sets                │ Used by      vtium.conf                             
    broken                 │                                                     
    latin1                 │                                                     
-   minspec-16             │ [Enter] keeps it, as one change. [Esc] cancels.     
+   minspec-16             │ [Enter] keeps the name as one change. [Esc] cancel… 
    proof · 1 font missing │                                                     
    tiny5                  │                                                     
  Color schemes            │                                                     
@@ -118,10 +118,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    scheme-01                      │ Rename scheme-00                                                
    scheme-02                      │                                                                 
    scheme-03                      │ Name         scheme-00                                          
-   scheme-04                      │ Follows it   vtium.conf                                         
+   scheme-04                      │ Used by      vtium.conf                                         
    scheme-05                      │                                                                 
    scheme-07                      │                                                                 
-   scheme-08                      │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   scheme-08                      │ [Enter] keeps the name as one change. [Esc] cancels.            
    scheme-09                      │                                                                 
    scheme-10                      │                                                                 
    scheme-11                      │                                                                 
@@ -180,10 +180,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    scheme-07              │ Rename scheme-00                                    
    scheme-08              │                                                     
    scheme-09              │ Name         scheme-00                              
-   scheme-10              │ Follows it   vtium.conf                             
+   scheme-10              │ Used by      vtium.conf                             
    scheme-11              │                                                     
    scheme-13              │                                                     
-   scheme-14              │ [Enter] keeps it, as one change. [Esc] cancels.     
+   scheme-14              │ [Enter] keeps the name as one change. [Esc] cancel… 
    scheme-15              │                                                     
    scheme-16              │                                                     
    scheme-17              │                                                     
