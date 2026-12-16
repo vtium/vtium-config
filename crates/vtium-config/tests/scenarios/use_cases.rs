@@ -2132,12 +2132,12 @@ fn the_stand_in_console_keeps_an_install_only_with_k_on_the_console() {
     .unwrap_or_else(|e| panic!("k keeps it: {e}"));
     installs(
         "other-key",
-        "3. Press Esc on the console.\nThen\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
+        "3. Press Esc on the console.\nThen\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"restored the previous configuration\"\n",
     )
     .unwrap_or_else(|e| panic!("Esc goes back: {e}"));
     installs(
         "no-key",
-        "Then\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
+        "Then\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"restored the previous configuration\"\n",
     )
     .unwrap_or_else(|e| panic!("no key goes back: {e}"));
 }

@@ -144,7 +144,7 @@ impl Machine0 {
         let f = |n: &str| root.join("fonts").join(n);
         let stick = f("stick.ttf");
         let removable = Err(format!(
-            "{}: vtium treats this file as missing, because the filesystem at /media/stick is on removable storage, the disk /dev/sdb.",
+            "{}: vtium treats this file as missing because the filesystem at /media/stick is on removable storage, the disk /dev/sdb.",
             stick.display()
         ));
         let mine = root.join("home/fonts/Mine.ttf");
@@ -282,7 +282,7 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
                 "stick.ttf".to_owned(),
                 fails(
                     &stick,
-                    "vtium treats this file as missing, because the filesystem at /media/stick is on removable storage, the disk /dev/sdb.",
+                    "vtium treats this file as missing because the filesystem at /media/stick is on removable storage, the disk /dev/sdb.",
                     false
                 )
             ),
