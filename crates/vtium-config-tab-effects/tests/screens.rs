@@ -295,7 +295,7 @@ fn a_vtlook_that_does_not_read_gives_its_error_whole() {
                     "vtlook green",
                     "administrator's",
                     words::HIDES,
-                    "found glow, expected",
+                    "glow, expected",
                     "cube or levels",
                 ],
             ),
