@@ -11,8 +11,8 @@ vtium-config opens on the Flow tab. The page scrolls as a whole, and the arrow k
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
  ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
@@ -21,24 +21,24 @@ vtium-config opens on the Flow tab. The page scrolls as a whole, and the arrow k
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the box eDP-1.*
@@ -52,7 +52,7 @@ Enter on a part of a path says what the part matches and where it goes. What a p
 
  DISPLAY  eDP-1   by its connector
    Matched by      connector:pci-0000:00:02.0/eDP-1
-   Where it goes   in the terminal console, every VT
+   Where it goes   in display group console, every VT
 
  What a path joins changes only when you revise it: [e].
 
@@ -204,18 +204,18 @@ Enter on a terminal of a path opens its card: its name, look, VTs, consoles and 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › console
 
- TERMINAL console · every VT
+ DISPLAY GROUP console · every VT
    Name                           console  [Enter] types a new name
    Look                           My-Look
    VTs                            every VT
    Consoles                       1
    Login                          Default: /bin/login -p
-   When its screen is unplugged   keep the sessions running
+   If its display is unplugged    keep the sessions
    Switch on Enter                off
 
    What a path joins changes only when you revise it: [e].
 
- WHAT THIS TERMINAL DRAWS
+ WHAT THIS DISPLAY GROUP DRAWS
    Font set cullet-mono  →  look My-Look  →  eDP-1
    Effects: No filter, the built-in vtlook, which changes no color.
 
@@ -229,7 +229,7 @@ Enter on a terminal of a path opens its card: its name, look, VTs, consoles and 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More      [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 6, `Name  console`.*
@@ -241,19 +241,19 @@ On a line with a few choices, the choices show in the line itself, and ◂ and �
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › console
 
- TERMINAL console · every VT
+ DISPLAY GROUP console · every VT
    Name                           console
    Look                           My-Look
    VTs                            every VT
    Consoles                       1
    Login                          ● Default: /bin/login -p   ○ Other…
-   When its screen is unplugged   keep the sessions running
+   If its display is unplugged    keep the sessions
    Switch on Enter                off
 
-   Login: the program each console of this terminal starts.
+   Login: the program that each console of this display group starts.
    What a path joins changes only when you revise it: [e].
 
- WHAT THIS TERMINAL DRAWS
+ WHAT THIS DISPLAY GROUP DRAWS
    Font set cullet-mono  →  look My-Look  →  eDP-1
    Effects: No filter, the built-in vtlook, which changes no color.
 
@@ -266,7 +266,7 @@ On a line with a few choices, the choices show in the line itself, and ◂ and �
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More      [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 10, `Login  ● Default: /bin/login -p  ○ Other…`.*
@@ -278,20 +278,20 @@ Switch on Enter has no effect while the terminal runs on every VT, and the two l
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › console
 
- TERMINAL console · every VT
+ DISPLAY GROUP console · every VT
    Name                           console
    Look                           My-Look
    VTs                            every VT
    Consoles                       1
    Login                          Default: /bin/login -p
-   When its screen is unplugged   keep the sessions running
+   If its display is unplugged    keep the sessions
    Switch on Enter                ● off   ○ on
 
-   Switch on Enter: [Enter] on its own keyboard switches to its VT.
-   No effect while it runs on every VT: press [e] and choose a VT.
+   Switch on Enter: [Enter] on a keyboard of this route switches to its VT.
+   Does nothing: the display group is on every VT. Press [e] and choose a VT.
    What a path joins changes only when you revise it: [e].
 
- WHAT THIS TERMINAL DRAWS
+ WHAT THIS DISPLAY GROUP DRAWS
    Font set cullet-mono  →  look My-Look  →  eDP-1
    Effects: No filter, the built-in vtlook, which changes no color.
 
@@ -303,7 +303,7 @@ Switch on Enter has no effect while the terminal runs on every VT, and the two l
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More      [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 12, `Switch on Enter  ● off  ○ on`.*
@@ -323,16 +323,16 @@ The console runs on every VT, so it must give VT 2 up to work. On a path that is
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌────────────┐  ┌────────────┐
- ║ Display              ║  │ ✓ eDP-1    │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in no path │  │ in no path │
- ╚══════════════════════╝  └────────────┘  └────────────┘
+ ╔══════════════════════╗  ┌─────────────┐  ┌─────────────┐
+ ║ Display              ║  │ ✓ eDP-1     │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in no route │  │ in no route │
+ ╚══════════════════════╝  └─────────────┘  └─────────────┘
 
  TERMINALS
- ╔═══════════════════════╗  ┌────────────────────────┐
- ║ Terminal              ║  │ Active terminal        │
- ║ Add terminal… [Enter] ║  │ the terminal on screen │
- ╚═══════════════════════╝  └────────────────────────┘
+ ╔════════════════════════════╗  ┌────────────────────────┐
+ ║ Display group              ║  │ Active terminal        │
+ ║ Add display group… [Enter] ║  │ the terminal on screen │
+ ╚════════════════════════════╝  └────────────────────────┘
 
  INPUTS
  ╔════════════════════╗  ┌──────────────────────────────┐  ┌────────────────────────────┐
@@ -340,9 +340,9 @@ The console runs on every VT, so it must give VT 2 up to work. On a path that is
  ║ Add input… [Enter] ║  │ AT Translated Set 2 keyboard │  │ roaming · built in         │
  ╚════════════════════╝  └──────────────────────────────┘  └────────────────────────────┘
 
- Revising console's path: change a part, then [a] adds it back.
+ Change console's route in NEW ROUTE. Press [a] to add it back.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the box console in NEW PATH.*
@@ -352,22 +352,22 @@ Enter on NEW PATH's terminal opens the same card, where every line can change. E
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › NEW PATH
+ Flow › NEW ROUTE
 
- THE NEW PATH'S TERMINAL · every VT
+ NEW ROUTE'S DISPLAY GROUP · every VT
    Name                           console
    Look                           My-Look
    VTs                            every VT
    Consoles                    ┌────────────┐
    Login                       │ ● every VT │in/login -p
-   When its screen is unplugged│ ○ VT 1     │ssions running
+   If its display is unplugged │ ○ VT 1     │ssions
    Switch on Enter             │ ○ VT 2     │
    Display eDP-1               │ ○ VT 3     │
    Input AT Translated Set 2 ke│ ○ VT 4     │
                                │ ○ VT 5     │
    [Space] on a part in PARTS j│ ○ VT 6     │r] on a part here takes it out.
                                │ ○ VT 7     │
- WHAT THIS TERMINAL DRAWS      │ ○ VT 8     │
+ WHAT THIS DISPLAY GROUP DRAWS │ ○ VT 8     │
    Font set cullet-mono  →  loo│ ○ VT 9     │eDP-1
    Effects: No filter, the buil│ ○ VT 10    │hich changes no color.
                                │ ○ VT 11    │
@@ -397,26 +397,26 @@ Esc goes back to the page, and `a` adds the path back to CONFIGURATION. The conf
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
- ╚══════════════════════╝  └─────────────────────────┘  └────────────┘
- Added the path of the terminal console.
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╚══════════════════════╝  └──────────────────────────┘  └─────────────┘
+ Added the route of the display group console.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the box console.*
@@ -436,26 +436,26 @@ NEW PATH builds a path in three places: a display, a terminal and an input. Spac
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━━━━┓  ┌────────────┐
- ║ Display              ║  ┃ eDP-1                   ┃  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  ┃ in the terminal console ┃  │ in no path │
- ╚══════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━━━━┛  └────────────┘
- eDP-1 is already in the terminal console on VT 1: one path for each VT.
+ ╔══════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓  ┌─────────────┐
+ ║ Display              ║  ┃ eDP-1                    ┃  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  ┃ in display group console ┃  │ in no route │
+ ╚══════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛  └─────────────┘
+ eDP-1 is already in display group console on VT 1: one route for each VT.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the part eDP-1.*
@@ -465,12 +465,12 @@ An empty place in NEW PATH, or a template in PARTS, opens a maker, which offers 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › Terminal
+ Flow › Display group
 
- ADD A TERMINAL   Where should this path go?
-   ○ New terminal…     a terminal of its own
-   ○ Active terminal   the terminal on screen
-   ○ Nowhere           displays off, inputs ignored
+ ADD A DISPLAY GROUP   Where should this route go?
+   ○ New display group…   a terminal of its own
+   ○ Active terminal      the terminal on screen
+   ○ Nowhere              displays off, inputs ignored
 
 
 
@@ -502,20 +502,20 @@ New terminal… opens the new terminal's card. The person names it work. The Loo
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › NEW PATH
+ Flow › NEW ROUTE
 
- THE NEW PATH'S TERMINAL · every VT
+ NEW ROUTE'S DISPLAY GROUP · every VT
    Name                           work
    Look                           default look
    VTs                         ┌────────────────┐
    Consoles                    │ ● default look │
    Login                       │ ○ My-Look      │ogin -p
-   When its screen is unplugged│ ○ Evening      │ns running
+   If its display is unplugged │ ○ Evening      │ns
    Switch on Enter             └────────────────┘
 
-   [Space] on a part in PARTS joins it; [Enter] on a part here takes it out.
+   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.
 
- WHAT THIS TERMINAL DRAWS
+ WHAT THIS DISPLAY GROUP DRAWS
    Font set from vtium.conf  →  default look (built in)  →  no display
    Effects: No filter, the built-in vtlook, which changes no color.
 
@@ -539,20 +539,20 @@ They give work VT 2 in the same way. The card says what the terminal will draw, 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › NEW PATH
+ Flow › NEW ROUTE
 
- THE NEW PATH'S TERMINAL · VT 2
+ NEW ROUTE'S DISPLAY GROUP · VT 2
    Name                           work
    Look                           Evening
    VTs                            VT 2
    Consoles                       1
    Login                          Default: /bin/login -p
-   When its screen is unplugged   keep the sessions running
+   If its display is unplugged    keep the sessions
    Switch on Enter                off
 
-   [Space] on a part in PARTS joins it; [Enter] on a part here takes it out.
+   [Space] in PARTS adds a part. [Enter] on a part here takes the part out.
 
- WHAT THIS TERMINAL DRAWS
+ WHAT THIS DISPLAY GROUP DRAWS
    Font set cullet-mono  →  look Evening  →  no display
    Effects: the vtlook sepia. The Effects tab shows its filters.
 
@@ -576,7 +576,7 @@ Back on the page, Space on eDP-1 now picks it, and Space on Laptop keys picks th
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     This path is complete: [a] adds it.
+ NEW ROUTE    This route is complete. Press [a] to add it.
  ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐
  ┆ eDP-1            ┆┄┄┄┄┄┄┄┄►┆ work                         ┆◄┄┄┄┄┄┄┄┄┄┄┆ Laptop keys            ┆
  ┆ by its connector ┆         ┆ look Evening · VT 2          ┆           ┆ AT Translated Set 2 k… ┆
@@ -585,25 +585,25 @@ Back on the page, Space on eDP-1 now picks it, and Space on Laptop keys picks th
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ ✓ eDP-1                 │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
- ╚══════════════════════╝  └─────────────────────────┘  └────────────┘
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ ✓ eDP-1                  │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╚══════════════════════╝  └──────────────────────────┘  └─────────────┘
 
  TERMINALS
- ╔═══════════════════════╗  ┌────────────────────────┐  ┌───────────────────────┐
- ║ Terminal              ║  │ Active terminal        │  │ terminal-1            │
- ║ Add terminal… [Enter] ║  │ the terminal on screen │  │ a terminal of its own │
- ╚═══════════════════════╝  └────────────────────────┘  └───────────────────────┘
+ ╔════════════════════════════╗  ┌────────────────────────┐  ┌───────────────────────┐
+ ║ Display group              ║  │ Active terminal        │  │ terminal-1            │
+ ║ Add display group… [Enter] ║  │ the terminal on screen │  │ a terminal of its own │
+ ╚════════════════════════════╝  └────────────────────────┘  └───────────────────────┘
 
  INPUTS
  ╔════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓  ┌────────────────────────────┐
  ║ Input              ║  ┃ ✓ Laptop keys                ┃  │ SynPS/2 Synaptics TouchPad │
  ║ Add input… [Enter] ║  ┃ AT Translated Set 2 keyboard ┃  │ roaming · built in         │
  ╚════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  └────────────────────────────┘
- Picked the AT Translated Set 2 keyboard. [a] adds the path.
+ Picked the AT Translated Set 2 keyboard. Press [a] to add.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the part Laptop keys.*
@@ -613,8 +613,8 @@ Back on the page, Space on eDP-1 now picks it, and Space on Laptop keys picks th
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 12 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┌──────────────────┐         ┌──────────────────────────────┐           ┌────────────────────────┐
  │ eDP-1            │────────►│ console                      │◄─┬────────│ Laptop keys            │
  │ by its connector │         │ look My-Look · VT 1          │  ┆        │ AT Translated Set 2 k… │
@@ -629,18 +629,18 @@ Back on the page, Space on eDP-1 now picks it, and Space on Laptop keys picks th
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
- Added the path of the terminal work.
+ Added the route of the display group work.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the box work.*
@@ -654,10 +654,10 @@ The Display maker offers every display first, then the ways to choose a display 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display
 
- ADD A DISPLAY   Which displays should this include?
+ ADD A DISPLAY   Which displays should this route include?
    ○ All displays    every display, connected now or later
    OR CHOOSE BY
-   ○ This monitor    one monitor by its EDID, on any port
+   ○ This display    one display by its EDID, on any port
    ○ Connector       the display on one connector, such as HDMI-A-1
    ○ Hub port        the display on one port of a DisplayPort hub
    ○ Graphics card   every display on one graphics card
@@ -691,7 +691,7 @@ Each way lists the values that match a device now, then Other…. padnoir's pane
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display
 
- THIS MONITOR   each monitor lists what matches it now
+ THIS DISPLAY   each display lists what matches it now
    ○ Other…   type a value
 
    No device connected now gives a value: [Enter] on Other… types one.
@@ -728,7 +728,7 @@ After Other… the person types the value. Enter keeps it, and Esc cancels the t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display
 
- THIS MONITOR   each monitor lists what matches it now
+ THIS DISPLAY   each display lists what matches it now
    ○ Other…   edid:BOE:_
 
    No device connected now gives a value: [Enter] on Other… types one.
@@ -765,7 +765,7 @@ The Input maker offers no input, all keyboards, all pointers or all input device
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Input
 
- ADD AN INPUT   Which inputs should this include?
+ ADD AN INPUT   Which input devices should this route include?
    ○ No input                 display only, no keyboard or mouse
    ○ All keyboards            every keyboard, connected now or later
    ○ All mice and touchpads   mice, touchpads, trackballs
@@ -841,8 +841,8 @@ The last of PARTS's input boxes, 1 other input, folds the inputs that are neithe
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › other inputs
 
- OTHER INPUTS   neither keyboards nor pointers, so none types into a terminal
-   Power Button    no rule names it
+ OTHER INPUTS   none goes to a terminal: none is a keyboard or a pointer
+   Power Button    no rule names this input
 
 
 
@@ -923,8 +923,8 @@ The same page draws other kinds of machines. A lab machine can give each of thre
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                                 lab
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy closed: vtium ignores a keyboard no rule names
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't identify
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
  ┃ DP-1             ┃━━━━━━━━▶│ station-1                    │◄──────────│ keyboards on USB 3.1   │
  ┃ MON0000001 · by… ┃         │ default look · every VT      │           │ every input on that p… │
@@ -939,18 +939,18 @@ The same page draws other kinds of machines. A lab machine can give each of thre
  │ HDMI-A-1         │────────►│ station-3                    │◄──────────│ keyboards on USB 3.3   │
  │ MON0000003 · by… │         │ default look · every VT      │           │ every input on that p… │
  └──────────────────┘         └──────────────────────────────┘           └────────────────────────┘
- Every connected device is in a path.
+ Every connected device is in a route.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the box DP-1.*

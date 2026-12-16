@@ -64,7 +64,7 @@ On a scratch copy, Save shows its review and then runs nothing. Save counts the 
    minspec-16                     │ Fonts          ○ 3 fonts not active
    proof                          │                [Enter] says which and why
    tiny5                          │
- Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
+ Color schemes                    │ ┌ drawn in the console's current font ────────────────────────┐
    legacy                         │ │                                                             │
    vga                            │ │                                                             │
    nord                           │ │                                                             │
@@ -112,7 +112,7 @@ Keys from the start: Alt+L Enter Down Down Enter Up Enter
 The screen:
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help  scratch copy ● 1 not saved · 2 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                               used by the terminal console
+ My-Look                                                   The display group console uses this look
 
    Name           My-Look
    Font set       cullet-mono
@@ -121,7 +121,7 @@ The screen:
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
 
- Saving applies a size to the consoles at once.
+ Save applies a new size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active

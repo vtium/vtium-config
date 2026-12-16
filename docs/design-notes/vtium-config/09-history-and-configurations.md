@@ -27,13 +27,13 @@ The person wants to see how far padnoir has come since 10:20, before Evening and
 ├──────────────────────────────────────────────┤│ 2026-11-28 11:00     │
 │ Quit                                     q   ││ 2026-11-28 10:20     │ ┌────────────────────────┐
 └──────────────────────────────────────────────┘│ 2026-11-28 09:40     │┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on └──────────────────────┘ │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on └──────────────────────┘ │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
@@ -48,13 +48,13 @@ Picking that entry opens a sheet that counts nothing and asks nothing. It says h
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━┌ The version of 2026-11-28 11:00 ──────────────────────────────────────────────── × ┐─────┐
- ┃ eDP-│ Installed until 2026-11-28 11:00, when a save of padnoir replaced it.              │     │
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
+ ┏━━━━━┌ Snapshot of 2026-11-28 11:00 ─────────────────────────────────────────────────── × ┐─────┐
+ ┃ eDP-│ Installed until 2026-11-28 11:00. Then padnoir replaced the file.                  │     │
  ┃ by i│                                                                                    │2 k… │
- ┗━━━━━│ [v] View changes       what it would change in the open document, read-only        │─────┘
-       │ [a] Use this version   loads it as one change; [Ctrl+Z] takes it back              │
+ ┗━━━━━│ [v] View changes       the snapshot against the open document, read-only           │─────┘
+       │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes               │
        └────────────────────────────────────────────────────────────────────────────────────┘
  ┌──────────────────┐         ┌──────────────────────────────┐           ┌────────────────────────┐
  │ eDP-1            │────────►│ work                         │◄─┬────────│ Laptop keys            │
@@ -64,18 +64,18 @@ Picking that entry opens a sheet that counts nothing and asks nothing. It says h
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [v] View changes  [a] Use this version  [Esc] Close
+ [v] View changes  [a] Use this snapshot  [Esc] Close
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
@@ -85,7 +85,7 @@ View changes shows the version against the open document in Show changes' form, 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Version 2026-11-28 11:00  against the open document, read-only   ✓ Changes only    Whole file
+ Snapshot of 2026-11-28 11:00  against the open document, read-only  ✓ Changes only    Whole file
 
  @@ [look Evening]
    7 -[look Evening]
@@ -110,7 +110,7 @@ View changes shows the version against the open document in Show changes' form, 
   11 -display connector:pci-0000:00:02.0/eDP-1 -> work
     11  input id:0001:0001 -> console
   12 -input id:0001:0001 -> work
-                                                                           lines 1 to 23 of 29
+                                                                              lines 1 to 23 of 29
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [Esc] Back                                                           [Ctrl+C] Quit
 ```
@@ -122,8 +122,8 @@ View changes shows the version against the open document in Show changes' form, 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 13 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
  ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
@@ -132,13 +132,13 @@ View changes shows the version against the open document in Show changes' form, 
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
@@ -147,9 +147,9 @@ View changes shows the version against the open document in Show changes' form, 
  DISPLAYS
  ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
  ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- Using the version of 2026-11-28 11:00: one change, not saved. [Ctrl+Z] takes it back.
+ Restored the snapshot of 2026-11-28 11:00 as 1 change. Press [Ctrl+Z] to undo.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
@@ -175,22 +175,22 @@ File › New… asks for a name and where the new configuration starts: from wha
   └──────────────────────────────────────────────────────────────────────────────────────────────┘
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Make  [↑↓] Field  [Esc] Cancel                                               [Ctrl+C] Quit
 ```
@@ -204,8 +204,8 @@ vtium-config writes the new configuration to its drafts folder as soon as New ma
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           kiosk-test ● 34 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┌──────────────────┐         ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
  │ All displays     │━━━━━━━━▶┃ console                      ┃
  │ every display, … │         ┃ default look · every VT      ┃
@@ -215,23 +215,23 @@ vtium-config writes the new configuration to its drafts folder as soon as New ma
                               │ Nowhere                      │◄──────────│ All input devices      │
                               │ displays off, inputs ignored │           │ keyboards, pointers a… │
                               └──────────────────────────────┘           └────────────────────────┘
- 2 keyboards and 1 pointer are in no path yet.
+ 2 keyboards and 1 pointer are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter] ║  │ in the terminal console │  │ in the terminal console │
- Added the path of the terminal console.
+ ╔══════════════════════╗  ┌──────────────────────────┐  ┌──────────────────────────┐
+ ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1                 │
+ ║ Add display… [Enter] ║  │ in display group console │  │ in display group console │
+ Added the route of the display group console.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
@@ -245,7 +245,7 @@ File › Open › lists the configurations, the open one checked. Opening anothe
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 4 problems
 ┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                     │┌──────────────────────────────┐by the terminal console
+│ New…                                     │┌──────────────────────────────┐ console uses this look
 │ Open                                   › ││   kiosk-test                 │
 ├──────────────────────────────────────────┤│   padnoir                    │
 │ Undo font-size = 14 in My-Look  Ctrl+Z   ││ ✓ travel                     │
@@ -255,7 +255,7 @@ File › Open › lists the configurations, the open one checked. Opening anothe
 │ Show changes                             │       ○ 3 fonts not active
 │ Problems                         Alt+P   │       [Enter] says which and why
 │ Edit as text…                            │
-├──────────────────────────────────────────┤ console draws it ────────────────────────────────────┐
+├──────────────────────────────────────────┤in the console's current font ────────────────────────┐
 │ Revert to saved…                         │                                                      │
 │ History                                › │                                                      │
 ├──────────────────────────────────────────┤                                                      │
@@ -292,7 +292,7 @@ The submenu's last item, Manage configurations…, opens a sheet that opens, ren
    mins└────────────────────────────────────────────────────────────────────────────────────┘
    proof                          │                [Enter] says which and why
    tiny5                          │
- Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
+ Color schemes                    │ ┌ drawn in the console's current font ────────────────────────┐
    legacy                         │ │                                                             │
    vga                            │ │                                                             │
    nord                           │ │                                                             │
@@ -331,7 +331,7 @@ The kiosk work is done for today, and the person deletes kiosk-test. Delete asks
    mins└────────────────────────────────────────────────────────────────────────────────────┘
    proof                          │                [Enter] says which and why
    tiny5                          │
- Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
+ Color schemes                    │ ┌ drawn in the console's current font ────────────────────────┐
    legacy                         │ │                                                             │
    vga                            │ │                                                             │
    nord                           │ │                                                             │
@@ -399,8 +399,8 @@ The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┌──────────────────┐         ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓           ┌────────────────────────┐
  │ eDP-1            │━━━━━━━━▶┃ console                      ┃◀━┳━━━━━━━━│ Laptop keys            │
  │ by its connector │         ┃ look My-Look · VT 1          ┃  ┇        │ AT Translated Set 2 k… │
@@ -415,18 +415,18 @@ The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
- Undid the version of 2026-11-28 11:00. [Ctrl+Y] redoes it.
+ Undid the snapshot of 2026-11-28 11:00. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*

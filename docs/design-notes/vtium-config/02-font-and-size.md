@@ -22,7 +22,7 @@ Space activates fonts or deactivates them, but only a family or a single style. 
    ▸ Monospace                    2 fonts · 2 active          │ [Space] activates a family or one
    ▸ Sans serif                   1 font · 0 active           │ style, not a whole group, so a font
    ▸ Symbols and glyphs           1 font · 0 active           │ set never takes in every font of a
- ▾ Not installed                  a font set names it         │ kind. [Enter] opens the group.
+ ▾ Not installed                  named by a font set         │ kind. [Enter] opens the group.
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │
  ▸ Active fonts                   3 fonts                     │
@@ -61,7 +61,7 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
      ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ used by My-Look
    ▸ Sans serif                   1 font · 0 active           │
    ▸ Symbols and glyphs           1 font · 0 active           │ [Space] deactivates its 1 font
- ▾ Not installed                  a font set names it         │
+ ▾ Not installed                  named by a font set         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
   ─────────────────────────────────────────────────────────── │
  ▸ Active fonts                   3 fonts                     │
@@ -92,7 +92,7 @@ Enter on a style opens its full detail. Under Symbols and glyphs, the person ope
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder
    Kind        OpenType, outline, proportional · belongs to color emoji
    Covers      3000 characters, and no script in full
-   Sizes       any size, since it has outlines
+   Sizes       any size, because the font has outlines
    State       ○ not active · fails trust
    Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and
                only root may own it.
@@ -129,10 +129,10 @@ The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
    Covers      3000 characters: Latin
-   Sizes       any size, since it has outlines
+   Sizes       any size, because the font has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses a font from there once you install it as
-               a system font.
+               This font is in your own folder. vtium uses the font only after you install it as a
+               system font.
    Used by     no look
 
 
@@ -166,15 +166,15 @@ The question lists what the install copies where, and the install waits for Save
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
    Covers      3000 characters: Latin
-   Sizes       any size, since it has outlines
+   Sizes       any size, because the font has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses a font from there once you install it as
-               a system font.
+               This font is in your own folder. vtium uses the font only after you install it as a
+               system font.
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
    │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │
    │                                                                                            │
-   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │
-   │ change back before then.                                                                   │
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before then, [Ctrl+Z]      │
+   │ undoes the change.                                                                         │
    └────────────────────────────────────────────────────────────────────────────────────────────┘
 
 
