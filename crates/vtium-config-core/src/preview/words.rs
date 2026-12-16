@@ -35,7 +35,7 @@ fn with_more(text: String, more: String) -> Message {
 /// none is connected.
 fn display_words((w, h): (u32, u32), assumed: bool) -> String {
     if assumed {
-        format!("an assumed {w}×{h} display, since none is connected")
+        format!("an assumed {w}×{h} display, because none is connected")
     } else {
         format!("this {w}×{h} display")
     }
@@ -77,7 +77,7 @@ pub fn size_summary(font: &str, points: u32, s: &Summary) -> Message {
 /// shows the picture of the console in its place: at the end of the full
 /// text behind the detailed specimen's line, and on the Fonts tab after
 /// that line, while its sample characters card shows the specimen.
-pub const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
+pub const DETAIL_MARKS: &str = "Characters in grey come from the built-in font. A box marks a character that no font can show. [p] shows a picture of the console.";
 
 /// The line beside the detailed specimen of `font` at `points`, with what
 /// the font helper's summary of it says once that has come.
@@ -103,10 +103,10 @@ pub fn detail_caption(
     let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
     with_more(
         format!(
-            "{font} at {points} pt: {w}×{h} px character cells{grid}; it can display {covered} of the {of} characters."
+            "{font} at {points} pt: {w}×{h} px character cells{grid}; the font shows {covered} of the {of} characters."
         ),
         format!(
-            "{font} at {points} pt on {display}: each character cell is {w}×{h} pixels{grid}. The font can display {covered} of the {of} characters in the preview.{script} {DETAIL_MARKS}"
+            "{font} at {points} pt on {display}: each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script} {DETAIL_MARKS}"
         ),
     )
 }
@@ -122,19 +122,19 @@ fn script_after(made: &Made) -> String {
 /// `made`, in the reader's words.
 pub fn script_caption(made: &Made) -> String {
     match made {
-        Made::Outline => "Superscripts and subscripts are drawn from this font's outlines at two thirds of its size.".to_owned(),
+        Made::Outline => "vtium draws superscripts and subscripts from this font's outlines, at two thirds of the font's size.".to_owned(),
         Made::Color => "Superscripts and subscripts in color are this font's color images, scaled smoothly to two thirds of their size.".to_owned(),
         Made::Multiple { normal, small: 1 } => format!(
-            "Superscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at {normal} times its size."
+            "Superscripts and subscripts come from this font at its own size. vtium draws the other characters at {normal} times that size."
         ),
         Made::Multiple { normal, small } => format!(
-            "Superscripts and subscripts come from this font at {small} times its size, a smaller size than its other characters, which are drawn at {normal} times its size."
+            "Superscripts and subscripts come from this font at {small} times its size. vtium draws the other characters at {normal} times the font's size."
         ),
         Made::Height { height, multiple: 1 } => format!(
             "Superscripts and subscripts come from this font's {height}-pixel size, a smaller size in the same font file."
         ),
         Made::Height { height, multiple } => format!(
-            "Superscripts and subscripts come from this font's {height}-pixel size, a smaller size in the same font file, drawn at {multiple} times that size."
+            "Superscripts and subscripts come from this font's {height}-pixel size, a smaller size in the same font file. vtium draws them at {multiple} times that size."
         ),
         Made::Named { spelling, height, multiple: 1 } => {
             let font = font_name(spelling);
@@ -145,10 +145,10 @@ pub fn script_caption(made: &Made) -> String {
         Made::Named { spelling, height, multiple } => {
             let font = font_name(spelling);
             format!(
-                "Superscripts and subscripts come from {font} at {height} pixels, a smaller size of this font that the font set names, drawn at {multiple} times that size."
+                "Superscripts and subscripts come from {font} at {height} pixels, a smaller size of this font that the font set names. vtium draws them at {multiple} times that size."
             )
         }
-        Made::Scaled => "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.".to_owned(),
+        Made::Scaled => "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. The edges stay sharp, because each pixel stays fully on or fully off.".to_owned(),
     }
 }
 
@@ -166,10 +166,10 @@ fn font_name(spelling: &str) -> &str {
 /// The line in place of a picture, where this terminal shows none: the
 /// font helper's summary of the font at the size, once it has come.
 pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
-    let head = "This terminal shows no pictures";
+    let start = "This terminal shows no pictures";
     match summary {
-        None => line(format!("{head}.")),
-        Some(Err(why)) => line(format!("{head}, and this size cannot be used: {why}")),
+        None => line(format!("{start}.")),
+        Some(Err(why)) => line(format!("{start}. vtium cannot use this size: {why}")),
         Some(Ok(s)) => {
             let grid = s
                 .grid
@@ -179,10 +179,10 @@ pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
             let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
             with_more(
                 format!(
-                    "{head}: {w}×{h} px character cells{grid}; the font can display {covered} of the {of} characters."
+                    "{start}: {w}×{h} px character cells{grid}; the font can show {covered} of the {of} characters."
                 ),
                 format!(
-                    "{head}, so here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}, and the font can display {covered} of the {of} characters in the preview.{script}"
+                    "{start}. Here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script}"
                 ),
             )
         }
@@ -198,23 +198,23 @@ pub fn no_picture(why: impl Display) -> String {
 /// console draws now, `font` where it said which.
 pub fn console_font_caption(font: Option<&str>) -> Message {
     let font = match font {
-        Some(f) => format!("{f}, the font it uses now"),
-        None => "the font it uses now".to_owned(),
+        Some(f) => format!("{f}, its current font"),
+        None => "its current font".to_owned(),
     };
     line(format!(
-        "The console draws this in {font}; [u] on a look uses its font set."
+        "The console draws this sample in {font}. [u] on a look uses that look's font set."
     ))
 }
 
 /// The line beside the console's own preview at an automatic size, which
 /// has no picture: the look card's own sentence, so it fits the row at 80
 /// columns.
-pub const CONSOLE_SIZE_CAPTION: &str = "Saving applies a size to the consoles at once.";
+pub const CONSOLE_SIZE_CAPTION: &str = "Save applies a size to the consoles at once.";
 
 /// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does
 /// not show the size, and that a Save, which reloads the running
 /// consoles, applies it.
-pub const CONSOLE_SIZE_MORE: &str = "The console draws this preview in its current font and size. Saving applies a new size to the consoles at once.";
+pub const CONSOLE_SIZE_MORE: &str = "The console draws this preview in its current font and size. Save applies a new size to the consoles at once.";
 
 /// The line beside the Looks tab's preview in a vtium console that shows
 /// no pictures, where the console's own text stands in for the picture
@@ -224,7 +224,7 @@ pub const LOOK_NO_PICTURES: &str = "Pictures need a terminal with kitty graphics
 /// What F1 opens behind [`LOOK_NO_PICTURES`]: what the preview shows in
 /// place of the picture, what the picture needs, and that a Save, which
 /// reloads the running consoles, applies a size.
-pub const LOOK_NO_PICTURES_MORE: &str = "This console shows no pictures, so the preview is the sample in the console's current font and size. A picture drawn with the look, in its font set, size and color scheme, needs a terminal that draws kitty graphics. Saving applies a new size to the consoles at once.";
+pub const LOOK_NO_PICTURES_MORE: &str = "The preview is the sample in the console's current font and size, because this console shows no pictures. A picture of the look in its font set, size and color scheme needs a terminal that draws kitty graphics. Save applies a new size to the consoles at once.";
 
 /// The line beside the console's own preview of the font set `name`,
 /// which only the document adds. The console reads only installed font
@@ -232,25 +232,25 @@ pub const LOOK_NO_PICTURES_MORE: &str = "This console shows no pictures, so the 
 /// sizes, `sized`, the full text also says when a size takes effect.
 pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
     let size = if sized {
-        " Saving applies a new size to the consoles at once."
+        " Save applies a new size to the consoles at once."
     } else {
         ""
     };
     with_more(
-        format!("The font set {name} is not saved yet; [Ctrl+S] Save installs it."),
+        format!("The font set {name} is not saved yet. [Ctrl+S] Save installs it."),
         format!(
-            "The console draws this in its current font. The font set {name} is in the document and not saved yet, so [u] can use a look in it once [Ctrl+S] Save installs it.{size}"
+            "The console draws this sample in its current font. The font set {name} is in the document and is not saved yet. After [Ctrl+S] Save installs the font set, [u] can use a look with that font set.{size}"
         ),
     )
 }
 
 /// The Effects tab's line where this terminal shows no pictures.
 pub const EFFECT_NO_PICTURES: &str =
-    "This terminal shows no pictures, so vtium-config cannot show effects here.";
+    "vtium-config cannot show effects here, because this terminal shows no pictures.";
 
 /// The Effects tab's line where no font can be read.
 pub const EFFECT_NO_FONT: &str =
-    "vtium-config cannot draw the preview, because none of the fonts can be read.";
+    "vtium-config cannot draw the preview, because vtium-config can read none of the fonts.";
 
 /// The Effects tab's line where the picture has no room.
 pub const EFFECT_NO_ROOM: &str = "The terminal is too small to show the preview.";
@@ -284,7 +284,7 @@ pub fn effect_left_out(name: &str, left_out: &[String], no_gpu: bool) -> Message
                 "The picture shows the vtlook {name} without {filters}, which has no active shader file."
             ),
             format!(
-                "The picture shows the sample screen through the vtlook {name}. vtium finds no active shader file for {filters}, so it draws the vtlook without that filter, here and on the console."
+                "The picture shows the sample screen through the vtlook {name}. Here and on the console, vtium draws the vtlook without {filters}. vtium finds no active shader file for that filter."
             ),
         )
     } else if gpu {
@@ -293,14 +293,14 @@ pub fn effect_left_out(name: &str, left_out: &[String], no_gpu: bool) -> Message
                 "The picture shows the vtlook {name} without {filters}, which have no active shader files."
             ),
             format!(
-                "The picture shows the sample screen through the vtlook {name}. vtium finds no active shader files for {filters}, so it draws the vtlook without those filters, here and on the console."
+                "The picture shows the sample screen through the vtlook {name}. Here and on the console, vtium draws the vtlook without {filters}. vtium finds no active shader files for those filters."
             ),
         )
     } else {
         with_more(
             format!("No GPU here: the picture shows the vtlook {name} without {filters}."),
             format!(
-                "No GPU works here, so the picture shows the vtlook {name} as the console's CPU path draws it: the color filters, scanlines and the mask. The picture leaves out {filters}."
+                "The picture shows the vtlook {name} as the console draws that vtlook on the CPU, because no GPU works here. On the CPU, the console draws the color filters, the scanlines and the mask. The picture leaves out {filters}."
             ),
         )
     }
@@ -326,19 +326,18 @@ pub fn effect_console_vtlook(name: &str) -> String {
 }
 
 /// Why the picture leaves out a shader.
-pub const EFFECT_SHADER: &str =
-    "The picture leaves out this shader: a shader draws only through a vtlook that names it.";
+pub const EFFECT_SHADER: &str = "The picture leaves out this shader. A shader draws only through a vtlook that names the shader.";
 
 /// Why vtium cannot use a color map in the person's own folder, after
-/// "it" in the line beside the picture.
+/// "a color map that" in the line beside the picture.
 pub const MAP_OWN: &str = "is in your own folder";
 
-/// Why vtium cannot use a color map that is not active, after "it" in the
-/// line beside the picture.
+/// Why vtium cannot use a color map that is not active, after "a color
+/// map that" in the line beside the picture.
 pub const MAP_INACTIVE: &str = "is not active";
 
-/// Why vtium cannot use a color map that fails the trust rule, after "it"
-/// in the line beside the picture.
+/// Why vtium cannot use a color map that fails the trust rule, after "a
+/// color map that" in the line beside the picture.
 pub const MAP_UNTRUSTED: &str = "fails the trust rule";
 
 /// Why vtium cannot use a color map a vtlook names and no file holds,
@@ -348,9 +347,11 @@ pub const MAP_MISSING: &str = "is not installed";
 /// Why the picture leaves out the highlighted color map, which `why`.
 pub fn map_unusable(why: &str) -> String {
     if why == MAP_OWN {
-        format!("The picture leaves out this color map: it {why}, so vtium cannot use it.")
+        format!("The picture leaves out this color map. vtium cannot use a color map that {why}.")
     } else {
-        format!("The picture leaves out this color map: it {why}, so vtium treats it as missing.")
+        format!(
+            "The picture leaves out this color map. vtium treats a color map that {why} as not installed."
+        )
     }
 }
 
@@ -358,10 +359,10 @@ pub fn map_unusable(why: &str) -> String {
 /// reader's first error.
 pub fn effect_vtlook_broken(error: &str) -> Message {
     with_more(
-        "The picture leaves out this vtlook: it has an error, so vtium draws the built-in vtlook."
+        "The picture leaves out this vtlook, because the vtlook has an error. vtium draws the built-in vtlook."
             .to_owned(),
         format!(
-            "The vtlook has an error, so vtium renders the built-in vtlook in its place. {error}"
+            "vtium draws the built-in vtlook in place of this vtlook, because this vtlook has an error. {error}"
         ),
     )
 }
@@ -370,7 +371,7 @@ pub fn effect_vtlook_broken(error: &str) -> Message {
 /// which `why`.
 pub fn vtlook_map_unusable(map: &str, why: &str) -> String {
     format!(
-        "The picture leaves out this vtlook: its color map {map} {why}, so vtium draws the built-in vtlook."
+        "The picture leaves out this vtlook, because its color map {map} {why}. vtium draws the built-in vtlook."
     )
 }
 
@@ -379,14 +380,14 @@ pub fn vtlook_map_unusable(map: &str, why: &str) -> String {
 pub fn effect_failed(what: &str, error: &str) -> Message {
     let error = error.trim_end_matches('.');
     let instead = if what == "vtlook" {
-        " vtium renders the built-in vtlook in its place."
+        " vtium draws the built-in vtlook in place of this vtlook."
     } else {
         ""
     };
     with_more(
-        format!("The picture leaves out this {what}, because vtium cannot read it."),
+        format!("The picture leaves out this {what}, because vtium cannot read this {what}."),
         format!(
-            "The picture shows the sample screen without this {what}, because vtium cannot read it: {error}.{instead}"
+            "The picture shows the sample screen without this {what}, because vtium cannot read this {what}: {error}.{instead}"
         ),
     )
 }
@@ -394,7 +395,7 @@ pub fn effect_failed(what: &str, error: &str) -> Message {
 /// The line beside a pointer theme's box where this terminal shows no
 /// pictures.
 pub const POINTERS_IN_WORDS: &str =
-    "This terminal shows no pictures, so the box names the theme's pointers.";
+    "The box names the theme's pointers, because this terminal shows no pictures.";
 
 /// The line beside a pointer theme's box where the picture has no room.
 pub const POINTERS_NO_ROOM: &str = "The terminal is too small to show the pointers.";
@@ -440,7 +441,9 @@ pub fn pointers_caption(
     let refused: Vec<String> = SHAPES
         .iter()
         .filter_map(|(shape, word)| match got(*shape) {
-            Some(Got::Refused(why)) => Some(format!("vtium-config cannot draw its {word}: {why}.")),
+            Some(Got::Refused(why)) => Some(format!(
+                "vtium-config cannot draw the theme's {word}: {why}."
+            )),
             _ => None,
         })
         .collect();
@@ -452,7 +455,7 @@ pub fn pointers_caption(
     };
     if !own.is_empty() {
         let own = words(own);
-        text.push_str(&format!("; vtium draws its own {own}"));
+        text.push_str(&format!(". vtium draws its own {own}"));
     }
     text.push('.');
     if refused.is_empty() {
@@ -490,7 +493,7 @@ mod tests {
         let cases = [
             (
                 Made::Outline,
-                "Superscripts and subscripts are drawn from this font's outlines at two thirds of its size.",
+                "vtium draws superscripts and subscripts from this font's outlines, at two thirds of the font's size.",
             ),
             (
                 Made::Color,
@@ -501,14 +504,14 @@ mod tests {
                     normal: 2,
                     small: 1,
                 },
-                "Superscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
+                "Superscripts and subscripts come from this font at its own size. vtium draws the other characters at 2 times that size.",
             ),
             (
                 Made::Multiple {
                     normal: 4,
                     small: 3,
                 },
-                "Superscripts and subscripts come from this font at 3 times its size, a smaller size than its other characters, which are drawn at 4 times its size.",
+                "Superscripts and subscripts come from this font at 3 times its size. vtium draws the other characters at 4 times the font's size.",
             ),
             (
                 Made::Height {
@@ -522,7 +525,7 @@ mod tests {
                     height: 8,
                     multiple: 2,
                 },
-                "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file, drawn at 2 times that size.",
+                "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file. vtium draws them at 2 times that size.",
             ),
             (
                 Made::Named {
@@ -538,11 +541,11 @@ mod tests {
                     height: 12,
                     multiple: 2,
                 },
-                "Superscripts and subscripts come from ter-u12n.psf.gz at 12 pixels, a smaller size of this font that the font set names, drawn at 2 times that size.",
+                "Superscripts and subscripts come from ter-u12n.psf.gz at 12 pixels, a smaller size of this font that the font set names. vtium draws them at 2 times that size.",
             ),
             (
                 Made::Scaled,
-                "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.",
+                "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. The edges stay sharp, because each pixel stays fully on or fully off.",
             ),
         ];
         for (made, want) in cases {

@@ -15,51 +15,50 @@ use super::Installer;
 
 /// What `apply` says of a file that changed after the draft was made.
 /// `install` finds these words in `apply`'s output to choose its exit code.
-pub const CHANGED: &str = "changed after the draft was made";
+pub const CHANGED: &str = "changed after vtium-config made the draft";
 
-/// Why a change that moves the frits' directory and also writes or
+/// Why a change that moves the frits' folder and also writes or
 /// removes a frit is refused, by the TUI's save and by `apply`.
-pub const FRITS_MOVE_FIRST: &str = "this install changes font-frits and also adds, replaces or removes font sets, which would go to the old directory. Install the font-frits change first, then change the font sets.";
+pub const FRITS_MOVE_FIRST: &str = "this install changes font-frits and also adds, replaces or removes font sets. Those font sets would go to the old folder. Install the font-frits change first, then change the font sets.";
 
 /// What `apply` prints when it installs a vtium.conf that wires no
 /// complete route, because the person confirmed it.
-pub const ACCEPTED_NO_ROUTE: &str =
-    "The draft's vtium.conf has no complete path. It is installed because you confirmed it.";
+pub const ACCEPTED_NO_ROUTE: &str = "The draft's vtium.conf has no complete route. vtium-config installs the file because you confirmed the install.";
 
 /// What `apply` prints when it installs a configuration that `vtium
 /// check-config` refuses, because the person chose Save anyway.
-pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. It is installed because you chose to save it anyway.";
+pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. vtium-config installs the configuration because you chose Save anyway.";
 
 /// Why a font file's name is refused: it names no file.
-pub const NOT_A_FILE_NAME: &str = "this is not the name of a file.";
+pub const NOT_A_FILE_NAME: &str = "this text is not a file name.";
 
 /// Why a font file's name is refused: it is too long.
 pub const NAME_TOO_LONG: &str =
-    "this file's name is longer than 255 bytes, the most a file's name may hold.";
+    "this file name is longer than the 255 bytes that a file name may hold.";
 
 /// Why a font file's name is refused: it starts with a dot.
-pub const NAME_HIDDEN: &str = "this file's name starts with a dot, which hides a file. Rename the file so that its name starts with another character.";
+pub const NAME_HIDDEN: &str = "this file name starts with a dot. A dot at the start hides a file. Rename the file so that its name starts with another character.";
 
 /// Why a font file's name is refused: it holds a control character.
 pub const NAME_CONTROL: &str =
-    "this file's name holds a control character. Rename the file without it.";
+    "this file name holds a control character. Give the file a name with no control character.";
 
 /// Why a font file's name is refused: it does not end like a font file's.
-pub const NAME_NOT_A_FONT: &str = "this file's name does not end like a font file's. vtium-config installs a file whose name ends in .ttf, .otf, .ttc, .otc, .otb or .hex. A PSF or BDF font's name ends in .psf, .psfu or .bdf, which may be followed by .gz, .bz2, .xz or .zst.";
+pub const NAME_NOT_A_FONT: &str = "this file name does not end like the name of a font file. vtium-config installs a file whose name ends in .ttf, .otf, .ttc, .otc, .otb or .hex. A PSF or BDF font's name ends in .psf, .psfu or .bdf, and then .gz, .bz2, .xz or .zst can follow.";
 
 /// Why the file at `path` cannot go in a draft.
 pub fn not_in_a_draft(path: impl Display) -> String {
-    format!("{path} is not a file a draft can contain")
+    format!("{path} is not a file that a draft can contain")
 }
 
 /// Why the file at `path` cannot be a draft's removal.
 pub fn not_removable(path: impl Display) -> String {
-    format!("{path} is not a font set or a color scheme a draft can remove")
+    format!("{path} is not a font set or a color scheme that a draft can remove")
 }
 
 /// Why the font file at `path` is refused: its name is not UTF-8.
 pub fn name_not_utf8(path: impl Display) -> String {
-    format!("{path}: this file's name is not UTF-8 text. Rename the file.")
+    format!("{path}: this file name is not UTF-8 text. Rename the file.")
 }
 
 /// Why the font file at `source` is not installed as a system font: it is
@@ -67,13 +66,13 @@ pub fn name_not_utf8(path: impl Display) -> String {
 pub fn system_font_already(source: impl Display, by: Installer, folder: impl Display) -> String {
     match by {
         Installer::Package => format!(
-            "{source}: a package installed this font in {folder}, so it is a system font already. Installing it again would only make a duplicate."
+            "{source}: this font is a system font already. A package installed the font in {folder}. A second install would only make a duplicate."
         ),
         Installer::Vtium => format!(
-            "{source}: vtium installed this font in {folder}, so it is a system font already. Installing it again would only make a duplicate."
+            "{source}: this font is a system font already. vtium installed the font in {folder}. A second install would only make a duplicate."
         ),
         Installer::Kbd => format!(
-            "{source}: kbd installed this console font in {folder}, so it is a system font already. Installing it again would only make a duplicate."
+            "{source}: this console font is a system font already. kbd installed the font in {folder}. A second install would only make a duplicate."
         ),
     }
 }
@@ -81,7 +80,7 @@ pub fn system_font_already(source: impl Display, by: Installer, folder: impl Dis
 /// Why "install as a system font" reads nothing: there is no file at
 /// `path`.
 pub fn no_such_file(path: impl Display) -> String {
-    format!("{path}: there is no such file")
+    format!("{path}: this file does not exist")
 }
 
 /// Why a system font cannot be written into the draft: its target names
@@ -90,29 +89,29 @@ pub const NO_FONT_FILE_NAME: &str = "no font file name";
 
 /// Why a font file is not read: `path` is not a regular file.
 pub fn not_regular(path: impl Display) -> String {
-    format!("{path}: this is not a regular file")
+    format!("{path}: this path is not a regular file")
 }
 
 /// Why a font file is not read: it is larger than `limit` bytes.
 pub fn font_too_large(path: impl Display, limit: u64) -> String {
-    format!("{path}: this file is larger than {limit} bytes, the most a font file may hold")
+    format!("{path}: this file is larger than the {limit} bytes that a font file may hold")
 }
 
-/// Why no draft can be written for an install: every directory name is
+/// Why no draft can be written for an install: every folder name is
 /// taken.
-pub const NO_FREE_DRAFT_DIRECTORY: &str = "no free draft directory";
+pub const NO_FREE_DRAFT_DIRECTORY: &str = "no free name for a draft folder";
 
 /// Why `apply` refuses to run: more than one of sudo's, pkexec's and
 /// doas's variables are set, `names`.
 pub fn several_set(names: &str) -> String {
     format!(
-        "apply refuses to run: {names} are all set, but sudo, pkexec and doas each set only their own, so at least one came from your own environment. Run apply through one of them, with the environment it sets."
+        "apply refuses to run: {names} are all set. sudo, pkexec and doas each set only their own variable. So at least one of the variables came from your own environment. Run apply through sudo, pkexec or doas, with the environment that the program sets."
     )
 }
 
 /// Why `apply` refuses the draft's file `name`: user `uid` owns it.
 pub fn untrusted_owner(name: &str, uid: u32) -> String {
-    format!("{name} belongs to user {uid}, who is neither root nor the user who made the draft")
+    format!("{name} belongs to user {uid}, not to root or to the user who made the draft")
 }
 
 /// Why `apply` refuses the draft's file `name`: it cannot be opened, as
@@ -123,7 +122,7 @@ pub fn link_refused(name: &str, e: impl Display) -> String {
 
 /// Why `apply` refuses the draft's file `name`: it has a hard link.
 pub fn hard_link(name: &str) -> String {
-    format!("{name} has a hard link, and a draft cannot contain a link")
+    format!("{name} has a hard link. A draft cannot contain a link")
 }
 
 /// Why `apply` refuses the draft's file `name`: it is larger than `max`
@@ -167,20 +166,20 @@ pub const REFUSED_DRAFT_LIST: &str = "vtium check-config refused the draft:";
 /// The line after what vtium check-config refused: the `command` that
 /// shows the full report.
 pub fn full_report(command: &str) -> String {
-    format!("To see the full report, run {command} as yourself.")
+    format!("Run {command} as yourself to see the full report.")
 }
 
 /// `apply`'s usage error.
-pub const APPLY_TAKES: &str = "apply takes one draft directory";
+pub const APPLY_TAKES: &str = "apply takes one draft folder";
 
 /// Why `apply` refuses a draft while another `apply` runs on this
 /// machine: the other may be trying its own install on a VT, and would
 /// write over this one once kept.
 pub const ANOTHER_APPLY: &str =
-    "another install runs on this machine. Wait until it ends, then install again.";
+    "another install runs on this machine. Wait until that install ends, then install again.";
 
 /// The line after `apply`'s failure.
-pub const NOTHING_INSTALLED: &str = "Nothing was installed.";
+pub const NOTHING_INSTALLED: &str = "vtium-config installed nothing.";
 
 /// What names a font set or a color scheme: the top level's `key` in
 /// vtium.conf.
@@ -203,7 +202,7 @@ pub fn manifest_not_utf8(manifest: &str) -> String {
 /// draft was made.
 pub fn would_undo(path: impl Display) -> String {
     format!(
-        "{path} {CHANGED}, so installing the draft would undo that change. Make your change again in a new draft."
+        "{path} {CHANGED}. The draft would write over that change. Make your change again in a new draft."
     )
 }
 
@@ -219,7 +218,7 @@ pub fn bad_font_set_line(name: &str, n: usize) -> String {
 
 /// Why `apply` does not remove the font set at `path`: `by` uses it.
 pub fn not_removed(path: impl Display, by: &str) -> String {
-    format!("{path} is not removed: {by} uses it")
+    format!("The install does not remove {path}, because {by} uses this font set")
 }
 
 /// `apply`'s line for a file it did not write, after one failed: the
@@ -233,7 +232,7 @@ pub fn not_written(path: impl Display) -> String {
 /// `path`, which `error` says why. The install itself succeeded.
 pub fn record_not_written(path: impl Display, error: impl Display) -> String {
     format!(
-        "vtium-config could not write {path}, the record of the files vtium ships: {error}. The install succeeded. The next upgrade may activate again a resource vtium ships that this install deactivated."
+        "vtium-config could not write {path}: {error}. That file records the files that vtium ships. The install succeeded. If this install deactivated a resource that vtium ships, the next upgrade may activate that resource again."
     )
 }
 
@@ -243,23 +242,23 @@ pub const INSTALLED_CONF: &str = "the installed vtium.conf";
 /// Why apply cannot check vtium.conf at `path`: it is larger than `max`
 /// bytes.
 pub fn conf_too_large(path: impl Display, max: u64) -> String {
-    format!("{path} is larger than {max} bytes, so the install cannot check it.")
+    format!("{path} is larger than {max} bytes. The install cannot check a file that large.")
 }
 
 /// The start of each refusal when apply has no private folder for the
 /// check's copies of the draft's frits.
-const NO_PRIVATE_FOLDER: &str = "The install has no private folder for its check of the draft's font sets. As root it makes one under /run, and as a user under XDG_RUNTIME_DIR.";
+const NO_PRIVATE_FOLDER: &str = "The install has no private folder for its check of the draft's font sets. As root, the install makes that folder under /run. As a user, the install makes the folder under XDG_RUNTIME_DIR.";
 
 /// Why apply has no private folder: XDG_RUNTIME_DIR is not an absolute
 /// path.
 pub fn no_runtime_dir() -> String {
-    format!("{NO_PRIVATE_FOLDER} XDG_RUNTIME_DIR is not set to an absolute path.")
+    format!("{NO_PRIVATE_FOLDER} XDG_RUNTIME_DIR does not hold an absolute path.")
 }
 
 /// Why apply has no private folder: vtium reads no font set in `base`.
 pub fn untrusted_base(base: impl Display, why: impl Display) -> String {
     format!(
-        "{NO_PRIVATE_FOLDER} vtium reads no font set in {base}, so the install makes no copies there: {why}"
+        "{NO_PRIVATE_FOLDER} The install makes no copies in {base}, because vtium reads no font set there: {why}"
     )
 }
 
@@ -285,26 +284,28 @@ pub fn copy_not_written(name: &str, dir: impl Display, e: impl Display) -> Strin
 }
 
 /// Why vtium refuses a folder: it is not a folder.
-pub const NOT_A_FOLDER: &str = "it is not a folder.";
+pub const NOT_A_FOLDER: &str = "that path is not a folder.";
 
 /// Why vtium refuses a folder: reading it failed with `e`.
 pub fn reading_failed(e: impl Display) -> String {
-    format!("reading it failed ({e}).")
+    format!("vtium cannot read that folder ({e}).")
 }
 
 /// Why vtium refuses a folder it cannot read.
-pub const CANNOT_BE_READ: &str = "it cannot be read.";
+pub const CANNOT_BE_READ: &str = "vtium cannot read that folder.";
 
 /// Why apply writes no font set in `path`: vtium reads none there.
 pub fn writes_none_there(path: impl Display, why: impl Display) -> String {
-    format!("vtium reads no font set in {path}, so the install writes none there: {why}")
+    format!(
+        "The install writes no font set in {path}, because vtium reads no font set there: {why}"
+    )
 }
 
 /// Why apply writes no font set: the folder for font sets at `path` does
 /// not exist.
 pub fn no_font_set_folder(path: impl Display) -> String {
     format!(
-        "The folder for font sets, {path}, does not exist, so the install cannot write or remove font sets there."
+        "The font set folder {path} does not exist. The install cannot write or remove font sets there."
     )
 }
 
@@ -314,14 +315,14 @@ pub const NO_FILE_NAME: &str = "no file name";
 /// Why apply does not replace the font set at `path`: it is not a regular
 /// file.
 pub fn not_regular_not_replaced(path: impl Display) -> String {
-    format!("{path} is not a regular file, so the install does not read or replace it")
+    format!("{path} is not a regular file. The install does not read or replace the file")
 }
 
 /// Why apply does not replace the font set at `path`: it is larger than a
 /// font set may be.
 pub fn font_set_too_large_not_replaced(path: impl Display, max: impl Display) -> String {
     format!(
-        "{path} is larger than a font set may be, {max} bytes, so the install does not replace it"
+        "{path} is larger than the {max} bytes that a font set may hold. The install does not replace the file"
     )
 }
 
@@ -329,7 +330,7 @@ pub fn font_set_too_large_not_replaced(path: impl Display, max: impl Display) ->
 /// read /etc/passwd.
 pub fn passwd_unreadable(name: &str, e: impl Display) -> String {
     format!(
-        "{name}: vtium-config cannot read /etc/passwd to find the account the font helper runs as: {e}"
+        "{name}: vtium-config cannot read /etc/passwd to find the account that the font helper runs as: {e}"
     )
 }
 
@@ -337,19 +338,19 @@ pub fn passwd_unreadable(name: &str, e: impl Display) -> String {
 /// no user nobody.
 pub fn no_nobody(name: &str) -> String {
     format!(
-        "{name}: /etc/passwd has no user nobody for the font helper to run as, and the font helper never runs as root"
+        "{name}: /etc/passwd has no user nobody for the font helper to run as. The font helper never runs as root"
     )
 }
 
 /// Why a font file is no font: it maps no character to a glyph.
 pub const MAPS_NOTHING: &str =
-    "the file maps no character to a glyph, so vtium could draw nothing from it";
+    "the file maps no character to a glyph. vtium could draw nothing from the file";
 
 /// Why apply does not install the system font `name`: the font helper
 /// cannot read it as a font, for `why`.
 pub fn not_a_font(name: &str, why: &str) -> String {
     format!(
-        "{name}: vtium-config does not install this file as a system font, because the font helper cannot read it as a font: {why}"
+        "{name}: vtium-config does not install this file as a system font. The font helper cannot read the file as a font: {why}"
     )
 }
 
@@ -357,7 +358,7 @@ pub fn not_a_font(name: &str, why: &str) -> String {
 /// gave no description of it, for `why`.
 pub fn not_described_why(name: &str, why: &str) -> String {
     format!(
-        "{name}: vtium-config does not install this file as a system font, because the font helper gave no description of it: {why}"
+        "{name}: vtium-config does not install this file as a system font. The font helper gave no description of the file: {why}"
     )
 }
 
@@ -365,29 +366,29 @@ pub fn not_described_why(name: &str, why: &str) -> String {
 /// gave no description of it.
 pub fn not_described(name: &str) -> String {
     format!(
-        "{name}: vtium-config does not install this file as a system font, because the font helper gave no description of it"
+        "{name}: vtium-config does not install this file as a system font. The font helper gave no description of the file"
     )
 }
 
-/// Why apply's check cannot run: no directory name is free in `base`.
+/// Why apply's check cannot run: no folder name is free in `base`.
 pub fn no_free_check_directory(base: impl Display) -> String {
-    format!("no free directory for the check in {base}")
+    format!("no free folder name for the check in {base}")
 }
 
-/// Why apply refuses a directory at `path` it did not make.
+/// Why apply refuses a folder at `path` that it did not make.
 pub fn not_made_here(path: impl Display) -> String {
-    format!("{path} is not a directory this process made")
+    format!("{path} is not a folder that this process made")
 }
 
 /// Why `apply` refuses a draft that asks for a live trial's grant and
 /// holds anything else, or asks for more than one trial or more font
 /// files than a grant names.
-pub const GRANT_ALONE: &str = "a draft that asks for the grant of a live trial holds that grant alone: one trial, and at most 64 font files.";
+pub const GRANT_ALONE: &str = "a draft that asks for a live trial's grant holds only that grant: one live trial, and at most 64 font files.";
 
 /// Why `apply` refuses a grant for `tty`, which names no VT.
 pub fn grant_no_vt(tty: &str) -> String {
     format!(
-        "{tty} is not the name of a VT, such as tty3, so vtium-config cannot grant a live trial there."
+        "{tty} is not the name of a VT, such as tty3. vtium-config can grant a live trial only on a VT."
     )
 }
 
@@ -396,7 +397,7 @@ pub fn grant_no_vt(tty: &str) -> String {
 /// among the files it grants.
 pub fn grant_bad_font(font: &str) -> String {
     format!(
-        "{font} is not a font set's name or a font file the grant names, so vtium-config cannot grant a live trial of it."
+        "{font} is not the name of a font set or a font file that the grant names. vtium-config cannot grant a live trial of {font}."
     )
 }
 
@@ -404,28 +405,28 @@ pub fn grant_bad_font(font: &str) -> String {
 /// `-{off}` of the batch file turns off.
 pub fn grant_turned_off(path: &str, off: &str) -> String {
     format!(
-        "{path} is turned off by the line -{off} of batch.conf, so root grants no live trial of it."
+        "The line -{off} of batch.conf turns off {path}. root grants no live trial of that font."
     )
 }
 
 /// Why `apply` wrote no grant: this build of vtium-config has no folder
 /// of the VTs' run directories, as a test build that names none.
-pub const NO_RUN_DIR: &str = "vtium-config knows no folder where the running vtium has its control socket, so it wrote no grant.";
+pub const NO_RUN_DIR: &str = "vtium-config wrote no grant. This build of vtium-config knows no folder for the control socket of vtium.";
 
 /// Why `apply` wrote no grant at `path`, with the error `e`.
 pub fn grant_not_written(path: &str, e: &dyn Display) -> String {
-    format!("{path}: the grant of the live trial was not written: {e}")
+    format!("{path}: vtium-config could not write the grant of the live trial: {e}")
 }
 
 /// Why `apply` writes no grant into a VT's run directory, and stages no
 /// trial in its `trial/` folder, where another user owns it or others can
 /// write it.
-pub const GRANT_FOLDER_UNSAFE: &str = "the folder is not one that only root can write.";
+pub const GRANT_FOLDER_UNSAFE: &str = "a user other than root can write to the folder.";
 
 /// Why `apply` staged no configuration to try in the folder `path`, with
 /// the error `e`; nothing was installed.
 pub fn trial_not_staged(path: impl Display, e: impl Display) -> String {
-    format!("{path}: the configuration to try was not staged: {e}")
+    format!("{path}: vtium-config could not prepare the configuration for the live trial: {e}")
 }
 
 /// What `apply` says when the installed file at `path`, which the draft
@@ -433,19 +434,21 @@ pub fn trial_not_staged(path: impl Display, e: impl Display) -> String {
 /// leaves it out, as vtium leaves it out, for `why`, said in vtium's own
 /// words with the command that mends the file.
 pub fn trial_without(path: impl Display, why: impl Display) -> String {
-    format!("The trial leaves out the installed {path}, which vtium does not read: {why}")
+    format!(
+        "The live trial leaves out the installed {path}, because vtium does not read that file: {why}"
+    )
 }
 
 /// Why vtium does not read an installed vtium.conf that is not a regular
 /// file it can read, which [`trial_without`] says.
-pub const NOT_READABLE: &str = "it is not a regular file that vtium can read.";
+pub const NOT_READABLE: &str = "the file is not a regular file that vtium can read.";
 
 /// What `apply` says once it has asked the vtium on VT `vt` to try the
 /// new configuration, while that VT is not on screen: the trial's
 /// countdown starts once the VT is shown.
 pub fn trial_switch(vt: u16) -> String {
     format!(
-        "Switch to VT {vt} to try the new configuration there. Ctrl-C here ends the trial and installs nothing."
+        "Switch to VT {vt} to try the new configuration there. Press Ctrl-C here to stop the live trial and install nothing."
     )
 }
 
@@ -453,7 +456,7 @@ pub fn trial_switch(vt: u16) -> String {
 /// person has `seconds` to keep it.
 pub fn trial_shown(vt: u16, seconds: u64) -> String {
     format!(
-        "VT {vt} runs the new configuration. Press k there within {seconds} s to keep it. Any other key, or none, goes back to the configuration it ran before."
+        "VT {vt} runs the new configuration. Press k there within {seconds} s to keep the new configuration. Any other key, or no key, puts back the configuration that VT {vt} ran before."
     )
 }
 
@@ -467,7 +470,7 @@ pub fn trial_left(seconds: u64) -> String {
 /// as a vtium older than it: the install goes on without a trial.
 pub fn trial_older(vt: u16) -> String {
     format!(
-        "The vtium on VT {vt} is older than the trial of a configuration, so the new configuration is installed without one."
+        "vtium-config installs the new configuration without a live trial. vtium on VT {vt} is too old for a live trial."
     )
 }
 
@@ -477,20 +480,19 @@ pub fn trial_older(vt: u16) -> String {
 /// installed configuration.
 pub fn trial_back_before_installed(vt: u16) -> String {
     format!(
-        "The vtium on VT {vt} went back to the configuration it ran before the trial, before the install ended. It reloads the installed configuration now."
+        "vtium on VT {vt} went back to its earlier configuration before the install ended. That vtium now reloads the installed configuration."
     )
 }
 
 /// What `apply` says when no vtium with a control socket runs: the
 /// install goes on without a trial.
-pub const TRIAL_NO_CONSOLE: &str =
-    "No vtium with a control socket runs, so the new configuration is installed without a trial.";
+pub const TRIAL_NO_CONSOLE: &str = "vtium-config installs the new configuration without a live trial. No vtium with a control socket runs.";
 
 /// Why `apply` installed nothing when the connection to the vtium on VT
 /// `vt` closed during the trial, as when vtium stopped.
 pub fn trial_closed(vt: u16) -> String {
     format!(
-        "The trial on VT {vt} ended without k, because the connection to its vtium closed. vtium runs the configuration it ran before."
+        "The live trial on VT {vt} ended without k. The connection to vtium on VT {vt} closed. vtium on VT {vt} runs its earlier configuration again."
     )
 }
 
@@ -498,7 +500,7 @@ pub fn trial_closed(vt: u16) -> String {
 /// stopped the trial on VT `vt`.
 pub fn trial_stopped(vt: u16) -> String {
     format!(
-        "The trial on VT {vt} was stopped before k was pressed, so the vtium there went back to the configuration it ran before."
+        "The live trial on VT {vt} stopped before you pressed k. vtium on VT {vt} went back to its earlier configuration."
     )
 }
 
@@ -507,7 +509,7 @@ pub fn trial_stopped(vt: u16) -> String {
 /// configuration that `/etc/vtium` does not hold.
 pub fn trial_not_installed(vt: u16) -> String {
     format!(
-        "A file of the new configuration could not be written, so the vtium on VT {vt} went back to the configuration it ran before."
+        "vtium-config could not write a file of the new configuration. vtium on VT {vt} went back to its earlier configuration."
     )
 }
 
@@ -517,70 +519,69 @@ pub fn trial_not_installed(vt: u16) -> String {
 /// configuration, and the line before it names the file.
 pub fn trial_kept_not_all_removed(vt: u16) -> String {
     format!(
-        "The vtium on VT {vt} keeps the new configuration, which /etc/vtium holds, but a file that the install removes is still there, as the line above says."
+        "vtium on VT {vt} keeps the new configuration, which /etc/vtium holds. A file that the install removes is still there, as the line above says."
     )
 }
 
-// A preview of a path, which vtium always takes back.
+// A live trial of a route, which vtium always takes back.
 
-/// What `apply` says once it has asked the vtium on VT `vt` to preview the
-/// path, while that VT is not on screen: the preview's 10 s start once
-/// the VT is shown.
+/// What `apply` says once it has asked the vtium on VT `vt` for a live
+/// trial of the route, while that VT is not on screen: the live trial's
+/// 10 s start once the VT is shown.
 pub fn preview_switch(vt: u16) -> String {
     format!(
-        "Switch to VT {vt} to see the preview there. Ctrl-C here ends the preview, and the path is not kept."
+        "Switch to VT {vt} to see the live trial of the route there. Press Ctrl-C here to stop the live trial and drop the route."
     )
 }
 
-/// What `apply` says when `k` was pressed during the preview on VT `vt`:
-/// vtium went back, and vtium-config keeps the path among the unsaved
-/// changes.
+/// What `apply` says when `k` was pressed during the live trial on VT
+/// `vt`: vtium went back, and vtium-config keeps the route among the
+/// unsaved changes.
 pub fn preview_kept(vt: u16) -> String {
     format!(
-        "k was pressed during the preview on VT {vt}, so the path is kept among your unsaved changes. VT {vt} runs the configuration it ran before."
+        "vtium-config keeps the route among your unsaved changes. You pressed k during the live trial on VT {vt}. VT {vt} runs its earlier configuration again."
     )
 }
 
-/// Why the path is not kept when the preview on VT `vt` ended on another
-/// key or on none.
+/// Why the route is not kept when the live trial on VT `vt` ended on
+/// another key or on none.
 pub fn preview_reverted(vt: u16) -> String {
     format!(
-        "The preview on VT {vt} ended without k, so the path is not kept. VT {vt} runs the configuration it ran before."
+        "vtium-config does not keep the route. The live trial on VT {vt} ended without k. VT {vt} runs its earlier configuration again."
     )
 }
 
-/// Why the path is not kept when the connection to the vtium on VT `vt`
-/// closed during the preview, as when vtium stopped.
+/// Why the route is not kept when the connection to the vtium on VT `vt`
+/// closed during the live trial, as when vtium stopped.
 pub fn preview_closed(vt: u16) -> String {
     format!(
-        "The preview on VT {vt} ended without k, because the connection to its vtium closed, so the path is not kept."
+        "vtium-config does not keep the route. The live trial on VT {vt} ended without k. The connection to vtium on VT {vt} closed."
     )
 }
 
-/// Why the path is not kept when Ctrl-C, or a signal that ends `apply`,
-/// stopped the preview on VT `vt`.
+/// Why the route is not kept when Ctrl-C, or a signal that ends `apply`,
+/// stopped the live trial on VT `vt`.
 pub fn preview_stopped(vt: u16) -> String {
     format!(
-        "The preview on VT {vt} was stopped before k was pressed, so the path is not kept. VT {vt} runs the configuration it ran before."
+        "vtium-config does not keep the route. The live trial on VT {vt} stopped before you pressed k. VT {vt} runs its earlier configuration again."
     )
 }
 
-/// Why nothing was previewed when the vtium on VT `vt` does not know the
-/// preview, as a vtium older than it.
+/// Why nothing was tried when the vtium on VT `vt` does not know the live
+/// trial of a route, as a vtium older than it.
 pub fn preview_older(vt: u16) -> String {
     format!(
-        "The vtium on VT {vt} is older than the preview of a path, so it showed nothing, and the path is not kept."
+        "vtium-config does not keep the route. vtium on VT {vt} is too old for the live trial of a route. That vtium showed nothing."
     )
 }
 
-/// Why nothing was previewed when no vtium with a control socket runs.
-pub const PREVIEW_NO_CONSOLE: &str = "No vtium with a control socket runs, so nothing can show the preview, and the path is not kept.";
+/// Why nothing was tried when no vtium with a control socket runs.
+pub const PREVIEW_NO_CONSOLE: &str = "vtium-config does not keep the route. No vtium with a control socket runs to show the live trial.";
 
-/// Why `apply` refuses a preview whose draft writes neither vtium.conf
+/// Why `apply` refuses a live trial whose draft writes neither vtium.conf
 /// nor the batch file: a running vtium reads nothing else to try.
-pub const PREVIEW_NOTHING: &str =
-    "a preview holds vtium.conf or the batch file, which vtium tries; this draft holds neither.";
+pub const PREVIEW_NOTHING: &str = "this draft holds neither vtium.conf nor the batch file. A live trial of a route tries only those two files.";
 
-/// Why there is nothing to preview when the configuration with the path
+/// Why there is nothing to try when the configuration with the route
 /// applied is what is installed already, and changes nothing else.
-pub const PREVIEW_INSTALLED: &str = "The configuration with this path is what is installed already, so a preview would change nothing.";
+pub const PREVIEW_INSTALLED: &str = "The configuration with this route is the installed configuration already. A live trial would change nothing.";

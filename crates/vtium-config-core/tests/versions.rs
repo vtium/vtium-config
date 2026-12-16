@@ -252,7 +252,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
     assert_eq!(lost.changes, docs.document().count(), "the top row's count");
     assert_eq!(
         said::lost(&lost),
-        "3 changes are lost: 3 lines added, 1 removed, 1 font set change, and 1 change to the active fonts."
+        "You lose 3 changes: 3 lines added, 1 removed, 1 font set change, and 1 change to the active fonts."
     );
     let before = docs.document().content().clone();
     docs.change(revert::revert(Some(BASE))).expect("reverted");
@@ -309,7 +309,7 @@ fn a_version_from_history_is_one_step_and_its_view_reads_only() {
         "viewing changes nothing"
     );
     let change = history::use_version(&version);
-    assert_eq!(change.name, "the version of 2026-11-27 09:00");
+    assert_eq!(change.name, "the snapshot of 2026-11-27 09:00");
     docs.change(change).expect("used");
     assert_eq!(docs.document().text(), ON_DISK);
     assert_eq!(docs.history().made(), 1);
