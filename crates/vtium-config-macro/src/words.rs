@@ -12,8 +12,8 @@
 //!   hold.
 //! - ADR-1208 D6: the failure report and its keys from the start.
 //! - ADR-1518 D1: the five steps that left the grammar, refused with
-//!   their line and a sentence saying that a check belongs in an
-//!   acceptance test case.
+//!   their line and a sentence saying that an expected result belongs in
+//!   an acceptance test case.
 
 use std::fmt;
 
@@ -204,7 +204,7 @@ pub const EXPECT_TAKES: &str = "Expect takes only At and a place, as in Expect A
 /// case checks.
 pub fn check_in_a_case(step: &str) -> String {
     format!(
-        "{step} is a check. A check belongs in an acceptance test case. A macro acts. The only check in a macro is Expect At and a place, as in Expect At looks.look."
+        "{step} is an expected result. Write expected results in an acceptance test case. A macro only acts. A macro holds one expected result: Expect At and a place, as in Expect At looks.look."
     )
 }
 
