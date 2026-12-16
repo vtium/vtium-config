@@ -1,154 +1,23 @@
 # The TUI's screen baselines that the maintainer has not approved: NAME and why. A listed baseline is compared, and a difference is reported and fails no run (ADR-1201 D8). The new TUI drew every one of them on 2026-11-28, so none is approved yet; tests/screens.rs writes them. The row goes when the maintainer approves the baseline on the picture sheet.
-fonts-100x30	the Fonts tab as it opens, its filter line highlighted, at 100×30; unapproved until the maintainer approves the new TUI's layout
-fonts-80x25	the Fonts tab as it opens, its filter line highlighted, at 80×25; unapproved until the maintainer approves the new TUI's layout
-fonts-list-100x30	the Fonts tab with the font DejaVuSansMono.ttf highlighted and its detail beside the list, at 100×30; unapproved until the maintainer approves the new TUI's layout
-fonts-list-80x25	the Fonts tab with the font DejaVuSansMono.ttf highlighted and its detail beside the list, at 80×25; unapproved until the maintainer approves the new TUI's layout
-fonts-filter-100x30	the Fonts tab's list of filters, open on the filter line, at 100×30; unapproved until the maintainer approves the new TUI's layout
-fonts-filter-80x25	the Fonts tab's list of filters, open on the filter line, at 80×25; unapproved until the maintainer approves the new TUI's layout
-fonts-detail-100x30	the detail of the font NotoColorEmoji.ttf, which fails the trust rule, at 100×30; unapproved until the maintainer approves the new TUI's layout
-fonts-detail-80x25	the detail of the font NotoColorEmoji.ttf, which fails the trust rule, at 80×25; unapproved until the maintainer approves the new TUI's layout
-fonts-system-font-100x30	the question before Mine-Regular.ttf, a font in the person's own folder, is installed as a system font, at 100×30; unapproved until the maintainer approves the new TUI's layout
-fonts-system-font-80x25	the question before Mine-Regular.ttf, a font in the person's own folder, is installed as a system font, at 80×25; unapproved until the maintainer approves the new TUI's layout
 effects-100x30	the Effects tab as it opens, at 100×30; unapproved until the maintainer approves the new TUI's layout
 effects-80x25	the Effects tab as it opens, at 80×25; unapproved until the maintainer approves the new TUI's layout
 effects-amber-100x30	the Effects tab with the preset vtlook amber highlighted, at 100×30; unapproved until the maintainer approves the new TUI's layout
 effects-amber-80x25	the Effects tab with the preset vtlook amber highlighted, at 80×25; unapproved until the maintainer approves the new TUI's layout
 effects-filter-100x30	the Effects tab's list of filters, at 100×30; unapproved until the maintainer approves the new TUI's layout
 effects-filter-80x25	the Effects tab's list of filters, at 80×25; unapproved until the maintainer approves the new TUI's layout
-effects-effect-100x30	the detail of the preset vtlook amber, at 100×30; unapproved until the maintainer approves the new TUI's layout
-effects-effect-80x25	the detail of the preset vtlook amber, at 80×25; unapproved until the maintainer approves the new TUI's layout
-looks-100x30	the Looks tab as it opens, the look big highlighted, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-80x25	the Looks tab as it opens, the look big highlighted, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-card-100x30	the look big's card, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-card-80x25	the look big's card, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-use-lacks-100x30	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-use-lacks-80x25	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-use-100x30	Use's question on the look big, counting down on the message row, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-use-80x25	Use's question on the look big, counting down on the message row, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-use-refused-100x30	the Looks tab after the console refuses the look big's font set, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-use-refused-80x25	the Looks tab after the console refuses the look big's font set, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-card-name-100x30	the look big's card with its name being typed, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-card-name-80x25	the look big's card with its name being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-card-list-100x30	the look big's card with its list of font sets open, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-card-list-80x25	the look big's card with its list of font sets open, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-font-set-100x30	the detail of the font set proof, which lacks JetBrains Mono, at 100×30; unapproved until the maintainer approves the new TUI's layout
-looks-font-set-80x25	the detail of the font set proof, which lacks JetBrains Mono, at 80×25; unapproved until the maintainer approves the new TUI's layout
 looks-palettes-100x30	the Looks tab with the color scheme paper highlighted, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
 looks-palettes-80x25	the Looks tab with the color scheme paper highlighted, at 80×25; unapproved until the maintainer approves the new TUI's layout
-looks-palette-100x30	the detail of the color scheme paper, at 100×30; unapproved until the maintainer approves the new TUI's layout
-looks-palette-80x25	the detail of the color scheme paper, at 80×25; unapproved until the maintainer approves the new TUI's layout
-looks-pointers-100x30	the Looks tab with the pointer theme Adwaita highlighted, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-pointers-80x25	the Looks tab with the pointer theme Adwaita highlighted, at 80×25; unapproved until the maintainer approves the new TUI's layout
-looks-pointer-100x30	the detail of the pointer theme Adwaita, at 100×30; unapproved until the maintainer approves the new TUI's layout
-looks-pointer-80x25	the detail of the pointer theme Adwaita, at 80×25; unapproved until the maintainer approves the new TUI's layout
-looks-remove-100x30	the question before the look big is removed, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-looks-remove-80x25	the question before the look big is removed, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-new-100x30	the form for a new font set, at 100×30; unapproved until the maintainer approves the new TUI's layout
-new-80x25	the form for a new font set, at 80×25; unapproved until the maintainer approves the new TUI's layout
-new-list-100x30	the form for a new font set with its list of text fonts open, at 100×30; unapproved until the maintainer approves the new TUI's layout
-new-list-80x25	the form for a new font set with its list of text fonts open, at 80×25; unapproved until the maintainer approves the new TUI's layout
-new-name-100x30	the form for a new font set with its name being typed, at 100×30; unapproved until the maintainer approves the new TUI's layout
-new-name-80x25	the form for a new font set with its name being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-new-esc-100x30	the question before Esc throws away the form for a new font set once its name is typed, at 100×30; unapproved until the maintainer approves the new TUI's layout
-new-esc-80x25	the question before Esc throws away the form for a new font set once its name is typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-settings-100x30	the Settings tab as it opens, at 100×30; unapproved until the maintainer approves the new TUI's layout
-settings-80x25	the Settings tab as it opens, at 80×25; unapproved until the maintainer approves the new TUI's layout
-settings-section-100x30	the Settings section Fonts and text, open, at 100×30; unapproved until the maintainer approves the new TUI's layout
-settings-section-80x25	the Settings section Fonts and text, open, at 80×25; unapproved until the maintainer approves the new TUI's layout
-settings-values-100x30	the list of values of the last key of Fonts and text, at 100×30; unapproved until the maintainer approves the new TUI's layout
-settings-values-80x25	the list of values of the last key of Fonts and text, at 80×25; unapproved until the maintainer approves the new TUI's layout
-settings-typing-100x30	a value of Fonts and text being typed, at 100×30; unapproved until the maintainer approves the new TUI's layout
-settings-typing-80x25	a value of Fonts and text being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-help-100x30	the Help tab as it opens, on the Fonts page, at 100×30; unapproved until the maintainer approves the new TUI's layout
-help-80x25	the Help tab as it opens, on the Fonts page, at 80×25; unapproved until the maintainer approves the new TUI's layout
-menu-file-100x30	the File menu, at 100×30; unapproved until the maintainer approves the new TUI's layout
-menu-file-80x25	the File menu, at 80×25; unapproved until the maintainer approves the new TUI's layout
-menu-file-open-100x30	the File menu's list of configurations to open, at 100×30; unapproved until the maintainer approves the new TUI's layout
-menu-file-open-80x25	the File menu's list of configurations to open, at 80×25; unapproved until the maintainer approves the new TUI's layout
-manage-100x30	the sheet that manages the configurations, at 100×30; unapproved until the maintainer approves the new TUI's layout
-manage-80x25	the sheet that manages the configurations, at 80×25; unapproved until the maintainer approves the new TUI's layout
-manage-rename-100x30	the sheet that manages the configurations, with a name being typed, at 100×30; unapproved until the maintainer approves the new TUI's layout
-manage-rename-80x25	the sheet that manages the configurations, with a name being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-menu-history-100x30	the File menu's list of the versions installed before, at 100×30; unapproved until the maintainer approves the new TUI's layout
-menu-history-80x25	the File menu's list of the versions installed before, at 80×25; unapproved until the maintainer approves the new TUI's layout
-menu-actions-100x30	the Actions menu over the Fonts tab, at 100×30; unapproved until the maintainer approves the new TUI's layout
-menu-actions-80x25	the Actions menu over the Fonts tab, at 80×25; unapproved until the maintainer approves the new TUI's layout
-history-version-100x30	a version installed before, opened, at 100×30; unapproved until the maintainer approves the new TUI's layout
-history-version-80x25	a version installed before, opened, at 80×25; unapproved until the maintainer approves the new TUI's layout
-history-changes-100x30	a version installed before, against the open configuration, at 100×30; unapproved until the maintainer approves the new TUI's layout
-history-changes-80x25	a version installed before, against the open configuration, at 80×25; unapproved until the maintainer approves the new TUI's layout
-save-100x30	Save's review of the one change not saved, at 100×30; unapproved until the maintainer approves the new TUI's layout
-save-80x25	Save's review of the one change not saved, at 80×25; unapproved until the maintainer approves the new TUI's layout
-save-changed-100x30	Save's screen when the installed vtium.conf changed on disk: someone added dpms-timeout=300 by hand while the document held its change, with Update, Overwrite and Revert, at 100×30; unapproved until the maintainer approves the new TUI's layout
-save-changed-80x25	Save's screen when the installed vtium.conf changed on disk: someone added dpms-timeout=300 by hand while the document held its change, with Update, Overwrite and Revert, at 80×25; unapproved until the maintainer approves the new TUI's layout
-problems-100x30	the Problems list, with the one problem that vtium check-config finds, at 100×30; unapproved until the maintainer approves the new TUI's layout
-problems-80x25	the Problems list, with the one problem that vtium check-config finds, at 80×25; unapproved until the maintainer approves the new TUI's layout
 changes-100x30	the changes not saved, against the installed vtium.conf, at 100×30; unapproved until the maintainer approves the new TUI's layout
 changes-80x25	the changes not saved, against the installed vtium.conf, at 80×25; unapproved until the maintainer approves the new TUI's layout
-find-100x30	Find, before anything is typed, at 100×30; unapproved until the maintainer approves the new TUI's layout
-find-80x25	Find, before anything is typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
 search-100x30	the search row over the Fonts tab, at 100×30; unapproved until the maintainer approves the new TUI's layout
 search-80x25	the search row over the Fonts tab, at 80×25; unapproved until the maintainer approves the new TUI's layout
 search-filter-100x30	the Fonts list filtered by the search row, once [Enter] keeps what is typed, at 100×30; unapproved until the maintainer approves the new TUI's layout
 search-filter-80x25	the Fonts list filtered by the search row, once [Enter] keeps what is typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-about-100x30	the sheet [F1] opens over the Fonts tab, about the highlighted filter line, at 100×30; unapproved until the maintainer approves the new TUI's layout
-about-80x25	the sheet [F1] opens over the Fonts tab, about the highlighted filter line, at 80×25; unapproved until the maintainer approves the new TUI's layout
-new-configuration-100x30	the form for a new configuration, at 100×30; unapproved until the maintainer approves the new TUI's layout
-new-configuration-80x25	the form for a new configuration, at 80×25; unapproved until the maintainer approves the new TUI's layout
-fresh-look-fix-100x30	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 100×30; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-fresh-look-fix-80x25	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 80×25; unapproved until the maintainer approves the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
-large-fonts-100x30	the Fonts tab on the large machine, with 3,000 fonts, at 100×30; unapproved until the maintainer approves the new TUI's layout
-large-fonts-80x25	the Fonts tab on the large machine, with 3,000 fonts, at 80×25; unapproved until the maintainer approves the new TUI's layout
-large-flow-100x30	the Flow tab on the large machine, with forty displays and sixty inputs, at 100×30; unapproved until the maintainer approves the new TUI's layout
-large-flow-80x25	the Flow tab on the large machine, with forty displays and sixty inputs, at 80×25; unapproved until the maintainer approves the new TUI's layout
-large-problems-100x30	the Problems list on the large machine, with ten problems, at 100×30; unapproved until the maintainer approves the new TUI's layout
-large-problems-80x25	the Problems list on the large machine, with ten problems, at 80×25; unapproved until the maintainer approves the new TUI's layout
 large-open-100x30	the File menu's list of the large machine's twelve configurations, at 100×30; unapproved until the maintainer approves the new TUI's layout
 large-open-80x25	the File menu's list of the large machine's twelve configurations, at 80×25; unapproved until the maintainer approves the new TUI's layout
-large-history-100x30	the File menu's list of the large machine's thirty versions, at 100×30; unapproved until the maintainer approves the new TUI's layout
-large-history-80x25	the File menu's list of the large machine's thirty versions, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-default-120x32	the Flow tab on vtium's built-in default, a vtium.conf with no section, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-default-80x25	the Flow tab on vtium's built-in default, a vtium.conf with no section, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-paths-120x32	the Flow tab on the configuration workstation: desk, panel and the roaming inputs, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-paths-80x25	the Flow tab on the configuration workstation: desk, panel and the roaming inputs, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-new-path-120x32	the Flow tab with the keyboard picked into NEW PATH, a path half built, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-new-path-80x25	the Flow tab with the keyboard picked into NEW PATH, a path half built, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-info-120x32	the detail of the display part All displays, in the path to the terminal desk, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-info-80x25	the detail of the display part All displays, in the path to the terminal desk, at 80×25; unapproved until the maintainer approves the new TUI's layout
 flow-part-120x32	the display part DP-8 and the choices of what it matches, at 120×32; unapproved until the maintainer approves the new TUI's layout
 flow-part-80x25	the display part DP-8 and the choices of what it matches, at 80×25; unapproved until the maintainer approves the new TUI's layout
 flow-part-choices-120x32	the display part DP-8 with the cursor in its choices, at 120×32; unapproved until the maintainer approves the new TUI's layout
 flow-part-choices-80x25	the display part DP-8 with the cursor in its choices, at 80×25; unapproved until the maintainer approves the new TUI's layout
 flow-label-120x32	the input part keyboard with the label Left desk being typed, at 120×32; unapproved until the maintainer approves the new TUI's layout
 flow-label-80x25	the input part keyboard with the label Left desk being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-terminal-card-120x32	the terminal desk's card, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-terminal-card-80x25	the terminal desk's card, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-terminal-name-120x32	the terminal desk's card with its name being typed, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-terminal-name-80x25	the terminal desk's card with its name being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-terminal-looks-120x32	the terminal desk's card with its list of looks open, the built-in looks vt-console and builtin after the draft's look big, at 120×32; redrawn for the built-in looks (ADR-1204 D16), unapproved until the maintainer approves the new TUI's layout and that list
-flow-terminal-looks-80x25	the terminal desk's card with its list of looks open, the built-in looks vt-console and builtin after the draft's look big, at 80×25; redrawn for the built-in looks (ADR-1204 D16), unapproved until the maintainer approves the new TUI's layout and that list
-flow-login-120x32	the terminal desk's card with the cursor on its Login line, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-login-80x25	the terminal desk's card with the cursor on its Login line, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-switch-on-enter-120x32	the terminal desk's card with the cursor on its Switch on Enter line, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-switch-on-enter-80x25	the terminal desk's card with the cursor on its Switch on Enter line, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-new-terminal-120x32	the card of a new terminal, from Add terminal…, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-new-terminal-80x25	the card of a new terminal, from Add terminal…, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-input-maker-120x32	the maker of an input part, from Add input…, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-input-maker-80x25	the maker of an input part, from Add input…, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-picker-120x32	the input maker's list of USB ports, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-picker-80x25	the input maker's list of USB ports, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-picker-other-120x32	the input maker's list of USB ports, with another port being typed, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-picker-other-80x25	the input maker's list of USB ports, with another port being typed, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-others-120x32	the list of the inputs that no path names, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-others-80x25	the list of the inputs that no path names, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-shared-vts-120x32	the Flow tab on two terminals that share every display, desk on VT 3 and panel on VT 4, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-shared-vts-80x25	the Flow tab on two terminals that share every display, desk on VT 3 and panel on VT 4, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-vt-clash-120x32	the Flow tab on desk and panel sharing the displays, with DP-8 refused for NEW PATH on a VT already taken, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-vt-clash-80x25	the Flow tab on desk and panel sharing the displays, with DP-8 refused for NEW PATH on a VT already taken, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-kiosk-admin-120x32	the Flow tab on docs/heads/kiosk-admin.conf, a kiosk with an operator's terminal, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-kiosk-admin-80x25	the Flow tab on docs/heads/kiosk-admin.conf, a kiosk with an operator's terminal, at 80×25; unapproved until the maintainer approves the new TUI's layout
-flow-stations-120x32	the Flow tab on docs/heads/stations.conf, three stations, at 120×32; unapproved until the maintainer approves the new TUI's layout
-flow-stations-80x25	the Flow tab on docs/heads/stations.conf, three stations, at 80×25; unapproved until the maintainer approves the new TUI's layout
-large-flow-info-120x32	the detail of the display DP-1 on the large machine, at 120×32; unapproved until the maintainer approves the new TUI's layout
-large-flow-info-80x25	the detail of the display DP-1 on the large machine, at 80×25; unapproved until the maintainer approves the new TUI's layout
-too-small-79x24	the screen below the minimum size, which asks for a larger terminal, at 79×24; unapproved until the maintainer approves the new TUI's layout
