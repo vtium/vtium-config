@@ -4,8 +4,8 @@ Copy a saved look into the draft.
 Usage: vtium-config library take look NAME
 
 Arguments:
-  NAME   the look's name, as vtium-config library
-         list shows it
+  NAME   the look name shown by vtium-config
+         library list
 
 Copies the library's look NAME into the draft. The
 look stays in the library, and the draft gets a
