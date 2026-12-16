@@ -136,9 +136,9 @@ fn every_fix_of_the_table_plays_to_its_last_expect_at_and_does_what_it_says() {
                     assert_eq!(said, None, "{what} leaves its action's line");
                     let line = sim.app.shared().message.as_ref().map(|m| m.line.clone());
                     // the fixture's one font that is not active and trusted
-                    let activated = "Activated 1 font the configuration uses.";
+                    let activated = vtium_config_core::fontuse::activate::words::activated(1);
                     assert!(
-                        line.as_deref().is_some_and(|l| l.starts_with(activated)),
+                        line.as_deref().is_some_and(|l| l.starts_with(&activated)),
                         "{what} says {activated:?}, and the message line is {line:?}"
                     );
                 } else {

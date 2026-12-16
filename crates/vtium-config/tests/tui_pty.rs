@@ -1833,7 +1833,16 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     );
     assert!(
         out.contains(
-            "Running vtiums reload the new vtium.conf.\nAfter installing, vtium-config prints the restarts a change needs.\nsudo asks for your password once.\n"
+            &vtium_config_core::effect::words::takes_effect(vtium_config_core::effect::Parts {
+                conf: true,
+                system: true,
+                sudo: true,
+                offer: vtium_config_core::effect::Offer::PrintsCommands,
+                ..Default::default()
+            })
+            .into_iter()
+            .map(|line| format!("{line}\n"))
+            .collect::<String>()
         ),
         "{out}"
     );

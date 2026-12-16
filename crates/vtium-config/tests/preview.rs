@@ -17,9 +17,11 @@ use vtium_config::words;
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
 /// How the font helper makes the built-in font's superscripts and
-/// subscripts at 12 points: its own characters, scaled. vtium-config-core's preview
-/// words say it.
-const SCALED: &str = "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.";
+/// subscripts at 12 points: its own characters, scaled, in
+/// vtium-config-core's preview words.
+fn scaled() -> String {
+    vtium_config_core::preview::words::script_caption(&vtium_config::made::Made::Scaled)
+}
 
 /// The start of the built-in font's line at 12 points, with its 8x16
 /// cell.
@@ -102,16 +104,23 @@ fn away_from_a_terminal_each_font_is_a_line_of_text() {
     // the 8x16 strike's at its own size scaled, and the 8x8 strike's,
     // drawn at 2x in the 16-pixel row, from the strike at 1x
     let size = words::points(12);
+    let scaled = scaled();
     assert_eq!(
         lines,
         [
             format!(
-                "vtium-builtin\t{size}\t{}\t{SCALED}",
+                "vtium-builtin\t{size}\t{}\t{scaled}",
                 words::cell_summary(8, 16, 220, 323)
             ),
             format!(
-                "builtin:unscii-8\t{size}\t{}\tSuperscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
-                words::cell_summary(8, 8, 220, 323)
+                "builtin:unscii-8\t{size}\t{}\t{}",
+                words::cell_summary(8, 8, 220, 323),
+                vtium_config_core::preview::words::script_caption(
+                    &vtium_config::made::Made::Multiple {
+                        normal: 2,
+                        small: 1
+                    }
+                )
             ),
         ]
     );
@@ -204,9 +213,10 @@ fn the_display_s_edid_sets_the_density_and_its_mode_the_grid() {
     assert_eq!(
         out,
         format!(
-            "vtium-builtin\t{}\t{}\t{SCALED}\n",
+            "vtium-builtin\t{}\t{}\t{}\n",
             words::points(12),
-            words::cell_summary_on_console(8, 16, 240, 67, 220, 323)
+            words::cell_summary_on_console(8, 16, 240, 67, 220, 323),
+            scaled()
         )
     );
 }
