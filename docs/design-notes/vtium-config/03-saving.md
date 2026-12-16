@@ -87,7 +87,7 @@ File › Show changes, or its letter `c`, shows the document's changes against `
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file
+ Unsaved changes  against /etc/vtium/vtium.conf                   ✓ Changes only    Whole file
 
  @@ [look My-Look]
      2  [look My-Look]
@@ -166,7 +166,7 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
 │                                                                                                  │
-│  A font set names a font that this machine lacks:                                                │
+│  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
 │  If you save anyway, vtium draws the text from the set's other fonts.                            │
@@ -210,9 +210,9 @@ Save's last screen says what the save did: the file it saved, that `k` kept the 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
-│  vtium on VT 1 keeps the new configuration, because a person pressed [k] at the machine.         │
+│  vtium kept the new configuration on VT 1. Someone pressed [k] at the console.                   │
 │  VT 1 reloaded the new file. The sessions there stay open.                                       │
-│  History keeps the file this save replaced.                                                      │
+│  The previous version of the file is available in History.                                       │
 │                                                                                                  │
 │  [o] shows everything the save printed.                                                          │
 │                                                                                                  │

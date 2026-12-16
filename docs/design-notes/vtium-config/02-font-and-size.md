@@ -215,7 +215,7 @@ Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
 
 
 
@@ -252,7 +252,7 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
 
 
 
@@ -289,7 +289,7 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
    Text          │ ● 10 pt                      │                ● active
    Text          │ ○ 11 pt                      │otb             ○ not active  [A] activates the f…
    Text          │ ○ 12 pt                      │rEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text          │ ○ 13 pt                      │                ✗ missing  [Enter] says why
+   Text          │ ○ 13 pt                      │                ✗ missing  [Enter] Details
                  │ ○ 14 pt                      │
                  │ ○ 16 pt                      │
                  │ ○ 18 pt                      │
@@ -326,7 +326,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
 
 
 

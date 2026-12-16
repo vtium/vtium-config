@@ -62,7 +62,7 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  2 changes · fonts unchanged                                                                     │
 │                                                                                                  │
-│  A font set names a font that this machine lacks:                                                │
+│  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
 │  If you save anyway, vtium draws the text from the set's other fonts.                            │
