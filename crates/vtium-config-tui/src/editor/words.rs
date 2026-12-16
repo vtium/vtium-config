@@ -21,14 +21,14 @@ pub const UNCHANGED: &str = "Edit as text changed nothing.";
 
 /// The message line when the editor `editor` ended with a failure.
 pub fn failed(editor: &str) -> String {
-    format!("The editor {editor} failed, so the configuration is unchanged.")
+    format!("The configuration is unchanged. The editor {editor} failed.")
 }
 
 /// The message line when the text came back changed: `added` lines
 /// added and `removed` removed.
 pub fn changed(added: usize, removed: usize) -> String {
     let lines = vtium_config_core::drafts::lines(added, removed);
-    format!("Edit as text: {lines}, not saved. [Ctrl+Z] takes it back.")
+    format!("Edit as text: {lines}, not saved. [Ctrl+Z] undoes the edit.")
 }
 
 /// The question after the check found `n` problems, the first of them

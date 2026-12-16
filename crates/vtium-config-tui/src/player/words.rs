@@ -407,7 +407,7 @@ pub fn scratch_refused(name: &str, problems: &[String]) -> String {
 pub fn scratch_saved(command: &str, files: &[String]) -> String {
     let files = files.join(", ");
     format!(
-        "On a scratch copy, Save changes nothing. It would run {command}, which would change {files}."
+        "On a scratch copy, Save changes nothing. Save would run {command}, which would change {files}."
     )
 }
 

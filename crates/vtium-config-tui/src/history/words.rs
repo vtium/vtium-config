@@ -9,8 +9,8 @@
 //! - ADR-1403 D11, "One flow for every change": History's sheet offers
 //!   View changes and Use this version.
 
-/// The one line of History's submenu with no earlier version.
-pub const NONE: &str = "No earlier version";
+/// The one line of History's submenu with no earlier snapshot.
+pub const NONE: &str = "No earlier snapshot";
 
 /// Why there is none, beside that line.
 pub const NONE_WHY: &str = "no save replaced one yet";
@@ -23,18 +23,18 @@ pub fn used(when: &str) -> String {
 }
 
 /// View changes' line on the version's sheet, after its key.
-pub const VIEW: &str = "View changes       what it would change in the open document, read-only";
+pub const VIEW: &str = "View changes       the snapshot against the open document, read-only";
 
 /// Use this version's line on the version's sheet, after its key.
-pub const USE: &str = "Use this version   loads it as one change; [Ctrl+Z] takes it back";
+pub const USE: &str = "Use this version   loads it as one change, which [Ctrl+Z] undoes";
 
 /// The version's sheet's title, by `when` it was replaced.
 pub fn title(when: &str) -> String {
-    format!("The version of {when}")
+    format!("Snapshot of {when}")
 }
 
 /// The version's sheet's first line: until `when` it was installed, and
 /// the save of the configuration `draft` that replaced it.
 pub fn replaced(draft: &str, when: &str) -> String {
-    format!("Installed until {when}, when a save of {draft} replaced it.")
+    format!("Installed until {when}. Then {draft} replaced the file.")
 }

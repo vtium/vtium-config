@@ -21,15 +21,14 @@ pub fn title(target: &Path) -> String {
 }
 
 /// Save on a loop with no machine to save on.
-pub const NO_MACHINE: &str = "vtium-config cannot save here: it has no machine to save on.";
+pub const NO_MACHINE: &str = "vtium-config cannot save here: no machine to save on.";
 
 /// Ctrl+S with nothing changed since the last save.
 pub const NOTHING: &str = "Nothing to save.";
 
 /// The review's line when the installed file changed and no change of
 /// the person's meets it.
-pub const TAKEN: &str =
-    "The file changed on disk, and none of your changes touches it, so yours now build on it.";
+pub const TAKEN: &str = "Your changes now build on the new file on disk. None of your changes touches its changed lines.";
 
 /// The message after Revert on the screen for a file changed on disk.
 pub const REVERTED: &str = "Reverted to the file on disk. [Ctrl+Z] brings your changes back.";
@@ -70,7 +69,7 @@ pub fn saved_scratch(n: usize, target: &Path) -> String {
 pub fn saved_unrecorded(n: usize, target: &Path) -> String {
     let target = shown(target);
     let changes = changes(n);
-    format!("Saved {target}: {changes}, but History was not updated. [F1] More")
+    format!("Saved {target}: {changes}. History did not record the old file. [F1] More")
 }
 
 /// The line after a save that failed, from `why`, what the step said.
@@ -84,7 +83,7 @@ pub fn not_saved(why: &str) -> String {
 pub fn revert_question(shared: &Shared) -> String {
     let lost = vtium_config_core::versions::revert::lost(shared.document());
     let lost = vtium_config_core::versions::words::lost(&lost);
-    format!("Reload the file from disk and drop your changes? {lost}")
+    format!("Read the file from disk again and drop your changes? {lost}")
 }
 
 /// The review's heading over the `n` problems the check refuses the
@@ -128,23 +127,21 @@ pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
     let them = if n == 1 { "it" } else { "them" };
     let mut out = vec![
         format!("To fix {them}: [Esc] goes back, and [Alt+P] there lists the problems."),
-        "To come back later, stop here: your changes are kept and open next time.".to_owned(),
-        "To save anyway, press [Ctrl+S] again, and vtium-config asks first.".to_owned(),
+        "To come back later, stop here. The draft keeps your changes.".to_owned(),
+        "To save anyway, press [Ctrl+S] again. vtium-config asks first.".to_owned(),
     ];
     out.push(if no_route {
         "  After a restart, nobody at this machine may be able to type into vtium.".to_owned()
     } else {
-        "  If vtium cannot use the file, it may fall back to its defaults.".to_owned()
+        "  If vtium cannot use the file, vtium may fall back to its defaults.".to_owned()
     });
     if system {
         out.push(
-            "  A running vtium does not reload a file it cannot use, and keeps its".to_owned(),
+            "  vtium keeps its current configuration if vtium cannot use the file.".to_owned(),
         );
-        out.push("  configuration; you can decline any restart vtium-config offers.".to_owned());
+        out.push("  You can decline each restart that vtium-config offers.".to_owned());
     }
-    out.push(
-        "  History keeps the file this replaces, and Use this version puts it back.".to_owned(),
-    );
+    out.push("  History keeps the replaced file. Use this version puts the file back.".to_owned());
     out
 }
 
@@ -161,7 +158,7 @@ pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
 ///   able to type into vtium.
 pub fn anyway_question(review: &super::review::Review) -> String {
     if review.no_route_only() {
-        return "Save anyway, with no complete path? Nobody at this machine may be able to type."
+        return "Save anyway? No complete route: nobody at this machine may be able to type."
             .to_owned();
     }
     let problems = match review.refusing().len() {
@@ -217,20 +214,20 @@ pub const RESTART_TITLE: &str = "Restart vtium so that the new file applies in f
 /// for a restart: the keys, `keys`, as vtium.conf names them.
 pub fn restart_keys(keys: &[String]) -> String {
     let keys = listed(keys);
-    format!("The change to {keys} takes effect only when vtium restarts.")
+    format!("The change to {keys} applies only when vtium restarts.")
 }
 
 /// Why the question is asked, under its title, where vtium runs on the
 /// VTs `old` with no control socket, a vtium older than the reload.
 pub fn restart_old(old: &[u16]) -> String {
     let on = vts(old);
-    format!("vtium on {on} cannot reload, so only a restart applies the new file there.")
+    format!("Only a restart applies the new file on {on}. vtium there is too old to reload.")
 }
 
 /// Why the question is asked, under its title, where it only offers to
 /// start vtium.
 pub const RESTART_WHY: &str =
-    "A terminal of the new file needs vtium on a VT where it does not run.";
+    "A display group of the new file needs vtium on a VT where vtium does not run.";
 
 /// Names as a person reads them: "a", "a and b", or "a, b, and c".
 fn listed(names: &[String]) -> String {
@@ -260,15 +257,15 @@ pub fn restart_yes(start: &[u16], restart: &[u16]) -> String {
 
 /// What a restart does to the sessions, under `[y]` where it restarts
 /// vtium somewhere.
-pub const RESTART_KEEPS: &str = "    Sessions keep running, but each screen loses its scrollback.";
+pub const RESTART_KEEPS: &str = "    Sessions stay open. Each screen loses its scrollback.";
 
 /// What starting vtium on VT `vt` stops: `other`, what runs there now.
 pub fn restart_ends(vt: u16, other: &str) -> String {
-    format!("    Starting vtium on VT {vt} stops {other} and ends its sessions.")
+    format!("    On VT {vt}, vtium replaces {other} and ends its sessions.")
 }
 
 /// What `[n]` does on the restart question.
-pub const RESTART_NO: &str = "[n] No: the rest waits until vtium next starts on each VT.";
+pub const RESTART_NO: &str = "[n] No: the other changes wait until vtium next starts on each VT.";
 
 /// What happens whatever the answer: the vtium on each of the VTs
 /// `reload` reloads the new file, and keeps its sessions as a reload does.
@@ -278,20 +275,20 @@ pub fn restart_reloads(reload: &[u16]) -> String {
 }
 
 /// What happens whatever the answer: vtium-config enables vtium on each
-/// VT of `enable` for the terminals, the heads of vtium.conf, that name
-/// it.
+/// VT of `enable` for the display groups, the heads of vtium.conf, that
+/// name it.
 pub fn restart_enables(enable: &[(u16, Vec<String>)]) -> String {
     let each: Vec<String> = enable
         .iter()
         .map(|(vt, heads)| {
-            let terminals = match heads.as_slice() {
-                [one] => format!("the terminal {one}"),
+            let groups = match heads.as_slice() {
+                [one] => format!("the display group {one}"),
                 many => {
                     let many = many.join(", ");
-                    format!("the terminals {many}")
+                    format!("the display groups {many}")
                 }
             };
-            format!("VT {vt} for {terminals}")
+            format!("VT {vt} for {groups}")
         })
         .collect();
     let each = each.join(", ");
@@ -323,11 +320,15 @@ pub fn done_scratch(n: usize, target: &Path) -> String {
 pub fn done_fonts(installed: usize, activated: usize) -> String {
     match (installed, activated) {
         (1, 1) => "Installed 1 font of your own as a system font and activated it.".to_owned(),
-        (1, _) => "Installed 1 font of your own as a system font. It is not active.".to_owned(),
+        (1, _) => {
+            "Installed 1 font of your own as a system font. The font is not active.".to_owned()
+        }
         (n, a) if a >= n => {
             format!("Installed {n} fonts of your own as system fonts and activated them.")
         }
-        (n, 0) => format!("Installed {n} fonts of your own as system fonts. They are not active."),
+        (n, 0) => {
+            format!("Installed {n} fonts of your own as system fonts. The fonts are not active.")
+        }
         (n, a) => {
             format!("Installed {n} fonts of your own as system fonts and activated {a} of them.")
         }
@@ -342,18 +343,19 @@ pub fn done_applied(vts_now: &[u16]) -> String {
 }
 
 /// The screen's line after a no to the restart question.
-pub const DONE_DECLINED: &str = "vtium was not restarted. What waits applies at its next start.";
+pub const DONE_DECLINED: &str =
+    "vtium did not restart. The other changes apply when vtium next starts.";
 
 /// The screen's line for VT `vt`, whose vtium reloaded the new file.
 pub fn done_reloaded(vt: u16) -> String {
-    format!("VT {vt} reloaded the new file now, and its sessions keep running.")
+    format!("VT {vt} reloaded the new file. The sessions there stay open.")
 }
 
 /// The screen's line for VT `vt`, where the change to the keys `keys`
 /// waits for each console's next session.
 pub fn done_next_session(vt: u16, keys: &[&str]) -> String {
     let keys = listed(&keys.iter().map(|k| (*k).to_owned()).collect::<Vec<_>>());
-    format!("  VT {vt}: the change to {keys} takes effect at each next session.")
+    format!("  VT {vt}: the change to {keys} applies to each new session.")
 }
 
 /// The screen's line for VT `vt`, where the change to the keys `keys`
@@ -363,10 +365,10 @@ pub fn done_waits_restart(vt: u16, keys: &[&str]) -> String {
     format!("  VT {vt}: the change to {keys} waits until vtium restarts there.")
 }
 
-/// The screen's line for VT `vt`, where the head `head` keeps its running
-/// configuration while its sessions last.
-pub fn done_sessions_end(vt: u16, head: &str) -> String {
-    format!("  VT {vt}: the head {head} keeps its configuration until its sessions end.")
+/// The screen's line for VT `vt`, where the display group `group` keeps
+/// its running configuration while its sessions last.
+pub fn done_sessions_end(vt: u16, group: &str) -> String {
+    format!("  VT {vt}: the display group {group} changes when its sessions end.")
 }
 
 /// The screen's line for VT `vt`, whose vtium answered `item` beside
@@ -384,19 +386,19 @@ pub fn done_invalid(vt: u16) -> String {
 /// The screen's line for VT `vt`, whose vtium did not reload because it
 /// cannot read the new vtium.conf or does not trust it.
 pub fn done_untrusted(vt: u16) -> String {
-    format!("VT {vt} did not reload: it does not trust the new vtium.conf.")
+    format!("VT {vt} did not reload: vtium there does not trust the new vtium.conf.")
 }
 
 /// The screen's line for VT `vt`, whose vtium did not reload because it
 /// found no vtium.conf.
 pub fn done_missing(vt: u16) -> String {
-    format!("VT {vt} did not reload: it found no vtium.conf.")
+    format!("VT {vt} did not reload: vtium there found no vtium.conf.")
 }
 
 /// The screen's line for VT `vt`, whose vtium did not reload because the
 /// new vtium.conf opens the closed policy that runs there.
 pub fn done_closed(vt: u16) -> String {
-    format!("VT {vt} did not reload: only a restart leaves its closed policy.")
+    format!("VT {vt} did not reload: only a restart opens its closed policy.")
 }
 
 /// The screen's line for VT `vt`, whose vtium refused the request.
@@ -405,9 +407,9 @@ pub fn done_not_allowed(vt: u16) -> String {
 }
 
 /// The screen's line for VT `vt`, whose vtium did not reload because a
-/// trial of a configuration runs there.
+/// live trial of a configuration runs there.
 pub fn done_trial(vt: u16) -> String {
-    format!("VT {vt} did not reload, because a trial runs there. Save again after it.")
+    format!("VT {vt} did not reload: a live trial runs there. Save again when the live trial ends.")
 }
 
 /// The screen's line for VT `vt`, whose vtium does not know the request.
@@ -435,26 +437,26 @@ pub const DONE_FAILED_DO: &str = "Run vtium console status to see where vtium ru
 
 /// The screen's line when `vtium console status` failed.
 pub const DONE_UNREAD: &str =
-    "vtium-config cannot tell where vtium runs, so it started and restarted nothing.";
+    "vtium-config started and restarted nothing: vtium-config cannot tell where vtium runs.";
 
 /// The screen's line when the save took no step on the VTs, after a save
 /// of the system's file.
 pub const DONE_AT_START: &str = "vtium reads the new file when it next starts on a VT.";
 
 /// The screen's line for a VT `vtium console` did not enable vtium on,
-/// with the terminals, the heads of vtium.conf, that name it.
+/// with the display groups, the heads of vtium.conf, that name it.
 pub fn done_refused(vt: u16, heads: &[String]) -> String {
     match heads {
         [] => format!(
-            "vtium is not enabled on VT {vt}, so its terminals do not appear there until it is free."
+            "The display groups of VT {vt} do not appear until the VT is free. vtium is not enabled there."
         ),
         [one] => format!(
-            "vtium is not enabled on VT {vt}, so the terminal {one} does not appear there until it is free."
+            "The display group {one} does not appear on VT {vt} until the VT is free. vtium is not enabled there."
         ),
         many => {
             let many = many.join(", ");
             format!(
-                "vtium is not enabled on VT {vt}, so the terminals {many} do not appear there until it is free."
+                "The display groups {many} do not appear on VT {vt} until the VT is free. vtium is not enabled there."
             )
         }
     }
@@ -470,16 +472,16 @@ pub fn done_not_saved(why: &str) -> String {
     format!("Nothing saved: {first}")
 }
 
-/// Why nothing was saved when the trial on VT `vt` went back, which
+/// Why nothing was saved when the live trial on VT `vt` went back, which
 /// follows "Nothing saved:" on the last screen and the tab's message row.
 pub fn went_back(vt: u16) -> String {
-    format!("the trial on VT {vt} went back.")
+    format!("the live trial on VT {vt} went back.")
 }
 
 /// The heading of Save's screen while `apply` tries the new file on the
 /// vtium on VT `vt`, before it writes it.
 pub fn trying_title(vt: u16) -> String {
-    format!("Trying the new configuration on VT {vt} before it is saved")
+    format!("Live trial of the new configuration on VT {vt} before Save")
 }
 
 /// Save's line while `apply` waits for VT `vt` to be shown, so the trial
@@ -487,15 +489,15 @@ pub fn trying_title(vt: u16) -> String {
 /// install` says the same, with Ctrl-C for [`TRIAL_ESC`].
 pub fn trial_switch(vt: u16, seconds: u64) -> String {
     format!(
-        "Switch to VT {vt} to try the new configuration there. The {seconds} s to press k start once VT {vt} is on screen."
+        "Switch to VT {vt} for the live trial. You have {seconds} s to press [k] once VT {vt} is on screen."
     )
 }
 
 /// Save's line while the trial runs: the key that ends it from the TUI.
-pub const TRIAL_ESC: &str = "[Esc] here ends the trial, and nothing is saved.";
+pub const TRIAL_ESC: &str = "[Esc] here ends the live trial and saves nothing.";
 
 /// The line under a failure.
-pub const DONE_KEPT: &str = "Your changes are kept, and the next start opens them as they were.";
+pub const DONE_KEPT: &str = "vtium-config keeps your changes and opens them at the next start.";
 
 /// The hint at the foot of the screen, while the full output is hidden.
 pub const DONE_MORE: &str = "[o] shows everything the save printed.";
@@ -504,7 +506,7 @@ pub const DONE_MORE: &str = "[o] shows everything the save printed.";
 pub const DONE_OUTPUT: &str = "What the save printed:";
 
 /// Why a save that needs sudo's password could not ask for it.
-pub const NO_PASSWORD_TERMINAL: &str = "sudo needs your password, and vtium-config has no terminal it can ask on. Run vtium config install at a terminal, or as root.";
+pub const NO_PASSWORD_TERMINAL: &str = "sudo needs your password. vtium-config has no terminal where sudo can ask for the password. Run vtium config install at a terminal, or as root.";
 
 /// The first line of the screen for a file changed on disk, over the
 /// installed file's own change.
@@ -512,16 +514,15 @@ pub const CHANGED_ON_DISK: &str = "The file changed on disk since you opened it.
 
 /// The screen for a file changed on disk, in place of the installed
 /// file's change, where the base's text is lost.
-pub const NO_BASE: &str =
-    "vtium-config does not have the file yours started from, so it cannot show that change.";
+pub const NO_BASE: &str = "vtium-config cannot show that change. vtium-config does not have the file that your changes started from.";
 
 /// The screen for a file changed on disk: whether the person's changes
 /// touch the lines the installed file's change touched, in `n` places.
 pub fn touch(n: usize) -> String {
     match n {
         0 => "Your changes do not touch those lines.".to_owned(),
-        1 => "Your changes and its change touch the same lines in 1 place.".to_owned(),
-        n => format!("Your changes and its change touch the same lines in {n} places."),
+        1 => "Your changes and the file's change touch the same lines in 1 place.".to_owned(),
+        n => format!("Your changes and the file's change touch the same lines in {n} places."),
     }
 }
 
@@ -541,10 +542,11 @@ pub fn update_greyed(why: &str) -> String {
 
 /// The choice `[o]` on the screen for a file changed on disk.
 pub const OVERWRITE_CHOICE: &str =
-    "[o] Overwrite   save yours; the version they replace stays in History";
+    "[o] Overwrite   save yours; History keeps the file that they replace";
 
 /// The choice `[r]` on the screen for a file changed on disk.
-pub const REVERT_CHOICE: &str = "[r] Revert      reload the file from disk and drop your changes";
+pub const REVERT_CHOICE: &str =
+    "[r] Revert      read the file from disk again and drop your changes";
 
 /// The first line of the screen that settles the lines both sides
 /// changed: in how many places, `n`, and how many of them are `settled`.
@@ -613,15 +615,15 @@ pub const NO_COMMAND: &str = "no command to install with";
 /// the configuration `name` to `target`.
 pub fn saving(name: &str, target: &Path) -> String {
     let target = target.display();
-    format!("vtium-config is saving {name} to {target}. It runs:")
+    format!("vtium-config saves {name} to {target} with these commands:")
 }
 
 /// The heading at the top of Save's review over the fonts that font sets
 /// name and this machine lacks.
 pub fn lacks(n: usize) -> String {
     match n {
-        1 => "A font set names a font this machine lacks:".to_owned(),
-        n => format!("Font sets name {n} fonts this machine lacks:"),
+        1 => "A font set names a font that this machine lacks:".to_owned(),
+        n => format!("Font sets name {n} fonts that this machine lacks:"),
     }
 }
 
@@ -637,4 +639,5 @@ pub const LACKS_CHOICES: &str = "[Enter] Save anyway Â· [f] Go to the font set Â
 
 /// What saving anyway means for a font set that lacks a font, under the
 /// keys at the top of Save's review.
-pub const LACKS_MEANS: &str = "Saved anyway, vtium draws the set's text from its other fonts.";
+pub const LACKS_MEANS: &str =
+    "If you save anyway, vtium draws the text from the set's other fonts.";

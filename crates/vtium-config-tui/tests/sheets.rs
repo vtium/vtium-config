@@ -633,7 +633,7 @@ fn a_change_takes_the_check_s_findings_off_until_the_check_runs_again() {
     press(&mut app, Key::alt('p'));
     assert!(listed(&app).is_empty());
     assert!(
-        common::text(&app).contains("the check has not run on the configuration as it is now"),
+        common::text(&app).contains(words::NOT_CHECKED),
         "{}",
         common::text(&app)
     );
@@ -670,7 +670,7 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
                 }
             ),
             (
-                "NotoColorEmoji.ttf cannot be activated: it fails the trust rule.",
+                words::fails_trust("NotoColorEmoji.ttf").as_str(),
                 &Goes::Item {
                     tab: "fonts",
                     item: None
@@ -762,7 +762,7 @@ fn new_refuses_a_name_another_configuration_has() {
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "any.new");
     assert_eq!(app.shared().document().name(), "lab");
-    assert!(text(&app).contains("lab-03 is taken"));
+    assert!(text(&app).contains(&words::taken("lab-03")));
     press(&mut app, plain(Code::Escape));
     assert_eq!(app.node(), "fonts");
 }
@@ -813,7 +813,11 @@ fn manage_never_deletes_the_open_configuration_and_never_touches_etc() {
         if machine == Machine::Large {
             keys(&mut app, &["Down", "d"]);
             assert_eq!(app.node(), "any.question.confirm");
-            assert!(text(&app).contains("/etc is untouched"), "{}", text(&app));
+            let asked = text(&app);
+            assert!(
+                (0..4).any(|n| asked.contains(&words::delete("lab-01", n))),
+                "{asked}"
+            );
             press(&mut app, Key::char('y'));
             assert_eq!(app.node(), "any.menu.file.manage", "the sheet stays");
             let names = app
@@ -1114,7 +1118,7 @@ fn manage_s_delete_question_at_both_sizes() {
             size,
             &draw(&color),
             &draw(&mono),
-            &["Delete lab-01?", "[y] Yes"],
+            &[&words::delete("lab-01", 1), "[y] Yes"],
             &mut out,
         );
     }

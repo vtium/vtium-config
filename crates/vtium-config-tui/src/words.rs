@@ -10,7 +10,7 @@
 /// `need_rows` vtium-config needs, and the `cols` by `rows` this screen
 /// has.
 pub fn too_small(need_cols: u16, need_rows: u16, cols: u16, rows: u16) -> String {
-    format!("vtium-config needs {need_cols}×{need_rows}; this screen is {cols}×{rows}. [q] Quit")
+    format!("vtium-config needs {need_cols}×{need_rows}. This screen is {cols}×{rows}. [q] Quit")
 }
 
 /// The second line of the screen below the minimum size, while the

@@ -23,7 +23,7 @@ pub const NOT_OWN: &str = "on a font of your own";
 
 /// The line while vtium-config gives the console its font back as it
 /// leaves.
-pub const LEAVING: &str = "Giving the console its font back…";
+pub const LEAVING: &str = "vtium-config gives the console its font back…";
 
 /// How a font reads on the screen: a font file by its file's name, and a
 /// font set or a built-in font by its name. Each line here that names a
@@ -44,15 +44,15 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
         Live::On => return None,
         Live::Asking => (
             "Use waits for this terminal's answers. Try again in a moment.",
-            "vtium-config asks this terminal what it is when it starts, and waits at most one second for the answers.",
+            "At start, vtium-config asks this terminal what kind of terminal it is. vtium-config waits at most one second for the answers.",
         ),
         Live::NotVtium => (
             "Use is off: this terminal is not a vtium console. [F1] says more.",
-            "Only a vtium console switches its font when vtium-config asks. You can still change looks and save them. The console takes a saved look and a font you activate as soon as you save them. Run vtium-config on the vtium console to use a look there at once.",
+            "Only a vtium console switches its font when vtium-config asks. You can still change looks and save them. When you save, the console takes the saved looks and the fonts that you activate. To use a look at once, run vtium-config on the vtium console.",
         ),
         Live::OpsOff => (
-            "Use is off: allow-font-ops is off. Settings › Fonts and text turns it on.",
-            "A vtium console switches its font for vtium-config only while allow-font-ops is on. Turn it on in Settings › Fonts and text, under Font switching by programs, save, then start vtium and vtium-config again.",
+            "Use is off: allow-font-ops is off. Turn it on in Settings › Fonts and text.",
+            "A vtium console switches its font for vtium-config only while allow-font-ops is on. Turn allow-font-ops on in Settings › Fonts and text, under Font switching by programs. Then save, and start vtium and vtium-config again.",
         ),
     };
     Some(Message {
@@ -79,7 +79,7 @@ pub fn keep_small_question(
     need_rows: u16,
 ) -> String {
     format!(
-        "Keep this look? It leaves the console {cols}×{rows}, below the {need_cols}×{need_rows} vtium-config needs. [Enter] Keep  [Esc] Go back  ({left} s)"
+        "Keep this look? The look makes the console {cols}×{rows}. vtium-config needs {need_cols}×{need_rows}. [Enter] Keep  [Esc] Go back  ({left} s)"
     )
 }
 
@@ -107,7 +107,7 @@ pub fn put_back(font: &str) -> Message {
 /// The message row while vtium-config waits for the console's answer to
 /// Use of `what`, before the countdown starts.
 pub fn asking(what: &str) -> String {
-    format!("Asking the console to use {what}…")
+    format!("vtium-config asks the console to use {what}…")
 }
 
 /// The line when the look `look`, which Enter kept, was not saved, so the
@@ -115,9 +115,7 @@ pub fn asking(what: &str) -> String {
 pub fn not_kept(look: &str, font: &str) -> Message {
     let font = shown(font);
     Message {
-        line: format!(
-            "{look} is not saved, so the console shows {font} again. The draft keeps it."
-        ),
+        line: format!("The console shows {font} again. The draft keeps {look}, not saved."),
         more: None,
     }
 }
@@ -126,24 +124,25 @@ pub fn not_kept(look: &str, font: &str) -> Message {
 /// already gives this console's terminal, so nothing waits to be saved.
 pub fn in_use(look: &str) -> Message {
     Message {
-        line: format!("The console uses {look}, which the saved configuration already gives it."),
+        line: format!("The saved configuration already gives this console {look}."),
         more: None,
     }
 }
 
-/// The change Enter makes, as Undo names it: the terminal `head` uses the
-/// look `look`.
-pub fn use_step(look: &str, head: &str) -> String {
-    format!("look = {look} in {head}")
+/// The change Enter makes, as Undo names it: the display group `group`
+/// uses the look `look`.
+pub fn use_step(look: &str, group: &str) -> String {
+    format!("look = {look} in {group}")
 }
 
-/// The line when the open configuration runs several terminals and none
-/// is known to be this console's, so Use has no terminal to give the look.
+/// The line when the open configuration has several display groups and
+/// none is known to be this console's, so Use has no display group to give
+/// the look.
 pub fn no_head() -> Message {
     Message {
-        line: "Use cannot tell which terminal this console is. [F1] says more.".to_owned(),
+        line: "Use cannot tell which display group this console shows. [F1] says more.".to_owned(),
         more: Some(
-            "The configuration runs several terminals, and vtium did not say which one this console belongs to. Give the look to a terminal on the Flow tab's card, then save."
+            "The configuration has several display groups. vtium did not say which display group this console belongs to. Give the look to a display group on the Flow tab's card. Then save."
                 .to_owned(),
         ),
     }
@@ -156,7 +155,7 @@ pub fn kept_its_font(kept: &str, tried: &str) -> Message {
     Message {
         line: format!("The console kept {kept} and did not take {tried}. [F1] says more."),
         more: Some(
-            "The console takes only fonts that root installed and trusts, in the folders it reads fonts from. Its log names the check the font failed."
+            "The console takes only fonts that root installed in the console's font folders and that pass the trust rule. The console's log names the test that the font failed."
                 .to_owned(),
         ),
     }
@@ -167,13 +166,17 @@ pub fn kept_its_font(kept: &str, tried: &str) -> Message {
 pub fn size_kept(font: &str, points: u32) -> Message {
     let font = shown(font);
     let line = match points {
-        0 => format!("The console cannot draw {font} at the automatic size, so it kept its font."),
-        points => format!("The console cannot draw {font} at {points} pt, so it kept its font."),
+        0 => format!(
+            "The console kept its font. The console cannot draw {font} at the automatic size."
+        ),
+        points => {
+            format!("The console kept its font. The console cannot draw {font} at {points} pt.")
+        }
     };
     Message {
         line,
         more: Some(
-            "The console draws a font only at a size the font has characters for. Its log names the size it was asked for."
+            "The console draws a font only at a size that the font has characters for. The console's log names the size that vtium-config asked for."
                 .to_owned(),
         ),
     }
@@ -183,9 +186,9 @@ pub fn size_kept(font: &str, points: u32) -> Message {
 /// Use sends: it left the trial's query unanswered.
 pub fn older_console() -> Message {
     Message {
-        line: "The console on this VT runs an older vtium. [F1] says how to restart it.".to_owned(),
+        line: "The console on this VT runs an older vtium. [F1] says how to restart vtium.".to_owned(),
         more: Some(
-            "The console still runs the vtium from before an update, which does not know how vtium-config uses looks. Restart it to use looks: log out and in again, or [Ctrl+S] Save and answer [y] to restart vtium on this VT."
+            "The console still runs vtium from before an update. That version of vtium does not know how vtium-config uses looks. To use looks, restart the console: log out and in again. Or press [Ctrl+S] Save and answer [y] to restart vtium on this VT."
                 .to_owned(),
         ),
     }
@@ -195,9 +198,9 @@ pub fn older_console() -> Message {
 /// Use stopped.
 pub fn no_answer() -> Message {
     Message {
-        line: "The console gave no answer in time, so Use stopped. [u] tries again.".to_owned(),
+        line: "Use stopped: the console gave no answer in time. [u] tries again.".to_owned(),
         more: Some(
-            "vtium-config waits one second for the console to answer. If it never answers, restart vtium on this VT."
+            "vtium-config waits one second for the console to answer. If the console does not answer, restart vtium on this VT."
                 .to_owned(),
         ),
     }
@@ -213,7 +216,7 @@ pub fn use_command(font: &str) -> String {
 /// copy, where Use acts on nothing.
 pub fn scratch_use(what: &str) -> Message {
     Message {
-        line: format!("Use would apply {what}, but a scratch copy changes nothing."),
+        line: format!("On a scratch copy, Use does not apply {what}."),
         more: None,
     }
 }
@@ -223,10 +226,10 @@ pub fn scratch_use(what: &str) -> Message {
 /// 50 cannot carry to the console.
 pub fn font_name_control() -> Message {
     Message {
-        line: "The font-name line of vtium.conf holds a control character, so Use cannot send it."
+        line: "vtium.conf's font-name line holds a control character, which Use cannot send."
             .to_owned(),
         more: Some(
-            "vtium ignores a line that holds a control character, such as BEL or ESC. Remove the character from the font-name line at the top of vtium.conf, and then [u] uses the look."
+            "vtium ignores a line that holds a control character, such as BEL or ESC. Remove the character from the font-name line at the top of vtium.conf. Then [u] uses the look."
                 .to_owned(),
         ),
     }
@@ -236,9 +239,7 @@ pub fn font_name_control() -> Message {
 /// holds, so the console cannot read it until Save installs it.
 pub fn use_after_save(name: &str) -> Message {
     Message {
-        line: format!(
-            "The font set {name} is installed by [Ctrl+S] Save, and then [u] uses the look."
-        ),
+        line: format!("[Ctrl+S] Save installs the font set {name}. Then [u] uses the look."),
         more: None,
     }
 }
@@ -249,7 +250,7 @@ pub fn use_after_save(name: &str) -> Message {
 pub fn check_problem(text: &str, more: Option<&str>) -> Message {
     let fix = "[Alt+P] Problems shows the problem with its [f] Fix.";
     Message {
-        line: format!("Use waits for a problem to be fixed: {text}"),
+        line: format!("Use waits for you to fix a problem: {text}"),
         more: Some(match more {
             Some(more) => format!("{text} {more} {fix}"),
             None => format!("{text} {fix}"),
@@ -271,7 +272,7 @@ pub fn fonts_not_active(look: &str, n: usize) -> Message {
     Message {
         line,
         more: Some(format!(
-            "Use draws the look {look} only with fonts that the saved configuration activates. [f] Fix activates them in the draft, and [Ctrl+S] Save makes them active on the console."
+            "Use draws the look {look} only with fonts that the saved configuration activates. [f] Fix activates the fonts in the draft. Then [Ctrl+S] Save makes the fonts active on the console."
         )),
     }
 }
@@ -281,16 +282,16 @@ pub fn fonts_not_active(look: &str, n: usize) -> Message {
 pub fn asks_root(look: &str, n: usize) -> Message {
     let line = match n {
         1 => format!(
-            "1 font of the look {look} is active only in the draft, so vtium-config asks root to let the console try it."
+            "vtium-config asks root to let the console try the look {look}: 1 font is active only in the draft."
         ),
         n => format!(
-            "{n} fonts of the look {look} are active only in the draft, so vtium-config asks root to let the console try them."
+            "vtium-config asks root to let the console try the look {look}: {n} fonts are active only in the draft."
         ),
     };
     Message {
         line,
         more: Some(format!(
-            "The console draws only active fonts, unless root lets it try others. vtium-config runs sudo vtium-config apply, which may ask for your password, and root lets the console try the look {look} until Use ends. Nothing under /etc changes until [Ctrl+S] Save."
+            "The console draws only active fonts, unless root lets the console try others. vtium-config runs sudo vtium-config apply, which can ask for your password. Root then lets the console try the look {look} until Use ends. Nothing under /etc changes until [Ctrl+S] Save."
         )),
     }
 }
@@ -300,7 +301,7 @@ pub fn asks_root(look: &str, n: usize) -> Message {
 pub fn not_granted(look: &str, why: &str) -> Message {
     Message {
         line: format!(
-            "Root did not let the console try the look {look}, so nothing changed. [F1] says why."
+            "Nothing changed: root did not let the console try the look {look}. [F1] says why."
         ),
         more: Some(why.to_owned()),
     }
@@ -311,9 +312,9 @@ pub fn not_granted(look: &str, why: &str) -> Message {
 /// own folders.
 pub fn font_untrusted(look: &str, font: &str, check: &str, own: bool) -> Message {
     let line = if own {
-        format!("{font} is in your own folder, so Use cannot draw the look {look}. [F1] says more.")
+        format!("Use cannot draw the look {look}: {font} is in your own folder. [F1] says more.")
     } else {
-        format!("{font} fails the trust rule, so Use cannot draw the look {look}. [F1] says why.")
+        format!("Use cannot draw the look {look}: {font} fails the trust rule. [F1] says why.")
     };
     Message {
         line,
@@ -327,7 +328,7 @@ pub fn font_untrusted(look: &str, font: &str, check: &str, own: bool) -> Message
 pub fn devices(came: &[String], went: &[String]) -> Message {
     let (connected, disconnected) = (came.join(", "), went.join(", "));
     let line = match (came.is_empty(), went.is_empty()) {
-        (true, true) => "Read devices again: nothing came or went.".to_owned(),
+        (true, true) => "Read devices again: no device came or went.".to_owned(),
         (false, true) => format!("Read devices again: connected {connected}."),
         (true, false) => format!("Read devices again: disconnected {disconnected}."),
         (false, false) => {
@@ -371,8 +372,8 @@ pub const SYSTEM_FONT_TITLE: &str = "Install as a system font";
 /// and how to take the change back before then.
 pub fn system_font_save(n: usize) -> String {
     match n {
-        1 => "Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this change back before then.".to_owned(),
-        n => format!("Nothing is copied yet. [Ctrl+S] Save copies the {n} fonts with sudo, and [Ctrl+Z] takes this change back before then."),
+        1 => "Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before then, [Ctrl+Z] undoes the change.".to_owned(),
+        n => format!("Nothing is copied yet. [Ctrl+S] Save copies the {n} fonts with sudo. Before then, [Ctrl+Z] undoes the change."),
     }
 }
 
@@ -456,7 +457,7 @@ pub fn install_only(name: &str) -> Message {
 /// The line when the font is already installed with the same bytes.
 pub fn system_font_identical(target: &str) -> Message {
     Message {
-        line: format!("{target} already holds this font, so nothing needs doing."),
+        line: format!("Nothing to do: {target} already holds this font."),
         more: None,
     }
 }
@@ -464,7 +465,7 @@ pub fn system_font_identical(target: &str) -> Message {
 /// The line when the install of a system font failed, and why.
 pub fn system_font_failed(why: &str) -> Message {
     Message {
-        line: "The font was not installed. [F1] says why.".to_owned(),
+        line: "vtium-config did not install the font. [F1] says why.".to_owned(),
         more: Some(why.to_owned()),
     }
 }
@@ -482,7 +483,7 @@ pub const NO_GRANT: &str = "vtium-config cannot ask root to let the console try 
 /// Why Use cannot ask root to let the console try a font: the session
 /// does not say which VT the console runs on, as vtium says it in
 /// `XDG_VTNR`.
-pub const NO_VT: &str = "vtium-config cannot tell which VT the console runs on, because XDG_VTNR does not name one. [Ctrl+S] Save activates the fonts, and then [u] uses the look.";
+pub const NO_VT: &str = "vtium-config cannot tell which VT the console runs on: XDG_VTNR does not name a VT. [Ctrl+S] Save activates the fonts. Then [u] uses the look.";
 
 /// The line a macro's live run logs where vtium-config, run as root, lets
 /// the console try the font `font` itself.
@@ -492,21 +493,21 @@ pub fn granting_as_root(font: &str) -> String {
 
 /// Why root wrote no grant when sudo still asked for the password on the
 /// terminal handed back to it, as when the person gave none.
-pub const NO_PASSWORD: &str = "sudo did not get the password, so root wrote no grant.";
+pub const NO_PASSWORD: &str = "Root wrote no grant: sudo did not get the password.";
 
 /// Why root wrote no grant when the root step failed and printed nothing.
-pub const ROOT_SAID_NOTHING: &str =
-    "the root step failed and said nothing, so root wrote no grant.";
+pub const ROOT_SAID_NOTHING: &str = "Root wrote no grant: the root step failed and said nothing.";
 
-/// Why Flow's `p` cannot preview a path here: the loop has no root step.
-pub const NO_PREVIEW: &str = "vtium-config cannot ask root to preview a path here.";
+/// Why Flow's `p` cannot start a live trial of a route here: the loop has
+/// no root step.
+pub const NO_PREVIEW: &str = "vtium-config cannot ask root for a live trial of a route here.";
 
-/// Why nothing was previewed when the root step printed nothing.
-pub const PREVIEW_SAID_NOTHING: &str = "the root step said nothing, so nothing was previewed.";
+/// Why no live trial ran when the root step printed nothing.
+pub const PREVIEW_SAID_NOTHING: &str = "No live trial ran: the root step said nothing.";
 
-/// Why nothing was previewed when sudo still asked for the password on
-/// the terminal handed back to it, as when the person gave none.
-pub const PREVIEW_NO_PASSWORD: &str = "sudo did not get the password, so nothing was previewed.";
+/// Why no live trial ran when sudo still asked for the password on the
+/// terminal handed back to it, as when the person gave none.
+pub const PREVIEW_NO_PASSWORD: &str = "No live trial ran: sudo did not get the password.";
 
 /// The question before Use of the look `look` whose font set `set` names
 /// the fonts `fonts`, which this machine lacks: what is missing and in
