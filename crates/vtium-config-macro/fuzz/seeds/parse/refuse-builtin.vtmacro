@@ -1,6 +1,0 @@
-# The built-in font is always active, so Space on it changes nothing.
-Alt+N
-Expect At fonts
-Click "built-in"
-Space
-Expect At fonts
