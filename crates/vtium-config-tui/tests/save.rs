@@ -19,6 +19,7 @@ use std::ffi::OsString;
 use vtium_config_core::document::{Base, Change, Documents, Edit, Installed, OnDisk};
 use vtium_config_core::draft::{Accepts, After, Plan};
 use vtium_config_core::drafts::Session;
+use vtium_config_core::effect::{Offer, Parts};
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
@@ -171,6 +172,21 @@ fn takes_effect(shared: &Shared) -> Vec<String> {
     lines.get(after + 1..).expect("the last part").to_vec()
 }
 
+/// The review's lines on when an install of `parts` takes effect, each
+/// indented a column, as the review shows them: the system's files, saved
+/// through sudo, with the restart offered before saving.
+fn effect_lines(parts: Parts) -> Vec<String> {
+    vtium_config_core::effect::words::takes_effect(Parts {
+        system: true,
+        sudo: true,
+        offer: Offer::BeforeSaving,
+        ..parts
+    })
+    .into_iter()
+    .map(|line| format!(" {line}"))
+    .collect()
+}
+
 /// The map machine's document with an activation of a font, the batch
 /// file's change.
 fn activate(shared: &mut Shared) {
@@ -193,11 +209,10 @@ fn the_review_says_a_change_to_vtium_conf_applies_on_a_reload() {
     let shared = Machine::Map.shared();
     assert_eq!(
         takes_effect(&shared),
-        [
-            " Running vtiums reload the new vtium.conf.",
-            " Before saving, vtium-config offers a restart where a change needs one.",
-            " sudo asks for your password once.",
-        ]
+        effect_lines(Parts {
+            conf: true,
+            ..Parts::default()
+        })
     );
 }
 
@@ -216,10 +231,10 @@ fn the_review_says_an_activation_alone_applies_at_once() {
     activate(&mut shared);
     assert_eq!(
         takes_effect(&shared),
-        [
-            " What it activates or deactivates takes effect at once.",
-            " sudo asks for your password once.",
-        ]
+        effect_lines(Parts {
+            batch: true,
+            ..Parts::default()
+        })
     );
 }
 
@@ -231,12 +246,11 @@ fn the_review_says_when_each_part_of_a_mixed_save_applies() {
     activate(&mut shared);
     assert_eq!(
         takes_effect(&shared),
-        [
-            " Running vtiums reload the new vtium.conf.",
-            " What it activates or deactivates takes effect at once.",
-            " Before saving, vtium-config offers a restart where a change needs one.",
-            " sudo asks for your password once.",
-        ]
+        effect_lines(Parts {
+            conf: true,
+            batch: true,
+            ..Parts::default()
+        })
     );
 }
 
@@ -1278,7 +1292,13 @@ fn the_step_refuses_a_file_that_changed_on_disk_after_the_review() {
     };
     let done = privileged::step(&session, &name, &Plan::default(), &mut run);
     let why = done.expect_err("refused");
-    assert!(why.contains("changed after draft"), "{why}");
+    assert!(
+        why.contains(&vtium_config_core::words::changed_since_draft(
+            session.installed_path().display(),
+            &name
+        )),
+        "{why}"
+    );
     assert_eq!(ran, 0, "nothing reached sudo");
     let now = std::fs::read_to_string(session.installed_path()).expect("installed");
     assert_eq!(now, DISK);
@@ -1435,7 +1455,7 @@ fn a_save_whose_records_fail_after_the_install_is_saved_and_says_so() {
     };
     let path = session.installed_path();
     assert!(
-        why.starts_with(&format!("{} is installed, but ", path.display())),
+        why.starts_with(&vtium_config_core::words::unrecorded(path.display(), "")),
         "{why}"
     );
     assert!(saved.said.contains(why.as_str()), "{}", saved.said);

@@ -21,6 +21,7 @@ use ratatui_core::terminal::Frame;
 use vtium_config_core::document::{Base, Content, Document, Documents, InMemory, Installed};
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Command, Shared};
+use vtium_config_core::versions::revert::Lost;
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Size};
 use vtium_config_tui::changes::Against;
@@ -303,10 +304,18 @@ fn revert_asks_first_counting_what_is_lost_and_is_one_step() {
         keys(&mut app, &["Alt-F", "r"]);
         assert_eq!(app.node(), "any.question.confirm");
         let screen = text(&app);
-        assert!(
-            screen.contains("Drop every change since the last save? 1 change is lost:"),
-            "{screen}"
+        // the question and its count of 1 change, whatever each machine's
+        // change holds
+        let one = vtium_config_core::versions::words::lost(&Lost {
+            changes: 1,
+            ..Lost::default()
+        });
+        let asked = format!(
+            "{} {}:",
+            vtium_config_core::versions::words::REVERT_QUESTION,
+            one.trim_end_matches('.')
         );
+        assert!(screen.contains(&asked), "{screen}");
         keys(&mut app, &["y"]);
         let document = app.shared().document();
         assert_eq!(Some(document.text()), document.installed().text.as_deref());
