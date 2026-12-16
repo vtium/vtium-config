@@ -1,4 +1,4 @@
-//! The library (ADR-1403 D8): looks, heads and rules the user keeps
+//! The library (ADR-1403 D8): looks, display groups and rules the user keeps
 //! outside any draft, in `library.conf`, written in vtium.conf's section
 //! syntax so one parser reads a node in the library and in a draft. A node
 //! is copied when it moves, either way, through the section writer, so the
@@ -121,8 +121,8 @@ pub fn differs(draft: &str, library: &str, of: Of<'_>) -> bool {
     }
 }
 
-/// The library's nodes, one line each: `look NAME`, `head NAME`, and
-/// `rule N` with the rule's line.
+/// The library's nodes, one line each: `look NAME`, `display-group NAME`,
+/// and `rule N` with the rule's line.
 pub fn list(library: &str) -> Vec<String> {
     let config = config(library).unwrap_or_default();
     let mut out: Vec<String> = config
@@ -173,25 +173,28 @@ mod tests {
     // on a head's own keyboard")
     #[test]
     fn a_head_is_copied_with_its_vts_and_switch_on_enter() {
-        let draft = "version = 1\n[head desk]\nconsoles = 2\nvt = 3 4\nswitch-on-enter = yes\n[rules]\ndisplay * -> desk\n";
+        let draft = "version = 1\n[display-group desk]\nconsoles = 2\nvt = 3 4\nswitch-on-enter = yes\n[rules]\ndisplay * -> desk\n";
         let library = copy(draft, "", Of::Head("desk")).unwrap();
         assert_eq!(
             library,
-            "version = 1\n\n[head desk]\nconsoles = 2\nvt = 3 4\nswitch-on-enter = yes\n"
+            "version = 1\n\n[display-group desk]\nconsoles = 2\nvt = 3 4\nswitch-on-enter = yes\n"
         );
         assert!(!differs(draft, &library, Of::Head("desk")));
         // pulled back into a draft whose head sets neither key
-        let bare = "version = 1\n[head desk]\nconsoles = 2\n[rules]\ndisplay * -> desk\n";
+        let bare = "version = 1\n[display-group desk]\nconsoles = 2\n[rules]\ndisplay * -> desk\n";
         assert!(differs(bare, &library, Of::Head("desk")));
         // a key the head lacks goes in below its heading
         let pulled = copy(&library, bare, Of::Head("desk")).unwrap();
         assert_eq!(
             pulled,
-            "version = 1\n[head desk]\nvt = 3 4\nswitch-on-enter = yes\nconsoles = 2\n[rules]\ndisplay * -> desk\n"
+            "version = 1\n[display-group desk]\nvt = 3 4\nswitch-on-enter = yes\nconsoles = 2\n[rules]\ndisplay * -> desk\n"
         );
         assert!(!differs(draft, &pulled, Of::Head("desk")));
         // and a head that sets neither takes both out of the library's
         let cleared = copy(bare, &library, Of::Head("desk")).unwrap();
-        assert_eq!(cleared, "version = 1\n\n[head desk]\nconsoles = 2\n");
+        assert_eq!(
+            cleared,
+            "version = 1\n\n[display-group desk]\nconsoles = 2\n"
+        );
     }
 }

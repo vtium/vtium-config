@@ -7,12 +7,12 @@ const OFFERED: [&str; 13] = [
     "dir",
     "key",
     "look",
-    "head",
+    "display-group",
     "rule",
     "draft",
     "frit",
     "library-look",
-    "library-head",
+    "library-display-group",
     "library-rule",
     "shell",
     "choice",
@@ -42,7 +42,7 @@ fn scratch(name: &str) -> (crate::scratch::Scratch, Sources) {
     std::fs::create_dir_all(store.drafts_dir()).unwrap();
     std::fs::write(
         store.draft_path("desk").unwrap(),
-        "version = 1\n[rules]\ndisplay * -> main\ninput * -> main\n\n[look alpha-look]\nfont-size = 11\n\n[look beta-look]\nfont-size = 14\n\n[head main]\nlook = alpha-look\n",
+        "version = 1\n[rules]\ndisplay * -> main\ninput * -> main\n\n[look alpha-look]\nfont-size = 11\n\n[look beta-look]\nfont-size = 14\n\n[display-group main]\nlook = alpha-look\n",
     )
     .unwrap();
     std::fs::write(store.draft_path("spare").unwrap(), "version = 1\n").unwrap();
@@ -94,9 +94,15 @@ fn the_root_offers_the_commands_a_person_types() {
 #[test]
 fn a_three_level_path_reaches_its_leaf() {
     let (_dir, s) = scratch("complete-path");
-    assert_eq!(offered("library take ", &s), ["look", "head", "rule"]);
+    assert_eq!(
+        offered("library take ", &s),
+        ["look", "display-group", "rule"]
+    );
     assert_eq!(offered("library take look ", &s), ["kept-look"]);
-    assert_eq!(offered("help library take ", &s), ["look", "head", "rule"]);
+    assert_eq!(
+        offered("help library take ", &s),
+        ["look", "display-group", "rule"]
+    );
 }
 
 /// A look's name comes from the current draft, after the command's words
@@ -106,10 +112,10 @@ fn a_look_s_name_comes_from_the_current_draft() {
     let (_dir, s) = scratch("complete-look");
     assert_eq!(offered("look set ", &s), ["alpha-look", "beta-look"]);
     assert_eq!(
-        offered("head set main --look ", &s),
+        offered("display-group set main --look ", &s),
         ["alpha-look", "beta-look"]
     );
-    assert_eq!(offered("head rm ", &s), ["main"]);
+    assert_eq!(offered("display-group rm ", &s), ["main"]);
     assert_eq!(offered("rule rm ", &s), ["1", "2"]);
     assert_eq!(offered("draft switch ", &s), ["desk", "spare"]);
     assert_eq!(
@@ -118,7 +124,10 @@ fn a_look_s_name_comes_from_the_current_draft() {
     );
     assert_eq!(offered("use-frit ", &s), ["mono-set"]);
     assert_eq!(offered("completion ", &s), ["zsh", "bash", "fish"]);
-    assert_eq!(offered("head set main --isolated ", &s), ["yes", "no"]);
+    assert_eq!(
+        offered("display-group set main --isolated ", &s),
+        ["yes", "no"]
+    );
 }
 
 /// The options read before the command take their value, so the command
