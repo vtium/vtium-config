@@ -17,8 +17,8 @@
                      │                 ROUTE is empty, says that there is nothing to clear.         
                      │   [Up]          Moves to the box above.                                      
                      │   [Down]        Moves to the box below.                                      
-                     │   [Left]        Moves to the box before, and on to the line before.          
-                     │   [Right]       Moves to the box after, and on to the next line.             
+                     │   [Left]        Moves to the previous box, continuing on the previous line.  
+                     │   [Right]       Moves to the next box, continuing on the next line.          
                      │   [Home]        Goes to the first box.                                       
                      │   [End]         Goes to the last box.                                        
                      │   [PgUp]        Scrolls up by a window.                                      
@@ -131,8 +131,8 @@
                      │                 ROUTE is empty, says that there is nothing to clear.         
                      │   [Up]          Moves to the box above.                                      
                      │   [Down]        Moves to the box below.                                      
-                     │   [Left]        Moves to the box before, and on to the line before.          
-                     │   [Right]       Moves to the box after, and on to the next line.             
+                     │   [Left]        Moves to the previous box, continuing on the previous line.  
+                     │   [Right]       Moves to the next box, continuing on the next line.          
                      │   [Home]        Goes to the first box.                                       
                      │   [End]         Goes to the last box.                                        
                      │   [PgUp]        Scrolls up by a window.                                      

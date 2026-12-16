@@ -14,14 +14,14 @@
   Commands           │            Among the font sets, opens the form for a new font set.           
   About              │            Add a look.                                                       
                      │            On the command line: vtium-config look add                        
-                     │            Make a font set from fonts, in your draft.                        
+                     │            Create a font set in your draft from the specified fonts.         
                      │            On the command line: vtium-config new-frit                        
                      │   [r]      On a look of your own, asks whether to remove it. On a built-in   
                      │            look, says that it stays. On a font set, marks it for removal at  
                      │            the next save, or takes the mark back.                            
                      │            Delete a look.                                                    
                      │            On the command line: vtium-config look rm                         
-                     │            Remove a font set, in your draft.                                 
+                     │            Remove a font set from your draft.                                
                      │            On the command line: vtium-config remove-frit                     
                      │   [e]      On a font set of your own, opens the font set's form, filled in   
                      │            with its roles from its file. [Enter] on the form's last row      
@@ -79,11 +79,11 @@
                   │            form for a new font set.                         
                   │            Add a look.                                      
                   │            On the command line: vtium-config look add       
-                  │            Make a font set from fonts, in your draft.       
+                  │            Create a font set in your draft from the         
+                  │            specified fonts.                                 
                   │            On the command line: vtium-config new-frit       
                   │   [r]      On a look of your own, asks whether to remove    
                   │            it. On a built-in look, says that it stays. On a 
-                  │            font set, marks it for removal at the next save, 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -107,8 +107,8 @@
 ................................................................................
 ................................................................................
 ................................................................................
-......................bbb.......................................................
 ................................................................................
+......................bbb.......................................................
 ................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
@@ -128,14 +128,14 @@
   Commands           │            Among the font sets, opens the form for a new font set.           
   About              │            Add a look.                                                       
                      │            On the command line: vtium-config look add                        
-                     │            Make a font set from fonts, in your draft.                        
+                     │            Create a font set in your draft from the specified fonts.         
                      │            On the command line: vtium-config new-frit                        
                      │   [r]      On a look of your own, asks whether to remove it. On a built-in   
                      │            look, says that it stays. On a font set, marks it for removal at  
                      │            the next save, or takes the mark back.                            
                      │            Delete a look.                                                    
                      │            On the command line: vtium-config look rm                         
-                     │            Remove a font set, in your draft.                                 
+                     │            Remove a font set from your draft.                                
                      │            On the command line: vtium-config remove-frit                     
                      │   [e]      On a font set of your own, opens the font set's form, filled in   
                      │            with its roles from its file. [Enter] on the form's last row      
@@ -193,11 +193,11 @@
                   │            form for a new font set.                         
                   │            Add a look.                                      
                   │            On the command line: vtium-config look add       
-                  │            Make a font set from fonts, in your draft.       
+                  │            Create a font set in your draft from the         
+                  │            specified fonts.                                 
                   │            On the command line: vtium-config new-frit       
                   │   [r]      On a look of your own, asks whether to remove    
                   │            it. On a built-in look, says that it stays. On a 
-                  │            font set, marks it for removal at the next save, 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -221,8 +221,8 @@
 ................................................................................
 ................................................................................
 ................................................................................
-......................bbb.......................................................
 ................................................................................
+......................bbb.......................................................
 ................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
