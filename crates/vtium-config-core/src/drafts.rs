@@ -1402,7 +1402,7 @@ mod tests {
     // check finds no problem and exits 0
     #[test]
     fn a_line_a_passed_check_logs_is_a_note_and_not_a_problem() {
-        let log = "The font helper runs without its landlock domain, because this kernel was built without landlock. A seccomp filter refuses in its place the file, signal and tracing calls that the domain refuses.";
+        let log = "The font helper runs without its landlock domain, because this kernel was built without landlock. In place of the landlock domain, a seccomp filter refuses the calls for files, signals and ptrace that the domain refuses.";
         let note = "/d/demo.conf: vtium starts with this file as written and shows no notice.";
         let passed = Checked::of(Verdict::Passed, vec![log.to_owned()], vec![note.to_owned()]);
         assert!(passed.problems.is_empty(), "{:?}", passed.problems);

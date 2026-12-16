@@ -2,3 +2,4 @@
 help-help	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 help-mouse	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 help-settings	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+help-flow	unapproved since 2026-12-16: the Flow topic's first line says NEW ROUTE where it said NEW PATH, after ADR-1403's interface tree took the Flow tab's label (ADR-1520)

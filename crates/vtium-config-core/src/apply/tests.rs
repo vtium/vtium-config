@@ -94,9 +94,10 @@ fn a_new_line_that_vtium_ignores_is_refused() {
     let path = base.join("batch.conf");
     let refused = check_batch(b"# a comment\nfonts/x.ttf\n", &path, &[]).unwrap_err();
     assert!(
-        refused.ends_with(
-            "batch.conf:2: This line does not hold an absolute path, one that starts with /. Because of this, vtium ignores the line."
-        ),
+        refused.ends_with(&format!(
+            "batch.conf:2: vtium ignores this line. {}.",
+            vtium_settings::batch::words::LINE_NOT_ABSOLUTE
+        )),
         "{refused}"
     );
 }
@@ -125,7 +126,8 @@ fn a_new_line_past_the_named_ones_is_refused() {
     let line = 71;
     assert!(
         refused.contains(&format!(
-            "batch.conf:{line}: This line does not hold an absolute path"
+            "batch.conf:{line}: vtium ignores this line. {}",
+            vtium_settings::batch::words::LINE_NOT_ABSOLUTE
         )),
         "{refused}"
     );
@@ -730,10 +732,7 @@ fn a_frits_directory_reached_through_a_link_in_an_open_folder_is_refused() {
         .to_string();
     assert_eq!(
         why,
-        format!(
-            "{} is not a regular file, so it cannot be replaced",
-            path.join("link.vtfrit").display()
-        )
+        vtium_settings::words::not_replaceable(path.join("link.vtfrit").display())
     );
     assert!(base.join("real/fonts/link.vtfrit").is_symlink());
     assert_eq!(

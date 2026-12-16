@@ -273,7 +273,11 @@ fn the_parser_refuses_each_step_that_checks_with_its_line() {
 #[test]
 fn the_refusal_says_a_check_belongs_in_an_acceptance_test_case() {
     let message = words::check_in_a_case("Expect Saved");
-    assert!(message.starts_with("Expect Saved "), "{message}");
+    assert!(
+        message.starts_with("Expect Saved is an expected result."),
+        "{message}"
+    );
+    assert!(!message.contains("check"), "{message}");
     assert!(message.contains("acceptance test case"), "{message}");
     assert!(message.contains("Expect At"), "{message}");
 }

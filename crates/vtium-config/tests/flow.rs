@@ -40,7 +40,8 @@ fn stand_in() -> String {
     checker::CHECKER.replace(
         says,
         &format!(
-            "{says}    echo \"$file:$n: Because of this error, vtium ignores this line.\" >&2\n"
+            "{says}    echo \"$file:$n: {}\" >&2\n",
+            vtium_settings::Drops::Line
         ),
     )
 }
@@ -254,10 +255,13 @@ fn an_unfinished_draft_is_written_and_the_command_exits_0() {
     f.desk();
     let ran = f.run(&["set", "font-name", "BAD"]);
     assert_eq!(
-        (ran.status, ran.out.as_str()),
+        (ran.status, ran.out),
         (
             0,
-            "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:3: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:3: Because of this error, vtium ignores this line.\ndraft desk: 1 line added · 1 problem\n"
+            format!(
+                "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:3: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:3: {}\ndraft desk: 1 line added · 1 problem\n",
+                vtium_settings::Drops::Line
+            )
         )
     );
     // the line editor adds a new key after the last top-level line
@@ -770,10 +774,13 @@ fn edit_installs_nothing_when_the_editor_adds_a_bad_line() {
     c.env("EDITOR", &editor);
     let ran = f.run_with(c, "n\n");
     assert_eq!(
-        (ran.status, ran.out.as_str(), ran.err.as_str()),
+        (ran.status, ran.out, ran.err.as_str()),
         (
             1,
-            "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: Because of this error, vtium ignores this line.\nThe check found problems. Edit again? [y/N] ",
+            format!(
+                "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\nThe check found problems. Edit again? [y/N] ",
+                vtium_settings::Drops::Line
+            ),
             "vtium-config: nothing installed: the check found problems in draft desk. The draft keeps your changes.\n"
         )
     );

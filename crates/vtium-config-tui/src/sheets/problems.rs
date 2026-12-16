@@ -575,7 +575,7 @@ mod tests {
     /// columns, and no line is wider than the screen.
     #[test]
     fn a_long_problem_wraps_whole_at_100_and_at_80_columns() {
-        let long = "/etc/vtium/vtium.conf: vtium's drawing process cannot read this file, so it starts without the file's settings. The drawing process runs as the account vtium, and the file's mode 0600 does not let that account read it. Run `chmod 644 /etc/vtium/vtium.conf` to let every account read the file.";
+        let long = "/etc/vtium/vtium.conf: vtium's drawing process cannot read this file, so vtium starts without the settings of this file. The drawing process runs as the account vtium, and the file's mode 0600 does not let that account read the file. Run `chmod 644 /etc/vtium/vtium.conf` to let every account read the file.";
         let list = Problems::new(vec![problem(true, "vtium.conf", long)]);
         for width in [100u16, 80] {
             let area = Rect::new(0, 0, width, 30);

@@ -3,7 +3,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Help                │ Flow  lines 1 to 24 of 34  [PgUp] [PgDn]                                     
                      │                                                                              
-  Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
+  Fonts              │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS                             
   Effects            │                                                                              
   Looks              │   [Space]       Picks the highlighted part into NEW ROUTE, or takes it out.  
   Flow               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
@@ -65,7 +65,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Help             │ Flow  lines 1 to 19 of 47  [PgUp] [PgDn]                    
                   │                                                             
-  Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
+  Fonts           │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS            
   Effects         │                                                             
   Looks           │   [Space]       Picks the highlighted part into NEW ROUTE,  
   Flow            │                 or takes it out.                            
@@ -117,7 +117,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Help                │ Flow  lines 1 to 24 of 34  [PgUp] [PgDn]                                     
                      │                                                                              
-  Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
+  Fonts              │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS                             
   Effects            │                                                                              
   Looks              │   [Space]       Picks the highlighted part into NEW ROUTE, or takes it out.  
   Flow               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
@@ -179,7 +179,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Help             │ Flow  lines 1 to 19 of 47  [PgUp] [PgDn]                    
                   │                                                             
-  Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
+  Fonts           │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS            
   Effects         │                                                             
   Looks           │   [Space]       Picks the highlighted part into NEW ROUTE,  
   Flow            │                 or takes it out.                            

@@ -302,11 +302,11 @@ pub fn check(shared: &Shared) -> crate::drafts::Checked {
         let family = font.named.strip_prefix("font:");
         match (&font.state, &font.path, family) {
             (State::NotActive, Some(path), Some(family)) => problems.push(format!(
-                "Font set {set} needs the font {family}, and its file {} is not active, so vtium treats the font as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.", // not on screen: the fixture's stand-in for a machine
+                "Font set {set} needs the font {family}, and the font file {} is not active. vtium treats the font as missing and draws its characters from the next font in the font set. A font is active while {batch} lists the path of the font file. To activate the font, press [Space] on it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then install the change.", // not on screen: the fixture's stand-in for a machine
                 path.display()
             )),
             (State::NotActive, Some(path), None) => problems.push(format!(
-                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active, so vtium treats it as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.", // not on screen: the fixture's stand-in for a machine
+                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active. vtium treats the font as missing and draws its characters from the next font in the font set. A font is active while {batch} lists the path of the font file. To activate the font, press [Space] on it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then install the change.", // not on screen: the fixture's stand-in for a machine
                 path.display()
             )),
             (State::Missing, None, Some(family)) => {

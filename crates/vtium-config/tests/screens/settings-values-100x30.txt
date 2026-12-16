@@ -25,6 +25,6 @@
                                      │   text-direction       │ ○ single           │    default
                                      │ Syllables with vowel si└────────────────────┘nts
                                      │   cluster-width          double                  default
-  cluster-width: how many character cells a syllable takes when it has a spacing vowel sign or a v…
+  cluster-width: how many character cells a syllable takes in Tamil, Devanagari and other scripts …
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit

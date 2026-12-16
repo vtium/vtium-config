@@ -82,7 +82,7 @@ mod tests {
         Used { fonts }
     }
 
-    const NOT_ACTIVE: &str = "Font set cullet-mono needs the font Noto Color Emoji, and its file /usr/share/fonts/noto/NotoColorEmoji.ttf is not active, so vtium treats the font as missing.";
+    const NOT_ACTIVE: &str = "Font set cullet-mono needs the font Noto Color Emoji, and the font file /usr/share/fonts/noto/NotoColorEmoji.ttf is not active. vtium treats the font as missing and draws its characters from the next font in the font set.";
 
     #[test]
     fn a_line_on_a_file_the_document_activates_is_answered() {

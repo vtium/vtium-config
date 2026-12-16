@@ -21,7 +21,7 @@ On the Fonts tab the search matches a font's family and its file name. The tab l
        Regular  cullet-mono.otf   ● active                    │ covers  Latin, Greek, Cyrillic
      ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ sizes   any
        Regular  DejaVuSansMono.t… ● active                    │ state   ● active
- ▾ Not installed                  a font set names it         │ trust   trusted
+ ▾ Not installed                  named by a font set         │ trust   trusted
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ set by  the vtium-fonts package ac…
   ─────────────────────────────────────────────────────────── │ used by My-Look, Evening
  ▸ Active fonts                   2 fonts                     │
@@ -53,7 +53,7 @@ When nothing matches, the list says so in one line and says how to go on.
  Show: All fonts ▾ · matching $vga               0 of 6 fonts │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
  No font's family or file name matches $vga.                  │ A filter other than All fonts
- [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font
+ [Backspace] edits the pattern. [Esc] clears it.              │ leaves out each font the font
                                                               │ helper has not described.
                                                               │
                                                               │ [Enter] lists the filters
@@ -128,8 +128,8 @@ Where nothing in front offers a search, such as the Flow page, a card or a sheet
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
  ┃ by its connector ┃         │ look My-Look · VT 1          │  ┆        │ id 0001:0001           │
@@ -144,7 +144,7 @@ Where nothing in front offers a search, such as the Flow page, a card or a sheet
 
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ter-u16n.otb           Fonts › Bitmap › OpenType bitma… ○ not active
  term                   Settings › Session and terminal  xterm-vtium, default
@@ -210,28 +210,28 @@ F1 opens help for the highlighted line in a sheet over the screen. A line that t
  │ then below a divider Active fonts, every font the configuration presents to vtium by family    │
  │ and style, each with where its activation comes from, with a preview of the highlighted font   │
  │                                                                                                │
- │   [Space]  On a family, activates every file of it that passes the trust rule, or deactivates  │
- │            them where they are all active, as one change. On a style, activates its file, or   │
- │            deactivates it where it is active. Deactivating asks first when a look uses it. On  │
- │            a family or a style of your own, asks whether to install every file of it that is   │
- │            not installed yet as a system font and activate it, as one change. Under Active     │
- │            fonts, deactivates the style or the family in the same way, as one change, so it    │
+ │   [Space]  On a family, activates every file of the family that passes the trust rule, as one  │
+ │            change. Where all those files are active, deactivates them as one change. On a      │
+ │            style, activates the style's file, or deactivates the file where it is active. A    │
+ │            deactivation asks first when a look uses the font. On a family or a style of your   │
+ │            own, asks whether to install each of its files that is not a system font yet. The   │
+ │            install also activates those files, as one change. Under Active fonts, deactivates  │
+ │            the style or the family in the same way, as one change, so the style or family      │
  │            leaves the list. On bitmap or outline, on a class and on Active fonts itself, does  │
- │            nothing, since a whole group is too wide to activate, and the action bar does not   │
- │            offer it there.                                                                     │
- │   [A]      Activates the fonts the configuration uses that are installed and trusted but not   │
-┌│            active, as one change, which Undo takes back and Save makes real. Says what it      │
-││            activated.                                                                          │
-││   [Enter]  On the filter line, shows the filters as a list. On bitmap or outline, a class, a   │
-││            family or Active fonts, opens it to show what is in it, or closes it where it is    │
-││            open. On a style or another font, opens its detail: its files, what it covers, its  │
-││            sizes, its trust mark and the looks that use it. On Activate needed fonts,          │
-││            activates them as [A] does.                                                         │
-││   [Right]  Opens the highlighted bitmap or outline, class, family or Active fonts, and on an   │
-││            open one moves to its first row.                                                    │
+ │            nothing. A whole group is too wide to activate, and the action bar does not offer   │
+ │            [Space] there.                                                                      │
+┌│            Let vtium use a font, color scheme, color map, shader or pointer theme.             │
+││            On the command line: vtium-config activate                                          │
+││            Deactivate a resource, so that vtium does not use it.                               │
+││            On the command line: vtium-config deactivate                                        │
+││   [A]      Activates, as one change, the fonts that the configuration uses and that are        │
+││            installed and trusted but not active. Undo takes the change back, and Save makes it │
+││            real. Says what it activated.                                                       │
+││            Let vtium use a font, color scheme, color map, shader or pointer theme.             │
+││            On the command line: vtium-config activate                                          │
 └└────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit
+ [Esc] Close  [Ctrl+F] Find                                                                [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
@@ -243,34 +243,34 @@ Alt+H opens Help. The topics sit at the left, the six tabs first, and the right 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 44  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 68  [PgUp] [PgDn]
                      │
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font
-  Looks              │ with its active mark and trust mark, with a preview of the highlighted font
-  Flow               │
-  Settings           │   [Space]  On a family, activates every file of it that passes the trust
-  Help               │            rule, or deactivates them where they are all active, as one
-  Menus and Save     │            change. On a style, activates its file, or deactivates it where
-  Mouse              │            it is active. Deactivating asks first when a look uses it. On
-  Commands           │            bitmap or outline and on a class, does nothing, since a whole
-  About              │            group is too wide to activate, and the action bar does not offer
-                     │            it there.
-                     │   [A]      Activates the fonts the configuration uses that are installed and
-                     │            trusted but not active, as one change, which Undo takes back and
-                     │            Save makes real. Says what it activated.
-                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or
-                     │            outline, a class or a family, opens it to show what is in it, or
-                     │            closes it where it is open. On a style or another font, opens its
-                     │            detail: its files, what it covers, its sizes, its trust mark and
-                     │            the looks that use it. On Activate needed fonts, activates them
-                     │            as [A] does.
-                     │   [Right]  Opens the highlighted bitmap or outline, class or family, and on
-                     │            an open one moves to its first row.
-                     │   [Left]   Closes the highlighted bitmap or outline, class or family where
-                     │            it is open, else the one the highlighted row is in, and moves to
+  Looks              │ with its active mark and trust mark, then below a divider Active fonts,
+  Flow               │ every font the configuration presents to vtium by family and style, each
+  Settings           │ with where its activation comes from, with a preview of the highlighted font
+  Help               │
+  Menus and Save     │   [Space]  On a family, activates every file of the family that passes the
+  Mouse              │            trust rule, as one change. Where all those files are active,
+  Commands           │            deactivates them as one change. On a style, activates the style's
+  About              │            file, or deactivates the file where it is active. A deactivation
+                     │            asks first when a look uses the font. On a family or a style of
+                     │            your own, asks whether to install each of its files that is not a
+                     │            system font yet. The install also activates those files, as one
+                     │            change. Under Active fonts, deactivates the style or the family
+                     │            in the same way, as one change, so the style or family leaves the
+                     │            list. On bitmap or outline, on a class and on Active fonts
+                     │            itself, does nothing. A whole group is too wide to activate, and
+                     │            the action bar does not offer [Space] there.
+                     │            Let vtium use a font, color scheme, color map, shader or pointer
+                     │            theme.
+                     │            On the command line: vtium-config activate
+                     │            Deactivate a resource, so that vtium does not use it.
+                     │            On the command line: vtium-config deactivate
+                     │   [A]      Activates, as one change, the fonts that the configuration uses
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 5, `Fonts`.*
@@ -394,8 +394,8 @@ About shows vtium-config's name and version, and what it sets up.
  Help                │ About
                      │
   Fonts              │ vtium-config 0.1.0-alpha.12
-  Effects            │ vtium-config sets up the vtium console: its fonts and frits, its settings
-  Looks              │ and heads, checked before they are saved.
+  Effects            │ vtium-config sets up the vtium console: its fonts, font sets, settings and
+  Looks              │ display groups. vtium-config checks each change before it saves the change.
   Flow               │
   Settings           │
   Help               │
@@ -428,36 +428,36 @@ Help answers Ctrl+F too. The search matches each topic's lines, and the left pan
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  6 lines match  lines 1 to 23 of 30  [PgUp] [PgDn]
+ Help                │ Fonts  7 lines match  lines 1 to 23 of 48  [PgUp] [PgDn]
                      │
-  Fonts            6 │ The Fonts tab: a line of filters, then the fonts found on this system as a
+  Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,
-  Commands         5 │ every font the configuration presents to vtium by family and style, each
+  Commands         3 │ every font the configuration presents to vtium by family and style, each
                      │ with where its activation comes from, with a preview of the highlighted font
-                     │   [Space]  On a family, activates every file of it that passes the trust
-                     │            rule, or deactivates them where they are all active, as one
-                     │            change. On a style, activates its file, or deactivates it where
-                     │            it is active. Deactivating asks first when a look uses it. On a
-                     │            family or a style of your own, asks whether to install every file
-                     │            of it that is not installed yet as a system font and activate it,
-                     │            as one change. Under Active fonts, deactivates the style or the
-                     │            family in the same way, as one change, so it leaves the list. On
-                     │            bitmap or outline, on a class and on Active fonts itself, does
-                     │            nothing, since a whole group is too wide to activate, and the
-                     │            action bar does not offer it there.
-                     │   [A]      Activates the fonts the configuration uses that are installed and
-                     │            trusted but not active, as one change, which Undo takes back and
-                     │            Save makes real. Says what it activated.
-                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or
-                     │            outline, a class, a family or Active fonts, opens it to show what
-                     │            is in it, or closes it where it is open. On a style or another
-                     │            font, opens its detail: its files, what it covers, its sizes, its
+                     │   [Space]  On a family, activates every file of the family that passes the
+                     │            trust rule, as one change. Where all those files are active,
+                     │            deactivates them as one change. On a style, activates the style's
+                     │            file, or deactivates the file where it is active. A deactivation
+                     │            asks first when a look uses the font. On a family or a style of
+                     │            your own, asks whether to install each of its files that is not a
+                     │            system font yet. The install also activates those files, as one
+                     │            change. Under Active fonts, deactivates the style or the family
+                     │            in the same way, as one change, so the style or family leaves the
+                     │            list. On bitmap or outline, on a class and on Active fonts
+                     │            itself, does nothing. A whole group is too wide to activate, and
+                     │            the action bar does not offer [Space] there.
+                     │            Let vtium use a font, color scheme, color map, shader or pointer
+                     │            theme.
+                     │            On the command line: vtium-config activate
+                     │            Deactivate a resource, so that vtium does not use it.
+                     │            On the command line: vtium-config deactivate
+                     │   [A]      Activates, as one change, the fonts that the configuration uses
  ? *activ_                                           ^start  $end  *anywhere · case ignored · topic
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 5, `Fonts  6`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 5, `Fonts  7`.*
 
 Where it leaves you: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 4 problems`. History lists four versions.

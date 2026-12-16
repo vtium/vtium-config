@@ -54,7 +54,7 @@ echo "conf $mode" >> "$log"
 case "$mode" in
   *[4567]) exit 0 ;;
 esac
-echo "$file: vtium's drawing process could not read this file once it is installed. The drawing process runs as the account vtium, and the file's mode 0$mode does not let that account read it. Install the file with mode 644 so that every account can read it." >&2
+echo "$file: after the install, vtium's drawing process could not read this file. The drawing process runs as the account vtium, and the file's mode 0$mode does not let that account read the file. Install the file with mode 644, so that every account can read the file." >&2
 exit 1
 "#;
 

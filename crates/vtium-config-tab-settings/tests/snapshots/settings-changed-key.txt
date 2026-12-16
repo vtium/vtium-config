@@ -26,7 +26,7 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with a blinking block cu… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that b… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                           │                                                     
                           │                                                     
                           │                                                     
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a… 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with a blinking block cu… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that b… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                           │                                                     
                           │                                                     
                           │                                                     
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a… 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --

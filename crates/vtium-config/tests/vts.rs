@@ -170,7 +170,7 @@ impl Machine {
                     return Ok((
                         false,
                         format!(
-                            "vtium console {words}: this needs root, because it changes systemd units. For example: sudo vtium console {words}\n"
+                            "vtium console {words}: this command needs root, because the command changes systemd units. For example: sudo vtium console {words}\n"
                         ),
                     ));
                 }
@@ -184,7 +184,7 @@ impl Machine {
                     return Ok((
                         false,
                         format!(
-                            "vtium console {words}: VT {n} has a {holder}. vtium is not enabled on VT {n}, so that it never takes the VT or the display away. Give vtium another VT.\n"
+                            "vtium console {words}: VT {n} has a {holder}. vtium console does not enable vtium on VT {n}, because vtium must never take the VT or the display away. Give vtium another VT.\n"
                         ),
                     ));
                 }
@@ -201,7 +201,7 @@ impl Machine {
                 Ok((
                     true,
                     format!(
-                        "vtium is enabled in {} on VT {n}. systemd starts it there at the next boot. To start it now, run systemctl start {}.service; that ends every session on VT {n}.\n",
+                        "vtium is enabled in {} on VT {n}. systemd starts vtium there at the next boot. To start vtium now, run systemctl start {}.service. That command ends every session on VT {n}.\n",
                         mode_words(mode),
                         mode.unit(n)
                     ),
@@ -337,7 +337,7 @@ fn a_vt_a_head_names_where_vtium_is_not_enabled_is_enabled_and_started_after_a_y
     // vtium console's own words reach the person
     assert!(
         out.contains(
-            "vtium is enabled in direct mode on VT 12. systemd starts it there at the next boot."
+            "vtium is enabled in direct mode on VT 12. systemd starts vtium there at the next boot."
         ),
         "{out}"
     );
@@ -393,7 +393,7 @@ fn vtium_console_s_refusal_is_shown_and_the_head_s_vt_named() {
     let conf = CONF.replace("vt = 12", "vt = 7");
     let (out, _, outcome) = reach(&conf, &mut m, Some(false));
     assert!(
-        out.contains("vtium console enable --direct 7: VT 7 has a graphical session of aaron (sddm, wayland). vtium is not enabled on VT 7"),
+        out.contains("vtium console enable --direct 7: VT 7 has a graphical session of aaron (sddm, wayland). vtium console does not enable vtium on VT 7"),
         "{out}"
     );
     assert!(
@@ -576,7 +576,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
 #[test]
 fn the_real_status_table_reads_as_vtium_console_lays_it_out() {
     let text = "On a VT with no link of its own, logind starts vtium: autovt@.service links to vtium@.service.
-The display manager is sddm.service (/etc/systemd/system/display-manager.service links to it).
+The display manager is sddm.service (/etc/systemd/system/display-manager.service links to sddm.service).
 VT  at boot                                     when switched to  running
 1   getty@tty1, display manager (sddm.service)  -                 -
 2   vtium@tty2, getty to restore                vtium@tty2        vtium@tty2

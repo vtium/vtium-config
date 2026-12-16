@@ -73,11 +73,11 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
      it. To fix the problem, give the file and each folder above it to root. Remove write access for
      all other users.
    cullet-mono.vtfrit line 1                                                                [f] Fix
-     The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vtium treats it as missing and
-     draws its characters from the next font in the set. A font is active while
-     /etc/vtium/batch.conf lists the file's path. To activate it, press Space on it in
-     vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the
-     change.
+     The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium treats the font as missing and
+     draws its characters from the next font in the font set. A font is active while
+     /etc/vtium/batch.conf lists the path of the font file. To activate the font, press [Space] on
+     it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then
+     install the change.
    vtium.conf                                                                               [f] Fix
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
      installed. To install a font that a font set needs, see
@@ -335,7 +335,7 @@ vtium-config is designed for a terminal of 100×30, the size of most screens in 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help      4 problems
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ My-Look                used by the terminal console
+ Looks                    │ My-Look    The display group console uses this look
    default · built in     │
    vt-console · built in  │ Font set       cullet-mono
    builtin · built in     │ Size           10 pt
@@ -345,7 +345,7 @@ vtium-config is designed for a terminal of 100×30, the size of most screens in 
    cullet-mono · 1 font … │ Smallest cell  any
    latin1                 │ Fonts          ○ 1 font missing, 2 not active
    minspec-16             │                [Enter] says which and why
-   proof                  │ ┌ as the console draws it ────────────────────────┐
+   proof                  │ ┌ drawn in the console's current font ────────────┐
    tiny5                  │ │user@desk:~/notes$ ls -l                         │
  Color schemes            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
    legacy                 │ │-rw-r--┌──────────────────────────────────────────┐
@@ -365,7 +365,7 @@ vtium-config is designed for a terminal of 100×30, the size of most screens in 
 Below 80×25 no frame fits. The screen says what it needs in one line, and `q` quits. The commands, such as `vtium-config set` and `vtium-config fonts`, work in a terminal of any size. A machine whose own console is smaller can still be configured over ssh, from a larger terminal.
 
 ```text
-vtium-config needs 80×25; this screen is 79×24. [q] Quit
+vtium-config needs 80×25. This screen is 79×24. [q] Quit
 
 
 
