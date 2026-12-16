@@ -10,7 +10,7 @@ use vtium_use_cases::{Action, Case, Check, MACRO_FOLDERS, Plan, Root, Step, judg
 /// A short case whose `Given` goes on with `body`, which begins on line 9.
 fn case(body: &str) -> String {
     format!(
-        "kind how-do-i\ntitle How do I do a thing?\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    [head console]\n    vt = 5\n{body}"
+        "kind how-do-i\ntitle How do I do a thing?\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    [display-group console]\n    vt = 5\n{body}"
     )
 }
 

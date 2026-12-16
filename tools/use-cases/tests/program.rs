@@ -129,7 +129,7 @@ fn files(name: &str, installed: &str, draft: &str) -> PathBuf {
     dir
 }
 
-const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[head console]\nvt = 5\n";
+const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[display-group console]\nvt = 5\n";
 
 #[test]
 fn judge_judges_the_file_checks_after_a_step() {
@@ -193,7 +193,7 @@ fn judge_judges_the_file_checks_after_a_step() {
 #[test]
 fn judge_places_the_devices_it_is_given() {
     // rules for the guest's devices, which the case names as its own
-    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:QEM:0x1234:GUEST01 -> terminal-1\ninput id:0627:0001 -> terminal-1\n";
+    let draft = "version = 1\n[display-group terminal-1]\nvt = 7\n[rules]\ndisplay edid:QEM:0x1234:GUEST01 -> terminal-1\ninput id:0627:0001 -> terminal-1\n";
     let dir = files("judge-devices", INSTALLED, draft);
     let step = [
         "judge",
@@ -333,7 +333,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
 
     // the draft vtium-config wrote on the guest, its rules naming the
     // guest's display and keyboard
-    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:RHT:0x1234: -> terminal-1\ninput id:0001:0001 -> terminal-1\n";
+    let draft = "version = 1\n[display-group terminal-1]\nvt = 7\n[rules]\ndisplay edid:RHT:0x1234: -> terminal-1\ninput id:0001:0001 -> terminal-1\n";
     let files = files("guest-files", INSTALLED, draft);
     let out = run(&[
         "judge",
