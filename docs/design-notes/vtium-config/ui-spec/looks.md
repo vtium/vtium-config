@@ -6,9 +6,9 @@ The tasks below are drafts from the maintainer's guidelines of 2026-12-16, and e
 
 ## Saving a look and using a look
 
-Save and Use are two actions with labels of their own. Save, on Ctrl+S, stores the look in vtium.conf with the rest of the draft. A saved look changes no display until a display group names it.
+Save and Use are two actions with labels of their own. Save, on Ctrl+S, stores the look in vtium.conf with the rest of the configuration. A saved look changes no display until a display group names it.
 
-Use is `u` on the Looks tab, on the highlighted look in the list or on the open look's card. Use applies the look: the console draws it at once, as a live trial, and vtium-config asks "Keep this look?". Keep saves the look as the look of the console's display group (every screen rule 6). Giving a look to a display group on the Flow tab, by setting the group's Look, is a change like any other, and Save stores it. It is not Use.
+Use is `u` on the Looks tab, on the highlighted look in the list or on the open look's card. Use applies the look to the running session at once, and vtium's banner counts down while the person decides (every screen rule 4). `k` in the banner confirms the look, so the console keeps drawing it. The configuration then gives the look to the console's display group, as one change that is not saved. Giving a look to a display group on the Flow tab, by setting the group's Look, changes the configuration and applies nothing. It is not Use.
 
 ## How do I create a new look?
 
@@ -26,8 +26,10 @@ No case covers this task yet. Its card adds one.
 
 ## I want to use a look that no terminal uses yet.
 
-The person highlights the look on the Looks tab, or opens its card, and presses u. The console draws the look at once, and vtium-config asks "Keep this look?" while ten seconds count down.
+The person highlights the look on the Looks tab, or opens its card, and presses u. The console draws the look at once, and vtium's banner counts down across the top of the display.
 
-Enter keeps the look, and keeping saves it. The console's display group names the look in vtium.conf, and nothing asks the person to keep it a second time. Esc, any other key, or the end of the countdown puts the console back as it was, and nothing is saved.
+The person presses k in the banner. The console keeps the look, and vtium-config counts one change that is not saved: "The look of display group console changed to big." vtium-config asks nothing of its own. Any other key in the banner, or the end of the countdown, puts the console back as it was, and the configuration does not change.
 
-The card for this task rewrites `looks/use-a-look-that-no-terminal-uses.case`. The steps of `looks/use-a-whole-look-on-the-console.case` and `looks/try-a-size-of-a-look-on-the-console.case` end with Esc, so they stay, and the first one's intro changes.
+The person then presses Ctrl+S. Save's review lists the look's change with any other change that is not saved, and Ctrl+S confirms it. Save's install runs vtium's live trial as every install does today, which installing and putting back 11 in the gaps asks about.
+
+The card for this task rewrites `looks/use-a-look-that-no-terminal-uses.case`. The steps of `looks/use-a-whole-look-on-the-console.case` and `looks/try-a-size-of-a-look-on-the-console.case` end with a key that puts the console back, which the person now presses in vtium's banner, so their checks change too.

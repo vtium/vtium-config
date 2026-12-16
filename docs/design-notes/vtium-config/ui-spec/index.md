@@ -10,7 +10,7 @@ Each section below names a family of tasks, which matches a folder of acceptance
 
 ## Rules on every screen
 
-[Rules on every screen](every-screen.md) states once the rules that every task relies on, such as which key saves and how the person quits without saving. Its last section lists, for each rule, the cases whose steps change, so each card knows its first failing case.
+[Rules on every screen](every-screen.md) states once the rules that every task relies on, such as which key saves, how vtium's banner confirms Use, and how the person quits without saving. It also lists what each rule changes in the code, the records to amend first, and the cases whose steps change, so each card knows its first failing case.
 
 ## Looks
 

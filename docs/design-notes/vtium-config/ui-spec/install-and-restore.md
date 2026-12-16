@@ -14,14 +14,16 @@ No case covers this task yet. Its card adds one.
 
 ## How do I leave vtium-config after using a look without saving it yet?
 
-The person makes a look on the Looks tab and presses u, so the console draws it and vtium-config asks "Keep this look?". The person does not keep it: Esc puts the console back, and nothing is saved.
+The person makes a look on the Looks tab and presses u. The console draws the look, and the person confirms it with k in vtium's banner. The configuration now gives the look to the console's display group, as one change that is not saved.
 
-The new look is still a change that is not saved. The person presses q, and vtium-config asks once: `[s] Save and quit`, `[q] Quit and discard` or `[Esc] Go back`. The person presses q. vtium-config drops the changes that are not saved, so the draft is the installed file again, and quits. The console keeps the configuration it ran before.
+The person presses q. vtium-config asks once, and names each change on its own line, such as "The look of display group console changed to big." The choices are `[s] Save now`, `[q] Quit and discard` and `[Esc] Go back`. The person presses q, and vtium-config quits.
+
+The console keeps drawing the look for the rest of its session. /etc/vtium/vtium.conf stays as it was installed, and the draft holds no change. A new session starts with the installed look.
 
 The card for this task rewrites `install-and-restore/leave-after-using-a-look-without-saving.case`.
 
 ## How do I save my changes when I quit?
 
-The person has changes that are not saved and presses q. vtium-config asks the same question as in the task above. The person presses s, and Save runs as Ctrl+S would. vtium-config quits once the save has gone through. Esc on the question goes back to the screen the person was on, and nothing changes.
+The person has changes that are not saved and presses q. vtium-config asks the same question as in the task above. The person presses s, and Save's review opens as Ctrl+S opens it. vtium-config quits once the save has gone through. Esc on the question goes back to the screen the person was on, and nothing changes.
 
-The card for this task rewrites the first half of `install-and-restore/save-on-quit-and-install-from-the-command-line.case`. The second half installs from the shell a draft that the quit kept. Quit and discard keeps nothing in the draft, so that half waits for the maintainer's answer to install-and-restore 5 in the gaps.
+The card for this task rewrites `install-and-restore/save-on-quit-and-install-from-the-command-line.case`. Its second half ran `vtium-config install` on a draft that the quit kept. After a quit the draft holds no change, so that half leaves the case, and the person saves on the way out.

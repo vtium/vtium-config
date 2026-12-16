@@ -8,7 +8,9 @@ The tasks below are drafts from the maintainer's guidelines of 2026-12-16, and e
 
 1. **A task on the Flow tab stays in the TUI.** Every step that a route needs happens on the Flow tab, the policy included. The policy says what vtium does with an input device that no rule names. No task quits vtium-config to run a command and then opens it again.
 
-The maintainer set this rule on 2026-12-16.
+The maintainer set this rule on 2026-12-16. Today the Flow tab's CONFIGURATION line only shows the policy, in words from `crates/vtium-config-tab-flow/src/words.rs`, and no key changes it there. The card that builds the rule adds a way to set the policy on that line. It also adds the line's node to ADR-1403's interface tree and its key to the key table.
+
+The live trial of a route, on `p` in NEW ROUTE, is Use under every screen rule 4. A route that the person confirms in vtium's banner stays in the running session, and becomes a change that is not saved.
 
 ## How do I set up a private kiosk with two screens, each with its own keyboard?
 
