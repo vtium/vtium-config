@@ -298,7 +298,7 @@ fn a_card_s_list_box_keeps_its_pick_as_one_change() {
         assert_eq!(t.node(), "flow.card");
         let after = shared.document().text().to_owned();
         let section = after
-            .split(&format!("[head {head}]"))
+            .split(&format!("[display-group {head}]"))
             .nth(1)
             .and_then(|s| s.split("\n[").next())
             .expect("the head's section");
@@ -820,7 +820,7 @@ fn esc_on_a_revised_path_takes_it_out_as_one_change() {
     assert_eq!(apply(&mut shared, &out), 1);
     let text = shared.document().text();
     assert!(
-        !text.contains("[head panel]") && !text.contains("-> panel"),
+        !text.contains("[display-group panel]") && !text.contains("-> panel"),
         "{text}"
     );
     assert!(t.state().new.is_empty() && t.state().revising.is_none());
@@ -835,7 +835,7 @@ fn esc_on_a_revised_path_takes_it_out_as_one_change() {
 /// The configuration the comparisons with today's Flow tab start from,
 /// on the screen map's devices: DP-8 in `desk` on VT 1, and `panel` on VT
 /// 3 with an input of its own, so HDMI-A-2 is free to place.
-const START: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const START: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 /// The screen map's devices with [`START`] open.
 fn start() -> Shared {
@@ -849,16 +849,16 @@ fn start() -> Shared {
 /// USB port, then `a`. The port picker reads the keyboard's path
 /// `pci-0000:15:00.0-usb-0:3.3` as a USB interface on the port
 /// `pci-0000:15:00.0-usb-0`, today as in the rebuilt tab.
-const ADDED: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[head terminal-1]\nvt = 2\n\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> terminal-1\ninput path:pci-0:3.3 -> panel\ninput path:pci-0000:15:00.0-usb-0 -> terminal-1\ninput class:keyboard -> roaming\n";
+const ADDED: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[display-group display-group-1]\nvt = 2\n\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> display-group-1\ninput path:pci-0:3.3 -> panel\ninput path:pci-0000:15:00.0-usb-0 -> display-group-1\ninput class:keyboard -> roaming\n";
 
 /// `panel` revised: its input taken out, HDMI-A-2 picked, then `a`.
-const REVISED: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> panel\ninput class:keyboard -> roaming\n";
+const REVISED: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> panel\ninput class:keyboard -> roaming\n";
 
 /// `desk`'s card: Consoles set to 3 in its list box.
-const CONSOLES: &str = "version = 1\n[head desk]\nconsoles = 3\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const CONSOLES: &str = "version = 1\n[display-group desk]\nconsoles = 3\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 /// DP-8's detail: the label Big screen.
-const LABEL: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n\n# The person's own names for displays and inputs. vtium shows a\n# display's label when vtium-config identifies the displays.\n[labels]\ndisplay edid:AAA:0x0001:LARGE00001 = Big screen\n";
+const LABEL: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n\n# The person's own names for displays and inputs. vtium shows a\n# display's label when vtium-config identifies the displays.\n[labels]\ndisplay edid:AAA:0x0001:LARGE00001 = Big screen\n";
 
 /// NEW PATH as [`ADDED`] adds it: a new terminal on VT 2, HDMI-A-2 and
 /// the keyboard by its USB port.
@@ -911,7 +911,7 @@ fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
     assert!(t.state().new.is_empty());
     assert_eq!(
         t.state().at,
-        Some(Obj::Doc("terminal-1".into(), Slot::Terminal))
+        Some(Obj::Doc("display-group-1".into(), Slot::Terminal))
     );
     // Undo takes the whole path back as one step
     shared.undo();
@@ -1005,7 +1005,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(
         said(&out),
         (
-            edit_words::preview_kept(&edit_words::path_added("terminal-1")),
+            edit_words::preview_kept(&edit_words::path_added("display-group-1")),
             Some(kept.sentence())
         )
     );
@@ -1078,11 +1078,11 @@ fn a_card_s_change_and_a_label_write_what_today_s_flow_tab_writes() {
 
 /// A head with a key the Flow tab does not write and a comment, which a
 /// rename keeps.
-const KEPT: &str = "version = 1\n[head desk]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const KEPT: &str = "version = 1\n[display-group desk]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 /// [`KEPT`] with `desk` renamed `work`: the section's heading and the
 /// rule that sends to it change, and nothing else.
-const KEPT_RENAMED: &str = "version = 1\n[head work]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> work\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const KEPT_RENAMED: &str = "version = 1\n[display-group work]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> work\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 #[test]
 fn renaming_a_terminal_keeps_its_head_s_other_keys_and_comments() {
@@ -1129,7 +1129,7 @@ fn renaming_a_terminal_keeps_its_head_s_other_keys_and_comments() {
 /// Two rules that send one keyboard to two terminals that share a VT:
 /// vtium sends it to `desk` by the first, and the second, which the first
 /// shadows, takes nothing.
-const SHADOWED: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 1\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const SHADOWED: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 1\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 #[test]
 fn an_edit_leaves_a_shadowed_rule_as_written() {

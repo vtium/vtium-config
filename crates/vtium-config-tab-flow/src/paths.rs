@@ -523,18 +523,18 @@ pub fn is_default(doc: &Doc) -> bool {
     doc.paths == shipped.paths && doc.roaming == shipped.roaming
 }
 
-/// The name a new terminal takes: `console`, the shipped default's, while
-/// the configuration has no terminal; else `terminal-N`, the smallest N no
-/// head and no path has.
+/// The name a new display group takes: `console`, the shipped default's,
+/// while the configuration has no display group; else `display-group-N`,
+/// the smallest N no display group and no path has.
 pub fn new_name(flow: &Flow, doc: &Doc) -> String {
     let taken = |n: &str| flow.heads.iter().any(|h| h.name == n) || doc.path(n).is_some();
     if flow.heads.is_empty() && doc.paths.is_empty() {
         return "console".to_owned();
     }
     (1usize..)
-        .map(|n| format!("terminal-{n}"))
+        .map(|n| format!("display-group-{n}"))
         .find(|n| !taken(n))
-        .unwrap_or_else(|| "terminal".to_owned())
+        .unwrap_or_else(|| "display-group".to_owned())
 }
 
 /// The connected devices of `kind` a match names.
@@ -805,7 +805,7 @@ mod tests {
 
     #[test]
     fn the_keyboard_and_pointer_classes_read_back_as_one_part_each() {
-        let text = "version = 1\n[head console]\n[rules]\ndisplay * -> console\n\
+        let text = "version = 1\n[display-group console]\n[rules]\ndisplay * -> console\n\
                     input class:keyboard -> roaming\ninput class:key -> roaming\n\
                     input class:mouse -> roaming\ninput class:touchpad -> roaming\n\
                     input class:touchscreen -> roaming\ninput class:trackball -> roaming\n\
@@ -854,7 +854,11 @@ mod tests {
             devices: vec![id],
             udev: false,
         };
-        let flow = build("version = 1\n[head console]\n[rules]\n", &present, None);
+        let flow = build(
+            "version = 1\n[display-group console]\n[rules]\n",
+            &present,
+            None,
+        );
         let dev = &flow.displays[0];
         assert_eq!(
             own_key(&flow, Kind::Display, dev),
@@ -879,7 +883,11 @@ mod tests {
             devices: vec![id],
             udev: false,
         };
-        let flow = build("version = 1\n[head console]\n[rules]\n", &present, None);
+        let flow = build(
+            "version = 1\n[display-group console]\n[rules]\n",
+            &present,
+            None,
+        );
         let dev = &flow.displays[0];
         assert_eq!(
             own_key(&flow, Kind::Display, dev),
