@@ -23,3 +23,5 @@ shell-more	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshot
 shell-question	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 shell-search	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 shell-undo-message	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+history-view	unapproved since 2026-12-16: the fixture's vtium.conf says [display-group NAME] where it said [head NAME] (ADR-1520 D8)
+history-view-whole-file	unapproved since 2026-12-16: the fixture's vtium.conf says [display-group NAME] where it said [head NAME] (ADR-1520 D8)

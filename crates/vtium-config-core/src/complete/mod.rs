@@ -367,10 +367,10 @@ fn of_kind(kind: &str, choices: &str, sources: &Sources) -> Answer {
         "dir" => return Answer::Folder,
         "key" => out.extend(setting_keys()),
         "look" => out.extend(named(looks(sources.draft()))),
-        "head" => out.extend(named(heads(sources.draft()))),
+        "display-group" => out.extend(named(heads(sources.draft()))),
         "rule" => out.extend(rules(sources.draft())),
         "library-look" => out.extend(named(looks(sources.library()))),
-        "library-head" => out.extend(named(heads(sources.library()))),
+        "library-display-group" => out.extend(named(heads(sources.library()))),
         "library-rule" => out.extend(rules(sources.library())),
         "draft" => {
             let drafts = sources.store.as_ref().and_then(|s| s.drafts().ok());

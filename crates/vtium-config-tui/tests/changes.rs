@@ -130,7 +130,7 @@ fn figure_new() -> String {
             1,
         )
         .replace("font-size = 10", "font-size = 11")
-        + "[head console]\nlook = My-Look\n"
+        + "[display-group console]\nlook = My-Look\n"
 }
 
 /// The figure's machine: `north` holds the figure's text and activates
@@ -183,8 +183,8 @@ const FIGURE: &str =
   15 +font-size = 11
     16  font-name = cullet-mono
 
- @@ [head console]
-  18 +[head console]
+ @@ [display-group console]
+  18 +[display-group console]
   19 +look = My-Look
 
  Active fonts

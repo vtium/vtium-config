@@ -30,6 +30,10 @@ pub const NOTHING: &str = "Nothing to save.";
 /// the person's meets it.
 pub const TAKEN: &str = "Your changes now build on the new file on disk. None of your changes touches its changed lines.";
 
+/// The step of the undo history in which Save writes the new spelling of
+/// vtium.conf's old section names and keys, as the message line names it.
+pub const RESPELLED: &str = "the new names of old sections and keys";
+
 /// The message after Revert on the screen for a file changed on disk.
 pub const REVERTED: &str = "Reverted to the file on disk. [Ctrl+Z] brings your changes back.";
 

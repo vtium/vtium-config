@@ -15,3 +15,16 @@ looks.scheme-edit.typing	unapproved since it was written: ADR-1206 D5 calls the 
 settings.section.list	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 settings.section	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 settings	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+any.about	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.find	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.history.version	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.history.view	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.menu.actions	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.menu.file	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.menu.file.history	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.menu.file.manage	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.menu.file.manage.typing	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.menu.file.open	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.new	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+any.question.quit	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)
+flow	unapproved since 2026-12-16: the screen moved with the rename of head to display group: NEW ROUTE names display-group-1, and History shows [display-group NAME] (ADR-1520 D8)

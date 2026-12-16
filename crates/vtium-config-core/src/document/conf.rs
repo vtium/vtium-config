@@ -200,19 +200,19 @@ impl ConfEdit {
             ConfEdit::HeadAdd {
                 name,
                 look: Some(l),
-            } => say(&["head", "add", &shell(name), "--look", &shell(l)]),
-            ConfEdit::HeadAdd { name, look: None } => say(&["head", "add", &shell(name)]),
+            } => say(&["display-group", "add", &shell(name), "--look", &shell(l)]),
+            ConfEdit::HeadAdd { name, look: None } => say(&["display-group", "add", &shell(name)]),
             ConfEdit::HeadKey { name, key, value } => say(&[
-                "head",
+                "display-group",
                 "set",
                 &shell(name),
                 &format!("--{key}"),
                 &shell(value.as_deref().unwrap_or_default()),
             ]),
             ConfEdit::HeadRename { name, new } => {
-                say(&["head", "set", &shell(name), "--name", &shell(new)]);
+                say(&["display-group", "set", &shell(name), "--name", &shell(new)]);
             }
-            ConfEdit::HeadRm(name) => say(&["head", "rm", &shell(name)]),
+            ConfEdit::HeadRm(name) => say(&["display-group", "rm", &shell(name)]),
             ConfEdit::LookAdd {
                 name,
                 frit,

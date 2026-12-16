@@ -10,7 +10,7 @@ file etc/batch.conf
 font fonts/mono.bdf 8x16
 draft
     version = 1
-    [head console]
+    [display-group console]
     vt = 5
     [rules]
     display connector:pci-0000:00:01.0/Virtual-1 -> console

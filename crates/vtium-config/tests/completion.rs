@@ -223,7 +223,7 @@ fn bash_offers_a_rule_that_holds_a_star_under_nullglob_and_failglob() {
     let vars = home_with_a_draft(&dir);
     std::fs::write(
         dir.join("home/.config/vtium/drafts/desk.conf"),
-        "version = 1\n[rules]\ndisplay * -> main\n\n[head main]\n",
+        "version = 1\n[rules]\ndisplay * -> main\n\n[display-group main]\n",
     )
     .unwrap();
     let script = completions().join(Shell::Bash.file());
@@ -540,7 +540,10 @@ fn completes_under_both_names(name: &str) {
             s.completes(&format!("{n} comp"), &format!("{n} completion"));
         });
         check(what("a path three words deep"), &|s| {
-            s.offers(&format!("{n} library take "), &["look", "head", "rule"]);
+            s.offers(
+                &format!("{n} library take "),
+                &["look", "display-group", "rule"],
+            );
         });
         check(what("a look's name"), &|s| {
             s.offers(&format!("{n} look set "), &["alpha-look", "beta-look"]);

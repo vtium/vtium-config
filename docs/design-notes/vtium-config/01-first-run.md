@@ -32,7 +32,7 @@ vtium-config opens on the Flow tab. Every screen has the same three regions: the
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -274,7 +274,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 │ Quit                                     q   │. Press [a] to add the route.
 └──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────

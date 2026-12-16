@@ -57,7 +57,7 @@ pub enum Kind {
     FontMissing,
     /// A look that names a font set this machine lacks.
     LookFontSetMissing,
-    /// A head that names a look vtium.conf does not have.
+    /// A display group that names a look vtium.conf does not have.
     HeadLookMissing,
     /// A configuration that wires no complete route.
     NoRoute,
@@ -236,6 +236,7 @@ const FONT_SET: &str = "Font set "; // not on screen: the check's words, matched
 const NEEDS_FONT: &str = " needs the font "; // not on screen: the check's words, matched in its line
 const USES_FONT_SET: &str = " uses the font set "; // not on screen: the check's words, matched in its line
 const USES_DEFAULT_LOOK: &str = " uses the default look, because "; // not on screen: the check's words, matched in its line
+const DISPLAY_GROUP: &str = "Display group "; // not on screen: the check's words, matched in its line
 const CANNOT_BE: &str = "` cannot be "; // not on screen: the check's words, matched in its line
 
 /// The text of `text` after `head` and before the first `tail`, where
@@ -287,8 +288,10 @@ impl Fix {
     /// The check's lines name their place: a font set's file, another
     /// file, a line of the draft, or no complete route. Within the draft,
     /// the words tell a font that is not active, a font a set needs, a look
-    /// whose font set is missing, a head whose look is missing, and a key
-    /// with a value vtium cannot take from the rest.
+    /// whose font set is missing, a display group whose look is missing,
+    /// and a key with a value vtium cannot take from the rest. Any other
+    /// line of the draft, such as the note on an old section heading, goes
+    /// to its line.
     pub fn of_finding(finding: &Finding) -> Fix {
         let text = finding.text.as_str();
         if finding.route {
@@ -303,7 +306,7 @@ impl Fix {
         if let Some(look) = between(text, "Look ", USES_FONT_SET) {
             return Fix::with(Kind::LookFontSetMissing, look);
         }
-        if text.starts_with("Head ") && text.contains(USES_DEFAULT_LOOK) {
+        if text.starts_with(DISPLAY_GROUP) && text.contains(USES_DEFAULT_LOOK) {
             return Fix::new(Kind::HeadLookMissing);
         }
         match &finding.file {
@@ -558,13 +561,19 @@ mod tests {
                 finding(
                     None,
                     false,
-                    &first_warning("version = 1\n[head left]\nlook = wide\n"),
+                    &first_warning("version = 1\n[display-group left]\nlook = wide\n"),
                 ),
                 Fix::new(Kind::HeadLookMissing),
             ),
             (
                 finding(None, true, "no complete route"),
                 Fix::new(Kind::NoRoute),
+            ),
+            // ADR-1520 D8: the note on an old heading goes to its line,
+            // where Save writes the new heading
+            (
+                finding(None, false, &first_warning("version = 1\n[head left]\n")),
+                Fix::new(Kind::ConfLine),
             ),
             (
                 finding(

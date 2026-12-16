@@ -27,7 +27,7 @@ use std::process::{Command, Stdio};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// The stand-in console. It logs the mode of the vtium.conf it checks and
 /// of each `--with-frit` and `--with-palette` file, and refuses a

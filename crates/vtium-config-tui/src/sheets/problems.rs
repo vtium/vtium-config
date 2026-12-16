@@ -614,7 +614,7 @@ mod tests {
     fn a_policy_typo_shows_the_checks_question_whole_at_80_columns() {
         use vtium_config_core::drafts::{Checked, Verdict};
         use vtium_config_core::fixture;
-        let text = "version = 1\npolicy = opne\n[head desk]\n[rules]\ndisplay * -> desk\n"; // not on screen: the test's vtium.conf
+        let text = "version = 1\npolicy = opne\n[display-group desk]\n[rules]\ndisplay * -> desk\n"; // not on screen: the test's vtium.conf
         let reading = vtium_settings::reading(text.as_bytes());
         let error = reading
             .errors

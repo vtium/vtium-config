@@ -21,7 +21,7 @@ const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 /// The stand-in console: `check-config` passes every file.
 const CHECKER: &str = "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\nexit 0\n";
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 struct Fixture {
     root: PathBuf,

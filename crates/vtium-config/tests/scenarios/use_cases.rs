@@ -1719,14 +1719,14 @@ fn fact(console: &Console, fact: vtium_use_cases::Fact) -> String {
     console.fact(fact)
 }
 
-const SET: &str = "version = 1\n[head console]\nvt = 5\n";
+const SET: &str = "version = 1\n[display-group console]\nvt = 5\n";
 
 #[test]
 fn the_stand_in_console_takes_font_switches_only_while_allow_font_ops_is_on() {
     use vtium_use_cases::Fact;
     let etc = console_machine(
         "ops-off",
-        "version = 1\nno-allow-font-ops\n[head console]\n",
+        "version = 1\nno-allow-font-ops\n[display-group console]\n",
     );
     let mut c = Console::start(&etc, "console", (100, 30));
     assert_eq!(
@@ -1764,7 +1764,10 @@ fn the_stand_in_console_draws_the_built_in_font_for_a_set_whose_font_is_not_acti
 #[test]
 fn the_stand_in_console_draws_a_bitmap_font_at_the_whole_multiple_its_size_reaches() {
     use vtium_use_cases::Fact;
-    let etc = console_machine("sizes", "version = 1\nfont-name = mono\n[head console]\n");
+    let etc = console_machine(
+        "sizes",
+        "version = 1\nfont-name = mono\n[display-group console]\n",
+    );
     let mut c = Console::start(&etc, "console", (100, 30));
     assert_eq!(fact(&c, Fact::Cell), "8x16");
     assert_eq!(fact(&c, Fact::Grid), "100x30");
@@ -1790,7 +1793,7 @@ fn the_stand_in_console_grants_a_grid_only_while_allow_window_ops_is_on() {
     assert_eq!(fact(&c, Fact::Grid), "100x30", "allow-window-ops is off");
     std::fs::write(
         etc.join("vtium.conf"),
-        "version = 1\nallow-window-ops\n[head console]\n",
+        "version = 1\nallow-window-ops\n[display-group console]\n",
     )
     .expect("vtium.conf");
     c.restart();
@@ -1807,7 +1810,7 @@ fn the_stand_in_console_follows_osc_4_and_osc_104_and_reads_its_palette_again_at
     // a head takes its palette from its look, else from the top level
     let etc = console_machine(
         "palette",
-        "version = 1\n[look warm]\npalette = vga\n[head console]\nlook = warm\n",
+        "version = 1\n[look warm]\npalette = vga\n[display-group console]\nlook = warm\n",
     );
     let mut c = Console::start(&etc, "console", (100, 30));
     assert_eq!(fact(&c, Fact::Palette), "vga");
@@ -1818,7 +1821,7 @@ fn the_stand_in_console_follows_osc_4_and_osc_104_and_reads_its_palette_again_at
     feed(&mut c, "\x1b]4;1;rgb:12/34/56\x1b\\");
     std::fs::write(
         etc.join("vtium.conf"),
-        "version = 1\nfont-name = mono\nfont-size = 24\npalette = nord\n[head console]\n",
+        "version = 1\nfont-name = mono\nfont-size = 24\npalette = nord\n[display-group console]\n",
     )
     .expect("vtium.conf");
     c.restart();
@@ -1838,7 +1841,7 @@ fn own(name: &str, parts: &str) -> Result<(), String> {
 /// [`own`], judging its screens against `baselines`.
 fn own_against(name: &str, parts: &str, baselines: &Baselines) -> Result<(), String> {
     let text = format!(
-        "kind how-do-i\ntitle How do I plant a check?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n{parts}"
+        "kind how-do-i\ntitle How do I plant a check?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [display-group console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n{parts}"
     );
     let mut case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
     case.read_macros(&repo())?;
@@ -2099,7 +2102,7 @@ fn the_stand_in_console_takes_the_density_display_dpi_states() {
     // 24 pt at 144 DPI is 48 pixels, three times the font's 16
     let etc = console_machine(
         "dpi",
-        "version = 1\nfont-name = mono\nfont-size = 24\ndisplay-dpi = 144\n[head console]\n",
+        "version = 1\nfont-name = mono\nfont-size = 24\ndisplay-dpi = 144\n[display-group console]\n",
     );
     let c = Console::start(&etc, "console", (100, 30));
     assert_eq!(fact(&c, Fact::Cell), "24x48");
@@ -2109,7 +2112,7 @@ fn the_stand_in_console_takes_the_density_display_dpi_states() {
 /// command line, and `steps` after it: the rest of its When, then a Then.
 fn installs(name: &str, steps: &str) -> Result<(), String> {
     let text = format!(
-        "kind how-do-i\ntitle How do I install?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\nWhen\n1. Run `vtium-config set font-name mono`.\n2. Run `vtium-config install`.\n{steps}"
+        "kind how-do-i\ntitle How do I install?\nGiven\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [display-group console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\nWhen\n1. Run `vtium-config set font-name mono`.\n2. Run `vtium-config install`.\n{steps}"
     );
     let mut case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
     case.read_macros(&repo())?;

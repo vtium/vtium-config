@@ -3,7 +3,7 @@
  Flow › NEW ROUTE                                                                                   
                                                                                                     
  NEW ROUTE'S DISPLAY GROUP · every VT                                                               
-   Name                           terminal-1  [Enter] types a new name                              
+   Name                           display-group-1  [Enter] types a new name                         
    Look                           default look                                                      
    VTs                            every VT                                                          
    Consoles                       1                                                                 
@@ -25,6 +25,6 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Picked terminal-1 into NEW ROUTE.                                                                  
+ Picked display-group-1 into NEW ROUTE.                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Set  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find           [q] Quit 

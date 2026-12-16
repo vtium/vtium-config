@@ -1,1 +1,2 @@
 # The acceptance test cases' screen baselines that the maintainer has not approved: NAME and why. A listed baseline is compared, and a difference is reported and fails no run. The row goes when the maintainer approves the baseline on the picture sheet, and from then on a difference fails.
+install-and-restore/put-back-the-vtium-conf-from-before-an-install/step-7	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
