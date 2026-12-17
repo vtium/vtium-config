@@ -9,7 +9,6 @@ file etc/vtium.conf
     display-dpi = 96
     [display-group console]
     vt = 5
-    look = big
     [rules]
     display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
@@ -32,27 +31,26 @@ check field "Font set" shows "mono"
 check field "Size" shows "24 pt"
 
 When
-7. Press q to quit.
+7. Press u.
+8. Press k on the console to keep the look.
+note The console draws big, and the configuration gives big to the console's display group, as one change that is not saved.
 Then
-at the quit question
-check screen shows "make the look"
-check screen shows "font-name = mono in big"
-check screen shows "font-size = 24 in big"
+at the console draws big
+check console draws mono
+check console cell 16x32
+check draft head console look big
 
 When
-8. Press s to save now.
 9. Press Ctrl-S to save.
-10. Press k on the console to keep the new configuration.
-note vtium-config quits once the save has gone through.
+10. Press Ctrl-S to save.
+# Save's install still runs vtium's trial of the new configuration, so
+# this step answers it. The card that runs Save's install through the
+# one trial removes the step, since the console already runs the look.
+11. Press k on the console to keep the new configuration.
 Then
-at the end of vtium-config
-check exited 0
+at the install
+check installed head console look big
 check installed head console font-name mono
 check installed head console font-size 24
-
-When
-11. Restart vtium.
-Then
-at the restart
 check console draws mono
 check console cell 16x32

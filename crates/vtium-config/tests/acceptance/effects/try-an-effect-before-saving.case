@@ -1,0 +1,43 @@
+kind how-do-i
+title How do I try an effect on the console before I save it?
+intro An effect is a vtlook, a file of filters that vtium applies to everything a terminal draws, such as an amber tint. Use tries the whole look on the console, its effect included, and vtium's banner counts down across the top of the display. k in the banner keeps the look for the session, and any other key puts the console back.
+see effects/give-a-look-a-vtlook
+
+Given
+# The console's display group draws the look plain, which has no effect.
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look plain]
+    palette = legacy
+    [display-group console]
+    vt = 5
+    look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+file etc/looks/amber.vtlook
+    version = 1
+    [color tint]
+    color = 255,176,0
+    amount = 1.0
+    floor = 0.0
+
+When
+1. Go to the Looks tab.
+2. Choose plain.
+3. Set Effects to amber.
+4. Press u.
+5. Press k on the console to keep the look.
+note The console draws plain in amber until you log out of the VT. The effect is a change that is not saved until you save it.
+Then
+at the effect is kept
+check screen shows "The console keeps the look plain"
+check draft look plain vtlook amber
+check installed lacks "vtlook"
+check changes wait to be saved
+look-for The console drawing plain through the amber tint.
