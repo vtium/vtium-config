@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I try a size of a look on the console?
-intro A look's card names the character cell and the grid that the look's size gives on the display. In the card's size list, that line follows the highlighted size, so you can compare sizes before you pick one. Use then tries the look on the console at its size, and vtium's banner counts down across the top of the display. Any other key than k in the banner, or the end of the countdown, puts the console back, and the configuration does not change.
+intro A look's card lists the sizes that the look's font set supplies. The size list shows each size with its character cell, and the grid that cell gives on the display, so you compare sizes before you pick one. Use then tries the look on the console at its size, and vtium's banner counts down across the top of the display. Any other key than k in the banner, or the end of the countdown, puts the console back, and the configuration does not change.
 see looks/use-a-whole-look-on-the-console
 see looks/use-a-bigger-font-on-the-console
 
@@ -27,25 +27,24 @@ frit mono
 When
 1. Go to the Looks tab.
 2. Choose big.
-3. Highlight Size.
-4. Press Enter.
-note The size list opens with the look's own size marked. The sizes are those its font set's text font supplies.
-5. Press Down.
-6. Press Down.
+3. Choose Size.
+note The size list opens with the look's own size marked. The sizes are those its font set's text font supplies, each with its character cell.
 Then
-at 24 pt highlighted
-check screen shows "mono at 24 pt: 16×32 px character cells"
+at the size list
+check screen shows "24 pt 16×32 px"
+check the screen matches its baseline
+look-for The size list under big's Size line, each size with its character cell and the grid that cell gives on the display beside it.
 
 When
-7. Press Enter.
+4. Set Size to 24 pt.
 Then
 at 24 pt picked
 check field "Size" shows "24 pt"
 check screen shows "mono at 24 pt: 16×32 px character cells"
 
 When
-8. Press u.
-9. Press Esc on the console to go back.
+5. Press u.
+6. Press Esc on the console to go back.
 note Esc in vtium's banner puts the console back as it was, and vtium-config takes its change back.
 Then
 at the console put back

@@ -1,9 +1,10 @@
 kind check-if
 title Check if a look uses the font set you expect.
-intro A look's card shows its font set, and Enter on the Font set line lists the font sets with the look's own ticked. Picking the ticked one again changes nothing.
+intro The Looks tab shows the highlighted look's font set beside the list, on its Font set line. Highlighting a look changes nothing.
 see looks/change-the-font-set-of-a-look
 
 Given
+terminal 80x25
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
@@ -22,10 +23,10 @@ frit mono
 
 When
 1. Go to the Looks tab.
-2. Choose plain.
-3. Set Font set to mono.
-4. Press Esc.
+2. Highlight plain.
 Then
 at the Looks tab
-check screen lacks "not saved"
-check screen lacks "look set plain --frit mono"
+check field "Font set" shows "mono"
+check no change waits to be saved
+check the screen matches its baseline
+look-for The Looks tab, with plain highlighted and the preview beside the list naming mono on its Font set line.
