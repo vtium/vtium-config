@@ -328,6 +328,7 @@ fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
         | Answer::NoTrial
         | Answer::NoSupervisor
         | Answer::Reverted
+        | Answer::TimedOut
         | Answer::NotApplied(Reason::Other(_))
         | Answer::Other(_) => words::done_answered(vt, &answer.to_string()),
     };
