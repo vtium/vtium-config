@@ -935,12 +935,14 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     tab.form = None;
     tab.highlight.set(place_after_add(shared, &name));
     tab.placed = Some(false);
+    // the message goes before the change, so a change the document
+    // refuses replaces it with the reason
     vec![
-        Command::Change(UiChange::Document(made.change)),
         Command::Change(UiChange::Say(Message {
             line: made.said,
             more: None,
         })),
+        Command::Change(UiChange::Document(made.change)),
     ]
 }
 
