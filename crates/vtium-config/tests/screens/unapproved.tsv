@@ -133,3 +133,5 @@ large-flow-info-120x32	moved by every screen rule 2 of the UI spec: the action b
 save-over-disk-100x30	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
 save-over-disk-80x25	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
 large-problems-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+flow-label-120x32	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+flow-terminal-name-120x32	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains

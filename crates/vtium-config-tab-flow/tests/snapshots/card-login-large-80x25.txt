@@ -15,7 +15,7 @@
    Press [e] to edit this route.                                                
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
-   Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                     
+   proof → card0 → DP-1, DP-2, DP-3, DP-4                                       
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 
                                                                                 

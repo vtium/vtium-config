@@ -1,7 +1,7 @@
 == map machine, 100×30: settings.section.typing (keys: 5 Enter Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │ Font                                                         
    Colors                        22  │   font-name              _                                   
@@ -63,7 +63,7 @@
 == map machine, 80×25: settings.section.typing (keys: 5 Enter Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │ Font                                                
    Colors             22  │   font-name              _                          
@@ -115,7 +115,7 @@
 == large machine, 100×30: settings.section.typing (keys: 5 Enter Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │ Font                                                         
    Colors                        22  │   font-name              _                                   
@@ -177,7 +177,7 @@
 == large machine, 80×25: settings.section.typing (keys: 5 Enter Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │ Font                                                
    Colors             22  │   font-name              _                          

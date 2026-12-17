@@ -16,7 +16,7 @@
    Press [Space] in PARTS to add a part or [Enter] here to remove the selected part.                
                                                                                                     
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
-   Font set proof  →  look big  →  All displays                                                     
+   proof → big → All displays                                                                       
    Effects: No filter, the built-in vtlook, which changes no color.                                 
                                                                                                     
                                                                                                     
@@ -78,7 +78,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Press [Space] in PARTS to add a part or [Enter] here to remove the selected  
    part.                                                                        
  WHAT THIS DISPLAY GROUP DRAWS                                                  
-   Font set proof  →  look big  →  All displays                                 
+   proof → big → All displays                                                   
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 
                                                                                 
@@ -136,7 +136,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Press [Space] in PARTS to add a part or [Enter] here to remove the selected part.                
                                                                                                     
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
-   Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                                         
+   proof → card0 → DP-1, DP-2, DP-3, DP-4                                                           
    Effects: No filter, the built-in vtlook, which changes no color.                                 
                                                                                                     
                                                                                                     
@@ -193,7 +193,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Press [Space] in PARTS to add a part or [Enter] here to remove the selected  
    part.                                                                        
  WHAT THIS DISPLAY GROUP DRAWS                                                  
-   Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                     
+   proof → card0 → DP-1, DP-2, DP-3, DP-4                                       
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 
                                                                                 

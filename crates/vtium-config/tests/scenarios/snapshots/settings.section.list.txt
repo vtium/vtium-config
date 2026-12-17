@@ -1,7 +1,7 @@
 == map machine, 100×30: settings.section.list (keys: 5 Enter End Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │   glyph-source           unset                   default     
    Colors                        22  │   glyph-source-box       unset                   default     
@@ -63,7 +63,7 @@
 == map machine, 80×25: settings.section.list (keys: 5 Enter End Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │   glyph-source-octants   unset              default 
    Colors             22  │   glyph-source-legacy    unset              default 
@@ -115,7 +115,7 @@
 == large machine, 100×30: settings.section.list (keys: 5 Enter End Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │   glyph-source           unset                   default     
    Colors                        22  │   glyph-source-box       unset                   default     
@@ -177,7 +177,7 @@
 == large machine, 80×25: settings.section.list (keys: 5 Enter End Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │   glyph-source-octants   unset              default 
    Colors             22  │   glyph-source-legacy    unset              default 

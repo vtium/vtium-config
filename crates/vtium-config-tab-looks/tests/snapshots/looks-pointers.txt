@@ -1,15 +1,15 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   default · built in             │ Pointer theme vtium's own pictures                              
-   vt-console · built in          │                                                                 
-   builtin · built in             │ File      /usr/share/vtium/pointers.svg                         
-   big · 1 font missing           │ State     ● active · trusted                                    
+   default               built in │ Pointer theme vtium's own pictures                              
+   vt-console            built in │                                                                 
+   builtin               built in │ File      /usr/share/vtium/pointers.svg                         
+   big             1 font missing │ State     ● active · trusted                                    
  Font sets                        │ Used by   no look                                               
    broken                         │                                                                 
    latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof · 1 font missing         │                                                                 
+   proof           1 font missing │                                                                 
    tiny5                          │                                                                 
  Color schemes                    │ ┌ pointers at 16 px ──────────────────────────────────────────┐ 
    legacy                         │ │ arrow   the usual pointer                                   │ 
@@ -66,7 +66,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    broken                 │ Pointer theme vtium's own pictures                  
    latin1                 │                                                     
    minspec-16             │ File      /usr/share/vtium/pointers.svg             
-   proof · 1 font missing │ State     ● active · trusted                        
+   proof   1 font missing │ State     ● active · trusted                        
    tiny5                  │ Used by   no look                                   
  Color schemes            │                                                     
    legacy                 │                                                     

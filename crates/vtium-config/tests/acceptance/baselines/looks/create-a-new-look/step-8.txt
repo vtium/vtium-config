@@ -1,11 +1,11 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 4 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Monoid-Nerd                          No display shows this look 
-   default · built in             │                                                                 
-   vt-console · built in          │ Font set       mono                                             
-   builtin · built in             │ Size           12 pt                                            
+ Looks                            │ Monoid-Nerd                                                     
+   default               built in │ Used by        no display group                                 
+   vt-console            built in │ Font set       mono                                             
+   builtin               built in │ Size           12 pt                                            
    Monoid-Nerd                    │ Color scheme   legacy, from vtium.conf                          
- Font sets                        │ vtlook         No filter                                        
+ Font sets                        │ Effects        No filter                                        
    mono                           │ Pointer theme  vtium's own pictures, from vtium.conf            
  Color schemes                    │ Smallest cell  any                                              
    legacy                         │ Fonts          ● all active                                     

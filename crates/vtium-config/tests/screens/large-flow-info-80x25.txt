@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Flow › DP-1
 
- DISPLAY  DP-1   by its connector
+ DISPLAY DP-1 · by its connector
    Matched by      connector:card0/DP-1
    Where it goes   in display group gpu0, every VT
 

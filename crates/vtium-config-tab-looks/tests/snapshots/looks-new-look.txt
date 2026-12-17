@@ -1,18 +1,18 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                No display shows this look 
-                                                                                                    
+ new-look                                                                                           
+   Used by        no display group                                                                  
    Name           new-look                                                                          
    Font set       none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
+   Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
  Save applies a new size to the consoles at once.                                                   
-                                                                                                    
- Fonts by role                                                                         ● all active 
+   Fonts          ● all active                                                                      
+ Fonts by role                                                                                      
    This font set lists no font files that vtium-config can check.                                   
                                                                                                     
                                                                                                     
@@ -63,18 +63,18 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                            No display shows this look 
-                                                                                
+ new-look                                                                       
+   Used by        no display group                                              
    Name           new-look                                                      
    Font set       none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
+   Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
  Save applies a new size to the consoles at once.                               
-                                                                                
- Fonts by role                                                     ● all active 
+   Fonts          ● all active                                                  
+ Fonts by role                                                                  
    This font set lists no font files that vtium-config can check.               
                                                                                 
                                                                                 
@@ -115,18 +115,18 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                No display shows this look 
-                                                                                                    
+ new-look                                                                                           
+   Used by        no display group                                                                  
    Name           new-look                                                                          
    Font set       none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
+   Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
  Save applies a new size to the consoles at once.                                                   
-                                                                                                    
- Fonts by role                                                                         ● all active 
+   Fonts          ● all active                                                                      
+ Fonts by role                                                                                      
    This font set lists no font files that vtium-config can check.                                   
                                                                                                     
                                                                                                     
@@ -177,18 +177,18 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                            No display shows this look 
-                                                                                
+ new-look                                                                       
+   Used by        no display group                                              
    Name           new-look                                                      
    Font set       none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
+   Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
  Save applies a new size to the consoles at once.                               
-                                                                                
- Fonts by role                                                     ● all active 
+   Fonts          ● all active                                                  
+ Fonts by role                                                                  
    This font set lists no font files that vtium-config can check.               
                                                                                 
                                                                                 

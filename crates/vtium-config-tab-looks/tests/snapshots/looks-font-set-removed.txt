@@ -1,16 +1,16 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Font set broken                                 used by no look 
-   default · built in             │                                                                 
-   vt-console · built in          │ removed at the next save                                        
-   builtin · built in             │ No font set with this name is installed or added to the draft.  
-   big · 1 font missing           │                                                                 
- Font sets                        │ Fonts by role                                                   
-   broken · removed at the next … │   vtium-config does not check these fonts. No look uses this    
-   latin1                         │   font set.                                                     
-   minspec-16                     │                                                                 
-   proof · 1 font missing         │                                                                 
+ Looks                            │ Font set broken                                                 
+   default               built in │                                                                 
+   vt-console            built in │ Used by   no look                                               
+   builtin               built in │ removed at the next save                                        
+   big             1 font missing │ No font set with this name is installed or added to the draft.  
+ Font sets                        │                                                                 
+   broken  removed at the next s… │ Fonts by role                                                   
+   latin1                         │   vtium-config does not check these fonts. No look uses this    
+   minspec-16                     │   font set.                                                     
+   proof           1 font missing │                                                                 
    tiny5                          │ ┌ drawn in the console's current font ────────────────────────┐ 
  Color schemes                    │ │                                                             │ 
    legacy                         │ │                                                             │ 
@@ -37,8 +37,8 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbb..........................bbbbbbbbbbbbb...................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................................................
+.bbbbbbbbb..........................................................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb...................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,16 +63,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ Font set broken                     used by no look 
-   default · built in     │                                                     
-   vt-console · built in  │ removed at the next save                            
-   builtin · built in     │ No font set with this name is installed or added to 
-   big · 1 font missing   │ the draft.                                          
- Font sets                │                                                     
-   broken · removed at t… │ Fonts by role                                       
-   latin1                 │   vtium-config does not check these fonts. No look  
-   minspec-16             │   uses this font set.                               
-   proof · 1 font missing │                                                     
+ Looks                    │ Font set broken                                     
+   default       built in │                                                     
+   vt-console    built in │ Used by   no look                                   
+   builtin       built in │ removed at the next save                            
+   big     1 font missing │ No font set with this name is installed or added to 
+ Font sets                │ the draft.                                          
+   broken  removed at th… │                                                     
+   latin1                 │ Fonts by role                                       
+   minspec-16             │   vtium-config does not check these fonts. No look  
+   proof   1 font missing │   uses this font set.                               
    tiny5                  │ ┌ drawn in the console's current font ────────────┐ 
  Color schemes            │ │                                                 │ 
    legacy                 │ │                                                 │ 
@@ -95,8 +95,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ................................................................................
 ................................................................................
 .bbbbbbbbb......................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb.......................................
-................................................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+............................bbbbbbbbbbbbb.......................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,22 +115,22 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb.......................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Font set set-00                                 used by no look 
-   default · built in             │                                                                 
-   vt-console · built in          │ removed at the next save                                        
-   builtin · built in             │ No font set with this name is installed or added to the draft.  
-   card0 · 1 font missing         │                                                                 
-   card1 · 1 font missing         │ Fonts by role                                                   
-   card2 · 1 font missing         │   vtium-config does not check these fonts. No look uses this    
-   card3 · 1 font missing         │   font set.                                                     
-   card4 · 1 font missing         │                                                                 
-   card5 · 1 font missing         │                                                                 
-   card6 · 1 font missing         │ ┌ drawn in the console's current font ────────────────────────┐ 
-   card7 · 1 font missing         │ │                                                             │ 
-   card8 · 1 font missing         │ │                                                             │ 
-   card9 · 1 font missing         │ │                                                             │ 
+ Looks                            │ Font set set-00                                                 
+   default               built in │                                                                 
+   vt-console            built in │ Used by   no look                                               
+   builtin               built in │ removed at the next save                                        
+   card0           1 font missing │ No font set with this name is installed or added to the draft.  
+   card1           1 font missing │                                                                 
+   card2           1 font missing │ Fonts by role                                                   
+   card3           1 font missing │   vtium-config does not check these fonts. No look uses this    
+   card4           1 font missing │   font set.                                                     
+   card5           1 font missing │                                                                 
+   card6           1 font missing │ ┌ drawn in the console's current font ────────────────────────┐ 
+   card7           1 font missing │ │                                                             │ 
+   card8           1 font missing │ │                                                             │ 
+   card9           1 font missing │ │                                                             │ 
  Font sets                        │ │                                                             │ 
-   set-00 · removed at the next … │ │                                                             │ 
+   set-00  removed at the next s… │ │                                                             │ 
    set-01                         │ │                                                             │ 
    set-02                         │ │                                                             │ 
    set-03                         │ │                                                             │ 
@@ -151,8 +151,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb.......................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................bbbbbbbbbbbbb...................................................
 ....................................................................................................
+....................................bbbbbbbbbbbbb...................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -177,22 +177,22 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ Font set set-00                     used by no look 
-   default · built in     │                                                     
-   vt-console · built in  │ removed at the next save                            
-   builtin · built in     │ No font set with this name is installed or added to 
-   card0 · 1 font missing │ the draft.                                          
-   card1 · 1 font missing │                                                     
-   card2 · 1 font missing │ Fonts by role                                       
-   card3 · 1 font missing │   vtium-config does not check these fonts. No look  
-   card4 · 1 font missing │   uses this font set.                               
-   card5 · 1 font missing │                                                     
-   card6 · 1 font missing │ ┌ drawn in the console's current font ────────────┐ 
-   card7 · 1 font missing │ │                                                 │ 
-   card8 · 1 font missing │ │                                                 │ 
-   card9 · 1 font missing │ │                                                 │ 
+ Looks                    │ Font set set-00                                     
+   default       built in │                                                     
+   vt-console    built in │ Used by   no look                                   
+   builtin       built in │ removed at the next save                            
+   card0   1 font missing │ No font set with this name is installed or added to 
+   card1   1 font missing │ the draft.                                          
+   card2   1 font missing │                                                     
+   card3   1 font missing │ Fonts by role                                       
+   card4   1 font missing │   vtium-config does not check these fonts. No look  
+   card5   1 font missing │   uses this font set.                               
+   card6   1 font missing │ ┌ drawn in the console's current font ────────────┐ 
+   card7   1 font missing │ │                                                 │ 
+   card8   1 font missing │ │                                                 │ 
+   card9   1 font missing │ │                                                 │ 
  Font sets                │ │                                                 │ 
-   set-00 · removed at t… │ │                                                 │ 
+   set-00  removed at th… │ │                                                 │ 
    set-01                 │ │                                                 │ 
    set-02                 │ │                                                 │ 
    set-03                 │ │                                                 │ 
@@ -209,8 +209,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ................................................................................
 ................................................................................
 ................................................................................
-............................bbbbbbbbbbbbb.......................................
 ................................................................................
+............................bbbbbbbbbbbbb.......................................
 ................................................................................
 ................................................................................
 ................................................................................
