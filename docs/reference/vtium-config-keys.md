@@ -264,7 +264,7 @@ A part's detail on its label line: the part's name and label, with the choices t
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.detail.typing`
 
@@ -329,7 +329,7 @@ A part's narrowing choices: the narrower parts the part's detail offers to pick 
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.info`
 
@@ -363,7 +363,7 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.card`
 
@@ -403,7 +403,7 @@ An added path's terminal card, in CONFIGURATION.
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.card.list`
 
@@ -443,7 +443,7 @@ The list box under a line of the card: the looks, the VTs or the number of conso
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.card.typing`
 
@@ -508,7 +508,7 @@ NEW ROUTE's terminal card: the new terminal's name, its settings, and the displa
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.maker`
 
@@ -548,7 +548,7 @@ A part maker: a template's choices, or an empty place in NEW ROUTE.
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.maker.picker`
 
@@ -589,7 +589,7 @@ The filter picker, opened as the list box over the part maker: each value of a m
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.maker.picker.typing`
 
@@ -647,7 +647,7 @@ The folded list of the inputs that are neither keyboards nor pointers.
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.policy`
 
@@ -684,7 +684,7 @@ The list box of the policies under CONFIGURATION's heading: open and closed, eac
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks`
 
@@ -836,7 +836,7 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.look.list`
 
@@ -873,7 +873,7 @@ The list box under a line of the look's card: font sets, the sizes the fonts sup
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.look.typing`
 
@@ -929,7 +929,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.palette`
 
@@ -961,7 +961,7 @@ A color scheme's detail, read-only: its file, or built in; whether it is active,
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.pointer`
 
@@ -993,7 +993,7 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.scheme-name`
 
@@ -1053,7 +1053,7 @@ The editor of a color scheme of your own: its 16 colors in two columns, then the
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.scheme-edit.list`
 
@@ -1090,7 +1090,7 @@ The list box under a color of the color scheme editor: Type a color as #rrggbb�
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.scheme-edit.typing`
 
@@ -1151,7 +1151,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.new-frit.typing`
 
@@ -1212,7 +1212,7 @@ The list box under a role, with the active fonts that can fill it.
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.font-set-name`
 
@@ -1328,7 +1328,7 @@ The shared list of the Fonts tab's filters: bitmap or outline, monospaced or not
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `fonts.add-to-set`
 
@@ -1365,7 +1365,7 @@ The question of Add to a font set: a list box of the font sets, New font set fir
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `fonts.font`
 
@@ -1398,7 +1398,7 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `effects`
 
@@ -1482,7 +1482,7 @@ The shared list of the Effects tab's filters, each of which shows one group of t
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `effects.effect`
 
@@ -1514,7 +1514,7 @@ A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook'
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `settings`
 
@@ -1601,7 +1601,7 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `settings.section.typing`
 
@@ -1662,7 +1662,7 @@ The list box under a key, with its allowed values.
 | Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
 | Click on a menu's name | - | Opens that menu over what is open here. |
 | Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `help`
 

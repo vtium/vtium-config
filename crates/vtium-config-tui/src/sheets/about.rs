@@ -257,7 +257,7 @@ mod tests {
     ///   vtium-config install`.
     #[test]
     fn a_key_that_a_command_matches_names_the_command_under_its_meaning() {
-        let about = About::keys("Manage configurations", "any.menu.file.manage", 94);
+        let about = About::keys(words::MANAGE_TITLE, "any.menu.file.manage", 94);
         let lines: Vec<&str> = about.lines.iter().map(|(l, _)| l.as_str()).collect();
         let at = |needle: &str| lines.iter().position(|l| l.contains(needle));
         let delete = at("[Del]");
