@@ -26,7 +26,8 @@
 //!   leaves the key unavailable: the UI spec's rule 2 overrides such a
 //!   row. Save's own screens and the person's editor keep their keys.
 //! - Ctrl-R opens History's list in File's menu from the same places,
-//!   with no row of its own anywhere to keep it.
+//!   with no row of its own anywhere to keep it, but History's own sheets,
+//!   which are History already.
 //! - `q` and Ctrl-C quit at once, with nothing asked, where their rows say
 //!   so, a question included, and at a question Esc goes back without
 //!   acting. Ctrl-C exits with SIGINT's status, 130, wherever it quits:
@@ -228,8 +229,9 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     if key == "Ctrl-S" && anywhere && !own_ctrl_s && !set_apart {
         return Some(Expect::At("any.save".to_owned()));
     }
-    // Ctrl-R opens History's list in File's menu from the same places
-    if key == "Ctrl-R" && anywhere && !set_apart {
+    // Ctrl-R opens History's list in File's menu from the same places,
+    // but History's own sheets
+    if key == "Ctrl-R" && anywhere && !set_apart && !from.starts_with("any.history") {
         return Some(Expect::At("any.menu.file.history".to_owned()));
     }
     if rows.iter().any(|r| r.idle()) {
