@@ -174,18 +174,23 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// where it is.
     fn show(&mut self, _shared: &S, _name: &str) {}
 
-    /// The closed groups that hold the line named `name`, outermost
-    /// first, by the names their own lines show, such as the Fonts tab's
-    /// class `Built into vtium` over the font `vtium-builtin`. A step that
-    /// reaches the line by its name opens each of them on its way with
-    /// Right, as a person opens a group to reach what is inside it. A tab
-    /// with no such line, a line in no closed group, or no groups at all
-    /// answers none.
+    /// The groups over each line named `name`, where a closed group
+    /// holds one of them: for each such line, every group over it from
+    /// the list's first level in, by the names their own lines show, and
+    /// whether each is closed, such as the Fonts tab's `Bitmap`, open,
+    /// and its class `Built into vtium`, closed, over the font
+    /// `vtium-builtin`. Two lines in the same groups count once. A step
+    /// that reaches the line by its name goes to the outermost group and
+    /// down from each group to the next under it, opening each closed
+    /// one on its way with Right, as a person opens a group to reach what
+    /// is inside it. Two answers name two lines in different groups, and
+    /// the step cannot tell which one it names. A tab with no such line,
+    /// a line in no closed group, or no groups at all answers none.
     ///
     /// References:
     /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13:
     ///   a line inside a closed group opens the group.
-    fn closed_over(&self, _shared: &S, _name: &str) -> Vec<String> {
+    fn closed_over(&self, _shared: &S, _name: &str) -> Vec<Vec<Group>> {
         Vec::new()
     }
 
@@ -253,6 +258,16 @@ pub struct Reading {
     pub lists: Vec<Rect>,
     /// The first cell of each label whose field shows an empty value.
     pub empty: Vec<Position>,
+}
+
+/// A group of a tab's list over a line, as [`Tab::closed_over`] names it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Group {
+    /// The name the group's own line shows, such as `Symbols and glyphs`.
+    pub name: String,
+    /// Whether the group is closed, so the lines under it show only once
+    /// it opens.
+    pub closed: bool,
 }
 
 /// An item a tab adds to the Actions menu.

@@ -552,6 +552,21 @@ impl Player {
                     Ok(Turn::Done) => continue,
                     Err(why) => return self.fail(app, line, &current, &why),
                 },
+                Some(Work::Below(mut below)) => match below.next(app) {
+                    Ok(Turn::Press(press)) => {
+                        self.work.push_front(Work::Below(below));
+                        self.work.push_front(Work::Key(press));
+                        continue;
+                    }
+                    Ok(Turn::Then(work)) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
+                    Ok(Turn::Done) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
                 Some(Work::Again(again)) => match again.begin(app) {
                     Ok(work) => {
                         for w in work.into_iter().rev() {
