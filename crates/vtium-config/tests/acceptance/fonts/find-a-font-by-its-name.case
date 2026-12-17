@@ -1,0 +1,46 @@
+kind how-do-i
+title How do I find a font by its name?
+intro Ctrl-F on the Fonts tab opens a search row over the list. As you type part of a font's name, the list shows only the fonts that match. Enter keeps the search and goes back to the list, with the match highlighted. Act on the font, with Space or Enter, and the search closes: the whole list shows again, with that font still highlighted.
+see fonts/activate-a-font-file-and-install-it
+
+Given
+# Three fonts are installed, and batch.conf lists only mono.bdf.
+file etc/vtium.conf
+    version = 1
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+font fonts/wide.bdf 10x20
+font fonts/tall.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Fonts tab.
+2. Press Ctrl-F to search.
+3. Type wi.
+Then
+at the search
+check screen shows "matching wi"
+check screen shows "1 of 4 fonts"
+check screen lacks "tall"
+check field "file" shows "wide.bdf"
+check field "state" shows "not active"
+
+When
+4. Press Enter to keep.
+5. Press Space to activate.
+Then
+at wide activated
+check screen lacks "matching wi"
+check screen shows "tall"
+check field "file" shows "wide.bdf"
+check field "state" shows "active"
+check changes wait to be saved
+check the screen matches its baseline
+look-for The Fonts tab's whole list again, with wide highlighted and marked active, and the top row counting one change that is not saved.
