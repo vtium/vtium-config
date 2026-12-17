@@ -495,7 +495,7 @@ pub fn acted(before: &[String], after: &[String], step: &Step) -> bool {
 }
 
 /// The nodes no state of the walk reaches yet, each with the reason.
-const WAITING: [(&str, &str); 7] = [
+const WAITING: [(&str, &str); 8] = [
     ("flow.card.list", FLOW_LEVELS),
     ("flow.maker.picker", FLOW_LEVELS),
     ("flow.maker.picker.typing", FLOW_LEVELS),
@@ -511,6 +511,10 @@ const WAITING: [(&str, &str); 7] = [
     (
         "any.editor",
         "the TUI is there only while the loop has stepped aside for the editor, which the stand-in loop answers at once",
+    ),
+    (
+        "any.question.anyway",
+        "the stand-in check passes every configuration the walk saves, and the stand-in editor's copy too, so nothing asks to save anyway",
     ),
 ];
 
