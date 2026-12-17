@@ -469,6 +469,20 @@ fn detail_screen(d: &Detail, top: usize, buf: &mut Buffer, area: Rect, color: bo
     }
 }
 
+/// Where the detail `d`, scrolled to `top`, draws a row of a scheme's
+/// colors in `area`: one rect for each such row in sight. Each row lists
+/// colors side by side, and none is a field.
+pub(crate) fn detail_swatches(d: &Detail, top: usize, area: Rect) -> Vec<Rect> {
+    let r = inset(area);
+    let x = r.x.saturating_add(2);
+    let first = r.y.saturating_add(LINES_AT);
+    (first..r.bottom())
+        .zip(detail_rows(d, area).iter().skip(top))
+        .filter(|(_, row)| matches!(row, DetailRow::Swatches(_)))
+        .map(|(y, _)| Rect::new(x, y, r.right().saturating_sub(x), 1))
+        .collect()
+}
+
 /// The rows a detail shows over `area`, each wrapped to its width
 /// ([`wrapped_rows`]).
 fn detail_rows(d: &Detail, area: Rect) -> Vec<DetailRow> {

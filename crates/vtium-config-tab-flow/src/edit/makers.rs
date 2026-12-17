@@ -188,6 +188,19 @@ pub fn looks(model: &Model) -> Vec<String> {
 /// the heading.
 const TOP: usize = 3;
 
+/// The part of the viewer `area` where a maker lists its choices, under
+/// its heading: each line names one choice and what it matches, so the
+/// player's field read takes none of them as a field.
+pub(crate) fn list_area(area: Rect) -> Rect {
+    let top = u16::try_from(TOP).unwrap_or(u16::MAX);
+    Rect::new(
+        area.x,
+        area.y.saturating_add(top),
+        area.width,
+        area.height.saturating_sub(top),
+    )
+}
+
 /// Where each of a maker's choices is drawn, by its row below [`TOP`]:
 /// the label OR CHOOSE BY takes a row before the first choice that
 /// filters.
@@ -539,12 +552,13 @@ pub fn draw(
     {
         let mut s = Sheet::new(buf, area, color);
         s.crumb(m.stage.name());
+        // the heading and its question, one space apart, as a title
         let (heading, question) = words::maker_heading(m.stage);
         let x = s.put_bold(1, 2, heading, Role::Heading);
         s.put(
-            x.saturating_add(3),
+            x.saturating_add(1),
             2,
-            &fit(question, width.saturating_sub(x).saturating_sub(4)),
+            &fit(question, width.saturating_sub(x).saturating_sub(2)),
             Role::Dim,
         );
         if let Some(f) = list.iter().position(|c| matches!(c.make, Make::Filter(_)))

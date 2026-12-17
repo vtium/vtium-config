@@ -33,8 +33,10 @@
 //! value, or a line of choices marked ● and ○. A line of a list names
 //! one thing and its state in the same columns, so the open tab names
 //! the parts of the viewer where it draws a list, and the read takes no
-//! line there. A heading, a title, a hint or a chain runs its words one
-//! space apart, so the read takes none of them. A field whose value is
+//! line there, even inside a box the tab draws round the list. A heading,
+//! a title, a hint or a chain runs its words one space apart, so the read
+//! takes none of them. A menu open over the viewer is no part of it, so
+//! the read takes no line under the menu. A field whose value is
 //! empty shows its label alone, and the open tab names where it draws
 //! one (`Tab::reading`).
 //!
@@ -87,6 +89,10 @@ pub struct Screen {
     /// What the open tab tells the field read: where it draws a list, and
     /// where a field shows an empty value.
     reading: Reading,
+    /// The boxes of the File or the Actions menu open over the viewer,
+    /// and of its submenu, from the App's layout. A menu drops from the
+    /// top row, so its top corner sits on the rule above the viewer.
+    menus: Vec<Rect>,
 }
 
 impl Screen {
@@ -129,11 +135,16 @@ impl Screen {
             .zip(app.tabs().get(app.nav().tab()))
             .map(|(area, tab)| tab.reading(app.shared(), area))
             .unwrap_or_default();
+        let menus = view::layout(app)
+            .menu
+            .map(|m| m.layout.places().boxes.clone())
+            .unwrap_or_default();
         Screen {
             cells,
             viewer,
             cursor,
             reading,
+            menus,
         }
     }
 
@@ -191,13 +202,16 @@ impl Screen {
     /// `│` from the viewer's first row down to its last row but one, as
     /// the two-pane views draw it: the Settings tab's ends above the
     /// line under the panes, the others run to the viewer's foot. A box
-    /// drawn over the viewer, such as an open list box, may cover part
-    /// of it, and the column inside a box is no pane line.
+    /// drawn over the viewer, such as an open list box or a menu, may
+    /// cover part of it, and the column inside a box is no pane line.
     fn panes(&self) -> Vec<(u16, u16)> {
         let v = self.viewer;
         let boxes = self.boxes();
         let rows = v.y..v.bottom().saturating_sub(1);
-        let boxed = |x: u16, y: u16| boxes.iter().any(|b| b.area.contains(Position::new(x, y)));
+        let boxed = |x: u16, y: u16| {
+            let at = Position::new(x, y);
+            boxes.iter().any(|b| b.area.contains(at)) || self.under_menu(at)
+        };
         let drawn = |x: u16, y: u16| {
             self.row_from(y, x, 1)
                 .first()
@@ -250,7 +264,7 @@ impl Screen {
     /// grid, holds a later label after each label and value: its words
     /// after a gap of two spaces each hold a letter or a digit, and a
     /// value follows them. A line inside a box is the box's, and has no
-    /// label of its own.
+    /// label of its own, and a line under an open menu is the menu's.
     fn starts(&self) -> Vec<Start> {
         let v = self.viewer;
         let boxes = self.boxes();
@@ -262,7 +276,8 @@ impl Screen {
                 let Some(x) = text_start(&line) else {
                     continue;
                 };
-                if boxes.iter().any(|b| b.area.contains(Position::new(x, y))) {
+                let at = Position::new(x, y);
+                if boxes.iter().any(|b| b.area.contains(at)) || self.under_menu(at) {
                     continue;
                 }
                 let end = px.saturating_add(pw);
@@ -408,7 +423,9 @@ impl Screen {
     }
 
     /// The boxes drawn in the viewer: a corner, the top border to the
-    /// other corner, and the rows down to the bottom corner.
+    /// other corner, and the rows down to the bottom corner. An open
+    /// menu's box is no box of the viewer, a submenu's included, whose
+    /// corner sits inside it.
     fn boxes(&self) -> Vec<Drawn> {
         let v = self.viewer;
         let mut out = Vec::new();
@@ -419,6 +436,9 @@ impl Screen {
                     "┏" => true,
                     _ => continue,
                 };
+                if self.under_menu(Position::new(x, y)) {
+                    continue;
+                }
                 let right = self
                     .row_from(y, x.saturating_add(1), v.right().saturating_sub(x))
                     .into_iter()
@@ -455,6 +475,12 @@ impl Screen {
             .find(|(_, s)| !s.trim().is_empty())
             .map_or(x, |(i, _)| *i);
         (start, line.into_iter().map(|(_, s)| s).collect())
+    }
+
+    /// Whether the cell `at` lies under an open menu, which is no part of
+    /// the viewer: the read takes no field there and the finder no line.
+    fn under_menu(&self, at: Position) -> bool {
+        self.menus.iter().any(|r| r.contains(at))
     }
 }
 
@@ -656,7 +682,9 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
 /// line, such as the side of a box beside it. Either is read without the
 /// marks the view draws beside a value (`bare`). A line being typed reads
 /// as the text typed, up to the console's cursor, so it is empty before
-/// any is, and a field the open tab says is empty reads as empty. Where
+/// any is. A field the open tab says is empty is a field even with no
+/// value after its label, and its value is still what the screen shows
+/// there, so a word drawn in place of a value reads as that word. Where
 /// two fields have the label in two panes, the pane that holds the
 /// highlight decides. `Err` names the label where the viewer shows no
 /// such field, and both lines where it shows two.
@@ -746,11 +774,7 @@ impl Screen {
             let Some(label) = label else {
                 continue;
             };
-            let value = if empty && !typed {
-                String::new()
-            } else {
-                self.value_at(y, x, end, &label)
-            };
+            let value = self.value_at(y, x, end, &label);
             if typed || empty || !value.is_empty() {
                 out.push(Shown { y, x, label, value });
             }
@@ -759,12 +783,19 @@ impl Screen {
     }
 
     /// Whether the column `x` of the row `y` lies in a list the open tab
-    /// names, where no line is a field. A box drawn there, such as a sheet
-    /// the shell opens over the tab, holds lines of its own.
+    /// names, where no line is a field. A box drawn over a list, such as a
+    /// sheet the shell opens over the tab, holds lines of its own, but a
+    /// list the tab draws inside a box, such as the colors of a color
+    /// scheme's preview, is still a list.
     fn listed(&self, x: u16, y: u16, boxes: &[Drawn]) -> bool {
         let at = Position::new(x, y);
-        self.reading.lists.iter().any(|r| r.contains(at))
-            && !boxes.iter().any(|b| b.area.contains(at))
+        self.reading.lists.iter().any(|r| {
+            r.contains(at)
+                && boxes
+                    .iter()
+                    .filter(|b| b.area.contains(at))
+                    .all(|b| b.area.intersection(*r) == *r)
+        })
     }
 
     /// Whether the line whose words start at the column `x` of the row

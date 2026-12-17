@@ -8,7 +8,9 @@
 //! with an empty value, which the tab names, and two choices marked ● and
 //! ○ before their words, as a part's detail lists them. The list names
 //! the look and its state in a column of its own, and the tab names the
-//! list. Each test plays at 100×30 and at the 80×25 minimum.
+//! list. A second tab names its Label empty but draws a word there, so
+//! the read must take the value from the screen. Each test plays at
+//! 100×30 and at the 80×25 minimum.
 //!
 //! References:
 //! - ADR-1518 D2, "One field": the line found by its label inside the
@@ -18,7 +20,8 @@
 //!   first rests.
 //! - ADR-1518 D4: the fields file beside each step file, written first.
 //! - The UI spec's every-screen.md, rule 14: the field read takes only
-//!   fields, and an empty value shows as empty.
+//!   fields, and an empty value shows as empty: what the screen shows
+//!   after an empty field's label is still its value.
 
 #![expect(clippy::expect_used, reason = "a test fails by panicking")]
 
@@ -183,7 +186,11 @@ fn app((cols, rows): (u16, u16)) -> App {
 /// `debug` where one is given, as the port's loop asks the player for each step
 /// once the TUI rests; the App as the run ended.
 fn play(text: &str, size: (u16, u16), debug: Option<Debug>) -> App {
-    let mut app = app(size);
+    play_on(app(size), text, debug)
+}
+
+/// Plays `text` on `app`, as [`play`] does on a fresh App.
+fn play_on(mut app: App, text: &str, debug: Option<Debug>) -> App {
     let m = parse(text).expect("the macro parses");
     let mut options = Options::new("f.vtmacro", Pace::Off);
     options.debug = debug;
@@ -444,5 +451,87 @@ fn a_line_of_a_list_the_tab_names_is_no_field() {
             Err(words::no_field("console"))
         );
         assert_eq!(label::fields(&screen), Vec::new());
+    }
+}
+
+/// A tab that names its Label field empty, as a part's detail does while
+/// the part has no label, but draws the words `no label` in its place.
+struct Placeholder;
+
+impl Tab<Shared, Action, Command> for Placeholder {
+    fn name(&self) -> &'static str {
+        "Flow"
+    }
+
+    fn letter(&self) -> char {
+        'o'
+    }
+
+    fn node(&self) -> &'static str {
+        "flow"
+    }
+
+    fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
+        row(frame, area, 0, "  Name      panel", false);
+        row(frame, area, 1, "  Label     no label", false);
+    }
+
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        Reading {
+            empty: vec![Position::new(area.x + 2, area.y + 1)],
+            ..Reading::default()
+        }
+    }
+
+    fn update(&mut self, _shared: &Shared, _action: Action) -> Vec<Command> {
+        Vec::new()
+    }
+}
+
+/// The App on the tab of [`Placeholder`] at `cols` by `rows`.
+fn placeholder((cols, rows): (u16, u16)) -> App {
+    let tabs: Vec<BoxTab> = vec![Box::new(Placeholder)];
+    App::new(tabs, Machine::Map.shared(), Size::grid(cols, rows), true)
+}
+
+#[test]
+fn a_field_the_tab_names_empty_reads_what_the_screen_draws_there() {
+    for size in SIZES {
+        let screen = Screen::of(&placeholder(size));
+        assert_eq!(label::field(&screen, "Label").as_deref(), Ok("no label"));
+        assert_eq!(
+            label::fields(&screen),
+            [
+                ("Name".to_owned(), "panel".to_owned()),
+                ("Label".to_owned(), "no label".to_owned()),
+            ]
+        );
+    }
+}
+
+/// The File menu drops from the top row over the viewer, its top corner
+/// on the rule above it, and its items such as `Undo · nothing to undo`
+/// with `Ctrl+Z` beside them stand where a field would. The menu is no
+/// part of the viewer, so the read takes none of them, nor the tab's own
+/// fields under it.
+#[test]
+fn a_menu_open_over_the_viewer_holds_no_field() {
+    for size in SIZES {
+        let app = play_on(placeholder(size), "Click \"File\"\n", None);
+        let screen = Screen::of(&app);
+        assert!(
+            screen.rows().iter().any(|r| r.contains("Ctrl+Z")),
+            "the File menu is open: {:?}",
+            screen.rows()
+        );
+        let fields = label::fields(&screen);
+        assert!(
+            fields
+                .iter()
+                .all(|(l, _)| !l.contains("Undo") && !l.contains("Redo")),
+            "{fields:?}\n{}",
+            screen.rows().join("\n")
+        );
+        assert_eq!(label::field(&screen, "Name"), Err(words::no_field("Name")));
     }
 }

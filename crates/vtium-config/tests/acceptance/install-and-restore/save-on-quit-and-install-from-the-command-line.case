@@ -37,7 +37,7 @@ When
 11. Choose console.
 12. Set Look to big.
 Then
-check screen shows "look big"
+check field "Look" shows "big"
 
 When
 13. Press q to quit.

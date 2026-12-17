@@ -101,7 +101,7 @@ fn the_line_beside_the_preview_follows_the_facts_and_f1_opens_it_whole() {
                 "{machine} at {w}×{h}"
             );
             let text = tab.full_text(&shared).expect("F1's text");
-            assert!(text.contains("folder  /usr/"), "{text}");
+            assert!(text.contains("folder   /usr/"), "{text}");
             assert!(text.ends_with(MORE), "{machine} at {w}×{h}: {text}");
         }
     }

@@ -538,27 +538,35 @@ impl Tab<Shared, Action, Command> for Looks {
         self.offset = view::settled_offset(self, shared, self.seen.get());
     }
 
-    /// The fix of the problem the open look's card or font set's detail
-    /// shows: the look's or the set's fonts that are not active, that are
-    /// not installed or that fail the trust rule. Nothing while a line's
-    /// choices, the look's name or a form is open over the card or the list.
     /// The list of looks, font sets, color schemes and pointer themes
-    /// holds no field. The card beside it does.
-    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
-        let listed = self.form.is_none()
-            && self.scheme.is_none()
-            && self.naming.is_none()
-            && matches!(self.open, Open::Nothing);
+    /// holds no field, and neither does the preview's box under the card
+    /// beside it, which lists a scheme's colors or a theme's pointers. The
+    /// card beside the list does. A scheme's detail lists its colors side
+    /// by side, a row at a time, and those rows hold no field either.
+    fn reading(&self, shared: &Shared, area: Rect) -> Reading {
+        if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
+            return Reading::default();
+        }
+        let lists = match &self.open {
+            Open::Nothing => {
+                let panes = draw::Panes::of(area);
+                std::iter::once(panes.list).chain(panes.preview).collect()
+            }
+            Open::Detail { item, top } => resources::detail(shared, item, shared.fonts.used())
+                .map(|d| view::detail_swatches(&d, *top, area))
+                .unwrap_or_default(),
+            Open::Card(_) => Vec::new(),
+        };
         Reading {
-            lists: if listed {
-                vec![draw::Panes::of(area).list]
-            } else {
-                Vec::new()
-            },
+            lists,
             ..Reading::default()
         }
     }
 
+    /// The fix of the problem the open look's card or font set's detail
+    /// shows: the look's or the set's fonts that are not active, that are
+    /// not installed or that fail the trust rule. Nothing while a line's
+    /// choices, the look's name or a form is open over the card or the list.
     fn fix(&self, shared: &Shared) -> Option<Fix> {
         if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
             return None;
