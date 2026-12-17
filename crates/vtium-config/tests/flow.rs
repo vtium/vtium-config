@@ -9,6 +9,8 @@
 mod checker;
 #[path = "common/home.rs"]
 mod home;
+#[path = "common/pty.rs"]
+mod pty;
 use vtium_config_core::flowcli::words as fw;
 use vtium_config_core::words as cw;
 use vtium_testscript as script;
@@ -1608,50 +1610,11 @@ fn install_force_installs_a_draft_with_any_problem() {
     assert_eq!(f.installed(), f.draft());
 }
 
-/// Runs `c` with a pty's slave as its standard input, output and error,
-/// after typing `typed` on the pty, and gives its exit status and every
-/// byte it wrote, the typed answers' echo among them.
-fn at_terminal(mut c: Command, typed: &str) -> (i32, String) {
-    use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
-    use std::io::{Read, Write};
-    use std::os::unix::fs::OpenOptionsExt;
-    let master =
-        openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC).expect("a pty");
-    grantpt(&master).expect("grantpt");
-    unlockpt(&master).expect("unlockpt");
-    let name = ptsname(&master, Vec::new()).expect("ptsname");
-    let slave = std::fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .custom_flags(rustix::fs::OFlags::NOCTTY.bits() as i32)
-        .open(name.to_str().expect("a path"))
-        .expect("the slave");
-    let mut master = std::fs::File::from(master);
-    master.write_all(typed.as_bytes()).expect("the answers");
-    c.stdin(slave.try_clone().expect("dup"))
-        .stdout(slave.try_clone().expect("dup"))
-        .stderr(slave);
-    let mut child = c.spawn().expect("the binary runs");
-    drop(c);
-    // the binary's output goes from a thread of its own, so a full pty
-    // never stops it; the read ends once no slave is left open
-    let reader = std::thread::spawn(move || {
-        let mut out = Vec::new();
-        let mut buf = [0u8; 4096];
-        while let Ok(n) = master.read(&mut buf) {
-            if n == 0 {
-                break;
-            }
-            out.extend_from_slice(&buf[..n]);
-        }
-        out
-    });
-    let status = child.wait().expect("it ends");
-    let out = reader.join().expect("the output");
-    (
-        status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out).replace("\r\n", "\n"),
-    )
+/// Runs `c` at a terminal of its own, after typing `typed` there, and
+/// gives its exit status and every byte it wrote there.
+fn at_terminal(c: Command, typed: &str) -> (i32, String) {
+    let ran = pty::run(c, typed, pty::Stdout::Terminal);
+    (ran.status, ran.terminal)
 }
 
 /// The UI spec's every screen rule 19: `install` at a terminal asks the
