@@ -927,9 +927,8 @@ type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
 ///   answers `error reverted`.
 /// - `preview`, the live trial of a route, takes the candidate as `trial`
 ///   does and shows the same countdown, and answers once, at its end. `k`
-///   answers `ok`, and the console keeps the candidate. Any other key,
-///   `revert` and the end of the count go back and answer `error
-///   reverted`.
+///   answers `ok`, and the console goes back. Any other key, `revert` and
+///   the end of the count answer `error reverted`.
 /// - `reload` answers `ok`, and `revert` with no trial `error no-trial`.
 /// - The console reloads the candidate once its countdown shows, the
 ///   installed vtium.conf again once a trial goes back, and the installed
@@ -1127,10 +1126,12 @@ fn serve(
                 };
                 if let Some(key) = key {
                     if preview && (key == "k" || key == "K") {
-                        // the console keeps the candidate a preview's k
-                        // confirmed
+                        // a preview always goes back
                         say("ok");
-                        break (true, format!("{key} kept the preview"));
+                        break (
+                            false,
+                            format!("{key} answered the preview, which went back"),
+                        );
                     }
                     if key == "k" || key == "K" {
                         say("kept");

@@ -910,8 +910,9 @@ impl Command<'_, '_> {
     ///
     /// References:
     /// - The UI spec's rules on every screen, rule 4: a route reaches other
-    ///   display groups, so its trial goes through sudo, and a confirmed
-    ///   route stays in the running session.
+    ///   display groups, so its trial goes through sudo.
+    /// - The UI spec's rules on every screen, rule 5: the client makes the
+    ///   change, and vtium's preview always goes back (ADR-1401 D12).
     fn route_use(&mut self, name: &str, text: &str, added: &route::Addition) -> Result<(), Fail> {
         if added.added.is_none() {
             return Err(Fail::Check(added.said.clone()));

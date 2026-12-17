@@ -210,7 +210,7 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 | PgUp | scroll | Scrolls up by a window. |
 | PgDn | scroll | Scrolls down by a window. |
 | d | read devices again | Reads the connected displays and input devices again. |
-| p | live trial | Runs a live trial of the complete route in NEW ROUTE on the console, through sudo, because a route reaches other display groups. [k] pressed there keeps the route in the running session, and vtium-config adds the route as [a] does. In another terminal, says that a live trial needs a vtium console. |
+| p | live trial | Runs a live trial of the complete route in NEW ROUTE on the console for 10 seconds. Then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal, says that a live trial needs a vtium console. |
 | Delete | remove route | Asks whether to remove the route of the highlighted display group, and names the displays and input devices that then lose their terminal. [y] removes the display group and its rules, as one change. On a box that is not a route, says how to choose a route. |
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |

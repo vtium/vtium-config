@@ -566,7 +566,7 @@ See also: route add, rule rm
 .PP
 Try a route on the console, then add it.
 .PP
-Asks vtium, through sudo, to try the configuration with the route on the console. A route reaches other display groups, so its trial needs root, as an install does. vtium shows its banner on the route's displays, with a countdown. k pressed there keeps the route in the running session, and route use then adds the route to the draft, as route add does. Any other key, or the end of the countdown, puts the session back, and route use writes nothing.
+Asks vtium, through sudo, to try the configuration with the route on the console. A route reaches other display groups, so its trial needs root, as an install does. vtium shows its banner on the route's displays, with a countdown, and then goes back. k pressed there makes route use add the route to the draft, as route add does, as a change that is not saved. Any other key, or the end of the countdown, makes route use write nothing.
 .TP
 \fB\-\-display\fR \fINAME\fR
 pick the display NAME, by its connector or its label. Repeat for each display

@@ -5,10 +5,10 @@
 //! CONFIGURATION asks once, then removes it.
 //!
 //! The preview hands vtium the configuration with the path added, through
-//! the root step, as `vtium-config route use` does. Only `k` pressed on
-//! the console during the preview keeps the path in the running session
-//! and adds it, as `a` would; otherwise vtium goes back, and the path
-//! stays in NEW PATH, so the person can change it.
+//! the root step, as `vtium-config route use` does, and vtium always goes
+//! back after it. Only `k` pressed on the console during the preview adds
+//! the path to the draft, as `a` would, as a change that is not saved;
+//! otherwise the path stays in NEW PATH, so the person can change it.
 //!
 //! Revise changes no document. NEW PATH holds the path, and CONFIGURATION
 //! leaves it out while the draft still has it, so `a` on a path that came

@@ -109,7 +109,7 @@ space.view.flow	Space	view:flow	Picks the highlighted part into NEW ROUTE, or ta
 a.view.flow	a	view:flow	Adds the route in NEW ROUTE to the configuration.	supported		ADR-1403 D7		add route	1	route.add
 e.view.flow	e	view:flow	Takes the highlighted route out of the configuration into NEW ROUTE, to change it. On a box that is not a route, says how to choose a route.	supported		ADR-1403 D7		revise	1	route.set
 d.view.flow	d	view:flow	Reads the connected displays and input devices again.	supported		ADR-1403 D7		read devices again		-
-p.view.flow	p	view:flow	Runs a live trial of the complete route in NEW ROUTE on the console, through sudo, because a route reaches other display groups. [k] pressed there keeps the route in the running session, and vtium-config adds the route as [a] does. In another terminal, says that a live trial needs a vtium console.	supported		ADR-1403 D7		live trial		route.use
+p.view.flow	p	view:flow	Runs a live trial of the complete route in NEW ROUTE on the console for 10 seconds. Then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal, says that a live trial needs a vtium console.	supported		ADR-1403 D7		live trial		route.use
 delete.view.flow	Delete	view:flow	Asks whether to remove the route of the highlighted display group, and names the displays and input devices that then lose their terminal. [y] removes the display group and its rules, as one change. On a box that is not a route, says how to choose a route.	supported		ADR-1403 D7		remove route		route.rm
 up.view	Up	view	Moves to the item above.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1	-
 down.view	Down	view	Moves to the item below.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1	-

@@ -7,8 +7,7 @@
 //! last. `apply` checks it as it checks any draft, stages its vtium.conf
 //! and batch file as a trial's candidate, puts the files it adds in place,
 //! and sends `preview` in place of `trial`. vtium applies the candidate,
-//! counts down 10 s, keeps it in the running session on `k`, and goes
-//! back otherwise. `apply` writes nothing under
+//! counts down 10 s, and always goes back. `apply` writes nothing under
 //! `/etc`, takes back the files it added, and prints `preview wait N`,
 //! then one of `preview kept N`, `preview reverted N`, `preview closed N`,
 //! `preview stopped N`, `preview older N`, `preview refused N ANSWER`, or
