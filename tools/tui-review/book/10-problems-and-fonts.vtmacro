@@ -16,5 +16,4 @@ Ctrl+S
 Expect At any.save
 Screenshot 10-review
 Ctrl+S
-Expect At any.save.done
-Enter
+Expect At fonts
