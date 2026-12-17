@@ -53,10 +53,7 @@ check screen shows "+look = big"
 
 When
 12. Press Ctrl-S to save.
-# Save's install still runs vtium's trial of the new configuration, so
-# this step answers it. The card that runs Save's install through the
-# one trial removes the step, since the console already runs the look.
-13. Press k on the console to keep the new configuration.
+note The console already runs the look, so Save installs it with no second banner.
 Then
 at the install
 check installed head console look big
