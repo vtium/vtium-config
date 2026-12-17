@@ -73,3 +73,25 @@ pub fn in_home_folder(font: &str) -> String {
 pub fn made_for(name: &str, font: &str) -> String {
     format!("# {name}: made by vtium-config for the font {font}")
 }
+
+/// The one question a pick asks of a font in the person's home folder,
+/// before the pick installs it for everyone.
+pub fn install_for_everyone(font: &str) -> String {
+    format!("Install {font} for everyone when you save?")
+}
+
+/// Why a pick cannot install the font file `path` for everyone: its name
+/// is not one a system font may have.
+pub fn not_installable(path: &str) -> String {
+    format!("{path} cannot be installed for everyone: a system font cannot have its name.")
+}
+
+/// Enter in the detail of a font that is a system font already.
+pub const SYSTEM_FONT_NOT_YOURS: &str =
+    "This font is a system font already. vtium-config installs only your own fonts.";
+
+/// While vtium-config checks the fonts before their install.
+pub const CHECKING_FONT: &str = "vtium-config checks the fonts before the install…";
+
+/// Why the Fonts tab has no font of your own to install now.
+pub const NO_OWN_FONT: &str = "Highlight a font in Your own fonts to install it as a system font.";

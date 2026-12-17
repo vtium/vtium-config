@@ -26,7 +26,9 @@
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: every action has a command, and both run the same code.
 
 pub mod names;
+pub mod own;
 pub mod set;
+pub mod shared;
 pub mod state;
 pub mod words;
 
@@ -39,7 +41,7 @@ use crate::fontuse::{Machine, State, Used, copy_of, judge};
 use crate::outline::family_key;
 
 pub use names::{Family, NamedFile, Resolved, resolve};
-pub use state::{FontState, font_state};
+pub use state::{FontState, font_state, state_of};
 
 /// What a pick reads: the open document, the font sets' directory, the
 /// machine the font states are judged on, and the installed fonts by

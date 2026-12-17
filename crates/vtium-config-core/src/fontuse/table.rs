@@ -147,6 +147,12 @@ impl FontStates {
         self.reads.as_ref()
     }
 
+    /// The system copies of the person's own fonts found so far, which a
+    /// pick of a font judges the fonts against, as the states do.
+    pub fn copies(&self) -> &Copies {
+        &self.copies
+    }
+
     /// The batch the system holds, with the packages' and root's lists,
     /// as the loop last read it; `None` until it has.
     pub fn batch(&self) -> Option<&View> {

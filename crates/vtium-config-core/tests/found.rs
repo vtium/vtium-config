@@ -933,3 +933,29 @@ fn a_shader_that_reads_the_time_or_its_previous_frame_makes_its_vtlook_animated(
     assert_eq!(broken.motion(), motion(false, false));
     let _ = std::fs::remove_dir_all(&root);
 }
+
+// A face fills a look's text role only where its coverage holds every
+// printable ASCII character, from the space to the tilde, in one range
+// or in several.
+#[test]
+fn a_face_holds_text_only_with_every_printable_ascii_character() {
+    use vtium_config_core::found::fonts::holds_text;
+    let face = |coverage: Vec<(u32, u32)>| vtium_font_helper::describe::Face {
+        family: "Test".to_owned(),
+        style: "Regular".to_owned(),
+        version: None,
+        outline: true,
+        monospaced: true,
+        scripts: Vec::new(),
+        groups: Vec::new(),
+        strikes: Vec::new(),
+        codepoints: 0,
+        coverage,
+        coverage_cut: false,
+    };
+    assert!(holds_text(&face(vec![(0x20, 0x7e)])));
+    assert!(holds_text(&face(vec![(0x0, 0x40), (0x41, 0x2fff)])));
+    assert!(!holds_text(&face(vec![(0x21, 0x7e)])));
+    assert!(!holds_text(&face(vec![(0x20, 0x60), (0x62, 0x7e)])));
+    assert!(!holds_text(&face(vec![(0x1f600, 0x1f64f)])));
+}

@@ -14,7 +14,7 @@ use vtium_config_core::discover::{Described, Place};
 use vtium_config_core::document::{
     Base, ConfEdit, Content, Document, Edit, FontSetEdit, Installed, Made,
 };
-use vtium_config_core::fontpick::{self, FontState, Picker, Resolved};
+use vtium_config_core::fontpick::{self, FontState, Picker, Resolved, own};
 use vtium_config_core::fontuse::Machine;
 use vtium_config_core::found::fonts::{FontFile, Fonts};
 use vtium_config_core::found::{Kind, Origin, Resource};
@@ -395,4 +395,43 @@ fn a_font_in_the_home_folder_is_not_picked() {
     let document = t.document(false);
     let refused = t.with(&document, |p| p.pick("My-Look", &family(p, "Mine"), None));
     assert_eq!(refused.err(), Some(fontpick::words::in_home_folder("Mine")));
+}
+
+// After the yes to the one question, a pick of a font in the person's
+// home folder installs its file for everyone, activates the installed
+// copy in its place, and gives the look the font, as one change; the
+// font then reads ready.
+#[test]
+fn a_font_in_the_home_folder_is_installed_for_everyone_with_its_pick() {
+    let t = Test::new("for-everyone");
+    let document = t.document(false);
+    let folder = t.path("local-fonts");
+    let mine = t.path("home/Mine.ttf");
+    let copy = folder.join("Mine.ttf");
+    let made = t.with(&document, |p| {
+        let mine = family(p, "Mine");
+        assert_eq!(own::in_home(p, &mine), [t.path("home/Mine.ttf")]);
+        own::pick_for_everyone(p, "My-Look", &mine, None, &folder).unwrap()
+    });
+    let edits = edits(&made);
+    assert_eq!(
+        edits.first(),
+        Some(&Edit::Install {
+            source: mine.clone(),
+            target: Some(copy.clone()),
+        })
+    );
+    assert_eq!(active(edits, Some(Batch::Activate)), [copy]);
+    assert_eq!(
+        made.said,
+        fontpick::words::look_uses("My-Look", "Mine", None)
+    );
+    let content = document
+        .content()
+        .edited(&made.change.edit, document.installed())
+        .unwrap();
+    let after = Document::new(document.name(), content, document.installed().clone());
+    let state = t.with(&after, |p| p.state(&family(p, "Mine")));
+    assert_eq!(state, FontState::Ready);
+    assert!(t.with(&after, |p| own::in_home(p, &family(p, "Mine")).is_empty()));
 }
