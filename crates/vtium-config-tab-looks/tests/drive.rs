@@ -316,25 +316,41 @@ fn each_card_line_s_list_box_keeps_a_pick_as_one_change() {
     }
 }
 
+/// A bitmap font's sizes name the character cell each strike draws, and
+/// the grid that cell gives on the first display once one is connected,
+/// so the size list shows them beside each size.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 5: the size list shows each size's cell and grid beside it.
 #[test]
 fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
-    let (shared, _) = bitmap_machine();
+    let (mut shared, _) = bitmap_machine();
+    shared.machine.display = None;
     let mut tab = card_on(&shared, 2);
     act(&mut tab, &shared, "list.font-sizes");
     let look = shown_look(&tab, &shared);
     let c = card::choices(&shared, &look, Line::Size);
     let texts: Vec<&str> = c.choices.iter().map(|c| c.text.as_str()).collect();
-    // the strike is 16 pixels high, which 12 pt draws at 96 dpi; the look
+    // the strike is 8×16 pixels, which 12 pt draws at 96 dpi; the look
     // keeps its own 11 pt as a choice of its own
     assert_eq!(
         texts,
         [
             "12 pt, from vtium.conf",
             "automatic",
-            "12 pt",
+            "12 pt  8×16 px character cells",
             "11 pt, the look's own"
         ],
     );
+    // on a display of 1920×1080 pixels, 8×16 cells make 240×67
+    shared.machine.display = Some((1920, 1080));
+    let c = card::choices(&shared, &look, Line::Size);
+    assert_eq!(
+        c.choices.get(2).map(|c| c.text.as_str()),
+        Some("12 pt  8×16 px character cells, 240×67 characters"),
+    );
+    // the pick keeps the size alone
+    assert_eq!(c.keep(2), Some("12".to_owned()));
     // an outline font offers the usual sizes
     let shared = vtium_config_core::fixture::padnoir::shared();
     let look = common::own_look(&shared);
