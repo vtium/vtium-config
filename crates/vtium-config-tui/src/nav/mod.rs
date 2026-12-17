@@ -328,7 +328,7 @@ impl Nav {
                 self.question = None;
                 Step::Shell(Action::of(id))
             }
-            "n.question" | "esc.question" => {
+            "n.question" | "esc.question" | "esc.question.quit" => {
                 self.question = None;
                 Step::Nothing
             }
