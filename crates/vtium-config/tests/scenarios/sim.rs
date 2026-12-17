@@ -986,6 +986,10 @@ struct LookTrial {
 ///   vtium.conf the console started from leaves `allow-font-ops` on. A
 ///   switch to a font set whose font files are missing, or that
 ///   batch.conf does not list as active, draws the built-in font.
+/// - The trial of a look, and a look it kept, also draw a font file that
+///   batch.conf does not list, where batch.conf does not turn it off with
+///   a `-` line: every font file of the stand-in machine is installed for
+///   everyone.
 /// - The cell is the cell of the font set it draws, its first bitmap
 ///   font's as the font helper's own reader reads it, taken at the
 ///   largest whole multiple that the size in points reaches, at the
@@ -1154,7 +1158,7 @@ impl Console {
     /// built-in font where the set cannot be drawn, in its cell.
     fn switch_to(&mut self, name: &str, why: &str) {
         self.asked = name.to_owned();
-        let (drawn, own) = drawable(&self.etc, name);
+        let (drawn, own) = drawable(&self.etc, name, self.trial.is_some());
         let factor = if self.points == 0 {
             1
         } else {
@@ -1240,7 +1244,7 @@ impl Console {
         };
         let font = key("font-name");
         if let Some(font) = &font
-            && let (Drawn::Fallback(why), _) = drawable(&self.etc, font)
+            && let (Drawn::Fallback(why), _) = drawable(&self.etc, font, true)
         {
             self.told(TrialOutcome::Inactive, &name, &why);
             return;
@@ -1500,9 +1504,13 @@ fn points_to_pixels(points: u32, dpi: f64) -> u32 {
 /// What a console on the machine whose configuration lies in `etc` draws
 /// for the font `name`, and the cell its font has of its own: a built-in
 /// font by its name; else the font set `etc/fonts/NAME.vtfrit` whose
-/// every font file exists and is listed as active in `etc/batch.conf`;
-/// else the built-in font, with the reason.
-fn drawable(etc: &Path, name: &str) -> (Drawn, (u32, u32)) {
+/// every font file exists and is listed as active in `etc/batch.conf`,
+/// or for the trial of a look, `tried`, is not turned off there; else the
+/// built-in font, with the reason.
+///
+/// References:
+/// - The UI spec's fonts and looks page, decision 1 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): Use draws a font that is installed for everyone and trusted but not active yet.
+fn drawable(etc: &Path, name: &str, tried: bool) -> (Drawn, (u32, u32)) {
     if let Some((_, cell)) = BUILT_IN.iter().find(|(n, _)| *n == name) {
         return (Drawn::Set(name.to_owned()), *cell);
     }
@@ -1513,7 +1521,15 @@ fn drawable(etc: &Path, name: &str) -> (Drawn, (u32, u32)) {
         Err(e) => return fallback(format!("{}: {e}", path.display())),
     };
     let batch = std::fs::read_to_string(etc.join("batch.conf")).unwrap_or_default();
-    let active = |p: &Path| batch.lines().any(|l| Path::new(l.trim()) == p);
+    let listed = |p: &Path| batch.lines().any(|l| Path::new(l.trim()) == p);
+    let off = |p: &Path| {
+        batch.lines().any(|l| {
+            l.trim()
+                .strip_prefix('-')
+                .is_some_and(|l| Path::new(l) == p)
+        })
+    };
+    let active = |p: &Path| listed(p) || (tried && !off(p));
     let mut own = frit.cell.map(|c| (c.width, c.height));
     for source in &frit.sources {
         use vtium_font_helper::frit::Origin;
