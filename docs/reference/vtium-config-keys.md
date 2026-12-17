@@ -812,6 +812,8 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Plays the fix of the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
 | u | use | Asks vtium to try this look on this console, as [u] in the list does. |
+| n | next | Opens the card of the next look in the list, with the same line highlighted. You go from one look to the next without the list. On the last look, does nothing. |
+| p | previous | Opens the card of the look before this one in the list, with the same line highlighted. On the first look, does nothing. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |

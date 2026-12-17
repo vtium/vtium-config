@@ -16,3 +16,6 @@ heads-and-rules/show-a-terminal-on-a-display/step-4	written by a bless run from 
 heads-and-rules/show-a-terminal-on-a-display-that-reports-no-edid/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/show-two-displays-in-one-terminal/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/set-up-a-private-kiosk-with-two-screens/step-13	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/check-a-look-s-font-set/step-2	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/try-a-size-of-a-look-on-the-console/step-3	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/choose-the-pointer-theme-of-each-look/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review

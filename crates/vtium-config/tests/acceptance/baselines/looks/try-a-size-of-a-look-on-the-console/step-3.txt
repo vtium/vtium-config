@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                         mine · LIVE
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ big                                                                                                
+   Used by        no display group                                                                  
+   Name           big                                                                               
+   Font set       mono                                                                              
+   Size           automatic, from vtium.conf                                                        
+                 ┌───────────────────────────────────┐                                              
+                 │ ● automatic, from vtium.conf      │                                              
+                 │ ○ automatic                       │                                              
+                 │ ○ 24 pt  16×32 px character cells │                                              
+                 └───────────────────────────────────┘                                              
+   Fonts          ● all active                                                                      
+ Fonts by role                                                                                      
+   Text           <temporary folder>…                        ● active                               
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit 

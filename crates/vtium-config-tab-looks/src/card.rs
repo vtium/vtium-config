@@ -325,7 +325,14 @@ pub fn typed_cell(typed: &str) -> Result<Option<String>, String> {
 }
 
 /// The sizes a look can take: vtium.conf's first, automatic, then the
-/// sizes the look's text font supplies.
+/// sizes the look's text font supplies. A size whose character cell the
+/// font's file gives, a bitmap font's strike, names that cell beside it,
+/// and the grid the cell gives on the first display where one is
+/// connected, so the person compares the sizes before picking one. The
+/// cells stand in a column of their own after the sizes.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 5: the size list shows each size's cell and grid beside it.
 fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
     let top = top(shared, "font-size").unwrap_or_default();
     let mut out = vec![
@@ -337,12 +344,27 @@ fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
         font_set(shared, look).as_deref(),
         sizes::dpi(shared),
     );
-    out.extend(
-        supplied
-            .points()
-            .into_iter()
-            .map(|n| Choice::new(words::points(n), Some(n.to_string()))),
-    );
+    let points = supplied.points();
+    let wide = points
+        .iter()
+        .map(|n| words::points(*n).chars().count())
+        .max()
+        .unwrap_or(0);
+    out.extend(points.into_iter().map(|n| {
+        let size = words::points(n);
+        let text = match supplied.cell(n) {
+            Some(cell) => {
+                let grid = shared
+                    .machine
+                    .display
+                    .and_then(|(w, h)| Some((w.checked_div(cell.0)?, h.checked_div(cell.1)?)));
+                let padded = format!("{size:<wide$}");
+                words::size_with_cell(&padded, cell, grid)
+            }
+            None => size,
+        };
+        Choice::new(text, Some(n.to_string()))
+    }));
     out
 }
 

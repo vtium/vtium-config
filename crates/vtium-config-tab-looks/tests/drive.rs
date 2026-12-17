@@ -316,30 +316,126 @@ fn each_card_line_s_list_box_keeps_a_pick_as_one_change() {
     }
 }
 
+/// A bitmap font's sizes name the character cell each strike draws, and
+/// the grid that cell gives on the first display once one is connected,
+/// so the size list shows them beside each size.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 5: the size list shows each size's cell and grid beside it.
 #[test]
 fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
-    let (shared, _) = bitmap_machine();
+    let (mut shared, _) = bitmap_machine();
+    shared.machine.display = None;
     let mut tab = card_on(&shared, 2);
     act(&mut tab, &shared, "list.font-sizes");
     let look = shown_look(&tab, &shared);
     let c = card::choices(&shared, &look, Line::Size);
     let texts: Vec<&str> = c.choices.iter().map(|c| c.text.as_str()).collect();
-    // the strike is 16 pixels high, which 12 pt draws at 96 dpi; the look
+    // the strike is 8×16 pixels, which 12 pt draws at 96 dpi; the look
     // keeps its own 11 pt as a choice of its own
     assert_eq!(
         texts,
         [
             "12 pt, from vtium.conf",
             "automatic",
-            "12 pt",
+            "12 pt  8×16 px character cells",
             "11 pt, the look's own"
         ],
     );
+    // on a display of 1920×1080 pixels, 8×16 cells make 240×67
+    shared.machine.display = Some((1920, 1080));
+    let c = card::choices(&shared, &look, Line::Size);
+    assert_eq!(
+        c.choices.get(2).map(|c| c.text.as_str()),
+        Some("12 pt  8×16 px character cells, 240×67 characters"),
+    );
+    // the pick keeps the size alone
+    assert_eq!(c.keep(2), Some("12".to_owned()));
     // an outline font offers the usual sizes
     let shared = vtium_config_core::fixture::padnoir::shared();
     let look = common::own_look(&shared);
     let c = card::choices(&shared, &look, Line::Size);
     assert_eq!(c.count(), 2 + vtium_config_tab_looks::sizes::USUAL.len());
+}
+
+/// `n` and `p` on a card open the next and the previous look's card, the
+/// built-in looks included, on the same line, and change nothing. Past
+/// either end the card stays, and Esc goes back to the list with the
+/// look the card shows highlighted.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 3: a look's card offers keys for the next and previous look.
+#[test]
+fn the_card_s_keys_open_the_next_and_the_previous_look() {
+    for (machine, build) in machines() {
+        let shared = build();
+        let looks: Vec<String> = list::items(&shared)
+            .into_iter()
+            .filter_map(|i| match i {
+                Item::Look(n) => Some(n),
+                _ => None,
+            })
+            .collect();
+        let mut tab = card_on(&shared, 3);
+        let first = shown_look(&tab, &shared).name;
+        let at = looks.iter().position(|n| *n == first).unwrap();
+        assert!(at > 0, "{machine}: a built-in look comes before {first}");
+        assert!(act(&mut tab, &shared, "previous.layer.look").is_empty());
+        let card = tab.card().unwrap();
+        assert_eq!(card.name, looks[at - 1], "{machine}");
+        assert_eq!(card.row, 3, "{machine}");
+        assert_eq!(tab.node(), "looks.look", "{machine}");
+        assert!(act(&mut tab, &shared, "next.layer.look").is_empty());
+        assert_eq!(tab.card().unwrap().name, first, "{machine}");
+        // past the last look the card stays
+        for _ in at..looks.len() {
+            act(&mut tab, &shared, "next.layer.look");
+        }
+        assert_eq!(
+            tab.card().unwrap().name,
+            *looks.last().unwrap(),
+            "{machine}"
+        );
+        // and past the first
+        for _ in 0..=looks.len() {
+            act(&mut tab, &shared, "previous.layer.look");
+        }
+        assert_eq!(tab.card().unwrap().name, looks[0], "{machine}");
+        act(&mut tab, &shared, "esc.layer.look");
+        assert_eq!(
+            tab.highlighted(&shared),
+            Some(Item::Look(looks[0].clone())),
+            "{machine}"
+        );
+    }
+}
+
+/// The bar names what `[n]` makes on a font set in the list: a new font
+/// set. On a look and on a color scheme the row's own label stands.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 9: the bar names what `n` makes.
+#[test]
+fn n_names_on_the_bar_what_it_makes() {
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let label = |tab: &Looks| {
+        tab.bar_labels(&shared)
+            .into_iter()
+            .find(|(row, _)| *row == "n.view.looks")
+            .map(|(_, l)| l)
+    };
+    go_to(&mut tab, &shared, a_look);
+    assert_eq!(label(&tab), None);
+    go_to(&mut tab, &shared, |i| matches!(i, Item::FontSet(_)));
+    assert_eq!(label(&tab).as_deref(), Some(words::NEW_FONT_SET));
+    go_to(&mut tab, &shared, |i| matches!(i, Item::Scheme(_)));
+    assert_eq!(label(&tab), None);
+    // a look's card names no new item
+    go_to(&mut tab, &shared, a_look);
+    act(&mut tab, &shared, "enter.view.looks");
+    assert_eq!(label(&tab), None);
 }
 
 #[test]
