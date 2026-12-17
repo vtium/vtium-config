@@ -1,10 +1,12 @@
 //! What the Looks tab does with a font set beyond making and removing
 //! one: `c` copies the highlighted set, `e` edits it, and `F2` renames
-//! it; and `c` on a look copies the look. Each act that changes the
-//! document is one change, which Undo takes back and Save makes real.
+//! it; and `c` and `F2` on a look copy and rename the look. Each act that
+//! changes the document is one change, which Undo takes back and Save
+//! makes real.
 //!
 //! Copy and Rename first let the person type the name, with one offered:
-//! for Copy one that no font set or look has, for Rename the set's own.
+//! for Copy one that no font set or look has, for Rename the name the set
+//! or the look has.
 //! The first character typed replaces the offered name whole, and Enter
 //! keeps the name and makes the change. A name the copy or the renamed
 //! set cannot have is refused, and the message line says why while the
@@ -12,7 +14,9 @@
 //! message line says of it, come from [`vtium_config_core::fontset::change`]
 //! and [`vtium_config_core::look`], which `vtium-config copy-frit`,
 //! `rename-frit` and `look copy` run too. A look's copy opens the copy's
-//! card.
+//! card. A look's rename is the change that the Name line of the look's
+//! card makes ([`crate::card::rename`]), so each display group that named
+//! the old name names the new one, and a built-in look keeps its name.
 //!
 //! Edit opens the form for a new font set filled in with the set's roles
 //! ([`super::set_read`]), and the form's last row writes the changed set
@@ -26,6 +30,7 @@
 //! - ADR-1403 D8, "Every font set change is kept at once": a font set change is a change of the document.
 //! - ADR-1204 D9: the sets vtium ships sit in the category folders, and a name stays unique across them.
 //! - The UI spec's Looks page, "How do I copy a look?": Enter makes the copy, with the name the person keeps, as one change.
+//! - The UI spec's Looks page, "How do I rename a look?": F2 on a look, and the display groups that follow the new name.
 //! - The UI spec's rules on every screen, rule 9: the TUI and the command run the same code and say the same words.
 
 use ratatui_core::buffer::Buffer;
@@ -49,8 +54,9 @@ pub const EDIT: &str = "e.view.looks";
 /// The row of Rename on a font set.
 pub const RENAME: &str = "f2.view.looks";
 
-/// The rows that act on a font set only, which the action bar leaves out
-/// on a look.
+/// The rows that act on a font set, which the action bar leaves out on a
+/// line that is neither a font set nor a look. On a look, Copy and
+/// Rename act on the look, and only Edit is left out.
 pub const ROWS: [&str; 3] = [COPY, EDIT, RENAME];
 
 /// The node of a font set's name being typed.
@@ -68,6 +74,8 @@ pub enum Act {
     Rename { old: String },
     /// A copy of the look `from`.
     CopyLook { from: String },
+    /// The person's own look `old`, under a new name.
+    RenameLook { old: String },
 }
 
 /// A font set's name being typed, for what `act` makes.
@@ -117,6 +125,24 @@ pub fn copy_look(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
         text: Typed::offer(vtium_config_core::look::copy_name(text, name)),
     });
     say(words::type_copy(name))
+}
+
+/// `F2` on the look `name`: its new name typed, with the name it has
+/// offered; or why a built-in look keeps its name. Enter renames it.
+pub fn rename_look(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
+    let Some(look) = list::look(shared.document().text(), name) else {
+        return Vec::new();
+    };
+    if look.builtin.is_some() {
+        return say(crate::words::cannot_rename_built_in(name));
+    }
+    tab.naming = Some(Naming {
+        act: Act::RenameLook {
+            old: name.to_owned(),
+        },
+        text: Typed::offer(name),
+    });
+    say(words::type_look_rename(name))
 }
 
 /// `e` on `name`: the form on the font set, in place for one of the
@@ -191,6 +217,28 @@ fn made(shared: &Shared, act: &Act, name: &str) -> Result<Option<Made>, String> 
         Act::CopyLook { from } => {
             vtium_config_core::look::copy(shared.document().text(), from, name).map(Some)
         }
+        // a look's rename is the card's change, which keep makes itself
+        Act::RenameLook { .. } => Ok(None),
+    }
+}
+
+/// Enter on the look `old`'s new name, `name`: the change that the Name
+/// line of the look's card makes, with the naming closed and the look
+/// highlighted where it stands; or why not, with the name still typed and
+/// offered again. Enter with nothing typed keeps the name the look has.
+fn keep_look_name(tab: &mut Looks, shared: &Shared, old: &str, name: &str) -> Vec<Command> {
+    let name = if name.is_empty() { old } else { name };
+    match crate::card::rename(shared, old, name) {
+        Ok(out) => {
+            tab.naming = None;
+            out
+        }
+        Err(why) => {
+            if let Some(naming) = tab.naming.as_mut() {
+                naming.text.offer_again();
+            }
+            say(why)
+        }
     }
 }
 
@@ -203,6 +251,9 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         return Vec::new();
     };
     let name = text.text().trim().to_owned();
+    if let Act::RenameLook { old } = &act {
+        return keep_look_name(tab, shared, old, &name);
+    }
     let made = match made(shared, &act, &name) {
         Ok(Some(made)) => made,
         Ok(None) => {
@@ -229,6 +280,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
             tab.highlight.set(place_after(shared, &name, &act));
             tab.placed = Some(false);
         }
+        Act::RenameLook { .. } => {}
     }
     super::made(made)
 }
@@ -288,7 +340,7 @@ fn pane(tab: &Looks, naming: &Naming, shared: &Shared, buf: &mut Buffer, area: R
     let r = panes.card;
     let title = match &naming.act {
         Act::Copy { from } | Act::CopyLook { from } => words::copy_title(from),
-        Act::Rename { old } => words::rename_title(old),
+        Act::Rename { old } | Act::RenameLook { old } => words::rename_title(old),
     };
     view::title(buf, r, &title, "", color);
     let name_y = r.y.saturating_add(2);
@@ -316,6 +368,11 @@ fn pane(tab: &Looks, naming: &Naming, shared: &Shared, buf: &mut Buffer, area: R
                 crate::words::looks(&by)
             )
         }
+        Act::RenameLook { old } => format!(
+            "{:<LABEL$}{}",
+            words::FOLLOW_LABEL,
+            crate::words::display_groups(&list::users(shared.document().text(), old))
+        ),
     };
     put(buf, r.x, name_y.saturating_add(1), &second, plain, r);
     // the keys' line wraps in the form's column, so it ends with its last

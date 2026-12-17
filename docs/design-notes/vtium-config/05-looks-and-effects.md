@@ -433,7 +433,7 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
    dusk                           │ └─────────────────────────────────────────────────────────────┘
    loose                          │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Evening · 1 font missing, 2 n…`.*
@@ -537,8 +537,8 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be previe…
-  mine.cube  your own           │
+  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be
+  mine.cube  your own           │ previewed here.
  Shaders                        │
   curvature.v… ● active         │
   glow.vtshad… ● active         │
@@ -656,8 +656,8 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
   mask.vtshad… ● active         │ │                                                               │
   scanlines.v… ● active         │ │                                                               │
   sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
- Filters                        │ This terminal cannot display images, so effects cannot be previe…
-  gamma       color: CPU+GPU    │
+ Filters                        │ This terminal cannot display images, so effects cannot be
+  gamma       color: CPU+GPU    │ previewed here.
   contrast    color: CPU+GPU    │
   tint        color: CPU+GPU    │
   color-blind color: CPU+GPU    │

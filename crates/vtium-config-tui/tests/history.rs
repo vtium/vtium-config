@@ -319,7 +319,7 @@ fn a_click_on_a_button_s_line_or_on_the_bar_acts_as_its_key() {
 // Revert to saved.
 
 #[test]
-fn revert_asks_first_counting_what_is_lost_and_is_one_step() {
+fn revert_asks_first_naming_each_change_it_drops_and_is_one_step() {
     for machine in Machine::BOTH {
         let mut app = app_in(machine, (100, 30), true);
         let before = app.shared().document().content().clone();
@@ -338,6 +338,21 @@ fn revert_asks_first_counting_what_is_lost_and_is_one_step() {
             one.trim_end_matches('.')
         );
         assert!(screen.contains(&asked), "{screen}");
+        // the box over the question names each change it drops, on its
+        // own line, as the question before quitting does
+        let mut named = app.shared().documents.history().unsaved();
+        if named.is_empty() {
+            named = app.shared().document().changes_named();
+        }
+        assert!(!named.is_empty(), "{machine:?}");
+        let inside: Vec<&str> = screen
+            .lines()
+            .skip_while(|l| !l.starts_with(&format!("┌ {}", vtium_config_tui::words::QUIT_CHANGES)))
+            .skip(1)
+            .take_while(|l| !l.starts_with('└'))
+            .map(|l| l.trim_matches(|c: char| c == '│' || c == ' '))
+            .collect();
+        assert_eq!(inside, named, "{screen}");
         keys(&mut app, &["y"]);
         let document = app.shared().document();
         assert_eq!(Some(document.text()), document.installed().text.as_deref());

@@ -1151,6 +1151,8 @@ fn a_name_typed_on_a_terminal_s_card_replaces_its_name_whole() {
     assert_eq!(t.node(), "flow.card.typing");
     type_text(&shared, &mut t, "work");
     let out = press(&shared, &mut t, "enter.typing");
+    // the message line says what changed: the old name and the new one
+    assert_eq!(said(&out).0, edit_words::renamed("desk", "work"));
     assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
     assert_eq!(shared.document().text(), KEPT_RENAMED);
 }

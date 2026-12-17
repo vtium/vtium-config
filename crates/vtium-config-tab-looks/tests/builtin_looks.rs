@@ -151,8 +151,46 @@ fn a_built_in_look_is_neither_deleted_nor_renamed() {
             assert!(!acts(&made), "{machine} {name}: {made:?}");
             assert_eq!(said(&made), [words::cannot_rename_built_in(name)]);
             assert_eq!(tab.node(), "looks.look", "{machine} {name}");
+            // F2 in the list says the same, and opens no name to type
+            let mut tab = on_look(&shared, name);
+            let made = act(&mut tab, &shared, "f2.view.looks");
+            assert!(!acts(&made), "{machine} {name}: {made:?}");
+            assert_eq!(said(&made), [words::cannot_rename_built_in(name)]);
+            assert_eq!(tab.node(), "looks", "{machine} {name}");
         }
     }
+}
+
+/// F2 on a look of your own lets the person type its new name, and Enter
+/// renames it with the change the card's Name line makes: each display
+/// group that named the old name names the new one. A name the document
+/// refuses stays typed, and the message line says why (the UI spec's
+/// Looks page, "How do I rename a look?").
+#[test]
+fn f2_renames_a_look_with_the_display_groups_that_use_it() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = on_look(&shared, "big");
+    let offered = act(&mut tab, &shared, "f2.view.looks");
+    assert!(!acts(&offered), "{offered:?}");
+    assert_eq!(said(&offered), [form_words::type_look_rename("big")]);
+    assert_eq!(tab.node(), "looks.font-set-name");
+    type_in(&mut tab, &shared, "char.typing", "default");
+    let refused = act(&mut tab, &shared, "enter.typing");
+    assert!(!acts(&refused), "{refused:?}");
+    assert_eq!(said(&refused), [words::name_is_built_in("default")]);
+    type_in(&mut tab, &shared, "char.typing", "huge");
+    let made = act(&mut tab, &shared, "enter.typing");
+    let change = one_change(&made);
+    assert!(
+        matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
+            [ConfEdit::LookRename { name, new }] if name == "big" && new == "huge")),
+        "{change:?}"
+    );
+    assert_eq!(tab.node(), "looks");
+    apply(&mut shared, &made);
+    let text = shared.document().text();
+    assert!(list::look(text, "big").is_none(), "{text}");
+    assert_eq!(list::users(text, "huge"), ["desk"], "{text}");
 }
 
 #[test]

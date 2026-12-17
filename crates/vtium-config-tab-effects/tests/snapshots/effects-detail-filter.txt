@@ -74,7 +74,7 @@ bbbbbbbbbbbb....................................................................
    kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.  
    strength   0.3      number, 0 to 1: How dark the gaps between phosphors are. 
    size       1        integer, 1 to 4: Display pixels for each phosphor        
-   stripe.                                                                      
+                       stripe.                                                  
                                                                                 
  vtlooks that name this filter                                                  
    crt                                                                          

@@ -260,6 +260,11 @@ pub fn type_copy(from: &str) -> String {
     format!("Type a name for the copy of {from}, then press [Enter].")
 }
 
+/// What the message line says while the look `old`'s new name is typed.
+pub fn type_look_rename(old: &str) -> String {
+    format!("Type a new name and press [Enter]. Display groups that use {old} follow the rename.")
+}
+
 /// What the message line says while a scheme's new name is typed.
 pub fn type_rename(old: &str) -> String {
     format!("Type a new name and press [Enter]. Looks that use {old} follow the rename.")
@@ -428,6 +433,6 @@ pub const FORM_HOLDS_CHANGES: &str =
 /// The naming pane's label of the font set a copy is made from.
 pub const SET_FROM_LABEL: &str = "Copies";
 
-/// What the message line says when Edit or Rename is pressed on a look,
-/// since they act on a font set.
-pub const SET_KEYS_ON_LOOK: &str = "[e] and [F2] act on a font set. [Enter] edits a look.";
+/// What the message line says when Edit is pressed on a look, since it
+/// acts on a font set.
+pub const EDIT_ON_LOOK: &str = "[e] acts on a font set. [Enter] edits a look.";

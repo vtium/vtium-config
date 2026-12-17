@@ -141,7 +141,7 @@ vtium any.filter	Esc	vtium looks(^Font)
 vtium any.filter	Esc	vtium settings.section(Font)	
 vtium any.filter	F1	vtium any.about	
 vtium any.filter	F10	vtium any.menu.file(item 0)	
-vtium any.filter	F2	vtium looks(^Font)	
+vtium any.filter	F2	vtium looks.font-set-name(^Font)	
 vtium any.filter	F5	vtium any.filter	fonts
 vtium any.filter	Home	vtium effects(=Show:)	
 vtium any.filter	Home	vtium looks(^Font)	
@@ -276,7 +276,7 @@ vtium any.filter(undo)	Esc	vtium looks(^Font; undo)
 vtium any.filter(undo)	Esc	vtium settings.section(Font; undo)	
 vtium any.filter(undo)	F1	vtium any.about(undo)	
 vtium any.filter(undo)	F10	vtium any.menu.file(item 0; undo)	
-vtium any.filter(undo)	F2	vtium looks(^Font; undo)	
+vtium any.filter(undo)	F2	vtium looks.font-set-name(^Font; undo)	
 vtium any.filter(undo)	F5	vtium any.filter(undo)	fonts
 vtium any.filter(undo)	Home	vtium effects(=Show:; undo)	
 vtium any.filter(undo)	Home	vtium looks(^Font; undo)	
@@ -347,6 +347,7 @@ vtium any.filter(undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved
 vtium any.filter(undo) +unsaved	Esc	vtium settings.section(Font; undo) +unsaved	
 vtium any.filter(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium any.filter(undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium any.filter(undo) +unsaved	F2	vtium looks.font-set-name(^Font; undo) +unsaved	
 vtium any.filter(undo) +unsaved	F5	vtium any.filter(undo) +unsaved	fonts
 vtium any.filter(undo) +unsaved	Home	vtium effects(=Show:; undo) +unsaved	
 vtium any.filter(undo) +unsaved	PgDn	vtium effects(=Show:; undo) +unsaved	
@@ -7808,7 +7809,7 @@ vtium looks(Looks)	Enter	vtium looks.look(big)
 vtium looks(Looks)	Esc	vtium looks(^Font)	
 vtium looks(Looks)	F1	vtium any.about	
 vtium looks(Looks)	F10	vtium any.menu.file(item 0)	
-vtium looks(Looks)	F2	vtium looks(^Font)	
+vtium looks(Looks)	F2	vtium looks.font-set-name(^Font)	
 vtium looks(Looks)	Home	vtium looks(^Font)	
 vtium looks(Looks)	PgDn	vtium looks(^Color)	
 vtium looks(Looks)	PgUp	vtium looks(^Font)	
@@ -7853,7 +7854,7 @@ vtium looks(Looks) +unsaved	Enter	vtium looks.look(big) +unsaved
 vtium looks(Looks) +unsaved	Esc	vtium looks(^Font) +unsaved	
 vtium looks(Looks) +unsaved	F1	vtium any.about +unsaved	
 vtium looks(Looks) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
-vtium looks(Looks) +unsaved	F2	vtium looks(^Font) +unsaved	
+vtium looks(Looks) +unsaved	F2	vtium looks.font-set-name(^Font) +unsaved	
 vtium looks(Looks) +unsaved	Home	vtium looks(^Font) +unsaved	
 vtium looks(Looks) +unsaved	PgDn	vtium looks(^Color) +unsaved	
 vtium looks(Looks) +unsaved	PgUp	vtium looks(^Font) +unsaved	
@@ -7898,7 +7899,7 @@ vtium looks(Looks; undo)	Enter	vtium looks.look(big; undo)
 vtium looks(Looks; undo)	Esc	vtium looks(^Font; undo)	
 vtium looks(Looks; undo)	F1	vtium any.about(undo)	
 vtium looks(Looks; undo)	F10	vtium any.menu.file(item 0; undo)	
-vtium looks(Looks; undo)	F2	vtium looks(^Font; undo)	
+vtium looks(Looks; undo)	F2	vtium looks.font-set-name(^Font; undo)	
 vtium looks(Looks; undo)	Home	vtium looks(^Font; undo)	
 vtium looks(Looks; undo)	PgDn	vtium looks(^Color; undo)	
 vtium looks(Looks; undo)	PgUp	vtium looks(^Font; undo)	
@@ -7944,7 +7945,7 @@ vtium looks(Looks; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved
 vtium looks(Looks; undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved	
 vtium looks(Looks; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks(Looks; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
-vtium looks(Looks; undo) +unsaved	F2	vtium looks(^Font; undo) +unsaved	
+vtium looks(Looks; undo) +unsaved	F2	vtium looks.font-set-name(^Font; undo) +unsaved	
 vtium looks(Looks; undo) +unsaved	Home	vtium looks(^Font; undo) +unsaved	
 vtium looks(Looks; undo) +unsaved	PgDn	vtium looks(^Color; undo) +unsaved	
 vtium looks(Looks; undo) +unsaved	PgUp	vtium looks(^Font; undo) +unsaved	
@@ -8177,6 +8178,7 @@ vtium looks(^Font) +unsaved	End	vtium looks-resources(Pointer) +unsaved
 vtium looks(^Font) +unsaved	Enter	vtium looks.look(big) +unsaved	
 vtium looks(^Font) +unsaved	F1	vtium any.about +unsaved	
 vtium looks(^Font) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium looks(^Font) +unsaved	F2	vtium looks.font-set-name(^Font) +unsaved	
 vtium looks(^Font) +unsaved	Home	vtium looks(Looks) +unsaved	
 vtium looks(^Font) +unsaved	PgDn	vtium looks(^Color) +unsaved	
 vtium looks(^Font) +unsaved	Shift-Tab	vtium effects(=Show:) +unsaved	
@@ -8252,6 +8254,7 @@ vtium looks(^Font; undo) +unsaved	End	vtium looks-resources(Pointer; undo) +unsa
 vtium looks(^Font; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	
 vtium looks(^Font; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks(^Font; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium looks(^Font; undo) +unsaved	F2	vtium looks.font-set-name(^Font; undo) +unsaved	
 vtium looks(^Font; undo) +unsaved	Home	vtium looks(Looks; undo) +unsaved	
 vtium looks(^Font; undo) +unsaved	PgDn	vtium looks(^Color; undo) +unsaved	
 vtium looks(^Font; undo) +unsaved	Shift-Tab	vtium effects(=Show:; undo) +unsaved	

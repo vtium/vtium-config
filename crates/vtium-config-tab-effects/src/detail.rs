@@ -389,14 +389,58 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
     out
 }
 
-/// `line` in lines of `width` cells: whole where it fits, and otherwise
-/// broken between words, each line under the first taking the first
-/// span's indent.
+/// `line` in lines of `width` cells: whole where it fits. A field, whose
+/// first span is its label padded out to its value's column, wraps its
+/// value inside that column, so no part of the value goes on under the
+/// label. Any other line breaks between words, each line under the first
+/// taking the first span's indent.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 15: a text wraps inside its
+///   column, and never runs under the next column.
 pub(crate) fn wrap(line: Spans, width: usize) -> Vec<Spans> {
+    let total: usize = line.iter().map(|(t, _)| canvas::cells(t)).sum();
+    if total <= width {
+        return vec![line];
+    }
+    if let Some(column) = value_column(&line).filter(|c| *c <= width / 2) {
+        let mut value = line;
+        let label = value.remove(0);
+        let room = width.saturating_sub(column);
+        let lines: Vec<Spans> = match value.as_slice() {
+            // one span, such as a path, breaks inside a word that is
+            // wider than the column
+            [(text, role)] => canvas::wrap(text, room, usize::MAX)
+                .into_iter()
+                .map(|t| vec![(t, *role)])
+                .collect(),
+            _ => canvas::wrap_spans(value, room, 0),
+        };
+        return lines
+            .into_iter()
+            .enumerate()
+            .map(|(i, mut l)| {
+                let head = if i == 0 {
+                    label.clone()
+                } else {
+                    (" ".repeat(column), label.1)
+                };
+                l.insert(0, head);
+                l
+            })
+            .collect();
+    }
     let indent = line
         .first()
         .map_or(0, |(t, _)| t.chars().take_while(|c| *c == ' ').count());
     canvas::wrap_spans(line, width, indent)
+}
+
+/// The column where a field's value starts: the width of its first span,
+/// where that span is a label padded with spaces and a value follows it.
+fn value_column(line: &Spans) -> Option<usize> {
+    let (first, _) = line.first()?;
+    (line.len() > 1 && first.ends_with(' ')).then(|| canvas::cells(first))
 }
 
 /// The most the detail scrolls: its lines under the title less those the

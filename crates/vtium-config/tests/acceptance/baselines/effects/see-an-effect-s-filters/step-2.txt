@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+────────────────────────────────────────────────────────────────────────────────
+ Show: All ▾                    │ sepia · admin's · used by warm                
+                                │                                               
+ vtlooks                        │ frame → spatial: none → turn → tint           
+  No filter  built in           │  → contrast → screen                          
+  sepia      admin's            │                                               
+ Color maps  none installed     │ tint       color 255,176,0 · amount 1 ·       
+ Shaders  none installed        │            floor 0                            
+ Filters                        │ contrast   contrast 1.15 · brightness 0       
+  gamma       color: CPU+GPU    │                                               
+  contrast    color: CPU+GPU    │ ┌ sepia, on the sample screen ──────────────┐ 
+  tint        color: CPU+GPU    │ │                                           │ 
+  color-blind color: CPU+GPU    │ │                                           │ 
+  cube        color: CPU+GPU    │ │                                           │ 
+  levels      color: CPU+GPU    │ │                                           │ 
+  scanlines   spatial: no file  │ │                                           │ 
+  sharpen     spatial: no file  │ │                                           │ 
+  mask        spatial: no file  │ │                                           │ 
+  curvature   spatial: no file  │ │                                           │ 
+  glow        spatial: no file  │ └───────────────────────────────────────────┘ 
+  crt         spatial: no file  │ This terminal cannot display images, so       
+                                │ effects cannot be previewed here.             
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit 
