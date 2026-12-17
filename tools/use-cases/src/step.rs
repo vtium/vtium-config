@@ -11,6 +11,10 @@ pub enum Step {
     Choose(String),
     /// `Highlight mono.`: the line or box that begins with the label.
     Highlight(String),
+    /// `Pick HDMI-A-1.`: the box that begins with the label, reached as
+    /// `Highlight` reaches it and then clicked with the mouse, as a person
+    /// picks a part on the Flow tab in one click.
+    Pick(String),
     /// `Set Font set to mono.`: the value picked among the field's choices.
     Set { field: String, value: String },
     /// `Erase the name.` or `Erase the text.`: Backspace until the text
@@ -171,6 +175,8 @@ impl Step {
                     Step::Choose(nonempty(unquote(l), "the label")?)
                 } else if let Some(l) = s.strip_prefix("Highlight ") {
                     Step::Highlight(nonempty(unquote(l), "the label")?)
+                } else if let Some(l) = s.strip_prefix("Pick ") {
+                    Step::Pick(nonempty(unquote(l), "the label")?)
                 } else if let Some(t) = s.strip_prefix("Type ") {
                     Step::Type(nonempty(unquote(t), "the text")?)
                 } else {
