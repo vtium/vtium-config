@@ -70,6 +70,30 @@ pub(super) const CONF: &str = "vtium.conf";
 /// The candidate's batch file in [`FOLDER`].
 pub(super) const BATCH: &str = "batch.conf";
 
+/// The run directory that holds each VT's for `targets`: for the system's
+/// directories, [`crate::places::run_dir`], which is `/run/vtium` and
+/// which a test build never takes from the host; for any other, such as a
+/// test's, `run` in the configuration directory. A test build takes the
+/// run directory that `places::with_run_dir` names on this thread first,
+/// for any targets, so that a test's control sockets have paths short
+/// enough for a Unix socket wherever its build sits. `None` where there is
+/// none, as for the system's directories in a test that names none.
+///
+/// References:
+/// - ADR-1401 D12, "A candidate is tried before it is kept": the trial is
+///   staged in `/run/vtium/<tty>/trial/`.
+pub(super) fn run_dir(targets: &super::Targets) -> Option<PathBuf> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if let Some(dir) = crate::places::run_dir() {
+        return Some(dir);
+    }
+    if targets.is_system() {
+        crate::places::run_dir()
+    } else {
+        Some(targets.configdir.join("run"))
+    }
+}
+
 /// How long the person has to press `k` once vtium shows the trial: the
 /// length of the font trial, which Save's screen counts down too.
 pub(super) const COUNT: Duration = crate::vts::TRIAL_COUNT;
@@ -228,7 +252,7 @@ impl Staged {
             if stat.st_uid != euid.as_raw() || stat.st_mode & 0o022 != 0 {
                 return Err(io::Error::new(
                     io::ErrorKind::PermissionDenied,
-                    words::GRANT_FOLDER_UNSAFE,
+                    words::RUN_FOLDER_UNSAFE,
                 ));
             }
             if euid.is_root() {
@@ -727,6 +751,27 @@ fn line(out: &mut dyn Write, text: &str) {
 #[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
+
+    // A test build's system targets never reach the host's run directory:
+    // with no run directory named on the thread they have none, and with
+    // one named they have that one, so no test connects to or stages under
+    // a running vtium's `/run/vtium`.
+    #[test]
+    fn a_test_build_s_system_targets_reach_no_host_run_directory() {
+        let system = super::super::Targets::system();
+        assert!(system.is_system());
+        assert_eq!(run_dir(&system), None);
+        let base = std::env::current_exe()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join(format!("vtium-config-run-dir-{}", std::process::id()));
+        let named = crate::places::with_run_dir(&base, || run_dir(&system));
+        assert_eq!(named.as_deref(), Some(base.as_path()));
+        for dir in [run_dir(&system), named].into_iter().flatten() {
+            assert!(!dir.starts_with("/run"), "{}", dir.display());
+        }
+    }
 
     // The trial runs on the console's own VT where its vtium runs, else
     // on the VT shown where a vtium runs, else on the lowest VT that runs
