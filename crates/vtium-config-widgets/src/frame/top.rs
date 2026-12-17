@@ -6,17 +6,22 @@
 //! The facts read `padnoir ● 35 not saved · 3 problems`: the document's
 //! name, ● while it holds changes not saved, the count of those changes,
 //! and the count of problems the check finds. While a macro plays, "scratch
-//! copy" or LIVE follows the name. On a narrow screen the facts shorten:
-//! the name goes first, then the tabs close up to one space apart, and
-//! then ● stands alone for the changes not saved and opens Show changes
-//! as their count does, as in `● · 3 problems` at 80 columns. The count
-//! keeps its words "not saved" wherever it shows, since a bare number
-//! says nothing. Below that, the
-//! counts go whole from the end, then the mode, so no word is ever cut.
-//! Each count opens what it counts, and a count that cannot be opened is
-//! not drawn.
+//! copy" or LIVE follows the name. On a narrow screen the row makes room
+//! in this order, and keeps each count with its words: the tabs close up
+//! to one space apart, the name shortens and ends in `…`, the name goes,
+//! and then the menus lose their ▾ and the counts their ●, since "1 not
+//! saved" says what ● says, and a comma joins the counts, as in `1 not
+//! saved, 1 problem` at 80 columns. Where the two counts do not fit beside
+//! each other even so, ● stands alone for the changes not saved and opens
+//! Show changes as their count does, as in `● · 57 problems`. Below that,
+//! the counts go whole from the end, then the mode, so no word is ever
+//! cut. Each count opens what it counts, and a count that cannot be
+//! opened is not drawn.
 //!
 //! References:
+//! - The UI spec's every-screen.md, rule 18: at 80 columns the top row
+//!   shortens the draft's name before it drops a word, and always shows
+//!   each count.
 //! - ADR-1403 D11, "The frame": the top row's menus, tabs and facts, the
 //!   order in which the facts shorten, and that each count opens what it
 //!   counts.
@@ -160,13 +165,25 @@ fn piece(text: impl Into<String>, role: Role) -> Piece {
     }
 }
 
-/// The facts as pieces, with or without the document's name and the count
-/// not saved, which reads as "35 not saved". Without the count, ● opens
-/// Show changes in its place.
-fn facts(f: &Facts<'_>, name: bool, number: bool) -> Vec<Piece> {
+/// How a form of the top row shows the changes not saved.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Changes {
+    /// ● and the count, as in `● 35 not saved`.
+    Dot,
+    /// The count alone, as in `35 not saved`, which a comma joins to the
+    /// count of problems.
+    Count,
+    /// ● alone, which opens Show changes as the count does.
+    DotOnly,
+}
+
+/// The facts as pieces: `name`, where the row shows one, the mode, the
+/// changes not saved as `changes` says, and the count of problems. ●
+/// stands alone where the count not saved cannot be opened.
+fn facts(f: &Facts<'_>, name: Option<&str>, changes: Changes) -> Vec<Piece> {
     let mut out: Vec<Piece> = Vec::new();
-    if name {
-        out.push(piece(f.name, Role::Facts));
+    if let Some(name) = name.filter(|n| !n.is_empty()) {
+        out.push(piece(name, Role::Facts));
     }
     if let Some(mode) = f.mode {
         if !out.is_empty() {
@@ -181,24 +198,36 @@ fn facts(f: &Facts<'_>, name: bool, number: bool) -> Vec<Piece> {
         if !out.is_empty() {
             out.push(piece(" ", Role::Facts));
         }
-        let dot = out.len();
-        out.push(piece("●", Role::Facts));
-        if f.not_saved.opens && !number {
-            if let Some(p) = out.get_mut(dot) {
+        let counted = f.not_saved.opens && changes != Changes::DotOnly;
+        if changes != Changes::Count || !f.not_saved.opens {
+            let dot = out.len();
+            out.push(piece("●", Role::Facts));
+            if f.not_saved.opens
+                && !counted
+                && let Some(p) = out.get_mut(dot)
+            {
                 p.count = Some(Which::NotSaved);
             }
-        } else if f.not_saved.opens {
-            let n = f.not_saved.n;
-            out.push(piece(" ", Role::Facts));
+        }
+        if counted {
+            if changes == Changes::Dot {
+                out.push(piece(" ", Role::Facts));
+            }
             out.push(Piece {
-                text: words::not_saved(n),
+                text: words::not_saved(f.not_saved.n),
                 role: Role::NotSaved,
                 count: Some(Which::NotSaved),
             });
         }
     }
     if f.problems.shown() {
-        if !out.is_empty() {
+        // the comma takes a cell less than ` · `
+        let after_count = out
+            .last()
+            .is_some_and(|p| p.count == Some(Which::NotSaved) && p.text != "●");
+        if changes == Changes::Count && after_count {
+            out.push(piece(", ", Role::Facts));
+        } else if !out.is_empty() {
             out.push(piece(" · ", Role::Facts));
         }
         let n = f.problems.n;
@@ -211,22 +240,65 @@ fn facts(f: &Facts<'_>, name: bool, number: bool) -> Vec<Piece> {
     out
 }
 
+/// How a form of the top row shows the document's name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Name {
+    Whole,
+    /// Its first characters and `…`, as many as the row has room for.
+    Short,
+    Gone,
+}
+
+/// The fewest characters of a shortened name, before its `…`. A shorter
+/// part says too little to tell one name from another.
+const SHORT_NAME_MIN: usize = 3;
+
+/// `name` shortened to `cells` cells with `…` at its end, where it is
+/// wider than that and keeps at least [`SHORT_NAME_MIN`] characters.
+fn shortened(name: &str, cells: u16) -> Option<String> {
+    if width(name) <= cells {
+        return None;
+    }
+    let mut out = String::new();
+    let mut used = 1u16;
+    let mut kept = 0usize;
+    for c in name.chars() {
+        let w = width(c.encode_utf8(&mut [0; 4]));
+        if used.saturating_add(w) > cells {
+            break;
+        }
+        out.push(c);
+        used = used.saturating_add(w);
+        kept += 1;
+    }
+    (kept >= SHORT_NAME_MIN).then(|| format!("{out}…"))
+}
+
 fn pieces_width(pieces: &[Piece]) -> u16 {
     pieces
         .iter()
         .fold(0u16, |n, p| n.saturating_add(width(&p.text)))
 }
 
-/// The menus' and tabs' part of the row, with the tabs `gap` cells apart:
-/// its runs, the menus' places, the tabs' places, and the column after
-/// the last tab's name.
-fn menus_and_tabs(row: Rect, top: &TopRow<'_>, gap: u16) -> (Vec<Run>, [Rect; 2], Vec<Rect>, u16) {
+/// The menus' and tabs' part of the row, with the tabs `gap` cells apart
+/// and each menu's ▾ where `marks` holds: its runs, the menus' places, the
+/// tabs' places, and the column after the last tab's name.
+fn menus_and_tabs(
+    row: Rect,
+    top: &TopRow<'_>,
+    gap: u16,
+    marks: bool,
+) -> (Vec<Run>, [Rect; 2], Vec<Rect>, u16) {
     let y = row.y;
     let mut runs = Vec::new();
     let mut x = row.x;
     let mut menus = [Rect::default(); 2];
     for (place, menu) in menus.iter_mut().zip([MenuName::File, MenuName::Actions]) {
-        let text = format!(" {} ▾ ", menu.name());
+        let text = if marks {
+            format!(" {} ▾ ", menu.name())
+        } else {
+            format!(" {} ", menu.name())
+        };
         let w = width(&text);
         let open = top.open_menu == Some(menu);
         let base = if open {
@@ -279,26 +351,34 @@ fn menus_and_tabs(row: Rect, top: &TopRow<'_>, gap: u16) -> (Vec<Run>, [Rect; 2]
 pub(crate) fn layout(row: Rect, top: &TopRow<'_>) -> TopLayout {
     let right = row.right();
     let f = &top.facts;
-    // The forms of the row, widest first: the facts in full, without the
-    // name, with the tabs closed up, and with ● alone for the changes not
-    // saved. The count not saved keeps its words "not saved" wherever it
-    // shows, since a bare number says nothing.
+    // The forms of the row, widest first: the facts in full, with the tabs
+    // closed up, with the name shortened, without the name, without the
+    // menus' ▾ and the ●, and last with ● alone for the changes not saved,
+    // where the two counts do not fit beside each other. The counts keep
+    // their words wherever they show, since a bare number says nothing.
     let forms = [
-        (true, true, 2),
-        (false, true, 2),
-        (false, true, 1),
-        (false, false, 1),
+        (Name::Whole, 2, true, Changes::Dot),
+        (Name::Whole, 1, true, Changes::Dot),
+        (Name::Short, 1, true, Changes::Dot),
+        (Name::Gone, 1, true, Changes::Dot),
+        (Name::Gone, 1, false, Changes::Count),
+        (Name::Gone, 1, true, Changes::DotOnly),
     ];
     let mut chosen = None;
-    for (name, number, gap) in forms {
-        let (runs, menus, tabs, end) = menus_and_tabs(row, top, gap);
-        let pieces = facts(f, name, number);
-        let facts_w = if pieces.is_empty() {
-            0
-        } else {
-            pieces_width(&pieces).saturating_add(1)
+    for (name, gap, marks, changes) in forms {
+        let (runs, menus, tabs, end) = menus_and_tabs(row, top, gap, marks);
+        // the cells the facts may take, with a blank before them
+        let room = right.saturating_sub(end).saturating_sub(1);
+        let name = match name {
+            Name::Whole => Some(f.name.to_owned()),
+            Name::Short => {
+                let rest = pieces_width(&facts(f, None, changes)).saturating_add(1);
+                shortened(f.name, room.saturating_sub(rest))
+            }
+            Name::Gone => None,
         };
-        if end.saturating_add(facts_w) <= right {
+        let pieces = facts(f, name.as_deref(), changes);
+        if pieces_width(&pieces) <= room {
             chosen = Some((runs, menus, tabs, end, pieces));
             break;
         }
@@ -306,8 +386,8 @@ pub(crate) fn layout(row: Rect, top: &TopRow<'_>) -> TopLayout {
     let (mut runs, menus, tabs, end, mut pieces) = match chosen {
         Some(c) => c,
         None => {
-            let (runs, menus, tabs, end) = menus_and_tabs(row, top, 1);
-            (runs, menus, tabs, end, facts(f, false, false))
+            let (runs, menus, tabs, end) = menus_and_tabs(row, top, 1, true);
+            (runs, menus, tabs, end, facts(f, None, Changes::DotOnly))
         }
     };
     // Where even the shortest form does not fit, the counts go from the
@@ -370,7 +450,61 @@ mod tests {
             not_saved: Count::default(),
             problems: Count::opening(1),
         };
-        let text: String = facts(&f, true, true).into_iter().map(|p| p.text).collect();
+        let text: String = facts(&f, Some(f.name), Changes::Dot)
+            .into_iter()
+            .map(|p| p.text)
+            .collect();
         assert_eq!(text, "padnoir · 1 problem");
+    }
+
+    fn row_at(cols: u16, name: &str, not_saved: usize, problems: usize) -> String {
+        let tabs = ["Fonts", "Effects", "Looks", "Flow", "Settings", "Help"]
+            .map(|name| TabName { name, letter: 'x' });
+        let top = TopRow {
+            tabs: &tabs,
+            open_tab: 0,
+            open_menu: None,
+            facts: Facts {
+                name,
+                mode: None,
+                not_saved: Count::opening(not_saved),
+                problems: Count::opening(problems),
+            },
+        };
+        let laid = layout(Rect::new(0, 0, cols, 1), &top);
+        let mut cells = vec![' '; usize::from(cols)];
+        for run in &laid.runs {
+            for (i, c) in run.text.chars().enumerate() {
+                if let Some(cell) = cells.get_mut(usize::from(run.x) + i) {
+                    *cell = c;
+                }
+            }
+        }
+        cells.into_iter().collect::<String>().trim_end().to_owned()
+    }
+
+    /// At 80 columns the row shows each count, and shortens the name before
+    /// it drops it.
+    ///
+    /// References:
+    /// - The UI spec's every-screen.md, rule 18: the top row keeps its
+    ///   counts.
+    #[test]
+    fn at_80_columns_the_row_keeps_each_count_and_shortens_the_name_first() {
+        let both = row_at(80, "", 1, 1);
+        assert!(both.ends_with("1 not saved, 1 problem"), "{both}");
+        let many = row_at(80, "", 1, 57);
+        assert!(many.ends_with("1 not saved, 57 problems"), "{many}");
+        let more = row_at(80, "", 35, 3);
+        assert!(more.ends_with("35 not saved, 3 problems"), "{more}");
+        let named = row_at(80, "workstation", 1, 0);
+        assert!(named.ends_with("works… ● 1 not saved"), "{named}");
+        let short = row_at(80, "lab", 2, 0);
+        assert!(short.ends_with("lab ● 2 not saved"), "{short}");
+        let wide = row_at(100, "workstation", 1, 1);
+        assert!(
+            wide.ends_with("workstation ● 1 not saved · 1 problem"),
+            "{wide}"
+        );
     }
 }

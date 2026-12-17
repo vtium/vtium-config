@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Problems
  1 warning, and Save still works. [f] goes to the problem.

@@ -5,12 +5,12 @@
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
-   Keyboard and mouse            18  │   blink       ┌───────────────────┐  → off                   
-   Key bindings                  18  │ Key bindings  │ ○ unset (default) │                          
-   Session and terminal          10  │   key-zoom-in │ ○ font            │… → none                  
-   Consoles and the VT            4  │ Displays      │ ○ sprites         │                          
-   On-screen display and notices 10  │   hwaccel     │ ● auto            │  → on                    
-   Displays                      17  │               └───────────────────┘                          
+                                                     ┌───────────────────┐                          
+                                                     │ ○ unset (default) │                          
+                                                     │ ○ font            │                          
+                                                     │ ○ sprites         │                          
+                                                     │ ● auto            │                          
+                                                     └───────────────────┘                          
    Power and blanking             5  │                                                              
    Images                        12  │                                                              
    Running vtium                  5  │                                                              
@@ -61,18 +61,18 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 5 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Changed settings                         4 settings 
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
-   Keyboard and mouse 18  │   blink       ┌───────────────────┐ff               
-   Key bindings       18  │ Key bindings  │ ○ unset (default) │                 
-   Session and termi… 10  │   key-zoom-in │ ○ font            │one              
-   Consoles and the …  4  │ Displays      │ ○ sprites         │                 
-   On-screen display… 10  │   hwaccel     │ ● auto            │n                
-   Displays           17  │               └───────────────────┘                 
+                                          ┌───────────────────┐                 
+                                          │ ○ unset (default) │                 
+                                          │ ○ font            │                 
+                                          │ ○ sprites         │                 
+                                          │ ● auto            │                 
+                                          └───────────────────┘                 
    Power and blanking  5  │                                                     
    Images             12  │                                                     
    Running vtium       5  │                                                     
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbbbb....................................
 ................................................................................
@@ -119,12 +119,12 @@
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
-   Keyboard and mouse            18  │   blink       ┌───────────────────┐  → off                   
-   Key bindings                  18  │ Key bindings  │ ○ unset (default) │                          
-   Session and terminal          10  │   key-zoom-in │ ○ font            │… → none                  
-   Consoles and the VT            4  │ Displays      │ ○ sprites         │                          
-   On-screen display and notices 10  │   hwaccel     │ ● auto            │  → on                    
-   Displays                      17  │               └───────────────────┘                          
+                                                     ┌───────────────────┐                          
+                                                     │ ○ unset (default) │                          
+                                                     │ ○ font            │                          
+                                                     │ ○ sprites         │                          
+                                                     │ ● auto            │                          
+                                                     └───────────────────┘                          
    Power and blanking             5  │                                                              
    Images                        12  │                                                              
    Running vtium                  5  │                                                              
@@ -175,18 +175,18 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 5 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Changed settings                         4 settings 
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
-   Keyboard and mouse 18  │   blink       ┌───────────────────┐ff               
-   Key bindings       18  │ Key bindings  │ ○ unset (default) │                 
-   Session and termi… 10  │   key-zoom-in │ ○ font            │one              
-   Consoles and the …  4  │ Displays      │ ○ sprites         │                 
-   On-screen display… 10  │   hwaccel     │ ● auto            │n                
-   Displays           17  │               └───────────────────┘                 
+                                          ┌───────────────────┐                 
+                                          │ ○ unset (default) │                 
+                                          │ ○ font            │                 
+                                          │ ○ sprites         │                 
+                                          │ ● auto            │                 
+                                          └───────────────────┘                 
    Power and blanking  5  │                                                     
    Images             12  │                                                     
    Running vtium       5  │                                                     
@@ -201,7 +201,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbbbb....................................
 ................................................................................

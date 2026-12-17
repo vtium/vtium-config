@@ -1,13 +1,13 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to th…
  DISPLAYS               DISPLAY GROUPS                           INPUTS
- ┏┌ Snapshot of 2026-11-27 09:00 ───────────────────────────────────────── × ┐
- ┃│ Installed until 2026-11-27 09:00. Then workstation replaced the file.    │s
- ┃│                                                                          │
- ┗│ [v] View changes       the snapshot against the open document, read-only │
+  ┌ Snapshot of 2026-11-27 09:00 ───────────────────────────────────────── × ┐
+  │ Installed until 2026-11-27 09:00. Then workstation replaced the file.    │
+  │                                                                          │
+  │ [v] View changes       the snapshot against the open document, read-only │
   │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes     │
-  └──────────────────────────────────────────────────────────────────────────┘┐
+  └──────────────────────────────────────────────────────────────────────────┘
                         │ panel                        │◄─┬──────│ pci-0:3.3  │
                         │ default look · every VT      │  ┆      │ not conne… │
                         └──────────────────────────────┘  ┆      └────────────┘

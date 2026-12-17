@@ -1,15 +1,15 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  big                                      The display group desk uses this look
 
    Name           big
    Font set       proof
-   Size          ┌───────────────────────────┐
-   Color scheme  │ ○ none, from vtium.conf   │
-   vtlook        │ ○ minspec-16              │
-   Pointer theme │ ● proof                   │tium.conf
-   Smallest cell │ ○ tiny5                   │
- Save applies a n│ ○ vtium-builtin, built in │ce.
+                 ┌───────────────────────────┐
+                 │ ○ none, from vtium.conf   │
+                 │ ○ minspec-16              │
+                 │ ● proof                   │
+                 │ ○ tiny5                   │
+                 │ ○ vtium-builtin, built in │
                  └───────────────────────────┘
  Fonts by role                                                 ○ not all active
    Text           JetBrains Mono                   ✗ missing  [Enter] Details

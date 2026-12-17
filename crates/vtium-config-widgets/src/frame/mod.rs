@@ -232,6 +232,18 @@ pub(crate) fn clear(buf: &mut Buffer, area: Rect) {
     }
 }
 
+/// Blanks each row that the box `area` sits on, from the screen's left
+/// edge to its right, so that no part of a word or a column's label
+/// beneath the box shows beside it.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 17: a box over a screen covers each line it
+///   sits on from edge to edge.
+pub(crate) fn cover(buf: &mut Buffer, area: Rect) {
+    let rows = Rect::new(buf.area.x, area.y, buf.area.width, area.height);
+    clear(buf, rows);
+}
+
 /// The cells `text` takes, as ratatui measures it when it fills the
 /// buffer, so a place covers the cells its text was written to.
 pub(crate) fn width(text: &str) -> u16 {

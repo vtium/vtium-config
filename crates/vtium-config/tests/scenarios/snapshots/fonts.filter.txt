@@ -1,50 +1,50 @@
 == map machine, 100×30: fonts.filter (keys: 1 Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found                       
- ┌────────────────────────────┐'s fonts: 1 missing            │                                     
- │ ● All fonts                │   2 fonts · 1 active          │ A filter other than All fonts       
- │ ○ Bitmap fonts             │   1 font · 0 active           │ leaves out each font the font       
- │ ○ Outline fonts            │   1 font · 1 active           │ helper has not described.           
- │ ○ Monospaced fonts         │   4 fonts · 2 active          │                                     
- │ ○ Proportional fonts       │   2 fonts · 2 active          │ [Enter] lists the filters           
- │ ○ Nerd Fonts               │   1 font · 0 active           │                                     
- │ ○ Powerline fonts          │   1 font · 0 active           │                                     
- │ ○ Color emoji fonts        │   named by a font set         │                                     
- │ ○ Box-drawing fonts        │   ✗ missing · big             │                                     
- │ ○ Fonts for Latin          │────────────────────────────── │                                     
- │ ○ Fonts for Greek          │   3 fonts                     │                                     
- │ ○ Fonts for Cyrillic       │                               │                                     
- │ ○ Fonts for Armenian       │                               │                                     
- │ ○ Fonts for Hebrew         │                               │                                     
-┌│ ○ Fonts for Arabic         │─────────────────────────────┐ │                                     
-││ ○ Fonts for Devanagari     │                             │ │                                     
-││ ○ Fonts for Bengali        │                             │ │                                     
-││ ○ Fonts for Gurmukhi       │                             │ │                                     
-││ ○ Fonts for Gujarati       │                             │ │                                     
-││ ○ Fonts for Tamil          │                             │ │                                     
-││ ○ Fonts for Telugu         │                             │ │                                     
-││ ○ Fonts for Kannada        │                             │ │                                     
-││ ○ Fonts for Malayalam      │                             │ │                                     
-└└ ↓ 13 more ─────────────────┘─────────────────────────────┘ │                                     
+ ┌────────────────────────────┐                                                                     
+ │ ● All fonts                │                                                                     
+ │ ○ Bitmap fonts             │                                                                     
+ │ ○ Outline fonts            │                                                                     
+ │ ○ Monospaced fonts         │                                                                     
+ │ ○ Proportional fonts       │                                                                     
+ │ ○ Nerd Fonts               │                                                                     
+ │ ○ Powerline fonts          │                                                                     
+ │ ○ Color emoji fonts        │                                                                     
+ │ ○ Box-drawing fonts        │                                                                     
+ │ ○ Fonts for Latin          │                                                                     
+ │ ○ Fonts for Greek          │                                                                     
+ │ ○ Fonts for Cyrillic       │                                                                     
+ │ ○ Fonts for Armenian       │                                                                     
+ │ ○ Fonts for Hebrew         │                                                                     
+ │ ○ Fonts for Arabic         │                                                                     
+ │ ○ Fonts for Devanagari     │                                                                     
+ │ ○ Fonts for Bengali        │                                                                     
+ │ ○ Fonts for Gurmukhi       │                                                                     
+ │ ○ Fonts for Gujarati       │                                                                     
+ │ ○ Fonts for Tamil          │                                                                     
+ │ ○ Fonts for Telugu         │                                                                     
+ │ ○ Fonts for Kannada        │                                                                     
+ │ ○ Fonts for Malayalam      │                                                                     
+ └ ↓ 13 more ─────────────────┘                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrr.B........B........B...B.........B.......................................
+.B.......B..........rrrXrrrB.......B.......B..B........B............................................
 ....................................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................
 ....................................................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrr.bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
+..rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................................
 ....................................................................................................
 ....................................................................................................
-...............................bbb..................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -61,33 +61,33 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
 == map machine, 80×25: fonts.filter (keys: 1 Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             6 fonts · 3 active │ 5 fonts found               
- ┌────────────────────────────┐'s fonts: 1 missing│                             
- │ ● All fonts                │ts · 1 active      │ A filter other than All     
- │ ○ Bitmap fonts             │t · 0 active       │ fonts leaves out each font  
- │ ○ Outline fonts            │t · 1 active       │ the font helper has not     
- │ ○ Monospaced fonts         │ts · 2 active      │ described.                  
- │ ○ Proportional fonts       │ts · 2 active      │                             
- │ ○ Nerd Fonts               │t · 0 active       │ [Enter] lists the filters   
- │ ○ Powerline fonts          │t · 0 active       │                             
- │ ○ Color emoji fonts        │ by a font set     │                             
- │ ○ Box-drawing fonts        │sing · big         │                             
- │ ○ Fonts for Latin          │────────────────── │                             
- │ ○ Fonts for Greek          │ts                 │                             
-┌│ ○ Fonts for Cyrillic       │─────────────────┐ │                             
-││ ○ Fonts for Armenian       │                 │ │                             
-││ ○ Fonts for Hebrew         │                 │ │                             
-││ ○ Fonts for Arabic         │                 │ │                             
-││ ○ Fonts for Devanagari     │                 │ │                             
-││ ○ Fonts for Bengali        │                 │ │                             
-││ ○ Fonts for Gurmukhi       │                 │ │                             
-└└ ↓ 18 more ─────────────────┘─────────────────┘ │                             
+ ┌────────────────────────────┐                                                 
+ │ ● All fonts                │                                                 
+ │ ○ Bitmap fonts             │                                                 
+ │ ○ Outline fonts            │                                                 
+ │ ○ Monospaced fonts         │                                                 
+ │ ○ Proportional fonts       │                                                 
+ │ ○ Nerd Fonts               │                                                 
+ │ ○ Powerline fonts          │                                                 
+ │ ○ Color emoji fonts        │                                                 
+ │ ○ Box-drawing fonts        │                                                 
+ │ ○ Fonts for Latin          │                                                 
+ │ ○ Fonts for Greek          │                                                 
+ │ ○ Fonts for Cyrillic       │                                                 
+ │ ○ Fonts for Armenian       │                                                 
+ │ ○ Fonts for Hebrew         │                                                 
+ │ ○ Fonts for Arabic         │                                                 
+ │ ○ Fonts for Devanagari     │                                                 
+ │ ○ Fonts for Bengali        │                                                 
+ │ ○ Fonts for Gurmukhi       │                                                 
+ └ ↓ 18 more ─────────────────┘                                                 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrrB.......B.......B..B........B........................
+.B.....B........rrrXrrrB.......B.......B..B........B............................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
@@ -116,31 +116,31 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                    3001 fonts · 901 active │ 3000 fonts found                    
- ┌────────────────────────────┐: 1 missing                    │                                     
- │ ● All fonts                │   1201 fonts · 401 active     │ A filter other than All fonts       
- │ ○ Bitmap fonts             │   350 fonts · 300 active      │ leaves out each font the font       
- │ ○ Outline fonts            │   500 fonts · 100 active      │ helper has not described.           
- │ ○ Monospaced fonts         │   350 fonts · 0 active        │                                     
- │ ○ Proportional fonts       │   1 font · 1 active           │ [Enter] lists the filters           
- │ ○ Nerd Fonts               │   1800 fonts · 500 active     │                                     
- │ ○ Powerline fonts          │   400 fonts · 300 active      │                                     
- │ ○ Color emoji fonts        │   1000 fonts · 200 active     │                                     
- │ ○ Box-drawing fonts        │   400 fonts · 0 active        │                                     
- │ ○ Fonts for Latin          │   named by a font set         │                                     
- │ ○ Fonts for Greek          │   ✗ missing · card0           │                                     
- │ ○ Fonts for Cyrillic       │────────────────────────────── │                                     
- │ ○ Fonts for Armenian       │   901 fonts                   │                                     
- │ ○ Fonts for Hebrew         │                               │                                     
-┌│ ○ Fonts for Arabic         │─────────────────────────────┐ │                                     
-││ ○ Fonts for Devanagari     │                             │ │                                     
-││ ○ Fonts for Bengali        │                             │ │                                     
-││ ○ Fonts for Gurmukhi       │                             │ │                                     
-││ ○ Fonts for Gujarati       │                             │ │                                     
-││ ○ Fonts for Tamil          │                             │ │                                     
-││ ○ Fonts for Telugu         │                             │ │                                     
-││ ○ Fonts for Kannada        │                             │ │                                     
-││ ○ Fonts for Malayalam      │                             │ │                                     
-└└ ↓ 13 more ─────────────────┘─────────────────────────────┘ │                                     
+ ┌────────────────────────────┐                                                                     
+ │ ● All fonts                │                                                                     
+ │ ○ Bitmap fonts             │                                                                     
+ │ ○ Outline fonts            │                                                                     
+ │ ○ Monospaced fonts         │                                                                     
+ │ ○ Proportional fonts       │                                                                     
+ │ ○ Nerd Fonts               │                                                                     
+ │ ○ Powerline fonts          │                                                                     
+ │ ○ Color emoji fonts        │                                                                     
+ │ ○ Box-drawing fonts        │                                                                     
+ │ ○ Fonts for Latin          │                                                                     
+ │ ○ Fonts for Greek          │                                                                     
+ │ ○ Fonts for Cyrillic       │                                                                     
+ │ ○ Fonts for Armenian       │                                                                     
+ │ ○ Fonts for Hebrew         │                                                                     
+ │ ○ Fonts for Arabic         │                                                                     
+ │ ○ Fonts for Devanagari     │                                                                     
+ │ ○ Fonts for Bengali        │                                                                     
+ │ ○ Fonts for Gurmukhi       │                                                                     
+ │ ○ Fonts for Gujarati       │                                                                     
+ │ ○ Fonts for Tamil          │                                                                     
+ │ ○ Fonts for Telugu         │                                                                     
+ │ ○ Fonts for Kannada        │                                                                     
+ │ ○ Fonts for Malayalam      │                                                                     
+ └ ↓ 13 more ─────────────────┘                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
 -- attributes without color --
@@ -148,19 +148,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ....................................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................
 ....................................................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrr.bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
-...............................bbb..................................................................
+..rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................................
 ....................................................................................................
 ....................................................................................................
-...............................bbb..................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -175,33 +175,33 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
 == large machine, 80×25: fonts.filter (keys: 1 Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾        3001 fonts · 901 active │ 3000 fonts found            
- ┌────────────────────────────┐: 1 missing        │                             
- │ ● All fonts                │fonts · 401 active │ A filter other than All     
- │ ○ Bitmap fonts             │onts · 300 active  │ fonts leaves out each font  
- │ ○ Outline fonts            │onts · 100 active  │ the font helper has not     
- │ ○ Monospaced fonts         │onts · 0 active    │ described.                  
- │ ○ Proportional fonts       │t · 1 active       │                             
- │ ○ Nerd Fonts               │fonts · 500 active │ [Enter] lists the filters   
- │ ○ Powerline fonts          │onts · 300 active  │                             
- │ ○ Color emoji fonts        │fonts · 200 active │                             
- │ ○ Box-drawing fonts        │onts · 0 active    │                             
- │ ○ Fonts for Latin          │ by a font set     │                             
- │ ○ Fonts for Greek          │sing · card0       │                             
-┌│ ○ Fonts for Cyrillic       │─────────────────┐ │                             
-││ ○ Fonts for Armenian       │                 │ │                             
-││ ○ Fonts for Hebrew         │                 │ │                             
-││ ○ Fonts for Arabic         │                 │ │                             
-││ ○ Fonts for Devanagari     │                 │ │                             
-││ ○ Fonts for Bengali        │                 │ │                             
-││ ○ Fonts for Gurmukhi       │                 │ │                             
-└└ ↓ 18 more ─────────────────┘─────────────────┘ │                             
+ ┌────────────────────────────┐                                                 
+ │ ● All fonts                │                                                 
+ │ ○ Bitmap fonts             │                                                 
+ │ ○ Outline fonts            │                                                 
+ │ ○ Monospaced fonts         │                                                 
+ │ ○ Proportional fonts       │                                                 
+ │ ○ Nerd Fonts               │                                                 
+ │ ○ Powerline fonts          │                                                 
+ │ ○ Color emoji fonts        │                                                 
+ │ ○ Box-drawing fonts        │                                                 
+ │ ○ Fonts for Latin          │                                                 
+ │ ○ Fonts for Greek          │                                                 
+ │ ○ Fonts for Cyrillic       │                                                 
+ │ ○ Fonts for Armenian       │                                                 
+ │ ○ Fonts for Hebrew         │                                                 
+ │ ○ Fonts for Arabic         │                                                 
+ │ ○ Fonts for Devanagari     │                                                 
+ │ ○ Fonts for Bengali        │                                                 
+ │ ○ Fonts for Gurmukhi       │                                                 
+ └ ↓ 18 more ─────────────────┘                                                 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrrB.......B.......B..B........B........................
+.B.....B........rrrXrrrB.......B.......B..B........B............................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................

@@ -2,13 +2,13 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                                                   
- ┌────────────────────────┐     │                                                                   
- │ ● All effects          │     │                                                                   
- │ ○ vtlooks (look files) │     │                                                                   
- │ ○ Color maps           │     │                                                                   
- │ ○ Shaders              │     │                                                                   
- │ ○ Filters vtium knows  │     │                                                                   
- └────────────────────────┘     │                                                                   
+ ┌────────────────────────┐                                                                         
+ │ ● All effects          │                                                                         
+ │ ○ vtlooks (look files) │                                                                         
+ │ ○ Color maps           │                                                                         
+ │ ○ Shaders              │                                                                         
+ │ ○ Filters vtium knows  │                                                                         
+ └────────────────────────┘                                                                         
                                 │                                                                   
                                 │                                                                   
                                 │                                                                   
@@ -61,16 +61,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                               
- ┌────────────────────────┐     │                                               
- │ ● All effects          │     │                                               
- │ ○ vtlooks (look files) │     │                                               
- │ ○ Color maps           │     │                                               
- │ ○ Shaders              │     │                                               
- │ ○ Filters vtium knows  │     │                                               
- └────────────────────────┘     │                                               
+ ┌────────────────────────┐                                                     
+ │ ● All effects          │                                                     
+ │ ○ vtlooks (look files) │                                                     
+ │ ○ Color maps           │                                                     
+ │ ○ Shaders              │                                                     
+ │ ○ Filters vtium knows  │                                                     
+ └────────────────────────┘                                                     
                                 │                                               
                                 │                                               
                                 │                                               
@@ -87,7 +87,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More      [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
@@ -116,13 +116,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                                                   
- ┌────────────────────────┐     │                                                                   
- │ ● All effects          │     │                                                                   
- │ ○ vtlooks (look files) │     │                                                                   
- │ ○ Color maps           │     │                                                                   
- │ ○ Shaders              │     │                                                                   
- │ ○ Filters vtium knows  │     │                                                                   
- └────────────────────────┘     │                                                                   
+ ┌────────────────────────┐                                                                         
+ │ ● All effects          │                                                                         
+ │ ○ vtlooks (look files) │                                                                         
+ │ ○ Color maps           │                                                                         
+ │ ○ Shaders              │                                                                         
+ │ ○ Filters vtium knows  │                                                                         
+ └────────────────────────┘                                                                         
                                 │                                                                   
                                 │                                                                   
                                 │                                                                   
@@ -175,16 +175,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                               
- ┌────────────────────────┐     │                                               
- │ ● All effects          │     │                                               
- │ ○ vtlooks (look files) │     │                                               
- │ ○ Color maps           │     │                                               
- │ ○ Shaders              │     │                                               
- │ ○ Filters vtium knows  │     │                                               
- └────────────────────────┘     │                                               
+ ┌────────────────────────┐                                                     
+ │ ● All effects          │                                                     
+ │ ○ vtlooks (look files) │                                                     
+ │ ○ Color maps           │                                                     
+ │ ○ Shaders              │                                                     
+ │ ○ Filters vtium knows  │                                                     
+ └────────────────────────┘                                                     
                                 │                                               
                                 │                                               
                                 │                                               
@@ -201,7 +201,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More      [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................

@@ -338,11 +338,14 @@ fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rec
 fn side_facts(d: &Detail, buf: &mut Buffer, r: Rect, color: bool) {
     title(buf, r, &d.title, &d.right, color);
     let mut y = r.y.saturating_add(LINES_AT);
-    let mut rows: Vec<&DetailRow> = d
+    let facts: Vec<DetailRow> = d
         .rows
         .iter()
         .take_while(|row| !matches!(row, DetailRow::Swatches(_) | DetailRow::Sample { .. }))
+        .cloned()
         .collect();
+    let wrapped = wrapped_rows(&facts, usize::from(r.width));
+    let mut rows: Vec<&DetailRow> = wrapped.iter().collect();
     // a heading whose rows the box below shows, and a blank row before
     // it, leave the facts
     while rows
@@ -437,14 +440,23 @@ fn detail_screen(d: &Detail, top: usize, buf: &mut Buffer, area: Rect, color: bo
     }
 }
 
-/// The rows a detail shows over `area`. A row of one part that is wider
-/// than the detail wraps onto the rows below it at its own indent, so a
-/// sentence such as what a font set still misses shows whole. A row of
-/// several parts stays one row, cut with `…`.
+/// The rows a detail shows over `area`, each wrapped to its width
+/// ([`wrapped_rows`]).
 fn detail_rows(d: &Detail, area: Rect) -> Vec<DetailRow> {
-    let width = usize::from(inset(area).width.saturating_sub(2));
+    wrapped_rows(&d.rows, usize::from(inset(area).width.saturating_sub(2)))
+}
+
+/// `rows` in a column `width` cells wide. A row of one part that is wider
+/// wraps onto the rows below it at its own indent, so a sentence such as
+/// what a font set still misses shows whole. A row of several parts stays
+/// one row, cut with `…`.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
+///   its column, and a message never ends in an ellipsis.
+fn wrapped_rows(rows: &[DetailRow], width: usize) -> Vec<DetailRow> {
     let mut out = Vec::new();
-    for row in &d.rows {
+    for row in rows {
         match row {
             DetailRow::Text(parts) => match parts.as_slice() {
                 [(text, role)] if canvas::cells(text) > width => {

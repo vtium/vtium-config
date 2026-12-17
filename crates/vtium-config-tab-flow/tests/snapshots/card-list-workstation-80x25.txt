@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › desk                                                                    
                                                                                 
@@ -7,14 +7,14 @@
    Look                           big                                           
    VTs                            every VT                                      
    Consoles                       1                                             
-   Login                       ┌─────┐ult: /bin/login -p                        
-   If its display is unplugged │ ● 1 │ the sessions                             
-   Switch on Enter             │ ○ 2 │                                          
+                               ┌─────┐                                          
+                               │ ● 1 │                                          
+                               │ ○ 2 │                                          
                                │ ○ 3 │                                          
-   Press [e] to edit this route│ ○ 4 │                                          
+                               │ ○ 4 │                                          
                                │ ○ 5 │                                          
- WHAT THIS DISPLAY GROUP DRAWS │ ○ 6 │                                          
-   Font set proof  →  look big └─────┘ displays                                 
+                               │ ○ 6 │                                          
+                               └─────┘                                          
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 
                                                                                 

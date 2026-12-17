@@ -1,15 +1,15 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › desk
 
  DISPLAY GROUP desk · every VT
    Name                           desk
    Look                           big
-   VTs                         ┌────────────────┐
-   Consoles                    │ ○ default look │
-   Login                       │ ● big          │ogin -p
-   If its display is unplugged │ ○ vt-console   │ns
-   Switch on Enter             │ ○ builtin      │
+                               ┌────────────────┐
+                               │ ○ default look │
+                               │ ● big          │
+                               │ ○ vt-console   │
+                               │ ○ builtin      │
                                └────────────────┘
    Press [e] to edit this route.
 

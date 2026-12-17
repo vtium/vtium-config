@@ -9,12 +9,12 @@
    ○ All input devices        keyboards, pointers and every other input                             
    OR CHOOSE BY                                                                                     
    ○ USB port                 each port lists what is plugged into it now                           
-   ○ This one device        ┌───────────────────────────────┐, in any port                          
-   ○ Model                  │ ○ path:pci-0000:15:00.0-usb-0 │del                                    
-   ○ Bluetooth device       │     keyboard                  │                                       
-   ○ Device name            │ ○ path:LNXPWRBN/button/input0 │e                                      
-   ○ Device type            │     Power Button              │s and other kinds                      
-   ○ udev property          │ ○ Other…                      │rty (advanced)                         
+                            ┌───────────────────────────────┐                                       
+                            │ ○ path:pci-0000:15:00.0-usb-0 │                                       
+                            │     keyboard                  │                                       
+                            │ ○ path:LNXPWRBN/button/input0 │                                       
+                            │     Power Button              │                                       
+                            │ ○ Other…                      │                                       
                             └───────────────────────────────┘                                       
                                                                                                     
                                                                                                     

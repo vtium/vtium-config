@@ -30,7 +30,7 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::flow::Kind;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
-use vtium_config_widgets::canvas::{cells, fit};
+use vtium_config_widgets::canvas::{cells, fit, wrap};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::tab::Choices;
@@ -58,9 +58,11 @@ const VALUE_X: usize = 34;
 /// the heading.
 const TOP: usize = 3;
 
-/// The rows under a card's lines: a blank row, what the line means in up
-/// to two rows, the note, a blank row, and what the terminal draws in
-/// three rows.
+/// The rows under a card's lines where the note takes one row: a blank
+/// row, what the line means in up to two rows, the note, a blank row, and
+/// what the terminal draws in three rows. A note that wraps onto a second
+/// row takes the blank row under it, and a row more for each row after
+/// that ([`note_rows`]).
 const UNDER: usize = 9;
 
 /// The most characters a typed value holds: a terminal's name, or a login
@@ -385,10 +387,32 @@ fn about(model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
     }
 }
 
-/// Where a card's lines are drawn in a viewer `rows` rows tall: the first
-/// line shown, and how many lines show.
-fn window(card: &Card, count: usize, rows: usize) -> (usize, usize) {
-    let room = rows.saturating_sub(TOP).saturating_sub(UNDER).max(3);
+/// The note under the lines of a card, in the rows it takes in a viewer
+/// `width` cells wide: it wraps inside its column, so it ends with its
+/// last word. The new route's card says how its parts join and leave, and
+/// a route's card how to revise it.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
+///   its column, and a hint never ends in an ellipsis.
+fn note_rows(editor: bool, width: usize) -> Vec<String> {
+    let note = if editor {
+        words::NEW_PATH_NOTE
+    } else {
+        crate::words::REVISE_NOTE
+    };
+    wrap(note, width.saturating_sub(4), usize::MAX)
+}
+
+/// Where a card's lines are drawn in `area`, the viewer: the first line
+/// shown, and how many lines show.
+fn window(card: &Card, count: usize, area: Rect) -> (usize, usize) {
+    let note = note_rows(card.editor(), usize::from(area.width)).len();
+    let under = UNDER.saturating_add(note.saturating_sub(2));
+    let room = usize::from(area.height)
+        .saturating_sub(TOP)
+        .saturating_sub(under)
+        .max(3);
     let first = card.line.saturating_add(1).saturating_sub(room);
     (first, room.min(count.saturating_sub(first)))
 }
@@ -396,7 +420,7 @@ fn window(card: &Card, count: usize, rows: usize) -> (usize, usize) {
 /// The place of the list box under the card's highlighted line, in
 /// `area`, the viewer.
 fn list_rect(card: &Card, list: &ListBox, c: &LineChoices, count: usize, area: Rect) -> Rect {
-    let (first, _) = window(card, count, usize::from(area.height));
+    let (first, _) = window(card, count, area);
     let row = TOP.saturating_add(card.line).saturating_sub(first);
     let line = area
         .y
@@ -549,7 +573,7 @@ impl FlowTab {
             return Vec::new();
         };
         let area = self.viewer();
-        let (first, shown) = window(&card, all.len(), usize::from(area.height));
+        let (first, shown) = window(&card, all.len(), area);
         let Some(row) = y
             .checked_sub(usize::from(area.y).saturating_add(TOP))
             .filter(|r| *r < shown)
@@ -718,7 +742,6 @@ pub fn draw(
     let editor = card.editor();
     let all = lines(&path, editor);
     let width = usize::from(area.width);
-    let rows = usize::from(area.height);
     let name = path.name.clone().unwrap_or_default();
     let mut s = Sheet::new(buf, area, color);
     s.crumb(if editor {
@@ -739,7 +762,7 @@ pub fn draw(
         let x = s.put_bold(x.saturating_add(1), 2, &name, Role::Terminal);
         s.put(x, 2, &format!(" · {vts}"), Role::Heading);
     }
-    let (first, count) = window(card, all.len(), rows);
+    let (first, count) = window(card, all.len(), area);
     let value_room = width.saturating_sub(VALUE_X).saturating_sub(1);
     for (i, line) in all.iter().enumerate().skip(first).take(count) {
         let y = TOP.saturating_add(i.saturating_sub(first));
@@ -805,14 +828,16 @@ pub fn draw(
             y = y.saturating_add(1);
         }
     }
-    let note = if editor {
-        words::NEW_PATH_NOTE
-    } else {
-        crate::words::REVISE_NOTE
-    };
-    s.put(3, y, &fit(note, width.saturating_sub(4)), Role::Waiting);
+    let note = note_rows(editor, width);
+    // a note of one row has a blank row under it, which a longer note
+    // takes
+    let blank = usize::from(note.len() < 2);
+    for line in note {
+        s.put(3, y, &line, Role::Waiting);
+        y = y.saturating_add(1);
+    }
     if !path.active && !path.none {
-        subflow(&mut s, shared, model, &path, y.saturating_add(2), width);
+        subflow(&mut s, shared, model, &path, y.saturating_add(blank), width);
     }
     if let (Open::List(list), Some(line)) = (&card.open, all.get(card.line)) {
         let c = choices(model, &path, line);

@@ -6,9 +6,9 @@
    ○ All displays    every display, connected now or later                                          
    OR CHOOSE BY                                                                                     
    ○ This display    each display lists what matches it now                                         
-   ○ Connector     ┌──────────────────────────────┐such as HDMI-A-1                                 
-   ○ Hub port      │ ○ edid:AAA:0x0001:LARGE00001 │isplayPort hub                                   
-   ○ Graphics card │     DP-8                     │card                                             
+                   ┌──────────────────────────────┐                                                 
+                   │ ○ edid:AAA:0x0001:LARGE00001 │                                                 
+                   │     DP-8                     │                                                 
                    │ ○ edid:BBB:0x0002:SMALL00001 │                                                 
                    │     HDMI-A-2                 │                                                 
                    │ ○ Other…                     │                                                 

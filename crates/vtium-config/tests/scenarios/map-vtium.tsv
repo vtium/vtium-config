@@ -84,7 +84,7 @@ vtium any.changes(undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.changes(undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium any.changes(undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium any.changes(undo) +unsaved	Ctrl-Z	vtium any.changes +unsaved	change
-vtium any.changes(undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
+vtium any.changes(undo) +unsaved	Esc	vtium flow(DISPLAYS; undo) +unsaved	
 vtium any.changes(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium any.changes(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium any.changes(undo) +unsaved	e	vtium any.changes(undo) +unsaved	change, editor
@@ -469,6 +469,12 @@ vtium any.menu.actions(item 0) +unsaved	Click button	vtium fonts(=Show:) +unsave
 vtium any.menu.actions(item 0) +unsaved	Click button	vtium help(Help) +unsaved	
 vtium any.menu.actions(item 0) +unsaved	Click button	vtium looks.look(big) +unsaved	
 vtium any.menu.actions(item 0) +unsaved	Click button	vtium settings(Settings) +unsaved	
+vtium any.menu.actions(item 0) +unsaved	Click facts	vtium effects(=Show:) +unsaved	
+vtium any.menu.actions(item 0) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.actions(item 0) +unsaved	Click facts	vtium fonts(=Show:) +unsaved	
+vtium any.menu.actions(item 0) +unsaved	Click facts	vtium help(Help) +unsaved	
+vtium any.menu.actions(item 0) +unsaved	Click facts	vtium looks.look(big) +unsaved	
+vtium any.menu.actions(item 0) +unsaved	Click facts	vtium settings(Settings) +unsaved	
 vtium any.menu.actions(item 0) +unsaved	Click outside	vtium effects(=Show:) +unsaved	
 vtium any.menu.actions(item 0) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.actions(item 0) +unsaved	Click outside	vtium fonts(=Show:) +unsaved	
@@ -700,6 +706,12 @@ vtium any.menu.actions(item 1) +unsaved	Click button	vtium fonts(=Show:) +unsave
 vtium any.menu.actions(item 1) +unsaved	Click button	vtium help(Help) +unsaved	
 vtium any.menu.actions(item 1) +unsaved	Click button	vtium looks.look(big) +unsaved	
 vtium any.menu.actions(item 1) +unsaved	Click button	vtium settings(Settings) +unsaved	
+vtium any.menu.actions(item 1) +unsaved	Click facts	vtium effects(=Show:) +unsaved	
+vtium any.menu.actions(item 1) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.actions(item 1) +unsaved	Click facts	vtium fonts(=Show:) +unsaved	
+vtium any.menu.actions(item 1) +unsaved	Click facts	vtium help(Help) +unsaved	
+vtium any.menu.actions(item 1) +unsaved	Click facts	vtium looks.look(big) +unsaved	
+vtium any.menu.actions(item 1) +unsaved	Click facts	vtium settings(Settings) +unsaved	
 vtium any.menu.actions(item 1) +unsaved	Click outside	vtium effects(=Show:) +unsaved	
 vtium any.menu.actions(item 1) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.actions(item 1) +unsaved	Click outside	vtium fonts(=Show:) +unsaved	
@@ -900,6 +912,7 @@ vtium any.menu.file(item 0)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 0) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 0) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 0) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 0) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 0) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 0) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 0) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1005,6 +1018,7 @@ vtium any.menu.file(item 1)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 1) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 1) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 1) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 1) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 1) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 1) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 1) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1055,6 +1069,7 @@ vtium any.menu.file(item 11)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 11) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 11) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 11) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1158,6 +1173,7 @@ vtium any.menu.file(item 12)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 12) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 12) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 12) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 12) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 12) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 12) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1263,6 +1279,7 @@ vtium any.menu.file(item 14)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 14) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 14) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 14) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 14) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 14) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 14) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1419,6 +1436,7 @@ vtium any.menu.file(item 3)	s	vtium any.menu.file(item 6)
 vtium any.menu.file(item 3) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 3) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 3) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 3) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 3) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 3) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 3) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1520,6 +1538,7 @@ vtium any.menu.file(item 4)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 4) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 4) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 4) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 4) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 4) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 4) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 4) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1617,6 +1636,7 @@ vtium any.menu.file(item 6)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 6) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 6) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 6) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 6) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 6) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 6) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 6) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1718,6 +1738,7 @@ vtium any.menu.file(item 7)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 7) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 7) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 7) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 7) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 7) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 7) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 7) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1821,6 +1842,7 @@ vtium any.menu.file(item 8)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 8) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 8) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 8) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 8) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 8) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 8) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 8) +unsaved	Ctrl-C	vtium left	exit 0
@@ -1926,6 +1948,7 @@ vtium any.menu.file(item 9)	u	vtium any.menu.file(item 3)
 vtium any.menu.file(item 9) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file(item 9) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 9) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 9) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 9) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 9) +unsaved	Ctrl-C	vtium left	exit 0
@@ -2017,6 +2040,7 @@ vtium any.menu.file.history(item 12 › 0)	q	vtium left	exit 0
 vtium any.menu.file.history(item 12 › 0) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file.history(item 12 › 0) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.history(item 12 › 0) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.history(item 12 › 0) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.history(item 12 › 0) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.history(item 12 › 0) +unsaved	Ctrl-C	vtium left	exit 0
@@ -2126,6 +2150,7 @@ vtium any.menu.file.open(item 1 › 0)	q	vtium left	exit 0
 vtium any.menu.file.open(item 1 › 0) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file.open(item 1 › 0) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 0) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.open(item 1 › 0) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 0) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 0) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 0) +unsaved	Ctrl-C	vtium left	exit 0
@@ -2183,6 +2208,7 @@ vtium any.menu.file.open(item 1 › 1)	q	vtium left	exit 0
 vtium any.menu.file.open(item 1 › 1) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file.open(item 1 › 1) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 1) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.open(item 1 › 1) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 1) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 1) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 1) +unsaved	Ctrl-C	vtium left	exit 0
@@ -2240,6 +2266,7 @@ vtium any.menu.file.open(item 1 › 2)	q	vtium left	exit 0
 vtium any.menu.file.open(item 1 › 3) +unsaved	?	vtium any.find +unsaved	
 vtium any.menu.file.open(item 1 › 3) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 3) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.open(item 1 › 3) +unsaved	Click facts	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 3) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 3) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file.open(item 1 › 3) +unsaved	Ctrl-C	vtium left	exit 0
@@ -2805,6 +2832,7 @@ vtium any.use +unsaved	Alt-S	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Backspace	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Click File	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Click button	vtium looks.look(big) +unsaved	switch
+vtium any.use +unsaved	Click facts	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Click outside	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Click row	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Click tab	vtium looks.look(big) +unsaved	switch
@@ -3342,6 +3370,7 @@ vtium effects(=Show:) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium effects(=Show:) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium effects(=Show:) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium effects(=Show:) +unsaved	Click button	vtium effects.filter(=Show:) +unsaved	
+vtium effects(=Show:) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium effects(=Show:) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium effects(=Show:) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(=Show:) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -3463,6 +3492,7 @@ vtium effects(Filters) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium effects(Filters) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium effects(Filters) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium effects(Filters) +unsaved	Click button	vtium effects.effect +unsaved	
+vtium effects(Filters) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium effects(Filters) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium effects(Filters) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(Filters) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -3582,6 +3612,7 @@ vtium effects(Show:) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium effects(Show:) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium effects(Show:) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium effects(Show:) +unsaved	Click button	vtium effects.effect +unsaved	
+vtium effects(Show:) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium effects(Show:) +unsaved	Click row	vtium effects.effect +unsaved	
 vtium effects(Show:) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium effects(Show:) +unsaved	Ctrl-C	vtium left	exit 0
@@ -3714,6 +3745,7 @@ vtium effects(vtlooks) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium effects(vtlooks) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium effects(vtlooks) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium effects(vtlooks) +unsaved	Click button	vtium effects.effect +unsaved	
+vtium effects(vtlooks) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium effects(vtlooks) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium effects(vtlooks) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(vtlooks) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -3917,6 +3949,7 @@ vtium flow +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow +unsaved	Click row	vtium flow(NEW) +unsaved	
 vtium flow +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow +unsaved	Ctrl-C	vtium left	exit 0
@@ -3992,6 +4025,7 @@ vtium flow(DISPLAY) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(DISPLAY) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(DISPLAY) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(DISPLAY) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(DISPLAY) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(DISPLAY) +unsaved	Click row	vtium flow(DISPLAYS) +unsaved	
 vtium flow(DISPLAY) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(DISPLAY) +unsaved	Ctrl-C	vtium left	exit 0
@@ -4131,6 +4165,7 @@ vtium flow(DISPLAYS) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(DISPLAYS) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(DISPLAYS) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(DISPLAYS) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(DISPLAYS) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(DISPLAYS) +unsaved	Click row	vtium flow.info +unsaved	
 vtium flow(DISPLAYS) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(DISPLAYS) +unsaved	Ctrl-C	vtium left	exit 0
@@ -4268,6 +4303,7 @@ vtium flow(INPUTS) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(INPUTS) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(INPUTS) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(INPUTS) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(INPUTS) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(INPUTS) +unsaved	Click row	vtium flow +unsaved	
 vtium flow(INPUTS) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(INPUTS) +unsaved	Ctrl-C	vtium left	exit 0
@@ -4380,6 +4416,7 @@ vtium flow(LOOKS) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(LOOKS) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(LOOKS) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(LOOKS) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(LOOKS) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(LOOKS) +unsaved	Click row	vtium flow(DISPLAY) +unsaved	
 vtium flow(LOOKS) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(LOOKS) +unsaved	Ctrl-C	vtium left	exit 0
@@ -4449,6 +4486,7 @@ vtium flow(NEW Display) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(NEW Display) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(NEW Display) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(NEW Display) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(NEW Display) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(NEW Display) +unsaved	Click row	vtium flow(NEW) +unsaved	
 vtium flow(NEW Display) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(NEW Display) +unsaved	Ctrl-C	vtium left	exit 0
@@ -4593,6 +4631,7 @@ vtium flow(NEW Input) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(NEW Input) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(NEW Input) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(NEW Input) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(NEW Input) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(NEW Input) +unsaved	Click row	vtium flow(NEW) +unsaved	
 vtium flow(NEW Input) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(NEW Input) +unsaved	Ctrl-C	vtium left	exit 0
@@ -4739,6 +4778,7 @@ vtium flow(NEW) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(NEW) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(NEW) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(NEW) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(NEW) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(NEW) +unsaved	Click row	vtium flow.detail.choices(CHOOSE) +unsaved	
 vtium flow(NEW) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(NEW) +unsaved	Ctrl-C	vtium left	exit 0
@@ -4885,6 +4925,7 @@ vtium flow(PARTS) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium flow(PARTS) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium flow(PARTS) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium flow(PARTS) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium flow(PARTS) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium flow(PARTS) +unsaved	Click row	vtium flow(NEW) +unsaved	
 vtium flow(PARTS) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium flow(PARTS) +unsaved	Ctrl-C	vtium left	exit 0
@@ -5375,6 +5416,7 @@ vtium fonts(=Active) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(=Active) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(=Active) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(=Active) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(=Active) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(=Active) +unsaved	Click row	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(=Active) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(=Active) +unsaved	Ctrl-C	vtium left	exit 0
@@ -5507,6 +5549,7 @@ vtium fonts(=Bitmap) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(=Bitmap) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(=Bitmap) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(=Bitmap) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(=Bitmap) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(=Bitmap) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(=Bitmap) +unsaved	Ctrl-C	vtium left	exit 0
 vtium fonts(=Bitmap) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -5649,6 +5692,7 @@ vtium fonts(=Not) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(=Not) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(=Not) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(=Not) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(=Not) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(=Not) +unsaved	Click row	vtium fonts(not) +unsaved	
 vtium fonts(=Not) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(=Not) +unsaved	Ctrl-C	vtium left	exit 0
@@ -5793,6 +5837,7 @@ vtium fonts(=Outline) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(=Outline) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(=Outline) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(=Outline) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(=Outline) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(=Outline) +unsaved	Click row	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(=Outline) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(=Outline) +unsaved	Ctrl-C	vtium left	exit 0
@@ -5933,6 +5978,7 @@ vtium fonts(=Show:) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(=Show:) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(=Show:) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(=Show:) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(=Show:) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(=Show:) +unsaved	Click row	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(=Show:) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(=Show:) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6068,6 +6114,7 @@ vtium fonts(=not) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(=not) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(=not) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(=not) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(=not) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(=not) +unsaved	Click row	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(=not) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(=not) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6210,6 +6257,7 @@ vtium fonts(Bitmap) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(Bitmap) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(Bitmap) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(Bitmap) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(Bitmap) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(Bitmap) +unsaved	Click row	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(Bitmap) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(Bitmap) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6320,6 +6368,7 @@ vtium fonts(Mine) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(Mine) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(Mine) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(Mine) +unsaved	Click button	vtium any.question.system-font(yes y.question.system-font) +unsaved	system font
+vtium fonts(Mine) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(Mine) +unsaved	Click row	vtium fonts(not) +unsaved	
 vtium fonts(Mine) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(Mine) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6400,6 +6449,7 @@ vtium fonts(Monospace) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(Monospace) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(Monospace) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(Monospace) +unsaved	Click button	vtium fonts(Monospace; undo) +unsaved	change
+vtium fonts(Monospace) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(Monospace) +unsaved	Click row	vtium fonts(not) +unsaved	
 vtium fonts(Monospace) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(Monospace) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6510,6 +6560,7 @@ vtium fonts(Not) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved
 vtium fonts(Not) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium fonts(Not) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(Not) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(Not) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(Not) +unsaved	Click row	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(Not) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(Not) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6658,6 +6709,7 @@ vtium fonts(Outline) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(Outline) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(Outline) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(Outline) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(Outline) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(Outline) +unsaved	Click row	vtium fonts(not) +unsaved	
 vtium fonts(Outline) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(Outline) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6768,6 +6820,7 @@ vtium fonts(Sans) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(Sans) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(Sans) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(Sans) +unsaved	Click button	vtium any.question.system-font(yes y.question.system-font) +unsaved	system font
+vtium fonts(Sans) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(Sans) +unsaved	Click row	vtium fonts(not) +unsaved	
 vtium fonts(Sans) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(Sans) +unsaved	Ctrl-C	vtium left	exit 0
@@ -6844,6 +6897,7 @@ vtium fonts(not) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium fonts(not) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium fonts(not) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium fonts(not) +unsaved	Click button	vtium any.search +unsaved	
+vtium fonts(not) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium fonts(not) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium fonts(not) +unsaved	Ctrl-C	vtium left	exit 0
 vtium fonts(not) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -7023,6 +7077,7 @@ vtium help(Help) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium help(Help) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium help(Help) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium help(Help) +unsaved	Click button	vtium any.search +unsaved	
+vtium help(Help) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium help(Help) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium help(Help) +unsaved	Ctrl-C	vtium left	exit 0
 vtium help(Help) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -7101,6 +7156,7 @@ vtium looks(Font) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium looks(Font) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium looks(Font) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium looks(Font) +unsaved	Click button	vtium looks.font-set +unsaved	
+vtium looks(Font) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium looks(Font) +unsaved	Click row	vtium looks.font-set +unsaved	
 vtium looks(Font) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks(Font) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -7227,6 +7283,7 @@ vtium looks(Looks) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium looks(Looks) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium looks(Looks) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium looks(Looks) +unsaved	Click button	vtium looks.look(big) +unsaved	
+vtium looks(Looks) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium looks(Looks) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks(Looks) +unsaved	Ctrl-F	vtium any.search +unsaved	
 vtium looks(Looks) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
@@ -7394,6 +7451,7 @@ vtium looks(^Color) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium looks(^Color) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium looks(^Color) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium looks(^Color) +unsaved	Click button	vtium looks.font-set +unsaved	
+vtium looks(^Color) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium looks(^Color) +unsaved	Click row	vtium looks.font-set +unsaved	
 vtium looks(^Color) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks(^Color) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -7537,6 +7595,7 @@ vtium looks(^Font) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium looks(^Font) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium looks(^Font) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium looks(^Font) +unsaved	Click button	vtium looks.look(big) +unsaved	
+vtium looks(^Font) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium looks(^Font) +unsaved	Click row	vtium looks(Font) +unsaved	
 vtium looks(^Font) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks(^Font) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -7646,6 +7705,7 @@ vtium looks-resources(Color) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium looks-resources(Color) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium looks-resources(Color) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium looks-resources(Color) +unsaved	Click button	vtium looks.palette +unsaved	
+vtium looks-resources(Color) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium looks-resources(Color) +unsaved	Click row	vtium looks(^Color) +unsaved	
 vtium looks-resources(Color) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks-resources(Color) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -7746,6 +7806,7 @@ vtium looks-resources(Pointer) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved
 vtium looks-resources(Pointer) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium looks-resources(Pointer) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium looks-resources(Pointer) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium looks-resources(Pointer) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium looks-resources(Pointer) +unsaved	Click row	vtium looks(^Color) +unsaved	
 vtium looks-resources(Pointer) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks-resources(Pointer) +unsaved	Ctrl-F	vtium any.search +unsaved	
@@ -8588,11 +8649,11 @@ vtium looks.scheme-edit +unsaved	q	vtium any.question.quit(yes s.question.quit) 
 vtium looks.scheme-edit(The; undo) +unsaved	#	vtium looks.scheme-edit.typing(The; undo) +unsaved	
 vtium looks.scheme-edit(The; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks.scheme-edit(The; undo) +unsaved	?	vtium any.find(undo) +unsaved	
-vtium looks.scheme-edit(The; undo) +unsaved	Click button	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	Click button	vtium looks.scheme-edit.list(=0; undo) +unsaved	
 vtium looks.scheme-edit(The; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.scheme-edit(The; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.scheme-edit(The; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit +unsaved	change
-vtium looks.scheme-edit(The; undo) +unsaved	Enter	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	Enter	vtium looks.scheme-edit.list(=0; undo) +unsaved	
 vtium looks.scheme-edit(The; undo) +unsaved	Esc	vtium looks-resources(Color; undo) +unsaved	
 vtium looks.scheme-edit(The; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.scheme-edit(The; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -8603,7 +8664,7 @@ vtium looks.scheme-edit.list +unsaved	Click outside	vtium looks.scheme-edit +uns
 vtium looks.scheme-edit.list +unsaved	Click row	vtium looks.scheme-edit +unsaved	
 vtium looks.scheme-edit.list +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.scheme-edit.list +unsaved	Ctrl-F	vtium looks.scheme-edit +unsaved	
-vtium looks.scheme-edit.list +unsaved	Ctrl-Y	vtium looks.scheme-edit.list(The; undo) +unsaved	change
+vtium looks.scheme-edit.list +unsaved	Ctrl-Y	vtium looks.scheme-edit.list(=0; undo) +unsaved	change
 vtium looks.scheme-edit.list +unsaved	Down	vtium looks.scheme-edit +unsaved	
 vtium looks.scheme-edit.list +unsaved	End	vtium looks.scheme-edit +unsaved	
 vtium looks.scheme-edit.list +unsaved	Enter	vtium looks.scheme-edit +unsaved	
@@ -8615,32 +8676,272 @@ vtium looks.scheme-edit.list +unsaved	PgUp	vtium looks.scheme-edit +unsaved
 vtium looks.scheme-edit.list +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.scheme-edit.list +unsaved	Up	vtium looks.scheme-edit +unsaved	
 vtium looks.scheme-edit.list +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Down	vtium looks.scheme-edit.list(=1; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=1; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	Up	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=0; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Down	vtium looks.scheme-edit.list(=11; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=11; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=9; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	Up	vtium looks.scheme-edit.list(=9; undo) +unsaved	
+vtium looks.scheme-edit.list(=10; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Down	vtium looks.scheme-edit.list(=12; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=12; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=10; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	Up	vtium looks.scheme-edit.list(=10; undo) +unsaved	
+vtium looks.scheme-edit.list(=11; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Down	vtium looks.scheme-edit.list(=13; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=13; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=11; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	Up	vtium looks.scheme-edit.list(=11; undo) +unsaved	
+vtium looks.scheme-edit.list(=12; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Down	vtium looks.scheme-edit.list(=14; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=14; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=12; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	Up	vtium looks.scheme-edit.list(=12; undo) +unsaved	
+vtium looks.scheme-edit.list(=13; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Down	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=13; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	Up	vtium looks.scheme-edit.list(=13; undo) +unsaved	
+vtium looks.scheme-edit.list(=14; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=14; undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	Up	vtium looks.scheme-edit.list(=14; undo) +unsaved	
+vtium looks.scheme-edit.list(=15; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Down	vtium looks.scheme-edit.list(=2; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=2; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=0; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	Up	vtium looks.scheme-edit.list(=0; undo) +unsaved	
+vtium looks.scheme-edit.list(=1; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Down	vtium looks.scheme-edit.list(=3; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=3; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=1; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	Up	vtium looks.scheme-edit.list(=1; undo) +unsaved	
+vtium looks.scheme-edit.list(=2; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Down	vtium looks.scheme-edit.list(=4; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=4; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=2; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	Up	vtium looks.scheme-edit.list(=2; undo) +unsaved	
+vtium looks.scheme-edit.list(=3; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Down	vtium looks.scheme-edit.list(=5; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=5; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=3; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	Up	vtium looks.scheme-edit.list(=3; undo) +unsaved	
+vtium looks.scheme-edit.list(=4; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Down	vtium looks.scheme-edit.list(=6; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=6; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=4; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	Up	vtium looks.scheme-edit.list(=4; undo) +unsaved	
+vtium looks.scheme-edit.list(=5; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Down	vtium looks.scheme-edit.list(=7; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=7; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=5; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	Up	vtium looks.scheme-edit.list(=5; undo) +unsaved	
+vtium looks.scheme-edit.list(=6; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Down	vtium looks.scheme-edit.list(=8; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=8; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=6; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	Up	vtium looks.scheme-edit.list(=6; undo) +unsaved	
+vtium looks.scheme-edit.list(=7; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Down	vtium looks.scheme-edit.list(=9; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=9; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=7; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	Up	vtium looks.scheme-edit.list(=7; undo) +unsaved	
+vtium looks.scheme-edit.list(=8; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Down	vtium looks.scheme-edit.list(=10; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	change
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=10; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=8; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	Up	vtium looks.scheme-edit.list(=8; undo) +unsaved	
+vtium looks.scheme-edit.list(=9; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	Click button	vtium looks.scheme-edit.typing(The; undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
-vtium looks.scheme-edit.list(=Type; undo) +unsaved	Down	vtium looks.scheme-edit.list(The; undo) +unsaved	
-vtium looks.scheme-edit.list(=Type; undo) +unsaved	End	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Down	vtium looks.scheme-edit.list(=0; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	End	vtium looks.scheme-edit.list(=15; undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	Enter	vtium looks.scheme-edit.typing(The; undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.scheme-edit.list(=Type; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(=0; undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.scheme-edit.list(=Type; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.scheme-edit.list(The; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
-vtium looks.scheme-edit.list(The; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	Up	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
-vtium looks.scheme-edit.list(The; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks.scheme-edit.typing(The; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	
 vtium looks.scheme-edit.typing(The; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.scheme-edit.typing(The; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
@@ -8699,6 +9000,7 @@ vtium settings(Settings) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved
 vtium settings(Settings) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium settings(Settings) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium settings(Settings) +unsaved	Click button	vtium settings.section(Font) +unsaved	
+vtium settings(Settings) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium settings(Settings) +unsaved	Click row	vtium settings.section(Font) +unsaved	
 vtium settings(Settings) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium settings(Settings) +unsaved	Ctrl-C	vtium left	exit 0
@@ -8817,6 +9119,7 @@ vtium settings(^This) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved
 vtium settings(^This) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
 vtium settings(^This) +unsaved	Alt-P	vtium any.problems +unsaved	
 vtium settings(^This) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium settings(^This) +unsaved	Click facts	vtium any.changes +unsaved	
 vtium settings(^This) +unsaved	Click row	vtium settings(Settings) +unsaved	
 vtium settings(^This) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium settings(^This) +unsaved	Ctrl-C	vtium left	exit 0
