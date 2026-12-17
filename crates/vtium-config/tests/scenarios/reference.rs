@@ -21,6 +21,10 @@
 //!   a filter is kept over the tab's list and Esc goes back to that list,
 //!   the filter acts again, so the TUI is at `any.filter`, as that node's
 //!   `reach` column says.
+//! - Ctrl-S opens Save's review from every tab, level and sheet, and from
+//!   Find, where the node has no row of its own for it, over a row that
+//!   leaves the key unavailable: the UI spec's rule 2 overrides such a
+//!   row. Save's own screens and the person's editor keep their keys.
 //! - `q` and Ctrl-C quit at once, with nothing asked, where their rows say
 //!   so, and at a question Esc and Ctrl-C go back without acting.
 //! - Shrinking the terminal below 80×25 shows the screen below the
@@ -37,6 +41,8 @@
 //!   the digits.
 //! - ADR-1403 D11: the menus, the Alt letters, quitting at once, F1, Find
 //!   and the Problems list.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
+//!   Ctrl+S opens Save's review from any screen, at any time.
 
 use std::sync::OnceLock;
 
@@ -183,6 +189,17 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
             || means("Restores the console font and size before quitting"))
     {
         return Some(Expect::Quits { at_once: false });
+    }
+    // Ctrl-S opens Save's review from any screen, over a row that leaves
+    // the key unavailable there, as on New…'s sheet; a node with a row of
+    // its own for Ctrl-S keeps it
+    let own_ctrl_s = rows.iter().any(|r| r.keys.contains(&"Ctrl-S"));
+    // the search's list takes keys as its row is typed, as an entry does
+    let anywhere =
+        matches!(kind, "view" | "layer") && from != "any.search.list" || from == "any.find";
+    let set_apart = from.starts_with("any.save") || from == "any.editor";
+    if key == "Ctrl-S" && anywhere && !own_ctrl_s && !set_apart {
+        return Some(Expect::At("any.save".to_owned()));
     }
     if rows.iter().any(|r| r.idle()) {
         return Some(Expect::At(from.to_owned()));
