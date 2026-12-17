@@ -296,13 +296,14 @@ click-tab.view	Click on a tab's name	view	Goes to that tab.	supported		ADR-1403 
 click-row.view	Click on a row of a list	view	Highlights the row. A click on the highlighted row opens it, as [Enter] does.	supported		ADR-1403 D11	#479	-		-
 click-button.any	Click on a button of the action bar	any	Does what the button's key does.	supported		ADR-1403 D11	#479	-		-
 alt-p.view	Alt-P	view	Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text.	supported		ADR-1403 D11; ADR-1206 D2	#479	Problems		-
+ctrl-r.view	Ctrl-R	view	Opens History from any screen, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu.	supported	History's key on every screen, which File's menu shows beside History	ADR-1403 D11; ADR-1206 D2	#479	History		history
 click-facts.view	Click on the top row's counts	view	A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes.	supported		ADR-1403 D11	#479	-		-
 updown.layer.menu	Up, Down	layer:menu	Moves through the menu's items, past the separators and the items that are greyed out.	supported		ADR-1403 D11; ADR-1206 D3	#479	move		-
 leftright.layer.menu	Left, Right	layer:menu	Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again.	supported		ADR-1403 D11; ADR-1206 D3	#479	menus		-
 enter.layer.menu	Enter	layer:menu	Chooses the highlighted item.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick		-
 enter.layer.menu.open	Enter	layer:menu-open	Opens the draft you chose as the configuration, and keeps the one that was open. On Manage configurations…, opens the sheet that renames and deletes them.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick		draft.switch
 enter.layer.menu.history	Enter	layer:menu-history	Opens a sheet for the snapshot that you chose, with View changes and Use this snapshot.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick		-
-esc.layer.menu	Esc	layer:menu	Closes the menu, or only its submenu when one is open.	supported		ADR-1403 D11; ADR-1206 D3	#479	Close		-
+esc.layer.menu	Esc	layer:menu	Closes the menu, and the submenu open beside it, such as History's list.	supported		ADR-1403 D11; ADR-1206 D3	#479	Close		-
 f10.layer.menu	F10	layer:menu	Closes the menu bar.	supported		ADR-1403 D11; ADR-1206 D3	#479	Menu		-
 letters.layer.menu.file	n o u d s c p e r h q	layer:menu-file	Chooses the item whose letter is underlined: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text, Revert to saved, History or Quit.	supported		ADR-1403 D11; ADR-1206 D3	#479	-		-
 letters.layer.menu.actions	r i	layer:menu-actions	Chooses the item whose letter is underlined: Read devices again or Install as a system font.	supported		ADR-1403 D11; ADR-1206 D3	#479	-		-

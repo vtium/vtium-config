@@ -1852,7 +1852,7 @@ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click on Show changes | Show changes | Opens Changes not saved: each line the configuration changes from /etc/vtium/vtium.conf, with its line number. [w] there shows the whole file. |
 | Click on Revert to saved… | Revert to saved… | Asks first, and counts what is lost. Then throws away the changes since the last save, as one step that [Ctrl+Z] takes back. |
@@ -1882,7 +1882,7 @@ Open's submenu: the configurations, the open one marked, and Manage configuratio
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens the draft you chose as the configuration, and keeps the one that was open. On Manage configurations…, opens the sheet that renames and deletes them. |
@@ -1907,7 +1907,7 @@ History's submenu: the versions installed before, newest first.
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens a sheet for the snapshot that you chose, with View changes and Use this snapshot. |
@@ -1932,7 +1932,7 @@ The Actions menu: Read devices again and Install as a system font, each greyed o
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Chooses the highlighted item. |
