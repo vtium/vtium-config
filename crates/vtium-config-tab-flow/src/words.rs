@@ -416,16 +416,10 @@ pub fn built_in_look_about(name: &str) -> String {
     format!("{name} is a built-in look. A [look {name}] section changes it.")
 }
 
-/// A display with no key vtium can match it by.
+/// The question Space asks on a display with no key vtium can match it
+/// by, which offers All displays in its place.
 pub fn display_no_match(display: &str) -> String {
-    format!("vtium cannot identify {display}. Pick All displays in its place.")
-}
-
-/// The full text behind [`display_no_match`].
-pub fn display_no_match_more(display: &str) -> String {
-    format!(
-        "vtium-config cannot pick the display {display} alone. The display reports no EDID. Without a udev daemon, vtium has no other way to identify the display. To show a terminal on {display}, open the Display template and choose All displays. Then press [Space] on All displays."
-    )
+    format!("vtium cannot identify {display}. Pick All displays in its place?")
 }
 
 /// A part taken out of NEW ROUTE.

@@ -65,6 +65,14 @@ use crate::page::layout::{Layout, Obj, Slot};
 use crate::page::{Model, Move, State};
 use crate::paths::{Picked, Piece};
 
+/// The row of Space on the Flow page, whose action, carrying a display's
+/// match, is also the yes to the offer of All displays.
+const PICK: &str = "space.view.flow";
+
+/// The match of All displays, which matches every display that no rule
+/// above it names.
+const ALL_DISPLAYS: &str = "*";
+
 /// The viewer the tab lays the page out in until it is first drawn: the
 /// viewer of a screen of 100×30, the size vtium-config is designed for.
 const FIRST_VIEWER: Rect = Rect::new(0, 2, 100, 26);
@@ -581,7 +589,12 @@ impl FlowTab {
                 self.state.page(layout, down, self.window());
                 quiet
             }
-            "space.view.flow" => self.space(model),
+            // the yes to the offer of All displays in place of a display
+            // that vtium cannot identify carries the part to pick
+            PICK => match &action.carries {
+                Carries::Named(sel) => self.pick_in_place(model, sel),
+                _ => self.space(model),
+            },
             "enter.view.flow" => self.open(model),
             "esc.view.flow" if self.state.revising.is_some() => self.drop_revised(shared, model),
             "esc.view.flow" if self.state.new.is_empty() => say(words::NOTHING_TO_CLEAR),
@@ -613,8 +626,13 @@ impl FlowTab {
         }
     }
 
-    /// A click on the page: a click on a box highlights it, and a click on
-    /// the highlighted box opens it, as Enter does.
+    /// A click on the page: a click on a display or an input device in
+    /// PARTS highlights it and picks it, or takes it out, as Space does.
+    /// A click on another box highlights it, and a click on the
+    /// highlighted box opens it, as Enter does.
+    ///
+    /// References:
+    /// - The UI spec's Flow tab rule 2 (`docs/design-notes/vtium-config/ui-spec/heads-and-rules.md`): one step picks a part.
     fn click(&mut self, model: &Model, layout: &Layout, carries: &Carries) -> Vec<Command> {
         let Carries::Key(Key::Mouse(m)) = carries else {
             return Vec::new();
@@ -649,10 +667,15 @@ impl FlowTab {
         else {
             return Vec::new();
         };
-        if self.state.at.as_ref() == Some(&b.obj) {
+        let obj = b.obj.clone();
+        // a display or an input device in PARTS is picked in one click
+        if matches!(obj, Obj::Pal(Slot::Display(_) | Slot::Input(_))) {
+            self.state.go(layout, obj, self.window());
+            return self.space(model);
+        }
+        if self.state.at.as_ref() == Some(&obj) {
             return self.open(model);
         }
-        let obj = b.obj.clone();
         self.state.go(layout, obj, self.window());
         vec![Command::Change(Change::Quiet)]
     }
@@ -811,10 +834,11 @@ impl FlowTab {
                     .iter()
                     .find(|d| d.found && paths::own_key(flow, Kind::Display, d).is_empty())
                     .map_or_else(|| words::THIS_DISPLAY.to_owned(), |d| d.name.clone());
-                say_more(
-                    words::display_no_match(&name),
-                    words::display_no_match_more(&name),
-                )
+                // the yes picks All displays, which matches the display
+                vec![Command::Request(Request::Ask {
+                    question: words::display_no_match(&name),
+                    then: Action::named(PICK, ALL_DISPLAYS),
+                })]
             }
             Obj::Pal(Slot::Display(sel)) => {
                 // a display is in one path for each VT, so picking it is
@@ -851,6 +875,27 @@ impl FlowTab {
             Obj::New(Slot::Terminal) => say(words::NEW_TERMINAL_SPACE),
             _ => Vec::new(),
         }
+    }
+
+    /// The yes to the offer of the display part `sel` in place of a
+    /// display that vtium cannot identify: PARTS gets the part, if it has
+    /// none, and the part is highlighted and picked as Space picks it.
+    ///
+    /// References:
+    /// - The UI spec's gaps, displays and keyboards row 2 (`docs/design-notes/vtium-config/ui-spec/gaps.md`): vtium-config offers All displays where it refuses a display that reports no EDID.
+    fn pick_in_place(&mut self, model: &Model, sel: &str) -> Vec<Command> {
+        let piece = Piece::Display(sel.to_owned());
+        let title = paths::title(&model.flow, Kind::Display, sel).0;
+        parts::make(&mut self.state.parts, &model.flow, piece, title);
+        // the layout from before the part was made does not hold its box
+        let cols = usize::from(self.viewer.get().width);
+        let layout = model.layout(&self.state.new, &self.state.parts, cols);
+        self.state.go(
+            &layout,
+            Obj::Pal(Slot::Display(sel.to_owned())),
+            self.window(),
+        );
+        self.space(model)
     }
 
     /// Picks `piece` into NEW PATH, or takes it out, and says what that
