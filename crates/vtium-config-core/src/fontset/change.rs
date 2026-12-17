@@ -329,6 +329,29 @@ mod tests {
         Document::new("d", content, installed)
     }
 
+    // a set that ships with vtium keeps its name taken when the draft
+    // removes an installed set of that name, since vtium-config never
+    // installs a set of a name a category folder holds
+    #[test]
+    fn a_name_a_shipped_set_has_stays_taken_when_the_draft_removes_it() {
+        let frits = crate::scratch::Scratch::new("sets-taken-shipped");
+        let code = frits.join("code");
+        std::fs::create_dir_all(&code).unwrap();
+        std::fs::write(code.join("mono.vtfrit"), "name=mono\nsource=font:Mono\n").unwrap();
+        let mut doc = document();
+        let mut content = doc.content().clone();
+        content.font_sets.removed.insert("mono".to_owned());
+        doc = Document::new("d", content, doc.installed().clone());
+        let sets = Sets::new(&doc, Some(&frits));
+        assert!(sets.removed("mono"));
+        assert_eq!(sets.taken("mono"), Some(words::set_taken("mono")));
+        assert_eq!(sets.free("mono"), "mono-2");
+        assert_eq!(sets.refusal("mono"), Some(words::set_taken("mono")));
+        // without the category folder, the draft's removal frees the name
+        let sets = Sets::new(&doc, None);
+        assert_eq!(sets.taken("mono"), None);
+    }
+
     #[test]
     fn a_copy_writes_the_set_under_its_new_name() {
         let doc = document();
