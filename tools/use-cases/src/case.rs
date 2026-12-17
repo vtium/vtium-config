@@ -355,7 +355,7 @@ impl Case {
                     },
                     Block::Edit(i) => match case.lines.get_mut(i).map(|l| &mut l.entry) {
                         Some(Entry::Step {
-                            step: Step::Edit(t),
+                            step: Step::Edit(t) | Step::EditAsText { text: t, .. },
                             ..
                         }) => Some(t),
                         _ => None,
@@ -363,7 +363,7 @@ impl Case {
                     Block::None => None,
                 };
                 let text = text.ok_or_else(|| {
-                    fail("an indented line belongs under a file, frit or draft line, or an edit in another editor")
+                    fail("an indented line belongs under a file, frit or draft line, an edit in another editor, or an edit as text")
                 })?;
                 text.push_str(body);
                 text.push('\n');
@@ -412,7 +412,7 @@ impl Case {
                 }
                 let sentence = sentence.trim();
                 let step = Step::parse(sentence).map_err(|e| fail(&e))?;
-                if matches!(step, Step::Edit(_)) {
+                if matches!(step, Step::Edit(_) | Step::EditAsText { .. }) {
                     block = Block::Edit(case.lines.len());
                 }
                 case.lines.push(Line {
@@ -547,6 +547,15 @@ impl Case {
         {
             return Err(format!(
                 "{name}:{}: an edit in another editor holds vtium.conf's new text, indented below it",
+                edit.number
+            ));
+        }
+        // so does an edit as text, which the person's editor saves
+        if let Some(edit) = case.lines.iter().find(|l| {
+            matches!(&l.entry, Entry::Step { step: Step::EditAsText { text, .. }, .. } if text.is_empty())
+        }) {
+            return Err(format!(
+                "{name}:{}: an edit as text holds the text the person leaves in the editor, indented below it",
                 edit.number
             ));
         }

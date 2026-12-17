@@ -508,6 +508,38 @@ fn a_plan_writes_a_program_s_grid_and_an_edit_in_another_editor() {
     }
 }
 
+/// An edit as text checks that the screen offers the key as Edit as
+/// text, then hands the runner the text the person's editor saves, then
+/// presses the key. Its record names the step, and its text, with ROOT
+/// replaced, goes in `edits/N`, as an edit in another editor's does.
+#[test]
+fn a_plan_writes_an_edit_as_text_before_the_key_that_runs_the_editor() {
+    let p = plan(
+        "how-do-i",
+        "When\n1. Go to the Looks tab.\n2. Press e to edit as text.\n    version = 1\n    font-name = ROOT/fonts/mono.bdf\n",
+    );
+    let text = "version = 1\nfont-name = /usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\n";
+    assert_eq!(
+        p.steps[1].actions,
+        [
+            Action::Offered {
+                key: "e".to_owned(),
+                label: "Edit as text".to_owned()
+            },
+            Action::Editor {
+                text: text.to_owned()
+            },
+            Action::Macro("e".to_owned()),
+        ]
+    );
+    let dir = scratch("edit-as-text");
+    p.write(&dir).expect("the plan's files");
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+    assert!(tsv.contains("\neditor\t2\n"), "{tsv}");
+    let written = std::fs::read_to_string(dir.join("edits/2")).expect("the editor's text");
+    assert_eq!(written, text);
+}
+
 #[test]
 fn a_plan_whose_draft_starts_from_the_installed_file_writes_no_draft() {
     let text = "kind how-do-i\ntitle How do I go?\nwaits-for the fix of the grid\nGiven\nfile etc/vtium.conf\n    version = 1\nWhen\n1. Press q.\n";

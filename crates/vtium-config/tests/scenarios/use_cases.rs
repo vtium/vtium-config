@@ -40,6 +40,9 @@
 //! - An edit of vtium.conf in another editor writes the machine's
 //!   installed vtium.conf with the step's text, while vtium-config runs
 //!   on with what it shows.
+//! - The person's editor, `$VISUAL`, is a script of the machine's that
+//!   saves the file it is given with the text of the latest edit as text,
+//!   and exits. Before none, it leaves the file as it is.
 //!
 //! A `Press` step that names a label checks the label before the key:
 //! the runner reads the latest screen the player wrote, and plays the key
@@ -203,6 +206,16 @@ stations() {
 }
 "#;
 
+/// The person's editor on the case's machine: it saves the file it is
+/// given with the text at `text`, where an edit as text left one, and
+/// exits.
+fn editor(text: &Path) -> String {
+    format!(
+        "#!/bin/sh\nif [ -f '{text}' ]; then cat '{text}' > \"$1\"; fi\n",
+        text = text.display()
+    )
+}
+
 /// The case's machine: the folders that stand for the system's and the
 /// person's, under a folder of the case's own.
 struct Machine {
@@ -260,6 +273,7 @@ impl Machine {
         std::os::unix::fs::symlink(&m.etc, m.dir.join("files/etc")).expect("a link to etc");
         vtium_testscript::executable(&m.sudo, SUDO);
         vtium_testscript::executable(&m.console, &check_config());
+        vtium_testscript::executable(&m.dir.join("bin/editor"), &editor(&m.editor_text()));
         // vtium's own pointer pictures, where the package installs them, as
         // tier 3's guest has them, so the Looks tab lists the theme
         let svg = m.system.join("usr/share/vtium/pointers.svg");
@@ -305,7 +319,14 @@ impl Machine {
             ("VTIUM_HEAD", self.head.clone().into()),
             ("TERM", "xterm-256color".into()),
             ("LANG", "C.UTF-8".into()),
+            ("VISUAL", self.dir.join("bin/editor").into()),
         ]
+    }
+
+    /// The text the person's editor saves the file it is given with, at
+    /// the latest edit as text.
+    fn editor_text(&self) -> PathBuf {
+        self.dir.join("editor-text")
     }
 
     /// The configuration folder as the runner names it to vtium-config:
@@ -1414,6 +1435,10 @@ impl Run<'_> {
             Action::Restart => self.pty.with(Console::restart),
             Action::Grid { cols, rows } => self.grid(*cols, *rows)?,
             Action::Edit { path, text } => self.edit(path, text),
+            Action::Editor { text } => {
+                std::fs::write(self.m.editor_text(), text)
+                    .map_err(|e| format!("the editor's text: {e}"))?;
+            }
             Action::Trial => self.trial()?,
             // a key on the console answers the trial that it shows: the
             // trial of a look in the terminal, or else the trial of the new

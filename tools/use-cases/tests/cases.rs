@@ -106,6 +106,7 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             Action::Restart => "restart".to_owned(),
             Action::Grid { cols, rows } => format!("grid {cols}x{rows}"),
             Action::Edit { path, .. } => format!("edit {path}"),
+            Action::Editor { .. } => "editor".to_owned(),
             Action::Trial => "trial".to_owned(),
             Action::Console(k) => format!("console {k}"),
         })
