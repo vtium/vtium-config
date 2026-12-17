@@ -38,11 +38,3 @@ pub fn change_name(key: &str, value: Option<&str>, look: &str) -> String {
         None => format!("{key} from vtium.conf in {look}"),
     }
 }
-
-/// Why `look set --unset` cannot clear the key `key`, which is no key of
-/// a look.
-pub fn not_a_look_key(key: &str) -> String {
-    format!(
-        "{key} is not a key of a look. Name a key that a look section sets, such as vtlook or palette."
-    )
-}

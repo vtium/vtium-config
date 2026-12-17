@@ -60,12 +60,38 @@ impl SchemeChanges {
 /// test's. A test build reads the administrator's folder where the test
 /// lays the machine out (`places::test_machine_path`), so a test that
 /// installs to the system's directories writes the test's own folder.
+///
+/// The folder is absolute and holds no `..`, as a batch line names a
+/// file, so a configuration directory named from the current directory,
+/// such as `--configdir etc/../etc/vtium`, activates its schemes too.
+///
+/// References:
+/// - ADR-1205 D4: a batch line names a file by an absolute path with no `..`.
 pub fn folder(targets: &Targets) -> PathBuf {
     if targets.is_system() {
         machine(palette::PALETTES)
     } else {
-        targets.configdir.join("palettes")
+        plain_path(&targets.configdir.join("palettes"))
     }
+}
+
+/// `path` made absolute against the current directory, with each `.` left
+/// out and each `..` taking away the name before it, without reading the
+/// file system.
+fn plain_path(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    let mut out = PathBuf::new();
+    for part in absolute.components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// The folders vtium-config finds color schemes in for an install to
@@ -338,4 +364,32 @@ fn keys(palette: &vtium_term::Palette) -> String {
 /// (ADR-1514 D8, slice 2).
 pub fn count(n: usize) -> String {
     words::count(n)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // a batch line names a file by an absolute path with no `..`, so the
+    // folder of a configuration directory named from the current
+    // directory is written as one
+    #[test]
+    fn the_folder_of_a_relative_configuration_directory_is_absolute_and_plain() {
+        let targets = Targets {
+            configdir: PathBuf::from("etc/../etc/./vtium"),
+            frits: Err(String::new()),
+            vtium: "vtium".into(),
+        };
+        let dir = folder(&targets);
+        assert!(dir.is_absolute(), "{}", dir.display());
+        assert!(dir.ends_with("etc/vtium/palettes"), "{}", dir.display());
+        assert!(
+            !dir.components().any(|c| matches!(
+                c,
+                std::path::Component::ParentDir | std::path::Component::CurDir
+            )),
+            "{}",
+            dir.display()
+        );
+    }
 }

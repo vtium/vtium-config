@@ -52,6 +52,7 @@ pub enum Command {
     CopyFrit,
     RenameFrit,
     EditFrit,
+    Scheme,
     Activate,
     Deactivate,
     Active,
@@ -69,7 +70,7 @@ impl Command {
     /// `update` comes last: the old TUI's screen for a terminal that is too
     /// small lists the commands in this order, as far as its rows reach,
     /// and its snapshots stay as they are until the rebuilt TUI replaces it.
-    pub const ALL: [Command; 36] = [
+    pub const ALL: [Command; 37] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -95,6 +96,7 @@ impl Command {
         Command::CopyFrit,
         Command::RenameFrit,
         Command::EditFrit,
+        Command::Scheme,
         Command::Activate,
         Command::Deactivate,
         Command::Active,
@@ -140,6 +142,7 @@ impl Command {
             Command::CopyFrit => "copy-frit",
             Command::RenameFrit => "rename-frit",
             Command::EditFrit => "edit-frit",
+            Command::Scheme => "scheme",
             Command::Preview => "preview",
             Command::UseFrit => "use-frit",
             Command::Apply => "apply",
@@ -180,6 +183,7 @@ impl Command {
                 | Command::CopyFrit
                 | Command::RenameFrit
                 | Command::EditFrit
+                | Command::Scheme
         )
     }
 

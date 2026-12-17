@@ -74,7 +74,7 @@ pub const LOOK_ADD_TAKES: &str = "look add requires NAME";
 pub const LOOK_SET_TAKES: &str = "look set requires NAME and the settings to change";
 
 /// `look set`'s usage error without a setting to change.
-pub const LOOK_SET_NEEDS: &str = "look set requires at least one setting to change";
+pub const LOOK_SET_NEEDS: &str = "look set requires at least one setting to change or unset";
 
 /// Why `look add` and `look set` refuse `--frit FONT` for the look
 /// `look`: no font of that name is on this machine, as `vtium
@@ -98,6 +98,46 @@ pub const LOOK_RM_TAKES: &str = "look rm requires NAME";
 
 /// `look copy`'s usage error.
 pub const LOOK_COPY_TAKES: &str = "look copy requires NAME and NEW";
+
+/// `scheme`'s usage error without a subcommand.
+pub const SCHEME_TAKES: &str = "scheme takes add, copy, rename, rm or set";
+
+/// `scheme`'s usage error for a subcommand it does not have.
+pub fn scheme_not(sub: &str) -> String {
+    format!("scheme takes add, copy, rename, rm or set, not {sub}")
+}
+
+/// `scheme add`'s usage error.
+pub const SCHEME_ADD_TAKES: &str = "scheme add requires NAME";
+
+/// `scheme copy`'s usage error.
+pub const SCHEME_COPY_TAKES: &str = "scheme copy requires NAME and NEW";
+
+/// `scheme rename`'s usage error.
+pub const SCHEME_RENAME_TAKES: &str = "scheme rename requires NAME and NEW";
+
+/// `scheme rm`'s usage error.
+pub const SCHEME_RM_TAKES: &str = "scheme rm requires NAME";
+
+/// `scheme set`'s usage error without a scheme's name or a color to set.
+pub const SCHEME_SET_TAKES: &str = "scheme set requires NAME and at least one color to set";
+
+/// Why `scheme set` refuses the value `value` of `--color`, which is no
+/// color number and color.
+pub fn not_a_numbered_color(value: &str) -> String {
+    format!("--color takes N=#rrggbb, with N from 0 to 15, not {value}")
+}
+
+/// Why `scheme set` refuses the value `value` of the option `option`,
+/// which is no color.
+pub fn not_a_color(option: &str, value: &str) -> String {
+    format!("{option} takes a color as #rrggbb, not {value}")
+}
+
+/// Why `look set --unset` refuses the key `key`, which no look sets.
+pub fn not_a_look_key(key: &str) -> String {
+    format!("look set --unset takes a key that a look sets, such as vtlook or palette, not {key}")
+}
 
 /// `copy-frit`'s usage error.
 pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
