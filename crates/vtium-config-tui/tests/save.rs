@@ -38,6 +38,17 @@ use vtium_config_widgets::keys::{Code, Key};
 
 use common::{Log, Machine, SIZES, app, app_mono, draw, keys, plain, press, text};
 
+/// `plan`, as Save hands it to the loop from a review of `app`'s open
+/// document: with the hash of the text the review showed.
+fn reviewed_plan(app: &App, plan: Plan) -> Plan {
+    Plan {
+        reviewed: Some(vtium_config_core::store::hash(
+            app.shared().document().text().as_bytes(),
+        )),
+        ..plan
+    }
+}
+
 /// Ctrl+S.
 fn ctrl_s() -> Key {
     Key::ctrl('s')
@@ -453,7 +464,7 @@ fn ctrl_s_or_enter_on_the_review_saves_and_ctrl_z_does_nothing_there() {
     }
     assert_eq!(
         press(&mut app, ctrl_s()),
-        vec![Effect::Install(Plan::default())]
+        vec![Effect::Install(reviewed_plan(&app, Plan::default()))]
     );
     assert!(app.shared().installs.running);
     // Enter saves too
@@ -462,7 +473,7 @@ fn ctrl_s_or_enter_on_the_review_saves_and_ctrl_z_does_nothing_there() {
     open(&mut app, read);
     assert_eq!(
         press(&mut app, plain(Code::Enter)),
-        vec![Effect::Install(Plan::default())]
+        vec![Effect::Install(reviewed_plan(&app, Plan::default()))]
     );
     // no key of the review reached the tab
     assert!(fonts.borrow().iter().all(|a| !a.row.contains("save")));
@@ -606,7 +617,7 @@ fn with_nothing_changed_ctrl_s_and_file_save_open_the_review() {
         );
         assert_eq!(
             press(&mut app, ctrl_s()),
-            vec![Effect::Install(Plan::default())]
+            vec![Effect::Install(reviewed_plan(&app, Plan::default()))]
         );
         // File › Save… acts with nothing changed too
         keys(&mut app, &["Esc", "Alt-F"]);
@@ -692,7 +703,7 @@ fn a_file_changed_on_disk_is_saved_over_and_save_asks_nothing() {
         assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
         assert_eq!(
             press(&mut app, ctrl_s()),
-            vec![Effect::Install(Plan::default())]
+            vec![Effect::Install(reviewed_plan(&app, Plan::default()))]
         );
     }
     // with no change of the person's, the change on disk goes too, since
@@ -886,11 +897,14 @@ fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway(
             assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
             assert_eq!(
                 press(&mut app, Key::char('y')),
-                vec![Effect::Install(Plan {
-                    system_fonts: Vec::new(),
-                    accepts: Accepts::Problems,
-                    ..Plan::default()
-                })],
+                vec![Effect::Install(reviewed_plan(
+                    &app,
+                    Plan {
+                        system_fonts: Vec::new(),
+                        accepts: Accepts::Problems,
+                        ..Plan::default()
+                    }
+                ))],
                 "{what}"
             );
             assert!(app.shared().installs.running, "{what}");
@@ -906,11 +920,14 @@ fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway(
             assert_eq!(app.node(), "any.save.restart", "{what}");
             assert_eq!(
                 press(&mut app, Key::char('n')),
-                vec![Effect::Install(Plan {
-                    accepts: Accepts::Problems,
-                    after: After::Enable,
-                    ..Plan::default()
-                })],
+                vec![Effect::Install(reviewed_plan(
+                    &app,
+                    Plan {
+                        accepts: Accepts::Problems,
+                        after: After::Enable,
+                        ..Plan::default()
+                    }
+                ))],
                 "{what}"
             );
         }
@@ -984,11 +1001,14 @@ fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
     }
     assert_eq!(
         press(&mut app, Key::char('y')),
-        vec![Effect::Install(Plan {
-            system_fonts: Vec::new(),
-            accepts: Accepts::Problems,
-            ..Plan::default()
-        })]
+        vec![Effect::Install(reviewed_plan(
+            &app,
+            Plan {
+                system_fonts: Vec::new(),
+                accepts: Accepts::Problems,
+                ..Plan::default()
+            }
+        ))]
     );
 }
 
@@ -1322,12 +1342,57 @@ fn the_step_installs_nothing_over_a_file_that_changed_on_disk_after_the_review()
     );
 }
 
+/// A command changes the draft after the review showed it, as `vtium
+/// config set` does: the step installs nothing and hands back that the
+/// draft changed, since the plan carries the hash of the text the review
+/// showed.
+#[test]
+fn the_step_installs_nothing_when_the_draft_changed_after_the_review() {
+    let (paths, store, app) = changed("draft-moved");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let plan = Plan {
+        reviewed: Some(vtium_config_core::store::hash(MINE.as_bytes())),
+        ..Plan::default()
+    };
+    store
+        .write_draft(&name, DISK)
+        .expect("the command's change");
+    let mut ran = 0;
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> {
+        ran += 1;
+        Ok((true, String::new()))
+    };
+    let saved = privileged::step(&session, &name, &plan, &mut run).expect("handed back");
+    assert_eq!(saved.step, Step::Changed(Changed::Draft));
+    assert_eq!(ran, 0, "nothing reached sudo");
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, BASE);
+    // the draft the review showed installs
+    store
+        .write_draft(&name, MINE)
+        .expect("the draft as reviewed");
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    machine.save(&name, &plan).expect("saved");
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, MINE);
+}
+
 /// A step that installed nothing because what the review showed changed
 /// closes the review, says why on the message row, and has the loop read
-/// the installed file again for a new review.
+/// the installed file again for a new review. A draft a command changed
+/// comes into the document as one change first.
 #[test]
 fn a_change_after_the_review_reopens_it_over_what_save_installs_now() {
-    let (_paths, _store, mut app) = changed("again-review");
+    let (_paths, store, mut app) = changed("again-review");
+    let name = app.shared().document().name().to_owned();
     let target = app.shared().installs.target.clone();
     let read = installed(&app);
     open(&mut app, read.clone());
@@ -1348,10 +1413,32 @@ fn a_change_after_the_review_reopens_it_over_what_save_installs_now() {
         message.line,
         vtium_config_tui::save::words::changed_on_disk(&target)
     );
+    // the draft a command changed comes into the document
+    open(&mut app, read.clone());
+    store
+        .write_draft(&name, DISK)
+        .expect("the command's change");
+    assert_eq!(
+        changed_back(&mut app, Changed::Draft),
+        vec![Effect::Desk(Op::Prepare)]
+    );
+    assert_eq!(app.shared().document().text(), DISK);
+    // as one change, which Ctrl+Z takes back
+    assert_eq!(
+        app.shared()
+            .documents
+            .history()
+            .to_undo()
+            .map(|step| step.name.as_str()),
+        Some(vtium_config_tui::save::words::DRAFT_READ)
+    );
+    let message = app.shared().message.as_ref().expect("the line");
+    assert_eq!(message.line, vtium_config_tui::save::words::DRAFT_CHANGED);
 }
 
 /// The machine of [`Folder`], with `meddle` run once, as the save starts:
-/// an edit in another editor while the review is open.
+/// an edit in another editor or a command's change to the draft while the
+/// review is open.
 struct Meddled {
     folder: Folder,
     meddle: Option<Box<dyn FnOnce()>>,
@@ -1387,22 +1474,31 @@ impl Loop for Meddled {
     }
 }
 
-/// Through the whole loop: the installed file changes on disk after the
-/// review showed it. The first save installs nothing and the review opens
-/// again; with two Ctrl+S that end there, the file on disk stays. The next
-/// save installs what the review then shows, the person's file over the
-/// new one.
+/// Through the whole loop: the installed file changes on disk, or a
+/// command changes the draft, after the review showed it. The first save
+/// installs nothing and the review opens again; with two Ctrl+S that end
+/// there, the file on disk stays. The next save installs what the review
+/// then shows: the person's file over the new one, or the draft as the
+/// command left it.
 #[test]
 fn a_save_after_a_change_installs_what_the_new_review_shows() {
-    for (what, wakes) in [("disk", 2), ("disk", 3)] {
+    const OTHER: &str = "font-size=15\nversion = 1\n";
+    for (what, wakes) in [("disk", 2), ("disk", 3), ("draft", 2), ("draft", 3)] {
         let (paths, store, app) = changed(&format!("meddled-{what}-{wakes}"));
+        let name = app.shared().document().name().to_owned();
         let session = Session {
             store: store.clone(),
             paths: &paths,
         };
         let conf = session.installed_path();
-        let meddle: Box<dyn FnOnce()> =
-            Box::new(move || std::fs::write(&conf, DISK).expect("the edit"));
+        let meddle: Box<dyn FnOnce()> = match what {
+            "disk" => Box::new(move || std::fs::write(&conf, DISK).expect("the edit")),
+            _ => {
+                let store = store.clone();
+                let name = name.clone();
+                Box::new(move || store.write_draft(&name, OTHER).expect("the command"))
+            }
+        };
         let mut machine = Meddled {
             folder: Folder {
                 paths: paths.clone(),
@@ -1415,7 +1511,12 @@ fn a_save_after_a_change_installs_what_the_new_review_shows() {
         let mut script = common::Script::new(Size::grid(100, 30), vec![wake(b"\x13"); wakes]);
         port::drive_on(&mut script, &mut machine, app).expect("the loop");
         let now = std::fs::read_to_string(session.installed_path()).expect("installed");
-        let want = if wakes == 2 { DISK } else { MINE };
+        let want = match (what, wakes) {
+            ("disk", 2) => DISK,
+            (_, 2) => BASE,
+            ("disk", _) => MINE,
+            _ => OTHER,
+        };
         assert_eq!(now, want, "{what} {wakes}");
         let ran = machine.folder.ran.len();
         assert_eq!(ran, usize::from(wakes == 3), "{what} {wakes}");
@@ -1860,6 +1961,6 @@ fn save_writes_the_new_spelling_of_an_old_heading_and_key() {
     );
     assert_eq!(
         press(&mut app, ctrl_s()),
-        vec![Effect::Install(Plan::default())]
+        vec![Effect::Install(reviewed_plan(&app, Plan::default()))]
     );
 }

@@ -367,8 +367,9 @@ pub fn step(
 /// installed the files and then could not keep its records of them, such
 /// as the file it replaced in History, went through all the same, and
 /// hands back [`Step::Unrecorded`]. A save installs nothing and hands back
-/// [`Step::Changed`] where the installed file changed after the review
-/// showed it, before the step or during its trial.
+/// [`Step::Changed`] where the draft is no longer the text the review
+/// showed, `plan.reviewed`, or where the installed file changed after the
+/// review showed it, before the step or during its trial.
 pub fn step_logged(
     session: &Session<'_>,
     name: &str,
@@ -382,6 +383,19 @@ pub fn step_logged(
         .read_draft(name)
         .map_err(|f| f.text().to_owned())?
         .unwrap_or_default();
+    // only the text the review showed is installed: a draft a command
+    // changed since goes back to the review
+    if plan
+        .reviewed
+        .as_ref()
+        .is_some_and(|reviewed| *reviewed != vtium_config_core::store::hash(text.as_bytes()))
+    {
+        return Ok(Saved {
+            installed: read(session)?,
+            said: String::new(),
+            step: Step::Changed(Changed::Draft),
+        });
+    }
     // the question comes first, and nothing is saved until the person
     // answers it; with nothing to ask, the privileged step still enables
     // vtium on the VTs the heads name

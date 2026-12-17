@@ -11,8 +11,9 @@
 //! person worked, Save asks nothing about it: the review counts against
 //! the file on disk, and the save installs what vtium-config shows in its
 //! place. History keeps the file the save replaces. Where the file on
-//! disk changes again after the review showed it, the save installs
-//! nothing, and the review opens again over what Save installs now.
+//! disk changes again after the review showed it, or a command changes
+//! the draft, the save installs nothing, and the review opens again over
+//! what Save installs now.
 //!
 //! Saving the system's file asks first, before sudo, whether to restart
 //! vtium so that the new file applies now ([`restart`]), and the answer
@@ -197,6 +198,9 @@ pub enum Changed {
     /// The installed vtium.conf, or the batch file, changed on disk: before
     /// the step ran, or while `apply` ran its trial.
     Disk,
+    /// The draft changed, as `vtium config set` writes it while the review
+    /// is open.
+    Draft,
 }
 
 /// Save's sheet: the screen it shows, what is installed as Save read it,
@@ -209,6 +213,9 @@ pub struct Save {
     /// What the person accepted from the check when they saved, which the
     /// restart question keeps for the save it starts.
     accepts: Accepts,
+    /// The hash of the draft's vtium.conf that the review showed, which
+    /// the save's plan carries, so the step installs only that text.
+    reviewed: Option<String>,
     /// The first line in view.
     top: usize,
     /// The rows the sheet drew its lines in last, 0 before it drew, so
@@ -236,6 +243,7 @@ impl Save {
             installed,
             target,
             accepts: Accepts::Nothing,
+            reviewed: None,
             top: 0,
             rows: Cell::new(0),
         }
@@ -647,9 +655,11 @@ fn saved(
 }
 
 /// The step installed nothing, because `changed` changed after the review
-/// showed it: Save's sheet closes, the message row says why, and the loop
-/// reads the installed file again for a new review, which shows what Save
-/// installs now.
+/// showed it: Save's sheet closes, a draft that a command changed comes
+/// into the document as one change, the message row says why, and the
+/// loop reads the installed file again for a new review, which shows what
+/// Save installs now. A draft that cannot be read leaves the review closed
+/// and says why.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 3: Save
@@ -661,9 +671,43 @@ fn review_again(changed: Changed, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
     }
     let line = match changed {
         Changed::Disk => words::changed_on_disk(&shared.installs.target),
+        Changed::Draft => {
+            if draft_again(shared).is_err() {
+                return Vec::new();
+            }
+            words::DRAFT_CHANGED.to_owned()
+        }
     };
     shared.say(line);
     vec![Effect::Desk(Op::Prepare)]
+}
+
+/// The draft as a command left it, read again into the open document as
+/// one change. `Err` where the draft cannot be read, or the change cannot
+/// be made; the message row then says why.
+fn draft_again(shared: &mut Shared) -> Result<(), ()> {
+    let name = shared.document().name().to_owned();
+    let text = match shared.documents.desk().read(&name) {
+        Ok(Some(content)) => content.text,
+        Ok(None) => {
+            shared.say(words::draft_gone(&name));
+            return Err(());
+        }
+        Err(why) => {
+            shared.say(why);
+            return Err(());
+        }
+    };
+    if text == shared.document().text() {
+        return Ok(());
+    }
+    shared
+        .change(document::Change::new(
+            words::DRAFT_READ,
+            document::Edit::Text(text),
+        ))
+        .map(|_| ())
+        .map_err(|_| ())
 }
 
 /// The restart question, on Save's sheet in place of the review it was
@@ -738,7 +782,11 @@ fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
     }
     let screen = reviewed(shared);
     let target = shared.installs.target.clone();
-    nav.open_sheet(Sheet::Save(Box::new(Save::new(screen, installed, target))));
+    let mut save = Save::new(screen, installed, target);
+    save.reviewed = Some(vtium_config_core::store::hash(
+        shared.document().text().as_bytes(),
+    ));
+    nav.open_sheet(Sheet::Save(Box::new(save)));
 }
 
 /// Save's review of the open document in `shared`. Each old spelling of
@@ -791,13 +839,15 @@ fn save(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
 /// records. [`After::Caller`] has the step ask the question first, where
 /// it has one, and save nothing yet.
 fn install(shared: &mut Shared, nav: &mut Nav, accepts: Accepts, after: After) -> Vec<Effect> {
-    if let Some(s) = top(nav) {
+    let reviewed = top(nav).and_then(|s| {
         s.accepts = accepts;
-    }
+        s.reviewed.clone()
+    });
     shared.installs.running = true;
     vec![Effect::Install(Plan {
         accepts,
         after,
+        reviewed,
         ..Plan::default()
     })]
 }
