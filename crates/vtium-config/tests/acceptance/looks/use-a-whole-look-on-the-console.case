@@ -4,9 +4,11 @@ intro Use applies the whole look to the console at once: its font set at its siz
 see looks/make-a-look-and-use-it-on-the-console
 
 Given
-# The console lets programs resize its grid.
+# The console lets programs resize its grid, and converts points to
+# pixels at 96 DPI, so 24 pt is 32 pixels on any display.
 file etc/vtium.conf
     version = 1
+    display-dpi = 96
     font-name = vtium-builtin
     allow-window-ops
     [display-group console]

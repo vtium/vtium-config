@@ -4,6 +4,9 @@ intro A bigger font means a look with a bigger size. This is the example that th
 see looks/make-a-look-and-use-it-on-the-console
 
 Given
+# The display holds 160×50 characters of the built-in font, 8×16, so it
+# still holds the 80×25 that vtium-config needs in mono's 16×32 cells.
+terminal 160x50
 file etc/vtium.conf
     version = 1
     display-dpi = 96
