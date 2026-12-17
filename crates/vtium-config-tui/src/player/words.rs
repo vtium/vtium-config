@@ -137,6 +137,8 @@ pub fn place(node: &str) -> String {
         "fonts.filter" => "the filters of the Fonts tab",
         "fonts.add-to-set" => "the question of Add to a font set",
         "fonts.font" => "a font's detail",
+        "fonts.card" => "a font's card",
+        "fonts.card.looks" => "the list of looks under a font's card",
         "effects" => "the Effects tab",
         "effects.filter" => "the filters of the Effects tab",
         "effects.effect" => "an item's detail on the Effects tab",
