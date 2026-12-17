@@ -329,10 +329,14 @@ pub fn typed_cell(typed: &str) -> Result<Option<String>, String> {
 /// font's file gives, a bitmap font's strike, names that cell beside it,
 /// and the grid the cell gives on the first display where one is
 /// connected, so the person compares the sizes before picking one. The
-/// cells stand in a column of their own after the sizes.
+/// cells stand in a column of their own after the sizes. Where the cell
+/// is smaller than the one the look's font needs ([`font_needs`]), vtium
+/// draws that size in the next font of the look's chain, so the line says
+/// another font draws it and gives no grid.
 ///
 /// References:
 /// - The UI spec's gaps.md, looks 5: the size list shows each size's cell and grid beside it.
+/// - ADR-1304 D7: a cell smaller than `min-cell` moves the look to its next font.
 fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
     let top = top(shared, "font-size").unwrap_or_default();
     let mut out = vec![
@@ -344,6 +348,7 @@ fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
         font_set(shared, look).as_deref(),
         sizes::dpi(shared),
     );
+    let needs = font_needs(shared, look);
     let points = supplied.points();
     let wide = points
         .iter()
@@ -352,8 +357,11 @@ fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
         .unwrap_or(0);
     out.extend(points.into_iter().map(|n| {
         let size = words::points(n);
-        let text = match supplied.cell(n) {
-            Some(cell) => {
+        let text = match (supplied.cell(n), needs) {
+            (Some(cell), MinCell::At { width, height }) if !needs.met_by(cell.0, cell.1) => {
+                words::size_under_min_cell(&format!("{size:<wide$}"), cell, (width, height))
+            }
+            (Some(cell), _) => {
                 let grid = shared
                     .machine
                     .display
@@ -361,11 +369,34 @@ fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
                 let padded = format!("{size:<wide$}");
                 words::size_with_cell(&padded, cell, grid)
             }
-            None => size,
+            (None, _) => size,
         };
         Choice::new(text, Some(n.to_string()))
     }));
     out
+}
+
+/// The smallest character cell the look's first font needs, which vtium
+/// judges each size's cell against: the look's own `min-cell`, else the
+/// cell a built-in look's first font needs where the look draws its own
+/// chain, and `any` where the look draws a font that vtium.conf or its
+/// section names, as vtium judges that font against no cell. A `min-cell`
+/// that does not read drops the look's section, so it needs no cell.
+///
+/// References:
+/// - ADR-1304 D7: `min-cell`, and the next font where a cell is smaller.
+/// - ADR-1204 D16: a built-in look's chain, and the font a person chose
+///   before it.
+fn font_needs(shared: &Shared, look: &Look) -> MinCell {
+    if let Some(own) = &look.min_cell {
+        return MinCell::parse(own).unwrap_or_default();
+    }
+    match look.builtin {
+        Some(b) if compiled(shared, look).is_some() => {
+            b.chain(false).first().map_or(MinCell::Any, |l| l.min_cell)
+        }
+        _ => MinCell::Any,
+    }
 }
 
 /// The color schemes a look can name: vtium.conf's first, then the

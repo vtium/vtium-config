@@ -135,6 +135,38 @@ fn the_top_row_s_menus_and_counts_open_over_a_level() {
     assert_eq!(app.node(), "fonts.font");
 }
 
+/// Under a kept filter, a click on the top row does what the tab's own
+/// click does, as a key does there: a tab's name goes to that tab, a
+/// menu's name opens its menu, and a count opens its list.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn the_top_row_s_clicks_act_under_a_kept_filter() {
+    let filtered = || {
+        let (mut app, ..) = common::app(Machine::Map, MAP);
+        press(&mut app, Key::char('?'));
+        for c in "Mono".chars() {
+            press(&mut app, Key::char(c));
+        }
+        press(&mut app, plain(Code::Enter));
+        assert_eq!(app.node(), "any.filter");
+        app
+    };
+    let mut app = filtered();
+    let (x, y) = locate(&app, "Looks");
+    click(&mut app, x, y);
+    assert_eq!(app.nav().tab(), 1, "a click on a tab's name");
+    let mut app = filtered();
+    let (x, y) = locate(&app, "File");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.menu.file", "a click on a menu's name");
+    let mut app = filtered();
+    let (x, y) = locate(&app, "not saved");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.changes", "a click on a count");
+}
+
 /// A sheet over the tabs and a value being typed take no Alt letter of
 /// the top row: the sheet lies over every tab, and a value is typed.
 #[test]
