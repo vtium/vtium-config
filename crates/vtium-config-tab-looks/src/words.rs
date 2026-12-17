@@ -213,6 +213,18 @@ pub fn size_with_cell(size: &str, cell: (u32, u32), grid: Option<(u32, u32)>) ->
     }
 }
 
+/// A size in the size list of a look's card whose character cell is
+/// smaller than the look's smallest cell, its `min-cell` (`min`), so
+/// vtium draws the look's text at that size in the next font of the
+/// look's chain, and the grid is that font's. `size` comes padded, as in
+/// [`size_with_cell`].
+pub fn size_under_min_cell(size: &str, cell: (u32, u32), min: (u32, u32)) -> String {
+    let ((w, h), (min_w, min_h)) = (cell, min);
+    format!(
+        "{size}  {w}×{h} px character cells, smaller than the smallest cell {min_w}×{min_h}, so another font draws this size"
+    )
+}
+
 /// A size of 0, which vtium picks for each display.
 pub const AUTOMATIC: &str = "automatic";
 

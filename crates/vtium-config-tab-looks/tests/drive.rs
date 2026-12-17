@@ -358,6 +358,85 @@ fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     assert_eq!(c.count(), 2 + vtium_config_tab_looks::sizes::USUAL.len());
 }
 
+/// Makes every face of the family `family` among the machine's fonts a
+/// bitmap face with the strikes `strikes`, each a width and a height in
+/// pixels.
+fn with_strikes(shared: &mut Shared, family: &str, strikes: &[(u32, u32)]) {
+    use vtium_config_core::discover::Described;
+    use vtium_font_helper::describe::Strike;
+    let mut files = shared.found.fonts.files().to_vec();
+    for file in &mut files {
+        if let Some(Described::Font(d)) = &mut file.described {
+            for face in d.faces.iter_mut().filter(|f| f.family == family) {
+                face.outline = false;
+                face.strikes = strikes
+                    .iter()
+                    .map(|&(width, height)| Strike { width, height })
+                    .collect();
+            }
+        }
+    }
+    shared.found.fonts = found::fonts::Fonts::new(files);
+}
+
+/// A size whose character cell is smaller than the look's `min-cell`
+/// draws in the next font of the look's chain, so the size list says so
+/// and gives no grid for it; a size that meets it keeps its grid.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 5: the size list shows each size's cell and grid beside it.
+/// - ADR-1304 D7: where the font's cell is smaller than `min-cell`, vtium draws the next font.
+#[test]
+fn a_size_below_the_look_s_min_cell_says_another_font_draws_it() {
+    let (mut shared, look) = bitmap_machine();
+    with_strikes(&mut shared, "Terminus", &[(6, 12), (8, 16)]);
+    let done = shared.change(Change::new(
+        "min-cell",
+        Edit::Conf(vec![ConfEdit::LookKey {
+            name: look,
+            key: "min-cell",
+            value: Some("8x16".to_owned()),
+        }]),
+    ));
+    assert!(done.is_ok(), "{done:?}");
+    shared.machine.display = Some((1920, 1080));
+    let tab = card_on(&shared, 2);
+    let c = card::choices(&shared, &shown_look(&tab, &shared), Line::Size);
+    let texts: Vec<&str> = c.choices.iter().map(|c| c.text.as_str()).collect();
+    // 9 pt draws the 6×12 strike and 12 pt the 8×16 one, at 96 dpi
+    assert_eq!(
+        texts.get(2..4),
+        Some(
+            &[
+                words::size_under_min_cell("9 pt ", (6, 12), (8, 16)).as_str(),
+                words::size_with_cell("12 pt", (8, 16), Some((240, 67))).as_str(),
+            ][..]
+        ),
+        "{texts:?}"
+    );
+    // the built-in look default draws Cullet Mono where its cell is at
+    // least 8×16, with no section of its own to say so
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    with_strikes(&mut shared, "Cullet Mono", &[(7, 14), (8, 16)]);
+    let first = vtium_config_core::look::first_font(vtium_settings::looks::BuiltinLook::Default);
+    let done = shared.change(Change::new(
+        "cullet-mono",
+        Edit::FontSet {
+            frit: first.unwrap_or_default(),
+            edit: FontSetEdit::Keep("source=font:Cullet Mono\n".to_owned()),
+        },
+    ));
+    assert!(done.is_ok(), "{done:?}");
+    let default = list::look(shared.document().text(), "default").unwrap_or_default();
+    let c = card::choices(&shared, &default, Line::Size);
+    let texts: Vec<&str> = c.choices.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(
+        texts.get(2),
+        Some(&words::size_under_min_cell("11 pt", (7, 14), (8, 16)).as_str()),
+        "{texts:?}"
+    );
+}
+
 /// `n` and `p` on a card open the next and the previous look's card, the
 /// built-in looks included, on the same line, and change nothing. Past
 /// either end the card stays, and Esc goes back to the list with the
