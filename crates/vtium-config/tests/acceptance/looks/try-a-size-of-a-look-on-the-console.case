@@ -36,7 +36,7 @@ check the screen matches its baseline
 look-for The size list under big's Size line, each size with its character cell and the grid that cell gives on the display beside it.
 
 When
-4. Set Size to 24 pt.
+4. Choose 24 pt.
 Then
 at 24 pt picked
 check field "Size" shows "24 pt"

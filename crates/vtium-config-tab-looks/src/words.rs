@@ -32,9 +32,6 @@ pub fn group(g: Group) -> &'static str {
 pub const USE_A_LOOK: &str =
     "Use acts only on a look. Highlight a look under Looks, then press [u].";
 
-/// `[n]`'s label on the bar while a look is highlighted in the list.
-pub const NEW_LOOK: &str = "New look";
-
 /// `[n]`'s label on the bar while a font set is highlighted in the list.
 pub const NEW_FONT_SET: &str = "New font set";
 

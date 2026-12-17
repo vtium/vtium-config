@@ -385,7 +385,7 @@ const NEXT_LOOK: &str = "next.layer.look";
 /// The row of the card's key that opens the card of the look before.
 const PREVIOUS_LOOK: &str = "previous.layer.look";
 
-/// `>` and `<` on a card: the card of the look `by` places after this
+/// `n` and `p` on a card: the card of the look `by` places after this
 /// one among the looks of the list, built-in looks included, with the
 /// same row highlighted where the other look's card has it, so a person
 /// sets one line on each look in turn without the list. The list's

@@ -358,7 +358,7 @@ fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     assert_eq!(c.count(), 2 + vtium_config_tab_looks::sizes::USUAL.len());
 }
 
-/// `>` and `<` on a card open the next and the previous look's card, the
+/// `n` and `p` on a card open the next and the previous look's card, the
 /// built-in looks included, on the same line, and change nothing. Past
 /// either end the card stays, and Esc goes back to the list with the
 /// look the card shows highlighted.
@@ -410,9 +410,8 @@ fn the_card_s_keys_open_the_next_and_the_previous_look() {
     }
 }
 
-/// The bar names what `[n]` makes in the list: a new look on a look, and
-/// a new font set on a font set. On a color scheme the row's own label
-/// stands.
+/// The bar names what `[n]` makes on a font set in the list: a new font
+/// set. On a look and on a color scheme the row's own label stands.
 ///
 /// References:
 /// - The UI spec's gaps.md, looks 9: the bar names what `n` makes.
@@ -428,7 +427,7 @@ fn n_names_on_the_bar_what_it_makes() {
             .map(|(_, l)| l)
     };
     go_to(&mut tab, &shared, a_look);
-    assert_eq!(label(&tab).as_deref(), Some(words::NEW_LOOK));
+    assert_eq!(label(&tab), None);
     go_to(&mut tab, &shared, |i| matches!(i, Item::FontSet(_)));
     assert_eq!(label(&tab).as_deref(), Some(words::NEW_FONT_SET));
     go_to(&mut tab, &shared, |i| matches!(i, Item::Scheme(_)));
