@@ -545,7 +545,11 @@ const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 /// The keys from the Fonts tab's filter line to DejaVu Sans Mono's
 /// Regular: down to Monospace, opened, down past Cullet Mono to DejaVu
 /// Sans Mono, opened, and Right to its first style.
-const FONTS_DEJAVU: &str = "Down*6 Right Down*2 Right Right";
+/// The keys that set the Fonts tab's Show to File types, the tree by
+/// file type, from the filter line where the tab opens.
+const FILE_TYPES: &str = "Enter Down Enter";
+
+const FONTS_DEJAVU: &str = "Enter Down Enter Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
@@ -557,13 +561,13 @@ const SCREENS: [Script; 54] = [
     (
         "fonts-detail",
         Start::Map,
-        "Down*8 Right Down Right Right Enter",
+        "Enter Down Enter Down*8 Right Down Right Right Enter",
         "fonts.font",
     ),
     (
         "fonts-system-font",
         Start::Map,
-        "Down*7 Right Down Right Right Enter Enter",
+        "Enter Down Enter Down*7 Right Down Right Right Enter Enter",
         "any.question.system-font",
     ),
     // the Effects tab
@@ -977,6 +981,7 @@ fn the_system_font_question_covers_no_line_of_the_font_s_detail() {
     use vtium_config_tab_fonts::words as fonts;
     for (cols, rows) in SIZES {
         let mut bench = Bench::start(Start::Map, cols, rows);
+        bench.keys(FILE_TYPES);
         bench.keys("Down*7 Right Down Right Right Enter");
         assert_eq!(bench.app.node(), "fonts.font");
         let detail = bench.screen();
