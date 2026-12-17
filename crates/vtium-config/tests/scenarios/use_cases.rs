@@ -179,8 +179,27 @@ fn check_config() -> String {
         checker::CHECKER.contains(fonts),
         "the stand-in checks the fonts"
     );
-    checker::CHECKER.replacen(fonts, &format!("\n{STATIONS}inactive\nstations\n"), 1)
+    checker::CHECKER.replacen(
+        fonts,
+        &format!("\n{STATIONS}{POLICY}inactive\nstations\npolicy\n"),
+        1,
+    )
 }
+
+/// The note on the policy, which the real check writes on standard output
+/// for every file, outside its exit status. The stand-in writes the note's
+/// first sentence for a file whose top level says `policy = open`, so a
+/// case can read a note that needs no action in both runners.
+///
+/// References:
+/// - crates/vtium-settings/src/messages/words.rs: the note's words, which
+///   begin "The policy is open" whatever else the file holds.
+const POLICY: &str = r#"# the note on an open policy that the file states
+policy() {
+  sed '/^[[:space:]]*\[/,$d' "$file" | grep -qE '^[[:space:]]*policy[[:space:]]*=[[:space:]]*open[[:space:]]*$' || return 0
+  echo "$file: The policy is open. Input from a device that no rule matches goes to the active terminal."
+}
+"#;
 
 /// The check of stations in the stand-in console. Tier 3's console runs
 /// as one process, since the use cases judge one console process's state,

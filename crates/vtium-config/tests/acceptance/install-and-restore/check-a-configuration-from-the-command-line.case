@@ -1,0 +1,51 @@
+kind how-do-i
+title How do I check a configuration from the command line?
+intro `vtium-config check FILE` checks FILE as the console would read it. It prints each problem on a line of its own, with what fixes it, and one summary line, such as "vtium.conf: 1 problem.". A file with no problem prints "ok" and its name.
+intro The check also writes notes that need no action, such as the policy the file runs under. `--verbose` prints them. `vtium-config check --all` checks every font set on the machine, with one summary line that names the font sets' folder, such as "/etc/vtium/fonts: 1 problem.".
+see install-and-restore/save-anyway-with-a-problem
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    policy = open
+    font-name = vtium-builtin
+    font-size = BAD
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+frit wordy
+    source=builtin:unifont
+    colour=red
+frit broken
+    source=builtin:unifont
+    antialias=red
+
+When
+1. Run `vtium-config check ROOT/etc/vtium.conf`.
+note The check prints the problem in the font size, with its line, and the summary line. It leaves out the note on the policy.
+Then
+at the check
+check said shows "vtium.conf:4:"
+check said shows "vtium.conf: 1 problem."
+check said lacks "The policy is open."
+check command exited 1
+
+When
+2. Run `vtium-config check --verbose ROOT/etc/vtium.conf`.
+note With `--verbose`, the check also prints its notes.
+Then
+at the check with its notes
+check said shows "The policy is open."
+check command exited 1
+
+When
+3. Run `vtium-config check --all`.
+note The check of every font set prints the problem in the font set broken, and one summary line. The font set wordy has a key vtium does not know, which needs no action, so the check leaves it out.
+Then
+at the check of every font set
+check said shows "broken.vtfrit:2:"
+check said shows "fonts: 1 problem."
+check said lacks "colour="
+check command exited 1

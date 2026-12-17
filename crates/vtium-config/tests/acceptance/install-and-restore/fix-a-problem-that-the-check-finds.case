@@ -1,0 +1,43 @@
+kind how-do-i
+title How do I fix a problem that vtium-config finds?
+intro The top row counts the problems that vtium-config finds in the configuration. Alt+P lists them. Each problem is one sentence, with the key that fixes it at the end of its line, such as "[f] Activate the font".
+intro F1 on a problem shows where it comes from, and the check's own words. `vtium-config check` prints the same problems at the shell.
+see install-and-restore/check-a-configuration-from-the-command-line
+see install-and-restore/save-anyway-with-a-problem
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = wide
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+font fonts/wide.bdf 10x20
+frit wide
+    source=bdf:ROOT/fonts/wide.bdf
+
+When
+1. Press Alt-P.
+note The configuration draws the font set wide, whose font is installed but not active.
+Then
+at the problems
+check screen shows "A font that the configuration uses is not active."
+check screen shows "[f] Activate the font"
+check screen lacks "[f] Fix"
+check the screen matches its baseline
+look-for One problem, in one sentence, with [f] Activate the font at the end of its line.
+
+When
+2. Press f to activate the font.
+3. Press Alt-P.
+Then
+at the problems again
+check screen shows "No problems found."
+check changes wait to be saved
+check the screen matches its baseline
+look-for The Problems screen with no problem left, and one change that is not saved on the top row.
