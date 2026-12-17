@@ -150,7 +150,7 @@ pub(super) fn order(own: Option<u16>, shown: Option<u16>, running: &[u16]) -> Ve
 
 /// The VT number a run directory's name `ttyN` names.
 pub(super) fn vt_of(tty: &str) -> Option<u16> {
-    vtium_settings::grant::valid_tty(tty)
+    vtium_settings::run::valid_tty(tty)
         .then(|| tty.strip_prefix("tty")?.parse().ok())
         .flatten()
 }

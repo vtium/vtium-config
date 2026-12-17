@@ -124,7 +124,7 @@ pub fn default_configdir() -> PathBuf {
 }
 
 /// The folder of the VTs' run directories, where each running vtium has
-/// its control socket: [`vtium_settings::grant::RUN_DIR`]. A test build
+/// its control socket: [`vtium_settings::run::RUN_DIR`]. A test build
 /// never reads the host's: it takes the folder that `with_run_dir` names
 /// on this thread, and with none it has no run directory, so no vtium
 /// there can reload, as on a machine whose vtium is older than the
@@ -136,7 +136,7 @@ pub fn run_dir() -> Option<PathBuf> {
     }
     #[cfg(not(any(test, feature = "test-hooks")))]
     {
-        Some(PathBuf::from(vtium_settings::grant::RUN_DIR))
+        Some(PathBuf::from(vtium_settings::run::RUN_DIR))
     }
 }
 
