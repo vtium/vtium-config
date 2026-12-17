@@ -24,15 +24,44 @@ pub fn nothing_to_remove(set: &str) -> String {
     format!("No font set named {set} is installed or added, so there is nothing to remove.")
 }
 
-/// What Ctrl+Z did.
+/// What Ctrl+Z did, on the message line.
 pub fn undid(step: &str) -> String {
     format!("Undid {step}. [Ctrl+Y] redoes it.")
 }
 
-/// What Ctrl+Y did.
+/// What Ctrl+Y did, on the message line.
 pub fn redid(step: &str) -> String {
     format!("Redid {step}. [Ctrl+Z] undoes it.")
 }
+
+/// What `vtium-config undo` did, which it prints: the message line's
+/// words, with the command that makes the step again.
+pub fn undid_command(step: &str) -> String {
+    format!("Undid {step}. vtium-config redo makes it again.")
+}
+
+/// What `vtium-config redo` did, which it prints.
+pub fn redid_command(step: &str) -> String {
+    format!("Redid {step}. vtium-config undo takes it back.")
+}
+
+/// Undo or Redo, in the TUI or on the command line, where the draft
+/// changed outside vtium-config after the last step that its undo steps
+/// keep, as an editor changes it.
+pub const STEPS_UNMATCHED: &str = "The draft changed outside vtium-config after its last undo step, so vtium-config does not replay its steps. The draft stays as it is.";
+
+/// Undo or Redo where the undo steps beside the draft cannot be read:
+/// `why` says why.
+pub fn steps_unread(why: &str) -> String {
+    format!(
+        "vtium-config cannot read the undo steps of the draft, so it does not replay them. The draft stays as it is. {why}"
+    )
+}
+
+/// Why the steps file beside a draft cannot be read: it is of another
+/// form, or cut short.
+pub const STEPS_UNREADABLE: &str =
+    "The file of undo steps is cut short or has a form that this vtium-config does not read.";
 
 /// Ctrl+Z with nothing to undo.
 pub const NOTHING_TO_UNDO: &str = "Nothing to undo.";
@@ -105,4 +134,11 @@ pub fn resource_changed(verb: &str, path: &str) -> String {
 /// font.
 pub fn system_font(path: &str) -> String {
     format!("install {path} as a system font")
+}
+
+/// The name of a step that a command made where vtium-config cannot name
+/// what changed: the command, `command`, as it was typed after
+/// vtium-config.
+pub fn command_change(command: &str) -> String {
+    format!("vtium-config {command}")
 }

@@ -41,6 +41,15 @@ fn installed(app: &vtium_config_tui::app::App) -> vtium_config_core::document::I
     app.shared().document().installed().clone()
 }
 
+/// The undo steps the desk keeps beside the open draft.
+fn steps(app: &vtium_config_tui::app::App) -> Option<vtium_config_core::document::History> {
+    let documents = &app.shared().documents;
+    documents
+        .desk()
+        .steps(documents.document().name())
+        .expect("the steps read")
+}
+
 /// `[q]` on the quit question, which has the loop read the installed files
 /// again, then the loop's answer, `read`: what Quit and discard does then.
 fn discard(
@@ -673,9 +682,9 @@ fn the_bar_offers_undo_and_redo_only_while_there_is_a_step() {
 // Quitting.
 
 /// q asks while changes are not saved, and the question's Quit and
-/// discard drops them, so the draft is the installed file again and
-/// leaving says nothing. Ctrl+C stops at once, and the farewell counts the
-/// changes the draft keeps.
+/// discard drops them, so the draft is the installed file again, its undo
+/// steps end and leaving says nothing. Ctrl+C stops at once, the farewell
+/// counts the changes the draft keeps, and the draft keeps their steps.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 7 and
@@ -694,6 +703,7 @@ fn q_view_asks_quit_and_discard_drops_the_changes_and_ctrl_c_keeps_them() {
     );
     let read = Ok(installed(&app));
     assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
+    assert_eq!(steps(&app), None, "a quit by q ends the undo steps");
     assert_eq!(app.shared().document().count(), 0, "nothing waits");
     assert_eq!(
         app.shared().document().text(),
@@ -713,6 +723,13 @@ fn q_view_asks_quit_and_discard_drops_the_changes_and_ctrl_c_keeps_them() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     keys(&mut app, &["Space", "Space", "q"]);
     assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
+    // the draft opened with one change no step holds, and the two Spaces
+    // are two steps
+    assert_eq!(
+        steps(&app).map(|h| h.steps().len()),
+        Some(2),
+        "Ctrl+C keeps the undo steps beside the draft"
+    );
     assert_eq!(
         app.farewell().as_deref(),
         Some(words_app::farewell("workstation", 3).as_str())

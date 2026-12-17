@@ -31,7 +31,7 @@ use super::words;
 
 /// What `activate --needed` read of the machine, which the walk reads
 /// again after the change, and the fonts it finds.
-pub(super) struct Needed {
+pub(crate) struct Needed {
     fonts: Fonts,
     reads: FontReads,
     /// The fonts the draft uses, as the draft stood before the change.
@@ -43,7 +43,7 @@ pub(super) struct Needed {
 impl Needed {
     /// The fonts the current draft of `session` uses, and what Activate
     /// needed fonts does with them.
-    pub(super) fn find(session: &Session<'_>) -> Result<Needed, Fail> {
+    pub(crate) fn find(session: &Session<'_>) -> Result<Needed, Fail> {
         let paths = session.paths;
         let document = OnDisk::open(session)?;
         let targets = paths.targets();
@@ -101,7 +101,7 @@ impl Needed {
 
     /// The fonts `document` uses, each with its state, against what this
     /// command read of the machine.
-    pub(super) fn walk(&self, document: &Document) -> Used {
+    pub(crate) fn walk(&self, document: &Document) -> Used {
         self.reads.walk(document, &self.fonts)
     }
 

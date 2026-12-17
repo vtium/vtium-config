@@ -1097,6 +1097,94 @@ fn activate_needed_activates_the_fonts_the_draft_uses_and_lists_the_rest_apart()
     );
 }
 
+/// `check --fix` runs the fix that `[f]` runs on the problem of fonts that
+/// are not active, Activate needed fonts, through the same code, and says
+/// what the TUI's message line says. It lists each problem left, as the
+/// check lists it, and exits 1 while one is left. The change is one step
+/// that `undo` takes back. With nothing left to activate, it changes
+/// nothing more.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Fix a problem gains `vtium-config check --fix`.
+#[test]
+fn check_fix_activates_the_needed_fonts_and_lists_the_problems_left() {
+    use vtium_config_core::fontuse::Activated;
+    let f = fixture("check-fix");
+    script::executable(
+        &f.path("vtium"),
+        &format!("#!/bin/sh\nexec '{}' \"$@\"\n", console::vtium().display()),
+    );
+    let (mine, off, gone) = (
+        f.arg("res/mine.ttf"),
+        f.arg("res/off.ttf"),
+        f.arg("res/gone.ttf"),
+    );
+    std::fs::write(f.path("res/off.ttf"), "a font\n").expect("a font");
+    std::fs::write(f.path("etc/batch.conf"), format!("-{off}\n")).expect("a batch file");
+    std::fs::write(
+        f.path("etc/fonts/monoid.vtfrit"),
+        format!("source=file:{mine}\nsource=file:{off}\nsource=file:{gone}\n"),
+    )
+    .expect("a frit");
+    std::fs::write(
+        f.path("etc/vtium.conf"),
+        format!(
+            "font-frits = {}\nfont-name = monoid\n{INSTALLED}",
+            f.arg("etc/fonts")
+        ),
+    )
+    .expect("vtium.conf");
+    f.desk();
+    let said = Activated {
+        activated: vec![std::path::PathBuf::from(&mine)],
+        turned_off: 1,
+        cannot: vec![("gone".to_owned(), w::NOT_INSTALLED.to_owned())],
+    }
+    .message()
+    .line;
+    let fixed = f.run(&["check", "--fix"]);
+    assert_eq!(
+        fixed.status, 1,
+        "a problem is left: {}{}",
+        fixed.out, fixed.err
+    );
+    assert!(fixed.out.starts_with(&format!("{said}\n")), "{}", fixed.out);
+    assert!(
+        !fixed.out.contains("ROOT/res/mine.ttf is not active"),
+        "{}",
+        fixed.out
+    );
+    assert!(
+        fixed.out.contains("ROOT/res/off.ttf is not active"),
+        "{}",
+        fixed.out
+    );
+    let active = f.ok(&["active"]);
+    assert!(
+        active
+            .out
+            .contains("font\tROOT/res/mine.ttf\tactivates on install\tthe draft"),
+        "{}",
+        active.out
+    );
+    // nothing is left that the fix makes, and the problems left stay
+    let again = f.run(&["check", "--fix"]);
+    assert_eq!(again.status, 1, "{}{}", again.out, again.err);
+    assert!(!again.out.contains(&said), "{}", again.out);
+    assert!(
+        again.out.contains("ROOT/res/off.ttf is not active"),
+        "{}",
+        again.out
+    );
+    // the fix is one step, which undo takes back
+    let undo = f.ok(&["undo"]);
+    assert!(undo.out.starts_with("Undid "), "{}", undo.out);
+    assert!(
+        !f.changes("desk").exists(),
+        "undo takes the activation back"
+    );
+}
+
 /// `activate --needed` with every font active says so, takes no path,
 /// and belongs to `activate` alone. The flag's old name, `--missing`, is
 /// an unknown option, with no alias.

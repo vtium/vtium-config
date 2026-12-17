@@ -14,6 +14,7 @@
 
 pub(crate) mod live;
 mod restore;
+mod undo;
 pub mod words;
 
 use std::collections::BTreeMap;
@@ -264,6 +265,8 @@ impl Command<'_, '_> {
             "get" => self.get(words),
             "set" => self.set(words),
             "revert" | "new" => self.reset(command, words),
+            "undo" => self.step(undo::Way::Undo, words),
+            "redo" => self.step(undo::Way::Redo, words),
             "rule" => self.rule(words),
             DISPLAY_GROUP => self.head(words),
             "route" => self.route(words),
@@ -644,7 +647,12 @@ impl Command<'_, '_> {
     }
 
     /// `revert` and `new`: the draft back to the installed file, or emptied
-    /// to the top level at its defaults and one empty look.
+    /// to the top level at its defaults and one empty look. The draft
+    /// starts over, so its changes to the active resources, its font set
+    /// changes and its color scheme changes go, and with them the folders
+    /// that kept them, where nothing else is left in them. Each is one change through
+    /// the change function the TUI's changes pass, so its undo step has a
+    /// name: `revert` is Revert to saved, the TUI's change.
     fn reset(&mut self, command: &str, words: &[String]) -> Result<(), Fail> {
         let args = Args::parse(words, &["--dry-run"], &[])?;
         if !args.words.is_empty() {
@@ -669,17 +677,28 @@ impl Command<'_, '_> {
             ));
             return Ok(());
         }
-        if command == "revert" {
-            self.session
-                .store
-                .set_base(&name, installed.as_deref().map(str::as_bytes))?;
+        let change = match command {
+            "revert" => crate::versions::revert::revert(installed.as_deref()),
+            _ => crate::document::Change::new(
+                words::NEW_FROM_DEFAULTS,
+                crate::document::Edit::All(vec![
+                    crate::document::Edit::Text(new),
+                    crate::document::Edit::Drop,
+                ]),
+            ),
+        };
+        let said = words::wrote(self.session.store.draft_path(&name)?.display());
+        let document = crate::document::OnDisk::open(self.session)?;
+        self.change_on(&args, document, None, |_, _| {
+            Ok(Some(crate::document::Made { change, said }))
+        })?;
+        // the change leaves the font set folder and the color scheme folder
+        // empty, and an empty folder holds no change, so they go
+        let store = &self.session.store;
+        for dir in [store.frits_path(&name)?, store.schemes_path(&name)?] {
+            let _ = std::fs::remove_dir(dir);
         }
-        // the draft starts over, so its changes to the active resources,
-        // its font set changes and its color scheme changes go
-        self.session.drop_batch(&name)?;
-        self.session.store.drop_frits(&name)?;
-        self.session.store.drop_schemes(&name)?;
-        self.write(&name, &text, &new, false, false)
+        Ok(())
     }
 
     /// `rule add`, `rule set`, `rule move` and `rule rm`.

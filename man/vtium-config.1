@@ -175,6 +175,42 @@ vtium\-config new
 .RE
 .PP
 See also: revert, draft new
+.SS undo
+\fBvtium\-config\fR \fBundo\fR
+.PP
+Take back the last change to the draft.
+.PP
+Takes back the last change to the current draft, as Ctrl+Z does in the TUI. The change can come from the TUI or from a command. The draft keeps its undo steps beside it, in ~/.config/vtium/drafts/DRAFT.undo. Each change to the draft adds one step, and undo takes back one step. undo says which change it took back, in the words of the TUI. When no change is left to take back, undo says so and exits 1. An editor can change the draft outside vtium-config after its last step. Then undo takes nothing back, keeps the draft as it is and exits 1. install ends the steps, and so does a quit from the TUI with q. Ctrl+C in the TUI keeps them.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config undo
+.fi
+.RE
+.PP
+In the TUI: [Ctrl+Z] Undo, on any tab
+.PP
+See also: redo, diff, revert
+.SS redo
+\fBvtium\-config\fR \fBredo\fR
+.PP
+Make again the change that undo took back.
+.PP
+Makes again the last change that undo took back, as Ctrl+Y does in the TUI. The change can have come back from undo or from Ctrl+Z in the TUI. redo says which change it made again, in the words of the TUI. When no change is left to make again, redo says so and exits 1. A new change to the draft drops the changes that undo took back, so redo cannot make them again.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config redo
+.fi
+.RE
+.PP
+In the TUI: [Ctrl+Y] Redo, on any tab
+.PP
+See also: undo, diff
 .SS rule
 \fBvtium\-config\fR \fBrule\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
@@ -1376,13 +1412,18 @@ vtium\-config fonts \-\-install\-system ~/.local/share/fonts/MyMono.ttf
 See also: new-frit, activate, check
 .SS check
 \fBvtium\-config\fR \fBcheck\fR \fIFILE\fR
+.br
+\fBvtium\-config\fR \fBcheck\fR \fB\-\-fix\fR
 .PP
 Check a font set (NAME.vtfrit) or a vtium.conf.
 .PP
-Checks FILE as the console would read it. check reads a file named NAME.vtfrit as a font set, and any other file as a vtium.conf, settings and sections together. Each problem prints with the file's name and line number, and a good file prints "ok FILE". check changes nothing and needs no root. check exits 0 when it finds no problem, and 1 when it finds one. check exits 6, as vtium check-config does, when a vtium.conf's only problems are fonts that a font set needs and this machine lacks.
+Checks FILE as the console would read it. check reads a file named NAME.vtfrit as a font set, and any other file as a vtium.conf, settings and sections together. Each problem prints with the file's name and line number, and a good file prints "ok FILE". check changes nothing and needs no root. check exits 0 when it finds no problem, and 1 when it finds one. check exits 6, as vtium check-config does, when a vtium.conf's only problems are fonts that a font set needs and this machine lacks. check \-\-fix checks the current draft instead, as the TUI's Problems list does. [f] in the TUI fixes some problems. For each of those, check \-\-fix makes the same change in the draft and says what it did, in the words of the TUI. Today [f] fixes fonts that the draft uses and that are not active: check \-\-fix activates them, as activate \-\-needed does. Each change waits in the draft until you install it, and undo takes it back. check \-\-fix then lists each problem that is left, as check lists it. check \-\-fix exits 0 when no problem is left, and 1 when a problem is left.
 .TP
 \fIFILE\fR
 the font set file (NAME.vtfrit) or the vtium.conf to check
+.TP
+\fB\-\-fix\fR
+fix each problem of the current draft that the TUI's [f] fixes, then list the problems that are left
 .PP
 For example:
 .PP
@@ -1392,7 +1433,7 @@ vtium\-config check /etc/vtium/vtium.conf
 .fi
 .RE
 .PP
-See also: fonts, install
+See also: fonts, install, undo
 .SS new\-frit
 \fBvtium\-config\fR \fBnew\-frit\fR [\fIFONT\fR...] [\fB\-\-name\fR \fINAME\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-size\fR \fIPOINTS\fR] [\fB\-\-layer\fR \fINAME\fR]
 .br

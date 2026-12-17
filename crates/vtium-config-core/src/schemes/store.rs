@@ -140,8 +140,8 @@ impl Store {
         remove(&dir.join(format!("{scheme}{REMOVED}")))
     }
 
-    /// Drops every scheme change of the draft `name`, as `revert`, `new`
-    /// and `draft rm` do: deletes its folder.
+    /// Drops every scheme change of the draft `name`, as `draft new` and
+    /// `draft rm` do: deletes its folder.
     pub fn drop_schemes(&self, name: &str) -> Result<(), Fail> {
         let dir = self.schemes_path(name)?;
         match std::fs::remove_dir_all(&dir) {

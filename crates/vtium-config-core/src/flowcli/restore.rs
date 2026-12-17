@@ -83,7 +83,24 @@ impl Command<'_, '_> {
             .unwrap_or_default();
         let (name, text) = self.session.current()?;
         match (args.has("--apply"), args.has("--dry-run")) {
-            (false, dry_run) => self.write(&name, &text, &restored, dry_run, false),
+            (false, true) => self.write(&name, &text, &restored, true, false),
+            // Use this snapshot's change, so the step has the TUI's name
+            (false, false) => {
+                let version = crate::document::Version {
+                    draft: file.draft.clone(),
+                    number: file.number,
+                    when: file.when,
+                    text: restored,
+                };
+                let wrote = words::wrote(self.session.store.draft_path(&name)?.display());
+                let document = crate::document::OnDisk::open(self.session)?;
+                self.change_on(&args, document, None, |_, _| {
+                    Ok(Some(crate::document::Made {
+                        change: crate::versions::history::use_version(&version),
+                        said: wrote,
+                    }))
+                })
+            }
             (true, true) => self.apply_dry_run(&name, &restored, DryRun::Restore),
             (true, false) => {
                 // the draft is written whatever the check says, as every

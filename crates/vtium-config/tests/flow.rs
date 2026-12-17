@@ -1791,3 +1791,149 @@ fn library_add_head_still_saves_a_display_group_and_names_the_new_command() {
             .contains("[display-group desk]\n")
     );
 }
+
+/// Runs `args` and checks that it exits 0.
+fn ok(f: &Fixture, args: &[&str]) -> Ran {
+    let ran = f.run(args);
+    assert_eq!(ran.status, 0, "{args:?}: {}{}", ran.out, ran.err);
+    ran
+}
+
+/// `undo` and `redo` take back and make again each change to the draft
+/// that a command made, one step for each command, named for what
+/// changed as the question before quitting names it. They say what they
+/// did in the words of the TUI's message line, and exit 1 with nothing to
+/// take back or make again. An install ends the steps.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` and `redo` read the undo steps the draft keeps beside it.
+#[test]
+fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo");
+    f.desk();
+    ok(&f, &["set", "font-size", "14"]);
+    let set = f.draft();
+    ok(&f, &["look", "add", "big"]);
+    ok(&f, &["look", "set", "big", "--size", "24"]);
+    let looks = f.draft();
+    let undo = ok(&f, &["undo"]);
+    assert_eq!(
+        undo.out,
+        format!(
+            "{}\n",
+            dw::undid_command(&dw::line_set("font-size = 24", "look big"))
+        )
+    );
+    let undo = ok(&f, &["undo"]);
+    assert!(undo.out.starts_with("Undid "), "{}", undo.out);
+    assert_eq!(f.draft(), set);
+    let undo = ok(&f, &["undo"]);
+    assert_eq!(
+        undo.out,
+        format!("{}\n", dw::undid_command(&dw::line_set_top("font-size=14")))
+    );
+    assert_eq!(f.draft(), INSTALLED);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
+    for _ in 0..3 {
+        let redo = ok(&f, &["redo"]);
+        assert!(redo.out.starts_with("Redid "), "{}", redo.out);
+    }
+    assert_eq!(f.draft(), looks);
+    let none = f.run(&["redo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_REDO), "{}", none.err);
+    // an install ends the steps, since the draft is then the installed file
+    ok(&f, &["install"]);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
+    assert_eq!(f.draft(), looks);
+}
+
+/// The step of a command that rewrites the whole draft has the name the
+/// TUI gives that change, `revert` the name of Revert to saved. A command
+/// that adds or removes a section, or changes more than a few lines, is
+/// named by its own words, and no step is named for a blank line or a
+/// comment.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` says what it took back in the TUI's words.
+#[test]
+fn undo_names_the_step_of_a_command_that_rewrites_the_draft() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo-names");
+    f.desk();
+    let said = |args: &[&str]| {
+        ok(&f, args);
+        ok(&f, &["undo"]).out
+    };
+    ok(&f, &["set", "font-size", "14"]);
+    assert_eq!(
+        said(&["revert"]),
+        format!(
+            "{}\n",
+            dw::undid_command(vtium_config_core::versions::words::REVERT)
+        )
+    );
+    assert_eq!(
+        said(&["new"]),
+        format!("{}\n", dw::undid_command(fw::NEW_FROM_DEFAULTS))
+    );
+    assert_eq!(
+        said(&["look", "add", "a"]),
+        format!("{}\n", dw::undid_command(&dw::command_change("look add a")))
+    );
+    assert!(f.draft().starts_with("font-size=14\n"), "{}", f.draft());
+}
+
+/// A dry run installs nothing, so it keeps the undo steps: `--dry-run
+/// --install` and `restore N --apply --dry-run` leave the step before them
+/// for `undo` to take back.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every change to the draft is a step that `vtium-config undo` takes back.
+#[test]
+fn a_dry_run_of_an_install_keeps_the_undo_steps() {
+    let f = fixture("undo-dry-run");
+    installed_14(&f);
+    let steps = f.path("home/config/vtium/drafts/desk.undo");
+    for dry_run in [
+        &["set", "font-size", "16", "--dry-run", "--install"][..],
+        &["restore", "1", "--apply", "--dry-run"],
+    ] {
+        ok(&f, &["set", "font-size", "15"]);
+        let set = f.draft();
+        ok(&f, dry_run);
+        assert!(steps.exists(), "{dry_run:?} keeps the steps");
+        assert_eq!(f.draft(), set, "{dry_run:?} writes nothing");
+        ok(&f, &["undo"]);
+        assert!(f.draft().starts_with("font-size=14\n"), "{dry_run:?}");
+    }
+}
+
+/// A draft changed outside vtium-config, as in an editor, no longer holds
+/// what its last undo step left, so `undo` takes nothing back, says why,
+/// keeps the draft as it is and exits 1. The next change starts new
+/// steps.
+#[test]
+fn undo_keeps_a_draft_changed_outside_vtium_config() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo-outside");
+    f.desk();
+    ok(&f, &["set", "font-size", "14"]);
+    let by_hand = format!("{}# an edit by hand\n", f.draft());
+    std::fs::write(f.path("home/config/vtium/drafts/desk.conf"), &by_hand).expect("an edit");
+    let undo = f.run(&["undo"]);
+    assert_eq!(undo.status, 1, "{}{}", undo.out, undo.err);
+    assert!(undo.err.contains(dw::STEPS_UNMATCHED), "{}", undo.err);
+    assert_eq!(f.draft(), by_hand);
+    ok(&f, &["set", "font-size", "16"]);
+    ok(&f, &["undo"]);
+    assert_eq!(f.draft(), by_hand);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
+}
