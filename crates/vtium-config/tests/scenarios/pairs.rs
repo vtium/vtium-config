@@ -272,6 +272,22 @@ const PAIRS: &[Pair] = &[
         ],
         words: &["install"],
     },
+    // Ctrl+Z takes back the step a command made, as undo does: the steps
+    // are kept beside the draft, so the TUI and the command read the same
+    Pair {
+        row: "ctrl-z.view",
+        command: "undo",
+        seed: &[Seed::Run(&["set", "font-size", "14"])],
+        tape: &[Act("Ctrl+Z"), Shows("Undid font-size=14 in vtium.conf.")],
+        words: &["undo"],
+    },
+    Pair {
+        row: "ctrl-y.view",
+        command: "redo",
+        seed: &[Seed::Run(&["set", "font-size", "14"]), Seed::Run(&["undo"])],
+        tape: &[Act("Ctrl+Y"), Shows("Redid font-size=14 in vtium.conf.")],
+        words: &["redo"],
+    },
     // Save over a file changed on disk installs what vtium-config shows,
     // as install --overwrite does: a second pair of the same link, on a
     // machine whose vtium.conf changed after the draft was made
