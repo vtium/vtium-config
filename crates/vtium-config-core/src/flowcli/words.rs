@@ -106,7 +106,7 @@ pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
 pub const RENAME_FRIT_TAKES: &str = "rename-frit requires NAME and NEW";
 
 /// `edit-frit`'s usage error.
-pub const EDIT_FRIT_TAKES: &str = "edit-frit requires NAME and a FONT, --layer, --cell or --size";
+pub const EDIT_FRIT_TAKES: &str = "edit-frit requires NAME and at least one of --text, --bold, --italic, --bold-italic, --script, --symbols, --emoji, --fallback, --cell or --size";
 
 /// `draft`'s usage error with no subcommand.
 pub const DRAFT_TAKES: &str = "draft takes list, new, switch or rm";

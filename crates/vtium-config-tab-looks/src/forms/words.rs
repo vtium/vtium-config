@@ -437,12 +437,6 @@ pub const KEEP_EDIT: &str = "Keep the changes";
 pub const NAME_ON_EDIT: &str =
     "The form keeps the font set's name. [F2] in the list renames the font set.";
 
-/// What the message line says when the form on a font set of your own
-/// closes on its last row with nothing changed, which writes nothing.
-pub fn set_unchanged(name: &str) -> String {
-    format!("Font set {name} is unchanged. No files written.")
-}
-
 /// The note beside a proportional font in the text font's list: its file,
 /// and that its text looks uneven.
 pub fn proportional_note(file: &str) -> String {

@@ -1507,20 +1507,38 @@ vtium\-config rename\-frit my\-mono mono\-14
 .PP
 See also: copy-frit, remove-frit, look set
 .SS edit\-frit
-\fBvtium\-config\fR \fBedit\-frit\fR \fINAME\fR [\fIFONT\fR...] [\fB\-\-layer\fR \fINAME\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-size\fR \fIPOINTS\fR]
+\fBvtium\-config\fR \fBedit\-frit\fR \fINAME\fR [\fB\-\-text\fR \fIFONT\fR] [\fB\-\-bold\fR \fIFONT\fR] [\fB\-\-italic\fR \fIFONT\fR] [\fB\-\-bold\-italic\fR \fIFONT\fR] [\fB\-\-script\fR \fIFONT\fR] [\fB\-\-symbols\fR \fIFONT\fR] [\fB\-\-emoji\fR \fIFONT\fR] [\fB\-\-fallback\fR \fIFONT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-size\fR \fIPOINTS\fR]
 .PP
 Change the fonts of a font set of your own in your draft.
 .PP
-Gives the font set NAME the fonts FONT in place of its own fonts, in order, as new-frit takes them. Each later font supplies characters that the earlier ones lack. \-\-layer gives the layers in place of the set's layers, and \-\-cell and \-\-size set the character size. The other lines of the font set stay. edit-frit does not change a font set that ships with vtium: copy-frit makes a copy of your own first. The Looks tab's [e] on a font set opens the same change in the font set's form.
+Changes the font of each role that you name in the font set NAME, in your draft. Every other line of the font set stays as it is. \-\-text sets the text font, and \-\-bold, \-\-italic and \-\-bold\-italic set its bold, italic and bold italic faces. Each \-\-script adds a font for the scripts, in place of the set's own script fonts. \-\-symbols sets the font for symbols and icons, \-\-emoji the font for emoji, and \-\-fallback the font for the characters that no other font has. A FONT is an active font: a font family, or a font file by its path. The text font can also be vtium-builtin, the font built into vtium. An empty FONT leaves its role empty. \-\-cell and \-\-size set the character size. edit-frit refuses a font that is not active, as the font set's form offers only active fonts: activate makes a font active. When the font set has these fonts already, edit-frit says that the font set is unchanged, and writes nothing. edit-frit does not change a font set that ships with vtium: copy-frit makes a copy of your own first. The Looks tab's [e] on a font set opens the same change in the font set's form.
 .TP
 \fINAME\fR
 the font set's name
 .TP
-[\fIFONT\fR...]
-a font family, such as unifont, or a font source as a font set file writes it, such as kbd:ter-v16n
+\fB\-\-text\fR \fIFONT\fR
+set the text font
 .TP
-\fB\-\-layer\fR \fINAME\fR
-use layer NAME, such as nerd-symbols or noto-emoji, in place of the set's layers. Repeat for each layer
+\fB\-\-bold\fR \fIFONT\fR
+set the text font's bold face
+.TP
+\fB\-\-italic\fR \fIFONT\fR
+set the text font's italic face
+.TP
+\fB\-\-bold\-italic\fR \fIFONT\fR
+set the text font's bold italic face
+.TP
+\fB\-\-script\fR \fIFONT\fR
+use FONT for the scripts, in place of the set's script fonts. Repeat for each font
+.TP
+\fB\-\-symbols\fR \fIFONT\fR
+set the font for symbols and icons
+.TP
+\fB\-\-emoji\fR \fIFONT\fR
+set the font for emoji
+.TP
+\fB\-\-fallback\fR \fIFONT\fR
+set the font for the characters that no other font of the set has
 .TP
 \fB\-\-cell\fR \fIWxH\fR
 set the font set's character cell, in pixels
@@ -1532,11 +1550,11 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config edit\-frit my\-mono unifont \-\-size 16
+vtium\-config edit\-frit my\-mono \-\-text unifont \-\-fallback noto\-sans\-mono
 .fi
 .RE
 .PP
-See also: new-frit, copy-frit, fonts
+See also: new-frit, copy-frit, activate, fonts
 .SS activate
 \fBvtium\-config\fR \fBactivate\fR [\fIPATH\fR...] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .br

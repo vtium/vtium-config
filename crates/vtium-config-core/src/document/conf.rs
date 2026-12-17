@@ -55,12 +55,11 @@ pub enum ConfEdit {
         new: String,
     },
     HeadRm(String),
-    /// Adds a look with its font set, its size and its vtlook, each left
-    /// out with `None`.
+    /// Adds a look with the keys of the key table it sets, each with its
+    /// value, and its vtlook, left out with `None`.
     LookAdd {
         name: String,
-        frit: Option<String>,
-        size: Option<String>,
+        keys: Vec<(&'static str, String)>,
         vtlook: Option<String>,
     },
     LookKey {
@@ -133,20 +132,14 @@ impl ConfEdit {
             }
             ConfEdit::HeadRename { name, new } => ops::rename(text, Of::Head(name), new),
             ConfEdit::HeadRm(name) => ops::head_rm(text, name),
-            ConfEdit::LookAdd {
-                name,
-                frit,
-                size,
-                vtlook,
-            } => ops::look_add(
-                text,
-                name,
-                &[
-                    ("font-name", frit.as_deref()),
-                    ("font-size", size.as_deref()),
-                    ("vtlook", vtlook.as_deref()),
-                ],
-            ),
+            ConfEdit::LookAdd { name, keys, vtlook } => {
+                let keys: Vec<(&str, Option<&str>)> = keys
+                    .iter()
+                    .map(|(k, v)| (*k, Some(v.as_str())))
+                    .chain([("vtlook", vtlook.as_deref())])
+                    .collect();
+                ops::look_add(text, name, &keys)
+            }
             ConfEdit::LookKey { name, key, value } => {
                 ops::section_keys(text, Of::Look(name), &[(key, value.as_deref())])
             }
@@ -213,15 +206,10 @@ impl ConfEdit {
                 say(&["display-group", "set", &shell(name), "--name", &shell(new)]);
             }
             ConfEdit::HeadRm(name) => say(&["display-group", "rm", &shell(name)]),
-            ConfEdit::LookAdd {
-                name,
-                frit,
-                size,
-                vtlook,
-            } => {
+            ConfEdit::LookAdd { name, keys, vtlook } => {
                 say(&["look", "add", &shell(name)]);
-                for (key, value) in [("font-name", frit), ("font-size", size)] {
-                    if let (Some(option), Some(v)) = (ops::look_option(key), value) {
+                for (key, option) in ops::LOOK_KEYS {
+                    if let Some((_, v)) = keys.iter().find(|(k, _)| *k == key) {
                         say(&[option, &shell(v)]);
                     }
                 }

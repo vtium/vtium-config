@@ -99,6 +99,24 @@ fn number(word: &str) -> Result<usize, Fail> {
         .ok_or_else(|| Fail::Usage(words::not_a_rule_number(word)))
 }
 
+/// `edit-frit`'s option for each role of a font set, in the order of
+/// the font set form's rows: the text font and its styled faces, the
+/// scripts, the symbols and icons, the emoji and the fallback.
+const EDIT_FRIT_ROLES: [(&str, crate::fontset::roles::Place); 8] = {
+    use crate::fontset::SetRole;
+    use crate::fontset::roles::{Place, Style};
+    [
+        ("--text", Place::Role(SetRole::Text)),
+        ("--bold", Place::Styled(Style::Bold)),
+        ("--italic", Place::Styled(Style::Italic)),
+        ("--bold-italic", Place::Styled(Style::BoldItalic)),
+        ("--script", Place::Role(SetRole::Scripts)),
+        ("--symbols", Place::Role(SetRole::Symbols)),
+        ("--emoji", Place::Role(SetRole::Emoji)),
+        ("--fallback", Place::Role(SetRole::Fallback)),
+    ]
+};
+
 /// The options every command that changes the configuration takes.
 const CHANGE: [&str; 2] = ["--dry-run", "--install"];
 
@@ -1070,76 +1088,171 @@ impl Command<'_, '_> {
     }
 
     /// `copy-frit NAME NEW`, `rename-frit NAME NEW` and `edit-frit NAME
-    /// [FONT...] [--layer NAME]... [--cell WxH] [--size POINTS]`: each
-    /// makes its change through [`crate::fontset::change`], the code the
-    /// Looks tab's `c`, F2 and the font set form's last row run, and says
-    /// what the Looks tab says. `edit-frit` gives the font set the fonts
-    /// FONT in place of its own, in order, as `new-frit` takes them, and
-    /// the layers in place of its layers; each other line of the set
-    /// stays, apart from the cell and the size its options set.
+    /// [--text FONT] [--bold FONT] [--italic FONT] [--bold-italic FONT]
+    /// [--script FONT]... [--symbols FONT] [--emoji FONT] [--fallback FONT]
+    /// [--cell WxH] [--size POINTS]`: each makes its change through
+    /// [`crate::fontset::change`], the code the Looks tab's `c`, F2 and
+    /// the font set form's last row run, and says what the Looks tab
+    /// says. `edit-frit` changes the font of each role it names and the
+    /// set's cell and size, and keeps every other line of the set as it
+    /// is ([`crate::fontset::roles`]). Each font is an active one, as the
+    /// form offers only active fonts, and an empty FONT leaves its role
+    /// empty. An edit that changes nothing says the set is unchanged, as
+    /// the form does, and writes nothing.
     ///
     /// References:
     /// - The UI spec's rules on every screen, rule 9
     ///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): every
     ///   action has a command, and both run the same code.
     fn frit(&mut self, command: &str, words: &[String]) -> Result<(), Fail> {
-        match command {
-            "edit-frit" => {
-                let args = Args::parse(words, &[], &["--layer", "--cell", "--size"])?;
-                let [name, fonts @ ..] = args.words.as_slice() else {
-                    return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
-                };
-                let layers = args.values("--layer");
-                let (cell, size) = (args.value("--cell"), args.value("--size"));
-                if fonts.is_empty() && layers.is_empty() && cell.is_none() && size.is_none() {
-                    return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
+        if command == "edit-frit" {
+            return self.edit_frit(words);
+        }
+        let args = Args::parse(words, &[], &[])?;
+        let [from, to] = args.words.as_slice() else {
+            return Err(Fail::Usage(
+                if command == "copy-frit" {
+                    words::COPY_FRIT_TAKES
+                } else {
+                    words::RENAME_FRIT_TAKES
                 }
-                let layers = match &self.session.paths.frits {
-                    _ if layers.is_empty() => None,
-                    Ok(frits) => {
-                        Some(crate::commands::layer_order(frits, layers).map_err(Fail::Usage)?)
-                    }
-                    Err(why) => return Err(Fail::File(why.clone())),
-                };
-                self.document_change(&args, |document, frits| {
-                    let sets = crate::fontset::change::Sets::new(document, frits);
-                    let old = sets
-                        .text(name)
-                        .and_then(|b| std::str::from_utf8(b).ok())
-                        .ok_or_else(|| crate::fontset::words::no_such_set(name))?;
-                    let new = crate::commands::edited_frit(
-                        name,
-                        old,
-                        fonts,
-                        layers.as_deref(),
-                        cell,
-                        size,
-                    );
-                    sets.edit(name, &new).map(Some)
-                })
+                .to_owned(),
+            ));
+        };
+        self.document_change(&args, |document, frits| {
+            let sets = crate::fontset::change::Sets::new(document, frits);
+            if command == "copy-frit" {
+                sets.copy(from, to).map(Some)
+            } else {
+                sets.rename(from, to)
             }
-            _ => {
-                let args = Args::parse(words, &[], &[])?;
-                let [from, to] = args.words.as_slice() else {
-                    return Err(Fail::Usage(
-                        if command == "copy-frit" {
-                            words::COPY_FRIT_TAKES
-                        } else {
-                            words::RENAME_FRIT_TAKES
-                        }
-                        .to_owned(),
-                    ));
-                };
-                self.document_change(&args, |document, frits| {
-                    let sets = crate::fontset::change::Sets::new(document, frits);
-                    if command == "copy-frit" {
-                        sets.copy(from, to).map(Some)
-                    } else {
-                        sets.rename(from, to)
+        })
+    }
+
+    /// `edit-frit NAME` with an option for each role it changes; see
+    /// `frit`. The fonts the draft makes active are read from the
+    /// font folders, and the font helper describes them and the files the
+    /// set names, so a family finds its file and each of the set's
+    /// sources its role, as the form finds them.
+    fn edit_frit(&mut self, words: &[String]) -> Result<(), Fail> {
+        use crate::fontset::roles::{self, Place, RoleFonts};
+        let valued: Vec<&str> = EDIT_FRIT_ROLES
+            .iter()
+            .map(|(o, _)| *o)
+            .chain(["--cell", "--size"])
+            .collect();
+        let args = Args::parse(words, &[], &valued)?;
+        let [name] = args.words.as_slice() else {
+            return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
+        };
+        let named: Vec<(Place, Vec<&str>)> = EDIT_FRIT_ROLES
+            .iter()
+            .filter(|(option, _)| args.has(option))
+            .map(|(option, place)| {
+                let given: Vec<&str> = match place {
+                    Place::Role(crate::fontset::SetRole::Scripts) => {
+                        args.values(option).iter().map(String::as_str).collect()
                     }
+                    _ => args.value(option).into_iter().collect(),
+                };
+                (
+                    *place,
+                    given.into_iter().filter(|f| !f.is_empty()).collect(),
+                )
+            })
+            .collect();
+        let lines: Vec<(&'static str, String)> = [("cell", "--cell"), ("size", "--size")]
+            .into_iter()
+            .filter_map(|(key, option)| Some((key, args.value(option)?.to_owned())))
+            .collect();
+        if named.is_empty() && lines.is_empty() {
+            return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
+        }
+        let text = Place::Role(crate::fontset::SetRole::Text);
+        if named.iter().any(|(p, f)| *p == text && f.is_empty()) {
+            return Err(Fail::Usage(crate::fontset::words::NEEDS_TEXT.to_owned()));
+        }
+        let document = crate::document::OnDisk::open(self.session)?;
+        let fonts = self.described_fonts(&document, name);
+        let active = crate::fontset::active_fonts(&fonts, &document.content().active);
+        let mut role_fonts = RoleFonts {
+            roles: Vec::new(),
+            lines,
+        };
+        for (place, given) in named {
+            let spellings = given
+                .into_iter()
+                .map(|f| roles::spelling(f, place, &active, &fonts.built_in))
+                .collect::<Result<Vec<String>, String>>()
+                .map_err(Fail::Usage)?;
+            role_fonts.roles.push((place, spellings));
+        }
+        let unchanged = crate::fontset::words::unchanged(name);
+        self.change_on(&args, document, Some(unchanged), |document, frits| {
+            crate::fontset::change::Sets::new(document, frits).edit_roles(
+                name,
+                &role_fonts,
+                |spelling| crate::fontset::face_of(&fonts, spelling),
+            )
+        })
+    }
+
+    /// The font files the font folders hold, with the faces the font helper
+    /// described for the files that `document`'s draft makes active and
+    /// for those the font set `set` names by their paths. A file the font
+    /// helper gives no answer for has no face.
+    fn described_fonts(
+        &self,
+        document: &crate::document::Document,
+        set: &str,
+    ) -> crate::found::Fonts {
+        let paths = self.session.paths;
+        let targets = paths.targets();
+        let places = crate::found::Places::system(
+            Some(document.text()),
+            crate::batch::rule_user(&targets, &paths.sudo),
+            &targets,
+        );
+        let mut fonts = crate::found::font_files(&places);
+        let named: Vec<PathBuf> =
+            crate::fontset::change::Sets::new(document, paths.frits.as_deref().ok())
+                .text(set)
+                .and_then(|b| std::str::from_utf8(b).ok())
+                .map(|text| {
+                    crate::fontset::parts(text)
+                        .blocks
+                        .into_iter()
+                        .filter_map(|b| match b {
+                            crate::fontset::Block::Source { spelling, .. } => {
+                                let (kind, path) = spelling.split_once(':')?;
+                                matches!(kind, "file" | "bdf" | "hex" | "outline")
+                                    .then(|| PathBuf::from(path))
+                            }
+                            crate::fontset::Block::Layer(_) => None,
+                        })
+                        .collect()
                 })
+                .unwrap_or_default();
+        let mut ask: Vec<PathBuf> =
+            crate::fontset::active_fonts(&fonts, &document.content().active)
+                .into_iter()
+                .map(|(p, _, _)| p.to_path_buf())
+                .collect();
+        for path in named {
+            if !ask.contains(&path) && fonts.file(&path).is_some() {
+                ask.push(path);
             }
         }
+        if !ask.is_empty() {
+            let answers = crate::discover::describe(&paths.helper, &ask);
+            fonts.describe(
+                ask.into_iter()
+                    .zip(answers)
+                    .filter(|(_, d)| !matches!(d, crate::discover::Described::Unknown(_)))
+                    .collect(),
+            );
+        }
+        fonts
     }
 
     /// Makes the change `make` gives on the current draft, opened as the
@@ -1159,14 +1272,30 @@ impl Command<'_, '_> {
             Option<&Path>,
         ) -> Result<Option<crate::document::Made>, String>,
     ) -> Result<(), Fail> {
+        let document = crate::document::OnDisk::open(self.session)?;
+        self.change_on(args, document, None, make)
+    }
+
+    /// What `document_change` does, on `document`, the current draft opened
+    /// as the TUI opens it. Where `make` gives no change, it says
+    /// `unchanged` where one is given, else that the draft is unchanged.
+    fn change_on(
+        &mut self,
+        args: &Args,
+        document: crate::document::Document,
+        unchanged: Option<String>,
+        make: impl FnOnce(
+            &crate::document::Document,
+            Option<&Path>,
+        ) -> Result<Option<crate::document::Made>, String>,
+    ) -> Result<(), Fail> {
         use crate::document::{Documents, Done, OnDisk};
         let session = self.session;
-        let document = OnDisk::open(session)?;
         let name = document.name().to_owned();
         let old = document.text().to_owned();
         let frits = session.paths.frits.as_deref().ok();
         let Some(made) = make(&document, frits).map_err(Fail::Check)? else {
-            self.say(&words::unchanged(&name));
+            self.say(&unchanged.unwrap_or_else(|| words::unchanged(&name)));
             return Ok(());
         };
         if args.has("--dry-run") {

@@ -910,8 +910,8 @@ mod tests {
         ("copy-frit NAME NEW", "copy-frit F G", "copy-frit"),
         ("rename-frit NAME NEW", "rename-frit F G", "rename-frit"),
         (
-            "edit-frit NAME [FONT...] [--layer NAME]... [--cell WxH] [--size POINTS]",
-            "edit-frit F a.ttf --layer L --cell 8x16 --size 12",
+            "edit-frit NAME [--text FONT] [--bold FONT] [--italic FONT] [--bold-italic FONT] [--script FONT]... [--symbols FONT] [--emoji FONT] [--fallback FONT] [--cell WxH] [--size POINTS]",
+            "edit-frit F --text a.ttf --bold b.ttf --italic c.ttf --bold-italic d.ttf --script e.ttf --script f.ttf --symbols g.ttf --emoji h.ttf --fallback i.ttf --cell 8x16 --size 12",
             "edit-frit",
         ),
         (

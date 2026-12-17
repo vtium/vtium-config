@@ -48,6 +48,10 @@ pub struct Look {
     /// The look's own `min-cell`: the smallest character cell its font may
     /// draw in, `any` where it is `None`.
     pub min_cell: Option<String>,
+    /// Every key of the key table that the look's section sets, with its
+    /// value, in the order the file first sets each, the last value of a
+    /// key set twice; none for a built-in look that no section adjusts.
+    pub keys: Vec<(&'static str, String)>,
 }
 
 /// The looks of vtium.conf's text `text`: the built-in looks in their
@@ -67,6 +71,13 @@ pub fn looks(text: &str) -> Vec<Look> {
                     .find(|s| s.key.name == key)
                     .map(|s| s.value.clone())
             };
+            let mut keys: Vec<(&'static str, String)> = Vec::new();
+            for s in &l.settings {
+                match keys.iter_mut().find(|(k, _)| *k == s.key.name) {
+                    Some((_, v)) => v.clone_from(&s.value),
+                    None => keys.push((s.key.name, s.value.clone())),
+                }
+            }
             Look {
                 builtin: BuiltinLook::named(&l.name),
                 section: true,
@@ -76,6 +87,7 @@ pub fn looks(text: &str) -> Vec<Look> {
                 vtlook: l.vtlook.clone(),
                 pointer: value("pointer-theme"),
                 min_cell: value(vtium_settings::keys::MIN_CELL.name),
+                keys,
                 name: l.name,
             }
         })
@@ -173,28 +185,19 @@ pub fn copy(text: &str, from: &str, name: &str) -> Result<Made, String> {
     if let Some(why) = taken(text, name) {
         return Err(why);
     }
-    let frit = look
-        .font_set
-        .clone()
-        .or_else(|| look.builtin.and_then(copied_font));
-    let mut edits = vec![ConfEdit::LookAdd {
+    let mut keys = look.keys.clone();
+    let font = vtium_settings::keys::FONT_NAME.name;
+    if let (false, Some(first)) = (
+        keys.iter().any(|(k, _)| *k == font),
+        look.builtin.and_then(copied_font),
+    ) {
+        keys.push((font, first));
+    }
+    let edits = vec![ConfEdit::LookAdd {
         name: name.to_owned(),
-        frit,
-        size: look.size.clone(),
+        keys,
         vtlook: look.vtlook.clone(),
     }];
-    let keys = [
-        ("palette", &look.palette),
-        ("pointer-theme", &look.pointer),
-        (vtium_settings::keys::MIN_CELL.name, &look.min_cell),
-    ];
-    edits.extend(keys.into_iter().filter_map(|(key, value)| {
-        value.clone().map(|v| ConfEdit::LookKey {
-            name: name.to_owned(),
-            key,
-            value: Some(v),
-        })
-    }));
     crate::document::conf::apply_all(text, &edits).map_err(|f| f.text().to_owned())?;
     Ok(Made {
         change: Change::new(words::look_copied(from, name), Edit::Conf(edits)),
@@ -228,13 +231,33 @@ mod tests {
     }
 
     #[test]
+    fn a_copy_takes_the_keys_beyond_the_font_size_and_colors_too() {
+        let text = "version = 1\n[look big]\nfont-name = mono\ncell = 8x16\nfont-engine = psf\nsmooth-scroll = on\nlogin-image = /a.png\nvtlook = soft\n";
+        let made = copy(text, "big", "large").unwrap();
+        let Edit::Conf(edits) = &made.change.edit else {
+            panic!("{:?}", made.change.edit);
+        };
+        let after = crate::document::conf::apply_all(text, edits).unwrap();
+        let large = look(&after, "large").unwrap();
+        let mut keys = large.keys.clone();
+        let mut want = look(text, "big").unwrap().keys;
+        keys.sort_unstable();
+        want.sort_unstable();
+        assert_eq!(keys, want);
+        assert_eq!(large.vtlook.as_deref(), Some("soft"));
+        for key in ["cell", "font-engine", "smooth-scroll", "login-image"] {
+            assert!(large.keys.iter().any(|(k, _)| *k == key), "{key}: {after}");
+        }
+    }
+
+    #[test]
     fn a_copy_of_a_built_in_look_names_its_first_font() {
         let made = copy(TEXT, "vt-console", "mine").unwrap();
         assert!(matches!(&made.change.edit, Edit::Conf(e)
-            if matches!(e.first(), Some(ConfEdit::LookAdd { frit: Some(f), .. }) if f == "terminus")));
+            if matches!(e.first(), Some(ConfEdit::LookAdd { keys, .. }) if keys == &[("font-name", "terminus".to_owned())])));
         let made = copy(TEXT, "default", "plain").unwrap();
         assert!(matches!(&made.change.edit, Edit::Conf(e)
-            if matches!(e.first(), Some(ConfEdit::LookAdd { frit: None, .. }))));
+            if matches!(e.first(), Some(ConfEdit::LookAdd { keys, .. }) if keys.is_empty())));
     }
 
     #[test]

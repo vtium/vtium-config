@@ -620,7 +620,7 @@ fn n_makes_a_look_as_one_change_and_types_its_name() {
         let change = one_change(&made);
         assert!(
             matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-            [ConfEdit::LookAdd { name, frit: None, size: None, vtlook: None }] if name == "new-look")),
+            [ConfEdit::LookAdd { name, keys, vtlook: None }] if name == "new-look" && keys.is_empty())),
             "{machine}: {change:?}"
         );
         assert_eq!(said(&made).len(), 1, "{machine}: {made:?}");

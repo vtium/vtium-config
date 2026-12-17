@@ -44,8 +44,7 @@ pub fn make(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let name = free_name(shared);
     let edit = Edit::Conf(vec![ConfEdit::LookAdd {
         name: name.clone(),
-        frit: None,
-        size: None,
+        keys: Vec::new(),
         vtlook: vtlook(shared),
     }]);
     let said = words::type_look_name(&name);

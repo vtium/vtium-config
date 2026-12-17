@@ -121,7 +121,14 @@ new-frit	--size	POINTS	number	-	set the font set's size, in points
 new-frit	--layer	NAME	text	-	add layer NAME, such as nerd-symbols or noto-emoji. Repeat for each layer
 new-frit	--from	FILE	file	own	add the font set in FILE to your draft
 new-frit	--template	-	-	own	print an editable font set for use with new-frit --from
-edit-frit	--layer	NAME	text	-	use layer NAME, such as nerd-symbols or noto-emoji, in place of the set's layers. Repeat for each layer
+edit-frit	--text	FONT	file	-	set the text font
+edit-frit	--bold	FONT	file	-	set the text font's bold face
+edit-frit	--italic	FONT	file	-	set the text font's italic face
+edit-frit	--bold-italic	FONT	file	-	set the text font's bold italic face
+edit-frit	--script	FONT	file	-	use FONT for the scripts, in place of the set's script fonts. Repeat for each font
+edit-frit	--symbols	FONT	file	-	set the font for symbols and icons
+edit-frit	--emoji	FONT	file	-	set the font for emoji
+edit-frit	--fallback	FONT	file	-	set the font for the characters that no other font of the set has
 edit-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 edit-frit	--size	POINTS	number	-	set the font set's size, in points
 tui	--macro	FILE	file	own	run the keystrokes and checks in FILE on a temporary copy in the full-screen tool

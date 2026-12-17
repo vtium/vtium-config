@@ -230,12 +230,14 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
             tab.placed = Some(false);
         }
     }
+    // the message goes before the change, so a change the document
+    // refuses replaces it with the reason
     vec![
-        Command::Change(UiChange::Document(made.change)),
         Command::Change(UiChange::Say(Message {
             line: made.said,
             more: None,
         })),
+        Command::Change(UiChange::Document(made.change)),
     ]
 }
 
