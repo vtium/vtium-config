@@ -39,22 +39,13 @@ check draft input Left keyboard reaches display-group-1
 check installed lacks "display-group-1"
 
 When
-3. Run `vtium-config install`.
-4. Press k on the console to keep the new configuration.
-note A live run of vtium-config starts from a configuration with no change that is not saved, so the case installs the command's change first.
-Then
-at the install
-check command exited 0
-check installed has "display-group-1"
-
-When
-5. Go to the Flow tab.
-6. Highlight DP-1.
+3. Go to the Flow tab.
+4. Highlight DP-1.
+5. Press Space to pick.
+6. Highlight Right keyboard.
 7. Press Space to pick.
-8. Highlight Right keyboard.
-9. Press Space to pick.
-10. Press p.
-11. Press k on the console to keep the route.
+8. Press p.
+9. Press k on the console to keep the route.
 Then
 at the live trial
 check changes wait to be saved

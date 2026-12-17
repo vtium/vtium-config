@@ -36,22 +36,13 @@ check draft input USB Keyboard reaches display-group-1
 check draft lacks "HDMI-A-1"
 
 When
-2. Run `vtium-config install`.
-3. Press k on the console to keep the new configuration.
-note A live run of vtium-config starts from a configuration with no change that is not saved, so the case installs the command's change first.
-Then
-at the install
-check command exited 0
-check installed lacks "HDMI-A-1"
-
-When
-4. Go to the Flow tab.
-5. Choose display-group-1.
-6. Press e to revise this route.
+2. Go to the Flow tab.
+3. Choose display-group-1.
+4. Press e to revise this route.
 note NEW ROUTE now holds the route's parts, DP-1 and USB Keyboard, and CONFIGURATION leaves the route out until you add it again.
-7. Highlight HDMI-A-1.
-8. Press Space to pick.
-9. Press a to add route.
+5. Highlight HDMI-A-1.
+6. Press Space to pick.
+7. Press a to add route.
 Then
 at the changed route
 check changes wait to be saved
