@@ -1,0 +1,58 @@
+kind how-do-i
+title How do I remove a route?
+intro Removing a route takes its display group and the rules that send a display or an input device to it out of the configuration. vtium-config asks once, and names the displays and input devices that then have no terminal. The removal waits for Save like any other change.
+intro On the command line, `vtium-config route rm` removes a route in the same way.
+see heads-and-rules/show-a-terminal-on-a-display
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [display-group display-group-1]
+    [display-group display-group-2]
+    [rules]
+    display edid:GSM:0x5b88:LEFT0001 -> display-group-1
+    display edid:DEL:0xa0c1:RIGHT0001 -> display-group-2
+    display connector:pci-0000:00:01.0/eDP-1 -> console
+    input id:046d:c31c -> display-group-1
+    input id:04d9:0169 -> display-group-2
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+device display HDMI-A-1 GSM:0x5b88:LEFT0001
+device display DP-1 DEL:0xa0c1:RIGHT0001
+device display eDP-1 BOE:0x0a1c:PANEL0001
+device keyboard 046d:c31c Left keyboard
+device keyboard 04d9:0169 Right keyboard
+
+When
+1. Run `vtium-config route rm display-group-2`.
+Then
+at the removal from the command line
+check command exited 0
+check said shows "DP-1 and Right keyboard lose their terminal."
+check draft lacks "display-group-2"
+check draft input Right keyboard reaches roams
+check draft display HDMI-A-1 reaches display-group-1
+
+When
+2. Go to the Flow tab.
+3. Highlight display-group-1.
+4. Press r.
+Then
+at the question
+check screen shows "HDMI-A-1 and Left keyboard lose their terminal."
+
+When
+5. Press y for yes.
+Then
+at the removal
+check changes wait to be saved
+check draft lacks "display-group-1"
+check draft input Left keyboard reaches roams
+check draft display eDP-1 reaches console
+check the screen matches its baseline
+look-for The Flow tab with the console's route alone in CONFIGURATION, and HDMI-A-1, DP-1 and both keyboards back in PARTS.

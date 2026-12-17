@@ -1,0 +1,55 @@
+kind how-do-i
+title How do I change the parts of a route?
+intro A route goes back to NEW ROUTE with its parts picked, so you can pick other parts, or take a part out, and add it again. Its display group keeps its name, and the change waits for Save like any other change.
+intro On the command line, `vtium-config route set` changes the parts of a route in the same way.
+see heads-and-rules/show-a-terminal-on-a-display
+
+Given
+# the Flow tab lists the inputs below the displays, so the terminal is
+# tall enough to show both
+terminal 100x50
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [display-group display-group-1]
+    [rules]
+    display edid:GSM:0x5b88:LEFT0001 -> display-group-1
+    display connector:pci-0000:00:01.0/eDP-1 -> console
+    input id:046d:c31c -> display-group-1
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+device display HDMI-A-1 GSM:0x5b88:LEFT0001
+device display DP-1 DEL:0xa0c1:RIGHT0001
+device display DP-2 DEL:0xa0c2:THIRD0001
+device display eDP-1 BOE:0x0a1c:PANEL0001
+device keyboard 046d:c31c USB Keyboard
+
+When
+1. Run `vtium-config route set display-group-1 --display DP-1`.
+Then
+at the change from the command line
+check command exited 0
+check draft display DP-1 reaches display-group-1
+check draft input USB Keyboard reaches display-group-1
+check draft lacks "LEFT0001"
+
+When
+2. Go to the Flow tab.
+3. Choose display-group-1.
+4. Press e to revise this route.
+note NEW ROUTE now holds the route's parts, DP-1 and USB Keyboard, and CONFIGURATION leaves the route out until you add it again.
+5. Highlight DP-2.
+6. Press Space to pick.
+7. Press a to add route.
+Then
+at the changed route
+check changes wait to be saved
+check draft display DP-1 reaches display-group-1
+check draft display DP-2 reaches display-group-1
+check draft input USB Keyboard reaches display-group-1
+check draft display eDP-1 reaches console
+check the screen matches its baseline
+look-for The Flow tab with the route drawn from USB Keyboard to display-group-1, and from display-group-1 to DP-1 and DP-2.
