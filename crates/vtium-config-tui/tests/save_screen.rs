@@ -959,12 +959,10 @@ fn reads_whole(screen: &str, line: &str) -> bool {
 }
 
 /// `plan`, as Save hands it to the loop from a review of `app`'s open
-/// document: with the hash of the text the review showed.
+/// document: with the draft the review showed.
 fn reviewed_plan(app: &App, plan: Plan) -> Plan {
     Plan {
-        reviewed: Some(vtium_config_core::store::hash(
-            app.shared().document().text().as_bytes(),
-        )),
+        reviewed: Some(Box::new(app.shared().document().content().clone())),
         ..plan
     }
 }

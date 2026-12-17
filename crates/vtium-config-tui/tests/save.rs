@@ -39,12 +39,10 @@ use vtium_config_widgets::keys::{Code, Key};
 use common::{Log, Machine, SIZES, app, app_mono, draw, keys, plain, press, text};
 
 /// `plan`, as Save hands it to the loop from a review of `app`'s open
-/// document: with the hash of the text the review showed.
+/// document: with the draft the review showed.
 fn reviewed_plan(app: &App, plan: Plan) -> Plan {
     Plan {
-        reviewed: Some(vtium_config_core::store::hash(
-            app.shared().document().text().as_bytes(),
-        )),
+        reviewed: Some(Box::new(app.shared().document().content().clone())),
         ..plan
     }
 }
@@ -1344,8 +1342,7 @@ fn the_step_installs_nothing_over_a_file_that_changed_on_disk_after_the_review()
 
 /// A command changes the draft after the review showed it, as `vtium
 /// config set` does: the step installs nothing and hands back that the
-/// draft changed, since the plan carries the hash of the text the review
-/// showed.
+/// draft changed, since the plan carries the draft the review showed.
 #[test]
 fn the_step_installs_nothing_when_the_draft_changed_after_the_review() {
     let (paths, store, app) = changed("draft-moved");
@@ -1355,7 +1352,7 @@ fn the_step_installs_nothing_when_the_draft_changed_after_the_review() {
         paths: &paths,
     };
     let plan = Plan {
-        reviewed: Some(vtium_config_core::store::hash(MINE.as_bytes())),
+        reviewed: Some(Box::new(app.shared().document().content().clone())),
         ..Plan::default()
     };
     store

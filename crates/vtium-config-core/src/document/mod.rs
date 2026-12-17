@@ -165,6 +165,11 @@ pub enum Edit {
     /// Records this installed file as the base, as Update, Overwrite and
     /// Revert do on the screen for a file changed on disk.
     Base(Base),
+    /// Puts this draft in place of everything the document holds: its
+    /// vtium.conf, its font set and color scheme changes, its changes to
+    /// the active resources and its base. Save's review and Quit and
+    /// discard take in a draft so where a command changed any of them.
+    Draft(Box<Content>),
     /// Makes these edits in order, as one change.
     All(Vec<Edit>),
 }
@@ -650,6 +655,7 @@ impl Content {
                 self.active = Changes::default();
             }
             Edit::Base(base) => self.base.clone_from(base),
+            Edit::Draft(draft) => self.clone_from(draft),
             Edit::All(edits) => {
                 for e in edits {
                     self.edit(e, installed)?;
