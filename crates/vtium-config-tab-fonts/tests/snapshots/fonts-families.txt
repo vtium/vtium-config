@@ -3,22 +3,22 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                        13 fonts · 3 active │ Noto Serif Bold                     
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Outline                        11 fonts · 2 active         │ file    NotoSerif-Bold.ttf          
-   ▾ Monospace                    6 fonts · 2 active          │ folder  /usr/share/fonts/noto       
-     ▸ Cullet Mono                ● active · Regular · 1 file │ kind    outline, proportional       
+ ▾ Outline                        11 fonts · 2 active         │ file     NotoSerif-Bold.ttf         
+   ▾ Monospace                    6 fonts · 2 active          │ folder   /usr/share/fonts/noto      
+     ▸ Cullet Mono                ● active · Regular · 1 file │ kind     outline, proportional      
      ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ Proportional: text in this font     
      ▾ Liberation Mono            ○ not active · Regular Bold…│ looks uneven because the console    
        Regular  LiberationMono-R… ○ not active                │ draws each character in its own     
        Bold  LiberationMono-Bold… ○ not active                │ grid cell.                          
-       Italic  LiberationMono-It… ○ not active                │ covers  Latin                       
-       Bold Italic  LiberationMo… ○ not active                │ sizes   any                         
-   ▸ Sans serif                   1 font · 0 active           │ state   ○ not active · fails trust  
-   ▾ Serif                        3 fonts · 0 active          │ trust   fails:                      
-     ▾ Noto Serif                 ○ not active · Regular Bold…│         /usr/share/fonts/noto/NotoS 
-       Regular  NotoSerif-Regula… ○ not active                │         erif-Bold.ttf: the file     
-       Bold  NotoSerif-Bold.ttf   ○ not active · fails trust  │         belongs to user 1000, and   
-┌ sample characters ────────────────────────────────────────┐ │         only root may own it.       
-│                                                           │ │ used by no look                     
+       Italic  LiberationMono-It… ○ not active                │ covers   Latin                      
+       Bold Italic  LiberationMo… ○ not active                │ sizes    any                        
+   ▸ Sans serif                   1 font · 0 active           │ state    ○ not active · fails trust 
+   ▾ Serif                        3 fonts · 0 active          │ trust    fails:                     
+     ▾ Noto Serif                 ○ not active · Regular Bold…│          /usr/share/fonts/noto/Noto 
+       Regular  NotoSerif-Regula… ○ not active                │          Serif-Bold.ttf: the file   
+       Bold  NotoSerif-Bold.ttf   ○ not active · fails trust  │          belongs to user 1000, and  
+┌ sample characters ────────────────────────────────────────┐ │          only root may own it.      
+│                                                           │ │ used by  no look                    
 │                                                           │ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -65,25 +65,25 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾            13 fonts · 3 active │ Noto Serif Bold             
  ○ not all active · workstation's fonts: 1 missing│                             
-     ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file    NotoSerif-Bold.ttf  
-     ▾ Liberation Mono    ○ not active · Regular …│ folder  /usr/share/fonts/n… 
-       Regular  Liberati… ○ not active            │ kind    outline,            
-       Bold  LiberationM… ○ not active            │         proportional        
+     ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file     NotoSerif-Bold.ttf 
+     ▾ Liberation Mono    ○ not active · Regular …│ folder   /usr/share/fonts/… 
+       Regular  Liberati… ○ not active            │ kind     outline,           
+       Bold  LiberationM… ○ not active            │          proportional       
        Italic  Liberatio… ○ not active            │ Proportional: text in this  
        Bold Italic  Libe… ○ not active            │ font looks uneven because   
    ▸ Sans serif           1 font · 0 active       │ the console draws each      
    ▾ Serif                3 fonts · 0 active      │ character in its own grid   
      ▾ Noto Serif         ○ not active · Regular …│ cell.                       
-       Regular  NotoSeri… ○ not active            │ covers  Latin               
-       Bold  NotoSerif-B… ○ not active · trust    │ sizes   any                 
-┌ sample characters ────────────────────────────┐ │ state   ○ not active ·      
-│                                               │ │         fails trust         
-│                                               │ │ trust   fails:              
-│                                               │ │         /usr/share/fonts/no 
-│                                               │ │         to/NotoSerif-Bold.t 
-│                                               │ │         tf: the file        
-│                                               │ │         belongs to user     
-└───────────────────────────────────────────────┘ │         1000, and only root 
+       Regular  NotoSeri… ○ not active            │ covers   Latin              
+       Bold  NotoSerif-B… ○ not active · trust    │ sizes    any                
+┌ sample characters ────────────────────────────┐ │ state    ○ not active ·     
+│                                               │ │          fails trust        
+│                                               │ │ trust    fails:             
+│                                               │ │          /usr/share/fonts/n 
+│                                               │ │          oto/NotoSerif-Bold 
+│                                               │ │          .ttf: the file     
+│                                               │ │          belongs to user    
+└───────────────────────────────────────────────┘ │          1000, and only     
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --

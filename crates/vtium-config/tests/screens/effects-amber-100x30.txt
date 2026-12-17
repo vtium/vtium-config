@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         2–22 of 27 │ amber  preset · used by no look
+ Show: All ▾         2–22 of 27 │ amber · preset · used by no look
                                 │
   amber      preset             │ frame → spatial: none → turn → tint → screen
   crt        preset             │

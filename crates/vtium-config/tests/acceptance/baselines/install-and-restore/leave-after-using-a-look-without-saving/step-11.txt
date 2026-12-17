@@ -1,11 +1,11 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 4 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ big        The display group console uses this look 
-   default · built in     │                                                     
-   vt-console · built in  │ Font set       mono                                 
-   builtin · built in     │ Size           automatic, from vtium.conf           
+ Looks                    │ big                                                 
+   default       built in │ Used by        console                              
+   vt-console    built in │ Font set       mono                                 
+   builtin       built in │ Size           automatic, from vtium.conf           
    big                    │ Color scheme   legacy, from vtium.conf              
- Font sets                │ vtlook         No filter                            
+ Font sets                │ Effects        No filter                            
    mono                   │ Pointer theme  vtium's own pictures, from vtium.co… 
  Color schemes            │ Smallest cell  any                                  
    legacy                 │ Fonts          ● all active                         

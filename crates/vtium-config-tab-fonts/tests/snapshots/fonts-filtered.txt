@@ -3,9 +3,9 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: Monospaced fonts ▾                  4 fonts · 3 active │ OpenType bitmaps                    
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         2 fonts · 1 active          │ kind    Bitmap                      
-   ▾ OpenType bitmaps             1 font · 0 active           │ fonts   1 font · 0 active           
-     ▸ Terminus                   ○ not active · Regular · 1 …│ has     1 family                    
+ ▾ Bitmap                         2 fonts · 1 active          │ kind     Bitmap                     
+   ▾ OpenType bitmaps             1 font · 0 active           │ fonts    1 font · 0 active          
+     ▸ Terminus                   ○ not active · Regular · 1 …│ has      1 family                   
    ▸ Built into vtium             1 font · 1 active           │                                     
  ▾ Outline                        2 fonts · 2 active          │ [Space] activates a family or one   
    ▸ Monospace                    2 fonts · 2 active          │ style, not a whole group, so that   
@@ -65,9 +65,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: Monospaced fonts ▾      4 fonts · 3 active │ OpenType bitmaps            
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Bitmap                 2 fonts · 1 active      │ kind    Bitmap              
-   ▾ OpenType bitmaps     1 font · 0 active       │ fonts   1 font · 0 active   
-     ▸ Terminus           ○ not active · Regular …│ has     1 family            
+ ▾ Bitmap                 2 fonts · 1 active      │ kind     Bitmap             
+   ▾ OpenType bitmaps     1 font · 0 active       │ fonts    1 font · 0 active  
+     ▸ Terminus           ○ not active · Regular …│ has      1 family           
    ▸ Built into vtium     1 font · 1 active       │                             
  ▾ Outline                2 fonts · 2 active      │ [Space] activates a family  
    ▸ Monospace            2 fonts · 2 active      │ or one style, not a whole   
@@ -117,9 +117,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: Monospaced fonts ▾             1501 fonts · 601 active │ Console fonts (PSF)                 
  ○ not all active · lab's fonts: 1 missing                    │                                     
- ▾ Bitmap                         701 fonts · 301 active      │ kind    Bitmap                      
-   ▾ Console fonts (PSF)          350 fonts · 300 active      │ fonts   350 fonts · 300 active      
-     ▸ Family 0000                ● active · Regular · 1 file │ has     350 families                
+ ▾ Bitmap                         701 fonts · 301 active      │ kind     Bitmap                     
+   ▾ Console fonts (PSF)          350 fonts · 300 active      │ fonts    350 fonts · 300 active     
+     ▸ Family 0000                ● active · Regular · 1 file │ has      350 families               
      ▸ Family 0012                not usable yet · Regular · …│                                     
      ▸ Family 0020                ● active · Regular · 1 file │ [Space] activates a family or one   
      ▸ Family 0024                ● active · Regular · 1 file │ style, not a whole group, so that   
@@ -179,10 +179,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: Monospaced fonts ▾ 1501 fonts · 601 active │ Console fonts (PSF)         
  ○ not all active · lab's fonts: 1 missing        │                             
- ▾ Bitmap                 701 fonts · 301 active  │ kind    Bitmap              
-   ▾ Console fonts (PSF)  350 fonts · 300 active  │ fonts   350 fonts · 300     
-     ▸ Family 0000        ● active · Regular · 1 …│         active              
-     ▸ Family 0012        not usable yet · Regula…│ has     350 families        
+ ▾ Bitmap                 701 fonts · 301 active  │ kind     Bitmap             
+   ▾ Console fonts (PSF)  350 fonts · 300 active  │ fonts    350 fonts · 300    
+     ▸ Family 0000        ● active · Regular · 1 …│          active             
+     ▸ Family 0012        not usable yet · Regula…│ has      350 families       
      ▸ Family 0020        ● active · Regular · 1 …│                             
      ▸ Family 0024        ● active · Regular · 1 …│ [Space] activates a family  
      ▸ Family 0036        ● active · Regular · 1 …│ or one style, not a whole   

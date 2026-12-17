@@ -562,7 +562,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook sepia   administrator's   used by Evening
+ vtlook sepia · administrator's · used by Evening
 
    File      /etc/vtium/looks/sepia.vtlook
    Reads     without errors
@@ -601,7 +601,7 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter scanlines   spatial filter · CPU+GPU   in vtlooks crt
+ Filter scanlines · spatial filter · CPU+GPU · in vtlooks crt
 
    Layer     spatial: runs before the turn. CPU path: only scanlines and mask.
    Does      Darkens the last row of every period rows of the picture.
@@ -640,9 +640,9 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         2–20 of 27 │ Color map sepia.cube
                                 │
-  amber      preset             │ file    /etc/vtium/looks/sepia.cube
-  crt        preset             │ state   ● active · trusted
-  green      preset, hidden     │ used by Evening, through the vtlook sepia
+  amber      preset             │ file     /etc/vtium/looks/sepia.cube
+  crt        preset             │ state    ● active · trusted
+  green      preset, hidden     │ used by  Evening, through the vtlook sepia
   green      admin's, error     │
   sepia      admin's            │ ┌ sepia.cube, on the sample screen ─────────────────────────────┐
  Color maps                     │ │                                                               │

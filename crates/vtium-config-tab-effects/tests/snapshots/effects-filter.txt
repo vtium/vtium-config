@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         2–22 of 27 │ scanlines  spatial filter · CPU+GPU                               
+ Show: All ▾         2–22 of 27 │ scanlines · spatial filter · CPU+GPU                              
                                 │                                                                   
   amber      preset             │ Darkens the last row of every period rows of the picture.         
   crt        preset             │ drawn on the CPU path and the GPU path                            
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         7–22 of 27 │ scanlines  spatial filter · CPU+GPU           
+ Show: All ▾         7–22 of 27 │ scanlines · spatial filter · CPU+GPU          
                                 │                                               
  Color maps                     │ Darkens the last row of every period rows of  
   sepia.cube ● active           │ the picture.                                  
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     239–260 of 274 │ scanlines  spatial filter · no shader file                        
+ Show: All ▾     239–260 of 274 │ scanlines · spatial filter · no shader file                       
                                 │                                                                   
   map-37.cube ○ not active      │ Darkens the last row of every period rows of the picture.         
   map-38.cube ○ not active      │ left out: no shader file                                          
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     243–260 of 274 │ scanlines  spatial filter · no shader file    
+ Show: All ▾     243–260 of 274 │ scanlines · spatial filter · no shader file   
                                 │                                               
   shader-01.v… ○ not active     │ Darkens the last row of every period rows of  
   shader-02.v… ○ not active     │ the picture.                                  

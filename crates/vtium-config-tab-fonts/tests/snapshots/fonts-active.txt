@@ -3,13 +3,13 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         6 fonts · 3 active │ Cullet Mono                         
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         2 fonts · 1 active          │ styles  Regular                     
-   ▸ OpenType bitmaps             1 font · 0 active           │ files   1 file                      
-   ▸ Built into vtium             1 font · 1 active           │ state   ● active                    
- ▾ Outline                        4 fonts · 2 active          │ set by  vtium-fonts.conf, the       
-   ▸ Monospace                    2 fonts · 2 active          │         vtium-fonts package's list  
-   ▸ Sans serif                   1 font · 0 active           │ trust   trusted                     
-   ▸ Symbols and glyphs           1 font · 0 active           │ used by no look                     
+ ▾ Bitmap                         2 fonts · 1 active          │ styles   Regular                    
+   ▸ OpenType bitmaps             1 font · 0 active           │ files    1 file                     
+   ▸ Built into vtium             1 font · 1 active           │ state    ● active                   
+ ▾ Outline                        4 fonts · 2 active          │ set by   vtium-fonts.conf, the      
+   ▸ Monospace                    2 fonts · 2 active          │          vtium-fonts package's list 
+   ▸ Sans serif                   1 font · 0 active           │ trust    trusted                    
+   ▸ Symbols and glyphs           1 font · 0 active           │ used by  no look                    
  ▾ Not installed                  named by a font set         │                                     
    JetBrains Mono                 ✗ missing · big             │ [Space] Deactivate 1 font           
   ─────────────────────────────────────────────────────────── │                                     
@@ -65,14 +65,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             6 fonts · 3 active │ Cullet Mono                 
  ○ not all active · workstation's fonts: 1 missing│                             
-   ▸ Built into vtium     1 font · 1 active       │ styles  Regular             
- ▾ Outline                4 fonts · 2 active      │ files   1 file              
-   ▸ Monospace            2 fonts · 2 active      │ state   ● active            
-   ▸ Sans serif           1 font · 0 active       │ set by  vtium-fonts.conf,   
-   ▸ Symbols and glyphs   1 font · 0 active       │         the vtium-fonts     
- ▾ Not installed          named by a font set     │         package's list      
-   JetBrains Mono         ✗ missing · big         │ trust   trusted             
-  ─────────────────────────────────────────────── │ used by no look             
+   ▸ Built into vtium     1 font · 1 active       │ styles   Regular            
+ ▾ Outline                4 fonts · 2 active      │ files    1 file             
+   ▸ Monospace            2 fonts · 2 active      │ state    ● active           
+   ▸ Sans serif           1 font · 0 active       │ set by   vtium-fonts.conf,  
+   ▸ Symbols and glyphs   1 font · 0 active       │          the vtium-fonts    
+ ▾ Not installed          named by a font set     │          package's list     
+   JetBrains Mono         ✗ missing · big         │ trust    trusted            
+  ─────────────────────────────────────────────── │ used by  no look            
  ▾ Active fonts           3 fonts                 │                             
    vtium-builtin          ● built into vtium      │ [Space] Deactivate 1 font   
    ▸ Cullet Mono          ● vtium-fonts.conf · Re…│                             
@@ -117,12 +117,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                    3001 fonts · 901 active │ Family 0000                         
  ○ not all active · lab's fonts: 1 missing                    │                                     
-   ▸ Console fonts (PSF)          350 fonts · 300 active      │ styles  Regular                     
-   ▸ Proportional                 500 fonts · 100 active      │ files   1 file                      
-   ▸ Symbols and glyphs           350 fonts · 0 active        │ state   ● active                    
-   ▸ Built into vtium             1 font · 1 active           │ set by  batch.conf                  
- ▾ Outline                        1800 fonts · 500 active     │ trust   trusted                     
-   ▸ Monospace                    400 fonts · 300 active      │ used by no look                     
+   ▸ Console fonts (PSF)          350 fonts · 300 active      │ styles   Regular                    
+   ▸ Proportional                 500 fonts · 100 active      │ files    1 file                     
+   ▸ Symbols and glyphs           350 fonts · 0 active        │ state    ● active                   
+   ▸ Built into vtium             1 font · 1 active           │ set by   batch.conf                 
+ ▾ Outline                        1800 fonts · 500 active     │ trust    trusted                    
+   ▸ Monospace                    400 fonts · 300 active      │ used by  no look                    
    ▸ Sans serif                   1000 fonts · 200 active     │                                     
    ▸ Symbols and glyphs           400 fonts · 0 active        │ [Space] Deactivate 1 font           
  ▾ Not installed                  named by a font set         │                                     
@@ -179,12 +179,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾        3001 fonts · 901 active │ Family 0000                 
  ○ not all active · lab's fonts: 1 missing        │                             
-   ▸ Built into vtium     1 font · 1 active       │ styles  Regular             
- ▾ Outline                1800 fonts · 500 active │ files   1 file              
-   ▸ Monospace            400 fonts · 300 active  │ state   ● active            
-   ▸ Sans serif           1000 fonts · 200 active │ set by  batch.conf          
-   ▸ Symbols and glyphs   400 fonts · 0 active    │ trust   trusted             
- ▾ Not installed          named by a font set     │ used by no look             
+   ▸ Built into vtium     1 font · 1 active       │ styles   Regular            
+ ▾ Outline                1800 fonts · 500 active │ files    1 file             
+   ▸ Monospace            400 fonts · 300 active  │ state    ● active           
+   ▸ Sans serif           1000 fonts · 200 active │ set by   batch.conf         
+   ▸ Symbols and glyphs   400 fonts · 0 active    │ trust    trusted            
+ ▾ Not installed          named by a font set     │ used by  no look            
    proof                  ✗ missing · card0       │                             
   ─────────────────────────────────────────────── │ [Space] Deactivate 1 font   
  ▾ Active fonts           901 fonts               │                             

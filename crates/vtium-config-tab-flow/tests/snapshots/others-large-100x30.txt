@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › other inputs                                                                                
                                                                                                     
- OTHER INPUTS   none goes to a terminal: none is a keyboard or a pointer                            
+ OTHER INPUTS none goes to a terminal: none is a keyboard or a pointer                              
    Power Button 00    rule 101: * -> ignore                                                         
    Power Button 01    rule 101: * -> ignore                                                         
    Power Button 02    rule 101: * -> ignore                                                         

@@ -297,7 +297,11 @@ fn a_title_and_a_list_on_the_screens_beside_the_cards_are_no_fields() {
 
 #[test]
 fn each_label_of_the_facts_beside_a_list_stands_two_spaces_from_its_value() {
-    for size in SIZES {
+    // 80 columns as the rest of the file, and rows enough that the facts,
+    // which wrap in their column, show "used by" above the pane's foot:
+    // reaching a line below the edge is every screen rule 13's, not this
+    // test's
+    for size in [(100, 30), (80, 40)] {
         // a font file's facts beside the Fonts list, whose longest
         // labels are "used by" and "repeats"
         let screen = played(

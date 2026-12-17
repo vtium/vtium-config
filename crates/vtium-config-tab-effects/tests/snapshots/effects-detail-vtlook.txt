@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook amber   preset   used by no look                                                            
+ vtlook amber · preset · used by no look                                                            
                                                                                                     
    File      /usr/share/vtium/looks/amber.vtlook                                                    
    Reads     without errors                                                                         
@@ -63,7 +63,7 @@ bbbbbbbbbbbbb...................................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook amber   preset   used by no look                                        
+ vtlook amber · preset · used by no look                                        
                                                                                 
    File      /usr/share/vtium/looks/amber.vtlook                                
    Reads     without errors                                                     
@@ -115,7 +115,7 @@ bbbbbbbbbbbbb...................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook look-004   preset   used by no look                                                         
+ vtlook look-004 · preset · used by no look                                                         
                                                                                                     
    File      /usr/share/vtium/looks/look-004.vtlook                                                 
    Reads     without errors                                                                         
@@ -177,7 +177,7 @@ bbbbbbbbbbbbbbbb................................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook look-004   preset   used by no look                                     
+ vtlook look-004 · preset · used by no look                                     
                                                                                 
    File      /usr/share/vtium/looks/look-004.vtlook                             
    Reads     without errors                                                     

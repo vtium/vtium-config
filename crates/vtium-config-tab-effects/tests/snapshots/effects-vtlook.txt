@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–20 of 27 │ amber  preset · used by no look                                   
+ Show: All ▾         1–20 of 27 │ amber · preset · used by no look                                  
                                 │                                                                   
  vtlooks                        │ frame → spatial: none → turn → tint → screen                      
   No filter  built in           │                                                                   
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–15 of 27 │ amber  preset · used by no look               
+ Show: All ▾         1–15 of 27 │ amber · preset · used by no look              
                                 │                                               
  vtlooks                        │ frame → spatial: none → turn → tint → screen  
   No filter  built in           │                                               
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾        1–23 of 274 │ look-004  preset · used by no look                                
+ Show: All ▾        1–23 of 274 │ look-004 · preset · used by no look                               
                                 │                                                                   
  vtlooks                        │ frame → scanlines (no shader file) → turn → gamma → tint          
   No filter  built in           │  → screen                                                         
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾        1–18 of 274 │ look-004  preset · used by no look            
+ Show: All ▾        1–18 of 274 │ look-004 · preset · used by no look           
                                 │                                               
  vtlooks                        │ frame → scanlines (no shader file) → turn     
   No filter  built in           │  → gamma → tint → screen                      

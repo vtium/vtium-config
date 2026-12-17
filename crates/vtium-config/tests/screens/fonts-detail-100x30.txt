@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- NotoColorEmoji.ttf  Noto Color Emoji Regular, version 2.37
+ NotoColorEmoji.ttf · Noto Color Emoji Regular, version 2.37
 
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder
    Kind        OpenType, outline, proportional · belongs to color emoji

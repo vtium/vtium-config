@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–20 of 33 │ rolling  admin's · used by no look                                
+ Show: All ▾         1–20 of 33 │ rolling · admin's · used by no look                               
                                 │                                                                   
  vtlooks                        │ frame → roll → turn → tint → screen                               
   No filter  built in           │                                                                   
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–16 of 33 │ rolling  admin's · used by no look            
+ Show: All ▾         1–16 of 33 │ rolling · admin's · used by no look           
                                 │                                               
  vtlooks                        │ frame → roll → turn → tint → screen           
   No filter  built in           │                                               
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     179–202 of 280 │ rolling  admin's · used by no look                                
+ Show: All ▾     179–202 of 280 │ rolling · admin's · used by no look                               
                                 │                                                                   
   admin-077  admin's            │ frame → roll → turn → tint → screen                               
   admin-078  admin's            │                                                                   
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     184–202 of 280 │ rolling  admin's · used by no look            
+ Show: All ▾     184–202 of 280 │ rolling · admin's · used by no look           
                                 │                                               
   admin-082  admin's            │ frame → roll → turn → tint → screen           
   admin-083  admin's            │                                               

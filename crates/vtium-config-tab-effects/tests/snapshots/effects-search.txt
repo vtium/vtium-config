@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾ · matching *green  │ green  preset · used by no look                                   
+ Show: All ▾ · matching *green  │ green · preset · used by no look                                  
                                 │                                                                   
  vtlooks                        │ frame → spatial: none → turn → tint → screen                      
   green      preset, hidden     │                                                                   
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾ · matching *green  │ green  preset · used by no look               
+ Show: All ▾ · matching *green  │ green · preset · used by no look              
                                 │                                               
  vtlooks                        │ frame → spatial: none → turn → tint → screen  
   green      preset, hidden     │                                               
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾ · matching ^admin… │ admin-011  admin's · used by no look                              
+ Show: All ▾ · matching ^admin… │ admin-011 · admin's · used by no look                             
                                 │                                                                   
  vtlooks                        │ frame → spatial: none → turn → gamma → tint → screen              
   admin-011  admin's            │                                                                   
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾ · matching ^admin… │ admin-011  admin's · used by no look          
+ Show: All ▾ · matching ^admin… │ admin-011 · admin's · used by no look         
                                 │                                               
  vtlooks                        │ frame → spatial: none → turn → gamma → tint   
   admin-011  admin's            │  → screen                                     

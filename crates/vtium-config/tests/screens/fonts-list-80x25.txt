@@ -2,19 +2,19 @@
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             6 fonts · 3 active │ DejaVu Sans Mono Regular
  ○ not all active · workstation's fonts: 1 missing│
- ▾ Bitmap                 2 fonts · 1 active      │ file    DejaVuSansMono.ttf
-   ▸ OpenType bitmaps     1 font · 0 active       │ folder  /usr/share/fonts/T…
-   ▸ Built into vtium     1 font · 1 active       │ kind    outline,
- ▾ Outline                4 fonts · 2 active      │         monospaced, box
-   ▾ Monospace            2 fonts · 2 active      │         drawing, Powerline
-     ▸ Cullet Mono        ● active · Regular · 1 …│ covers  Latin, Greek,
-     ▾ DejaVu Sans Mono   ● active · Regular · 1 …│         Cyrillic
-       Regular  DejaVuSa… ● active                │ sizes   any
-   ▸ Sans serif           1 font · 0 active       │ state   ● active
-   ▸ Symbols and glyphs   1 font · 0 active       │ trust   trusted
- ▾ Not installed          named by a font set     │ set by  batch.conf lists
-┌ sample characters ────────────────────────────┐ │         this resource.
-│                                               │ │ used by no look
+ ▾ Bitmap                 2 fonts · 1 active      │ file     DejaVuSansMono.ttf
+   ▸ OpenType bitmaps     1 font · 0 active       │ folder   /usr/share/fonts/…
+   ▸ Built into vtium     1 font · 1 active       │ kind     outline,
+ ▾ Outline                4 fonts · 2 active      │          monospaced, box
+   ▾ Monospace            2 fonts · 2 active      │          drawing, Powerline
+     ▸ Cullet Mono        ● active · Regular · 1 …│ covers   Latin, Greek,
+     ▾ DejaVu Sans Mono   ● active · Regular · 1 …│          Cyrillic
+       Regular  DejaVuSa… ● active                │ sizes    any
+   ▸ Sans serif           1 font · 0 active       │ state    ● active
+   ▸ Symbols and glyphs   1 font · 0 active       │ trust    trusted
+ ▾ Not installed          named by a font set     │ set by   batch.conf lists
+┌ sample characters ────────────────────────────┐ │          this resource.
+│                                               │ │ used by  no look
 │                                               │ │
 │                                               │ │ This terminal shows no
 │                                               │ │ pictures.

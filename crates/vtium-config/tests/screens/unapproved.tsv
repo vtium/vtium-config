@@ -144,3 +144,4 @@ flow-shared-vts-80x25	unapproved since 2026-12-16: every screen rules 15 to 18: 
 flow-vt-clash-120x32	unapproved since 2026-12-16: every screen rules 15 to 18: the layout
 flow-kiosk-admin-80x25	unapproved since 2026-12-16: every screen rules 15 to 18: the layout
 flow-stations-80x25	unapproved since 2026-12-16: every screen rules 15 to 18: the layout
+flow-picker-other-120x32	unapproved since 2026-12-17: every screen rule 14: the maker's title stands one space from its question

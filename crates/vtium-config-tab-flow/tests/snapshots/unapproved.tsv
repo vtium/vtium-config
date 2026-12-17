@@ -77,3 +77,12 @@ example-shared-vts-80x25	unapproved since 2026-12-16: card 12b: the layout rules
 example-stations-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 page-workstation-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 revise-workstation-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+maker-display-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+maker-display-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+maker-input-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+maker-input-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+others-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+others-large-80x25	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+others-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+picker-typing-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+picker-typing-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
