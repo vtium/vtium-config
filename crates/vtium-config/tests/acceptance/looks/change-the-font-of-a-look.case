@@ -1,0 +1,43 @@
+kind how-do-i
+title How do I change the font of a look?
+intro A look's card names its font, its size, its color scheme and its effects. Font opens the font picker, which lists the installed fonts by name. vtium-config keeps the change as soon as you pick a font, so you can stay on the card or go to any other screen. The change waits for Save.
+intro The font set that holds the font waits behind More details, the card's last line, with the pointer theme and the smallest cell.
+see looks/switch-the-console-to-a-font-i-name
+see looks/make-a-look-and-use-it-on-the-console
+
+Given
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look plain]
+    palette = legacy
+    [display-group console]
+    vt = 5
+    look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose plain.
+3. Set Font to mono.
+note vtium-config gives plain the font set mono, which already holds the font.
+Then
+at plain's card
+check field "Font" shows "mono"
+check screen shows "[Esc] Back"
+check screen lacks "keep changes"
+check screen lacks "Font set"
+check changes wait to be saved
+check draft look plain font-name mono
+
+When
+4. Choose More details.
+Then
+at the font set behind More details
+check field "Font set" shows "mono"

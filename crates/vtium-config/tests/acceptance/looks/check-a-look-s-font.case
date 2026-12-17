@@ -1,7 +1,7 @@
 kind check-if
-title Check if a look uses the font set you expect.
-intro The Looks tab shows the highlighted look's font set beside the list, on its Font set line. Highlighting a look changes nothing.
-see looks/change-the-font-set-of-a-look
+title Check if a look uses the font you expect.
+intro The Looks tab lists the looks, with the look this console draws first. Each look's line names its font and its size. Looking changes nothing.
+see looks/change-the-font-of-a-look
 
 Given
 terminal 80x25
@@ -10,6 +10,7 @@ file etc/vtium.conf
     font-name = vtium-builtin
     [look plain]
     font-name = mono
+    font-size = 16
     [display-group console]
     vt = 5
     look = plain
@@ -23,10 +24,10 @@ frit mono
 
 When
 1. Go to the Looks tab.
-2. Highlight plain.
 Then
 at the Looks tab
-check field "Font set" shows "mono"
+check screen shows "mono 16 pt"
+check screen shows "this console"
 check no change waits to be saved
 check the screen matches its baseline
-look-for The Looks tab, with plain highlighted and the preview beside the list naming mono on its Font set line.
+look-for The Looks tab, with plain first, marked this console, and mono 16 pt under its name.

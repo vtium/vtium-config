@@ -3,6 +3,7 @@ title How do I switch the console to a font I name, from the command line?
 intro `vtium-config look set NAME --font FONT` gives the look NAME the font you name, as you know it. vtium-config finds the installed font of that name, with case, blanks, - and _ ignored. It uses a font set that holds the font, or makes one named for the font, and it activates the font's files in the same change. --size sets the look's size in points.
 intro When no installed font has the name, the command lists the installed fonts whose names are closest, and changes nothing. `vtium-config look use NAME` then tries the look on the console, and `vtium-config install` saves it.
 see looks/use-a-look-from-the-command-line
+see looks/switch-the-console-to-a-font-i-name
 see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
 
 Given
