@@ -1,7 +1,7 @@
 kind how-do-i
 title How do I check a configuration from the command line?
 intro `vtium-config check FILE` checks FILE as the console would read it. It prints each problem on a line of its own, with what fixes it, and one summary line, such as "vtium.conf: 1 problem.". A file with no problem prints "ok" and its name.
-intro The check also writes notes that need no action, such as the policy the file runs under. `--verbose` prints them. `vtium-config check --all` checks every font set on the machine, with one summary line that names the font sets' folder, such as "/etc/vtium/fonts: 1 problem.".
+intro The check also writes notes that need no action, such as the policy the file runs under. `--verbose` prints them. `vtium-config check --all` checks every font set on the machine, with one summary line that names the font sets' folder, such as "/etc/vtium/fonts: 2 problems.". A key that vtium does not read is a problem too, since vtium ignores its line. Where a key vtium reads is close in spelling, the check names it.
 see install-and-restore/save-anyway-with-a-problem
 
 Given
@@ -17,7 +17,7 @@ file etc/vtium.conf
     display connector:pci-0000:00:01.0/Virtual-1 -> console
 frit wordy
     source=builtin:unifont
-    colour=red
+    antialas=yes
 frit broken
     source=builtin:unifont
     antialias=red
@@ -42,10 +42,10 @@ check command exited 1
 
 When
 3. Run `vtium-config check --all`.
-note The check of every font set prints the problem in the font set broken, and one summary line. The font set wordy has a key vtium does not know, which needs no action, so the check leaves it out.
+note The check of every font set prints the problem in the font set broken, the key in the font set wordy that vtium does not read, with the key it likely means, and one summary line.
 Then
 at the check of every font set
 check said shows "broken.vtfrit:2:"
-check said shows "fonts: 1 problem."
-check said lacks "colour="
+check said shows "wordy.vtfrit:2: antialas is not a key vtium reads; did you mean antialias?"
+check said shows "fonts: 2 problems."
 check command exited 1

@@ -51,6 +51,25 @@ pub fn problems(what: &str, n: usize) -> String {
     }
 }
 
+/// A key of a font set that vtium does not read, `key`, which vtium
+/// ignores with its line, as `check` prints it after the line's place,
+/// and the key it likely means, `meant`, where one key vtium reads is
+/// close in spelling.
+pub fn not_a_key(key: &str, meant: Option<&str>) -> String {
+    match meant {
+        Some(meant) => format!("{key} is not a key vtium reads; did you mean {meant}?"),
+        None => {
+            format!("{key} is not a key vtium reads. Correct the spelling, or remove the line.")
+        }
+    }
+}
+
+/// `check`'s problem when the console's check of `file` ends with no
+/// problem named, as when a signal kills it: how it ended, `status`.
+pub fn check_stopped(file: &str, status: &str) -> String {
+    format!("{file}: vtium check-config stopped before it named a problem ({status}).")
+}
+
 /// Why `check` reads nothing: there is no file `file`.
 pub fn no_such_file(file: &str) -> String {
     format!("{file}: no such file")

@@ -335,15 +335,17 @@ pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
             .unwrap_or_else(|_| path.parent().unwrap_or(Path::new("/")).to_owned());
         return match Frit::load_in(path, &frits.join(layer::DIR)) {
             Ok(frit) => {
+                let unknown = frit_warnings(&frit, verbose, out);
                 if verbose {
-                    for warning in &frit.warnings {
-                        let _ = writeln!(out, "warning\t{warning}");
-                    }
                     for note in script_notes(&frit, paths) {
                         let _ = writeln!(out, "note\t{file}:{note}");
                     }
                 }
-                let _ = writeln!(out, "ok\t{file}");
+                if unknown == 0 {
+                    let _ = writeln!(out, "ok\t{file}");
+                } else {
+                    let _ = writeln!(out, "{}", words::problems(file, unknown));
+                }
                 0
             }
             Err(e) => {
@@ -377,8 +379,9 @@ const ALL: &str = "--all";
 /// category folders, each read strictly as `check NAME.vtfrit` reads it.
 /// Each problem prints on a line of its own, with its file and line, then
 /// one summary line names the directory: `ok DIR`, or `DIR: N problems.`.
-/// The warnings that need no action wait for `--verbose`. It exits 0 when
-/// no font set has a problem, and 1 otherwise.
+/// A key vtium does not read is a problem, and the other warnings, which
+/// need no action, wait for `--verbose`. It exits 1 when a font set does
+/// not read, and 0 otherwise, as `check NAME.vtfrit` does.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": the check of every font set on the machine waits for `check --all`.
@@ -389,6 +392,7 @@ fn check_all(paths: &Paths, verbose: bool, out: &mut dyn Write, err: &mut dyn Wr
     };
     let layers = frits.join(layer::DIR);
     let mut problems = 0;
+    let mut refused = false;
     for font in crate::fontlist::fonts(frits) {
         if font.state == FontState::BuiltIn {
             continue;
@@ -399,29 +403,66 @@ fn check_all(paths: &Paths, verbose: bool, out: &mut dyn Write, err: &mut dyn Wr
             (Err(e), _) => {
                 let _ = writeln!(out, "{e}");
                 problems += 1;
+                refused = true;
             }
             // the list refused what the strict read takes: its reason is
             // the problem
             (Ok(_), FontState::Refused(why)) => {
                 let _ = writeln!(out, "{}: {why}", path.display());
                 problems += 1;
+                refused = true;
             }
-            (Ok(frit), _) if verbose => {
-                for warning in &frit.warnings {
-                    let _ = writeln!(out, "warning\t{warning}");
-                }
-            }
-            (Ok(_), _) => {}
+            (Ok(frit), _) => problems += frit_warnings(&frit, verbose, out),
         }
     }
     let dir = frits.display().to_string();
     if problems == 0 {
         let _ = writeln!(out, "ok\t{dir}");
-        0
     } else {
         let _ = writeln!(out, "{}", words::problems(&dir, problems));
-        1
     }
+    u8::from(refused)
+}
+
+/// Prints the warnings of the font set `frit` that reads: each key vtium
+/// does not read, as a problem, since a misspelt key does nothing, and
+/// with `verbose` the warnings that need no action. Returns the count of
+/// keys vtium does not read.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": the check prints each problem with what fixes it, and `--verbose` the warnings that need no action.
+fn frit_warnings(frit: &Frit, verbose: bool, out: &mut dyn Write) -> usize {
+    let mut unknown = 0;
+    for warning in &frit.warnings {
+        match unknown_key(warning) {
+            Some(key) => {
+                let meant = vtium_settings::near::nearest(key, &crate::frit::KEYS);
+                let line = FritError {
+                    why: words::not_a_key(key, meant),
+                    ..warning.clone()
+                };
+                let _ = writeln!(out, "{line}");
+                unknown += 1;
+            }
+            None if verbose => {
+                let _ = writeln!(out, "warning\t{warning}");
+            }
+            None => {}
+        }
+    }
+    unknown
+}
+
+/// The key that the font set's `warning` says vtium does not know, which
+/// the reader ignores with its line; `None` for any other warning.
+fn unknown_key(warning: &FritError) -> Option<&str> {
+    let (key, _) = warning.why.split_once('=')?;
+    let says = format!(
+        "{} {}",
+        vtium_font_helper::words::key_key_vtium_knows(key),
+        vtium_font_helper::words::VTIUM_IGNORES_LINE
+    );
+    (warning.why == says).then_some(key)
 }
 
 /// The notes the glyph helper gives on `frit`'s `script-source=` lines
@@ -533,6 +574,15 @@ fn console_check(
     if verdict == crate::drafts::Verdict::Passed {
         let _ = writeln!(out, "ok\t{file}");
     } else {
+        // a check that ends without naming a problem, as one killed by a
+        // signal, still has one: what happened to it
+        if count == 0 {
+            let _ = writeln!(
+                out,
+                "{}",
+                words::check_stopped(file, &ran.status.to_string())
+            );
+        }
         let _ = writeln!(out, "{}", words::problems(file, count.max(1)));
     }
     match verdict {
