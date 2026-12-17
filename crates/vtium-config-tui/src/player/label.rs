@@ -656,7 +656,9 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
 /// line, such as the side of a box beside it. Either is read without the
 /// marks the view draws beside a value (`bare`). A line being typed reads
 /// as the text typed, up to the console's cursor, so it is empty before
-/// any is, and a field the open tab says is empty reads as empty. Where
+/// any is. A field the open tab says is empty is a field even with no
+/// value after its label, and its value is still what the screen shows
+/// there, so a word drawn in place of a value reads as that word. Where
 /// two fields have the label in two panes, the pane that holds the
 /// highlight decides. `Err` names the label where the viewer shows no
 /// such field, and both lines where it shows two.
@@ -746,11 +748,7 @@ impl Screen {
             let Some(label) = label else {
                 continue;
             };
-            let value = if empty && !typed {
-                String::new()
-            } else {
-                self.value_at(y, x, end, &label)
-            };
+            let value = self.value_at(y, x, end, &label);
             if typed || empty || !value.is_empty() {
                 out.push(Shown { y, x, label, value });
             }
