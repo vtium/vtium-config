@@ -538,10 +538,6 @@ impl Tab<Shared, Action, Command> for Looks {
         self.offset = view::settled_offset(self, shared, self.seen.get());
     }
 
-    /// The fix of the problem the open look's card or font set's detail
-    /// shows: the look's or the set's fonts that are not active, that are
-    /// not installed or that fail the trust rule. Nothing while a line's
-    /// choices, the look's name or a form is open over the card or the list.
     /// The list of looks, font sets, color schemes and pointer themes
     /// holds no field. The card beside it does.
     fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
@@ -559,6 +555,10 @@ impl Tab<Shared, Action, Command> for Looks {
         }
     }
 
+    /// The fix of the problem the open look's card or font set's detail
+    /// shows: the look's or the set's fonts that are not active, that are
+    /// not installed or that fail the trust rule. Nothing while a line's
+    /// choices, the look's name or a form is open over the card or the list.
     fn fix(&self, shared: &Shared) -> Option<Fix> {
         if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
             return None;
