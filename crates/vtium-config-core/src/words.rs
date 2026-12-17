@@ -850,9 +850,9 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
             format!("vtium on VT {vt} does not recognize the reload request.")
         }
         Answer::Kept
+        | Answer::Runs
         | Answer::NoCandidate
         | Answer::CandidateInvalid
-        | Answer::NoTrial
         | Answer::NoSupervisor
         | Answer::Reverted
         | Answer::TimedOut => trial_said(vt, answer),
@@ -873,8 +873,14 @@ pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
         Answer::Kept => format!(
             "vtium kept the new configuration on VT {vt}. Someone pressed [k] at the console."
         ),
-        Answer::Reverted | Answer::TimedOut => format!(
-            "vtium restored the previous configuration on VT {vt}. Someone pressed a key other than [k], or the confirmation timed out."
+        Answer::Runs => format!(
+            "vtium on VT {vt} runs every change of the new configuration already, so it ran no live trial."
+        ),
+        Answer::Reverted => format!(
+            "vtium restored the previous configuration on VT {vt}. Someone pressed a key other than [k]."
+        ),
+        Answer::TimedOut => format!(
+            "vtium restored the previous configuration on VT {vt}. The countdown ended before anyone pressed [k]."
         ),
         Answer::NoCandidate => format!(
             "vtium could not start a live trial on VT {vt}. Either no configuration is staged or someone other than root can modify it. No changes made."
@@ -884,9 +890,6 @@ pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
         ),
         Answer::TrialRunning => {
             format!("A live trial is already running on VT {vt}. Try again when it ends.")
-        }
-        Answer::NoTrial => {
-            format!("No live trial is running on VT {vt}. There is nothing to revert.")
         }
         Answer::NoSupervisor => format!(
             "vtium could not start a live trial on VT {vt}. The new configuration uses a closed policy. Restoring the current open policy requires a restart, and vtium found no supported service manager to restart it."

@@ -2,47 +2,40 @@
 //! the loop's watch on what `apply` prints meanwhile.
 //!
 //! `apply` sends the candidate to the vtium on one VT and waits, with no
-//! limit, until that VT is shown, then counts 10 s for `k` there. The
-//! loop goes on drawing the TUI while it waits: [`Watching`] reads each
-//! line `apply` prints as it comes, hands Save each step of the trial,
-//! and counts the seconds left from `trial shown N` by the loop's clock.
-//! The screen says which VT to switch to, then the seconds left to press
-//! `k` there, and Esc, or Ctrl+C, ends the trial from the TUI while it
-//! runs, as Ctrl-C does at `vtium config install` ([`Watching::stops`]).
-//! Once `apply` ends, Save's last screen says how the trial ended.
+//! limit, until that vtium says how the trial ended. vtium counts the
+//! countdown in its banner on that VT, so Save draws no count of its own.
+//! The loop goes on drawing the TUI while `apply` waits: [`Watching`]
+//! reads each line `apply` prints as it comes and hands Save each step of
+//! the trial. The screen says which VT to switch to, then that `k` there
+//! keeps the new configuration, and Esc, or Ctrl+C, ends the trial from
+//! the TUI while it runs, as Ctrl-C does at `vtium config install`
+//! ([`Watching::stops`]). Once `apply` ends, Save's last screen says how
+//! the trial ended.
 //!
 //! References:
 //! - ADR-1401 D12, its note of 2026-12-03: `apply` says "Switch to VT N"
-//!   and waits until vtium shows the trial, then counts down 10 s; Ctrl-C
-//!   closes its connection, which reverts the trial.
+//!   and waits for the trial's outcome; Ctrl-C closes its connection,
+//!   which reverts the trial.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the
 //!   outcome in vtium-config's own words.
+//! - The UI spec's rules on every screen, rule 5 (docs/design-notes/vtium-config/ui-spec/every-screen.md): vtium counts the countdown, and vtium-config draws none of its own.
 
-use std::time::Instant;
-
-use vtium_config_core::vts::{TRIAL_COUNT, Trial};
+use vtium_config_core::vts::Trial;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 
 use super::{Came, words};
 
-/// The screen while the trial runs: where it stands, and the seconds left
-/// to press `k` once its VT shows it.
+/// The screen while the trial runs: where it stands.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Trying {
     trial: Trial,
-    left: Option<u64>,
 }
 
 impl Trying {
     /// The screen of `trial`, as `apply` last said it stands.
     pub fn new(trial: Trial) -> Trying {
-        let mut trying = Trying {
-            trial: Trial::Nothing,
-            left: None,
-        };
-        trying.step(trial);
-        trying
+        Trying { trial }
     }
 
     /// Where the trial stands.
@@ -50,22 +43,9 @@ impl Trying {
         &self.trial
     }
 
-    /// The trial went on to `trial`. The count of a trial its VT shows
-    /// starts from the whole count.
+    /// The trial went on to `trial`.
     pub fn step(&mut self, trial: Trial) {
-        if let Trial::Shown(_) = trial
-            && !matches!(self.trial, Trial::Shown(_))
-        {
-            self.left = Some(TRIAL_COUNT.as_secs());
-        }
         self.trial = trial;
-    }
-
-    /// `left` seconds are left to press `k`.
-    pub fn count(&mut self, left: u64) {
-        if matches!(self.trial, Trial::Shown(_)) {
-            self.left = Some(left);
-        }
     }
 
     /// The screen's lines.
@@ -76,24 +56,13 @@ impl Trying {
         let mut out = vec![(format!(" {}", words::trying_title(vt)), Role::Heading)];
         match &self.trial {
             Trial::Waiting(_) => {
-                out.push((
-                    format!(" {}", words::trial_switch(vt, TRIAL_COUNT.as_secs())),
-                    Role::Row,
-                ));
+                out.push((format!(" {}", words::trial_switch(vt)), Role::Row));
                 out.push((format!(" {}", words::TRIAL_ESC), Role::Dim));
             }
             Trial::Shown(_) => {
                 out.push((
-                    format!(
-                        " {}",
-                        vtium_config_core::apply::words::trial_shown(vt, TRIAL_COUNT.as_secs())
-                    ),
+                    format!(" {}", vtium_config_core::apply::words::trial_shown(vt)),
                     Role::Row,
-                ));
-                let left = self.left.unwrap_or(TRIAL_COUNT.as_secs());
-                out.push((
-                    format!(" {}", vtium_config_core::apply::words::trial_left(left)),
-                    Role::Warning,
                 ));
                 out.push((format!(" {}", words::TRIAL_ESC), Role::Dim));
             }
@@ -112,15 +81,10 @@ impl Trying {
 }
 
 /// The loop's watch on what `apply` prints while it runs: the step of the
-/// trial each `trial` line names, the seconds left to press `k`, counted
-/// from `trial shown N` by the loop's clock, and whether a key or a
-/// signal ends the trial now.
+/// trial each `trial` line names, and whether a key or a signal ends the
+/// trial now.
 #[derive(Clone, Debug, Default)]
 pub struct Watching {
-    /// When the trial's VT showed it, while its count runs.
-    shown: Option<Instant>,
-    /// The seconds left that Save was last told.
-    left: Option<u64>,
     /// Whether the trial runs: `apply` waits for its VT to be shown, or
     /// for `k` there.
     runs: bool,
@@ -146,39 +110,18 @@ impl Watching {
     }
 
     /// What Save hears of `line`, the next line `apply` printed, or of a
-    /// moment with no line where `line` is `None`, at `now`.
-    pub fn heard(&mut self, line: Option<&str>, now: Instant) -> Vec<Came> {
-        let mut out = Vec::new();
-        if let Some(trial) = line.and_then(Trial::parse) {
-            self.runs = trial.running();
-            match trial {
-                Trial::Shown(_) => {
-                    self.shown = Some(now);
-                    self.left = Some(TRIAL_COUNT.as_secs());
-                }
-                _ => self.shown = None,
-            }
-            out.push(Came::Trial(trial));
-        }
-        if let Some(at) = self.shown {
-            let gone = now.saturating_duration_since(at);
-            let rest = TRIAL_COUNT.saturating_sub(gone);
-            let left = rest
-                .as_secs()
-                .saturating_add(u64::from(rest.subsec_nanos() > 0));
-            if self.left != Some(left) {
-                self.left = Some(left);
-                out.push(Came::Left(left));
-            }
-        }
-        out
+    /// moment with no line where `line` is `None`.
+    pub fn heard(&mut self, line: Option<&str>) -> Vec<Came> {
+        let Some(trial) = line.and_then(Trial::parse) else {
+            return Vec::new();
+        };
+        self.runs = trial.running();
+        vec![Came::Trial(trial)]
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
-
     use super::*;
 
     // Esc, Ctrl+C and the signals that end the TUI end the trial, and k
@@ -189,7 +132,6 @@ mod tests {
     // - ADR-1401 D12, its note of 2026-12-03: Ctrl-C ends the trial, and after `kept`, apply writes `/etc/vtium` and sends `installed`.
     #[test]
     fn a_key_or_a_signal_ends_the_trial_only_while_it_runs() {
-        let now = crate::port::wake::now();
         let esc = Key::ESCAPE;
         let ends = |w: &Watching| {
             [
@@ -202,19 +144,19 @@ mod tests {
         };
         let mut w = Watching::default();
         assert_eq!(ends(&w), [false; 5]);
-        w.heard(Some("checking vtium.conf"), now);
+        w.heard(Some("checking vtium.conf"));
         assert_eq!(ends(&w), [false; 5]);
-        w.heard(Some("trial wait 3"), now);
+        w.heard(Some("trial wait 3"));
         assert_eq!(ends(&w), [true; 5]);
         for key in [Key::char('k'), Key::char('q'), Key::ctrl('d')] {
             assert!(!w.stops(&key), "{key:?}");
         }
         assert!(!w.ends_on(28));
-        w.heard(Some("trial shown 3"), now);
+        w.heard(Some("trial shown 3"));
         assert_eq!(ends(&w), [true; 5]);
-        w.heard(Some("trial kept 3"), now);
+        w.heard(Some("trial kept 3"));
         assert_eq!(ends(&w), [false; 5]);
-        w.heard(Some("wrote\t/etc/vtium/vtium.conf"), now);
+        w.heard(Some("wrote\t/etc/vtium/vtium.conf"));
         assert_eq!(ends(&w), [false; 5]);
     }
 
@@ -248,10 +190,9 @@ mod tests {
         assert_eq!(ends, [Key::ESCAPE, Key::ctrl('c')]);
         let k = keys("k.layer.save-trial");
         assert_eq!(k, [Key::char('k')]);
-        let now = crate::port::wake::now();
         let mut w = Watching::default();
         for line in ["trial wait 3", "trial shown 3"] {
-            w.heard(Some(line), now);
+            w.heard(Some(line));
             for key in &ends {
                 assert!(w.stops(key), "{line}: {key:?}");
             }
@@ -259,44 +200,39 @@ mod tests {
                 assert!(!w.stops(key), "{line}: {key:?}");
             }
         }
-        w.heard(Some("trial kept 3"), now);
+        w.heard(Some("trial kept 3"));
         for key in &ends {
             assert!(!w.stops(key), "after k: {key:?}");
         }
     }
 
-    // Each trial line reaches Save as the step it names, and the count
-    // from `trial shown N` goes down a second at a time by the clock, and
-    // stops once the trial ends.
+    // Each trial line reaches Save as the step it names, and nothing
+    // else does: vtium counts the countdown, so a moment with no line and
+    // a line of seconds left hand Save nothing.
+    //
+    // References:
+    // - The UI spec's rules on every screen, rule 5: vtium-config draws no countdown of its own.
     #[test]
-    fn the_watch_hands_save_each_step_and_counts_the_seconds_down() {
-        let start = crate::port::wake::now();
-        let at = |ms: u64| {
-            start
-                .checked_add(Duration::from_millis(ms))
-                .unwrap_or(start)
-        };
+    fn the_watch_hands_save_each_step_and_no_count() {
         let mut w = Watching::default();
-        assert!(w.heard(Some("checking vtium.conf"), at(0)).is_empty());
+        assert!(w.heard(Some("checking vtium.conf")).is_empty());
         assert_eq!(
-            w.heard(Some("trial wait 3"), at(0)),
+            w.heard(Some("trial wait 3")),
             [Came::Trial(Trial::Waiting(3))]
         );
-        assert!(w.heard(None, at(5000)).is_empty());
+        assert!(w.heard(None).is_empty());
         assert_eq!(
-            w.heard(Some("trial shown 3"), at(6000)),
+            w.heard(Some("trial shown 3")),
             [Came::Trial(Trial::Shown(3))]
         );
-        assert!(w.heard(None, at(6500)).is_empty());
-        assert_eq!(w.heard(None, at(7200)), [Came::Left(9)]);
+        assert!(w.heard(None).is_empty());
+        assert!(w.heard(Some("8 s left to press k.")).is_empty());
         assert_eq!(
-            w.heard(Some("8 s left to press k."), at(8100)),
-            [Came::Left(8)]
+            w.heard(Some("trial timed-out 3")),
+            [Came::Trial(Trial::TimedOut(3))]
         );
-        assert_eq!(
-            w.heard(Some("trial reverted 3"), at(9000)),
-            [Came::Trial(Trial::Reverted(3))]
-        );
-        assert!(w.heard(None, at(10_500)).is_empty());
+        assert!(!w.stops(&Key::ESCAPE), "the trial ended");
+        assert_eq!(w.heard(Some("trial runs 3")), [Came::Trial(Trial::Runs(3))]);
+        assert!(!w.stops(&Key::ESCAPE), "no trial runs");
     }
 }

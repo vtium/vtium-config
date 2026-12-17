@@ -265,35 +265,35 @@ pub struct Outcome {
 /// The first word of each line `apply` prints for the trial.
 const TRIAL: &str = "trial";
 
-/// How long the person has to press `k` once vtium shows the trial: the
-/// length of the font trial. `apply` counts it, and Save's screen counts
-/// it down from `trial shown N`.
-///
-/// References:
-/// - ADR-1401 D12, "The countdown starts when the person can see it": 10 s, the length of the font trial (ADR-1201 D4).
-pub const TRIAL_COUNT: Duration = Duration::from_secs(10);
-
 /// Where the trial of an install stands, or how it ended, as `apply`'s
 /// `trial` lines say: `trial wait N` once it asked the vtium on VT N to
 /// try the install, `trial shown N` once that VT shows the trial and its
-/// count runs, then one of `trial kept N`, `trial reverted N`, `trial
-/// closed N`, `trial stopped N`, `trial refused N ANSWER` and `trial older
-/// N`, or `trial none` where no vtium with a control socket runs.
+/// banner counts down, then one of `trial kept N`, `trial runs N`, `trial
+/// reverted N`, `trial timed-out N`, `trial closed N`, `trial stopped N`,
+/// `trial refused N ANSWER` and `trial older N`, or `trial none` where no
+/// vtium with a control socket runs.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: the trial's steps and its ends.
+/// - The UI spec's rules on every screen, rule 5: the outcomes kept, reverted and timed out, and the install with no trial when the session already runs every change.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Trial {
     /// `apply` asked the vtium on the VT to try the install, and waits
     /// until that VT is shown.
     Waiting(u16),
-    /// The VT shows the trial, and the count to press `k` runs.
+    /// The VT shows the trial, and its banner counts down.
     Shown(u16),
     /// `k` kept the trial, and `apply` writes the files.
     Kept(u16),
-    /// The trial went back: another key, or no key in time, or a file that
-    /// could not be written after `k`. Nothing new runs.
+    /// The VT already runs every change of the install, so vtium tried
+    /// nothing, and the install ran without a trial.
+    Runs(u16),
+    /// The trial went back: another key, or a file that could not be
+    /// written after `k`. Nothing new runs.
     Reverted(u16),
+    /// The banner's countdown ended with no key, and the trial went back.
+    /// Nothing new runs.
+    TimedOut(u16),
     /// The connection to the vtium closed during the trial, which went
     /// back.
     Closed(u16),
@@ -301,7 +301,7 @@ pub enum Trial {
     /// trial went back.
     Stopped(u16),
     /// `k` kept the trial, then a file could not be written, so `apply`
-    /// sent `revert` and the vtium went back.
+    /// closed the trial's connection and the vtium went back.
     NotInstalled(u16),
     /// The vtium refused the trial with the answer.
     Refused(u16, Answer),
@@ -330,7 +330,9 @@ impl Trial {
             ("wait", None) => Trial::Waiting(vt),
             ("shown", None) => Trial::Shown(vt),
             ("kept", None) => Trial::Kept(vt),
+            ("runs", None) => Trial::Runs(vt),
             ("reverted", None) => Trial::Reverted(vt),
+            ("timed-out", None) => Trial::TimedOut(vt),
             ("closed", None) => Trial::Closed(vt),
             ("stopped", None) => Trial::Stopped(vt),
             ("older", None) => Trial::Older(vt),
@@ -362,7 +364,9 @@ impl Trial {
             Trial::Waiting(vt)
             | Trial::Shown(vt)
             | Trial::Kept(vt)
+            | Trial::Runs(vt)
             | Trial::Reverted(vt)
+            | Trial::TimedOut(vt)
             | Trial::Closed(vt)
             | Trial::Stopped(vt)
             | Trial::NotInstalled(vt)
@@ -377,7 +381,11 @@ impl Trial {
     pub fn went_back(&self) -> bool {
         matches!(
             self,
-            Trial::Reverted(_) | Trial::Closed(_) | Trial::Stopped(_) | Trial::NotInstalled(_)
+            Trial::Reverted(_)
+                | Trial::TimedOut(_)
+                | Trial::Closed(_)
+                | Trial::Stopped(_)
+                | Trial::NotInstalled(_)
         )
     }
 
@@ -389,7 +397,9 @@ impl Trial {
         Some(match self {
             Trial::Waiting(_) | Trial::Shown(_) => return None,
             Trial::Kept(vt) => crate::words::trial_said(*vt, &Answer::Kept),
+            Trial::Runs(vt) => words::trial_runs(*vt),
             Trial::Reverted(vt) => crate::words::trial_said(*vt, &Answer::Reverted),
+            Trial::TimedOut(vt) => crate::words::trial_said(*vt, &Answer::TimedOut),
             Trial::Closed(vt) => words::trial_closed(*vt),
             Trial::Stopped(vt) => words::trial_stopped(*vt),
             Trial::NotInstalled(vt) => words::trial_not_installed(*vt),
@@ -633,9 +643,9 @@ fn needs_restart(reload: Option<&Reload>) -> bool {
             | Answer::NotAllowed
             | Answer::TrialRunning
             | Answer::Kept
+            | Answer::Runs
             | Answer::NoCandidate
             | Answer::CandidateInvalid
-            | Answer::NoTrial
             | Answer::NoSupervisor
             | Answer::Reverted
             | Answer::TimedOut

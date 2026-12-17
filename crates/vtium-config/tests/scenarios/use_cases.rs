@@ -596,6 +596,11 @@ type Job = Box<dyn FnOnce(&mut Console) + Send>;
 /// Has the stand-in console reload the vtium.conf at a path: [`Pty::reloader`].
 type Reloader = Box<dyn Fn(&Path) + Send>;
 
+/// What asks the console, from the control socket's thread, whether it
+/// runs every change of the candidate at the first path already, where
+/// the installed vtium.conf is at the second (`Console::runs_already`).
+type RunsCheck = Box<dyn Fn(&Path, &Path) -> bool + Send>;
+
 /// The pty that vtium-config runs on, with the stand-in console on its
 /// master side. The console lives on a thread of its own, which reads
 /// what vtium-config writes and answers it, since vtium-term's terminal
@@ -688,6 +693,31 @@ impl Pty {
         answer
             .recv_timeout(PATIENCE)
             .expect("the console answers within the wait")
+    }
+
+    /// What asks the console from another thread, the control socket's,
+    /// whether it runs every change of a candidate already, and waits for
+    /// its answer.
+    fn runs_check(&self) -> RunsCheck {
+        let jobs = std::sync::Mutex::new(self.jobs.clone());
+        let slave = self.slave.try_clone().expect("the slave");
+        let marking = self.marking.clone();
+        Box::new(move |candidate: &Path, installed: &Path| {
+            let candidate = std::fs::read_to_string(candidate).unwrap_or_default();
+            let installed = std::fs::read_to_string(installed).unwrap_or_default();
+            let (done, answer) = std::sync::mpsc::channel();
+            let job: Job = Box::new(move |c: &mut Console| {
+                let _ = done.send(c.runs_already(&installed, &candidate));
+            });
+            {
+                let _marking = marking.lock().expect("the marks");
+                let sent = jobs.lock().expect("the queue").send(job).is_ok();
+                if !sent || (&slave).write_all(&[0]).is_err() {
+                    return false;
+                }
+            }
+            answer.recv_timeout(PATIENCE).unwrap_or(false)
+        })
     }
 
     /// What has the console reload a vtium.conf from another thread, the
@@ -918,8 +948,8 @@ impl Drop for Tui {
 const VT: u16 = 5;
 
 /// How long the stand-in console's trial waits for a key once its
-/// countdown shows: vtium's own limit, after vtium-config's 10 s.
-const TRIAL_LIMIT: Duration = Duration::from_secs(30);
+/// countdown shows, as vtium counts it.
+const TRIAL_COUNT: Duration = Duration::from_secs(10);
 
 /// How long the runner waits for the console to show a trial that a
 /// Save or an Install started.
@@ -948,19 +978,20 @@ type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
 /// The console follows the real console's rules for the trial:
 ///
 /// - `trial` takes the candidate vtium-config staged in the VT's `trial/`,
-///   or answers `error no-candidate` where it staged no vtium.conf. Its
-///   countdown then shows, and the console answers `ok`.
+///   or answers `error no-candidate` where it staged no vtium.conf. Where
+///   the console runs every change of the candidate already, as after a
+///   confirmed Use, it answers `runs` and tries nothing. Otherwise its
+///   countdown shows, and the console answers `ok`.
 /// - While the countdown shows, a key pressed on the console is the
 ///   person's answer: `k` answers `kept`, and `installed` ends the trial
 ///   with the candidate kept; any other key goes back and answers `error
-///   reverted`. `revert` goes back and answers `ok`, and so does a
-///   connection that closes. A trial with no key for 30 s goes back and
-///   answers `error reverted`.
+///   reverted`. A connection that closes goes back. A trial with no key
+///   for 10 s goes back and answers `error timed-out`.
 /// - `preview`, the live trial of a route, takes the candidate as `trial`
 ///   does and shows the same countdown, and answers once, at its end. `k`
-///   answers `ok`, and the console goes back. Any other key, `revert` and
-///   the end of the count answer `error reverted`.
-/// - `reload` answers `ok`, and `revert` with no trial `error no-trial`.
+///   answers `ok`, and the console goes back. Any other key and the end of
+///   the count answer `error reverted`.
+/// - `reload` answers `ok`.
 /// - The console reloads the candidate once its countdown shows, the
 ///   installed vtium.conf again once a trial goes back, and the installed
 ///   vtium.conf at `reload`, so a key that a reload applies at once takes
@@ -972,6 +1003,9 @@ type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: the trial on the control
 ///   socket, which only a key at the machine keeps.
+/// - The UI spec's rules on every screen, rule 5: vtium counts the
+///   countdown, and answers `runs` where the session already runs every
+///   change.
 /// - ADR-1516 D9: the stand-in console refuses what the real console
 ///   refuses.
 struct Control {
@@ -984,7 +1018,7 @@ impl Control {
     /// The control socket of the stand-in console on the VT whose run
     /// directory is `vt_dir`, the installed vtium.conf being `installed`,
     /// which reloads the console through `reload`.
-    fn open(vt_dir: &Path, installed: &Path, reload: Reloader) -> Control {
+    fn open(vt_dir: &Path, installed: &Path, reload: Reloader, runs: RunsCheck) -> Control {
         use rustix::net::{
             AddressFamily, SocketAddrUnix, SocketFlags, SocketType, bind, listen, socket_with,
             sockopt,
@@ -1024,6 +1058,7 @@ impl Control {
                 staged: &staged,
                 installed: &installed,
                 reload: &reload,
+                runs: &runs,
             };
             while !ended.load(std::sync::atomic::Ordering::Relaxed) {
                 if let Ok(conn) = rustix::net::accept(&socket) {
@@ -1101,6 +1136,7 @@ struct Confs<'a> {
     staged: &'a Path,
     installed: &'a Path,
     reload: &'a Reloader,
+    runs: &'a RunsCheck,
 }
 
 /// Serves one connection to the stand-in console's control socket.
@@ -1126,12 +1162,18 @@ fn serve(
             (files.reload)(files.installed);
             say("ok");
         }
-        "revert" => say("error no-trial"),
         kind @ ("trial" | "preview") => {
             let preview = kind == "preview";
             if !staged.join(CONF_STAGED).is_file() {
                 log(format!("{kind}: no candidate staged"));
                 say("error no-candidate");
+                return;
+            }
+            if !preview && (files.runs)(&staged.join(CONF_STAGED), files.installed) {
+                log(format!(
+                    "{kind}: the console runs the candidate already, so nothing is tried"
+                ));
+                say("runs");
                 return;
             }
             {
@@ -1175,8 +1217,12 @@ fn serve(
                     say("error reverted");
                     break (false, format!("{key} went back"));
                 }
-                if start.elapsed() > TRIAL_LIMIT {
-                    say("error reverted");
+                if start.elapsed() > TRIAL_COUNT {
+                    say(if preview {
+                        "error reverted"
+                    } else {
+                        "error timed-out"
+                    });
                     break (false, "no key came, and the trial went back".to_owned());
                 }
                 match rustix::net::recv(
@@ -1190,19 +1236,14 @@ fn serve(
                             "the connection closed, and the trial went back".to_owned(),
                         );
                     }
-                    Ok(_) => match heard(conn, stop).as_deref() {
-                        Some("revert") => {
-                            say(if preview { "error reverted" } else { "ok" });
-                            break (false, "revert went back".to_owned());
-                        }
-                        other => {
-                            say("error unknown-request");
-                            break (
-                                false,
-                                format!("{other:?} came during the trial, which went back"),
-                            );
-                        }
-                    },
+                    Ok(_) => {
+                        let other = heard(conn, stop);
+                        say("error unknown-request");
+                        break (
+                            false,
+                            format!("{other:?} came during the trial, which went back"),
+                        );
+                    }
                     Err(_) if stop.load(std::sync::atomic::Ordering::Relaxed) => {
                         break (false, "the case ended during the trial".to_owned());
                     }
@@ -1758,7 +1799,12 @@ fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
             .map_err(|e| format!("the draft's text: {}", e.text()))?;
     }
     let pty = Pty::open(&m.etc, &plan.head, plan.terminal);
-    let control = Control::open(&m.vt_dir(), &m.etc.join("vtium.conf"), pty.reloader());
+    let control = Control::open(
+        &m.vt_dir(),
+        &m.etc.join("vtium.conf"),
+        pty.reloader(),
+        pty.runs_check(),
+    );
     let start = (m.files(), pty.with(|c| c.facts()));
     let mut run = Run {
         plan: &plan,

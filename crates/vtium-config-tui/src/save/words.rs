@@ -511,11 +511,11 @@ pub fn trying_title(vt: u16) -> String {
 }
 
 /// Save's line while `apply` waits for VT `vt` to be shown, so the trial
-/// there can start, with `seconds` to press k once it is: `vtium config
-/// install` says the same, with Ctrl-C for [`TRIAL_ESC`].
-pub fn trial_switch(vt: u16, seconds: u64) -> String {
+/// there can start: `vtium config install` says the same, with Ctrl-C for
+/// [`TRIAL_ESC`].
+pub fn trial_switch(vt: u16) -> String {
     format!(
-        "Switch to VT {vt} for the live trial. You have {seconds} s to press [k] once VT {vt} is on screen."
+        "Switch to VT {vt} for the live trial. Press [k] there before the banner's countdown ends."
     )
 }
 

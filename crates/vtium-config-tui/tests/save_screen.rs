@@ -523,8 +523,7 @@ fn went_back_said() -> String {
         "trial wait 3".to_owned(),
         apply::trial_switch(3),
         "trial shown 3".to_owned(),
-        apply::trial_shown(3, 10),
-        apply::trial_left(1),
+        apply::trial_shown(3),
         "trial reverted 3".to_owned(),
         "vtium-config: The vtium on VT 3 went back.".to_owned(),
         apply::NOTHING_INSTALLED.to_owned(),
@@ -533,17 +532,18 @@ fn went_back_said() -> String {
 }
 
 /// Save's screen follows the trial `apply` runs before it writes: which
-/// VT to switch to while it waits, the seconds left to press k once that
-/// VT shows it, and Esc that ends it. A trial that went back saves
+/// VT to switch to while it waits, that k there keeps the configuration
+/// once that VT shows it, with no count of its own, and Esc that ends it. A trial that went back saves
 /// nothing, says so in the words `vtium config install` prints, and the
 /// document keeps its changes, unsaved; one that k kept says so beside
 /// the save. The trial screen is the key table's node `any.save.trial`.
 ///
 /// References:
-/// - ADR-1401 D12, its note of 2026-12-03: "Switch to VT N", the count, and a trial that goes back installs nothing.
+/// - ADR-1401 D12, its note of 2026-12-03: "Switch to VT N", and a trial that goes back installs nothing.
+/// - The UI spec's rules on every screen, rule 5: vtium counts the countdown, and vtium-config draws none of its own.
 #[test]
 fn save_s_screen_follows_the_trial_and_a_trial_that_went_back_saves_nothing() {
-    use vtium_config_core::vts::{TRIAL_COUNT, Trial};
+    use vtium_config_core::vts::Trial;
     use vtium_settings::control::Answer;
     for size in SIZES {
         let (mut app, ..) = app(Machine::Map, size);
@@ -560,28 +560,23 @@ fn save_s_screen_follows_the_trial_and_a_trial_that_went_back_saves_nothing() {
         let screen = words_on(&app);
         for line in [
             words::trying_title(3),
-            words::trial_switch(3, TRIAL_COUNT.as_secs()),
+            words::trial_switch(3),
             words::TRIAL_ESC.to_owned(),
         ] {
             assert!(screen.contains(&line), "{line}\n{}", text(&app));
         }
         rows_fit(&draw(&app), "the trial's wait");
-        // the VT shows the trial: the count runs
+        // the VT shows the trial: vtium's banner counts there, and Save
+        // shows no seconds of its own
         app.event(Event::Save(Came::Trial(Trial::Shown(3))));
         let screen = words_on(&app);
         assert!(
-            screen.contains(&vtium_config_core::apply::words::trial_shown(3, 10)),
+            screen.contains(&vtium_config_core::apply::words::trial_shown(3)),
             "{}",
             text(&app)
         );
-        assert!(screen.contains("10 s left to press k."), "{}", text(&app));
-        app.event(Event::Save(Came::Left(4)));
-        assert!(
-            words_on(&app).contains("4 s left to press k."),
-            "{}",
-            text(&app)
-        );
-        rows_fit(&draw(&app), "the trial's count");
+        assert!(!screen.contains(" s left"), "{}", text(&app));
+        rows_fit(&draw(&app), "the trial's banner");
         // the trial went back: nothing is saved, and the changes stay
         app.event(Event::Save(Came::Saved(Err(went_back_said()))));
         assert_eq!(app.node(), "any.save.done");

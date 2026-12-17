@@ -549,7 +549,7 @@ pub(super) fn apply(
             running.end();
             added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
         } else {
-            match running.run(super::trial::COUNT, out) {
+            match running.run(out) {
                 // a file changed in another editor while the trial ran is
                 // never written over: vtium goes back, and the install
                 // ends as a refused one does
@@ -562,7 +562,7 @@ pub(super) fn apply(
                     }
                     None => trial = Some(running),
                 },
-                Ran::Older => running.end(),
+                Ran::Untried => running.end(),
                 Ran::Ended(why) => {
                     running.end();
                     added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);

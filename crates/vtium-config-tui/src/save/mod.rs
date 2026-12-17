@@ -132,9 +132,6 @@ pub enum Came {
     /// While the privileged step runs, `apply` said the trial went on to
     /// this step.
     Trial(vtium_config_core::vts::Trial),
-    /// While the trial's VT shows it, this many seconds are left to press
-    /// `k` there.
-    Left(u64),
 }
 
 /// The trial screen's node of the interface tree, whose keys the loop
@@ -488,15 +485,6 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool
             return saved(done, shared, nav, scratch);
         }
         Came::Trial(trial) => tried(trial, nav),
-        Came::Left(left) => {
-            if let Some(Save {
-                screen: Screen::Trial(t),
-                ..
-            }) = top(nav)
-            {
-                t.count(left);
-            }
-        }
     }
     Vec::new()
 }
