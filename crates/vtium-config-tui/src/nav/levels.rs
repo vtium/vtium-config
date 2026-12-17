@@ -98,18 +98,18 @@ pub fn saves_from(node: &str) -> bool {
 pub const HISTORY: &str = "ctrl-r.view";
 
 /// Whether Ctrl+R on the node `node` opens History through [`HISTORY`]:
-/// every tab, level and sheet where Ctrl+S opens Save's review, and
-/// Save's own screens and the places with a row of their own for Ctrl+S
-/// too, since none of them has a row for Ctrl+R. A question, a menu, a
-/// value being typed, the screen below the minimum size and the levels
-/// that take every key do not.
+/// every tab, level and sheet where Ctrl+S opens Save's review, and the
+/// places with a row of their own for Ctrl+S too, since none has a row
+/// for Ctrl+R. A question, a menu, a value being typed, the screen below
+/// the minimum size, Save's own screens and the levels that take every
+/// key do not.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
 ///   putting back 1: History has a key that works from every screen.
 pub fn history_from(node: &str) -> bool {
     let place = matches!(kind(node), Kind::View | Kind::Layer) || node == "any.find";
-    place && !TAKES_EVERY_KEY.contains(&node)
+    place && !node.starts_with("any.save") && !TAKES_EVERY_KEY.contains(&node)
 }
 
 /// The levels that take every key themselves: Use's countdown, and the

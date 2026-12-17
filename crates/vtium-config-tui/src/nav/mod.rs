@@ -262,8 +262,8 @@ impl Nav {
         if *key == Key::ctrl('s') && levels::saves_from(node) {
             return self.row(levels::SAVE, key, here);
         }
-        // Ctrl+R opens History from the same places, and from Save's own
-        // screens, over whatever is open there
+        // Ctrl+R opens History from the same places, over whatever is
+        // open there
         if *key == Key::ctrl('r') && levels::history_from(node) {
             return self.open_history(here);
         }
