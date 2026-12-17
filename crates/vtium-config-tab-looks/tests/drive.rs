@@ -342,6 +342,58 @@ fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     assert_eq!(c.count(), 2 + vtium_config_tab_looks::sizes::USUAL.len());
 }
 
+/// `>` and `<` on a card open the next and the previous look's card, the
+/// built-in looks included, on the same line, and change nothing. Past
+/// either end the card stays, and Esc goes back to the list with the
+/// look the card shows highlighted.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 3: a look's card offers keys for the next and previous look.
+#[test]
+fn the_card_s_keys_open_the_next_and_the_previous_look() {
+    for (machine, build) in machines() {
+        let shared = build();
+        let looks: Vec<String> = list::items(&shared)
+            .into_iter()
+            .filter_map(|i| match i {
+                Item::Look(n) => Some(n),
+                _ => None,
+            })
+            .collect();
+        let mut tab = card_on(&shared, 3);
+        let first = shown_look(&tab, &shared).name;
+        let at = looks.iter().position(|n| *n == first).unwrap();
+        assert!(at > 0, "{machine}: a built-in look comes before {first}");
+        assert!(act(&mut tab, &shared, "previous.layer.look").is_empty());
+        let card = tab.card().unwrap();
+        assert_eq!(card.name, looks[at - 1], "{machine}");
+        assert_eq!(card.row, 3, "{machine}");
+        assert_eq!(tab.node(), "looks.look", "{machine}");
+        assert!(act(&mut tab, &shared, "next.layer.look").is_empty());
+        assert_eq!(tab.card().unwrap().name, first, "{machine}");
+        // past the last look the card stays
+        for _ in at..looks.len() {
+            act(&mut tab, &shared, "next.layer.look");
+        }
+        assert_eq!(
+            tab.card().unwrap().name,
+            *looks.last().unwrap(),
+            "{machine}"
+        );
+        // and past the first
+        for _ in 0..=looks.len() {
+            act(&mut tab, &shared, "previous.layer.look");
+        }
+        assert_eq!(tab.card().unwrap().name, looks[0], "{machine}");
+        act(&mut tab, &shared, "esc.layer.look");
+        assert_eq!(
+            tab.highlighted(&shared),
+            Some(Item::Look(looks[0].clone())),
+            "{machine}"
+        );
+    }
+}
+
 /// The bar names what `[n]` makes in the list: a new look on a look, and
 /// a new font set on a font set. On a color scheme the row's own label
 /// stands.

@@ -38,7 +38,7 @@ at big's card
 check field "Pointer theme" shows "vtium's own pictures, from vtium.conf"
 
 When
-4. Press > for next look.
+4. Press > for next.
 note small comes after big in the list, so [>] opens small's card in place of big's.
 Then
 at small's card
@@ -52,9 +52,8 @@ Then
 at small's theme from vtium.conf
 check field "Pointer theme" shows "vtium's own pictures, from vtium.conf"
 check draft lacks "pointer-theme"
-check screen shows "[<] Previous look"
 check the screen matches its baseline
-look-for small's card, with its pointer theme from vtium.conf, and the bar offering [>] for the next look and [<] for the previous one.
+look-for small's card, with its pointer theme from vtium.conf, and the bar offering [>] Next for the next look and [<] Previous for the look before.
 
 When
 6. Press Ctrl-S to save.
