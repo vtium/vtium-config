@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 19 to 42 of 42  [PgUp] [PgDn]                                
+ Help                │ Commands  lines 21 to 44 of 44  [PgUp] [PgDn]                                
                      │                                                                              
   Fonts              │   draft          list, create, switch between, rename, or delete drafts      
   Effects            │   history        list snapshots of vtium.conf from previous installations    
@@ -63,11 +63,11 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 19 to 37 of 57  [PgUp] [PgDn]               
+ Help             │ Commands  lines 21 to 39 of 59  [PgUp] [PgDn]               
                   │                                                             
-  Fonts           │ Display groups, rules and looks:                            
-  Effects         │   rule           add, change, move or delete a rule         
-  Looks           │   display-group  add, change or delete a display group      
+  Fonts           │   display-group  add, change or delete a display group      
+  Effects         │   route          add, change, remove or try a route         
+  Looks           │   label          give a display or an input device a label  
   Flow            │   look           add, change or delete a look               
   Settings        │ Drafts and snapshots:                                       
   Help            │   draft          list, create, switch between, rename, or   
@@ -91,7 +91,7 @@
 ................................................................................
 .bbbb...............bbbbbbbb........................bbbbbbbbbbbbb...............
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 19 to 42 of 42  [PgUp] [PgDn]                                
+ Help                │ Commands  lines 21 to 44 of 44  [PgUp] [PgDn]                                
                      │                                                                              
   Fonts              │   draft          list, create, switch between, rename, or delete drafts      
   Effects            │   history        list snapshots of vtium.conf from previous installations    
@@ -177,11 +177,11 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 19 to 37 of 57  [PgUp] [PgDn]               
+ Help             │ Commands  lines 21 to 39 of 59  [PgUp] [PgDn]               
                   │                                                             
-  Fonts           │ Display groups, rules and looks:                            
-  Effects         │   rule           add, change, move or delete a rule         
-  Looks           │   display-group  add, change or delete a display group      
+  Fonts           │   display-group  add, change or delete a display group      
+  Effects         │   route          add, change, remove or try a route         
+  Looks           │   label          give a display or an input device a label  
   Flow            │   look           add, change or delete a look               
   Settings        │ Drafts and snapshots:                                       
   Help            │   draft          list, create, switch between, rename, or   
@@ -205,7 +205,7 @@
 ................................................................................
 .bbbb...............bbbbbbbb........................bbbbbbbbbbbbb...............
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
