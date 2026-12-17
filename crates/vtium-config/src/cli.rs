@@ -572,13 +572,6 @@ impl Cli<'_> {
                 crate::commands::new(rest, &o.paths(), &o.devices(), self.out, self.err)
             }
             Command::Preview => crate::preview::command(rest, &o.paths(), self.out, self.err),
-            Command::UseFrit => match o.paths().frits {
-                Ok(frits) => crate::switch::command(rest, &frits, self.out, self.err),
-                Err(why) => {
-                    let _ = writeln!(self.err, "{}", words::says(&why));
-                    1
-                }
-            },
             Command::Apply => {
                 let paths = o.paths();
                 crate::apply::command(rest, &paths.targets(), &paths.helper, self.out, self.err)
@@ -807,6 +800,7 @@ mod tests {
             "look.copy",
         ),
         ("look rm NAME [--force]", "look rm big --force", "look.rm"),
+        ("look use NAME", "look use big", "look.use"),
         ("draft list", "draft list", "draft.list"),
         (
             "draft new [NAME] [--from installed|empty|DRAFT]",
@@ -957,7 +951,6 @@ mod tests {
             "preview a.ttf --size 12",
             "preview",
         ),
-        ("use-frit NAME", "use-frit F", "use-frit"),
         ("apply DIR", "apply /tmp/d", "apply"),
         ("activate-shipped", "activate-shipped", "activate-shipped"),
         (

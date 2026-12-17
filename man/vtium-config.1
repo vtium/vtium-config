@@ -630,9 +630,9 @@ See also: flow, route
 .SS look
 \fBvtium\-config\fR \fBlook\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
-Add, change or delete a look.
+Add, change, delete or use a look.
 .PP
-Adds, changes or deletes a [look NAME] section in the draft. A look is what a display group draws with: its font set, size and other font settings, its color scheme, and its vtlook. A vtlook is a file of frame filters. A setting that a look leaves out comes from the top of vtium.conf.
+Adds, changes or deletes a [look NAME] section in the draft, or uses a look on the vtium console that you type in. A look is what a display group draws with: its font set, size and other font settings, its color scheme, and its vtlook. A vtlook is a file of frame filters. A setting that a look leaves out comes from the top of vtium.conf.
 .PP
 For example:
 .PP
@@ -879,6 +879,25 @@ vtium\-config look rm big \-\-force
 In the TUI: [r] Remove, on the Looks tab
 .PP
 See also: look add, display-group set
+.SS "look use"
+\fBvtium\-config\fR \fBlook\fR \fBuse\fR \fINAME\fR
+.PP
+Use a look on this vtium console.
+.PP
+Uses the look NAME on the vtium console that you type in, as the Looks tab's [u] does. vtium's banner then counts down across the top of the display. k in the banner keeps the look until you log out of the VT. The draft then gives the look to the console's display group, as a change that is not saved. Any other key, or the end of the countdown, puts the console back, and the draft does not change. look use needs no root. It exits 0 once you keep the look, and 1 otherwise.
+.TP
+\fINAME\fR
+the look's name in the draft
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config look use big
+.fi
+.RE
+.PP
+See also: look set, install
 .SS draft
 \fBvtium\-config\fR \fBdraft\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
@@ -1841,26 +1860,7 @@ vtium\-config preview unifont \-\-size 16
 .fi
 .RE
 .PP
-See also: fonts, use-frit, new-frit
-.SS use\-frit
-\fBvtium\-config\fR \fBuse\-frit\fR \fINAME\fR
-.PP
-Switch this vtium console to a font set or built-in font.
-.PP
-Switches the vtium console that you type in to the font set or built-in font NAME, until this session ends. vtium-config checks NAME first, then checks that this terminal is a vtium console. If this terminal is not a vtium console, vtium-config sends nothing. use-frit fails and says why when NAME is neither a font set nor a built-in font.
-.TP
-\fINAME\fR
-a font set or built-in font name listed by vtium-config fonts
-.PP
-For example:
-.PP
-.RS 4
-.nf
-vtium\-config use\-frit unifont
-.fi
-.RE
-.PP
-See also: preview, look set
+See also: fonts, look use, new-frit
 .SS apply
 \fBvtium\-config\fR \fBapply\fR \fIDIR\fR
 .PP

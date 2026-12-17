@@ -26,7 +26,8 @@
 //! vtium reports that the trial went back, timed out or was refused, the
 //! client takes its change back.
 //!
-//! The TUI's `u` runs Use through three steps on the shared state. [`ask`] judges
+//! The TUI's `u` and `vtium-config look use NAME` ([`command`]) run Use
+//! through the same three steps on the shared state. [`ask`] judges
 //! whether the console can draw the look ([`guard`]), makes the request
 //! and the change, and gives the [`Trying`] that stands for the trial.
 //! [`Trying::hear`] reads each answer to the trial's query, and says
@@ -42,6 +43,7 @@
 //! - ADR-1403 D5: a look's keys sit over the top level's.
 //! - ADR-1204 D16: `vt-console` and `builtin` name a font of their own, which wins over the top level's `font-name`.
 
+pub mod command;
 pub mod guard;
 pub mod words;
 

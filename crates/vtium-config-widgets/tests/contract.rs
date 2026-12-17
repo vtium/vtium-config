@@ -1311,7 +1311,6 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
             "deactivate",
             "active",
             "preview",
-            "use-frit",
             "apply",
             "report",
             "update",

@@ -1041,12 +1041,13 @@ impl Command<'_, '_> {
         self.route_write(&args, &name, &text, &edits, &said)
     }
 
-    /// `look add`, `look set`, `look copy` and `look rm`. `look copy`
-    /// makes the copy through [`crate::look::copy`], the code `c` on the
-    /// Looks tab runs, and `look set --unset KEY` clears each key it names
-    /// through [`crate::look::unset`], the change of the first choice of
-    /// the key's line on the look's card. `look set` refuses a key that it
-    /// is asked both to set and to unset, exit 2.
+    /// `look add`, `look set`, `look copy`, `look rm` and `look use`.
+    /// `look copy` makes the copy through [`crate::look::copy`], the code
+    /// `c` on the Looks tab runs, and `look set --unset KEY` clears each
+    /// key it names through [`crate::look::unset`], the change of the
+    /// first choice of the key's line on the look's card. `look set`
+    /// refuses a key that it is asked both to set and to unset, exit 2.
+    /// `look use` is the Looks tab's `u` ([`crate::using::command`]).
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -1117,6 +1118,13 @@ impl Command<'_, '_> {
                 };
                 let force = args.has("--force");
                 self.change(&args, |t| ops::look_rm(t, name, force))
+            }
+            "use" => {
+                let args = Args::parse(rest, &[], &[])?;
+                let [name] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::LOOK_USE_TAKES.to_owned()));
+                };
+                crate::using::command::run(self.session, self.devices, name, self.out)
             }
             other => Err(Fail::Usage(words::look_not(other))),
         }

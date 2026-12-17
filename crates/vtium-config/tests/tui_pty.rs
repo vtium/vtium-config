@@ -1119,57 +1119,89 @@ mod look_picture {
     }
 }
 
-/// `vtium-config use-frit NAME` on the pty, as its controlling terminal.
-fn set(name: &str, kind: Kind) -> (i32, String, Vec<String>) {
+/// `vtium-config look use eight` on the pty, as its controlling
+/// terminal, with [`LOOKS`] as the installed vtium.conf. Where the trial
+/// of the look runs, `banner` is the key pressed in vtium's banner. Gives
+/// the exit status, what the command printed on both outputs, and the
+/// bytes it wrote to the console.
+fn look_use(name: &str, kind: Kind, banner: &str) -> (i32, String, Vec<u8>) {
     let (master, slave) = pair(80, 25);
-    let label = match kind {
-        Kind::Vtium { ops: true } => "vtium",
-        Kind::Vtium { ops: false } => "ops-off",
-        Kind::Da1Only => "da1",
-        #[cfg(feature = "kitty-check")]
-        Kind::Pictures => "pictures",
-    };
-    let (root, fonts) = fixture(&format!("set-{name}-{label}"));
+    let root = system_fixture(&format!("look-use-{name}"));
+    std::fs::write(system(&root).1.join("vtium.conf"), LOOKS).expect("vtium.conf");
     let c = Console::start(master, 80, 25, kind, TAKES);
-    let out = home::command("setsid")
+    let child = home::command("setsid")
         .arg("--ctty")
         .arg(env!("CARGO_BIN_EXE_vtium-config"))
-        .arg("--frits")
-        .arg(&fonts)
-        .args(["use-frit", name])
+        .arg("--sys")
+        .arg(root.join("sys"))
+        .arg("--udev-data")
+        .arg(root.join("udev/data"))
+        .args(["look", "use", "eight"])
         .envs([system(&root)])
+        .env("XDG_STATE_HOME", root.join("state"))
+        .env("XDG_CONFIG_HOME", root.join("config"))
         .stdin(Stdio::from(
             slave.as_fd().try_clone_to_owned().expect("dup"),
         ))
-        .output()
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
         .expect("setsid runs");
+    if kind != Kind::Da1Only {
+        c.banner(banner);
+    }
+    let out = child.wait_with_output().expect("look use ends");
     c.drained(&slave);
-    // a vtium console gets the switch and its query, and DA1 after them
-    let queries = usize::from(kind != Kind::Da1Only);
-    each_batch_ends_with_da1(&c.written(), queries);
+    let said = [out.stdout, out.stderr].concat();
     (
         out.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        c.switches(),
+        String::from_utf8_lossy(&said).into_owned(),
+        c.written(),
     )
 }
 
+// look use asks vtium for the trial of the look as u does, and k in
+// vtium's banner keeps it: the command names the change, in the TUI's
+// words, and says that it is not saved.
+//
+// References:
+// - The UI spec's rules on every screen, rule 9: Use's command runs the code that u runs.
 #[test]
-fn set_switches_a_vtium_console() {
-    let (status, out, switches) = set("tiny5", Kind::Vtium { ops: true });
-    assert_eq!((status, out.as_str()), (0, "set\ttiny5\n"));
-    assert_eq!(switches, ["tiny5"]);
+fn look_use_keeps_the_look_once_k_answers_vtium_s_banner() {
+    let (status, said, written) = look_use("kept", Kind::Vtium { ops: true }, "k");
+    assert_eq!(status, 0, "{said}");
+    assert!(said.contains("changed to eight."), "{said}");
+    assert!(
+        said.contains(vtium_config_core::using::words::KEPT_NOT_SAVED),
+        "{said}"
+    );
+    assert!(
+        String::from_utf8_lossy(&written).contains("\x1b]50;trial:look:"),
+        "the request went to the console"
+    );
 }
 
+// Any other key in vtium's banner puts the console back: the command
+// says so in the TUI's words, and exits 1.
 #[test]
-fn set_sends_nothing_to_a_terminal_that_is_not_vtium() {
-    let (status, out, switches) = set("tiny5", Kind::Da1Only);
-    assert_eq!(status, 1, "{out}");
+fn look_use_says_the_console_went_back_after_another_key() {
+    let (status, said, _) = look_use("back", Kind::Vtium { ops: false }, "x");
+    assert_eq!(status, 1, "{said}");
+    assert!(said.contains("The console went back."), "{said}");
+}
+
+// A terminal that does not name vtium gets the question of what it is,
+// and nothing more: no request for the trial of a look.
+#[test]
+fn look_use_sends_nothing_to_a_terminal_that_is_not_vtium() {
+    let (status, said, written) = look_use("da1", Kind::Da1Only, "k");
+    assert_eq!(status, 1, "{said}");
+    let off = vtium_config_core::using::words::off(Live::NotVtium).expect("Use is off");
+    assert!(said.contains(&off.line), "{said}");
     assert!(
-        out.contains(&vtium_config_core::words::use_frit_not_a_console("tiny5")),
-        "{out}"
+        !String::from_utf8_lossy(&written).contains("\x1b]50;"),
+        "no OSC 50 went to the terminal"
     );
-    assert_eq!(switches, Vec::<String>::new());
 }
 
 /// Spawns the TUI on `slave` with `options` before its own.

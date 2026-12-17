@@ -1,7 +1,7 @@
 //! The words of Use of a look, which the TUI's message line says: the
 //! change that gives the look to the console's display group, and each
 //! outcome that vtium reports, and its refusals and offers of Save
-//! first.
+//! first. `vtium-config look use` says the same words.
 
 use crate::ui::Message;
 
@@ -198,3 +198,12 @@ pub fn font_untrusted(look: &str, font: &str, check: &str, own: bool) -> Message
     }
 }
 
+/// What `vtium-config look use` says under the change once the person
+/// kept the look: the change waits in the draft until an install.
+pub const KEPT_NOT_SAVED: &str = "The change is not saved yet. vtium-config install saves it.";
+
+/// Why `vtium-config look use` cannot ask: it has no terminal of its own
+/// to write the request to, for the reason `e`.
+pub fn needs_console(e: impl std::fmt::Display) -> String {
+    format!("look use must run on a vtium console: /dev/tty: {e}")
+}

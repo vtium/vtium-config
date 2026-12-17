@@ -57,7 +57,6 @@ pub enum Command {
     Deactivate,
     Active,
     Preview,
-    UseFrit,
     Apply,
     Report,
     ActivateShipped,
@@ -70,7 +69,7 @@ impl Command {
     /// `update` comes last: the old TUI's screen for a terminal that is too
     /// small lists the commands in this order, as far as its rows reach,
     /// and its snapshots stay as they are until the rebuilt TUI replaces it.
-    pub const ALL: [Command; 37] = [
+    pub const ALL: [Command; 36] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -101,7 +100,6 @@ impl Command {
         Command::Deactivate,
         Command::Active,
         Command::Preview,
-        Command::UseFrit,
         Command::Apply,
         Command::Report,
         Command::Update,
@@ -144,7 +142,6 @@ impl Command {
             Command::EditFrit => "edit-frit",
             Command::Scheme => "scheme",
             Command::Preview => "preview",
-            Command::UseFrit => "use-frit",
             Command::Apply => "apply",
             Command::Report => "report",
             Command::ActivateShipped => "activate-shipped",

@@ -65,13 +65,16 @@ pub const HEAD_ACTIVE_NOT_YET: &str =
     "display-group active does not work yet: vtium has no way to receive the request";
 
 /// `look`'s usage error with no subcommand.
-pub const LOOK_TAKES: &str = "look takes add, set, copy or rm";
+pub const LOOK_TAKES: &str = "look takes add, set, copy, rm or use";
 
 /// `look add`'s usage error.
 pub const LOOK_ADD_TAKES: &str = "look add requires NAME";
 
 /// `look set`'s usage error without a look's name.
 pub const LOOK_SET_TAKES: &str = "look set requires NAME and the settings to change";
+
+/// `look use`'s usage error.
+pub const LOOK_USE_TAKES: &str = "look use requires NAME";
 
 /// `look set`'s usage error without a setting to change.
 pub const LOOK_SET_NEEDS: &str = "look set requires at least one setting to change or unset";
@@ -386,7 +389,7 @@ pub fn old_command(old: &str, new: &str) -> String {
 
 /// `look`'s usage error for a subcommand it does not take.
 pub fn look_not(sub: &str) -> String {
-    format!("look takes add, set, copy or rm, not {sub}")
+    format!("look takes add, set, copy, rm or use, not {sub}")
 }
 
 /// Why `draft new` refuses `name` as a draft's name.

@@ -33,7 +33,7 @@ pub fn runs(id: &str) -> Option<Command> {
         }
         "route.add" | "route.set" | "route.rm" | "route.use" => Command::Route,
         "label" => Command::Label,
-        "look.add" | "look.set" | "look.copy" | "look.rm" => Command::Look,
+        "look.add" | "look.set" | "look.copy" | "look.rm" | "look.use" => Command::Look,
         "draft.list" | "draft.new" | "draft.switch" | "draft.rename" | "draft.rm" => Command::Draft,
         "history" => Command::History,
         "restore" => Command::Restore,
@@ -62,7 +62,6 @@ pub fn runs(id: &str) -> Option<Command> {
         "deactivate" => Command::Deactivate,
         "active" => Command::Active,
         "preview" => Command::Preview,
-        "use-frit" => Command::UseFrit,
         "apply" => Command::Apply,
         "report" => Command::Report,
         "update" => Command::Update,
