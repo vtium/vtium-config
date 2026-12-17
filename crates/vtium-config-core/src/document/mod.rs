@@ -433,6 +433,10 @@ impl Document {
     }
 }
 
+/// The most lines of vtium.conf that the name of a command's step names
+/// one by one ([`Content::changes_from`]).
+const NAMED_LINES_MAX: usize = 3;
+
 /// The name of each line of `lines`, the lines of vtium.conf that differ
 /// in `text` from a text before it, with the section of `text` it sits
 /// in: as the question before quitting names a line not saved.
@@ -482,9 +486,28 @@ impl Content {
     /// that a command made without naming it: each line of vtium.conf that
     /// differs, with its section, then each font set, color scheme and
     /// resource that the draft changes in another way than before, in the
-    /// words the question before quitting names a change with.
-    pub fn changes_from(&self, before: &Content) -> Vec<String> {
-        let lines = crate::draft::changes(&before.text, &self.text);
+    /// words the question before quitting names a change with. A blank
+    /// line or a comment is no change a person reads a name for. `None`
+    /// where a section's first line differs, or more than three other
+    /// lines do: the change is then better named by the command that made
+    /// it ([`words::command_change`]).
+    pub fn changes_from(&self, before: &Content) -> Option<Vec<String>> {
+        let lines: Vec<crate::draft::Change> = crate::draft::changes(&before.text, &self.text)
+            .into_iter()
+            .filter(|change| {
+                let line = change.new.as_deref().or(change.old.as_deref());
+                let line = line.unwrap_or_default().trim();
+                !line.is_empty() && !line.starts_with('#')
+            })
+            .collect();
+        let section = |line: &Option<String>| {
+            line.as_deref()
+                .is_some_and(|l| l.trim().starts_with('[') && l.trim().ends_with(']'))
+        };
+        if lines.len() > NAMED_LINES_MAX || lines.iter().any(|c| section(&c.new) || section(&c.old))
+        {
+            return None;
+        }
         let mut out = line_names(&self.text, &lines);
         let kinds = [
             (
@@ -552,7 +575,7 @@ impl Content {
                 (None, None) => {}
             }
         }
-        out
+        Some(out)
     }
 
     /// This content with `edit` made, or why the edit cannot be made.

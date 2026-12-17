@@ -1853,6 +1853,42 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
     assert_eq!(f.draft(), looks);
 }
 
+/// The step of a command that rewrites the whole draft has the name the
+/// TUI gives that change, `revert` the name of Revert to saved. A command
+/// that adds or removes a section, or changes more than a few lines, is
+/// named by its own words, and no step is named for a blank line or a
+/// comment.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` says what it took back in the TUI's words.
+#[test]
+fn undo_names_the_step_of_a_command_that_rewrites_the_draft() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo-names");
+    f.desk();
+    let said = |args: &[&str]| {
+        ok(&f, args);
+        ok(&f, &["undo"]).out
+    };
+    ok(&f, &["set", "font-size", "14"]);
+    assert_eq!(
+        said(&["revert"]),
+        format!(
+            "{}\n",
+            dw::undid_command(vtium_config_core::versions::words::REVERT)
+        )
+    );
+    assert_eq!(
+        said(&["new"]),
+        format!("{}\n", dw::undid_command(fw::NEW_FROM_DEFAULTS))
+    );
+    assert_eq!(
+        said(&["look", "add", "a"]),
+        format!("{}\n", dw::undid_command(&dw::command_change("look add a")))
+    );
+    assert!(f.draft().starts_with("font-size=14\n"), "{}", f.draft());
+}
+
 /// A dry run installs nothing, so it keeps the undo steps: `--dry-run
 /// --install` and `restore N --apply --dry-run` leave the step before them
 /// for `undo` to take back.

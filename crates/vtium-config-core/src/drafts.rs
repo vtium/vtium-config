@@ -535,13 +535,6 @@ impl Session<'_> {
         self.store.set_batch_changes(name, &changes)
     }
 
-    /// Drops the draft `name`'s changes to the active resources, as
-    /// `revert` and `new` do: the draft then installs none.
-    pub fn drop_batch(&self, name: &str) -> Result<(), Fail> {
-        self.store
-            .set_batch_changes(name, &crate::batch::Changes::default())
-    }
-
     /// The draft `name`'s font set changes against the frits installed in
     /// the frits' directory, as [`frit_changes`] counts them.
     pub fn frit_changes(&self, name: &str) -> Result<(Vec<FritChange>, Vec<String>), Fail> {

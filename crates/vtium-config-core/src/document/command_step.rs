@@ -4,7 +4,8 @@
 //! command that changes the draft through [`super::Documents`] records its
 //! own step, named in the TUI's words. For every other command,
 //! [`Before`] reads the draft before the command runs and records what
-//! the command changed as one step once it ends, named for what changed.
+//! the command changed as one step once it ends, named for what changed,
+//! or for the command where that is more than a few lines.
 //!
 //! An install ends the steps: the draft is then the installed file, and
 //! the steps kept before it would take back what is installed now, so
@@ -99,11 +100,9 @@ impl Before {
         } else {
             History::opened(Document::new(name.clone(), before.clone(), installed).changes_named())
         };
-        let names = after.changes_from(&before);
-        let step = if names.is_empty() {
-            super::words::command_change(&words.join(" "))
-        } else {
-            names.join(", ")
+        let step = match after.changes_from(&before) {
+            Some(names) if !names.is_empty() => names.join(", "),
+            _ => super::words::command_change(&words.join(" ")),
         };
         history.record(Step {
             name: step,
@@ -126,6 +125,27 @@ mod tests {
     use crate::scratch::Scratch;
 
     const INSTALLED: &str = "version = 1\nfont-size = 12\n";
+
+    /// A command's step is named for the lines it changed, and never for a
+    /// blank line or a comment. More than three lines, or a section's
+    /// first line, are named by the command instead.
+    #[test]
+    fn a_step_is_named_for_its_lines_and_never_for_a_blank_line_or_a_comment() {
+        let content = |text: &str| Content {
+            text: text.to_owned(),
+            ..Content::default()
+        };
+        let before = content(INSTALLED);
+        let after = content(&format!("{INSTALLED}\n# a note\nmouse\n"));
+        assert_eq!(
+            after.changes_from(&before),
+            Some(vec![super::super::words::line_set_top("mouse")])
+        );
+        let many = content(&format!("{INSTALLED}a\nb\nc\nd\n"));
+        assert_eq!(many.changes_from(&before), None);
+        let section = content(&format!("{INSTALLED}[look a]\n"));
+        assert_eq!(section.changes_from(&before), None);
+    }
 
     /// A command's step is recorded whatever its exit status, and a
     /// command that installed the draft ends the steps, whatever its exit

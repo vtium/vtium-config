@@ -467,8 +467,9 @@ impl Store {
     /// vtium-config may have just made the folder to keep a change of its
     /// own and not yet written it, and removing the folder then would make
     /// that write fail. An empty folder holds no change wherever
-    /// vtium-config reads it ([`Store::frit_changes`]), and `revert`, `new`
-    /// and `draft rm` remove the folder with every change in it.
+    /// vtium-config reads it ([`Store::frit_changes`]). `revert` and `new`
+    /// remove the folder once they leave it empty, and `draft rm` removes
+    /// it with every change in it.
     pub fn forget_frit(&self, name: &str, frit: &str) -> Result<(), Fail> {
         let dir = self.frits_path(name)?;
         let frit = frit_name(frit)?;
@@ -476,7 +477,7 @@ impl Store {
         remove(&dir.join(format!("{frit}.removed")))
     }
 
-    /// Drops every font set change of the draft `name`, as `revert`, `new`
+    /// Drops every font set change of the draft `name`, as `draft new`
     /// and `draft rm` do: deletes its folder.
     pub fn drop_frits(&self, name: &str) -> Result<(), Fail> {
         let dir = self.frits_path(name)?;
