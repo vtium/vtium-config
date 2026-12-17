@@ -1,21 +1,21 @@
-== map machine, 100×30: fonts.font (keys: 1 End PgUp Enter)
+== map machine, 100×30: fonts.font (keys: 1 End Enter f Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- JetBrains Mono                                                                                     
+ NotoColorEmoji.ttf · Noto Color Emoji Regular, version 2.37                                        
                                                                                                     
-   Named       font:JetBrains Mono                                                                  
-   State       ✗ missing                                                                            
-               not installed                                                                        
-   Used by     big                                                                                  
+   File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder                            
+   Kind        OpenType, outline, proportional · belongs to color emoji                             
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
+   Covers      3000 characters, and no script in full                                               
+   Sizes       any size because the font has outlines                                               
+   State       ○ not active · fails trust                                                           
+   Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and 
+               only root may own it.                                                                
+   Duplicate   a package installed the same file as /usr/share/fonts/noto/NotoColorEmoji.ttf        
+   Used by     no look                                                                              
                                                                                                     
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+ The trust rule: root owns the file and each folder above it, and nobody else can write them.       
                                                                                                     
                                                                                                     
                                                                                                     
@@ -32,7 +32,7 @@
 -- attributes without color --
 .B.......B..........rrrXrrrB.......B.......B..B........B............................................
 ....................................................................................................
-bbbbbbbbbbbbbbb.....................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -60,26 +60,26 @@ bbbbbbbbbbbbbbb.................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
-== map machine, 80×25: fonts.font (keys: 1 End PgUp Enter)
+== map machine, 80×25: fonts.font (keys: 1 End Enter f Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- JetBrains Mono                                                                 
+ NotoColorEmoji.ttf · Noto Color Emoji Regular, version 2.37                    
                                                                                 
-   Named       font:JetBrains Mono                                              
-   State       ✗ missing                                                        
-               not installed                                                    
-   Used by     big                                                              
+   File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder        
+   Kind        OpenType, outline, proportional · belongs to color emoji         
+               Proportional: text in this font looks uneven because the console 
+               draws each character in its own grid cell.                       
+   Covers      3000 characters, and no script in full                           
+   Sizes       any size because the font has outlines                           
+   State       ○ not active · fails trust                                       
+   Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file       
+               belongs to user 1000, and only root may own it.                  
+   Duplicate   a package installed the same file as                             
+               /usr/share/fonts/noto/NotoColorEmoji.ttf                         
+   Used by     no look                                                          
                                                                                 
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+ The trust rule: root owns the file and each folder above it, and nobody else   
+ can write them.                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -89,7 +89,7 @@ bbbbbbbbbbbbbbb.................................................................
 -- attributes without color --
 .B.....B........rrrXrrrB.......B.......B..B........B............................
 ................................................................................
-bbbbbbbbbbbbbbb.................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -112,20 +112,20 @@ bbbbbbbbbbbbbbb.................................................................
 ................................................................................
 ................................................................................
 .bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr..................bbbrrrrrr
-== large machine, 100×30: fonts.font (keys: 1 End PgUp Enter)
+== large machine, 100×30: fonts.font (keys: 1 End Enter f Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- proof                                                                                              
+ Family2999-Regular.ttf · Family 2999 Regular, version 2.37                                         
                                                                                                     
-   Named       proof                                                                                
-   State       ✗ missing                                                                            
-               not installed                                                                        
-   Used by     card0, card1, card2, card3, card4, card5, card6, card7, card8, card9                 
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+   File        /usr/share/fonts/family-299/Family2999-Regular.ttf   system folder                   
+   Kind        OpenType, outline, proportional · belongs to Powerline                               
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
+   Covers      3000 characters: Cyrillic, Armenian, Hebrew                                          
+   Sizes       any size because the font has outlines                                               
+   State       ○ not active                                                                         
+   Trust       trusted                                                                              
+   Used by     no look                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -146,7 +146,7 @@ bbbbbbbbbbbbbbb.................................................................
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
-bbbbbb..............................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -174,21 +174,21 @@ bbbbbb..........................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
-== large machine, 80×25: fonts.font (keys: 1 End PgUp Enter)
+== large machine, 80×25: fonts.font (keys: 1 End Enter f Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- proof                                                                          
+ Family2999-Regular.ttf · Family 2999 Regular, version 2.37                     
                                                                                 
-   Named       proof                                                            
-   State       ✗ missing                                                        
-               not installed                                                    
-   Used by     card0, card1, card2, card3, card4, card5, card6, card7, card8,   
-               card9                                                            
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+   File        /usr/share/fonts/family-299/Family2999-Regular.ttf   system      
+               folder                                                           
+   Kind        OpenType, outline, proportional · belongs to Powerline           
+               Proportional: text in this font looks uneven because the console 
+               draws each character in its own grid cell.                       
+   Covers      3000 characters: Cyrillic, Armenian, Hebrew                      
+   Sizes       any size because the font has outlines                           
+   State       ○ not active                                                     
+   Trust       trusted                                                          
+   Used by     no look                                                          
                                                                                 
                                                                                 
                                                                                 
@@ -203,7 +203,7 @@ bbbbbb..........................................................................
 -- attributes without color --
 .B.....B........rrrXrrrB.......B.......B..B........B............................
 ................................................................................
-bbbbbb..........................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
 ................................................................................
 ................................................................................
 ................................................................................

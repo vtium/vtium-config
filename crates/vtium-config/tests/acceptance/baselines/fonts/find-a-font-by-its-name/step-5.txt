@@ -1,21 +1,21 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         4 fonts · 3 active │ wide                                
- ▾ Bitmap                         4 fonts · 3 active          │                                     
-   ▾ BDF and PCF fonts            3 fonts · 2 active          │ file     wide.bdf                   
-     ▸ mono                       ● active · top level · 1 fi…│ folder   <temporary folder>…        
-     ▸ tall                       ○ not active · 1 file       │ kind     bitmap, monospaced         
-     ▾ wide                       ● active · 1 file           │ covers   Latin                      
-       10×20  wide.bdf            ● active                    │ sizes    10×20                      
-   ▸ Built into vtium             1 font · 1 active           │ state    ● active                   
-  ─────────────────────────────────────────────────────────── │ trust    trusted                    
- ▸ Active fonts                   3 fonts                     │          changed, not saved         
-                                                              │ used by  no look                    
+ Show: Fonts for text ▾                     3 fonts · 2 ready │ wide                                
+ mono                             ready                       │                                     
+ tall                             not active                  │ state    ready                      
+ wide                             ready                       │ used by  no look                    
+                                                              │                                     
+                                                              │ [Space] Deactivate 1 font           
+                                                              │ [Enter] Open its card               
                                                               │                                     
                                                               │ This terminal shows no pictures:    
                                                               │ 10×20 px character cells, 64×24     
                                                               │ characters; the font can show 37 of 
                                                               │ the 51 characters.                  
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     

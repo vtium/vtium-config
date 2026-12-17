@@ -1,8 +1,9 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             6 fonts · 3 active │ 5 fonts found
+ Show: Fonts for text ▾         5 fonts · 2 ready │ 5 fonts found
  ┌────────────────────────────┐
- │ ● All fonts                │
+ │ ● Fonts for text           │
+ │ ○ File types               │
  │ ○ Bitmap fonts             │
  │ ○ Outline fonts            │
  │ ○ Monospaced fonts         │
@@ -19,7 +20,6 @@
  │ ○ Fonts for Arabic         │
  │ ○ Fonts for Devanagari     │
  │ ○ Fonts for Bengali        │
- │ ○ Fonts for Gurmukhi       │
- └ ↓ 18 more ─────────────────┘
+ └ ↓ 19 more ─────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save     [q] Quit
