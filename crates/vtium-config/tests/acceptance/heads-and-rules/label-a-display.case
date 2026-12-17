@@ -20,6 +20,12 @@ device display eDP-1 BOE:0x0a1c:PANEL0001
 When
 1. Go to the Flow tab.
 2. Choose HDMI-A-1.
+Then
+at the display part's card
+check field "Label" shows ""
+check screen shows "[Enter] Label"
+
+When
 3. Choose Label.
 4. Type Left screen.
 5. Press Enter.
@@ -27,6 +33,7 @@ Then
 at the label
 check screen lacks "wrote it to the draft"
 check screen shows "The label is now “Left screen”."
+check field "Label" shows "Left screen"
 
 When
 6. Press Esc.
