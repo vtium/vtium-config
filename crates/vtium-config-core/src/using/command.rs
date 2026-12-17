@@ -113,7 +113,7 @@ fn finish(
 
 /// A message as the command prints it: its line, then the rest that F1
 /// shows in the TUI.
-fn said(message: &Message) -> String {
+pub(crate) fn said(message: &Message) -> String {
     match &message.more {
         Some(more) => format!("{}\n{more}", message.line),
         None => message.line.clone(),
@@ -124,7 +124,9 @@ fn said(message: &Message) -> String {
 /// the guard of Use reads: the fonts found on the machine, what the walk
 /// of the fonts in use reads, what the check finds in the draft where it
 /// runs, and the console's display group as `VTIUM_HEAD` names it.
-fn opened(session: &Session<'_>, devices: &Devices) -> Result<Shared, Fail> {
+/// `route use` opens the draft so too, for the guard of a route's live
+/// trial ([`crate::route::guard`]).
+pub(crate) fn opened(session: &Session<'_>, devices: &Devices) -> Result<Shared, Fail> {
     let paths = session.paths;
     let document = OnDisk::open(session)?;
     let conf = document.text().to_owned();

@@ -197,6 +197,20 @@ pub(super) fn apply(
     let manifest = read_at(&draft, MANIFEST, MANIFEST_MAX, &owners)?;
     let manifest = String::from_utf8(manifest).map_err(|_| words::manifest_not_utf8(MANIFEST))?;
     let entries = entries(&manifest)?;
+    // a live trial installs nothing under /etc, so a preview whose draft
+    // installs a font set, a color scheme or a font waits for Save
+    let session = entries.iter().find_map(|e| match e {
+        Entry::Preview(session) => Some(session.clone()),
+        _ => None,
+    });
+    let preview = session.is_some();
+    if preview
+        && entries.iter().any(
+            |e| matches!(e, Entry::Write { name, .. } if name != "vtium.conf" && name != BATCH),
+        )
+    {
+        return Err(words::PREVIEW_NEEDS_SAVE.to_owned());
+    }
     // from step 2's look at the installed files to the end of step 6, no
     // other apply runs: its install would be written over once a trial is
     // kept, and its trial would stage over this one's candidate
@@ -472,11 +486,6 @@ pub(super) fn apply(
     // tried on a running vtium before anything under /etc/vtium changes.
     // A preview is such a trial, which only the session that asked can
     // keep, and needs a vtium to show it
-    let session = entries.iter().find_map(|e| match e {
-        Entry::Preview(session) => Some(session.clone()),
-        _ => None,
-    });
-    let preview = session.is_some();
     let mut trial = if conf.is_some() || batch.is_some() {
         stage_trial(
             &entries,
@@ -493,6 +502,13 @@ pub(super) fn apply(
     };
     if preview && trial.is_none() {
         return Err(words::PREVIEW_NO_CONSOLE.to_owned());
+    }
+    // a preview writes nothing: where k kept it, vtium runs the candidate
+    // for the session that asked until that session ends
+    if let (Some(session), Some(mut running)) = (session, trial.take_if(|_| preview)) {
+        let kept = running.preview(session, out).map(|()| true);
+        running.end();
+        return kept;
     }
     // the files the draft adds, which nothing running names, go in before
     // the trial, since the candidate may name them; the others wait for k
@@ -535,21 +551,6 @@ pub(super) fn apply(
         schemes: &early_schemes,
         frits: &early_frits,
     };
-    // a preview writes nothing more. Where k kept it, vtium runs the
-    // candidate for the session that asked, and the files the draft added
-    // stay, since that candidate draws them; otherwise they are taken back
-    if let (Some(session), Some(mut running)) = (session, trial.take_if(|_| preview)) {
-        let kept = if failed {
-            Ok(false)
-        } else {
-            running.preview(session, out).map(|()| true)
-        };
-        running.end();
-        if kept != Ok(true) {
-            added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
-        }
-        return kept;
-    }
     if let Some(mut running) = trial.take() {
         if failed {
             running.end();
