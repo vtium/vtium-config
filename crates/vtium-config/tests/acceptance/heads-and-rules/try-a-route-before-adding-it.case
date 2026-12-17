@@ -30,6 +30,7 @@ When
 Then
 at the live trial from the command line
 check command exited 0
+check said shows "The live trial ended with [k]. The draft has the route as an unsaved change."
 check said shows "vtium-config keeps the route among your unsaved changes."
 check said shows "runs its earlier configuration again."
 check said lacks "runs the route"
@@ -57,6 +58,7 @@ When
 Then
 at the live trial
 check changes wait to be saved
+check screen shows "The live trial ended with [k]. The draft has the route as an unsaved change."
 check draft display DP-1 reaches display-group-2
 check draft input Right keyboard reaches display-group-2
 look-for vtium's banner across the top of DP-1, which counts down until k keeps the route.

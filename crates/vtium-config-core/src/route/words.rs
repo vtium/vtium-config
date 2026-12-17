@@ -288,12 +288,31 @@ pub fn remove_question(head: &str, lost: &str) -> String {
 }
 
 /// What Delete on the Flow tab and `route rm` say once they removed the
-/// route of `head`. The sentence of [`lose_terminal`] follows it on the
-/// command line, and behind F1 on the Flow tab.
-pub fn path_removed(head: &str) -> String {
+/// route of `head`, with the sentence of [`lose_terminal`] for its parts,
+/// `lost`, which is empty where the route held no part.
+pub fn path_removed(head: &str, lost: &str) -> String {
     let group = terminal(&quoted(head));
-    format!("Removed the route of {group}.")
+    match lost {
+        "" => format!("Removed the route of {group}."),
+        lost => format!("Removed the route of {group}. {lost}"),
+    }
 }
+
+// what the live trial of a route says once it ends, on the message line
+// of the Flow tab after `p` and from `route use`
+
+/// What `p` and `route use` say once `k` on the console ended the live
+/// trial: vtium went back, and vtium-config added the route to the draft.
+pub const TRIAL_KEPT: &str =
+    "The live trial ended with [k]. The draft has the route as an unsaved change.";
+
+/// What `p` and `route use` say once the live trial ended without `k`.
+pub const TRIAL_NOT_KEPT: &str =
+    "The live trial ended without [k]. vtium-config did not add the route.";
+
+/// What `p` and `route use` say when no live trial ran, as when sudo
+/// refused or no vtium answered.
+pub const TRIAL_NOT_RUN: &str = "No live trial ran. vtium-config did not add the route.";
 
 /// Why `route rm`, `route set` and `route use` refuse `head`, which no
 /// route of the draft has.

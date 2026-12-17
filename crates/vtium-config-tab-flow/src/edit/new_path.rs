@@ -115,8 +115,9 @@ impl FlowTab {
 
     /// How the preview of NEW PATH ended, which the loop hands back: where
     /// `k` was pressed on the console, the path is added as `a` adds it;
-    /// otherwise it stays in NEW PATH. The message line says which, and F1
-    /// opens what vtium-config heard, or why no preview ran.
+    /// otherwise it stays in NEW PATH. The message line says which, in the
+    /// words `vtium-config route use` says, and F1 opens what vtium-config
+    /// heard, or why no preview ran.
     pub(crate) fn previewed(
         &mut self,
         shared: &Shared,
@@ -125,19 +126,18 @@ impl FlowTab {
     ) -> Vec<Command> {
         match done {
             Ok(end) if end.kept() => {
-                let said = self.addition(model).map(|a| a.said).unwrap_or_default();
                 let mut out = self.add(shared, model);
                 // a path `a` refused keeps `a`'s reason on the message line
                 if out
                     .iter()
                     .any(|c| matches!(c, Command::Change(Change::Document(_))))
                 {
-                    out.extend(say_more(words::preview_kept(&said), end.sentence()));
+                    out.extend(say_more(route::words::TRIAL_KEPT, end.sentence()));
                 }
                 out
             }
-            Ok(end) => say_more(words::PREVIEW_NOT_KEPT, end.sentence()),
-            Err(why) => say_more(words::PREVIEW_NOT_RUN, why.clone()),
+            Ok(end) => say_more(route::words::TRIAL_NOT_KEPT, end.sentence()),
+            Err(why) => say_more(route::words::TRIAL_NOT_RUN, why.clone()),
         }
     }
 
@@ -175,16 +175,13 @@ impl FlowTab {
         let Some(removal) = route::remove(&model.flow, &model.doc, &name) else {
             return Vec::new();
         };
-        let said = route::words::path_removed(&name);
-        let more = format!("{said} {}", removal.lost);
-        match super::change(shared, words::removing(&name), removal.edits) {
-            Ok(change) => {
+        let said = route::words::path_removed(&name, &removal.lost);
+        match super::changed(shared, words::removing(&name), removal.edits, said) {
+            Ok(out) => {
                 self.state.at = None;
-                let mut out = vec![change];
-                out.extend(say_more(said, more.trim_end()));
                 out
             }
-            Err(why) => say(why),
+            Err(refused) => refused,
         }
     }
 

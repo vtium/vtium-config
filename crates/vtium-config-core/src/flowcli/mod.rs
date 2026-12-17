@@ -868,8 +868,8 @@ impl Command<'_, '_> {
                 };
                 let removal = route::remove(&flow, &doc, group)
                     .ok_or_else(|| Fail::Usage(route::words::no_route(group)))?;
-                let said = format!("{} {}", route::words::path_removed(group), removal.lost);
-                self.route_write(&args, &name, &text, &removal.edits, said.trim_end())
+                let said = route::words::path_removed(group, &removal.lost);
+                self.route_write(&args, &name, &text, &removal.edits, &said)
             }
             other => Err(Fail::Usage(words::route_not(other))),
         }
@@ -941,7 +941,9 @@ impl Command<'_, '_> {
             }
             ran
         });
-        let said = ran.map_err(|e| Fail::Privilege(e.to_string()))?.1;
+        let said = ran
+            .map_err(|e| Fail::Privilege(format!("{} {e}", route::words::TRIAL_NOT_RUN)))?
+            .1;
         match crate::apply::preview::Previewed::read(&said) {
             Some(end) if end.kept() => {
                 // the draft as it is now, with what the person changed
@@ -952,11 +954,16 @@ impl Command<'_, '_> {
                     route::add_after_trial(before, &flow, &doc, new, added).map_err(Fail::Check)?;
                 let kept = crate::document::conf::apply_all(&now, &again.edits)
                     .map_err(|f| Fail::Check(f.text().to_owned()))?;
-                self.say(&added.said);
+                self.say(route::words::TRIAL_KEPT);
                 self.write(name, &now, &kept, false, false)
             }
-            Some(end) => Err(Fail::Check(end.sentence())),
-            None => Err(Fail::Privilege(said.trim_end().to_owned())),
+            // apply printed how the trial ended above
+            Some(_) => Err(Fail::Check(route::words::TRIAL_NOT_KEPT.to_owned())),
+            None => Err(Fail::Privilege(format!(
+                "{} {}",
+                route::words::TRIAL_NOT_RUN,
+                said.trim_end()
+            ))),
         }
     }
 

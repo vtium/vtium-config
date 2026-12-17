@@ -295,9 +295,8 @@ fn route_add_makes_a_display_group_and_its_rules_and_route_rm_takes_them_out() {
     assert_eq!(removed.status, 0, "{}{}", removed.out, removed.err);
     assert!(
         removed.out.starts_with(&format!(
-            "{} {}\n",
-            words::path_removed("side"),
-            words::lose_terminal(&["DP-1".to_owned()])
+            "{}\n",
+            words::path_removed("side", &words::lose_terminal(&["DP-1".to_owned()]))
         )),
         "{}",
         removed.out

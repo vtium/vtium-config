@@ -996,7 +996,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(
         said(&out),
         (
-            edit_words::PREVIEW_NOT_KEPT.to_owned(),
+            route::words::TRIAL_NOT_KEPT.to_owned(),
             Some(reverted.sentence())
         )
     );
@@ -1007,7 +1007,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
     assert_eq!(
         said(&out),
-        (edit_words::PREVIEW_NOT_RUN.to_owned(), Some(why))
+        (route::words::TRIAL_NOT_RUN.to_owned(), Some(why))
     );
     assert!(!t.state().new.is_empty());
     assert_eq!(shared.document().text(), START);
@@ -1019,10 +1019,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert!(t.state().new.is_empty());
     assert_eq!(
         said(&out),
-        (
-            edit_words::preview_kept(&route::words::path_added("display-group-1")),
-            Some(kept.sentence())
-        )
+        (route::words::TRIAL_KEPT.to_owned(), Some(kept.sentence()))
     );
     // in another terminal, `p` asks for no preview
     let mut shared = start();

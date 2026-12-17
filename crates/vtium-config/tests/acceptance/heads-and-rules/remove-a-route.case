@@ -62,6 +62,7 @@ When
 Then
 at the removal
 check changes wait to be saved
+check screen shows "HDMI-A-1 and Left keyboard lose their terminal."
 check draft lacks "display-group-1"
 check draft input Left keyboard reaches roams
 check draft display eDP-1 reaches console

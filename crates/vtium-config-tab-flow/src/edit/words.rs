@@ -69,21 +69,6 @@ pub fn path_revised(head: &str) -> String {
 pub const PREVIEWING: &str =
     "The console runs the new configuration with this route. Press [k] there to keep the route.";
 
-/// What the message line says once `k`, pressed on the console during
-/// the live trial, kept the route, `added` being what `a` says once it
-/// added the route.
-pub fn preview_kept(added: &str) -> String {
-    format!("The live trial ended with [k]. {added}")
-}
-
-/// What the message line says when the live trial ended without `k`.
-pub const PREVIEW_NOT_KEPT: &str =
-    "The live trial ended without [k]. The route stays in NEW ROUTE.";
-
-/// What the message line says when no live trial ran, as when sudo
-/// refused or no vtium answered.
-pub const PREVIEW_NOT_RUN: &str = "No live trial ran. The route stays in NEW ROUTE.";
-
 /// The name of the change that adds the route of `head`, which Undo and
 /// the File menu name.
 pub fn adding(head: &str) -> String {
