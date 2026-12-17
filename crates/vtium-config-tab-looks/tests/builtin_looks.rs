@@ -116,8 +116,7 @@ fn a_look_default_section_adjusts_the_built_in_look() {
         "look default",
         Edit::Conf(vec![ConfEdit::LookAdd {
             name: "default".to_owned(),
-            frit: None,
-            size: Some("9".to_owned()),
+            keys: vec![("font-size", "9".to_owned())],
             vtlook: None,
         }]),
     );
@@ -168,8 +167,8 @@ fn copy_makes_a_look_of_your_own_from_a_built_in_look() {
         let change = one_change(&made);
         assert!(
             matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-            [ConfEdit::LookAdd { name, frit: Some(f), size: None, vtlook: None }]
-                if name == "vt-console-copy" && f == "terminus")),
+            [ConfEdit::LookAdd { name, keys, vtlook: None }]
+                if name == "vt-console-copy" && keys == &[("font-name", "terminus".to_owned())])),
             "{machine}: {change:?}"
         );
         assert_eq!(
@@ -253,9 +252,9 @@ fn a_key_set_on_a_built_in_look_writes_the_section_that_adjusts_it() {
     let change = one_change(&made);
     assert!(
         matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-        [ConfEdit::LookAdd { name, frit: None, size: None, vtlook: None },
+        [ConfEdit::LookAdd { name, keys, vtlook: None },
          ConfEdit::LookKey { name: n2, key: "font-size", value: Some(_) }]
-            if name == "builtin" && n2 == "builtin")),
+            if name == "builtin" && n2 == "builtin" && keys.is_empty())),
         "{change:?}"
     );
     apply(&mut shared, &made);

@@ -516,8 +516,7 @@ pub fn pick(look: &Look, line: Line, value: Option<String>) -> Vec<Command> {
         }
         edits.push(ConfEdit::LookAdd {
             name: name.clone(),
-            frit: None,
-            size: None,
+            keys: Vec::new(),
             vtlook: None,
         });
     }
