@@ -1,9 +1,10 @@
 //! Behaviours of the old TUI that the rebuilt one keeps and that no other
 //! test checked: the end of the wait at start after XTVERSION alone, Use
-//! while the terminal is still being asked and Use of a look whose font
-//! set only the draft holds, a picture that replaces another, the install of a font of your own
-//! that is installed already or replaces another file, and the machine's
-//! own reading of a font of your own.
+//! while the terminal is still being asked, Use of a look whose font set
+//! or color scheme the draft adds or changes, a picture that replaces
+//! another, the install of a font of your own that is installed already or
+//! replaces another file, and the machine's own reading of a font of your
+//! own.
 //!
 //! The App runs over the screen map's machine with two stand-in tabs of
 //! this file's own, as tests/live.rs and tests/helper.rs drive it.
@@ -26,10 +27,10 @@ use common::{Machine, press};
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::apply::Placement;
-use vtium_config_core::document::{Change as DocChange, ConfEdit, Edit, FontSetEdit};
+use vtium_config_core::document::{Change as DocChange, ConfEdit, Edit, FontSetEdit, SchemeEdit};
 use vtium_config_core::preview::{Cell, Place, Previewed, Shows};
 use vtium_config_core::specimen::Picture;
-use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Shared};
+use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Message, Shared};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::live::machine::{self, Helped, Readied, Ready};
@@ -150,28 +151,14 @@ fn u_while_the_terminal_is_still_being_asked_says_so_and_sends_nothing() {
     );
 }
 
-/// A look whose font set only the draft holds cannot be drawn yet: the
-/// console reads font sets that Save installed, so `u` says that Save
-/// installs it, and sends nothing.
-#[test]
-fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first() {
+/// Makes `edits` in the screen map's document as one change, with `look`
+/// the name of its first look, then presses `u` on that look: Use sends
+/// nothing and says `want`.
+fn u_waits_for_save(edits: impl FnOnce(&str) -> Vec<Edit>, want: Message) {
     let mut shared = common::console_shared(Machine::Map);
     let flow = vtium_config_core::flowmodel::build(shared.document().text(), &shared.present, None);
     let look = flow.looks.first().expect("a look").name.clone();
-    let done = shared.change(DocChange::new(
-        "draftset",
-        Edit::All(vec![
-            Edit::FontSet {
-                frit: "draftset".to_owned(),
-                edit: FontSetEdit::Keep("source=font:Terminus\n".to_owned()),
-            },
-            Edit::Conf(vec![ConfEdit::LookKey {
-                name: look,
-                key: "font-name",
-                value: Some("draftset".to_owned()),
-            }]),
-        ]),
-    ));
+    let done = shared.change(DocChange::new("drafted", Edit::All(edits(&look))));
     assert!(done.is_ok(), "{done:?}");
     let mut app = on_vtium(shared);
     let out = common::use_look(&mut app);
@@ -181,9 +168,113 @@ fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first()
         "{out:?}"
     );
     assert!(!app.trying());
-    assert_eq!(
-        app.shared().message,
-        Some(live_words::use_after_save("draftset"))
+    assert_eq!(app.shared().message, Some(want));
+}
+
+/// A look whose font set only the draft holds cannot be drawn yet: the
+/// console reads font sets that Save installed, so `u` says that Save
+/// installs it, and sends nothing.
+#[test]
+fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first() {
+    u_waits_for_save(
+        |look| {
+            vec![
+                Edit::FontSet {
+                    frit: "draftset".to_owned(),
+                    edit: FontSetEdit::Keep("source=font:Terminus\n".to_owned()),
+                },
+                Edit::Conf(vec![ConfEdit::LookKey {
+                    name: look.to_owned(),
+                    key: "font-name",
+                    value: Some("draftset".to_owned()),
+                }]),
+            ]
+        },
+        live_words::use_after_save("draftset"),
+    );
+}
+
+/// A font set that the draft replaces draws as it is installed until
+/// Save, so `u` on a look that uses it says that Save installs it.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: Use draws only active resources, the installed ones.
+#[test]
+fn u_on_a_look_whose_installed_font_set_the_draft_replaces_says_save_installs_it_first() {
+    let shared = common::console_shared(Machine::Map);
+    assert!(shared.document().installed().frits.contains_key("proof"));
+    u_waits_for_save(
+        |look| {
+            vec![
+                Edit::FontSet {
+                    frit: "proof".to_owned(),
+                    edit: FontSetEdit::Keep("source=font:Terminus\n".to_owned()),
+                },
+                Edit::Conf(vec![ConfEdit::LookKey {
+                    name: look.to_owned(),
+                    key: "font-name",
+                    value: Some("proof".to_owned()),
+                }]),
+            ]
+        },
+        live_words::use_after_save("proof"),
+    );
+}
+
+/// The text of a color scheme of the tests' own.
+const SCHEME: &str = "background = #102030\nforeground = #f0f0f0\n";
+
+/// A color scheme that the draft adds, or one it changes, draws only once
+/// Save installs it: vtium reads schemes from the installed folder. So
+/// `u` on a look that uses it, by its own `palette` or by the top
+/// level's, says that Save installs the scheme.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: Use draws only active resources, the installed ones.
+/// - ADR-1403 D5: a look's keys sit over the top level's, so a look that sets no palette draws the top level's.
+#[test]
+fn u_on_a_look_whose_color_scheme_the_draft_adds_or_changes_says_save_installs_it_first() {
+    let shared = common::console_shared(Machine::Map);
+    assert!(shared.document().installed().schemes.contains_key("dusk"));
+    for scheme in ["mine", "dusk"] {
+        u_waits_for_save(
+            |look| {
+                vec![
+                    Edit::Scheme {
+                        scheme: scheme.to_owned(),
+                        edit: SchemeEdit::Keep(SCHEME.to_owned()),
+                    },
+                    Edit::Conf(vec![ConfEdit::LookKey {
+                        name: look.to_owned(),
+                        key: "palette",
+                        value: Some(scheme.to_owned()),
+                    }]),
+                ]
+            },
+            live_words::scheme_after_save(scheme),
+        );
+    }
+    u_waits_for_save(
+        |look| {
+            vec![
+                Edit::Scheme {
+                    scheme: "dusk".to_owned(),
+                    edit: SchemeEdit::Keep(SCHEME.to_owned()),
+                },
+                Edit::Conf(vec![
+                    ConfEdit::LookKey {
+                        name: look.to_owned(),
+                        key: "palette",
+                        value: None,
+                    },
+                    ConfEdit::Top {
+                        key: "palette",
+                        value: Some("dusk".to_owned()),
+                    },
+                ]),
+            ]
+        },
+        live_words::scheme_after_save("dusk"),
     );
 }
 

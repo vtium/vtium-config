@@ -1,11 +1,11 @@
 //! The words the live console's module puts on the screen: the line while
 //! vtium's banner asks whether to keep a look that Use tries, Use's
-//! refusals and its offer of Save first, what an older console's answer
+//! refusals and its offers of Save first, what an older console's answer
 //! showed, the font put back below the minimum size, the results of the
 //! Actions menu's items and of reading the fonts again, and the reasons
 //! beside a greyed item. Each message is one line at 80 columns, and the
-//! rest of it moves behind F1. The words of a trial's outcome, which the
-//! command line says too, live in vtium-config-core's `using`.
+//! rest of it moves behind F1. The words of a trial's outcome live in
+//! vtium-config-core's `using`.
 //!
 //! References:
 //! - ADR-1201 D3: below the minimum size the screen shows only what it needs.
@@ -153,6 +153,16 @@ pub fn scratch_use(look: &str) -> Message {
 pub fn use_after_save(name: &str) -> Message {
     Message {
         line: format!("[Ctrl+S] Save installs the font set {name}. Then [u] uses the look."),
+        more: None,
+    }
+}
+
+/// The line when `u` uses a look whose color scheme `name` the document
+/// adds or changes, so the console cannot draw it as the draft has it
+/// until Save installs it.
+pub fn scheme_after_save(name: &str) -> Message {
+    Message {
+        line: format!("[Ctrl+S] Save installs the color scheme {name}. Then [u] uses the look."),
         more: None,
     }
 }

@@ -197,12 +197,6 @@ pub(super) fn apply(
     let manifest = read_at(&draft, MANIFEST, MANIFEST_MAX, &owners)?;
     let manifest = String::from_utf8(manifest).map_err(|_| words::manifest_not_utf8(MANIFEST))?;
     let entries = entries(&manifest)?;
-    // a draft that asks for a trial's grant writes the grant alone, and
-    // nothing under /etc
-    if let Some(grant) = super::grant::asked(&entries)? {
-        super::grant::apply(&grant, targets, out)?;
-        return Ok(true);
-    }
     // from step 2's look at the installed files to the end of step 6, no
     // other apply runs: its install would be written over once a trial is
     // kept, and its trial would stage over this one's candidate
@@ -246,12 +240,7 @@ pub(super) fn apply(
     // and whether or not the bundle holds vtium.conf
     let frits_dir = if entries.iter().any(|e| match e {
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
-        Entry::Accept(_)
-        | Entry::After(_)
-        | Entry::GrantTrial { .. }
-        | Entry::GrantPath(_)
-        | Entry::TrialVt(_)
-        | Entry::Preview => false,
+        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -266,12 +255,7 @@ pub(super) fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => {
             schemes::draft_name(name).is_some()
         }
-        Entry::Accept(_)
-        | Entry::After(_)
-        | Entry::GrantTrial { .. }
-        | Entry::GrantPath(_)
-        | Entry::TrialVt(_)
-        | Entry::Preview => false,
+        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
@@ -289,12 +273,7 @@ pub(super) fn apply(
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
             Entry::Remove { name, was } => (name, Some(was.clone())),
-            Entry::Accept(_)
-            | Entry::After(_)
-            | Entry::GrantTrial { .. }
-            | Entry::GrantPath(_)
-            | Entry::TrialVt(_)
-            | Entry::Preview => {
+            Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview => {
                 continue;
             }
         };
@@ -723,7 +702,7 @@ fn write_one(
 /// The trial of an install that writes vtium.conf, `conf`, or the batch
 /// file, `batch`, for `targets`: the candidate staged for the vtium the
 /// trial runs on, of those under the run directory, the VT the manifest's
-/// `entries` name first. The run directory is [`super::grant::run_dir`]'s:
+/// `entries` name first. The run directory is [`super::trial::run_dir`]'s:
 /// for the system, the one [`crate::places::run_dir`] names, which a test
 /// build never takes from the host; other targets have theirs in their
 /// configuration directory, and a test may name a short one, as the fake
@@ -742,7 +721,7 @@ fn stage_trial(
     preview: bool,
     out: &mut dyn Write,
 ) -> Result<Option<Trial>, String> {
-    let run = super::grant::run_dir(targets);
+    let run = super::trial::run_dir(targets);
     let own = entries.iter().find_map(|e| match e {
         Entry::TrialVt(vt) => Some(*vt),
         _ => None,
