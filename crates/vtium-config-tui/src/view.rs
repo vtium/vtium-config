@@ -44,7 +44,7 @@ use vtium_config_widgets::canvas::{Row, span};
 use vtium_config_widgets::color::Style;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
-    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
+    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow, message_rows,
 };
 use vtium_config_widgets::menu::{self, MenuLayout, Open as Drawn, Opens, Pull};
 use vtium_config_widgets::roles::Role;
@@ -130,7 +130,7 @@ fn layout_at(app: &App, size: Size) -> Layout {
     let find_rows = nav.sheets().last().map_or(0, |s| s.search_rows());
     let options = Options {
         search_rows: find_rows.max(u16::from(search_shown(app).is_some())),
-        message: shared.message.is_some() || nav.question().is_some() || app.live().using.is_some(),
+        message: message(app).map_or(0, |m| message_rows(&m.text, area.width)),
     };
     let bar = sheet_with_save(app, bar_node, bar, |b| {
         FrameLayout::new(area, options, &top, b)

@@ -817,8 +817,9 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
     let note = |out: &mut Layout, x: usize, y: usize, text: String, kind: NoteKind| {
         out.notes.push(Note { x, y, text, kind });
     };
-    // CONFIGURATION, with the policy beside its heading, and its column
-    // titles; both scroll with the document
+    // CONFIGURATION, with the policy beside its heading, wrapped in its
+    // column, and the column titles under it; both scroll with the
+    // document (every-screen.md rules 15 and 16)
     note(
         &mut out,
         1,
@@ -827,26 +828,26 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         NoteKind::Heading,
     );
     let room = ctx.cols.saturating_sub(POLICY_X).saturating_sub(1);
-    note(
-        &mut out,
-        POLICY_X,
-        0,
-        fit(words::policy(&ctx.flow.policy), room),
-        NoteKind::Grey,
-    );
+    let policy = wrap(words::policy(&ctx.flow.policy), room, usize::MAX);
+    let titles = policy.len().max(1);
+    for (row, line) in policy.into_iter().enumerate() {
+        note(&mut out, POLICY_X, row, line, NoteKind::Grey);
+    }
     for (x, w, title, stage) in [
         (g.screen_x, g.screen_w, words::DISPLAYS, Stage::Display),
         (g.term_x, g.term_w, words::TERMINALS, Stage::Terminal),
         (g.dev_x, g.dev_w, words::INPUTS, Stage::Input),
     ] {
-        note(&mut out, x, 1, fit(title, w), NoteKind::Title(stage));
+        note(&mut out, x, titles, fit(title, w), NoteKind::Title(stage));
     }
     let line_room = ctx.cols.saturating_sub(2).max(1);
     // `y` is the first row free, under the column titles to begin with
-    let mut y = 2usize;
+    let mut y = titles.saturating_add(1);
     let grey = |out: &mut Layout, y: &mut usize, text: String| {
-        note(out, 1, *y, fit(&text, line_room), NoteKind::Grey);
-        *y = y.saturating_add(1);
+        for line in wrap(&text, line_room, usize::MAX) {
+            note(out, 1, *y, line, NoteKind::Grey);
+            *y = y.saturating_add(1);
+        }
     };
     if ctx.doc.paths.is_empty() {
         grey(&mut out, &mut y, words::NO_PATHS.to_owned());

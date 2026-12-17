@@ -758,12 +758,18 @@ fn card_screen(
     cursor
 }
 
+/// The cells a role row keeps after its font for the mark and the hint,
+/// as in "○ not active  [A] activates the font", the widest of them, so
+/// the hint ends with its last word (every-screen.md rule 16) and the font,
+/// a name, is what shortens.
+const ROLE_TAIL: usize = 38;
+
 /// One row of "Fonts by role": the role, the font, its mark, and what a
 /// key does about it.
 fn role_row(role: &RoleRow, lit: bool, buf: &mut Buffer, rect: Rect, color: bool) {
     let base = if lit { Role::RowHighlight } else { Role::Row };
     let font_w = usize::from(rect.width)
-        .saturating_sub(LABEL + 2 + 28)
+        .saturating_sub(LABEL + 2 + ROLE_TAIL)
         .clamp(10, 47);
     let font = canvas::fit(&role.font, font_w.saturating_sub(1));
     let mut parts = vec![(format!("  {:<LABEL$}{font:<font_w$}", role.role), base)];

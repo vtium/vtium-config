@@ -120,13 +120,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  ▾ Bitmap                         1201 fonts · 401 active     │ named   proof                       
    ▸ Console fonts (PSF)          350 fonts · 300 active      │ state   ✗ missing                   
    ▸ Proportional                 500 fonts · 100 active      │         not installed               
-   ▸ Symbols and glyphs           350 fonts · 0 active        │ used by card0, card1, card2 and 7 … 
-   ▸ Built into vtium             1 font · 1 active           │                                     
- ▾ Outline                        1800 fonts · 500 active     │ No font file is installed for       
-   ▸ Monospace                    400 fonts · 300 active      │ proof. To resolve the problem, make 
-   ▸ Sans serif                   1000 fonts · 200 active     │ the font files available on this    
-   ▸ Symbols and glyphs           400 fonts · 0 active        │ machine.                            
- ▾ Not installed                  named by a font set         │                                     
+   ▸ Symbols and glyphs           350 fonts · 0 active        │ used by card0, card1, card2 and 7   
+   ▸ Built into vtium             1 font · 1 active           │         more                        
+ ▾ Outline                        1800 fonts · 500 active     │                                     
+   ▸ Monospace                    400 fonts · 300 active      │ No font file is installed for       
+   ▸ Sans serif                   1000 fonts · 200 active     │ proof. To resolve the problem, make 
+   ▸ Symbols and glyphs           400 fonts · 0 active        │ the font files available on this    
+ ▾ Not installed                  named by a font set         │ machine.                            
    proof                          ✗ missing · card0           │                                     
   ─────────────────────────────────────────────────────────── │                                     
  ▸ Active fonts                   901 fonts                   │                                     
@@ -182,14 +182,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  ▾ Bitmap                 1201 fonts · 401 active │ named   proof               
    ▸ Console fonts (PSF)  350 fonts · 300 active  │ state   ✗ missing           
    ▸ Proportional         500 fonts · 100 active  │         not installed       
-   ▸ Symbols and glyphs   350 fonts · 0 active    │ used by card0, card1, card… 
-   ▸ Built into vtium     1 font · 1 active       │                             
- ▾ Outline                1800 fonts · 500 active │ No font file is installed   
-   ▸ Monospace            400 fonts · 300 active  │ for proof. To resolve the   
-   ▸ Sans serif           1000 fonts · 200 active │ problem, make the font      
-   ▸ Symbols and glyphs   400 fonts · 0 active    │ files available on this     
- ▾ Not installed          named by a font set     │ machine.                    
-   proof                  ✗ missing · card0       │                             
+   ▸ Symbols and glyphs   350 fonts · 0 active    │ used by card0, card1, card2 
+   ▸ Built into vtium     1 font · 1 active       │         and 7 more          
+ ▾ Outline                1800 fonts · 500 active │                             
+   ▸ Monospace            400 fonts · 300 active  │ No font file is installed   
+   ▸ Sans serif           1000 fonts · 200 active │ for proof. To resolve the   
+   ▸ Symbols and glyphs   400 fonts · 0 active    │ problem, make the font      
+ ▾ Not installed          named by a font set     │ files available on this     
+   proof                  ✗ missing · card0       │ machine.                    
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             

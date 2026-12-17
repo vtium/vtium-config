@@ -67,10 +67,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
                                 │                                               
  vtlooks                        │ frame → spatial: none → turn → tint → screen  
   No filter  built in           │                                               
-  amber      preset             │ tint       color 255,176,0 · amount 1 · floo… 
-  crt        preset             │                                               
-  green      preset, hidden     │ ┌ amber, on the sample screen ──────────────┐ 
-  green      admin's, error     │ │                                           │ 
+  amber      preset             │ tint       color 255,176,0 · amount 1 ·       
+  crt        preset             │ floor 0                                       
+  green      preset, hidden     │                                               
+  green      admin's, error     │ ┌ amber, on the sample screen ──────────────┐ 
   sepia      admin's            │ │                                           │ 
  Color maps                     │ │                                           │ 
   sepia.cube ● active           │ │                                           │ 
@@ -80,8 +80,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  Shaders                        │ │                                           │ 
   curvature.v… ● active         │ │                                           │ 
   glow.vtshad… ● active         │ │                                           │ 
-  mask.vtshad… ● active         │ └───────────────────────────────────────────┘ 
-  scanlines.v… ● active         │                                               
+  mask.vtshad… ● active         │ │                                           │ 
+  scanlines.v… ● active         │ └───────────────────────────────────────────┘ 
   sharpen.vts… ● active         │                                               
  Filters                        │                                               
 ────────────────────────────────────────────────────────────────────────────────
@@ -117,14 +117,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾        1–23 of 274 │ look-004  preset · used by no look                                
                                 │                                                                   
- vtlooks                        │ frame → scanlines (no shader file) → turn → gamma → tint → screen 
-  No filter  built in           │                                                                   
-  look-000   preset, hidden     │ gamma      gamma 1.2                                              
-  look-001   preset             │ tint       color 255,176,0 · amount 1 · floor 0                   
-  look-002   preset             │ scanlines  no shader file · period 3 · strength 0.3               
-  look-003   preset             │                                                                   
-  look-004   preset, no shader… │ ┌ look-004, on the sample screen ───────────────────────────────┐ 
-  look-005   preset             │ │                                                               │ 
+ vtlooks                        │ frame → scanlines (no shader file) → turn → gamma → tint          
+  No filter  built in           │  → screen                                                         
+  look-000   preset, hidden     │                                                                   
+  look-001   preset             │ gamma      gamma 1.2                                              
+  look-002   preset             │ tint       color 255,176,0 · amount 1 · floor 0                   
+  look-003   preset             │ scanlines  no shader file · period 3 · strength 0.3               
+  look-004   preset, no shader… │                                                                   
+  look-005   preset             │ ┌ look-004, on the sample screen ───────────────────────────────┐ 
   look-006   preset             │ │                                                               │ 
   look-007   preset             │ │                                                               │ 
   look-008   preset             │ │                                                               │ 
@@ -134,8 +134,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   look-012   preset             │ │                                                               │ 
   look-013   preset             │ │                                                               │ 
   look-014   preset, no shader… │ │                                                               │ 
-  look-015   preset             │ └───────────────────────────────────────────────────────────────┘ 
-  look-016   preset             │                                                                   
+  look-015   preset             │ │                                                               │ 
+  look-016   preset             │ └───────────────────────────────────────────────────────────────┘ 
   look-017   preset             │                                                                   
   look-018   preset             │                                                                   
   look-019   preset, no shader… │                                                                   
@@ -183,12 +183,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   No filter  built in           │  → gamma → tint → screen                      
   look-000   preset, hidden     │                                               
   look-001   preset             │ gamma      gamma 1.2                          
-  look-002   preset             │ tint       color 255,176,0 · amount 1 · floo… 
-  look-003   preset             │ scanlines  no shader file · period 3 · stren… 
-  look-004   preset, no shader… │                                               
-  look-005   preset             │ ┌ look-004, on the sample screen ───────────┐ 
-  look-006   preset             │ │                                           │ 
-  look-007   preset             │ │                                           │ 
+  look-002   preset             │ tint       color 255,176,0 · amount 1 ·       
+  look-003   preset             │ floor 0                                       
+  look-004   preset, no shader… │ scanlines  no shader file · period 3 ·        
+  look-005   preset             │ strength 0.3                                  
+  look-006   preset             │                                               
+  look-007   preset             │ ┌ look-004, on the sample screen ───────────┐ 
   look-008   preset             │ │                                           │ 
   look-009   preset, no shader… │ │                                           │ 
   look-010   preset, hidden     │ │                                           │ 

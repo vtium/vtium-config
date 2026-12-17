@@ -295,18 +295,18 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                No display shows this look
-
+ new-look
+   Used by        no display group
    Name           Evening
    Font set       none, from vtium.conf
    Size           automatic, from vtium.conf
    Color scheme   legacy, from vtium.conf
-   vtlook         No filter
+   Effects        No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
  Save applies a new size to the consoles at once.
-
- Fonts by role                                                                         ● all active
+   Fonts          ● all active
+ Fonts by role
    This font set lists no font files that vtium-config can check.
 
 
@@ -332,8 +332,8 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 4 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening                                                                 No display shows this look
-
+ Evening
+   Used by        no display group
    Name           Evening
    Font set       cullet-mono
    Size           automatic, from vtium.conf
@@ -369,13 +369,13 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening                                                                 No display shows this look
-
+ Evening
+   Used by        no display group
    Name           Evening
    Font set       cullet-mono
    Size           automatic, from vtium.conf
    Color scheme   nord
-   vtlook         No filter
+   Effects        No filter
                  ┌────────────────────────┐
                  │ ● No filter            │
                  │ ○ amber                │
@@ -383,8 +383,8 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
                  │ ○ green, does not read │
                  │ ○ sepia                │
                  └────────────────────────┘
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
+   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
 
 
 
@@ -406,15 +406,15 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Evening                              No display shows this look
-   default · built in             │
-   vt-console · built in          │ Font set       cullet-mono
-   builtin · built in             │ Size           automatic, from vtium.conf
-   My-Look · 1 font missing, 2 n… │ Color scheme   nord
-   Evening · 1 font missing, 2 n… │ vtlook         sepia
+ Looks                            │ Evening
+   default               built in │ Used by        no display group
+   vt-console            built in │ Font set       cullet-mono
+   builtin               built in │ Size           automatic, from vtium.conf
+   My-Look  1 font missing, 2 no… │ Color scheme   nord
+   Evening  1 font missing, 2 no… │ Effects        sepia
  Font sets                        │ Pointer theme  vtium's own pictures, from vtium.conf
-   broken · removed at the next … │ Smallest cell  any
-   cullet-mono · 1 font missing   │ Fonts          ○ 1 font missing, 2 not active
+   broken  removed at the next s… │ Smallest cell  any
+   cullet-mono     1 font missing │ Fonts          ○ 1 font missing, 2 not active
    latin1                         │                [Enter] says which and why
    minspec-16                     │ ┌ drawn in the console's current font ────────────────────────┐
    proof                          │ │user@desk:~/notes$ ls -l                                     │
@@ -638,7 +638,7 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         2–21 of 27 │ Color map sepia.cube
+ Show: All ▾         2–20 of 27 │ Color map sepia.cube
                                 │
   amber      preset             │ file    /etc/vtium/looks/sepia.cube
   crt        preset             │ state   ● active · trusted
@@ -662,8 +662,8 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
   tint        color: CPU+GPU    │
   color-blind color: CPU+GPU    │
   cube        color: CPU+GPU    │
-  levels      color: CPU+GPU    │
- Deactivate the color map sepia.cube? Evening uses the color map through the vtlook sepia. After yo…
+ Deactivate the color map sepia.cube? Evening uses the color map through the vtlook sepia. After you
+ save, these looks draw with no filter.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```

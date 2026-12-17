@@ -229,10 +229,11 @@ impl Manage {
         Act::Rename { from, to }
     }
 
-    /// A click on the sheet's line `line`, of `rows` in view: it
+    /// A click on the sheet's line `line`, its lines in `inner`: it
     /// highlights the configuration there.
-    pub fn click(&mut self, line: usize, rows: usize) -> Act {
-        let list = rows.saturating_sub(FOOT);
+    pub fn click(&mut self, line: usize, inner: Rect) -> Act {
+        let rows = usize::from(inner.height);
+        let list = rows.saturating_sub(self.foot(usize::from(inner.width)));
         let top = window(self.kept.len(), list, Some(self.at));
         let at = top.saturating_add(line);
         if line < list && at < self.kept.len() && self.typing.is_none() {
@@ -241,18 +242,26 @@ impl Manage {
         Act::Stay
     }
 
-    /// How many lines the sheet holds.
-    pub fn lines(&self) -> usize {
-        self.kept.len().saturating_add(FOOT)
+    /// The note's rows `width` cells wide, wrapped, so it ends with its
+    /// last word (every-screen.md rule 16).
+    fn note_rows(&self, width: usize) -> Vec<String> {
+        self.note.as_deref().map_or_else(Vec::new, |note| {
+            vtium_config_widgets::canvas::wrap(note, width, usize::MAX)
+        })
     }
 
-    /// The sheet's box in `viewer`.
+    /// The rows under the list `width` cells wide: a blank, where the
+    /// configurations live, and the note's rows, one at least.
+    fn foot(&self, width: usize) -> usize {
+        self.note_rows(width).len().max(1).saturating_add(2)
+    }
+
+    /// The sheet's box in `viewer`, as tall as its list and its foot.
     pub fn area(&self, viewer: Rect) -> Rect {
-        super::top_box(
-            viewer,
-            viewer.width.saturating_sub(4).min(WIDTH),
-            self.lines(),
-        )
+        let width = viewer.width.saturating_sub(4).min(WIDTH);
+        let inner = usize::from(width.min(viewer.width).saturating_sub(4));
+        let lines = self.kept.len().saturating_add(self.foot(inner));
+        super::top_box(viewer, width, lines)
     }
 
     /// Draws the list into `area`: a configuration a line, its state and
@@ -261,10 +270,10 @@ impl Manage {
     /// after it.
     pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) -> Option<Position> {
         let rows = usize::from(area.height);
-        let mut cursor = None;
-        let list = rows.saturating_sub(FOOT);
-        let top = window(self.kept.len(), list, Some(self.at));
         let width = usize::from(area.width);
+        let mut cursor = None;
+        let list = rows.saturating_sub(self.foot(width));
+        let top = window(self.kept.len(), list, Some(self.at));
         for (y, (i, kept)) in self
             .kept
             .iter()
@@ -313,24 +322,12 @@ impl Manage {
             Role::Dim,
             color,
         );
-        if let Some(note) = &self.note {
-            let note = super::cut(note, width);
-            put(
-                buf,
-                area,
-                0,
-                foot_y.saturating_add(2),
-                &note,
-                Role::Warning,
-                color,
-            );
+        for (y, note) in (foot_y.saturating_add(2)..).zip(self.note_rows(width)) {
+            put(buf, area, 0, y, &note, Role::Warning, color);
         }
         cursor
     }
 }
-
-/// The lines under the list: a blank, where they live, and the note.
-const FOOT: usize = 3;
 
 /// The widest the sheet grows, and the column of the names.
 const WIDTH: u16 = 86;

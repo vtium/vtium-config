@@ -104,9 +104,10 @@ pub fn put_back(font: &str) -> Message {
 }
 
 /// The message row while vtium-config waits for the console's answer to
-/// Use of `what`, before the countdown starts.
+/// Use of `what`, before the countdown starts. It ends with a full stop,
+/// as a message never ends in an ellipsis (every-screen.md rule 16).
 pub fn asking(what: &str) -> String {
-    format!("vtium-config asks the console to use {what}…")
+    format!("vtium-config asks the console to use {what}.")
 }
 
 /// The line when the look `look`, which Enter kept, was not saved, so the

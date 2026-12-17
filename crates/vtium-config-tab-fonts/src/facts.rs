@@ -429,12 +429,38 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
     out
 }
 
+/// `lines` wrapped in `width` cells, so a fact, a reason or a hint ends
+/// with its last word: a line of a label and a value goes on under the
+/// value, and a line of one span under its own first character.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
+///   its column, and a message never ends in an ellipsis.
+pub fn wrapped(lines: Vec<FactLine>, width: usize) -> Vec<FactLine> {
+    lines
+        .into_iter()
+        .flat_map(|line| {
+            // under a label's value, or two cells in from where the line
+            // starts, as under a font's name
+            let indent = match line.as_slice() {
+                [(label, _), _, ..] if canvas::cells(label) == words::LABEL => words::LABEL,
+                [(text, _), ..] => match text.chars().take_while(|c| *c == ' ').count() {
+                    0 => 0,
+                    n => n.saturating_add(2),
+                },
+                [] => 0,
+            };
+            canvas::wrap_spans(line, width, indent)
+        })
+        .collect()
+}
+
 /// The text of `line`, its spans joined.
 pub fn text(line: &FactLine) -> String {
     line.iter().map(|(t, _)| t.as_str()).collect()
 }
 
-/// Whether any of `lines` is wider than `cells`, so the pane cuts it.
+/// Whether any of `lines` is wider than `cells`, so the pane wraps it.
 pub fn cut(lines: &[FactLine], cells: usize) -> bool {
     lines.iter().any(|l| canvas::cells(&text(l)) > cells)
 }

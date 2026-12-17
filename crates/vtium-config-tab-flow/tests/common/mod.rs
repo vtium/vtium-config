@@ -36,7 +36,7 @@ use vtium_config_tab_flow::FlowTab;
 use vtium_config_widgets::backend::console_width;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::frame::{
-    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
+    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow, message_rows,
 };
 use vtium_config_widgets::input::{Button, Key, Mouse};
 use vtium_config_widgets::roles::Role;
@@ -120,7 +120,7 @@ pub fn screen(shared: &Shared, tab: &FlowTab, cols: u16, rows: u16, color: bool)
     });
     let options = Options {
         search_rows: 0,
-        message: message.is_some(),
+        message: message.as_ref().map_or(0, |m| message_rows(&m.text, cols)),
     };
     terminal
         .draw(|f| {

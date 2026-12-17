@@ -27,3 +27,7 @@ history-version	moved: the sheet's action bar offers [Ctrl+S] Save, which every 
 history-view-whole-file	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
 history-view	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
 sheets-problems-none	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+history-none	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+history-revert	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+player-failure	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+live-asking	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18

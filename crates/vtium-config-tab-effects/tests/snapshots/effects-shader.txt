@@ -65,13 +65,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–15 of 27 │ Shader scanlines.vtshader                     
                                 │                                               
- vtlooks                        │ file    /usr/share/vtium/shaders/scanlines.v… 
-  No filter  built in           │ state   ● active · trusted                    
-  amber      preset             │ used by no look                               
-  crt        preset             │ dialect vtium's own format                    
-  green      preset, hidden     │ license MIT                                   
-  green      admin's, error     │ runs    on the CPU and GPU paths              
-  sepia      admin's            │                                               
+ vtlooks                        │ file                                          
+  No filter  built in           │ /usr/share/vtium/shaders/scanlines.vtshader   
+  amber      preset             │ state   ● active · trusted                    
+  crt        preset             │ used by no look                               
+  green      preset, hidden     │ dialect vtium's own format                    
+  green      admin's, error     │ license MIT                                   
+  sepia      admin's            │ runs    on the CPU and GPU paths              
  Color maps                     │                                               
   sepia.cube ● active           │                                               
   warm.cube  ○ not active       │                                               

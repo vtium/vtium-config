@@ -200,10 +200,12 @@ impl Screen {
     /// the parts of the viewer between the pane lines the view draws, or
     /// the whole viewer where it draws none. A pane line is a column of
     /// `│` from the viewer's first row down to its last row but one, as
-    /// the two-pane views draw it: the Settings tab's ends above the
-    /// line under the panes, the others run to the viewer's foot. A box
-    /// drawn over the viewer, such as an open list box or a menu, may
-    /// cover part of it, and the column inside a box is no pane line.
+    /// the two-pane views draw it, or down to the rows under the panes
+    /// where no `│` stands at all: the Settings tab's ends above its foot,
+    /// whose line wraps onto one row or more, the others run to the
+    /// viewer's foot. A box drawn over the viewer, such as an open list
+    /// box or a menu, may cover part of it, and the column inside a box is
+    /// no pane line.
     fn panes(&self) -> Vec<(u16, u16)> {
         let v = self.viewer;
         let boxes = self.boxes();
@@ -217,9 +219,20 @@ impl Screen {
                 .first()
                 .is_some_and(|(_, s)| *s == "│")
         };
+        // a row under the panes, which no column's `│` crosses
+        let under = |y: u16| {
+            self.row_from(y, v.x, v.width)
+                .iter()
+                .all(|(_, s)| *s != "│")
+        };
         let line = |x: u16| {
-            rows.clone().all(|y| drawn(x, y) || boxed(x, y))
-                && rows.clone().any(|y| drawn(x, y) && !boxed(x, y))
+            let end = rows
+                .clone()
+                .find(|&y| !(drawn(x, y) || boxed(x, y)))
+                .unwrap_or(rows.end);
+            end > v.y
+                && (end..rows.end).all(under)
+                && (v.y..end).any(|y| drawn(x, y) && !boxed(x, y))
         };
         let mut out = Vec::new();
         let mut from = v.x;

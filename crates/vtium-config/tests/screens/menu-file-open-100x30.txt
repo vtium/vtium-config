@@ -1,21 +1,21 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                             │┌──────────────────────────────┐nts found
+│ New…                             │┌──────────────────────────────┐
 │ Open                           › ││   spare                      │
-├──────────────────────────────────┤│ ✓ workstation                │lter other than All fonts
-│ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤es out each font the font
-│ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │er has not described.
+├──────────────────────────────────┤│ ✓ workstation                │
+│ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤
+│ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │
 ├──────────────────────────────────┤└──────────────────────────────┘
-│ Save…                   Ctrl+S   │fonts · 2 active          │ [Enter] lists the filters
-│ Show changes                     │font · 0 active           │
-│ Problems                 Alt+P   │font · 0 active           │
-│ Edit as text…                    │med by a font set         │
-├──────────────────────────────────┤missing · big             │
-│ Revert to saved…                 │───────────────────────── │
-│ History                        › │fonts                     │
-├──────────────────────────────────┤                          │
-│ Quit                         q   │                          │
-└──────────────────────────────────┘                          │
+│ Save…                   Ctrl+S   │
+│ Show changes                     │
+│ Problems                 Alt+P   │
+│ Edit as text…                    │
+├──────────────────────────────────┤
+│ Revert to saved…                 │
+│ History                        › │
+├──────────────────────────────────┤
+│ Quit                         q   │
+└──────────────────────────────────┘
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │

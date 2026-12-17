@@ -69,8 +69,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  Font sets                │ Used by      vtium.conf                             
    broken                 │                                                     
    latin1                 │                                                     
-   minspec-16             │ [Enter] keeps the name as one change. [Esc] cancel… 
-   proof   1 font missing │                                                     
+   minspec-16             │ [Enter] keeps the name as one change. [Esc]         
+   proof   1 font missing │ cancels.                                            
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │ ┌ dusk's colors ──────────────────────────────────┐ 
@@ -183,8 +183,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    scheme-10              │ Used by      vtium.conf                             
    scheme-11              │                                                     
    scheme-13              │                                                     
-   scheme-14              │ [Enter] keeps the name as one change. [Esc] cancel… 
-   scheme-15              │                                                     
+   scheme-14              │ [Enter] keeps the name as one change. [Esc]         
+   scheme-15              │ cancels.                                            
    scheme-16              │                                                     
    scheme-17              │                                                     
    scheme-19              │ ┌ scheme-00's colors ─────────────────────────────┐ 

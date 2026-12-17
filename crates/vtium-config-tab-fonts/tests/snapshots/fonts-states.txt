@@ -123,10 +123,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
      ▸ Family 2948                ● active · Regular · 1 file │ files   1 file                      
      ▸ Family 2956                ● active · Regular · 1 file │ state   ○ not active                
      ▸ Family 2968                ● active · Regular · 1 file │ trust   trusted                     
-     ▸ Family 2972                not usable yet · Regular · …│ used by card0, card1, card2 and 7 … 
-     ▸ Family 2984                ● active · Regular · 1 file │                                     
-     ▸ Family 2992                not usable yet · Regular · …│ [Space] Activate 1 font             
-     ▸ Family 2996                ● active · Regular · 1 file │                                     
+     ▸ Family 2972                not usable yet · Regular · …│ used by card0, card1, card2 and 7   
+     ▸ Family 2984                ● active · Regular · 1 file │         more                        
+     ▸ Family 2992                not usable yet · Regular · …│                                     
+     ▸ Family 2996                ● active · Regular · 1 file │ [Space] Activate 1 font             
    ▾ Sans serif                   1000 fonts · 200 active     │                                     
      ▸ Family 0001                ● active · Regular · 1 file │                                     
      ▸ Family 0005                ○ not active · card0 · Regu…│                                     
@@ -185,10 +185,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
      ▸ Family 2972        not usable yet · Regula…│ files   1 file              
      ▸ Family 2984        ● active · Regular · 1 …│ state   ○ not active        
      ▸ Family 2992        not usable yet · Regula…│ trust   trusted             
-     ▸ Family 2996        ● active · Regular · 1 …│ used by card0, card1, card… 
-   ▾ Sans serif           1000 fonts · 200 active │                             
-     ▸ Family 0001        ● active · Regular · 1 …│ [Space] Activate 1 font     
-     ▸ Family 0005        ○ not active · card0 · …│                             
+     ▸ Family 2996        ● active · Regular · 1 …│ used by card0, card1, card2 
+   ▾ Sans serif           1000 fonts · 200 active │         and 7 more          
+     ▸ Family 0001        ● active · Regular · 1 …│                             
+     ▸ Family 0005        ○ not active · card0 · …│ [Space] Activate 1 font     
      ▸ Family 0007        ○ not active · Regular …│                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             

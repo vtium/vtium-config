@@ -1,6 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     kiosk-admin
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't i…
+ CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't
+                 identify
  DISPLAYS               DISPLAY GROUPS                           INPUTS
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐         ┌────────────┐
  ┃ DP-1         ┃━━━━━━▶│ kiosk                        │◄────────│ keyboards… │
@@ -13,8 +14,7 @@
  └──────────────┘       └──────────────────────────────┘  ┆      └────────────┘
                                                           └┄┄┄┄┄┄roaming inputs
 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ inputs on… │
+
  ↓ more below ─────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗

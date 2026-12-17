@@ -5,7 +5,8 @@
  INPUT PART Keyboard 07                                                         
    Label                                                                        
              shown in vtium-config                                              
- CHOOSE WHICH INPUTS THIS PART MATCHES from the widest to the narrowest; [Ente… 
+ CHOOSE WHICH INPUTS THIS PART MATCHES from the widest to the narrowest;        
+                                       [Enter] picks one                        
    ○ All keyboards         every keyboard, connected now or later               
    ○ inputs on USB 0       every input on that port                             
    ○ Keyboard 00 (by id)   id 046d:c300                                         
@@ -20,6 +21,5 @@
    ○ Keyboard 09 (by id)   id 046d:c309                                         
    ○ Keyboard 10 (by id)   id 046d:c30a                                         
    ○ Keyboard 11 (by id)   id 046d:c30b                                         
-   ○ Keyboard 12 (by id)   id 046d:c30c                                         
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back, keep changes  [Enter] Label  [Ctrl+Z] Undo  [.] More      [q] Quit 

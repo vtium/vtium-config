@@ -25,8 +25,8 @@
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-                                     │   blink-text             partial                 default     
-  font-line-spacing: extra space between lines of text, which overrides a font set's `line-spacing… 
+  font-line-spacing: extra space between lines of text, which overrides a font set's                
+  `line-spacing=` line.                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
 -- attributes without color --
@@ -82,8 +82,8 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-                          │   glyph-source-legacy    unset              default 
-  font-line-spacing: extra space between lines of text, which overrides a font… 
+  font-line-spacing: extra space between lines of text, which overrides a font  
+  set's `line-spacing=` line.                                                   
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --
@@ -139,8 +139,8 @@
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-                                     │   blink-text             partial                 default     
-  font-line-spacing: extra space between lines of text, which overrides a font set's `line-spacing… 
+  font-line-spacing: extra space between lines of text, which overrides a font set's                
+  `line-spacing=` line.                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
 -- attributes without color --
@@ -196,8 +196,8 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-                          │   glyph-source-legacy    unset              default 
-  font-line-spacing: extra space between lines of text, which overrides a font… 
+  font-line-spacing: extra space between lines of text, which overrides a font  
+  set's `line-spacing=` line.                                                   
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --

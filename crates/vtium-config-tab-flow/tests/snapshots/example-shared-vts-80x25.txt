@@ -1,6 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help         padnoir
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: keyboards that the rules don't identify go to th… 
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the 
+                 active terminal                                                
  DISPLAYS               DISPLAY GROUPS                           INPUTS         
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐         ┌────────────┐ 
  ┃ eDP-1        ┃━━━━━━▶│ console                      │◄─┬──────│ AT Transl… │ 
@@ -14,8 +15,7 @@
  └──────────────┘       └──────────────────────────────┘  ┆      └────────────┘ 
                                                           └┄┄┄┄┄┄roaming inputs 
                                                                                 
-                                                                                
- ↓ more below ───────────────────────────────────────────────────────────────── 
+ ↓ 1 more route ─────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
  ║ Display ║            ║ Display group                ║         ║ Input   ║    

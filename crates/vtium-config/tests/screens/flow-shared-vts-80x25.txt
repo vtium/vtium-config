@@ -1,6 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help             vts
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: keyboards that the rules don't identify go to th…
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the
+                 active terminal
  DISPLAYS               DISPLAY GROUPS                           INPUTS
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐
  ┃ All displays ┃━━━━━━▶│ desk                         │◄┄┄┄┄┄┄┄┄roaming inputs
@@ -13,8 +14,7 @@
  └──────────────┘       └──────────────────────────────┘  ┆      └────────────┘
                                                           └┄┄┄┄┄┄roaming inputs
 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
+
  ↓ more below ─────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗

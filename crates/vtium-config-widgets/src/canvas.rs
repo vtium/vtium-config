@@ -365,6 +365,81 @@ pub fn wrap(text: &str, width: usize, most: usize) -> Vec<String> {
     lines
 }
 
+/// A line as spans of text, each with the style it is drawn in, such as a
+/// label and its value.
+pub type Spans<T> = Vec<(String, T)>;
+
+/// `line` in lines of at most `width` cells of the console's screen:
+/// whole where it fits, and otherwise broken between words, each line
+/// under the first starting `indent` cells in, so a value wraps under
+/// itself and not under its label. A word wider than a line breaks where
+/// the line ends, so nothing is cut. A width under 8 cells leaves the line
+/// as it is.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
+///   its column, and a message never ends in an ellipsis.
+pub fn wrap_spans<T: Copy>(line: Spans<T>, width: usize, indent: usize) -> Vec<Spans<T>> {
+    let total: usize = line.iter().map(|(t, _)| cells(t)).sum();
+    if total <= width || width < 8 {
+        return vec![line];
+    }
+    let indent = indent.min(width / 2);
+    let room = width.saturating_sub(indent);
+    let mut out: Vec<Spans<T>> = Vec::new();
+    let mut cur: Spans<T> = Vec::new();
+    let mut used = 0usize;
+    for (text, style) in line {
+        for word in words_keeping_spaces(&text) {
+            let n = cells(word);
+            if used.saturating_add(n) <= width || used <= indent {
+                cur.push((word.to_owned(), style));
+                used = used.saturating_add(n);
+                continue;
+            }
+            // the word starts a line of its own, in pieces where it is
+            // wider than one
+            let mut parts = wrap(word.trim_start(), room, usize::MAX);
+            let last = parts.pop().unwrap_or_default();
+            for part in parts {
+                out.push(std::mem::take(&mut cur));
+                cur.push((" ".repeat(indent), style));
+                cur.push((part, style));
+            }
+            out.push(std::mem::take(&mut cur));
+            cur.push((" ".repeat(indent), style));
+            used = indent.saturating_add(cells(&last));
+            cur.push((last, style));
+        }
+    }
+    if !cur.is_empty() {
+        out.push(cur);
+    }
+    out
+}
+
+/// `text` cut into words, each keeping the spaces before it.
+fn words_keeping_spaces(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    let mut in_space = true;
+    for (i, c) in text.char_indices() {
+        if c == ' ' && !in_space {
+            if let Some(w) = text.get(start..i) {
+                out.push(w);
+            }
+            start = i;
+        }
+        in_space = c == ' ';
+    }
+    if let Some(w) = text.get(start..)
+        && !w.is_empty()
+    {
+        out.push(w);
+    }
+    out
+}
+
 /// How many cells `text` takes on the screen: its characters, without the
 /// escape sequences of a raw span.
 pub fn width(text: &str) -> usize {
@@ -399,6 +474,34 @@ mod tests {
         assert_eq!(tail("abc", 0), "");
         assert_eq!(fit("matches no display present", 10), "matches n…");
         assert_eq!(pick(8, &["the active head", "active"]), "active");
+    }
+
+    #[test]
+    fn wrap_spans_breaks_a_value_under_itself_and_cuts_nothing() {
+        let line = vec![
+            ("State   ".to_owned(), 0u8),
+            ("not installed, so the font set falls back".to_owned(), 1u8),
+        ];
+        let lines = wrap_spans(line, 24, 8);
+        let text: Vec<String> = lines
+            .iter()
+            .map(|l| l.iter().map(|(t, _)| t.as_str()).collect())
+            .collect();
+        assert_eq!(
+            text,
+            [
+                "State   not installed,",
+                "        so the font set",
+                "        falls back",
+            ]
+        );
+        assert!(text.iter().all(|l| cells(l) <= 24 && !l.contains('…')));
+        let path = vec![("/usr/share/fonts/very/long/path.ttf".to_owned(), 0u8)];
+        let text: Vec<String> = wrap_spans(path, 12, 0)
+            .iter()
+            .map(|l| l.iter().map(|(t, _)| t.as_str()).collect())
+            .collect();
+        assert_eq!(text.concat(), "/usr/share/fonts/very/long/path.ttf");
     }
 
     #[test]

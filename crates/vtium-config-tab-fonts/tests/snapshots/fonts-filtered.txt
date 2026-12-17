@@ -180,16 +180,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  Show: Monospaced fonts ▾ 1501 fonts · 601 active │ Console fonts (PSF)         
  ○ not all active · lab's fonts: 1 missing        │                             
  ▾ Bitmap                 701 fonts · 301 active  │ kind    Bitmap              
-   ▾ Console fonts (PSF)  350 fonts · 300 active  │ fonts   350 fonts · 300 ac… 
-     ▸ Family 0000        ● active · Regular · 1 …│ has     350 families        
-     ▸ Family 0012        not usable yet · Regula…│                             
-     ▸ Family 0020        ● active · Regular · 1 …│ [Space] activates a family  
-     ▸ Family 0024        ● active · Regular · 1 …│ or one style, not a whole   
-     ▸ Family 0036        ● active · Regular · 1 …│ group, so that no font set  
-     ▸ Family 0040        ● active · Regular · 1 …│ takes in every font of a    
-     ▸ Family 0048        ● active · Regular · 1 …│ kind. [Enter] opens the     
-     ▸ Family 0060        ● active · Regular · 1 …│ group.                      
-     ▸ Family 0072        not usable yet · Regula…│                             
+   ▾ Console fonts (PSF)  350 fonts · 300 active  │ fonts   350 fonts · 300     
+     ▸ Family 0000        ● active · Regular · 1 …│         active              
+     ▸ Family 0012        not usable yet · Regula…│ has     350 families        
+     ▸ Family 0020        ● active · Regular · 1 …│                             
+     ▸ Family 0024        ● active · Regular · 1 …│ [Space] activates a family  
+     ▸ Family 0036        ● active · Regular · 1 …│ or one style, not a whole   
+     ▸ Family 0040        ● active · Regular · 1 …│ group, so that no font set  
+     ▸ Family 0048        ● active · Regular · 1 …│ takes in every font of a    
+     ▸ Family 0060        ● active · Regular · 1 …│ kind. [Enter] opens the     
+     ▸ Family 0072        not usable yet · Regula…│ group.                      
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             

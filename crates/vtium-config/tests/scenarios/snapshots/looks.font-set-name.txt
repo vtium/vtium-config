@@ -69,8 +69,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    proof   1 font missing │ Used by      no look                                
    tiny5                  │                                                     
  Color schemes            │                                                     
-   legacy                 │ [Enter] keeps the name as one change. [Esc] cancel… 
-   vga                    │                                                     
+   legacy                 │ [Enter] keeps the name as one change. [Esc]         
+   vga                    │ cancels.                                            
    nord                   │                                                     
    solarized              │                                                     
    solarized-black        │                                                     
@@ -183,8 +183,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbb.............................
    set-03                 │ Used by      no look                                
    set-04                 │                                                     
    set-05                 │                                                     
-   set-06                 │ [Enter] keeps the name as one change. [Esc] cancel… 
-   set-07                 │                                                     
+   set-06                 │ [Enter] keeps the name as one change. [Esc]         
+   set-07                 │ cancels.                                            
    set-08                 │                                                     
    set-09                 │                                                     
    set-10                 │                                                     

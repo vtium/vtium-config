@@ -736,8 +736,11 @@ impl FlowTab {
         action: &Action,
     ) -> Vec<Command> {
         let count = parts::choices(&model.flow, obj).len();
-        let rows = usize::from(self.viewer.get().height);
-        let page = rows.saturating_sub(parts::CHOICES_TOP).max(1);
+        let viewer = self.viewer.get();
+        let top = parts::detail_target(obj).map_or(0, |(kind, _)| {
+            parts::choices_top(kind, usize::from(viewer.width))
+        });
+        let page = usize::from(viewer.height).saturating_sub(top).max(1);
         let to = match action.row {
             "esc.layer" | "esc.layer.flow-detail" => return self.close_level(),
             "down.layer.flow-detail" | "down.layer.flow-choices" | "wheel-down.layer" => {

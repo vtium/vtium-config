@@ -25,8 +25,8 @@
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-                                     │   blink-text             partial                 default     
-  The console's font and its size, who draws box-drawing and block characters, how blinking text l… 
+  The console's font and its size, who draws box-drawing and block characters, how blinking text    
+  looks, and which way text runs.                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -82,8 +82,8 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-                          │   glyph-source-legacy    unset              default 
-  The console's font and its size, who draws box-drawing and block characters,… 
+  The console's font and its size, who draws box-drawing and block characters,  
+  how blinking text looks, and which way text runs.                             
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -139,8 +139,8 @@
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-                                     │   blink-text             partial                 default     
-  The console's font and its size, who draws box-drawing and block characters, how blinking text l… 
+  The console's font and its size, who draws box-drawing and block characters, how blinking text    
+  looks, and which way text runs.                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -196,8 +196,8 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-                          │   glyph-source-legacy    unset              default 
-  The console's font and its size, who draws box-drawing and block characters,… 
+  The console's font and its size, who draws box-drawing and block characters,  
+  how blinking text looks, and which way text runs.                             
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit 
 -- attributes without color --

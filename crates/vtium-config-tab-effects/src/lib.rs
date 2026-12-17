@@ -263,9 +263,19 @@ impl Effects {
         self.offset = self.settled(shared);
     }
 
-    /// The side pane's lines for the highlighted item.
+    /// The side pane's lines for the highlighted item, each wrapped
+    /// inside the pane with a cell to spare at its right, so a description
+    /// or a setting's help ends with its last word.
+    ///
+    /// References:
+    /// - The UI spec's every-screen.md, rules 15 and 16: a text wraps
+    ///   inside its column, and a message never ends in an ellipsis.
     fn side(&self, shared: &Shared, width: usize) -> Vec<chain::Spans> {
+        let width = width.saturating_sub(1);
         chain::lines(shared, self.highlighted(shared), width)
+            .into_iter()
+            .flat_map(|line| detail::wrap(line, width))
+            .collect()
     }
 
     /// The picture's frame in the side pane, under its lines, where the
