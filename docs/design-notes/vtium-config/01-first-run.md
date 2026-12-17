@@ -38,9 +38,9 @@ vtium-config opens on the Flow tab. Every screen has the same three regions: the
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
- ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Choose… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
@@ -280,9 +280,9 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
- ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Choose… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
