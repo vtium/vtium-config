@@ -48,7 +48,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
-use vtium_config_core::fixes::{Fix, Kind, missing_font, words as fix_words};
+use vtium_config_core::fixes::{Fix, Kind, missing_font};
 use vtium_config_core::fontuse::State;
 use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::packages;
@@ -138,12 +138,7 @@ pub fn inactive_fonts(n: usize) -> Problem {
             item: None,
         },
         fix: Fix::new(Kind::FontsNotActive),
-        key: if n == 1 {
-            fix_words::ACTIVATE_FONT
-        } else {
-            fix_words::ACTIVATE_FONTS
-        }
-        .to_owned(),
+        key: Kind::activate_label(n).to_owned(),
     }
 }
 

@@ -151,6 +151,16 @@ impl Kind {
         }
     }
 
+    /// The label of `[f]` on the walk's line of `n` fonts the configuration
+    /// uses that are not active, which names one font or several.
+    pub fn activate_label(n: usize) -> &'static str {
+        if n == 1 {
+            words::ACTIVATE_FONT
+        } else {
+            words::ACTIVATE_FONTS
+        }
+    }
+
     /// The kind's row of the table.
     pub fn row(self) -> Row {
         let row = |file, text, automatic, item, then| Row {

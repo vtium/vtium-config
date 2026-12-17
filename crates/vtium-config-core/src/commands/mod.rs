@@ -299,7 +299,7 @@ pub fn left_out_text(left: &[crate::serve::LeftOut]) -> String {
 /// file with no problem prints `ok FILE`, and any other `FILE: N
 /// problems.`. The notes and the warnings that need no action wait for
 /// `--verbose`. `check --all` checks every font set on the machine
-/// instead ([`check_all`]). Writes nothing. `check --fix` fixes the
+/// instead, each with its file and line. Writes nothing. `check --fix` fixes the
 /// current draft's problems instead ([`crate::fixes::command`]).
 ///
 /// References:

@@ -1873,7 +1873,7 @@ The Problems list that [p] opens under Save anyway's question: every problem the
 
 | Key | Shown as | What it does |
 |---|---|---|
-| f | Fix | Plays the problem's fix from the fixes table. The fix is a macro that goes to the problem's place. Where vtium-config can resolve the problem itself, the fix also makes the change, as one change. Undo takes that change back, and Save makes it real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. |
+| f | - | Plays the problem's fix from the fixes table. The fix is a macro that goes to the problem's place. Where vtium-config can resolve the problem itself, the fix also makes the change, as one change. Undo takes that change back, and Save makes it real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Each problem's line names what its fix does after [f], such as [f] Activate the font. So the action bar shows no button of its own for [f]. |
 | Enter, Click on a problem | - | Plays the problem's fix, as [f] does. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Esc | Back | Goes back to the question Save anyway, with its count, as it was before [p] opened the list. |
@@ -2237,7 +2237,7 @@ The Problems screen: every problem the check finds, with its place, as its tab a
 
 | Key | Shown as | What it does |
 |---|---|---|
-| f | Fix | Plays the problem's fix from the fixes table. The fix is a macro that goes to the problem's place. Where vtium-config can resolve the problem itself, the fix also makes the change, as one change. Undo takes that change back, and Save makes it real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. |
+| f | - | Plays the problem's fix from the fixes table. The fix is a macro that goes to the problem's place. Where vtium-config can resolve the problem itself, the fix also makes the change, as one change. Undo takes that change back, and Save makes it real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Each problem's line names what its fix does after [f], such as [f] Activate the font. So the action bar shows no button of its own for [f]. |
 | Enter, Click on a problem | - | Plays the problem's fix, as [f] does. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Esc | Close | Closes the screen. |
