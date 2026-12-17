@@ -116,7 +116,7 @@ pub const BACK: &str = "esc.question.anyway";
 /// The node of the Problems list that `[p]` opens under Save anyway's
 /// question: the Problems screen's keys, with Esc going back to the
 /// question.
-pub const PROBLEMS_UNDER: &str = "any.question.anyway.problems";
+pub const PROBLEMS_UNDER: &str = "any.problems.anyway";
 
 /// The row of `[Esc] Back` on the Problems list under Save anyway's
 /// question: the question is asked again.
