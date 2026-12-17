@@ -78,18 +78,21 @@ fn shows(got: &str, want: &str) -> bool {
 }
 
 /// Whether the top row `top` says that changes wait to be saved. The
-/// frame draws the document's facts at the row's right end: the mode of
-/// the macro's run, `LIVE` or `scratch copy`, then `●` and the count, `● 3
-/// not saved`, when changes wait, or `●` alone where the row has no room
-/// for the count, then ` · N problems` when the check finds any. A runner
-/// plays every case as a macro's run, so the mode always shows. A row
-/// whose end is not in that form, or that holds a ● or a count before the
-/// mode, fails, so a count that moves elsewhere fails the check rather
-/// than reading as no change.
+/// frame draws the document's facts at the row's right end, in the first
+/// of its forms that fits. The mode of the macro's run, `LIVE` or
+/// `scratch copy`, comes first. When changes wait, the count follows it:
+/// `● 3 not saved`, `3 not saved` without ●, `● 3`, or `●` alone where the
+/// count cannot be opened. The problems come last: `2 problems`, or the
+/// number alone, after ` · `, or after `, ` where a number of changes
+/// stands before them. Where even the numbers do not fit, the mode goes.
+/// A runner plays every case as a macro's run, so the mode shows unless
+/// the row has ● and a number. A row whose end is in none of these forms,
+/// or that holds a ● or a count before the facts, fails, so a count that
+/// moves elsewhere fails the check rather than reading as no change.
 ///
 /// References:
-/// - crates/vtium-config-widgets/src/frame/top.rs, `facts`: the pieces of
-///   the facts and their order.
+/// - crates/vtium-config-widgets/src/frame/top.rs, `layout` and `facts`:
+///   the forms of the facts, widest first, and the order of their pieces.
 fn waiting(top: &str) -> Result<bool, String> {
     let bad = || {
         format!(
@@ -97,37 +100,88 @@ fn waiting(top: &str) -> Result<bool, String> {
             top.trim()
         )
     };
-    let number = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+    let number = |s: &str| {
+        !s.is_empty() && s.chars().all(|c| c.is_ascii_digit()) && s.chars().any(|c| c != '0')
+    };
     let mut rest = top.trim_end();
-    // the count of problems, last
-    if let Some((before, last)) = rest.rsplit_once(" · ")
-        && let Some(n) = last
-            .strip_suffix(" problems")
-            .or_else(|| last.strip_suffix(" problem"))
-        && number(n)
-    {
-        rest = before;
+    // the problems, last: with their word or the number alone
+    let mut joined = None;
+    for sep in [" · ", ", "] {
+        if let Some((before, last)) = rest.rsplit_once(sep)
+            && number(
+                last.strip_suffix(" problems")
+                    .or_else(|| last.strip_suffix(" problem"))
+                    .unwrap_or(last),
+            )
+        {
+            rest = before;
+            joined = Some(sep);
+            break;
+        }
     }
-    let mut wait = false;
-    if let Some(before) = rest.strip_suffix(" not saved") {
+    // the changes not saved
+    let changes = if let Some(before) = rest.strip_suffix(" not saved") {
         let (before, n) = before.rsplit_once(' ').ok_or_else(bad)?;
-        if !number(n) || n.chars().all(|c| c == '0') {
+        if !number(n) {
             return Err(bad());
         }
-        rest = before.strip_suffix(" ●").ok_or_else(bad)?;
-        wait = true;
+        match before.strip_suffix(" ●") {
+            Some(before) => {
+                rest = before;
+                Changes::Dot
+            }
+            None => {
+                rest = before;
+                Changes::Words
+            }
+        }
+    } else if let Some((before, n)) = rest.rsplit_once("● ")
+        && number(n)
+        && (before.is_empty() || before.ends_with(' '))
+    {
+        rest = before.trim_end();
+        Changes::Number
     } else if let Some(before) = rest.strip_suffix(" ●") {
         rest = before;
-        wait = true;
-    }
-    // the mode, and before it no other ● or count
-    let before = ["LIVE", "scratch copy"]
-        .iter()
-        .find_map(|m| rest.strip_suffix(m))
-        .filter(|b| b.is_empty() || b.ends_with(' '))
-        .ok_or_else(bad)?;
-    if before.contains('●') || before.contains("not saved") {
+        Changes::Dot
+    } else {
+        Changes::None
+    };
+    let counted = matches!(changes, Changes::Words | Changes::Number);
+    if joined == Some(", ") && !counted || joined == Some(" · ") && counted {
         return Err(bad());
     }
-    Ok(wait)
+    // the mode, which goes only where ● and the numbers do not fit beside
+    // it, and before it no other ● or count, and no name where a count
+    // stands without ● or without its words
+    let mode = ["LIVE", "scratch copy"]
+        .iter()
+        .find_map(|m| rest.strip_suffix(m))
+        .filter(|b| b.is_empty() || b.ends_with(' '));
+    let before = match (mode, changes) {
+        (Some(before), _) => before,
+        (None, Changes::Number) => rest,
+        (None, _) => return Err(bad()),
+    };
+    if before.contains('●')
+        || before.contains("not saved")
+        || counted && before.trim_end().ends_with('·')
+    {
+        return Err(bad());
+    }
+    Ok(changes != Changes::None)
+}
+
+/// How the top row shows the changes not saved, in the forms of
+/// crates/vtium-config-widgets/src/frame/top.rs, `Changes`.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Changes {
+    /// No change waits.
+    None,
+    /// `● 3 not saved`, or `●` alone where the count cannot be opened.
+    Dot,
+    /// `3 not saved`, its words and no ●, once the name has gone.
+    Words,
+    /// `● 3`, the number alone, once the name has gone.
+    Number,
 }
