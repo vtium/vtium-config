@@ -63,7 +63,8 @@ pub const MORE_BELOW: &str = "↓ more below";
 
 /// The policy, beside CONFIGURATION's heading.
 pub fn policy(policy: &str) -> String {
-    format!("policy {}", policy_choice(policy))
+    let choice = policy_choice(policy);
+    format!("policy {choice}")
 }
 
 /// The policy `policy` and what vtium does under it: a choice of the list
