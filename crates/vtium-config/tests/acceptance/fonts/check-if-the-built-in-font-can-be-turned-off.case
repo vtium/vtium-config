@@ -4,10 +4,12 @@ intro The built-in font is always active. Space on it in the Fonts tab changes n
 see fonts/use-a-font-file-that-is-not-active
 
 Given
-# vtium.conf names no font, so the console draws the built-in font
+# vtium.conf names the built-in font, so the console draws it: a
+# vtium.conf that names no font draws the default look's own font set
 terminal 80x25
 file etc/vtium.conf
     version = 1
+    font-name = vtium-builtin
     [display-group console]
     vt = 5
     [rules]
