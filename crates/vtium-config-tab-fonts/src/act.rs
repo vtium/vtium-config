@@ -5,7 +5,7 @@
 //! highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
 //! nodes, and says whether the action acted on the highlighted line of
-//! the list: Space and Enter do. The shell takes the keys of the `?` search's row, and the
+//! the list: Space, Enter and a click on the highlighted row do. The shell takes the keys of the `?` search's row, and the
 //! highlight follows the search the shell hands the tab ([`follow`]).
 //!
 //! References:
@@ -130,12 +130,13 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// The keys of the list while nothing is open over it. Space and Enter
-/// act on the highlighted line; the moves, Right, Left and Esc on the
-/// tree, `a`, Activate needed fonts and `p` act on none.
+/// The keys and clicks of the list while nothing is open over it. Space,
+/// Enter and a click on the highlighted row act on the highlighted line;
+/// the moves, Right, Left and Esc on the tree, `a`, Activate needed fonts,
+/// `p` and a first click act on none.
 fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
-        return Acted::elsewhere(clicked(tab, shared, at));
+        return clicked(tab, shared, at);
     }
     match action.row {
         ROW_SPACE => return Acted::on_line(space(tab, shared, action)),
@@ -542,17 +543,17 @@ pub fn follow(tab: &mut Fonts, shared: &Shared) {
 }
 
 /// A click on a row of the list: the first highlights it, and a click on
-/// what is highlighted acts as Enter does.
-fn clicked(tab: &mut Fonts, shared: &Shared, at: Position) -> Vec<Command> {
+/// what is highlighted acts on it as Enter does.
+fn clicked(tab: &mut Fonts, shared: &Shared, at: Position) -> Acted<Command> {
     let places = tab.places(shared);
     let Some(&(_, sel)) = places.rows.iter().find(|(r, _)| r.contains(at)) else {
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     };
     if tab.sel == sel {
-        return enter(tab, shared);
+        return Acted::on_line(enter(tab, shared));
     }
     tab.sel = sel;
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Find's Enter on a font: the font is highlighted, with the filter and

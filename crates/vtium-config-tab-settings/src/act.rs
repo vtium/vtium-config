@@ -4,7 +4,7 @@
 //! matches, and Find's request to highlight a key. The navigation module
 //! hands the tab an action by its row of the key table, so each arm here
 //! answers rows of the tab's nodes, and says whether the action acted on
-//! the highlighted line: Enter does. The shell feeds the keys of the `?`
+//! the highlighted line: Enter and a click on the highlighted row do. The shell feeds the keys of the `?`
 //! search row to its own search, and hands the tab a copy of it.
 //!
 //! References:
@@ -136,11 +136,12 @@ fn page(tab: &Settings) -> isize {
     isize::try_from(rows.max(1)).unwrap_or(1)
 }
 
-/// The keys of the list of sections and of a section's keys. Enter acts
-/// on the highlighted line; the moves and Esc act on none.
+/// The keys and clicks of the list of sections and of a section's keys.
+/// Enter and a click on the highlighted row act on the highlighted line;
+/// the moves, Esc and a first click act on none.
 fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
-        return Acted::elsewhere(clicked(tab, shared, at));
+        return clicked(tab, shared, at);
     }
     if let Carries::Item(at) = action.carries
         && verb(action).starts_with("click")
@@ -267,11 +268,11 @@ pub fn follow(tab: &mut Settings, back: bool) {
 
 /// A click on a section or a key: the first highlights it, and a click on
 /// what is highlighted acts as Enter does.
-fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Vec<Command> {
+fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Acted<Command> {
     let places = tab.places(shared);
     if let Some(&(_, section)) = places.sections.iter().find(|(r, _)| r.contains(at)) {
         if tab.focus == Focus::Sections && tab.section == section {
-            return enter(tab, shared);
+            return Acted::on_line(enter(tab, shared));
         }
         tab.focus = Focus::Sections;
         tab.section = section;
@@ -283,11 +284,11 @@ fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Vec<Command> {
             filter.highlight(first);
             follow(tab, false);
         }
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     }
     if let Some(&(_, key)) = places.keys.iter().find(|(r, _)| r.contains(at)) {
         if tab.focus == Focus::Keys && tab.key == key {
-            return enter(tab, shared);
+            return Acted::on_line(enter(tab, shared));
         }
         tab.focus = Focus::Keys;
         tab.key = key;
@@ -295,7 +296,7 @@ fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Vec<Command> {
             filter.highlight(key);
         }
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Find's Enter on a key: the key is highlighted in its section, and the

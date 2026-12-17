@@ -309,21 +309,8 @@ impl App {
                 if self.live.using.is_some() {
                     return self.use_key(&key);
                 }
-                let kept = self.nav.search().is_some_and(|s| !s.typing());
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
-                let (out, on_line) = match step {
-                    Step::Tab(action) if !matches!(route(action.row), Route::InstallFont(_)) => {
-                        self.tab_acts(action)
-                    }
-                    step => (self.follow(step), false),
-                };
-                // a key that acts on a line the search found closes the
-                // search, and the tab lists every item again with the
-                // highlight still on that line
-                if kept && on_line && self.nav.search().is_some_and(|s| !s.typing()) {
-                    self.nav.close_search();
-                }
-                out
+                self.follow(step)
             }
             Event::Mouse(mouse) => {
                 let Some(at) = pressed(&mouse) else {
@@ -522,18 +509,25 @@ impl App {
             Step::Tab(action) if matches!(route(action.row), Route::InstallFont(_)) => {
                 self.shell(action)
             }
-            Step::Tab(action) => self.tab_acts(action).0,
+            Step::Tab(action) => self.tab_acts(action),
             Step::Shell(action) => self.shell(action),
             Step::Sheet(act) => self.sheet(act),
         }
     }
 
-    /// Hands `action` to the open tab, and gives the effects of what it
-    /// returns and whether it acted on the highlighted line of its list
-    /// (`Tab::act`).
-    fn tab_acts(&mut self, action: Action) -> (Vec<Effect>, bool) {
+    /// Hands `action`, from a key, a click or a menu, to the open tab, and
+    /// gives the effects of what it returns. Where the tab says that the
+    /// action acted on the highlighted line of its list (`Tab::act`), a
+    /// search's filter kept over the list closes, and the tab lists every
+    /// item again with the highlight still on that line.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a search's filter closes once the person acts on a line it found.
+    fn tab_acts(&mut self, action: Action) -> Vec<Effect> {
+        let kept = self.nav.search().is_some_and(|s| !s.typing());
         let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
-            return (Vec::new(), false);
+            return Vec::new();
         };
         let acted = tab.act(&self.shared, action);
         // a pick that shows another list, as another group in the
@@ -545,7 +539,11 @@ impl App {
         {
             self.nav.close_search();
         }
-        (self.apply(acted.commands), acted.on_line)
+        let out = self.apply(acted.commands);
+        if kept && acted.on_line && self.nav.search().is_some_and(|s| !s.typing()) {
+            self.nav.close_search();
+        }
+        out
     }
 
     /// The shell's own handler of an action.

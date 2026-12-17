@@ -5,7 +5,7 @@
 //! an item. The navigation module hands the tab an action by its row of
 //! the key table, so each arm here answers rows of the tab's nodes, and
 //! says whether the action acted on the highlighted line of the list:
-//! Enter, Space and `u` do. The shell keeps the `?` search's row and its
+//! Enter, Space, `u` and a click on the highlighted row do. The shell keeps the `?` search's row and its
 //! keys.
 //!
 //! References:
@@ -129,11 +129,12 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// The keys of the list with nothing open over it. Enter, Space and `u`
-/// act on the highlighted line; the moves, `p` and `w` act on none.
+/// The keys and clicks of the list with nothing open over it. Enter,
+/// Space, `u` and a click on the highlighted row act on the highlighted
+/// line; the moves, `p`, `w` and a first click act on none.
 fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
-        return Acted::elsewhere(clicked_list(tab, shared, at));
+        return clicked_list(tab, shared, at);
     }
     let item = tab.highlighted(shared);
     match (verb(action), action.row, &item) {
@@ -199,14 +200,14 @@ fn open(tab: &mut Looks, item: Option<Item>) -> Vec<Command> {
 }
 
 /// A click on an item's row: the first highlights it, and a click on the
-/// highlighted row opens it, as Enter does.
-fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Vec<Command> {
+/// highlighted row opens it, as Enter does, which acts on the line.
+fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Acted<Command> {
     let places = tab.places(shared);
     let Some(&(_, i)) = places.items.iter().find(|(r, _)| r.contains(at)) else {
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     };
     if i == tab.highlight.get() {
-        return open(tab, tab.highlighted(shared));
+        return Acted::on_line(open(tab, tab.highlighted(shared)));
     }
     tab.highlight.set(i);
     if let Some(filter) = tab.filter.as_mut() {
@@ -216,7 +217,7 @@ fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Vec<Command> 
             filter.step(by);
         }
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// The item Find's Enter goes to, where `action` is Find's Enter.

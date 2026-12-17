@@ -175,6 +175,29 @@ fn only_a_key_that_acts_on_the_line_closes_the_kept_filter() {
     }
 }
 
+/// A click on a line the search found: the first highlights the line and
+/// keeps the kept filter, and a click on the highlighted line acts on it,
+/// as Enter does, and closes the filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_click_that_acts_on_the_line_closes_the_kept_filter_and_a_first_click_keeps_it() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('?'));
+    for c in "Mono".chars() {
+        press(&mut app, Key::char(c));
+    }
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "any.filter");
+    let (x, y) = locate(&app, "Cullet Mono");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.filter", "the first click highlights");
+    assert!(app.nav().search().is_some());
+    click(&mut app, x, y);
+    assert!(app.nav().search().is_none(), "the second click acts");
+}
+
 /// Ctrl+R opens History from a tab, a level and a sheet, with the newest
 /// snapshot highlighted, and File's menu shows the key beside History.
 ///
