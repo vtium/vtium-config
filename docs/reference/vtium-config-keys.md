@@ -188,7 +188,6 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 | Space | pick | Picks the highlighted part into NEW ROUTE, or takes it out. On a display that vtium cannot identify, asks whether to pick All displays in its place, and [y] picks All displays. |
 | Enter | open | Opens the highlighted box: a part's detail, a route's card, a template's part maker, or the list of other inputs. |
 | a | add route | Adds the route in NEW ROUTE to the configuration. |
-| c | policy | Shows the policies in a list box under CONFIGURATION's heading. The policy says what vtium does with an input device that no rule names. [Enter] sets the highlighted policy, as one change. |
 | e | revise | Takes the highlighted route out of the configuration into NEW ROUTE, to change it. On a box that is not a route, says how to choose a route. |
 | Esc | clear | Clears NEW ROUTE. If NEW ROUTE holds a route that you took out to revise, the route leaves the configuration. While NEW ROUTE is empty, says that there is nothing to clear. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
@@ -216,6 +215,7 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 | d | read devices again | Reads the connected displays and input devices again. |
 | p | live trial | Runs a live trial of the complete route in NEW ROUTE on the console for 10 seconds. Then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal, says that a live trial needs a vtium console. |
 | Delete | remove route | Asks whether to remove the route of the highlighted display group, and names the displays and input devices that then lose their terminal. [y] removes the display group and its rules, as one change. On a box that is not a route, says how to choose a route. |
+| c | policy | Shows the policies in a list box under CONFIGURATION's heading. The policy says what vtium does with an input device that no rule names. [Enter] sets the highlighted policy, as one change. |
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a box | - | Highlights the box. A click on a display or an input device in PARTS also picks it into NEW ROUTE, or takes it out, as [Space] does. A second click on another highlighted box opens it. |
 | Wheel up | - | Moves to the box above, as [Up] does. |
