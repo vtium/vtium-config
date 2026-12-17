@@ -1436,6 +1436,69 @@ fn a_change_after_the_review_reopens_it_over_what_save_installs_now() {
     assert_eq!(message.line, vtium_config_tui::save::words::DRAFT_CHANGED);
 }
 
+/// A command that changed only the draft's font set folder after the
+/// review changed the draft as much as one that changed its text: the
+/// font set comes into the document as one change, which Ctrl+Z takes
+/// back, and the review that opens again lists it.
+#[test]
+fn a_font_set_a_command_added_after_the_review_comes_into_the_document() {
+    let (_paths, store, mut app) = changed("again-font-set");
+    let name = app.shared().document().name().to_owned();
+    let read = installed(&app);
+    open(&mut app, read.clone());
+    store
+        .keep_frit(&name, "mono", "source=font:Terminus\n")
+        .expect("the command's change");
+    app.event(Event::Save(Came::Saved(Ok(Saved {
+        installed: read,
+        said: String::new(),
+        step: Step::Changed(Changed::Draft),
+    }))));
+    assert_eq!(
+        app.shared().document().content().font_sets.kept.get("mono"),
+        Some(&"source=font:Terminus\n".to_owned())
+    );
+    assert_eq!(
+        app.shared()
+            .documents
+            .history()
+            .to_undo()
+            .map(|step| step.name.as_str()),
+        Some(vtium_config_tui::save::words::DRAFT_READ)
+    );
+}
+
+/// A command adds a color scheme to the draft after the review showed
+/// it, and leaves its text as it was: the step installs nothing and hands
+/// back that the draft changed, since the plan carries the whole draft
+/// the review showed, not its text alone.
+#[test]
+fn the_step_installs_nothing_when_a_scheme_came_after_the_review() {
+    let (paths, store, mut app) = changed("scheme-moved");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let read = installed(&app);
+    open(&mut app, read);
+    let plan = match press(&mut app, ctrl_s()).as_slice() {
+        [Effect::Install(plan)] => plan.clone(),
+        other => panic!("Save's plan: {other:?}"),
+    };
+    store
+        .keep_scheme(&name, "mine", "background = #202020\n")
+        .expect("the command's change");
+    let mut ran = 0;
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> {
+        ran += 1;
+        Ok((true, String::new()))
+    };
+    let saved = privileged::step(&session, &name, &plan, &mut run).expect("handed back");
+    assert_eq!(saved.step, Step::Changed(Changed::Draft));
+    assert_eq!(ran, 0, "nothing reached sudo");
+}
+
 /// The machine of [`Folder`], with `meddle` run once, as the save starts:
 /// an edit in another editor or a command's change to the draft while the
 /// review is open.
