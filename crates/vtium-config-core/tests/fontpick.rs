@@ -153,7 +153,7 @@ impl Test {
     }
 
     /// The open configuration: the console's look My-Look draws old-set,
-    /// a set a pick made in this draft, whose font the draft activates;
+    /// a set a pick made in this draft, whose font the pick activated;
     /// the installed set mine-cascadia, of the person's own, draws
     /// Cascadia Code NF where `fitting` asks for one.
     fn document(&self, fitting: bool) -> Document {
@@ -188,6 +188,7 @@ impl Test {
         content
             .active
             .set(self.path("fonts/Old.ttf"), Some(Batch::Activate));
+        content.picked.insert(self.path("fonts/Old.ttf"));
         let frits: BTreeMap<String, Vec<u8>> = sets
             .iter()
             .map(|(name, text)| ((*name).to_owned(), text.as_bytes().to_vec()))
@@ -368,6 +369,40 @@ fn a_pick_reuses_a_set_that_holds_the_font() {
             value: Some("mine-cascadia".to_owned()),
         }),
         "{edits:?}"
+    );
+}
+
+// An activation of the old font that the person made with Space, not a
+// pick, stays when the look's font changes; the set a pick made for the
+// old font still leaves, and the new font's activations are recorded as
+// the pick's.
+#[test]
+fn a_pick_leaves_the_person_s_own_activations_of_the_old_font() {
+    let t = Test::new("space");
+    let document = t.document(false);
+    let mut content = document.content().clone();
+    content.picked.clear();
+    let document = Document::new("test", content, document.installed().clone());
+    let made = t.with(&document, |p| {
+        p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
+            .unwrap_or_else(|e| panic!("{e}"))
+    });
+    assert!(active(edits(&made), None).is_empty(), "{:?}", edits(&made));
+    let after = document
+        .content()
+        .edited(&made.change.edit, document.installed())
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        after.active.get(&t.path("fonts/Old.ttf")),
+        Some(Batch::Activate)
+    );
+    assert!(!after.font_sets.kept.contains_key("old-set"));
+    assert!(
+        after
+            .picked
+            .contains(&t.path("fonts/CascadiaCodeNF-Regular.ttf")),
+        "{:?}",
+        after.picked
     );
 }
 

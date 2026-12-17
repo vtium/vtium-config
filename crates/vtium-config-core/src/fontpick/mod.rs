@@ -9,10 +9,11 @@
 //! - The active fonts: the font's Regular, Bold, Italic and Bold Italic,
 //!   as the family has them, and the files of the set's layers, and
 //!   nothing else ([`names::pick_files`]).
-//! - The activations that vtium-config made in this draft for the look's
-//!   old font leave with that font, unless another font set the
-//!   configuration uses draws the file. So does a font set that a pick
-//!   made for the old font, once nothing uses it.
+//! - The activations that a pick made in this draft for the look's old
+//!   font leave with that font, unless another font set the configuration
+//!   uses draws the file. The draft records which activations a pick
+//!   made, beside it, so the person's own activations stay. So does a
+//!   font set that a pick made for the old font, once nothing uses it.
 //! - A built-in look is copied under a name of the person's own first,
 //!   and the change goes into the copy.
 //!
@@ -218,6 +219,9 @@ impl Picker<'_> {
             path: path.clone(),
             change: Some(Batch::Activate),
         }));
+        if !activate.is_empty() {
+            edits.push(Edit::Picked(activate.clone()));
+        }
         conf.push(ConfEdit::LookKey {
             name: target.clone(),
             key: vtium_settings::keys::FONT_NAME.name,
@@ -249,13 +253,14 @@ impl Picker<'_> {
 
     /// The edits that take the old font of the look `look` out of the
     /// draft, once the look draws the font set `new` from the files
-    /// `draws`, which `activate` activates: each activation that the draft
-    /// makes for a file of the old font set, which no other user of a font
-    /// set of the configuration draws and the new font does not draw,
-    /// goes back to the installed batch's own; and the old set, where a
-    /// pick made it in this draft and no other line of vtium.conf names
-    /// it, leaves the draft. An activation the installed batch holds is
-    /// no change of the draft's, so it stays.
+    /// `draws`, which `activate` activates: each activation that a pick
+    /// made in this draft ([`crate::document::Content::picked`]) for a file
+    /// of the old font set, which no other user of a font set of the
+    /// configuration draws and the new font does not draw, goes back to
+    /// the installed batch's own; and the old set, where a pick made it in
+    /// this draft and no other line of vtium.conf names it, leaves the
+    /// draft. An activation the person made with Space, and one the
+    /// installed batch holds, stay.
     fn old_font_leaves(
         &self,
         look: &str,
@@ -271,6 +276,7 @@ impl Picker<'_> {
             return Vec::new();
         }
         let changes = &self.document.content().active;
+        let picked = &self.document.content().picked;
         let used = Used::of(self.document, self.machine);
         let mut out: Vec<Edit> = Vec::new();
         for font in &used.fonts {
@@ -284,6 +290,7 @@ impl Picker<'_> {
             };
             if only_this
                 && changes.get(path) == Some(Batch::Activate)
+                && picked.contains(path)
                 && !self.machine.view.batch().holds(path)
                 && !draws.contains(path)
                 && !activate.contains(path)

@@ -363,22 +363,30 @@ impl Session<'_> {
             _ => None,
         };
         // a copy of a draft takes its changes to the active resources
-        // along, and any other new draft has none
-        let (text, changes) = match from {
+        // along, with the record of which a pick made, and any other new
+        // draft has none
+        let (text, changes, picked) = match from {
             From::Installed => (
                 installed.clone().unwrap_or_else(|| HEADER.to_owned()),
                 crate::batch::Changes::default(),
+                std::collections::BTreeSet::new(),
             ),
-            From::Empty => (default_text(), crate::batch::Changes::default()),
+            From::Empty => (
+                default_text(),
+                crate::batch::Changes::default(),
+                std::collections::BTreeSet::new(),
+            ),
             From::Draft(other) => (
                 self.store
                     .read_draft(&other)?
                     .ok_or_else(|| Fail::Usage(crate::words::no_draft(&other)))?,
                 self.store.batch_changes(&other)?,
+                self.store.picked(&other)?,
             ),
         };
         self.store.write_draft(name, &text)?;
         self.store.set_batch_changes(name, &changes)?;
+        self.store.set_picked(name, &picked)?;
         // a copy of a draft takes its font set and color scheme changes
         // along too
         match &from_draft {

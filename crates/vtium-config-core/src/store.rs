@@ -19,6 +19,7 @@
 //! over from the user who ran it, so a root draft lands only in root's own
 //! home ([`Store::locate`]).
 
+use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
@@ -340,8 +341,9 @@ impl Store {
 
     /// The draft `name`'s file. Every path the store builds from a draft's
     /// name is built here or in `Store::base_path`, [`Store::batch_path`],
-    /// [`Store::edit_copy`] and [`Store::save_history`], each through
-    /// [`named`], so no name can reach outside the store.
+    /// [`Store::picked_path`], [`Store::edit_copy`] and
+    /// [`Store::save_history`], each through [`named`], so no name can
+    /// reach outside the store.
     pub fn draft_path(&self, name: &str) -> Result<PathBuf, Fail> {
         Ok(self.drafts_dir().join(format!("{}.conf", named(name)?)))
     }
@@ -364,13 +366,63 @@ impl Store {
 
     /// Keeps `changes` as the draft `name`'s changes to the active
     /// resources. A draft with no change has no file, so this removes the
-    /// file when `changes` is empty.
+    /// file when `changes` is empty. A path whose change this changes
+    /// leaves the record of the activations a pick made
+    /// ([`Store::picked`]), since its change is no longer the pick's: the
+    /// `activate` and `deactivate` commands, and an install that settles
+    /// the draft's changes, end that path's record.
     pub fn set_batch_changes(&self, name: &str, changes: &Changes) -> Result<(), Fail> {
         let path = self.batch_path(name)?;
+        let before = self.batch_changes(name)?;
+        let mut picked = self.picked(name)?;
+        let kept = picked.len();
+        picked.retain(|p| before.get(p) == changes.get(p));
+        if picked.len() != kept {
+            self.set_picked(name, &picked)?;
+        }
         if changes.is_empty() {
             remove(&path)
         } else {
             write(&path, &changes.text(name))
+        }
+    }
+
+    /// The file beside the draft `name` that records which of its
+    /// activations a font pick made, `NAME.picked`: one path a line.
+    /// vtium reads none of it.
+    pub fn picked_path(&self, name: &str) -> Result<PathBuf, Fail> {
+        Ok(self.drafts_dir().join(format!("{}.picked", named(name)?)))
+    }
+
+    /// The activations of the draft `name` that a font pick made, none
+    /// when it has no file of them.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 5: the activations a pick made leave with the look's old font, and the person's own stay.
+    pub fn picked(&self, name: &str) -> Result<BTreeSet<PathBuf>, Fail> {
+        let text = read(&self.picked_path(name)?)?.unwrap_or_default();
+        Ok(text
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(PathBuf::from)
+            .collect())
+    }
+
+    /// Keeps `picked` as the activations of the draft `name` that a font
+    /// pick made, and removes the file when there are none. A path a line
+    /// cannot hold, one with a newline in it, is left out, so its
+    /// activation stays as one the person made.
+    pub fn set_picked(&self, name: &str, picked: &BTreeSet<PathBuf>) -> Result<(), Fail> {
+        let path = self.picked_path(name)?;
+        let lines: Vec<&str> = picked
+            .iter()
+            .filter_map(|p| p.to_str())
+            .filter(|p| !p.contains('\n') && !p.is_empty())
+            .collect();
+        if lines.is_empty() {
+            remove(&path)
+        } else {
+            write(&path, &format!("{}\n", lines.join("\n")))
         }
     }
 
@@ -672,12 +724,13 @@ impl Store {
         write(&self.draft_path(name)?, text)
     }
 
-    /// Removes the draft `name`, its changes to the active resources, its
-    /// undo steps, its font set folder, its color scheme folder and its
+    /// Removes the draft `name`, its changes to the active resources and
+    /// the record of which a pick made, its undo steps, its font set folder, its color scheme folder and its
     /// base, the base's text with it.
     pub fn remove_draft(&self, name: &str) -> Result<(), Fail> {
         remove(&self.draft_path(name)?)?;
         remove(&self.batch_path(name)?)?;
+        remove(&self.picked_path(name)?)?;
         remove(&self.steps_path(name)?)?;
         self.drop_frits(name)?;
         self.drop_schemes(name)?;
@@ -686,7 +739,7 @@ impl Store {
     }
 
     /// Renames the draft `name` to `new`, with its changes to the active
-    /// resources, its undo steps, its font set folder, its color scheme
+    /// resources and the record of which a pick made, its undo steps, its font set folder, its color scheme
     /// folder and its base, and keeps it current when it was. It refuses a name another
     /// draft has, since vtium-config never overwrites a draft, and a draft
     /// that does not exist. The files beside the draft move first and the
@@ -708,6 +761,7 @@ impl Store {
         }
         let moves = [
             (self.batch_path(name)?, self.batch_path(new)?),
+            (self.picked_path(name)?, self.picked_path(new)?),
             (self.steps_path(name)?, self.steps_path(new)?),
             (self.frits_path(name)?, self.frits_path(new)?),
             (self.schemes_path(name)?, self.schemes_path(new)?),

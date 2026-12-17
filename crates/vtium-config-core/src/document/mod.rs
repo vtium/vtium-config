@@ -100,6 +100,15 @@ pub struct Content {
     /// The draft's changes to the active resources, the active fonts among
     /// them, as `NAME.batch` keeps them.
     pub active: Changes,
+    /// The activations of [`Content::active`] that a font pick made, which
+    /// a later pick of another font for the look takes back, as
+    /// `NAME.picked` keeps them. An activation the person made with Space,
+    /// or that the installed batch holds, is not among them. The record
+    /// stays out of vtium.conf and out of the batch vtium reads.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 5: the activations a pick made leave with the look's old font, and the person's own and the installed ones stay.
+    pub picked: std::collections::BTreeSet<PathBuf>,
     /// The installed file the draft was made from or saved as.
     pub base: Base,
 }
@@ -145,11 +154,16 @@ pub enum Edit {
     /// Makes `change` the document's change to the resource at `path`, or
     /// takes its change back with `None`. The tab that asks has already
     /// found that the change changes something: an activation of a
-    /// resource that is active is no change.
+    /// resource that is active is no change. The path leaves
+    /// [`Content::picked`], since the change is no longer the one a pick
+    /// made.
     Active {
         path: PathBuf,
         change: Option<batch::Change>,
     },
+    /// Records the activations at these paths, which the same change
+    /// makes, as ones a font pick made ([`Content::picked`]).
+    Picked(Vec<PathBuf>),
     /// Makes the document install the font of the person's own at
     /// `source` as a system font at `target`, or takes that install back
     /// with `None`. Save copies the font with the draft's other files, so
@@ -638,7 +652,11 @@ impl Content {
                     }
                 }
             }
-            Edit::Active { path, change } => self.active.set(path.clone(), *change),
+            Edit::Active { path, change } => {
+                self.active.set(path.clone(), *change);
+                self.picked.remove(path);
+            }
+            Edit::Picked(paths) => self.picked.extend(paths.iter().cloned()),
             Edit::Install { source, target } => {
                 self.active.set_install(source.clone(), target.clone());
             }
@@ -648,6 +666,7 @@ impl Content {
                 self.schemes.kept.clear();
                 self.schemes.removed.clear();
                 self.active = Changes::default();
+                self.picked.clear();
             }
             Edit::Base(base) => self.base.clone_from(base),
             Edit::All(edits) => {
