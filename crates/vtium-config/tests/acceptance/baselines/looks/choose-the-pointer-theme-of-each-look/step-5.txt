@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ small                                                                                              
+   Used by        console                                                                           
+   Name           small                                                                             
+   Font set       vtium-builtin                                                                     
+   Size           automatic, from vtium.conf                                                        
+   Color scheme   legacy, from vtium.conf                                                           
+   Effects        No filter                                                                         
+   Pointer theme  vtium's own pictures, from vtium.conf                                       ◂ ▸   
+   Smallest cell  any                                                                               
+ Save applies a new size to the consoles at once.                                                   
+   Fonts          ● all active                                                                      
+ Fonts by role                                                                                      
+   Text  vtium's built-in font vtium-builtin  ● always active                                       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back, keep changes  [u] Use  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit 

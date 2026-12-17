@@ -556,7 +556,7 @@ ops-off any.menu.actions(item 0) +unsaved	Left	ops-off any.menu.file(item 0) +un
 ops-off any.menu.actions(item 0) +unsaved	Right	ops-off any.menu.file(item 0) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	Up	ops-off any.menu.actions(item 1) +unsaved	
-ops-off any.menu.actions(item 0) +unsaved	Up	ops-off any.menu.actions(item 3) +unsaved	
+ops-off any.menu.actions(item 0) +unsaved	Up	ops-off any.menu.actions(item 5) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	i	ops-off any.menu.actions(item 1) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	r	ops-off effects(=Show:) +unsaved	devices
@@ -677,7 +677,7 @@ ops-off any.menu.actions(item 0; undo) +unsaved	Left	ops-off any.menu.file(item 
 ops-off any.menu.actions(item 0; undo) +unsaved	Right	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 2; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 3; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 5; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	i	ops-off any.menu.actions(item 1; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	r	ops-off effects(=Show:; undo) +unsaved	devices
@@ -884,7 +884,7 @@ ops-off any.menu.actions(item 1; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +u
 ops-off any.menu.actions(item 1; undo) +unsaved	Down	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 1; undo) +unsaved	Down	ops-off any.menu.actions(item 2; undo) +unsaved	
 ops-off any.menu.actions(item 1; undo) +unsaved	Enter	ops-off any.about(undo) +unsaved	
-ops-off any.menu.actions(item 1; undo) +unsaved	Enter	ops-off looks.look(big) +unsaved	change
+ops-off any.menu.actions(item 1; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 1; undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 1; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.actions(item 1; undo) +unsaved	Esc	ops-off fonts.font(undo) +unsaved	
@@ -916,7 +916,7 @@ ops-off any.menu.actions(item 2) +unsaved	Click tab	ops-off looks.look(big) +uns
 ops-off any.menu.actions(item 2) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.actions(item 2) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off any.menu.actions(item 2) +unsaved	Down	ops-off any.menu.actions(item 3) +unsaved	
-ops-off any.menu.actions(item 2) +unsaved	Enter	ops-off any.about +unsaved	
+ops-off any.menu.actions(item 2) +unsaved	Enter	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 2) +unsaved	Esc	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 2) +unsaved	F10	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 2) +unsaved	Shrink	ops-off any.too-small +unsaved	
@@ -938,8 +938,8 @@ ops-off any.menu.actions(item 2; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.actions(item 2; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off any.menu.actions(item 2; undo) +unsaved	Down	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 2; undo) +unsaved	Down	ops-off any.menu.actions(item 3; undo) +unsaved	
-ops-off any.menu.actions(item 2; undo) +unsaved	Enter	ops-off any.about(undo) +unsaved	
 ops-off any.menu.actions(item 2; undo) +unsaved	Enter	ops-off any.find(undo) +unsaved	
+ops-off any.menu.actions(item 2; undo) +unsaved	Enter	ops-off looks.look(builtin; undo) +unsaved	
 ops-off any.menu.actions(item 2; undo) +unsaved	Esc	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 2; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 2; undo) +unsaved	F10	ops-off fonts.font(undo) +unsaved	
@@ -956,8 +956,8 @@ ops-off any.menu.actions(item 3) +unsaved	Click row	ops-off looks.look(big) +uns
 ops-off any.menu.actions(item 3) +unsaved	Click tab	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 3) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.actions(item 3) +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off any.menu.actions(item 3) +unsaved	Down	ops-off any.menu.actions(item 0) +unsaved	
-ops-off any.menu.actions(item 3) +unsaved	Enter	ops-off any.find +unsaved	
+ops-off any.menu.actions(item 3) +unsaved	Down	ops-off any.menu.actions(item 4) +unsaved	
+ops-off any.menu.actions(item 3) +unsaved	Enter	ops-off looks.look(builtin) +unsaved	
 ops-off any.menu.actions(item 3) +unsaved	Esc	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 3) +unsaved	F10	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 3) +unsaved	Shrink	ops-off any.too-small +unsaved	
@@ -972,13 +972,77 @@ ops-off any.menu.actions(item 3; undo) +unsaved	Click row	ops-off looks.look(big
 ops-off any.menu.actions(item 3; undo) +unsaved	Click tab	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.actions(item 3; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Down	ops-off any.menu.actions(item 0; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Enter	ops-off any.find(undo) +unsaved	
+ops-off any.menu.actions(item 3; undo) +unsaved	Down	ops-off any.menu.actions(item 4; undo) +unsaved	
+ops-off any.menu.actions(item 3; undo) +unsaved	Enter	ops-off looks.look(big) +unsaved	change
 ops-off any.menu.actions(item 3; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	F10	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Up	ops-off any.menu.actions(item 2; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	?	ops-off any.find +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Click button	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Click facts	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Click outside	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Click row	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Click tab	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.menu.actions(item 4) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Down	ops-off any.menu.actions(item 5) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Enter	ops-off any.about +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Esc	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	F10	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	Up	ops-off any.menu.actions(item 3) +unsaved	
+ops-off any.menu.actions(item 4) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Click facts	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Click outside	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Click row	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Click tab	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.menu.actions(item 4; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Down	ops-off any.menu.actions(item 5; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Enter	ops-off any.about(undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	F10	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	Up	ops-off any.menu.actions(item 3; undo) +unsaved	
+ops-off any.menu.actions(item 4; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	?	ops-off any.find +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Click button	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Click facts	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Click outside	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Click row	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Click tab	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.menu.actions(item 5) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Down	ops-off any.menu.actions(item 0) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Enter	ops-off any.find +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Esc	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	F10	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	Up	ops-off any.menu.actions(item 4) +unsaved	
+ops-off any.menu.actions(item 5) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Click facts	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Click outside	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Click row	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Click tab	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.menu.actions(item 5; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Down	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Enter	ops-off any.find(undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	F10	ops-off looks.look(big; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	Up	ops-off any.menu.actions(item 4; undo) +unsaved	
+ops-off any.menu.actions(item 5; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off any.menu.file(item 0)	?	ops-off any.find	
 ops-off any.menu.file(item 0)	Click File	ops-off flow(DISPLAYS)	
 ops-off any.menu.file(item 0)	Click button	ops-off flow(DISPLAYS)	
@@ -8136,6 +8200,8 @@ ops-off looks.look +unsaved	Left	ops-off looks(^Font) +unsaved
 ops-off looks.look +unsaved	Right	ops-off looks(^Font) +unsaved	
 ops-off looks.look +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.look +unsaved	Up	ops-off looks(^Font) +unsaved	
+ops-off looks.look +unsaved	n	ops-off looks(^Font) +unsaved	
+ops-off looks.look +unsaved	p	ops-off looks(^Font) +unsaved	
 ops-off looks.look +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.look +unsaved	u	ops-off looks(^Font) +unsaved	
 ops-off looks.look(big)	.	ops-off any.menu.actions(item 0)	
@@ -8150,6 +8216,7 @@ ops-off looks.look(big)	Esc	ops-off looks(^Font)
 ops-off looks.look(big)	F1	ops-off any.about	
 ops-off looks.look(big)	Shrink	ops-off any.too-small	
 ops-off looks.look(big)	f	ops-off looks.new-frit(Used)	
+ops-off looks.look(big)	p	ops-off looks.look(builtin)	
 ops-off looks.look(big)	q	ops-off left	exit 0
 ops-off looks.look(big)	u	ops-off any.question.missing-font(yes enter.question.missing-font)	
 ops-off looks.look(big) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
@@ -8166,6 +8233,7 @@ ops-off looks.look(big) +unsaved	Left	ops-off looks.look(big; undo) +unsaved	cha
 ops-off looks.look(big) +unsaved	Right	ops-off looks.look(big; undo) +unsaved	change
 ops-off looks.look(big) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.look(big) +unsaved	f	ops-off looks.new-frit(Used) +unsaved	
+ops-off looks.look(big) +unsaved	p	ops-off looks.look(builtin) +unsaved	
 ops-off looks.look(big) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.look(big) +unsaved	u	ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	
 ops-off looks.look(big-copy; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
@@ -8181,6 +8249,7 @@ ops-off looks.look(big-copy; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsa
 ops-off looks.look(big-copy; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.look(big-copy; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(big-copy; undo) +unsaved	f	ops-off looks.new-frit(Used; undo) +unsaved	
+ops-off looks.look(big-copy; undo) +unsaved	p	ops-off looks.look(big; undo) +unsaved	
 ops-off looks.look(big-copy; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look(big-copy; undo) +unsaved	u	ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	
 ops-off looks.look(big; undo)	.	ops-off any.menu.actions(item 0; undo)	
@@ -8196,6 +8265,7 @@ ops-off looks.look(big; undo)	Esc	ops-off looks(^Font; undo)
 ops-off looks.look(big; undo)	F1	ops-off any.about(undo)	
 ops-off looks.look(big; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.look(big; undo)	f	ops-off looks.new-frit(Used; undo)	
+ops-off looks.look(big; undo)	p	ops-off looks.look(builtin; undo)	
 ops-off looks.look(big; undo)	q	ops-off left	exit 0
 ops-off looks.look(big; undo)	u	ops-off any.question.missing-font(yes enter.question.missing-font; undo)	
 ops-off looks.look(big; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
@@ -8212,6 +8282,7 @@ ops-off looks.look(big; undo) +unsaved	F1	ops-off any.about(undo) +unsaved
 ops-off looks.look(big; undo) +unsaved	Left	ops-off looks.look(big; undo) +unsaved	change
 ops-off looks.look(big; undo) +unsaved	Right	ops-off looks.look(big; undo) +unsaved	change
 ops-off looks.look(big; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(big; undo) +unsaved	p	ops-off looks.look(builtin; undo) +unsaved	
 ops-off looks.look(big; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look(big; undo) +unsaved	u	ops-off any.use(undo) +unsaved	trial
 ops-off looks.look(builtin)	.	ops-off any.menu.actions(item 0)	
@@ -8223,18 +8294,24 @@ ops-off looks.look(builtin)	Ctrl-S	ops-off any.save	prepare
 ops-off looks.look(builtin)	Esc	ops-off looks(^Font)	
 ops-off looks.look(builtin)	F1	ops-off any.about	
 ops-off looks.look(builtin)	Shrink	ops-off any.too-small	
+ops-off looks.look(builtin)	n	ops-off looks.look(big)	
+ops-off looks.look(builtin)	p	ops-off looks.look(vt-console)	
 ops-off looks.look(builtin)	q	ops-off left	exit 0
 ops-off looks.look(builtin)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(builtin) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks.look(builtin) +unsaved	?	ops-off any.find +unsaved	
+ops-off looks.look(builtin) +unsaved	Click button	ops-off looks.look.list(=vtium-builtin,) +unsaved	
 ops-off looks.look(builtin) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off looks.look(builtin) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off looks.look(builtin) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
 ops-off looks.look(builtin) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
-ops-off looks.look(builtin) +unsaved	Ctrl-Y	ops-off looks.look(builtin; undo)	change
+ops-off looks.look(builtin) +unsaved	Enter	ops-off looks.look.list(=vtium-builtin,) +unsaved	
 ops-off looks.look(builtin) +unsaved	Esc	ops-off looks(^Font) +unsaved	
 ops-off looks.look(builtin) +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.look(builtin) +unsaved	Right	ops-off looks.look(builtin; undo) +unsaved	change
 ops-off looks.look(builtin) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.look(builtin) +unsaved	n	ops-off looks.look(big) +unsaved	
+ops-off looks.look(builtin) +unsaved	p	ops-off looks.look(vt-console) +unsaved	
 ops-off looks.look(builtin) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.look(builtin) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(builtin; undo)	.	ops-off any.menu.actions(item 0; undo)	
@@ -8247,8 +8324,83 @@ ops-off looks.look(builtin; undo)	Ctrl-Z	ops-off looks.look(builtin) +unsaved	ch
 ops-off looks.look(builtin; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off looks.look(builtin; undo)	F1	ops-off any.about(undo)	
 ops-off looks.look(builtin; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off looks.look(builtin; undo)	n	ops-off looks.look(big; undo)	
+ops-off looks.look(builtin; undo)	p	ops-off looks.look(vt-console; undo)	
 ops-off looks.look(builtin; undo)	q	ops-off left	exit 0
 ops-off looks.look(builtin; undo)	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(builtin; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	Click button	ops-off looks.look.list(=vtium-builtin,; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(builtin; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look(builtin; undo) +unsaved	Ctrl-Z	ops-off looks.look(builtin) +unsaved	change
+ops-off looks.look(builtin; undo) +unsaved	Enter	ops-off looks.look.list(=vtium-builtin,; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	Right	ops-off looks.look(builtin; undo) +unsaved	change
+ops-off looks.look(builtin; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	n	ops-off looks.look(big; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	p	ops-off looks.look(vt-console; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(builtin; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(default)	.	ops-off any.menu.actions(item 0)	
+ops-off looks.look(default)	?	ops-off any.find	
+ops-off looks.look(default)	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(default)	Ctrl-F	ops-off any.find	
+ops-off looks.look(default)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
+ops-off looks.look(default)	Ctrl-S	ops-off any.save	prepare
+ops-off looks.look(default)	Esc	ops-off looks(^Font)	
+ops-off looks.look(default)	F1	ops-off any.about	
+ops-off looks.look(default)	Shrink	ops-off any.too-small	
+ops-off looks.look(default)	n	ops-off looks.look(vt-console)	
+ops-off looks.look(default)	q	ops-off left	exit 0
+ops-off looks.look(default)	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(default) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off looks.look(default) +unsaved	?	ops-off any.find +unsaved	
+ops-off looks.look(default) +unsaved	Click button	ops-off looks.look.list(=cullet-mono,) +unsaved	
+ops-off looks.look(default) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(default) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off looks.look(default) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off looks.look(default) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off looks.look(default) +unsaved	Enter	ops-off looks.look.list(=cullet-mono,) +unsaved	
+ops-off looks.look(default) +unsaved	Esc	ops-off looks(^Font) +unsaved	
+ops-off looks.look(default) +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.look(default) +unsaved	Right	ops-off looks.look(default; undo) +unsaved	change
+ops-off looks.look(default) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.look(default) +unsaved	n	ops-off looks.look(vt-console) +unsaved	
+ops-off looks.look(default) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.look(default) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(default; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off looks.look(default; undo)	?	ops-off any.find(undo)	
+ops-off looks.look(default; undo)	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(default; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off looks.look(default; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
+ops-off looks.look(default; undo)	Ctrl-S	ops-off any.save(undo)	prepare
+ops-off looks.look(default; undo)	Ctrl-Z	ops-off looks.look(default) +unsaved	change
+ops-off looks.look(default; undo)	Esc	ops-off looks(^Font; undo)	
+ops-off looks.look(default; undo)	F1	ops-off any.about(undo)	
+ops-off looks.look(default; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off looks.look(default; undo)	n	ops-off looks.look(vt-console; undo)	
+ops-off looks.look(default; undo)	q	ops-off left	exit 0
+ops-off looks.look(default; undo)	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(default; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	Click button	ops-off looks.look.list(=cullet-mono,; undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(default; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look(default; undo) +unsaved	Ctrl-Z	ops-off looks.look(default) +unsaved	change
+ops-off looks.look(default; undo) +unsaved	Enter	ops-off looks.look.list(=cullet-mono,; undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	Right	ops-off looks.look(default; undo) +unsaved	change
+ops-off looks.look(default; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	n	ops-off looks.look(vt-console; undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(default; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(new-look; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	Click button	ops-off looks.look.typing(new-look; undo) +unsaved	
@@ -8261,6 +8413,7 @@ ops-off looks.look(new-look; undo) +unsaved	Enter	ops-off looks.look.typing(new-
 ops-off looks.look(new-look; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(new-look; undo) +unsaved	p	ops-off looks.look(big; undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
@@ -8280,8 +8433,100 @@ ops-off looks.look(undo) +unsaved	Left	ops-off looks(^Font; undo) +unsaved
 ops-off looks.look(undo) +unsaved	Right	ops-off looks(^Font; undo) +unsaved	
 ops-off looks.look(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(undo) +unsaved	Up	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.look(undo) +unsaved	n	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.look(undo) +unsaved	p	ops-off looks(^Font; undo) +unsaved	
 ops-off looks.look(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look(undo) +unsaved	u	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.look(vt-console)	.	ops-off any.menu.actions(item 0)	
+ops-off looks.look(vt-console)	?	ops-off any.find	
+ops-off looks.look(vt-console)	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(vt-console)	Ctrl-F	ops-off any.find	
+ops-off looks.look(vt-console)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
+ops-off looks.look(vt-console)	Ctrl-S	ops-off any.save	prepare
+ops-off looks.look(vt-console)	Esc	ops-off looks(^Font)	
+ops-off looks.look(vt-console)	F1	ops-off any.about	
+ops-off looks.look(vt-console)	Shrink	ops-off any.too-small	
+ops-off looks.look(vt-console)	n	ops-off looks.look(builtin)	
+ops-off looks.look(vt-console)	p	ops-off looks.look(default)	
+ops-off looks.look(vt-console)	q	ops-off left	exit 0
+ops-off looks.look(vt-console)	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(vt-console) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off looks.look(vt-console) +unsaved	?	ops-off any.find +unsaved	
+ops-off looks.look(vt-console) +unsaved	Click button	ops-off looks.look.list(=terminus,) +unsaved	
+ops-off looks.look(vt-console) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(vt-console) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off looks.look(vt-console) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off looks.look(vt-console) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off looks.look(vt-console) +unsaved	Enter	ops-off looks.look.list(=terminus,) +unsaved	
+ops-off looks.look(vt-console) +unsaved	Esc	ops-off looks(^Font) +unsaved	
+ops-off looks.look(vt-console) +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.look(vt-console) +unsaved	Right	ops-off looks.look(vt-console; undo) +unsaved	change
+ops-off looks.look(vt-console) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.look(vt-console) +unsaved	n	ops-off looks.look(builtin) +unsaved	
+ops-off looks.look(vt-console) +unsaved	p	ops-off looks.look(default) +unsaved	
+ops-off looks.look(vt-console) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.look(vt-console) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(vt-console; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off looks.look(vt-console; undo)	?	ops-off any.find(undo)	
+ops-off looks.look(vt-console; undo)	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(vt-console; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off looks.look(vt-console; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
+ops-off looks.look(vt-console; undo)	Ctrl-S	ops-off any.save(undo)	prepare
+ops-off looks.look(vt-console; undo)	Ctrl-Z	ops-off looks.look(vt-console) +unsaved	change
+ops-off looks.look(vt-console; undo)	Esc	ops-off looks(^Font; undo)	
+ops-off looks.look(vt-console; undo)	F1	ops-off any.about(undo)	
+ops-off looks.look(vt-console; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off looks.look(vt-console; undo)	n	ops-off looks.look(builtin; undo)	
+ops-off looks.look(vt-console; undo)	p	ops-off looks.look(default; undo)	
+ops-off looks.look(vt-console; undo)	q	ops-off left	exit 0
+ops-off looks.look(vt-console; undo)	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(vt-console; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	Click button	ops-off looks.look.list(=terminus,; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(vt-console; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look(vt-console; undo) +unsaved	Ctrl-Z	ops-off looks.look(vt-console) +unsaved	change
+ops-off looks.look(vt-console; undo) +unsaved	Enter	ops-off looks.look.list(=terminus,; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	Right	ops-off looks.look(vt-console; undo) +unsaved	change
+ops-off looks.look(vt-console; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	n	ops-off looks.look(builtin; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	p	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(vt-console; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look.list(=cullet-mono,) +unsaved	?	ops-off any.search.list +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	Click button	ops-off looks.look(default) +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look.list(=cullet-mono,) +unsaved	Ctrl-F	ops-off any.search.list +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off looks.look.list(=cullet-mono,) +unsaved	Down	ops-off looks.look.list(=minspec-16) +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	End	ops-off looks.look.list(=vtium-builtin,) +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	Enter	ops-off looks.look(default) +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	Esc	ops-off looks.look(default) +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	PgDn	ops-off looks.look.list(=minspec-16) +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.look.list(=cullet-mono,) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Click button	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Ctrl-Z	ops-off looks.look.list(=cullet-mono,) +unsaved	change
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Down	ops-off looks.look.list(=minspec-16; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	End	ops-off looks.look.list(=vtium-builtin,; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Enter	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Esc	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	PgDn	ops-off looks.look.list(=minspec-16; undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look.list(=cullet-mono,; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look.list(=minspec-16) +unsaved	?	ops-off any.search.list +unsaved	
 ops-off looks.look.list(=minspec-16) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	change
 ops-off looks.look.list(=minspec-16) +unsaved	Ctrl-C	ops-off left	exit 130
@@ -8384,6 +8629,36 @@ ops-off looks.look.list(=proof; undo) +unsaved	PgUp	ops-off looks.look.list(=min
 ops-off looks.look.list(=proof; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look.list(=proof; undo) +unsaved	Up	ops-off looks.look.list(=minspec-16; undo) +unsaved	
 ops-off looks.look.list(=proof; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	?	ops-off any.search.list +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	Click button	ops-off looks.look(vt-console) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look.list(=terminus,) +unsaved	Ctrl-F	ops-off any.search.list +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off looks.look.list(=terminus,) +unsaved	Down	ops-off looks.look.list(=minspec-16) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	End	ops-off looks.look.list(=vtium-builtin,) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	Enter	ops-off looks.look(vt-console) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	Esc	ops-off looks.look(vt-console) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	PgDn	ops-off looks.look.list(=minspec-16) +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.look.list(=terminus,) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	Click button	ops-off looks.look(vt-console; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look.list(=terminus,; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look.list(=terminus,; undo) +unsaved	Ctrl-Z	ops-off looks.look.list(=terminus,) +unsaved	change
+ops-off looks.look.list(=terminus,; undo) +unsaved	Down	ops-off looks.look.list(=minspec-16; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	End	ops-off looks.look.list(=vtium-builtin,; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	Enter	ops-off looks.look(vt-console; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	Esc	ops-off looks.look(vt-console; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	PgDn	ops-off looks.look.list(=minspec-16; undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look.list(=terminus,; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look.list(=tiny5) +unsaved	?	ops-off any.search.list +unsaved	
 ops-off looks.look.list(=tiny5) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	change
 ops-off looks.look.list(=tiny5) +unsaved	Ctrl-C	ops-off left	exit 130
