@@ -622,6 +622,15 @@ pub fn cannot_run_sudo(shown: &str, e: impl Display) -> String {
     format!("cannot run {shown}: {e}. Run vtium config install as root, or install sudo.")
 }
 
+/// Why an install installs nothing: History cannot keep the installed
+/// vtium.conf at `path`, which the install replaces, and `why` says what
+/// failed.
+pub fn not_kept(path: impl Display, why: &str) -> String {
+    format!(
+        "Installation skipped. History cannot keep {path}, which the install replaces: {why}. Your changes are still in the draft."
+    )
+}
+
 /// What an install says of the earlier vtium.conf it kept, at `path`.
 pub fn kept(path: impl Display) -> String {
     format!("kept {path}")

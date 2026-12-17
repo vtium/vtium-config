@@ -1364,10 +1364,86 @@ fn a_command_before_refuses_does_not_run_and_the_step_fails_with_why() {
     assert_eq!(now, BASE);
 }
 
+/// History keeps the file a save replaces before `apply` writes anything:
+/// the snapshot is there when the command runs. A save that then installs
+/// nothing leaves no snapshot of the file that is still installed.
+#[test]
+fn history_keeps_the_replaced_file_before_apply_runs() {
+    let (paths, store, app) = changed("kept-first");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let history = |store: &Store| -> Vec<String> {
+        store
+            .history()
+            .expect("the history")
+            .iter()
+            .map(|h| std::fs::read_to_string(&h.path).expect("kept"))
+            .collect()
+    };
+    // apply fails: History keeps nothing
+    let mut seen = Vec::new();
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> {
+        seen.push(history(&store));
+        Ok((false, "failed /etc/vtium/vtium.conf: no room\n".to_owned()))
+    };
+    let done = privileged::step(&session, &name, &Plan::default(), &mut run);
+    assert!(done.is_err(), "{done:?}");
+    assert_eq!(seen, [vec![BASE.to_owned()]], "kept before apply ran");
+    assert_eq!(
+        history(&store),
+        Vec::<String>::new(),
+        "nothing was replaced"
+    );
+    // apply installs: History keeps the file it replaced
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    machine.save(&name, &Plan::default()).expect("saved");
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, MINE);
+    assert_eq!(history(&store), [BASE.to_owned()]);
+}
+
+/// A save whose replaced file History cannot keep installs nothing, and
+/// says why: the file it would replace stays, and no command runs.
+#[test]
+fn a_save_whose_replaced_file_history_cannot_keep_installs_nothing() {
+    let (paths, store, app) = changed("not-kept");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    // History's folder is a file, so the install cannot keep the file it
+    // replaces
+    std::fs::create_dir_all(&store.config).expect("the store");
+    std::fs::write(store.installed_dir(), "").expect("a file where History goes");
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let why = machine
+        .save(&name, &Plan::default())
+        .expect_err("nothing saved");
+    let path = session.installed_path();
+    let said = vtium_config_core::words::not_kept(path.display(), "");
+    let (head, _) = said.split_once(": .").expect("the reason's place");
+    assert!(why.starts_with(head), "{why}");
+    assert!(machine.ran.is_empty(), "{:?}", machine.ran);
+    let now = std::fs::read_to_string(&path).expect("installed");
+    assert_eq!(now, BASE, "the file stays");
+}
+
 /// A save whose files are installed and whose records after them fail,
-/// here the file it replaced, which History cannot keep, went through: the
-/// console's file changed, so Save says it saved, says what it could not
-/// record, and the top row's count falls to nothing.
+/// here the draft's base, went through: the console's file changed, so
+/// Save says it saved, says what it could not record, and the top row's
+/// count falls to nothing.
 #[test]
 fn a_save_whose_records_fail_after_the_install_is_saved_and_says_so() {
     let (paths, store, mut app) = changed("unrecorded");
@@ -1376,10 +1452,10 @@ fn a_save_whose_records_fail_after_the_install_is_saved_and_says_so() {
         store: store.clone(),
         paths: &paths,
     };
-    // History's folder is a file, so the install cannot keep the file it
-    // replaced
-    std::fs::create_dir_all(&store.config).expect("the store");
-    std::fs::write(store.installed_dir(), "").expect("a file where History goes");
+    // the base's text is a folder, so the install cannot record the base
+    let base_text = store.state.join("bases").join(format!("{name}.conf"));
+    let _ = std::fs::remove_file(&base_text);
+    std::fs::create_dir_all(base_text.join("in-the-way")).expect("a folder where the base goes");
     let mut machine = Folder {
         paths: paths.clone(),
         store: store.clone(),
@@ -1406,14 +1482,9 @@ fn a_save_whose_records_fail_after_the_install_is_saved_and_says_so() {
     app.event(Event::Save(Came::Saved(Ok(saved.clone()))));
     assert_eq!(app.node(), "any.save.done");
     assert_eq!(app.shared().document().count(), 0, "the save is counted");
-    // the line that says History keeps the old file says why it does not
-    let screen = text(&app);
-    assert!(
-        !screen.contains(vtium_config_tui::save::words::DONE_HISTORY),
-        "{screen}"
-    );
     // a path wider than the box wraps, so the box's rows are read as one
     // run to find the path whole
+    let screen = text(&app);
     let run: String = screen
         .lines()
         .map(|l| l.trim().trim_matches('│').trim())

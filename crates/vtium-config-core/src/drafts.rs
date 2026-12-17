@@ -942,8 +942,20 @@ impl Session<'_> {
         }
     }
 
+    /// Saves `replaced`, the installed vtium.conf that an install of the
+    /// draft `name` replaces, in the installed history, before the
+    /// privileged step writes anything. `Err` says why History cannot keep
+    /// it, and the install then installs nothing.
+    fn keep_replaced(&self, name: &str, replaced: &str) -> Result<PathBuf, Fail> {
+        let target = self.installed_path();
+        self.store
+            .save_history(name, replaced, &target)
+            .map_err(|f| Fail::File(crate::words::not_kept(target.display(), f.text())))
+    }
+
     /// After the privileged step installed the draft `name`, `text`:
-    /// keeps `replaced`, the file it replaced, in the installed history,
+    /// names `kept`, the file the install replaced, which History already
+    /// keeps, and removes the oldest files past the number History keeps;
     /// makes the draft's base the new installed file, and takes out of
     /// the draft the changes to the active resources that are now
     /// installed. The files are installed whatever this does, so `Err`
@@ -952,16 +964,14 @@ impl Session<'_> {
         &self,
         name: &str,
         text: &str,
-        replaced: Option<&str>,
+        kept: Option<&Path>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
         let recorded = (|| {
-            if let Some(replaced) = replaced {
+            if let Some(kept) = kept {
+                let _ = writeln!(out, "{}", crate::words::kept(kept.display()));
                 let keep = self.store.settings()?.history;
-                let saved =
-                    self.store
-                        .save_history(name, replaced, keep, &self.installed_path())?;
-                let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
+                self.store.prune_history(&self.installed_path(), keep)?;
             }
             self.store.set_base(name, Some(text.as_bytes()))?;
             self.settle_batch(name)?;
@@ -1120,14 +1130,30 @@ impl Session<'_> {
                 }
             }
         }
+        // History keeps the file the install replaces before the
+        // privileged step writes anything, so a file it replaces, an edit
+        // made in another editor among them, is never lost, and an install
+        // whose file History cannot keep installs nothing
+        let kept = ready
+            .replaced
+            .as_deref()
+            .map(|replaced| self.keep_replaced(name, replaced))
+            .transpose()?;
         // the privileged step asks each running vtium to reload, and says
         // what each answered in lines that the step after it reads back
         let mut put = Vec::new();
         let wrote = self.put(&ready.plan, &mut *run, &mut Tee(&mut put, out));
-        wrote?;
-        let unrecorded = self
-            .finish(name, text, ready.replaced.as_deref(), out)
-            .err();
+        if let Err(f) = wrote {
+            // a file that is still installed is no file the install
+            // replaced, so History does not keep it
+            if let (Some(path), Some(replaced)) = (&kept, ready.replaced.as_deref())
+                && self.installed().ok().flatten().as_deref() == Some(replaced)
+            {
+                let _ = self.store.drop_snapshot(path);
+            }
+            return Err(f);
+        }
+        let unrecorded = self.finish(name, text, kept.as_deref(), out).err();
         // the bundle that records Save's answer had the privileged step
         // take the step on the VTs
         if ready.reloads() && after == After::Caller {
