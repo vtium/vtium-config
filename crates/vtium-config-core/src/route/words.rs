@@ -233,3 +233,110 @@ pub fn in_terminal(head: &str) -> String {
     let group = head;
     format!("in display group {group}")
 }
+
+// what adding, removing and labelling a route say, on the message line of
+// the Flow tab and on the command line
+
+/// What `a` and `route add` say when the roaming inputs are as they
+/// were.
+pub const SAME_ACTIVE: &str = "These inputs are already set to roam.";
+
+/// What `a` and `route add` say when the route to Nowhere is as it was.
+pub const SAME_NONE: &str =
+    "These displays are already off and these inputs are already set aside.";
+
+/// What `a` says once it has put the roaming inputs back.
+pub const ACTIVE_BACK: &str = "The roaming inputs are in CONFIGURATION.";
+
+/// What `a` says once it has put the route to Nowhere back.
+pub const NONE_BACK: &str = "The route to Nowhere is in CONFIGURATION.";
+
+/// What `a` and `route add` say once they added the route of `head`.
+pub fn path_added(head: &str) -> String {
+    let group = terminal(&quoted(head));
+    format!("Added the route of {group}.")
+}
+
+/// What `a` and `route add` say when the configuration holds the route
+/// already.
+pub fn same_path(head: &str) -> String {
+    let group = terminal(&quoted(head));
+    format!("This route is already assigned to {group}.")
+}
+
+/// The parts a removed route held, which then have no display group:
+/// `HDMI-A-1 and Left keyboard lose their terminal.`, one sentence, or
+/// nothing where the route held no part.
+pub fn lose_terminal(parts: &[String]) -> String {
+    match parts {
+        [] => String::new(),
+        [one] => format!("{one} loses its terminal."),
+        [rest @ .., last] => {
+            let rest = rest.join(", ");
+            format!("{rest} and {last} lose their terminal.")
+        }
+    }
+}
+
+/// The question Delete on the Flow tab asks before it removes the route of
+/// `head`, with the sentence of [`lose_terminal`] for its parts.
+pub fn remove_question(head: &str, lost: &str) -> String {
+    let group = quoted(head);
+    format!("Remove the route of {group}? {lost}")
+}
+
+/// What Delete on the Flow tab and `route rm` say once they removed the route of `head`,
+/// with the sentence of [`lose_terminal`] for its parts.
+pub fn path_removed(head: &str, lost: &str) -> String {
+    let group = terminal(&quoted(head));
+    format!("Removed the route of {group}. {lost}")
+}
+
+/// Why `route rm`, `route set` and `route use` refuse `head`, which no
+/// route of the draft has.
+pub fn no_route(head: &str) -> String {
+    let group = terminal(head);
+    format!("The draft has no route of {group}.")
+}
+
+/// Why a command refuses the display `name`, which no display connected
+/// now has as its connector or its label.
+pub fn no_display(name: &str) -> String {
+    format!("No connected display has the name {name}. Run vtium-config flow to see the displays.")
+}
+
+/// Why a command refuses the input device `name`, which no input device
+/// connected now has as its name or its label.
+pub fn no_input(name: &str) -> String {
+    format!(
+        "No connected input device has the name {name}. Run vtium-config flow to see the input devices."
+    )
+}
+
+/// Why `label` refuses `name`, which no display and no input device
+/// connected now has as its name or its label.
+pub fn no_part(name: &str) -> String {
+    format!(
+        "No connected display or input device has the name {name}. Run vtium-config flow to see the parts."
+    )
+}
+
+/// Why `label` refuses `name`, which both a display and an input device
+/// have.
+pub fn part_twice(name: &str) -> String {
+    format!(
+        "A display and an input device both have the name {name}. Give the label with --display or --input."
+    )
+}
+
+/// What a blank label says once it has removed the part's label.
+pub const LABEL_REMOVED: &str = "This part has no label now.";
+
+/// Why a label that starts with `#` is refused.
+pub const LABEL_HASH: &str = "A label cannot start with #. vtium.conf reads # as a comment.";
+
+/// What setting a label says.
+pub fn label_set(label: &str) -> String {
+    let label = quoted(label);
+    format!("The label is now \u{201c}{label}\u{201d}.")
+}

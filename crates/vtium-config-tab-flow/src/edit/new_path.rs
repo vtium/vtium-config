@@ -1,7 +1,8 @@
 //! NEW PATH's own keys: `a` adds the path to the configuration, `p`
 //! previews it on the console first, `e` takes a path out of the
 //! configuration into NEW PATH to revise it, and Esc on a path being
-//! revised takes it out of the configuration.
+//! revised takes it out of the configuration. Delete on a path of
+//! CONFIGURATION asks once, then removes it.
 //!
 //! The preview hands vtium the configuration with the path added, through
 //! the root step, and vtium always goes back after it. Only `k` pressed on
@@ -22,74 +23,44 @@
 //! - ADR-1403 D7, "A complete path can be previewed first": `p`, and `k`
 //!   on the console that keeps the path.
 //! - ADR-1401 D12, "A preview is a trial that always goes back".
+//! - The UI spec's Displays and keyboards, "How do I remove a route?"
+//!   (docs/design-notes/vtium-config/ui-spec/heads-and-rules.md): Delete
+//!   asks once and names the parts that lose their terminal, and the
+//!   removal is one change, as `vtium-config route rm` makes it.
 
 use vtium_config_core::apply::preview::Previewed;
-use vtium_config_core::document::{self, ConfEdit};
+use vtium_config_core::document;
 use vtium_config_core::ui::{Change, Command, Effect, Shared};
 
-use super::plan::{self, Adding, Revising};
+use vtium_config_core::route::{self, Added, Addition};
+use vtium_config_core::ui::{Action, Request};
+
+use super::plan::{self, Revising};
 use super::words;
 use crate::page::Model;
 use crate::page::layout::{Obj, Slot};
-use crate::paths::{self, Path};
+use crate::paths::Path;
 use crate::{FlowTab, Level, say, say_more};
 
-/// What `a` does with NEW PATH ([`FlowTab::addition`]).
-struct Addition {
-    /// The path's terminal's name.
-    name: String,
-    /// The edits that add the path, none where the configuration holds it.
-    edits: Vec<ConfEdit>,
-    /// What the message line says once the path is added.
-    said: String,
-    /// The box to highlight once it is added, `None` where the
-    /// configuration holds the path already.
-    want: Option<Obj>,
-}
-
 impl FlowTab {
-    /// What `a` does with NEW PATH: the path's name, the edits that add it
-    /// to the configuration, what the message line then says, and the box
-    /// to highlight, `None` where the configuration holds the path
-    /// already and the edits change nothing; or why the path cannot be
-    /// added, in one sentence.
+    /// What `a` does with NEW PATH, through the code `vtium-config route
+    /// add` runs, or why the path cannot be added, in one sentence.
     fn addition(&self, model: &Model) -> Result<Addition, String> {
-        let (flow, doc) = (&model.flow, &model.doc);
-        let mut new = self.state.new.clone();
-        if new.name.is_none() && !new.active && !new.none {
-            new.name = Some(paths::new_name(flow, doc));
+        route::add(
+            &model.flow,
+            &model.doc,
+            &self.state.new,
+            self.state.revising.as_ref(),
+        )
+    }
+
+    /// The box to highlight once `added` is in the configuration.
+    fn added_box(added: &Added) -> Obj {
+        match added {
+            Added::Group(name) => Obj::Doc(name.clone(), Slot::Terminal),
+            Added::Active => Obj::Roam(Slot::Terminal),
+            Added::Nothing => Obj::Nothing(Slot::Terminal),
         }
-        let name = new.name.clone().unwrap_or_default();
-        let (edits, said, want) = match plan::check_add(flow, doc, &new)? {
-            Adding::Same(there) => (plan::plan(flow, doc), words::same_path(&there), None),
-            Adding::SameActive => (plan::plan(flow, doc), words::SAME_ACTIVE.to_owned(), None),
-            Adding::SameNone => (plan::plan(flow, doc), words::SAME_NONE.to_owned(), None),
-            Adding::New => {
-                let (want, said) = if new.active {
-                    (Obj::Roam(Slot::Terminal), words::ACTIVE_BACK.to_owned())
-                } else if new.none {
-                    (Obj::Nothing(Slot::Terminal), words::NONE_BACK.to_owned())
-                } else {
-                    (
-                        Obj::Doc(name.clone(), Slot::Terminal),
-                        words::path_added(&name),
-                    )
-                };
-                let doc = plan::with(doc, new);
-                // a path revised under a new name renames its head
-                let edits = match &self.state.revising {
-                    Some(Revising::Path(old)) => plan::plan_with_rename(flow, &doc, old, &name),
-                    _ => plan::plan(flow, &doc),
-                };
-                (edits, said, Some(want))
-            }
-        };
-        Ok(Addition {
-            name,
-            edits,
-            said,
-            want,
-        })
     }
 
     /// `a`: adds NEW PATH to the configuration, as one change, and
@@ -112,8 +83,8 @@ impl FlowTab {
         };
         self.state.new = Path::default();
         self.state.revising = None;
-        if let Some(w) = adding.want {
-            self.state.at = Some(w);
+        if let Some(added) = &adding.added {
+            self.state.at = Some(Self::added_box(added));
         }
         out
     }
@@ -129,7 +100,7 @@ impl FlowTab {
             Ok(a) => a,
             Err(why) => return say(why),
         };
-        if adding.want.is_none() {
+        if adding.added.is_none() {
             return say(adding.said);
         }
         let text = match document::conf::apply_all(shared.document().text(), &adding.edits) {
@@ -166,6 +137,50 @@ impl FlowTab {
             }
             Ok(end) => say_more(words::PREVIEW_NOT_KEPT, end.sentence()),
             Err(why) => say_more(words::PREVIEW_NOT_RUN, why.clone()),
+        }
+    }
+
+    /// Delete on the page: asks whether to remove the route of the
+    /// highlighted display group, naming its parts, which then lose their
+    /// terminal. The question's yes comes back with the route's place
+    /// among CONFIGURATION's routes ([`FlowTab::remove`]). On a box that
+    /// is no display group's route, says how to choose one.
+    pub(crate) fn ask_remove(&mut self, model: &Model) -> Vec<Command> {
+        let Some(Obj::Doc(name, _)) = &self.state.at else {
+            return say(words::REMOVE_WHERE);
+        };
+        let at = model
+            .doc
+            .paths
+            .iter()
+            .position(|p| p.name.as_ref() == Some(name));
+        let (Some(at), Some(removal)) = (at, route::remove(&model.flow, &model.doc, name)) else {
+            return say(words::REMOVE_WHERE);
+        };
+        vec![Command::Request(Request::Ask {
+            question: route::words::remove_question(name, &removal.lost),
+            then: Action::item(super::REMOVE, at),
+        })]
+    }
+
+    /// The yes to the question of Delete: the route at `at` among CONFIGURATION's
+    /// routes leaves the configuration, with its display group and its
+    /// rules, as one change, through the code `vtium-config route rm`
+    /// runs.
+    pub(crate) fn remove(&mut self, shared: &Shared, model: &Model, at: usize) -> Vec<Command> {
+        let Some(name) = model.doc.paths.get(at).and_then(|p| p.name.clone()) else {
+            return Vec::new();
+        };
+        let Some(removal) = route::remove(&model.flow, &model.doc, &name) else {
+            return Vec::new();
+        };
+        let said = route::words::path_removed(&name, &removal.lost);
+        match super::changed(shared, words::removing(&name), removal.edits, said) {
+            Ok(out) => {
+                self.state.at = None;
+                out
+            }
+            Err(refused) => refused,
         }
     }
 

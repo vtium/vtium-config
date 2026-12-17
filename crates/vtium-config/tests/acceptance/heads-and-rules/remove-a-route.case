@@ -41,7 +41,7 @@ check draft display HDMI-A-1 reaches display-group-1
 When
 2. Go to the Flow tab.
 3. Highlight display-group-1.
-4. Press r.
+4. Press Delete.
 Then
 at the question
 check screen shows "HDMI-A-1 and Left keyboard lose their terminal."

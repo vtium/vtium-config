@@ -33,6 +33,18 @@ fn quoted(text: &str) -> String {
 
 /// The message line for `e` where the cursor is on no route.
 pub const REVISE_WHERE: &str = "Highlight a route in CONFIGURATION, then press [e] to revise it.";
+/// The message line for Delete where the cursor is on no display group's
+/// route.
+pub const REMOVE_WHERE: &str =
+    "Highlight a display group in CONFIGURATION, then press [Delete] to remove its route.";
+
+/// The name of the change that removes the route of `head`, which Undo
+/// and the File menu name.
+pub fn removing(head: &str) -> String {
+    let group = route::words::terminal(head);
+    format!("the removal of the route of {group}")
+}
+
 /// The message line for `e` while NEW ROUTE holds parts.
 pub const EDITOR_BUSY: &str =
     "NEW ROUTE holds parts. Press [a] to add them or [Esc] to clear them first.";
@@ -45,33 +57,11 @@ pub const NONE_REVISED: &str =
 /// The message line once Esc has cleared a revised route, which leaves the
 /// configuration without it.
 pub const REVISED_DROPPED: &str = "Took the revised route out of the configuration.";
-/// The message line for `a` when the roaming inputs are as they were.
-pub const SAME_ACTIVE: &str = "These inputs are already set to roam.";
-/// The message line for `a` when the route to Nowhere is as it was.
-pub const SAME_NONE: &str =
-    "These displays are already off and these inputs are already set aside.";
-/// The message line once `a` has put the roaming inputs back.
-pub const ACTIVE_BACK: &str = "The roaming inputs are in CONFIGURATION.";
-/// The message line once `a` has put the route to Nowhere back.
-pub const NONE_BACK: &str = "The route to Nowhere is in CONFIGURATION.";
-
 /// What `e` says once the route of the display group `head` is in NEW
 /// ROUTE.
 pub fn path_revised(head: &str) -> String {
     let group = quoted(head);
     format!("Change {group}'s route in NEW ROUTE. Press [a] to add it back.")
-}
-
-/// What `a` says once it added the route of `head`.
-pub fn path_added(head: &str) -> String {
-    let group = route::words::terminal(&quoted(head));
-    format!("Added the route of {group}.")
-}
-
-/// What `a` says when the configuration holds the route already.
-pub fn same_path(head: &str) -> String {
-    let group = route::words::terminal(&quoted(head));
-    format!("This route is already assigned to {group}.")
 }
 
 /// What `p` says while the console runs a live trial of NEW ROUTE.
@@ -367,17 +357,6 @@ pub fn typed_refused(key: &str) -> &'static str {
 /// Beside the label's editor: what a blank label does. The action bar
 /// shows what Enter does.
 pub const LABEL_HINT: &str = "Leave blank to remove";
-/// The message line once a blank label has removed the part's label.
-pub const LABEL_REMOVED: &str = "This part has no label now.";
-/// Why the label's editor refuses a label that starts with `#`.
-pub const LABEL_HASH: &str = "A label cannot start with #. vtium.conf reads # as a comment.";
-
-/// What setting a label says.
-pub fn label_set(label: &str) -> String {
-    let label = quoted(label);
-    format!("The label is now \u{201c}{label}\u{201d}.")
-}
-
 /// The name of the change that labels the part `part`.
 pub fn labelling(part: &str, label: &str) -> String {
     if label.is_empty() {
@@ -403,10 +382,10 @@ mod tests {
             ACTIVE_REVISED,
             NONE_REVISED,
             REVISED_DROPPED,
-            SAME_ACTIVE,
-            SAME_NONE,
-            ACTIVE_BACK,
-            NONE_BACK,
+            route::words::SAME_ACTIVE,
+            route::words::SAME_NONE,
+            route::words::ACTIVE_BACK,
+            route::words::NONE_BACK,
             VTS_READ_ONLY,
             LOGIN_ABOUT,
             SWITCH_ABOUT,
@@ -415,8 +394,8 @@ mod tests {
             route::words::LOGIN_HASH,
             NO_VALUES,
             TYPED_EMPTY,
-            LABEL_REMOVED,
-            LABEL_HASH,
+            route::words::LABEL_REMOVED,
+            route::words::LABEL_HASH,
             NO_VTLOOK,
         ]
         .iter()
@@ -424,8 +403,8 @@ mod tests {
         .collect();
         lines.extend([
             path_revised(long),
-            path_added(long),
-            same_path(long),
+            route::words::path_added(long),
+            route::words::same_path(long),
             route::words::path_other_look(long),
             route::words::display_off(long),
             route::words::name_taken(long),
@@ -437,7 +416,7 @@ mod tests {
             card_set(SWITCH, long, long),
             part_made(long),
             typed_bad_mark(long),
-            label_set(long),
+            route::words::label_set(long),
             vtlook_line("crt-amber", Some(false)),
             vtlook_line("crt-amber", None),
         ]);

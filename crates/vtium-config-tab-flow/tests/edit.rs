@@ -756,7 +756,7 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
         for (cols, rows) in SIZES {
             let text = shot(&shared, &mut t, &format!("label-set-{name}"), cols, rows);
             assert!(
-                text.contains(&edit_words::label_set("Big screen")),
+                text.contains(&route::words::label_set("Big screen")),
                 "{text}"
             );
         }
@@ -1006,7 +1006,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(
         said(&out),
         (
-            edit_words::preview_kept(&edit_words::path_added("display-group-1")),
+            edit_words::preview_kept(&route::words::path_added("display-group-1")),
             Some(kept.sentence())
         )
     );
