@@ -38,7 +38,18 @@ pub fn unknown_sources(why: &str) -> String {
 }
 
 /// `check`'s usage error.
-pub const CHECK_TAKES: &str = "check requires one file, or --fix alone";
+pub const CHECK_TAKES: &str =
+    "check requires one file, or --all, each with --verbose if you like, or --fix alone";
+
+/// `check`'s summary line after the problems it printed: the file or the
+/// font sets' directory it checked, `what`, and the count of problems,
+/// `n`, never 0.
+pub fn problems(what: &str, n: usize) -> String {
+    match n {
+        1 => format!("{what}: 1 problem."),
+        n => format!("{what}: {n} problems."),
+    }
+}
 
 /// Why `check` reads nothing: there is no file `file`.
 pub fn no_such_file(file: &str) -> String {

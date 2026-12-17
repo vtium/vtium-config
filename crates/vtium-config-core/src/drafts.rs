@@ -220,11 +220,15 @@ impl Checked {
 /// The problem lines the status line counts: every line but those that say
 /// what an error drops.
 fn counted<S: AsRef<str>>(lines: &[S]) -> impl Iterator<Item = &str> {
-    lines.iter().map(AsRef::as_ref).filter(|l| {
-        !vtium_settings::Drops::ALL
-            .iter()
-            .any(|d| l.ends_with(&d.to_string()))
-    })
+    lines.iter().map(AsRef::as_ref).filter(|l| !drops(l))
+}
+
+/// Whether the check's `line` says what the error before it drops, in one
+/// of vtium's own sentences for that, rather than a problem of its own.
+pub fn drops(line: &str) -> bool {
+    vtium_settings::Drops::ALL
+        .iter()
+        .any(|d| line.ends_with(&d.to_string()))
 }
 
 /// Whether the one problem among `lines`, which `vtium check-config` wrote

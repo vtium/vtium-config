@@ -708,7 +708,8 @@ fn check_notes_a_script_source_outside_the_range() {
         ),
     )
     .expect("a frit");
-    let ran = f.run(&["check", frit.to_str().expect("a path")]);
+    // the notes need no action, so they print with --verbose
+    let ran = f.run(&["check", "--verbose", frit.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     let notes: Vec<&str> = ran
         .out
@@ -768,7 +769,7 @@ fn check_judges_a_frit_and_a_vtium_conf_and_writes_nothing() {
     let f = fixture("check", None);
     let good = f.root.join("good.vtfrit");
     std::fs::write(&good, "source=builtin:unifont\ncompress=yes\n").expect("a frit");
-    let ran = f.run(&["check", good.to_str().expect("a path")]);
+    let ran = f.run(&["check", "--verbose", good.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     assert!(
         ran.out.contains("warning\t"),
@@ -781,10 +782,14 @@ fn check_judges_a_frit_and_a_vtium_conf_and_writes_nothing() {
         ran.out
     );
     // a key vtium does not know is reported with its line and ignored,
-    // and the font set reads
+    // and the font set reads; the warning needs no action, so it waits
+    // for --verbose
     let newer = f.root.join("newer.vtfrit");
     std::fs::write(&newer, "source=builtin:unifont\ncolour=red\n").expect("a frit");
     let ran = f.run(&["check", newer.to_str().expect("a path")]);
+    assert_eq!(ran.status, 0, "{}", ran.err);
+    assert_eq!(ran.out, format!("ok\t{}\n", newer.display()));
+    let ran = f.run(&["check", "--verbose", newer.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     assert_eq!(
         ran.out,
@@ -794,12 +799,16 @@ fn check_judges_a_frit_and_a_vtium_conf_and_writes_nothing() {
             newer.display()
         )
     );
-    // a value the key cannot take refuses the font set
+    // a value the key cannot take refuses the font set: the problem with
+    // its line, then the summary line
     let bad = f.root.join("bad.vtfrit");
     std::fs::write(&bad, "source=builtin:unifont\nantialias=red\n").expect("a frit");
     let ran = f.run(&["check", bad.to_str().expect("a path")]);
     assert_eq!(ran.status, 1, "{}", ran.out);
-    assert!(ran.err.contains("bad.vtfrit:2"), "{}", ran.err);
+    let lines: Vec<&str> = ran.out.lines().collect();
+    assert_eq!(lines.len(), 2, "{}", ran.out);
+    assert!(lines[0].contains("bad.vtfrit:2"), "{}", ran.out);
+    assert_eq!(lines[1], format!("{}: 1 problem.", bad.display()));
     // vtium.conf is judged by the console's own check, under its own name
     let conf = f.root.join("mine.conf");
     std::fs::write(&conf, "font-size=12\nfont-size=abc\n").expect("a conf");
@@ -811,11 +820,81 @@ fn check_judges_a_frit_and_a_vtium_conf_and_writes_nothing() {
         "{}",
         ran.out
     );
+    assert!(
+        ran.out
+            .ends_with(&format!("{}: 1 problem.\n", conf.display())),
+        "one summary line ends the problems: {}",
+        ran.out
+    );
     std::fs::write(&conf, "font-size=12\n").expect("a conf");
     let ran = f.run(&["check", conf.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert_eq!(ran.out, format!("ok\t{}\n", conf.display()));
     assert!(!f.root.join("state/vtium").exists(), "check writes nothing");
+}
+
+/// The console's check writes notes outside its status, which need no
+/// action: `check` leaves them out and `check --verbose` prints them, and
+/// the summary line stays last in both.
+#[test]
+fn check_prints_the_notes_only_with_verbose() {
+    let f = fixture("check-verbose", None);
+    let conf = f.root.join("mine.conf");
+    std::fs::write(&conf, "version = 1\nfont-size=12\nfont-size=abc\n").expect("a conf");
+    let quiet = f.run(&["check", conf.to_str().expect("a path")]);
+    let verbose = f.run(&["check", "--verbose", conf.to_str().expect("a path")]);
+    assert_eq!(quiet.status, 1, "{}{}", quiet.out, quiet.err);
+    assert_eq!(verbose.status, 1, "{}{}", verbose.out, verbose.err);
+    // the real check notes the policy a file runs under on every file
+    let note = "The policy is open";
+    assert!(!quiet.out.contains(note), "{}", quiet.out);
+    assert!(verbose.out.contains(note), "{}", verbose.out);
+    for ran in [&quiet, &verbose] {
+        assert_eq!(
+            ran.out.lines().last(),
+            Some(format!("{}: 1 problem.", conf.display()).as_str()),
+            "{}",
+            ran.out
+        );
+    }
+}
+
+/// `check --all` reads every font set in the font sets' directory as
+/// `check NAME.vtfrit` does: each problem with its file and line, the
+/// warnings only with `--verbose`, and one summary line that names the
+/// directory.
+#[test]
+fn check_all_judges_every_font_set_with_one_summary_line() {
+    let f = fixture("check-all", None);
+    let fonts = f.etc().join("fonts");
+    std::fs::write(
+        fonts.join("wordy.vtfrit"),
+        "source=builtin:unifont\ncolour=red\n",
+    )
+    .expect("a frit");
+    let ran = f.run(&["check", "--all"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(ran.out, format!("ok\t{}\n", fonts.display()));
+    let ran = f.run(&["check", "--all", "--verbose"]);
+    assert!(ran.out.contains("wordy.vtfrit:2: colour="), "{}", ran.out);
+    std::fs::write(
+        fonts.join("broken.vtfrit"),
+        "source=builtin:unifont\nantialias=red\n",
+    )
+    .expect("a frit");
+    let ran = f.run(&["check", "--all"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains("broken.vtfrit:2"), "{}", ran.out);
+    assert!(!ran.out.contains("colour="), "{}", ran.out);
+    assert!(
+        ran.out
+            .ends_with(&format!("{}: 1 problem.\n", fonts.display())),
+        "{}",
+        ran.out
+    );
+    // --all checks the machine's font sets, not a file beside them
+    let ran = f.run(&["check", "--all", "x.conf"]);
+    assert_eq!(ran.status, 2, "{}{}", ran.out, ran.err);
 }
 
 /// A file holding only sections, as `heads.conf` did, is a vtium.conf like
