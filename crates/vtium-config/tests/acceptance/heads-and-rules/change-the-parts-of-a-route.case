@@ -15,7 +15,7 @@ file etc/vtium.conf
     vt = 5
     [display-group display-group-1]
     [rules]
-    display edid:GSM:0x5b88:LEFT0001 -> display-group-1
+    display connector:pci-0000:00:01.0/HDMI-A-1 -> display-group-1
     display connector:pci-0000:00:01.0/eDP-1 -> console
     input id:046d:c31c -> display-group-1
 file etc/batch.conf
@@ -34,7 +34,7 @@ at the change from the command line
 check command exited 0
 check draft display DP-1 reaches display-group-1
 check draft input USB Keyboard reaches display-group-1
-check draft lacks "LEFT0001"
+check draft lacks "HDMI-A-1"
 
 When
 2. Run `vtium-config install`.
@@ -43,7 +43,7 @@ note A live run of vtium-config starts from a configuration with no change that 
 Then
 at the install
 check command exited 0
-check installed lacks "LEFT0001"
+check installed lacks "HDMI-A-1"
 
 When
 4. Go to the Flow tab.

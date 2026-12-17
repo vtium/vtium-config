@@ -14,8 +14,8 @@ file etc/vtium.conf
     [display-group display-group-1]
     [display-group display-group-2]
     [rules]
-    display edid:GSM:0x5b88:LEFT0001 -> display-group-1
-    display edid:DEL:0xa0c1:RIGHT0001 -> display-group-2
+    display connector:pci-0000:00:01.0/HDMI-A-1 -> display-group-1
+    display connector:pci-0000:00:01.0/DP-1 -> display-group-2
     display connector:pci-0000:00:01.0/eDP-1 -> console
     input id:046d:c31c -> display-group-1
     input id:04d9:0169 -> display-group-2
