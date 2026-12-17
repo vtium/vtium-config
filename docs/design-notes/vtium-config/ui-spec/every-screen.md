@@ -104,6 +104,8 @@ The spec pages are the home of these rules (the maintainer, 2026-12-16). The rec
 - ADR-1403 D11, "One flow for every change", the bullet "The draft is invisible": a quit by q leaves no change in the draft (rules 1 and 7).
 - ADR-1403 D11, "Quitting, Ctrl-C and the signals", and its note of 2026-11-29: one question names each change, and q discards. Ctrl+C stops at once, even at the question (rules 7 and 10).
 - ADR-1403 D11, "The live trial is a preview, never a change", and its note of 2026-11-29: Use confirms in vtium's banner, and makes a change (rule 4).
+- ADR-1403 D11, "The menus": Escape closes a menu with its submenus, where the record has it close the submenu first (rule 12).
+- ADR-1518's worked example of the macro refuse-builtin: the macro highlights vtium-builtin with no search and ends at the Fonts tab (rules 12 and 13).
 - ADR-1403 D7, the preview of a tagged path: a confirmed route stays in the running session (rule 4).
 - ADR-1403's key table, `ADR-1403-keys.tsv`: Enter on "Keep this look?" goes, Ctrl+C stops at every state, and Escape on a card reads Back (rules 4, 10 and 11).
 - ADR-1208 D5, a live run that refuses to start while the draft holds changes that are not saved: a live run opens the draft with them, and the top row counts them (rule 1).
