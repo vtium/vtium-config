@@ -212,8 +212,9 @@ fn proportional_shown(screen: &str) -> bool {
 fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
     let mut bench = Bench::new(machine());
     let regular = PathBuf::from(STYLES[0].1);
-    // the Fonts tab, filtered to the family, highlights its Regular style
-    bench.keys("1 Home ?");
+    // the Fonts tab, among the file types, filtered to the family,
+    // highlights its Regular style
+    bench.keys("1 Home Enter Down Enter ?");
     bench.typing("NimbusRoman-Regular");
     bench.keys("Enter Esc");
     let screen = bench.screen();

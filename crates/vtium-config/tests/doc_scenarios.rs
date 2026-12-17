@@ -136,20 +136,21 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Start::Fresh,
         Before::Nothing,
         &[
-            after(7, "Down 6", Then::Shows("Monospace")),
-            after(9, "Down 3", Then::Shows("JetBrains Mono")),
-            after(10, "Space", Then::Shows("● active")),
+            after(10, "Enter", Then::Shows("Show: File types")),
+            after(11, "Down 6", Then::Shows("Monospace")),
+            after(13, "Down 3", Then::Shows("JetBrains Mono")),
+            after(14, "Space", Then::Shows("● active")),
             after(
-                12,
+                16,
                 "Expect At any.save",
                 Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"),
             ),
             after(
-                12,
+                16,
                 "Expect At any.save",
                 Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Bold.ttf"),
             ),
-            after(13, "Ctrl+S", Then::Saved),
+            after(17, "Ctrl+S", Then::Saved),
         ],
     ),
     (

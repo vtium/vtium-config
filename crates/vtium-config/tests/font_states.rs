@@ -23,7 +23,7 @@ use vtium_config_core::discover::{Described, Place};
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
 use vtium_config_core::fixture;
 use vtium_config_core::fontuse::State;
-use vtium_config_core::found::fonts::{FontFile, Fonts};
+use vtium_config_core::found::fonts::{Filter, FontFile, Fonts};
 use vtium_config_core::found::{Kind, Origin, Resource};
 use vtium_config_core::ui::shared::FontReads;
 use vtium_config_core::ui::{Effect, Op, Shared};
@@ -312,7 +312,13 @@ impl Bench {
 /// `?` filters the list to it and Enter keeps the filter, and how many of
 /// its files Active fonts lists below the divider.
 fn family_rows(bench: &mut Bench) -> (Vec<String>, usize) {
-    bench.keys("1 Home ?");
+    bench.keys("1 Home");
+    // the tab opens on the fonts for text; File types lists each file
+    let text = vtium_config_tab_fonts::words::filter_name(Filter::Text);
+    if bench.screen().contains(&format!("Show: {text}")) {
+        bench.keys("Enter Down Enter");
+    }
+    bench.keys("?");
     bench.typing("TestCove");
     bench.keys("Enter");
     let screen = bench.screen();
