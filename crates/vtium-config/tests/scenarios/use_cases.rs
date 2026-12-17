@@ -599,6 +599,9 @@ type Reloader = Box<dyn Fn(&Path) + Send>;
 /// What asks the console, from the control socket's thread, whether it
 /// runs every change of the candidate at the first path already, where
 /// the installed vtium.conf is at the second (`Console::runs_already`).
+/// A batch file staged beside the candidate must match the installed
+/// batch file, as the real console compares the batch it would read with
+/// the batch it runs.
 type RunsCheck = Box<dyn Fn(&Path, &Path) -> bool + Send>;
 
 /// The pty that vtium-config runs on, with the stand-in console on its
@@ -703,6 +706,11 @@ impl Pty {
         let slave = self.slave.try_clone().expect("the slave");
         let marking = self.marking.clone();
         Box::new(move |candidate: &Path, installed: &Path| {
+            let staged_batch = std::fs::read(candidate.with_file_name("batch.conf")).ok();
+            let running_batch = std::fs::read(installed.with_file_name("batch.conf")).ok();
+            if staged_batch.is_some() && staged_batch != running_batch {
+                return false;
+            }
             let candidate = std::fs::read_to_string(candidate).unwrap_or_default();
             let installed = std::fs::read_to_string(installed).unwrap_or_default();
             let (done, answer) = std::sync::mpsc::channel();
@@ -2360,11 +2368,12 @@ fn a_field_check_reads_the_field_its_label_names() {
 }
 
 /// The top row counts the changes not saved: an edit leaves one waiting,
-/// and a Save that the console's k keeps leaves none. Each check fails
+/// and a Save leaves none. The look no display group uses changes nothing
+/// the console runs, so Save installs it with no trial. Each check fails
 /// where the other holds.
 #[test]
 fn the_unsaved_check_reads_the_top_row_s_count() {
-    let saves = "7. Press Esc.\n8. Press Ctrl-S to save.\n9. Press Ctrl-S to save.\n10. Press k on the console to keep the new configuration.\nThen\n";
+    let saves = "7. Press Esc.\n8. Press Ctrl-S to save.\n9. Press Ctrl-S to save.\nThen\n";
     own(
         "unsaved",
         &format!("{MAKES_A_LOOK}Then\ncheck changes wait to be saved\nWhen\n{saves}check no change waits to be saved\n"),
@@ -2385,7 +2394,7 @@ fn the_unsaved_check_reads_the_top_row_s_count() {
         &format!("{MAKES_A_LOOK}{saves}check changes wait to be saved\n"),
     )
     .expect_err("the save leaves none");
-    assert!(e.starts_with("planted/unsaved-save:26, "), "{e}");
+    assert!(e.starts_with("planted/unsaved-save:25, "), "{e}");
     assert!(
         e.contains("the top row says that no change waits to be saved: "),
         "{e}"
