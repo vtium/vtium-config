@@ -1807,10 +1807,7 @@ fn edited(
     out: &mut dyn Write,
 ) -> Result<Option<String>, Fail> {
     let copy = session.store.edit_copy(name)?;
-    crate::store::write(&copy, text)?;
-    let edited = run_editor(&copy);
-    let _ = std::fs::remove_file(&copy);
-    let edited = edited?;
+    let edited = run_editor(&copy, text)?;
     if edited == text {
         return Ok(None);
     }
@@ -1820,32 +1817,42 @@ fn edited(
     Ok(Some(edited))
 }
 
-/// Runs the editor [`editor`] names on `copy` and reads the copy back:
-/// `edit` and the one question's `e` run it. While the editor has the
-/// terminal, vtium-config holds SIGINT and SIGQUIT, as a shell does while
-/// a program it ran has the terminal, so a Ctrl+C typed there reaches the
-/// editor and ends nothing of vtium-config's ([`live::Held`]).
-fn run_editor(copy: &Path) -> Result<String, Fail> {
+/// Writes `text` as `copy`, runs the editor [`editor`] names on it, reads
+/// the copy back and removes it: `edit` and the one question's `e` run
+/// it. While the editor has the terminal, vtium-config holds SIGINT and
+/// SIGQUIT, as a shell does while a program it ran has the terminal, so a
+/// Ctrl+C typed there reaches the editor and ends nothing of
+/// vtium-config's ([`live::Held`]). It holds back SIGTERM and SIGHUP
+/// until the copy is removed, and one that came then ends vtium-config as
+/// it would have, so neither leaves the copy in the state folder
+/// ([`live::Deferred`]).
+fn run_editor(copy: &Path, text: &str) -> Result<String, Fail> {
     let editor = editor(|k| std::env::var(k).ok());
-    let sh =
-        crate::host::program("sh".as_ref()).map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-    let mut child = std::process::Command::new(sh)
+    let failed = |e: std::io::Error| Fail::File(format!("{editor}: {e}"));
+    let sh = crate::host::program("sh".as_ref()).map_err(failed)?;
+    crate::store::write(copy, text)?;
+    let child = std::process::Command::new(sh)
         .arg("-c")
         .arg(format!("{editor} \"$1\""))
         .arg("sh")
         .arg(copy)
-        .spawn()
-        .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-    let held = live::Held::new(live::EDITOR_SIGNALS);
-    let status = child.wait();
-    drop(held);
-    let status = status.map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-    if !status.success() {
-        return Err(Fail::File(words::editor_failed(&editor)));
-    }
-    Ok(crate::places::read_conf(copy)
-        .map_err(Fail::File)?
-        .unwrap_or_default())
+        .spawn();
+    // the editor starts with neither held, so it hears them itself
+    let deferred = live::Deferred::new(live::COPY_SIGNALS);
+    let read = child.map_err(failed).and_then(|mut child| {
+        let held = live::Held::new(live::EDITOR_SIGNALS);
+        let status = child.wait();
+        drop(held);
+        if !status.map_err(failed)?.success() {
+            return Err(Fail::File(words::editor_failed(&editor)));
+        }
+        Ok(crate::places::read_conf(copy)
+            .map_err(Fail::File)?
+            .unwrap_or_default())
+    });
+    let _ = std::fs::remove_file(copy);
+    drop(deferred);
+    read
 }
 
 /// Writes `text` as the library at `path`, with each old spelling of
