@@ -342,6 +342,35 @@ fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     assert_eq!(c.count(), 2 + vtium_config_tab_looks::sizes::USUAL.len());
 }
 
+/// The bar names what `[n]` makes in the list: a new look on a look, and
+/// a new font set on a font set. On a color scheme the row's own label
+/// stands.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 9: the bar names what `n` makes.
+#[test]
+fn n_names_on_the_bar_what_it_makes() {
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let label = |tab: &Looks| {
+        tab.bar_labels(&shared)
+            .into_iter()
+            .find(|(row, _)| *row == "n.view.looks")
+            .map(|(_, l)| l)
+    };
+    go_to(&mut tab, &shared, a_look);
+    assert_eq!(label(&tab).as_deref(), Some(words::NEW_LOOK));
+    go_to(&mut tab, &shared, |i| matches!(i, Item::FontSet(_)));
+    assert_eq!(label(&tab).as_deref(), Some(words::NEW_FONT_SET));
+    go_to(&mut tab, &shared, |i| matches!(i, Item::Scheme(_)));
+    assert_eq!(label(&tab), None);
+    // a look's card names no new item
+    go_to(&mut tab, &shared, a_look);
+    act(&mut tab, &shared, "enter.view.looks");
+    assert_eq!(label(&tab), None);
+}
+
 #[test]
 fn left_and_right_step_a_line_as_one_change() {
     for (machine, build) in machines() {
