@@ -53,12 +53,13 @@ use std::io::Write;
 use vtium_config_core::apply::Runner;
 use vtium_config_core::document::{Installed, OnDisk};
 use vtium_config_core::draft::{Accepts, After, Plan};
-use vtium_config_core::drafts::{Over, Session, Unrouted};
+use vtium_config_core::drafts::{Over, Session, Unchanged, Unrouted};
+use vtium_config_core::outcome::Fail;
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
 use vtium_config_core::vts::{self, Outcome, Question};
 
-use super::{Saved, Step, words};
+use super::{Changed, Saved, Step, words};
 
 /// What a save hands each command before it runs it, as the command is
 /// shown: `Err` says why the command must not run, and the save stops
@@ -365,7 +366,10 @@ pub fn step(
 /// VTs, which it reads from what the privileged step printed. A save that
 /// installed the files and then could not keep its records of them, such
 /// as the file it replaced in History, went through all the same, and
-/// hands back [`Step::Unrecorded`].
+/// hands back [`Step::Unrecorded`]. A save installs nothing and hands back
+/// [`Step::Changed`] where the draft is no longer the text the review
+/// showed, `plan.reviewed`, or where the installed file changed after the
+/// review showed it, before the step or during its trial.
 pub fn step_logged(
     session: &Session<'_>,
     name: &str,
@@ -379,6 +383,19 @@ pub fn step_logged(
         .read_draft(name)
         .map_err(|f| f.text().to_owned())?
         .unwrap_or_default();
+    // only the text the review showed is installed: a draft a command
+    // changed since goes back to the review
+    if plan
+        .reviewed
+        .as_ref()
+        .is_some_and(|reviewed| *reviewed != vtium_config_core::store::hash(text.as_bytes()))
+    {
+        return Ok(Saved {
+            installed: read(session)?,
+            said: String::new(),
+            step: Step::Changed(Changed::Draft),
+        });
+    }
     // the question comes first, and nothing is saved until the person
     // answers it; with nothing to ask, the privileged step still enables
     // vtium on the VTs the heads name
@@ -446,6 +463,7 @@ pub fn step_logged(
         name,
         &text,
         Over::Refuse,
+        Unchanged::Again,
         unrouted,
         after,
         &mut named,
@@ -465,6 +483,16 @@ pub fn step_logged(
     let mut said = String::from_utf8_lossy(&out).into_owned();
     let unrecorded = match installed {
         Ok(unrecorded) => unrecorded,
+        // the installed file changed after the review showed it, before
+        // the step or during its trial: nothing is installed, and the
+        // review opens again against the file on disk
+        Err(Fail::Changed(_)) => {
+            return Ok(Saved {
+                installed: read(session)?,
+                said,
+                step: Step::Changed(Changed::Disk),
+            });
+        }
         Err(f) => return Err(format!("{}\n{}", f.text(), said.trim_end())),
     };
     let outcome = match after {

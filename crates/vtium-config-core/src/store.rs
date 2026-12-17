@@ -790,14 +790,15 @@ impl Store {
     }
 
     /// Saves `replaced`, the file at `target` that an install of the draft
-    /// `draft` replaced, as the draft's next `DRAFT-N.conf`, with
-    /// `DRAFT-N.target` naming `target`, then removes the oldest files of
-    /// `target`'s history past `keep`. Returns the saved file's path.
+    /// `draft` replaces, as the draft's next `DRAFT-N.conf`, with
+    /// `DRAFT-N.target` naming `target`. Returns the saved file's path. The
+    /// install keeps it before it writes anything, and once the install
+    /// has written the files, [`Store::prune_history`] removes the oldest
+    /// past the number History keeps.
     pub fn save_history(
         &self,
         draft: &str,
         replaced: &str,
-        keep: usize,
         target: &Path,
     ) -> Result<PathBuf, Fail> {
         let history = self.history()?;
@@ -817,11 +818,24 @@ impl Store {
             &format!("{}\n", named.display()),
         )?;
         write(&path, replaced)?;
+        Ok(path)
+    }
+
+    /// Removes the oldest files of `target`'s history past `keep`.
+    pub fn prune_history(&self, target: &Path, keep: usize) -> Result<(), Fail> {
         for old in self.history_of(target)?.iter().skip(keep) {
             remove(&old.path)?;
             remove(&old.path.with_extension(TARGET))?;
         }
-        Ok(path)
+        Ok(())
+    }
+
+    /// Removes the file at `path` that [`Store::save_history`] saved, with the
+    /// file beside it that names its target, for an install that then
+    /// replaced nothing.
+    pub fn drop_snapshot(&self, path: &Path) -> Result<(), Fail> {
+        remove(&path.with_extension(TARGET))?;
+        remove(path)
     }
 }
 
@@ -957,7 +971,7 @@ mod tests {
             );
             assert_eq!(
                 store
-                    .save_history(bad, "x", 10, Path::new("/etc/vtium/vtium.conf"))
+                    .save_history(bad, "x", Path::new("/etc/vtium/vtium.conf"))
                     .map_err(|f| f.code()),
                 Err(2),
                 "{bad:?}"

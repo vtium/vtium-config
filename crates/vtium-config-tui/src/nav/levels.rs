@@ -74,10 +74,14 @@ pub const SAVE: &str = "ctrl-s.view";
 /// Manage configurations, a snapshot of History, Problems, Find, New…
 /// and F1's help. A node that lists a row of its own for Ctrl+S keeps
 /// it, as a tab, Show changes and Save's review do. A question, a menu, a
-/// value being typed, the screen below the minimum size, Save's own
-/// screens and the levels that take every key do not open it. Find's line
-/// is a pattern it searches for, not a value of the configuration, so
-/// Find opens it.
+/// value of the configuration being typed, the screen below the minimum
+/// size, Save's own screens and the levels that take every key do not
+/// open it. Two lines take typed letters and still open it, since neither
+/// holds a value of the configuration: Find's line, a pattern it searches
+/// for, and New…'s name, which Save does not read. Ctrl+S is caught
+/// before New… sees it, although the row `other.layer.new` of ADR-1403's
+/// key table still says that every other key is unavailable while that
+/// sheet is open.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:

@@ -538,11 +538,9 @@ fn history_lists_only_the_versions_of_the_open_vtium_conf() {
     };
     let trial = paths.configdir.with_file_name("trial").join("vtium.conf");
     store
-        .save_history("desk", BASE, 10, &session.installed_path())
+        .save_history("desk", BASE, &session.installed_path())
         .expect("kept");
-    store
-        .save_history("trial", ON_DISK, 10, &trial)
-        .expect("kept");
+    store.save_history("trial", ON_DISK, &trial).expect("kept");
     let desk = OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"));
     let listed: Vec<(String, String)> = desk
         .versions()

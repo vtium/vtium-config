@@ -8,13 +8,13 @@
 //! or why it did not reload; then where vtium started or restarted with
 //! the new file, that it was not restarted, or what failed and what to
 //! do; and the VTs `vtium console` would not enable it on. It ends
-//! with History, which keeps the file the save replaced, or with why the
-//! save could not record the install there, a failure that leaves the
-//! save made. After a save that failed it says why nothing was saved: a
-//! trial that went back, and why, in the words `vtium config install`
-//! prints, or the failure. `[o]` shows
-//! everything the save printed, and shows the summary alone again. Enter
-//! or Esc goes back to the tab.
+//! with History, which keeps the file the save replaced where it replaced
+//! one, or with why the save could not record the install there, a
+//! failure that leaves the save made. After a save that failed it says
+//! why nothing was saved: a trial that went back, and why, in the words
+//! `vtium config install` prints, or the failure. `[o]` shows everything
+//! the save printed, and shows the summary alone again. Enter or Esc goes
+//! back to the tab.
 //!
 //! References:
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the
@@ -59,6 +59,9 @@ pub struct Done {
     /// Why a save that went through could not record the install, in
     /// History among others, `None` where it recorded it.
     unrecorded: Option<String>,
+    /// Whether the save replaced an installed vtium.conf, which History
+    /// then keeps. A save with nothing changed writes the same file again.
+    replaced: bool,
     /// The trial of a save that failed because the trial went back, which
     /// installed nothing.
     went_back: Option<Trial>,
@@ -79,8 +82,16 @@ impl Done {
             all: false,
             message: None,
             unrecorded: None,
+            replaced: true,
             went_back: None,
         }
+    }
+
+    /// The screen of a save that `replaced` an installed vtium.conf or
+    /// wrote the same file again.
+    pub fn replaced(mut self, replaced: bool) -> Done {
+        self.replaced = replaced;
+        self
     }
 
     /// The screen of a save that went through and could not record the
@@ -115,6 +126,7 @@ impl Done {
             all: false,
             message: None,
             unrecorded: None,
+            replaced: false,
             went_back,
         }
     }
@@ -196,7 +208,10 @@ impl Done {
             }
             out.extend(self.vts().into_iter().map(|(l, r)| (format!(" {l}"), r)));
             match &self.unrecorded {
-                None => out.push((format!(" {}", words::DONE_HISTORY), Role::Dim)),
+                None if self.replaced => {
+                    out.push((format!(" {}", words::DONE_HISTORY), Role::Dim));
+                }
+                None => {}
                 // vtium-config-core's words say the file is installed,
                 // and what could not be recorded
                 Some(why) => out.push((

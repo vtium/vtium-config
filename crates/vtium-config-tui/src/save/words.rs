@@ -50,6 +50,39 @@ pub fn saved(n: usize, target: &Path) -> String {
     format!("Saved {target}: {changes}. History keeps the old file. [F1] More")
 }
 
+/// The message row's line when the installed `target` changed on disk
+/// after Save's review showed it, so Save installed nothing, and the
+/// review opens again against the file on disk.
+pub fn changed_on_disk(target: &Path) -> String {
+    let target = shown(target);
+    format!(
+        "Nothing saved: {target} changed after the review. The review now shows what Save installs over it."
+    )
+}
+
+/// The message row's line when a command changed the draft after Save's
+/// review showed it, so Save installed nothing, and the review opens again
+/// with the draft as the command left it.
+pub const DRAFT_CHANGED: &str = "Nothing saved: a command changed the draft after the review. The review now shows what Save installs.";
+
+/// The step of the undo history that brings in the draft as a command
+/// changed it while Save's review was open, as the message line names it.
+pub const DRAFT_READ: &str = "the draft as a command changed it";
+
+/// Why Save cannot open its review again: the draft `name` is gone.
+pub fn draft_gone(name: &str) -> String {
+    format!("Nothing saved: draft {name} is gone.")
+}
+
+/// The done line after a save of `n` changes to `target` that replaced
+/// no file, such as a save with nothing changed, which writes the same
+/// vtium.conf again. F1 opens everything the save printed.
+pub fn saved_same(n: usize, target: &Path) -> String {
+    let target = shown(target);
+    let changes = changes(n);
+    format!("Saved {target}: {changes}. [F1] More")
+}
+
 /// The done line after a save of `n` changes on a macro's scratch
 /// copy: the copy counts as saved, and `target` stays as it was. F1
 /// names the command Save would have run.

@@ -574,6 +574,9 @@ type Reloader = Box<dyn Fn(&Path) + Send>;
 struct Pty {
     jobs: std::sync::mpsc::Sender<Job>,
     slave: File,
+    /// Held while a request is queued and its mark written, so the marks
+    /// come in the order of the queue whichever thread queues.
+    marking: std::sync::Arc<std::sync::Mutex<()>>,
 }
 
 impl Pty {
@@ -609,31 +612,48 @@ impl Pty {
             let mut console = Console::start(&etc, &head, terminal);
             let mut buf = [0u8; 4096];
             while let Ok(n @ 1..) = master.read(&mut buf) {
-                let (replies, _) = console.read(&buf[..n]);
-                if !replies.is_empty() && master.write_all(&replies).is_err() {
-                    break;
-                }
-                // a request comes before the mark that wakes this read
-                while let Ok(job) = queue.try_recv() {
-                    job(&mut console);
+                // each NUL is the mark of one request, written after the
+                // request was queued: the console reads the bytes before
+                // the mark, then runs the request, then reads the bytes
+                // after it, so a request sees every byte written before it
+                // was queued and none written after
+                for (at, part) in buf[..n].split(|&b| b == 0).enumerate() {
+                    if at > 0 {
+                        match queue.recv() {
+                            Ok(job) => job(&mut console),
+                            Err(_) => return,
+                        }
+                    }
+                    let (replies, _) = console.read(part);
+                    if !replies.is_empty() && master.write_all(&replies).is_err() {
+                        return;
+                    }
                 }
             }
         });
-        Pty { jobs, slave }
+        Pty {
+            jobs,
+            slave,
+            marking: std::sync::Arc::default(),
+        }
     }
 
     /// Runs `f` on the console once it has read every byte written to the
-    /// pty before now, and returns what `f` returns. A NUL written to the
-    /// slave, which vtium-config never writes, arrives after those bytes
-    /// and wakes the console's read.
+    /// pty before now, and before it reads any byte written after, and
+    /// returns what `f` returns. A NUL written to the slave, which
+    /// vtium-config never writes, marks the place in what the console
+    /// reads where `f` runs.
     fn with<R: Send + 'static>(&self, f: impl FnOnce(&mut Console) -> R + Send + 'static) -> R {
         let (done, answer) = std::sync::mpsc::channel();
-        self.jobs
-            .send(Box::new(move |c: &mut Console| {
-                let _ = done.send(f(c));
-            }))
-            .expect("the console runs");
-        (&self.slave).write_all(&[0]).expect("a mark");
+        {
+            let _marking = self.marking.lock().expect("the marks");
+            self.jobs
+                .send(Box::new(move |c: &mut Console| {
+                    let _ = done.send(f(c));
+                }))
+                .expect("the console runs");
+            (&self.slave).write_all(&[0]).expect("a mark");
+        }
         answer
             .recv_timeout(PATIENCE)
             .expect("the console answers within the wait")
@@ -642,13 +662,16 @@ impl Pty {
     /// What has the console reload a vtium.conf from another thread, the
     /// control socket's, without waiting for it: the console reads the
     /// file at the path given and reloads its text, after every byte
-    /// written to the pty before then.
+    /// written to the pty before then and before any byte written after,
+    /// such as a program's request for a grid that the reload allows.
     fn reloader(&self) -> Reloader {
         let jobs = self.jobs.clone();
         let slave = self.slave.try_clone().expect("the slave");
+        let marking = self.marking.clone();
         Box::new(move |conf: &Path| {
             let text = std::fs::read_to_string(conf).unwrap_or_default();
             let job: Job = Box::new(move |c: &mut Console| c.reload(&text));
+            let _marking = marking.lock().expect("the marks");
             if jobs.send(job).is_ok() {
                 let _ = (&slave).write_all(&[0]);
             }

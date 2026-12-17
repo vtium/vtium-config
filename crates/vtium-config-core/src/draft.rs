@@ -48,6 +48,12 @@ pub struct Plan {
     /// Save's question, and `apply` then enables, starts and restarts
     /// vtium itself.
     pub after: After,
+    /// The hash of the draft's vtium.conf that Save's review showed, as
+    /// [`crate::store::hash`] makes it, `None` where no review showed
+    /// it. The TUI's privileged step installs nothing where the draft no
+    /// longer matches it, as after a `vtium config set` while the review
+    /// was open, so Save never installs a text the person did not see.
+    pub reviewed: Option<String>,
 }
 
 /// What the privileged step does on the VTs once it wrote the system's

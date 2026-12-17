@@ -90,7 +90,7 @@ fn saving_the_system_s_file_asks_before_sudo_and_y_or_n_saves_with_the_answer() 
         // the first step asks, and nothing is saved yet
         assert_eq!(
             review_and_save(&mut app),
-            [Effect::Install(Plan::default())]
+            [Effect::Install(reviewed_plan(&app, Plan::default()))]
         );
         app.event(asks(&app));
         assert_eq!(app.node(), "any.save.restart");
@@ -115,15 +115,18 @@ fn saving_the_system_s_file_asks_before_sudo_and_y_or_n_saves_with_the_answer() 
         for (key, after) in [('y', After::Restart), ('n', After::Enable)] {
             assert_eq!(
                 press(&mut app, Key::ctrl('s')),
-                [Effect::Install(Plan::default())]
+                [Effect::Install(reviewed_plan(&app, Plan::default()))]
             );
             app.event(asks(&app));
             assert_eq!(
                 press(&mut app, Key::char(key)),
-                [Effect::Install(Plan {
-                    after,
-                    ..Plan::default()
-                })],
+                [Effect::Install(reviewed_plan(
+                    &app,
+                    Plan {
+                        after,
+                        ..Plan::default()
+                    }
+                ))],
                 "{key}"
             );
             assert!(app.shared().installs.running);
@@ -957,4 +960,15 @@ fn reads_whole(screen: &str, line: &str) -> bool {
     let rows: Vec<&str> = screen.lines().collect();
     let shown = rows.iter().take_while(|r| !r.is_empty()).count();
     rows[..shown].join(" ") == line && rows[shown..].iter().all(|r| r.is_empty())
+}
+
+/// `plan`, as Save hands it to the loop from a review of `app`'s open
+/// document: with the hash of the text the review showed.
+fn reviewed_plan(app: &App, plan: Plan) -> Plan {
+    Plan {
+        reviewed: Some(vtium_config_core::store::hash(
+            app.shared().document().text().as_bytes(),
+        )),
+        ..plan
+    }
 }
