@@ -13,7 +13,10 @@
 //! request carries the look whole, because the look may exist only in the
 //! draft: a look's keys sit over the top level's, so the section also
 //! carries each look key that the draft's top level sets and the look
-//! leaves unset, and the trial draws what Save installs. vtium then shows its banner and counts down, and a person at
+//! leaves unset, and the trial draws what Save installs. The section
+//! leaves out the login picture's keys: the picture shows only at a login
+//! prompt, which a trial does not reach, and vtium refuses the trial of a
+//! look that sets `login-image`. vtium then shows its banner and counts down, and a person at
 //! the machine keeps the look or lets it go back.
 //!
 //! vtium-config makes its change when it asks: the console's display
@@ -41,8 +44,8 @@ pub const QUERY: &[u8] = b"\x1b]50;trial:?\x1b\\";
 
 /// The vtium.conf text that the request for the trial of the look `look`
 /// carries: a `version` line, then the look's section as the
-/// configuration `text` writes it, its comments and blank lines included,
-/// or an empty section where `look` is a built-in look that no section
+/// configuration `text` writes it, its comments and blank lines included
+/// and the lines of the login picture's keys left out, or an empty section where `look` is a built-in look that no section
 /// adjusts, then each look key that the top level sets and the look
 /// leaves unset, with the top level's value. Why not: the configuration
 /// has no such look, or the text passes [`vtium_term::LOOK_TRIAL_MAX`]
@@ -67,6 +70,10 @@ pub fn section(text: &str, look: &str) -> Result<String, String> {
             for (n, line) in rest.iter().enumerate() {
                 if n > 0 && line.trim_start().starts_with('[') {
                     break;
+                }
+                let key = vtium_settings::key_line(line.as_bytes()).map(|k| k.key);
+                if key.is_some_and(|k| std::str::from_utf8(k).is_ok_and(login)) {
+                    continue;
                 }
                 out.push_str(line);
                 out.push('\n');
@@ -223,6 +230,19 @@ mod tests {
         assert_eq!(
             section(text, "vt-console").unwrap(),
             "version = 1\n[look vt-console]\npalette = dusk\nfont-size = 9\n"
+        );
+    }
+
+    /// The login picture shows only at a login prompt, which a trial does
+    /// not reach, and vtium refuses the trial of a look that sets
+    /// `login-image`, so the request leaves out the lines of the login
+    /// picture's keys, the look's own and the top level's.
+    #[test]
+    fn the_request_leaves_out_the_login_picture() {
+        let text = "version = 1\nlogin-image-fit = cover\n[look big]\nfont-size = 24\nlogin-image = /etc/vtium/login.png\nlogin-image-rows = 4\n# the end\n";
+        assert_eq!(
+            section(text, "big").unwrap(),
+            "version = 1\n[look big]\nfont-size = 24\n# the end\n"
         );
     }
 
