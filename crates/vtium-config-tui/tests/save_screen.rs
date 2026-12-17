@@ -812,7 +812,7 @@ impl port::Port for Shrinking {
         let mut rest = bytes;
         while !rest.is_empty() {
             let taken = self.term.input(rest);
-            let _ = self.term.take_font_switch();
+            let _ = self.term.take_font_request();
             rest = rest.get(taken..).unwrap_or_default();
         }
         self.replies.extend(self.term.take_replies());

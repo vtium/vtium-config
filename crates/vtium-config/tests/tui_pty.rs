@@ -37,7 +37,7 @@ use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{LocalModes, Winsize, tcgetattr, tcsetwinsize};
 use vtium_config::words as w;
 use vtium_config_core::ui::Live;
-use vtium_term::{FontTrial, Glyph, Terminal, TrialOutcome};
+use vtium_term::{Glyph, Terminal, TrialOutcome};
 
 #[path = "common/console.rs"]
 mod console_bin;
@@ -216,21 +216,13 @@ impl Console {
                         let mut rest = bytes;
                         while !rest.is_empty() {
                             let taken = t.input(rest);
-                            // as the console does: a font it takes, and
-                            // the trial that its `trial:?` reports
-                            if let Some(request) = t.take_font_switch() {
-                                let name = request.name;
-                                let ok = takes.contains(&name.as_str());
-                                if ok {
-                                    assert!(t.set_font_name(&name));
-                                    font.clone_from(&name);
-                                }
-                                match request.trial {
-                                    Some(FontTrial::Start { points }) if ok => {
-                                        assert!(t.set_font_trial(&name, points.or(Some(16))));
-                                    }
-                                    _ => t.clear_font_trial(),
-                                }
+                            // as the console does: a plain switch to a
+                            // font it takes
+                            if let Some(name) = t.take_font_request()
+                                && takes.contains(&name.as_str())
+                            {
+                                assert!(t.set_font_name(&name));
+                                font.clone_from(&name);
                             }
                             // the trial of a look: the console draws the
                             // look's font where it takes it, and the trial

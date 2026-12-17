@@ -560,9 +560,11 @@ impl Sim {
                     continue;
                 }
                 if name == "trial:?" {
-                    let ops_off_heard = self.term == Term::OpsOff && self.console_trial.is_some();
-                    if self.term == Term::Vtium || ops_off_heard {
-                        let ran = self.console_trial.clone().unwrap_or_default();
+                    // vtium answers only once it has said how a trial of a
+                    // look went, with font operations on or off
+                    if self.term != Term::Other
+                        && let Some(ran) = &self.console_trial
+                    {
                         replies.push(Reply::Font(format!("trial:{ran}")));
                     }
                     continue;
@@ -1087,7 +1089,6 @@ impl Console {
         let _ = self.term.take_replies();
         // a restart is a new start, which drops the look a trial kept
         self.trial = None;
-        self.term.clear_font_trial();
         self.log.push("restart".to_owned());
         self.configure();
         self.grid = self.fits();
@@ -1185,8 +1186,8 @@ impl Console {
         let mut rest = &kept[..];
         while !rest.is_empty() {
             let taken = self.term.input(rest).max(1).min(rest.len());
-            if let Some(request) = self.term.take_font_switch() {
-                self.font_request(request);
+            if let Some(name) = self.term.take_font_request() {
+                self.font_request(&name);
             }
             if let Some(request) = self.term.take_grid_request() {
                 self.grid_request(request);
@@ -1199,11 +1200,10 @@ impl Console {
         (self.term.take_replies(), marks)
     }
 
-    fn font_request(&mut self, request: vtium_term::FontRequest) {
-        // the forms of the old Try live switch as a plain request does;
-        // vtium-config no longer sends them
-        self.switch_to(&request.name, "a program");
-        self.term.clear_font_trial();
+    /// A program's plain OSC 50 switch to the font `name`, which the
+    /// terminal takes only under `allow-font-ops`.
+    fn font_request(&mut self, name: &str) {
+        self.switch_to(name, "a program");
         self.grid = self.fits();
     }
 
