@@ -26,8 +26,8 @@ pub const FRITS_MOVE_FIRST: &str = "this install changes font-frits and also add
 pub const ACCEPTED_NO_ROUTE: &str = "The draft's vtium.conf has no complete route. vtium-config installs the file because you confirmed the install.";
 
 /// What `apply` prints when it installs a configuration that `vtium
-/// check-config` refuses, because the person chose Save anyway.
-pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. vtium-config installs the configuration because you chose Save anyway.";
+/// check-config` refuses, because the person chose to save or install it anyway.
+pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. vtium-config installs the configuration because you chose to install it anyway.";
 
 /// Why a font file's name is refused: it names no file.
 pub const NOT_A_FILE_NAME: &str = "this text is not a file name.";

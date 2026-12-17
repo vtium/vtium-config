@@ -17,13 +17,14 @@ mod restore;
 pub mod words;
 
 use std::collections::BTreeMap;
-use std::io::{BufRead, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use vtium_platform::listing::Roots;
 use vtium_settings::Of;
 use vtium_settings::looks::BuiltinLook;
 
+use crate::anyway;
 use crate::apply::Ask;
 use crate::drafts::{Checked, From, Over, Session, State, Unrouted, Verdict, diff};
 use crate::flowmodel::{self, Present};
@@ -401,10 +402,12 @@ impl Command<'_, '_> {
         self.session.beside(name)
     }
 
-    /// `install [--force]`: installs the draft. A draft whose only problem
-    /// is that it wires no complete route installs with `--force`, or
-    /// after a yes at a terminal; with neither it is refused, exit 1
-    /// (ADR-1403 D8).
+    /// `install [--force]`: installs the draft. A draft the check finds
+    /// problems in installs with `--force`, or after a yes to the one
+    /// question at a terminal; with neither it is refused, exit 1.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: an install asks "Install anyway, with 2 problems?", and with no terminal refuses and names `--force`.
     fn install(&mut self, words: &[String]) -> Result<(), Fail> {
         let args = Args::parse(words, &["--force"], &[])?;
         if !args.words.is_empty() {
@@ -415,14 +418,12 @@ impl Command<'_, '_> {
         self.install_draft(&name, &text, args.has("--force"), Over::Refuse)
     }
 
-    /// Installs the draft `name`, `text`, as `install` does: with `force`,
-    /// a draft that wires no complete route installs; without it, at a
-    /// terminal, install asks before it installs that draft, and away from
-    /// one refuses it. At a terminal it then asks whether to start and
-    /// restart vtium, and away from one prints the commands that would.
-    /// `over` says what it does with a draft made before the installed
-    /// file changed on disk: `install` refuses it, and `restore N --apply`
-    /// installs over that change, which the history then keeps.
+    /// Installs the draft `name`, `text`, as `install` does
+    /// ([`install_asking`]), and at a terminal asks afterwards whether to
+    /// start and restart vtium. `over` says what it does with a draft made
+    /// before the installed file changed on disk: `install` refuses it,
+    /// and `restore N --apply` installs over that change, which the
+    /// history then keeps.
     fn install_draft(
         &mut self,
         name: &str,
@@ -430,23 +431,7 @@ impl Command<'_, '_> {
         force: bool,
         over: Over,
     ) -> Result<(), Fail> {
-        let terminal = at_terminal();
-        let mut no_route = crate::vts::ask_line;
-        let mut restart = crate::vts::ask_line;
-        let unrouted = if force {
-            Unrouted::Install
-        } else if terminal {
-            Unrouted::Ask(&mut no_route)
-        } else {
-            Unrouted::Refuse
-        };
-        let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
-        // at a terminal, the lines apply prints while it tries the install
-        // on a running vtium are shown as they come
-        live::installing(self.out, |run, out| {
-            self.session
-                .install_over(name, text, over, unrouted, run, ask, out)
-        })
+        install_asking(self.session, name, text, force, over, true, self.out)
     }
 
     /// Prints a note for each look of [`unused_looks`] in the draft
@@ -588,10 +573,15 @@ impl Command<'_, '_> {
         }
         self.unused_looks(new);
         if install {
-            let session = self.session;
-            live::installing(self.out, |run, out| {
-                session.install(name, new, Unrouted::Refuse, run, None, out)
-            })?;
+            install_asking(
+                self.session,
+                name,
+                new,
+                false,
+                Over::Refuse,
+                false,
+                self.out,
+            )?;
         }
         Ok(())
     }
@@ -1652,78 +1642,171 @@ impl Command<'_, '_> {
     }
 
     /// `edit [--install]`: the draft in the user's editor, as visudo edits
-    /// sudoers.
+    /// sudoers. When the check finds problems in what the editor left, it
+    /// asks the one question, as an install does: `e` edits again, and `y`
+    /// installs the draft with its problems. Without `--install`, a no
+    /// keeps the draft as the editor left it; with `--install`, a no
+    /// installs nothing, exit 1.
+    ///
+    /// References:
+    /// - ADR-1403 D8, "`vtium config edit`, the way visudo edits sudoers": the editor and the check.
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: `vtium-config edit` asks the one question.
     fn edit(&mut self, words: &[String]) -> Result<(), Fail> {
         let args = Args::parse(words, &["--install"], &[])?;
         if !args.words.is_empty() {
             return Err(Fail::Usage(words::EDIT_TAKES.to_owned()));
         }
-        let (name, text) = self.session.current()?;
-        let copy = self.session.store.edit_copy(&name)?;
-        crate::store::write(&copy, &text)?;
-        let result = self.edit_loop(&name, &text, &copy, args.has("--install"));
-        let _ = std::fs::remove_file(&copy);
-        result
-    }
-
-    fn edit_loop(
-        &mut self,
-        name: &str,
-        text: &str,
-        copy: &Path,
-        install: bool,
-    ) -> Result<(), Fail> {
-        let editor = editor(|k| std::env::var(k).ok());
-        let mut draft = text.to_owned();
-        loop {
-            let sh = crate::host::program("sh".as_ref())
-                .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-            let status = std::process::Command::new(sh)
-                .arg("-c")
-                .arg(format!("{editor} \"$1\""))
-                .arg("sh")
-                .arg(copy)
-                .status()
-                .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-            if !status.success() {
-                return Err(Fail::File(words::editor_failed(&editor)));
-            }
-            let edited = crate::places::read_conf(copy)
-                .map_err(Fail::File)?
-                .unwrap_or_default();
-            if edited == draft {
-                self.say(&words::unchanged(name));
-                return Ok(());
-            }
-            self.session.store.write_draft(name, &edited)?;
-            draft = edited;
-            let path = self.session.store.draft_path(name)?;
-            self.say(&words::wrote(path.display()));
-            let checked = self.session.check(name, &draft, &path)?;
-            self.print_check(&checked);
-            // a missing font is shown, and never asks for another edit
-            if checked.clears() {
-                break;
-            }
-            let _ = write!(self.out, "{} ", words::EDIT_AGAIN);
-            let _ = self.out.flush();
-            let mut answer = String::new();
-            let _ = std::io::stdin().lock().read_line(&mut answer);
-            if !matches!(answer.trim(), "y" | "Y" | "yes") {
-                if install {
-                    return Err(Fail::Check(crate::words::check_found_problems(name)));
+        let install = args.has("--install");
+        let session = self.session;
+        let (name, text) = session.current()?;
+        let Some(mut draft) = edited(session, &name, &text, self.out)? else {
+            self.say(&words::unchanged(&name));
+            return Ok(());
+        };
+        let path = session.store.draft_path(&name)?;
+        let checked = session.check(&name, &draft, &path)?;
+        self.print_check(&checked);
+        let stdin = std::io::stdin();
+        let asked = anyway::ask(
+            anyway::Verb::Install,
+            anyway::Found::of(&checked),
+            &mut stdin.lock(),
+            self.out,
+            &mut |out| {
+                if let Some(again) = edited(session, &name, &draft, out)? {
+                    draft = again;
                 }
-                return Ok(());
+                let checked = session.check(&name, &draft, &path)?;
+                for line in checked.problems.iter().chain(&checked.notes) {
+                    let _ = writeln!(out, "{line}");
+                }
+                Ok(anyway::Found::of(&checked))
+            },
+        )?;
+        let unrouted = match asked {
+            anyway::Asked::Yes => Unrouted::Anyway,
+            anyway::Asked::Clear if install => Unrouted::Refuse,
+            anyway::Asked::No if install => {
+                return Err(Fail::Check(crate::words::check_found_problems(&name)));
+            }
+            anyway::Asked::Clear | anyway::Asked::No => return Ok(()),
+        };
+        live::installing(self.out, |run, out| {
+            session.install(&name, &draft, unrouted, run, None, out)
+        })
+    }
+}
+
+/// Installs the draft `name`, `text`, as every command that installs does:
+/// `install`, each command's `--install` and `restore N --apply`. Where the
+/// check finds problems, it asks the one question at a terminal, `Install
+/// anyway, with 2 problems? [y/N/p/e]`: `p` prints the problems, `e` edits
+/// the draft in the person's editor and checks it again, and a yes
+/// installs it with its problems. `force` installs it with its problems
+/// and asks nothing. With no terminal and no `force`, the install refuses
+/// the draft and names `--force`, exit 1. With `restart`, at a terminal it
+/// then asks whether to start and restart vtium, and away from one prints
+/// the commands that would. `over` says what it does with a draft made
+/// before the installed file changed on disk ([`Over`]).
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: the commands that install ask the one question, and with no terminal refuse and name `--force`.
+/// - ADR-1403 D8: what `install` checks and refuses, and the step after it.
+pub(crate) fn install_asking(
+    session: &Session<'_>,
+    name: &str,
+    text: &str,
+    force: bool,
+    over: Over,
+    restart: bool,
+    out: &mut dyn Write,
+) -> Result<(), Fail> {
+    let terminal = at_terminal();
+    let mut text = text.to_owned();
+    let unrouted = if force {
+        Unrouted::Anyway
+    } else if terminal {
+        let path = session.store.draft_path(name)?;
+        let found = anyway::Found::of(&session.check(name, &text, &path)?);
+        let stdin = std::io::stdin();
+        let asked = anyway::ask(
+            anyway::Verb::Install,
+            found,
+            &mut stdin.lock(),
+            out,
+            &mut |out| {
+                if let Some(again) = edited(session, name, &text, out)? {
+                    text = again;
+                }
+                Ok(anyway::Found::of(&session.check(name, &text, &path)?))
+            },
+        )?;
+        match asked {
+            anyway::Asked::Yes => Unrouted::Anyway,
+            anyway::Asked::Clear => Unrouted::Refuse,
+            anyway::Asked::No => {
+                return Err(Fail::Check(crate::words::INSTALL_CANCELED.to_owned()));
             }
         }
-        if install {
-            let session = self.session;
-            live::installing(self.out, |run, out| {
-                session.install(name, &draft, Unrouted::Refuse, run, None, out)
-            })?;
-        }
-        Ok(())
+    } else {
+        Unrouted::Refuse
+    };
+    let mut restart_line = crate::vts::ask_line;
+    let ask: Option<Ask<'_>> = if terminal && restart {
+        Some(&mut restart_line)
+    } else {
+        None
+    };
+    // at a terminal, the lines apply prints while it tries the install on
+    // a running vtium are shown as they come
+    live::installing(out, |run, out| {
+        session.install_over(name, &text, over, unrouted, run, ask, out)
+    })
+}
+
+/// Runs the person's editor on a copy of `text`, the draft `name`'s
+/// vtium.conf, and writes what the editor left as the draft, saying so on
+/// `out`. `None` where the editor left the text as it was.
+fn edited(
+    session: &Session<'_>,
+    name: &str,
+    text: &str,
+    out: &mut dyn Write,
+) -> Result<Option<String>, Fail> {
+    let copy = session.store.edit_copy(name)?;
+    crate::store::write(&copy, text)?;
+    let edited = run_editor(&copy);
+    let _ = std::fs::remove_file(&copy);
+    let edited = edited?;
+    if edited == text {
+        return Ok(None);
     }
+    session.store.write_draft(name, &edited)?;
+    let path = session.store.draft_path(name)?;
+    let _ = writeln!(out, "{}", words::wrote(path.display()));
+    Ok(Some(edited))
+}
+
+/// Runs the editor [`editor`] names on `copy` and reads the copy back:
+/// `edit` and the one question's `e` run it, and so does `apply` at a
+/// terminal.
+pub(crate) fn run_editor(copy: &Path) -> Result<String, Fail> {
+    let editor = editor(|k| std::env::var(k).ok());
+    let sh =
+        crate::host::program("sh".as_ref()).map_err(|e| Fail::File(format!("{editor}: {e}")))?;
+    let status = std::process::Command::new(sh)
+        .arg("-c")
+        .arg(format!("{editor} \"$1\""))
+        .arg("sh")
+        .arg(copy)
+        .status()
+        .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
+    if !status.success() {
+        return Err(Fail::File(words::editor_failed(&editor)));
+    }
+    Ok(crate::places::read_conf(copy)
+        .map_err(Fail::File)?
+        .unwrap_or_default())
 }
 
 /// Writes `text` as the library at `path`, with each old spelling of

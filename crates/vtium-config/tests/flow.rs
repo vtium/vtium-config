@@ -368,12 +368,13 @@ fn an_unfinished_draft_is_written_and_the_command_exits_0() {
         "{}",
         json.out
     );
-    // installing it fails the check, exit 1, and the draft keeps the change
+    // installing it with no terminal fails the check, exit 1, names
+    // --force, and the draft keeps the change
     let install = f.run(&["install"]);
     assert_eq!(install.status, 1, "{}{}", install.out, install.err);
     assert_eq!(
         install.err,
-        format!("vtium-config: {}\n", cw::check_found_problems("desk"))
+        format!("vtium-config: {}\n", cw::problems_force("desk"))
     );
     assert_eq!(f.installed(), INSTALLED);
     assert!(f.draft().contains("font-name=BAD"));
@@ -870,8 +871,12 @@ fn edit_installs_nothing_when_the_editor_adds_a_bad_line() {
         (
             1,
             format!(
-                "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\nThe check found problems. Edit again? [y/N] ",
-                vtium_settings::Drops::Line
+                "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\n{} ",
+                vtium_settings::Drops::Line,
+                vtium_config_core::anyway::words::prompt(
+                    vtium_config_core::anyway::Verb::Install,
+                    1
+                )
             ),
             format!("vtium-config: {}\n", cw::check_found_problems("desk")).as_str()
         )
@@ -1531,8 +1536,9 @@ fn no_route_checker(f: &Fixture) {
 }
 
 // ADR-1403 D8: a draft whose only problem is a missing complete route is
-// refused without a terminal, names --force, and installs with --force;
-// --force skips no other refusal
+// refused without a terminal, names --force, and installs with --force.
+// The UI spec's every screen rule 19: --force answers the one question,
+// so apply accepts every problem the check reports
 #[test]
 fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let f = fixture("no-route");
@@ -1555,14 +1561,14 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let set = f.run(&["set", "font-size", "13", "--install"]);
     assert_eq!(set.status, 1, "{}{}", set.out, set.err);
     assert_eq!(f.installed(), INSTALLED);
-    // --force installs it, and apply accepts that one problem because the
+    // --force installs it, and apply accepts its problems because the
     // bundle records the --force
     let forced = f.run(&["install", "--force"]);
     assert_eq!(forced.status, 0, "{}{}", forced.out, forced.err);
     assert!(
         forced
             .out
-            .contains(vtium_config::apply::words::ACCEPTED_NO_ROUTE),
+            .contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
         "{}",
         forced.out
     );
@@ -1570,24 +1576,109 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     assert!(f.installed().contains("font-name=NOROUTE"));
 }
 
+/// The UI spec's every screen rule 19: `--force` installs a draft with
+/// any problem the check finds, as a yes to the one question does, and with
+/// no terminal and no `--force` the install refuses it and names `--force`.
 #[test]
-fn install_force_skips_no_other_problem() {
+fn install_force_installs_a_draft_with_any_problem() {
     let f = fixture("no-route-and-bad");
     no_route_checker(&f);
     f.desk();
     assert_eq!(f.run(&["set", "font-name", "NOROUTE"]).status, 0);
     assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
-    let ran = f.run(&["install", "--force"]);
+    let refused = f.run(&["install"]);
     assert_eq!(
-        (ran.status, ran.err.as_str()),
+        (refused.status, refused.err.as_str()),
         (
             1,
-            format!("vtium-config: {}\n", cw::check_found_problems("desk")).as_str()
+            format!("vtium-config: {}\n", cw::problems_force("desk")).as_str()
         ),
+        "{}",
+        refused.out
+    );
+    assert_eq!(f.installed(), INSTALLED);
+    let ran = f.run(&["install", "--force"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out
+            .contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
         "{}",
         ran.out
     );
+    assert_eq!(f.installed(), f.draft());
+}
+
+/// Runs `c` with a pty's slave as its standard input, output and error,
+/// after typing `typed` on the pty, and gives its exit status and every
+/// byte it wrote, the typed answers' echo among them.
+fn at_terminal(mut c: Command, typed: &str) -> (i32, String) {
+    use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
+    use std::io::{Read, Write};
+    use std::os::unix::fs::OpenOptionsExt;
+    let master =
+        openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC).expect("a pty");
+    grantpt(&master).expect("grantpt");
+    unlockpt(&master).expect("unlockpt");
+    let name = ptsname(&master, Vec::new()).expect("ptsname");
+    let slave = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(rustix::fs::OFlags::NOCTTY.bits() as i32)
+        .open(name.to_str().expect("a path"))
+        .expect("the slave");
+    let mut master = std::fs::File::from(master);
+    master.write_all(typed.as_bytes()).expect("the answers");
+    c.stdin(slave.try_clone().expect("dup"))
+        .stdout(slave.try_clone().expect("dup"))
+        .stderr(slave);
+    let mut child = c.spawn().expect("the binary runs");
+    drop(c);
+    // the binary's output goes from a thread of its own, so a full pty
+    // never stops it; the read ends once no slave is left open
+    let reader = std::thread::spawn(move || {
+        let mut out = Vec::new();
+        let mut buf = [0u8; 4096];
+        while let Ok(n) = master.read(&mut buf) {
+            if n == 0 {
+                break;
+            }
+            out.extend_from_slice(&buf[..n]);
+        }
+        out
+    });
+    let status = child.wait().expect("it ends");
+    let out = reader.join().expect("the output");
+    (
+        status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out).replace("\r\n", "\n"),
+    )
+}
+
+/// The UI spec's every screen rule 19: `install` at a terminal asks the
+/// one question, `Install anyway, with 1 problem? [y/N/p/e]`. `p` prints
+/// the problems and asks again, no installs nothing, and a yes installs
+/// the draft with its problems.
+#[test]
+fn install_at_a_terminal_asks_the_one_question() {
+    use vtium_config_core::anyway::{Verb, words::prompt};
+    let f = fixture("ask-at-a-terminal");
+    f.desk();
+    assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
+    let asked = prompt(Verb::Install, 1);
+    let (status, said) = at_terminal(f.command(&["install"]), "p\nn\n");
+    assert_eq!(status, 1, "{said}");
+    assert_eq!(said.matches(&asked).count(), 2, "{said}");
+    assert!(said.contains("BAD is not a key vtium reads"), "{said}");
+    assert!(said.contains(cw::INSTALL_CANCELED), "{said}");
     assert_eq!(f.installed(), INSTALLED);
+    let (status, said) = at_terminal(f.command(&["install"]), "y\n");
+    assert_eq!(status, 0, "{said}");
+    assert_eq!(said.matches(&asked).count(), 1, "{said}");
+    assert!(
+        said.contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
+        "{said}"
+    );
+    assert_eq!(f.installed(), f.draft());
 }
 
 // ADR-1403 D8: --force never skips the refusal of a draft made before the

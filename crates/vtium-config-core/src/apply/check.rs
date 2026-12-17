@@ -182,10 +182,21 @@ fn check_config(
 /// with the command that gives the same verdict when the person runs it
 /// on the bundle in `dir`.
 ///
+/// Where a person runs `apply` at a terminal, with its standard input and
+/// output both a terminal, a check that finds problems the bundle does not
+/// accept asks the one question first, `Install anyway, with 2 problems?
+/// [y/N/p/e]`: `p` prints the problems as root may say them, and `e` runs
+/// the editor on the check's copy of vtium.conf and checks it again. A yes
+/// installs with the problems, and an edit that leaves none installs. `Ok`
+/// then holds the vtium.conf the editor left, which the install writes in
+/// place of the bundle's. Save and `install` run `apply` with its output
+/// read back, so they never meet the question here: they asked it before.
+///
 /// References:
 /// - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 /// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, and `--with-palette` and `--without-palette` for its color schemes, so its verdict is the draft's; the one problem the person may accept.
 /// - ADR-1403 D8, its note of 2026-11-28: after Save anyway, every problem the check reports.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: `apply` at a terminal asks the one question.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn console_check(
     dir: &Path,
@@ -197,7 +208,7 @@ pub(super) fn console_check(
     conf: Option<&Staged>,
     accepts: Accepts,
     out: &mut dyn Write,
-) -> Result<(), String> {
+) -> Result<Option<Vec<u8>>, String> {
     let installed = targets.configdir.join("vtium.conf");
     // the text the check reads as vtium.conf, the mode its copy carries,
     // and the file the person names to get the same verdict. The copy has
@@ -254,18 +265,82 @@ pub(super) fn console_check(
         copies.insert(0, (copy.clone(), shown));
     }
     let (held, check_frits) = frit_copies(runtime, frits, removals)?;
-    let checked = check_config(
-        &targets.vtium,
-        &targets.configdir,
-        &check_frits,
-        &check_schemes,
-        active,
-        file.as_deref(),
-    );
+    let check = || {
+        check_config(
+            &targets.vtium,
+            &targets.configdir,
+            &check_frits,
+            &check_schemes,
+            active,
+            file.as_deref(),
+        )
+    };
+    let mut checked = check();
+    let mut edited = None;
+    let checked_path = file.as_ref().unwrap_or(&installed);
+    // the problems the bundle accepts already: every one after Save
+    // anyway, or the missing complete route alone
+    let accepted = |said: &str| {
+        accepts == Accepts::Problems
+            || accepts == Accepts::NoRoute
+                && crate::drafts::only_no_route(
+                    &said.lines().collect::<Vec<_>>(),
+                    &checked_path.to_string_lossy(),
+                )
+    };
+    if let Ok((Verdict::Failed, said)) = &checked
+        && !accepted(said)
+        && at_terminal()
+    {
+        let found = |said: &str| crate::anyway::Found {
+            problems: summarize(said, &copies)
+                .lines()
+                .map(str::to_owned)
+                .collect(),
+            count: crate::drafts::Checked {
+                verdict: Verdict::Failed,
+                problems: said.lines().map(str::to_owned).collect(),
+                notes: Vec::new(),
+            }
+            .count()
+            .max(1),
+        };
+        let stdin = io::stdin();
+        let asked = crate::anyway::ask(
+            crate::anyway::Verb::Install,
+            found(said),
+            &mut stdin.lock(),
+            out,
+            &mut |_| {
+                // only the bundle's own vtium.conf can be edited here
+                if let (Some(copy), Some(_)) = (&file, conf) {
+                    let text = crate::flowcli::run_editor(copy)?;
+                    edited = Some(text.into_bytes());
+                    checked = check();
+                }
+                Ok(match &checked {
+                    Ok((Verdict::Failed, said)) => found(said),
+                    _ => crate::anyway::Found::default(),
+                })
+            },
+        )
+        .map_err(|f| f.text().to_owned())?;
+        match asked {
+            crate::anyway::Asked::Yes => {
+                if let Ok((Verdict::Failed, said)) = &checked {
+                    let _ = writeln!(out, "{}", summarize(said, &copies));
+                    let _ = writeln!(out, "{}", words::ACCEPTED_PROBLEMS);
+                }
+                drop(held);
+                drop(scratch);
+                return Ok(edited);
+            }
+            crate::anyway::Asked::Clear | crate::anyway::Asked::No => {}
+        }
+    }
     drop(held);
     drop(scratch);
-    let checked_path = file.as_ref().unwrap_or(&installed);
-    match checked {
+    let verdict = match checked {
         Ok((Verdict::Passed, _)) => Ok(()),
         // check-config's own status for a draft whose only problems are
         // missing fonts: the warnings are shown, and the draft installs
@@ -285,13 +360,7 @@ pub(super) fn console_check(
         }
         // the one problem `vtium config install` lets the person accept,
         // and only that one
-        Ok((Verdict::Failed, said))
-            if accepts == Accepts::NoRoute
-                && crate::drafts::only_no_route(
-                    &said.lines().collect::<Vec<_>>(),
-                    &checked_path.to_string_lossy(),
-                ) =>
-        {
+        Ok((Verdict::Failed, said)) if accepted(&said) => {
             let _ = writeln!(out, "{}", words::ACCEPTED_NO_ROUTE);
             Ok(())
         }
@@ -308,7 +377,16 @@ pub(super) fn console_check(
                 theirs.as_deref()
             ))
         )),
-    }
+    };
+    verdict.map(|()| edited)
+}
+
+/// Whether `apply` runs at a terminal, its standard input and output both
+/// a terminal, where a person ran it by hand. Save and `install` read its
+/// output back, so it is never a terminal for them.
+fn at_terminal() -> bool {
+    use std::io::IsTerminal;
+    io::stdin().is_terminal() && io::stdout().is_terminal()
 }
 
 /// The installed vtium.conf at `path`, read for step 3's check of a bundle

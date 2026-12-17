@@ -12,9 +12,8 @@
 
 use std::io::Write;
 
-use crate::apply::Ask;
 use crate::document::{Base, Content, Desk};
-use crate::drafts::{Over, Session, Unrouted};
+use crate::drafts::{Over, Session};
 use crate::help::Command;
 use crate::outcome::Fail;
 use crate::places::Paths;
@@ -157,20 +156,7 @@ fn install(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Resul
         }
     }
     let (name, text) = session.current_respelled()?;
-    let terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
-    let mut no_route = crate::vts::ask_line;
-    let mut restart = crate::vts::ask_line;
-    let unrouted = if force {
-        Unrouted::Install
-    } else if terminal {
-        Unrouted::Ask(&mut no_route)
-    } else {
-        Unrouted::Refuse
-    };
-    let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
-    crate::flowcli::live::installing(out, |run, out| {
-        session.install_over(&name, &text, Over::Overwrite, unrouted, run, ask, out)
-    })
+    crate::flowcli::install_asking(session, &name, &text, force, Over::Overwrite, true, out)
 }
 
 /// One place both sides changed, as `update` lists it: where it is, then

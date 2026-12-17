@@ -803,7 +803,7 @@ impl Session<'_> {
         } else if checked.no_route_only(&shown.to_string_lossy()) {
             Accepts::NoRoute
         } else {
-            return Err(Fail::Check(crate::words::check_found_problems(name)));
+            return Err(Fail::Check(crate::words::problems_force(name)));
         };
         let batch = self.batch_edit(name)?;
         if batch.is_some()
@@ -1048,7 +1048,7 @@ impl Session<'_> {
         &self,
         name: &str,
         text: &str,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -1069,7 +1069,7 @@ impl Session<'_> {
         name: &str,
         text: &str,
         over: Over,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -1112,7 +1112,7 @@ impl Session<'_> {
         text: &str,
         over: Over,
         unchanged: Unchanged,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         after: After,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
@@ -1123,31 +1123,8 @@ impl Session<'_> {
             return Ok(None);
         };
         ready.plan.after = after;
-        if ready.plan.accepts == Accepts::NoRoute {
-            match unrouted {
-                Unrouted::Install | Unrouted::Anyway => {}
-                Unrouted::Refuse => {
-                    return Err(Fail::Check(crate::words::no_route_force()));
-                }
-                Unrouted::Ask(ask) => {
-                    let installed = self.installed()?;
-                    let (added, removed) = counts(installed.as_deref().unwrap_or_default(), text);
-                    let batch = if ready.plan.writes_batch() {
-                        self.store.batch_changes(name)?.len()
-                    } else {
-                        0
-                    };
-                    let question = crate::words::no_route_question(
-                        added,
-                        removed,
-                        batch,
-                        ready.plan.font_sets(),
-                    );
-                    if !ask(out, &question) {
-                        return Err(Fail::Check(crate::words::NO_ROUTE_NOT_INSTALLED.to_owned()));
-                    }
-                }
-            }
+        if ready.plan.accepts == Accepts::NoRoute && matches!(unrouted, Unrouted::Refuse) {
+            return Err(Fail::Check(crate::words::no_route_force()));
         }
         // History keeps the file the install replaces before the
         // privileged step writes anything, so a file it replaces, an edit
@@ -1350,19 +1327,17 @@ pub enum Unchanged {
 /// What an install does with a draft whose only problem is that it wires
 /// no complete route (ADR-1403 D8), and with a draft the check refuses
 /// for any other problem.
-pub enum Unrouted<'a> {
-    /// Installs a draft whose only problem is the missing route: `vtium
-    /// config install --force`.
+pub enum Unrouted {
+    /// Installs a draft whose only problem is the missing route: Save in
+    /// the TUI, after the person's yes to that one problem.
     Install,
     /// Installs a draft whatever the check reports, because the person
-    /// answered yes to Save anyway in the TUI.
+    /// answered yes to the one question, or ran `vtium config install
+    /// --force`.
     Anyway,
-    /// Asks the question, and installs it only when the answer is yes:
-    /// `vtium config install` at a terminal.
-    Ask(Ask<'a>),
-    /// Refuses it, exit 1, and says how to install it anyway: `install`
-    /// with no terminal, and every command's `--install`, which installs
-    /// only a draft the check passes.
+    /// Installs a draft only where the check passes it, and otherwise
+    /// refuses it, exit 1, and says how to install it anyway: an install
+    /// with no terminal, and one after an edit that left no problem.
     Refuse,
 }
 
