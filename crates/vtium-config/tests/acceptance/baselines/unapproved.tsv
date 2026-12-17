@@ -2,6 +2,7 @@
 install-and-restore/save-with-nothing-changed/step-2	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 fonts/activate-a-font-file-and-install-it/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/save-over-a-vtium-conf-changed-elsewhere/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
-looks/create-a-new-look/step-8	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
-install-and-restore/leave-after-using-a-look-without-saving/step-11	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/create-a-new-look/step-7	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/leave-after-using-a-look-without-saving/step-10	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/stop-with-ctrl-c/step-6	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/give-a-new-look-a-name-another-look-has/step-4	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review

@@ -8,7 +8,7 @@
    Symbols and icons  none
    Emoji              none
    Fallback           none
-   Name               made from the text font
+   Name               new-font-set
    Add this font set
 
  Fonts in lower rows add the characters that the rows above lack.

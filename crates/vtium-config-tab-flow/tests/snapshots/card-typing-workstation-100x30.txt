@@ -3,7 +3,7 @@
  Flow › desk                                                                                        
                                                                                                     
  DISPLAY GROUP desk · every VT                                                                      
-   Name                           deskx_                                                            
+   Name                           x_                                                                
    Look                           big                                                               
    VTs                            every VT                                                          
    Consoles                       1                                                                 

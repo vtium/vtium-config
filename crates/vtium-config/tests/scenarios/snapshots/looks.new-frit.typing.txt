@@ -123,7 +123,7 @@
    Symbols and icons  none                                                                          
    Emoji              none                                                                          
    Fallback           none                                                                          
-   Name                                                                                             
+   Name               new-font-set                                                                  
    Add this font set                                                                                
                                                                                                     
  Fonts in lower rows add the characters that the rows above lack.                                   
@@ -139,8 +139,8 @@
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
- Type the font set's name: up to 64 letters, digits, '.', '_', '+' or '-'.                          
+ Type a name in its place, or press [Enter] to keep it: up to 64 letters, digits, '.', '_', '+' or  
+ '-'.                                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -185,7 +185,7 @@
    Symbols and icons  none                                                      
    Emoji              none                                                      
    Fallback           none                                                      
-   Name                                                                         
+   Name               new-font-set                                              
    Add this font set                                                            
                                                                                 
  Fonts in lower rows add the characters that the rows above lack.               
@@ -196,8 +196,8 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
- Type the font set's name: up to 64 letters, digits, '.', '_', '+' or '-'.      
+ Type a name in its place, or press [Enter] to keep it: up to 64 letters,       
+ digits, '.', '_', '+' or '-'.                                                  
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
