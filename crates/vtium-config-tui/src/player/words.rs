@@ -323,7 +323,7 @@ pub fn in_groups(groups: &[&str]) -> String {
 
 /// Where a step looks for a line inside closed groups: the open tab's
 /// list, with the groups that hold the line.
-pub const LIST: &str = "the list";
+pub const LIST: &str = "the tab's list";
 
 /// Where `Click` looks first: the open menu.
 pub const OPEN_MENU: &str = "the open menu";

@@ -21,6 +21,7 @@ use std::collections::BTreeSet;
 use ratatui_core::layout::Rect;
 use ratatui_core::style::{Modifier, Style};
 use ratatui_core::terminal::Frame;
+use vtium_config_core::found::words as found;
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_macro::parse;
 use vtium_config_tui::BoxTab;
@@ -34,7 +35,7 @@ use vtium_config_widgets::tab::{Group, Tab};
 use common::{Machine, SIZES};
 
 /// The class both first-level groups hold.
-const SYMBOLS: &str = "Symbols and glyphs";
+const SYMBOLS: &str = found::SYMBOLS;
 
 /// One entry of the tree, in the list's order: a group, or a line that a
 /// group holds.
@@ -59,7 +60,7 @@ struct Fonts {
 }
 
 impl Fonts {
-    /// A tree whose Bitmap holds the classes `OpenType bitmaps`,
+    /// A tree whose Bitmap holds the classes [`found::OPENTYPE_BITMAP`],
     /// [`SYMBOLS`] with the lines `bitmap`, and `more` classes after them,
     /// and whose Outline holds `Monospace` and [`SYMBOLS`] with the lines
     /// `outline`. Bitmap and Outline are open.
@@ -73,7 +74,7 @@ impl Fonts {
             });
         };
         add("Bitmap", 0, true);
-        add("OpenType bitmaps", 1, true);
+        add(found::OPENTYPE_BITMAP, 1, true);
         add("Terminus", 2, false);
         add(SYMBOLS, 1, true);
         for line in bitmap {
