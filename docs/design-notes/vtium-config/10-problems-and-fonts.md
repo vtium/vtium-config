@@ -172,7 +172,7 @@ Enter on the Fonts by role line opens what the look still misses, with the reaso
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [u] Use  [.] More        [q] Quit
+ [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [.] More                      [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*

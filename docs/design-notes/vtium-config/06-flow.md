@@ -116,7 +116,7 @@ Enter on a part in PARTS opens its detail, its label first, with the choices tha
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find                                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 6, `Label  none, [Enter] adds one`.*
@@ -190,7 +190,7 @@ On the keyboard's part they keep a label, Laptop keys. The label is a change lik
 
  The label is now “Laptop keys”.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find          [q] Quit
+ [Esc] Back  [Enter] Label  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 6, `Label  Laptop keys`.*
@@ -229,7 +229,7 @@ Enter on a terminal of a path opens its card: its name, look, VTs, consoles and 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back  [Ctrl+Z] Undo  [.] More                   [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 6, `Name  console`.*
@@ -266,7 +266,7 @@ On a line with a few choices, the choices show in the line itself, and ◂ and �
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back  [Ctrl+Z] Undo  [.] More                   [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 10, `Login  ● Default: /bin/login -p  ○ Other…`.*
@@ -303,7 +303,7 @@ Switch on Enter has no effect while the terminal runs on every VT, and the two l
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+Z] Undo  [.] More     [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back  [Ctrl+Z] Undo  [.] More                   [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 12, `Switch on Enter  ● off  ○ on`.*

@@ -112,7 +112,7 @@ Enter keeps the pick as one change. The key's mark now reads changed, and Change
                                  │   blink-text             partial                 default
   glyph-source: who draws box-drawing, block and similar characters (six ranges): the font, or vti…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [?] Search  [F1] About this key  [Esc] Back, keep changes  [.] More       [q] Quit
+ [Enter] Change  [?] Search  [F1] About this key  [Esc] Back  [.] More                     [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 16, `glyph-source  auto  changed`.*
@@ -301,7 +301,7 @@ A key set back to its loaded value leaves the list, and an empty list says so. v
                                  │
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [?] Search  [F1] About this key  [Esc] Back, keep changes  [.] More       [q] Quit
+ [Enter] Change  [?] Search  [F1] About this key  [Esc] Back  [.] More                     [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab.*
