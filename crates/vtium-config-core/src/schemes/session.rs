@@ -22,25 +22,29 @@ pub struct SchemeFile {
 
 impl Session<'_> {
     /// The palette folder an install of this session writes schemes into
-    /// ([`super::folder`]).
-    pub fn schemes_dir(&self) -> PathBuf {
-        super::folder(&self.paths.targets())
+    /// ([`super::folder`]), or why the configuration directory names none.
+    pub fn schemes_dir(&self) -> Result<PathBuf, Fail> {
+        super::folder(&self.paths.targets()).map_err(Fail::Check)
     }
 
     /// The draft `name`'s scheme changes against the schemes installed in
     /// the palette folder, as [`super::changes`] counts them.
     pub fn scheme_changes(&self, name: &str) -> Result<Vec<SchemeChange>, Fail> {
         let folder = self.store.scheme_changes(name)?;
-        Ok(self.against_installed(&folder))
+        self.against_installed(&folder)
     }
 
     /// The scheme changes `folder` makes against the schemes installed in
-    /// the palette folder, as [`super::changes`] counts them.
-    fn against_installed(&self, folder: &SchemeChanges) -> Vec<SchemeChange> {
+    /// the palette folder, as [`super::changes`] counts them. A folder
+    /// with no change needs no palette folder.
+    fn against_installed(&self, folder: &SchemeChanges) -> Result<Vec<SchemeChange>, Fail> {
         if folder.kept.is_empty() && folder.removed.is_empty() {
-            return Vec::new();
+            return Ok(Vec::new());
         }
-        super::changes(folder, &self.schemes_dir(), |path| std::fs::read(path).ok())
+        let dir = self.schemes_dir()?;
+        Ok(super::changes(folder, &dir, |path| {
+            std::fs::read(path).ok()
+        }))
     }
 
     /// Each scheme file whose text the draft's scheme changes `before`
@@ -52,10 +56,13 @@ impl Session<'_> {
         &self,
         before: &SchemeChanges,
         after: &SchemeChanges,
-    ) -> Vec<SchemeFile> {
-        let before = self.against_installed(before);
-        let after = self.against_installed(after);
-        let dir = self.schemes_dir();
+    ) -> Result<Vec<SchemeFile>, Fail> {
+        let before = self.against_installed(before)?;
+        let after = self.against_installed(after)?;
+        if before.is_empty() && after.is_empty() {
+            return Ok(Vec::new());
+        }
+        let dir = self.schemes_dir()?;
         let names: BTreeSet<&str> = before
             .iter()
             .chain(&after)
@@ -70,7 +77,7 @@ impl Session<'_> {
                 .ok()
                 .map(|bytes| String::from_utf8_lossy(&bytes).into_owned()),
         };
-        names
+        Ok(names
             .into_iter()
             .filter_map(|name| {
                 let path = super::file(&dir, name);
@@ -78,7 +85,7 @@ impl Session<'_> {
                 let new = text(&after, &path, name);
                 (old != new).then_some(SchemeFile { path, old, new })
             })
-            .collect()
+            .collect())
     }
 
     /// What stops an install of the draft `name`, whose vtium.conf is
@@ -104,7 +111,10 @@ impl Session<'_> {
     /// install still has to do.
     pub fn settle_schemes(&self, name: &str) -> Result<(), Fail> {
         let folder = self.store.scheme_changes(name)?;
-        let dir = self.schemes_dir();
+        if folder.kept.is_empty() && folder.removed.is_empty() {
+            return Ok(());
+        }
+        let dir = self.schemes_dir()?;
         for (scheme, text) in &folder.kept {
             if std::fs::read(super::file(&dir, scheme)).ok().as_deref() == Some(text.as_bytes()) {
                 self.store.forget_scheme(name, scheme)?;

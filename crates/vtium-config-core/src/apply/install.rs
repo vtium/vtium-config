@@ -274,7 +274,7 @@ pub(super) fn apply(
         | Entry::Preview => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
-        Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
+        Some(schemes::Folder::open(&crate::schemes::folder(targets)?)?)
     } else {
         None
     };

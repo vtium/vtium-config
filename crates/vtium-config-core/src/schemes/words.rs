@@ -89,6 +89,22 @@ pub fn no_folder_above(above: &dyn std::fmt::Display, path: &dyn std::fmt::Displ
     )
 }
 
+/// Why vtium-config cannot name the color scheme folder of `dir`, the
+/// folder of vtium.conf that `--configdir` names, which exists: the
+/// system cannot resolve its path, for `why`.
+pub fn unresolved_configdir(dir: &dyn std::fmt::Display, why: &dyn std::fmt::Display) -> String {
+    format!("vtium-config cannot resolve {dir}, the folder of vtium.conf: {why}")
+}
+
+/// Why vtium-config cannot name the color scheme folder of `dir`, the
+/// folder of vtium.conf that `--configdir` names, which does not exist
+/// and whose path holds `..`.
+pub fn dotted_configdir(dir: &dyn std::fmt::Display) -> String {
+    format!(
+        "The folder of vtium.conf, {dir}, does not exist, and its path holds \"..\". So vtium-config cannot tell which folder its color schemes go in. Name the folder without \"..\", or create it first."
+    )
+}
+
 /// The error of a color scheme path with no file name, after the path.
 pub const NO_FILE_NAME: &str = "no file name";
 

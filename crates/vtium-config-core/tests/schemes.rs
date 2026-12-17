@@ -372,7 +372,7 @@ fn under_a_configdir_the_schemes_found_are_the_installed_ones() {
     let document = OnDisk::open(&session).expect("the draft opens");
     assert!(document.installed().schemes.contains_key("dusk"));
     let mut places = Places::system(None, 0, &paths.targets());
-    assert_eq!(places.palettes.first(), Some(&session.schemes_dir()));
+    assert_eq!(places.palettes.first(), session.schemes_dir().ok().as_ref());
     // the scan reads only the folders this test makes
     places.fonts.folders.clear();
     let found = Found::find(places);

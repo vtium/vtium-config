@@ -128,7 +128,7 @@ pub(super) fn target(targets: &Targets, name: &str) -> Result<PathBuf, String> {
     }
     if let Some(scheme) = schemes::draft_name(name) {
         return Ok(crate::schemes::file(
-            &crate::schemes::folder(targets),
+            &crate::schemes::folder(targets)?,
             scheme,
         ));
     }
@@ -148,7 +148,7 @@ fn name_for(targets: &Targets, path: &Path) -> Option<String> {
     if path == crate::batch::batch_file(targets) {
         return Some(BATCH.to_owned());
     }
-    if path.parent() == Some(crate::schemes::folder(targets).as_path()) {
+    if crate::schemes::folder(targets).is_ok_and(|folder| path.parent() == Some(&folder)) {
         return schemes::name_for(path.file_name()?.to_str()?);
     }
     if path.parent() == Some(targets.configdir.as_path()) {

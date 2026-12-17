@@ -61,45 +61,50 @@ impl SchemeChanges {
 /// lays the machine out (`places::test_machine_path`), so a test that
 /// installs to the system's directories writes the test's own folder.
 ///
-/// The folder is absolute and holds no `..`, as a batch line names a
-/// file, so a configuration directory named from the current directory,
-/// such as `--configdir etc/../etc/vtium`, activates its schemes too.
+/// A batch line names a file by an absolute path with no `..`, so the
+/// folder is written as one. A configuration directory that exists is
+/// resolved as the kernel resolves it, each symbolic link and `..` in
+/// turn, so `--configdir etc/../etc/vtium` activates its schemes too. One
+/// that does not exist is made absolute against the current directory,
+/// and refused while its path still holds `..`, since a `..` after a
+/// symbolic link leads somewhere other than the name before it.
 ///
 /// References:
 /// - ADR-1205 D4: a batch line names a file by an absolute path with no `..`.
-pub fn folder(targets: &Targets) -> PathBuf {
+pub fn folder(targets: &Targets) -> Result<PathBuf, String> {
     if targets.is_system() {
-        machine(palette::PALETTES)
-    } else {
-        plain_path(&targets.configdir.join("palettes"))
+        return Ok(machine(palette::PALETTES));
     }
+    Ok(resolved(&targets.configdir)?.join("palettes"))
 }
 
-/// `path` made absolute against the current directory, with each `.` left
-/// out and each `..` taking away the name before it, without reading the
-/// file system.
-fn plain_path(path: &Path) -> PathBuf {
-    use std::path::Component;
-    let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
-    let mut out = PathBuf::new();
-    for part in absolute.components() {
-        match part {
-            Component::CurDir => {}
-            Component::ParentDir => {
-                out.pop();
-            }
-            other => out.push(other),
-        }
+/// The configuration directory `dir` as [`folder`] names it: resolved
+/// where it exists, else absolute and without `..`; or why not.
+fn resolved(dir: &Path) -> Result<PathBuf, String> {
+    let shown = dir.display();
+    if dir.exists() {
+        return std::fs::canonicalize(dir).map_err(|e| words::unresolved_configdir(&shown, &e));
     }
-    out
+    let absolute = std::path::absolute(dir).map_err(|e| words::unresolved_configdir(&shown, &e))?;
+    if absolute
+        .components()
+        .any(|c| c == std::path::Component::ParentDir)
+    {
+        return Err(words::dotted_configdir(&shown));
+    }
+    Ok(absolute)
 }
 
 /// The folders vtium-config finds color schemes in for an install to
 /// `targets`, in the order vtium looks a name up: [`folder`], which the
 /// install writes and the installed schemes are read from, then the
-/// package's folder.
+/// package's folder. Where [`folder`] refuses the configuration
+/// directory, which then does not exist, the first folder is that
+/// directory's `palettes` as the path names it, where no scheme is found,
+/// and each command that writes a scheme gives [`folder`]'s reason.
 pub fn folders(targets: &Targets) -> Vec<PathBuf> {
-    vec![folder(targets), machine(palette::PACKAGE_PALETTES)]
+    let own = folder(targets).unwrap_or_else(|_| targets.configdir.join("palettes"));
+    vec![own, machine(palette::PACKAGE_PALETTES)]
 }
 
 /// The machine's folder `path`, where this build reads it: a test build
@@ -367,22 +372,57 @@ pub fn count(n: usize) -> String {
 }
 
 #[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
 
-    // a batch line names a file by an absolute path with no `..`, so the
-    // folder of a configuration directory named from the current
-    // directory is written as one
-    #[test]
-    fn the_folder_of_a_relative_configuration_directory_is_absolute_and_plain() {
-        let targets = Targets {
-            configdir: PathBuf::from("etc/../etc/./vtium"),
+    /// Targets whose configuration directory is `configdir`.
+    fn targets(configdir: PathBuf) -> Targets {
+        Targets {
+            configdir,
             frits: Err(String::new()),
             vtium: "vtium".into(),
-        };
-        let dir = folder(&targets);
+        }
+    }
+
+    // a batch line names a file by an absolute path with no `..`, and the
+    // kernel reads `link/..` as the folder above the link's target, so an
+    // existing configuration directory is resolved as the kernel resolves
+    // it, not by taking the name before each `..` away
+    #[test]
+    fn an_existing_configuration_directory_is_resolved_through_its_links() {
+        let scratch = crate::scratch::Scratch::new("schemes-folder-link");
+        std::fs::create_dir_all(scratch.join("real/etc")).unwrap();
+        std::fs::create_dir_all(scratch.join("real/other")).unwrap();
+        std::os::unix::fs::symlink(scratch.join("real/other"), scratch.join("link")).unwrap();
+        let real = std::fs::canonicalize(scratch.join("real/etc")).unwrap();
+        let dir = folder(&targets(scratch.join("link/../etc"))).unwrap();
+        assert_eq!(dir, real.join("palettes"));
+    }
+
+    // a configuration directory that does not exist cannot be resolved,
+    // and a `..` in its path may follow a link, so it is refused with why
+    #[test]
+    fn a_missing_configuration_directory_whose_path_holds_dots_is_refused() {
+        let scratch = crate::scratch::Scratch::new("schemes-folder-dots");
+        let missing = scratch.join("gone/../etc");
+        assert_eq!(
+            folder(&targets(missing.clone())),
+            Err(words::dotted_configdir(&missing.display()))
+        );
+    }
+
+    // one with no `..` names its folder plainly, made absolute against the
+    // current directory
+    #[test]
+    fn a_missing_configuration_directory_named_from_here_is_made_absolute() {
+        let dir = folder(&targets(PathBuf::from("./vtium-no-such-dir/etc"))).unwrap();
         assert!(dir.is_absolute(), "{}", dir.display());
-        assert!(dir.ends_with("etc/vtium/palettes"), "{}", dir.display());
+        assert!(
+            dir.ends_with("vtium-no-such-dir/etc/palettes"),
+            "{}",
+            dir.display()
+        );
         assert!(
             !dir.components().any(|c| matches!(
                 c,

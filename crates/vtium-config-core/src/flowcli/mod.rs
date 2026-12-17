@@ -1224,7 +1224,9 @@ impl Command<'_, '_> {
 
     /// Makes the scheme change `make` gives on the current draft, opened as
     /// the TUI opens it, with the color schemes found in the folders an
-    /// install of the draft reads, as `document_change` makes a change.
+    /// install of the draft reads, as `document_change` makes a change. A
+    /// configuration directory that names no palette folder refuses every
+    /// scheme change with the reason, exit 1 ([`crate::schemes::folder`]).
     fn scheme_change(
         &mut self,
         args: &Args,
@@ -1233,9 +1235,10 @@ impl Command<'_, '_> {
             crate::schemes::change::Schemes<'_>,
         ) -> Result<Option<crate::document::Made>, String>,
     ) -> Result<(), Fail> {
-        let document = crate::document::OnDisk::open(self.session)?;
         let paths = self.session.paths;
         let targets = paths.targets();
+        crate::schemes::folder(&targets).map_err(Fail::Check)?;
+        let document = crate::document::OnDisk::open(self.session)?;
         let places = crate::found::Places::system(
             Some(document.text()),
             crate::batch::rule_user(&targets, &paths.sudo),
@@ -1463,7 +1466,8 @@ impl Command<'_, '_> {
                 .content()
                 .edited(&made.change.edit, document.installed())
                 .map_err(Fail::Check)?;
-            let schemes = session.scheme_files_moved(&document.content().schemes, &after.schemes);
+            let schemes =
+                session.scheme_files_moved(&document.content().schemes, &after.schemes)?;
             return self.dry_run(&name, &old, &after.text, &schemes);
         }
         let desk = OnDisk::new(session.store.clone(), session.installed_path());

@@ -93,8 +93,13 @@ impl Fixture {
     }
 
     fn run(&self, args: &[&str]) -> Ran {
+        self.run_in(&self.targets(), args)
+    }
+
+    /// Runs the binary with `args`, installing to `targets`.
+    fn run_in(&self, targets: &Targets, args: &[&str]) -> Ran {
         let mut c: Command = home::command(BIN);
-        c.args(self.targets().options())
+        c.args(targets.options())
             .arg("--sys")
             .arg(self.path("sys"))
             .arg("--udev-data")
@@ -697,5 +702,49 @@ fn a_dry_run_of_a_scheme_command_shows_each_scheme_file_it_moves() {
         std::fs::read_to_string(f.folder().join("mine.palette")).ok(),
         Some(made),
         "a dry run writes nothing"
+    );
+}
+
+/// A configuration directory named through a symbolic link and `..` names
+/// the palette folder the kernel reaches, so the draft's activation of a
+/// new scheme is a line that the batch reader takes, and the draft opens
+/// again. One that does not exist and holds `..` refuses the scheme
+/// command, and says why.
+///
+/// References:
+/// - ADR-1205 D4: a batch line names a file by an absolute path with no `..`.
+#[test]
+fn a_configuration_directory_through_a_link_and_dots_names_the_folder_the_kernel_reaches() {
+    let f = fixture("link-dots", true);
+    f.desk();
+    std::fs::create_dir_all(f.path("deep/x")).expect("a folder");
+    std::os::unix::fs::symlink(f.path("deep/x"), f.path("hop")).expect("a link");
+    let through = Targets {
+        configdir: f.path("hop/../../etc"),
+        ..f.targets()
+    };
+    let added = f.run_in(&through, &["scheme", "add", "mine"]);
+    assert_eq!(added.status, 0, "{}{}", added.out, added.err);
+    let palette = std::fs::canonicalize(f.path("etc"))
+        .expect("etc")
+        .join("palettes/mine.palette");
+    let batch = f
+        .read("home/config/vtium/drafts/desk.batch")
+        .unwrap_or_default();
+    assert!(batch.contains(palette.to_str().expect("a path")), "{batch}");
+    let flow = f.run_in(&through, &["flow"]);
+    assert_eq!(flow.status, 0, "{}{}", flow.out, flow.err);
+    let missing = Targets {
+        configdir: f.path("gone/../nowhere"),
+        ..f.targets()
+    };
+    let refused = f.run_in(&missing, &["scheme", "add", "other"]);
+    assert_eq!(refused.status, 1, "{}{}", refused.out, refused.err);
+    assert!(
+        refused
+            .err
+            .contains(&sw::dotted_configdir(&"ROOT/gone/../nowhere")),
+        "{}",
+        refused.err
     );
 }
