@@ -511,7 +511,8 @@ impl Command<'_, '_> {
         )
     }
 
-    /// Writes `new` over the draft `name`, which was `old`.
+    /// Writes `new` over the draft `name`, which was `old`; with
+    /// `dry_run`, shows the change and writes nothing ([`Self::dry_run`]).
     fn write(
         &mut self,
         name: &str,
@@ -520,23 +521,10 @@ impl Command<'_, '_> {
         dry_run: bool,
         install: bool,
     ) -> Result<(), Fail> {
-        let path = self.session.store.draft_path(name)?;
         if dry_run {
-            let shown = path.to_string_lossy();
-            let _ = write!(
-                self.out,
-                "{}",
-                diff(&shown, old, &format!("{shown} (after)"), new)
-            );
-            let checked = self.session.check(name, new, &path)?;
-            self.print_check(&checked);
-            self.say(if checked.verdict == Verdict::Passed {
-                words::DRY_RUN_PASSES
-            } else {
-                words::DRY_RUN_PROBLEMS
-            });
-            return Ok(());
+            return self.dry_run(name, old, new, &[]);
         }
+        let path = self.session.store.draft_path(name)?;
         if new == old {
             self.say(&words::unchanged(name));
         } else {
@@ -544,6 +532,38 @@ impl Command<'_, '_> {
             self.say(&words::wrote(path.display()));
         }
         self.after_write(name, new, install)
+    }
+
+    /// What a change would do to the draft `name`, which is `old` and
+    /// would be `new`, and writes nothing: the difference to vtium.conf,
+    /// then each scheme file of `schemes` before and after, then what the
+    /// check finds in `new` and its verdict.
+    fn dry_run(
+        &mut self,
+        name: &str,
+        old: &str,
+        new: &str,
+        schemes: &[crate::schemes::session::SchemeFile],
+    ) -> Result<(), Fail> {
+        let path = self.session.store.draft_path(name)?;
+        let draft = path.to_string_lossy();
+        let files = schemes.iter().map(|f| {
+            let path = f.path.to_string_lossy().into_owned();
+            let (old, new) = (f.old.as_deref(), f.new.as_deref());
+            (path, old.unwrap_or_default(), new.unwrap_or_default())
+        });
+        for (shown, old, new) in std::iter::once((draft.into_owned(), old, new)).chain(files) {
+            let after = words::after(&shown);
+            let _ = write!(self.out, "{}", diff(&shown, old, &after, new));
+        }
+        let checked = self.session.check(name, new, &path)?;
+        self.print_check(&checked);
+        self.say(if checked.verdict == Verdict::Passed {
+            words::DRY_RUN_PASSES
+        } else {
+            words::DRY_RUN_PROBLEMS
+        });
+        Ok(())
     }
 
     /// After a change to the draft `name`, whose text is now `new`, was
@@ -1443,7 +1463,8 @@ impl Command<'_, '_> {
                 .content()
                 .edited(&made.change.edit, document.installed())
                 .map_err(Fail::Check)?;
-            return self.write(&name, &old, &after.text, true, false);
+            let schemes = session.scheme_files_moved(&document.content().schemes, &after.schemes);
+            return self.dry_run(&name, &old, &after.text, &schemes);
         }
         let desk = OnDisk::new(session.store.clone(), session.installed_path());
         let mut documents = Documents::new(document, Box::new(desk));

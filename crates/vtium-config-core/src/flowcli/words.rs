@@ -263,6 +263,12 @@ pub fn not_a_rule_number(word: &str) -> String {
     format!("{word:?} is not a rule number. Rule numbers start at 1")
 }
 
+/// The name `--dry-run`'s difference gives the file at `path` as the
+/// change would leave it.
+pub fn after(path: &str) -> String {
+    format!("{path} (after)")
+}
+
 /// The name `diff` gives the file at `path` as installing the draft would
 /// write it.
 pub fn after_install(path: &str) -> String {

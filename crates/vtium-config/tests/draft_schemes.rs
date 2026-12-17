@@ -651,3 +651,51 @@ fn scheme_keep_takes_back_the_mark_of_scheme_rm() {
         none.err
     );
 }
+
+/// `--dry-run` on a scheme command prints each color scheme file the
+/// change moves, as the draft leaves the file before the change and after
+/// it, below the difference to vtium.conf, and writes nothing: a new
+/// scheme as added lines, a removed one as removed lines, and a changed
+/// color as its line before and after.
+#[test]
+fn a_dry_run_of_a_scheme_command_shows_each_scheme_file_it_moves() {
+    let f = fixture("dry-run", true);
+    f.desk();
+    let add = f.ok(&["scheme", "add", "mine", "--dry-run"]);
+    assert!(
+        add.out.contains(concat!(
+            "--- ROOT/etc/palettes/mine.palette\n",
+            "+++ ROOT/etc/palettes/mine.palette (after)\n",
+        )),
+        "{}",
+        add.out
+    );
+    assert!(add.out.contains("\n+palette = 1=#"), "{}", add.out);
+    assert_eq!(f.held(), Vec::<String>::new());
+    let rm = f.ok(&["scheme", "rm", "old", "--dry-run"]);
+    assert!(
+        rm.out.contains(concat!(
+            "--- ROOT/etc/palettes/old.palette\n",
+            "+++ ROOT/etc/palettes/old.palette (after)\n",
+            "@@ line 1\n-background = #000000\n",
+        )),
+        "{}",
+        rm.out
+    );
+    assert_eq!(f.held(), Vec::<String>::new());
+    f.ok(&["scheme", "add", "mine"]);
+    let made = std::fs::read_to_string(f.folder().join("mine.palette")).expect("the new scheme");
+    let set = f.ok(&["scheme", "set", "mine", "--color", "1=#ff5555", "--dry-run"]);
+    assert!(
+        set.out.contains("--- ROOT/etc/palettes/mine.palette\n"),
+        "{}",
+        set.out
+    );
+    assert!(set.out.contains("\n+palette = 1=#ff5555\n"), "{}", set.out);
+    assert!(set.out.contains("\n-palette = 1=#"), "{}", set.out);
+    assert_eq!(
+        std::fs::read_to_string(f.folder().join("mine.palette")).ok(),
+        Some(made),
+        "a dry run writes nothing"
+    );
+}
