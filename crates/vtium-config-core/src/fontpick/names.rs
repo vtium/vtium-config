@@ -1,0 +1,580 @@
+//! A font by the name a person types: the installed families, each with
+//! every name its files carry, a Nerd Fonts family once with its variants
+//! under it, and the family a typed name matches, or the families whose
+//! names are closest to it.
+//!
+//! A name matches a family as the font helper's `names::matches` matches
+//! one, with case, blanks, `-` and `_` ignored, over every family name a
+//! file carries: the family the font helper described, and each family
+//! its name table holds, typographic and legacy. So whatever vtium-config
+//! resolves a name to, vtium draws.
+//!
+//! References:
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": every name a file carries, a console font by its kbd name, a Nerd Fonts family and its variants, two families of a similar name, a name that matches no family, and what the font set records.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 6: a Nerd Fonts family shows once, and a pick takes its Mono variant where it is installed.
+
+use std::path::{Path, PathBuf};
+
+use crate::found::Fonts;
+use crate::outline::family_key;
+
+/// One installed font file, with every family name it carries.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct NamedFile {
+    pub path: PathBuf,
+    /// Every family the file names, once each: the family the font helper
+    /// described first, then each family its name table holds. Before the
+    /// font helper describes a file, its file's name less its extension
+    /// and a `-Regular` stands for its family.
+    pub families: Vec<String>,
+    /// Its style, such as `Bold Italic`, empty where the font states none
+    /// or the font helper has not described it.
+    pub style: String,
+    /// Whether the font helper found Nerd Fonts' icons in it.
+    pub nerd: bool,
+}
+
+/// An installed family as a person picks it: one line of the font
+/// picker.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Family {
+    /// The family's name as the picker shows it. A Nerd Fonts family shows
+    /// once, by the name of its plain variant.
+    pub name: String,
+    /// The family's full name, as the font gives it, of the variant a pick
+    /// takes, which a font set made for it records: the Mono variant of a
+    /// Nerd Fonts family where it is installed.
+    pub font: String,
+    /// The files of that variant.
+    pub files: Vec<PathBuf>,
+    /// Every name of the family and of its variants, as names are
+    /// compared, so a typed name finds the family by any of them.
+    pub keys: Vec<String>,
+    /// Whether the family is a Nerd Fonts build, which holds the icons
+    /// itself.
+    pub nerd: bool,
+    /// Whether the family is a kbd console font, found by its name.
+    pub kbd: bool,
+}
+
+/// What a typed name resolves to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Resolved {
+    /// The one family the name matches.
+    One(Family),
+    /// The families the name matches, more than one, so the person picks.
+    Several(Vec<Family>),
+    /// No family matches the name: the families whose names are closest,
+    /// closest first, none where no name comes close.
+    Closest(Vec<Family>),
+}
+
+/// The words that end a Nerd Fonts build's family name before its variant,
+/// as in `CaskaydiaCove Nerd Font Mono`.
+const NERD_FONT: &str = "Nerd Font"; // not on screen: Nerd Fonts' spelling of a family's name
+
+/// The most families [`Resolved::Closest`] lists.
+pub const CLOSEST_MAX: usize = 5;
+
+/// The longest name, in characters, that the closeness of two names is
+/// worked out over; a longer name is compared by its start.
+const COMPARED_MAX: usize = 64;
+
+/// The files among `fonts`, each with every family name it carries: the
+/// family the font helper described, then each that `more` reads from the
+/// file's name table. `more` gives nothing for a file it does not read.
+pub fn named_files(fonts: &Fonts, more: &dyn Fn(&Path) -> Vec<String>) -> Vec<NamedFile> {
+    fonts
+        .files()
+        .iter()
+        .map(|f| {
+            let face = f.faces().first();
+            let mut families: Vec<String> = Vec::new();
+            match face {
+                Some(face) => families.push(face.family.clone()),
+                None => families.extend(stem_family(f.path())),
+            }
+            for name in more(f.path()) {
+                if !families.iter().any(|n| family_key(n) == family_key(&name)) {
+                    families.push(name);
+                }
+            }
+            NamedFile {
+                path: f.path().to_path_buf(),
+                families,
+                style: face.map(|f| f.style.clone()).unwrap_or_default(),
+                nerd: f
+                    .faces()
+                    .iter()
+                    .any(|f| f.groups.contains(&crate::describe::Group::NerdFonts)),
+            }
+        })
+        .collect()
+}
+
+/// The family a file's name stands for before the font helper describes
+/// it: its name less its extensions and a `-Regular`.
+fn stem_family(path: &Path) -> Option<String> {
+    let name = path.file_name()?.to_str()?;
+    let stem = name.split('.').next().unwrap_or(name);
+    let stem = stem.strip_suffix("-Regular").unwrap_or(stem);
+    (!stem.is_empty()).then(|| stem.to_owned())
+}
+
+/// Every family name a TrueType or OpenType file at `path` carries in its
+/// name table, typographic and legacy, through the font helper's reader
+/// of that table. Only the table directory and the `name` table are read,
+/// each with a bound. A file of another kind, or one that does not read,
+/// gives none.
+pub fn name_table_families(path: &Path) -> Vec<String> {
+    let outline = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| ["ttf", "otf", "ttc", "otc"].contains(&e.to_ascii_lowercase().as_str()));
+    if !outline {
+        return Vec::new();
+    }
+    let Ok(file) = std::fs::File::open(path) else {
+        return Vec::new();
+    };
+    vtium_font_helper::names::faces(&file)
+        .unwrap_or_default()
+        .into_iter()
+        .flat_map(|f| f.families)
+        .collect()
+}
+
+/// The name a Nerd Fonts variant's family belongs under: the family less
+/// ` Mono` or ` Propo` after `Nerd Font`, and a short name's `NFM` or
+/// `NFP` as `NF`. `None` for a family that is no Nerd Fonts variant.
+fn nerd_base(family: &str) -> Option<String> {
+    for suffix in [" Mono", " Propo"] {
+        if let Some(base) = family.strip_suffix(suffix)
+            && base.ends_with(NERD_FONT)
+        {
+            return Some(base.to_owned());
+        }
+    }
+    for suffix in [" NFM", " NFP"] {
+        if let Some(base) = family.strip_suffix(suffix) {
+            return Some(format!("{base} NF")); // not on screen: Nerd Fonts' short name of a family
+        }
+    }
+    (family.ends_with(NERD_FONT) || family.ends_with(" NF")).then(|| family.to_owned())
+}
+
+/// Which variant of a Nerd Fonts family `family` is: 0 for Mono, which a
+/// pick takes first, 1 for the plain variant, 2 for Propo.
+fn variant_rank(family: &str) -> u8 {
+    if family.ends_with(" Mono") || family.ends_with(" NFM") {
+        0
+    } else if family.ends_with(" Propo") || family.ends_with(" NFP") {
+        2
+    } else {
+        1
+    }
+}
+
+/// The installed families of `files`, by name: each family once, a Nerd
+/// Fonts family once with the files of the variant a pick takes. A file's
+/// first family places it.
+pub fn families(files: &[NamedFile]) -> Vec<Family> {
+    // each file under its group, the name a Nerd Fonts variant belongs
+    // under or else its own first family
+    let mut groups: Vec<(String, Vec<&NamedFile>)> = Vec::new();
+    for file in files {
+        let Some(first) = file.families.first() else {
+            continue;
+        };
+        let group = match nerd_base(first) {
+            Some(base) if file.nerd || first.contains(NERD_FONT) => base,
+            _ => first.clone(),
+        };
+        let key = family_key(&group);
+        match groups.iter_mut().find(|(g, _)| family_key(g) == key) {
+            Some((_, members)) => members.push(file),
+            None => groups.push((group, vec![file])),
+        }
+    }
+    let mut out: Vec<Family> = groups
+        .into_iter()
+        .map(|(name, members)| {
+            let variant = members
+                .iter()
+                .filter_map(|f| f.families.first())
+                .min_by_key(|f| (variant_rank(f), f.len()))
+                .cloned()
+                .unwrap_or_else(|| name.clone());
+            let files = members
+                .iter()
+                .filter(|f| f.families.first() == Some(&variant))
+                .map(|f| f.path.clone())
+                .collect();
+            let mut keys: Vec<String> = std::iter::once(&name)
+                .chain(members.iter().flat_map(|f| &f.families))
+                .map(|n| family_key(n))
+                .collect();
+            keys.sort();
+            keys.dedup();
+            Family {
+                nerd: members.iter().any(|f| f.nerd),
+                name,
+                font: variant,
+                files,
+                keys,
+                kbd: false,
+            }
+        })
+        .collect();
+    out.sort_by(|a, b| {
+        a.name
+            .to_lowercase()
+            .cmp(&b.name.to_lowercase())
+            .then(a.name.cmp(&b.name))
+    });
+    out
+}
+
+/// The family the name `typed` names among `families`, as the font
+/// picker and `look set --font` resolve it: a kbd console font of that
+/// name first, which `kbd` finds, as a `font:` source finds one; else
+/// each family one of whose names is `typed`, compared as the font helper
+/// compares them; else the families whose names are closest to it.
+pub fn resolve(
+    typed: &str,
+    families: &[Family],
+    kbd: &dyn Fn(&str) -> Option<PathBuf>,
+) -> Resolved {
+    if let Some(path) = kbd(typed) {
+        return Resolved::One(Family {
+            name: typed.to_owned(),
+            font: typed.to_owned(),
+            files: vec![path],
+            keys: vec![family_key(typed)],
+            nerd: false,
+            kbd: true,
+        });
+    }
+    let key = family_key(typed);
+    let mut exact: Vec<Family> = families
+        .iter()
+        .filter(|f| f.keys.contains(&key))
+        .cloned()
+        .collect();
+    match exact.len() {
+        1 => Resolved::One(exact.remove(0)),
+        0 => Resolved::Closest(closest(&key, families)),
+        _ => Resolved::Several(exact),
+    }
+}
+
+/// The families among `families` whose names are closest to the compared
+/// name `key`, closest first, at most [`CLOSEST_MAX`]: a family one of
+/// whose names holds `key` comes first, then each by the fewest letters
+/// that differ, up to a third of the name.
+fn closest(key: &str, families: &[Family]) -> Vec<Family> {
+    let most = (key.chars().count() / 3).max(2);
+    let mut scored: Vec<(usize, &Family)> = families
+        .iter()
+        .filter_map(|f| {
+            let score = f
+                .keys
+                .iter()
+                .map(|k| {
+                    if !key.is_empty() && k.contains(key) {
+                        0
+                    } else {
+                        distance(key, k).saturating_add(1)
+                    }
+                })
+                .min()?;
+            (score <= most.saturating_add(1)).then_some((score, f))
+        })
+        .collect();
+    scored.sort_by(|(a, f), (b, g)| a.cmp(b).then(f.name.cmp(&g.name)));
+    scored
+        .into_iter()
+        .take(CLOSEST_MAX)
+        .map(|(_, f)| f.clone())
+        .collect()
+}
+
+/// How many letters to add, take away or change to turn `a` into `b`,
+/// over the first [`COMPARED_MAX`] characters of each.
+fn distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().take(COMPARED_MAX).collect();
+    let b: Vec<char> = b.chars().take(COMPARED_MAX).collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.iter().enumerate() {
+        let mut diagonal = row.first().copied().unwrap_or_default();
+        if let Some(first) = row.first_mut() {
+            *first = i.saturating_add(1);
+        }
+        for (j, cb) in b.iter().enumerate() {
+            let above = row.get(j.saturating_add(1)).copied().unwrap_or_default();
+            let left = row.get(j).copied().unwrap_or_default();
+            let changed = diagonal.saturating_add(usize::from(ca != cb));
+            let next = changed
+                .min(above.saturating_add(1))
+                .min(left.saturating_add(1));
+            diagonal = above;
+            if let Some(cell) = row.get_mut(j.saturating_add(1)) {
+                *cell = next;
+            }
+        }
+    }
+    row.last().copied().unwrap_or_default()
+}
+
+/// The slot of a face's style among the four a pick activates: 0 for
+/// Regular, 1 Bold, 2 Italic and 3 Bold Italic; `None` for any other
+/// style, such as Light or SemiBold.
+fn slot(style: &str) -> Option<usize> {
+    match style.to_ascii_lowercase().trim() {
+        "" | "regular" | "book" | "normal" | "roman" => Some(0),
+        "bold" => Some(1),
+        "italic" | "oblique" => Some(2),
+        "bold italic" | "bold oblique" => Some(3), // not on screen: the styles a font states
+        _ => None,
+    }
+}
+
+/// The files of the family `family` that a pick activates, among the
+/// files `files` describes: its Regular, Bold, Italic and Bold Italic, as
+/// the family has them, each once. Where the family has no Regular face
+/// that the font helper has named, its first file stands for it, as the
+/// font helper's search takes a family's first file.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 4: a pick activates Regular, Bold, Italic and Bold Italic, as the family has them.
+pub fn pick_files(family: &Family, files: &[NamedFile]) -> Vec<PathBuf> {
+    let of_family: Vec<&NamedFile> = family
+        .files
+        .iter()
+        .filter_map(|p| files.iter().find(|f| &f.path == p))
+        .collect();
+    let mut out: Vec<PathBuf> = Vec::new();
+    for want in 0..4 {
+        if let Some(f) = of_family.iter().find(|f| slot(&f.style) == Some(want)) {
+            out.push(f.path.clone());
+        }
+    }
+    if !out.iter().any(|p| {
+        of_family
+            .iter()
+            .any(|f| &f.path == p && slot(&f.style) == Some(0))
+    }) && let Some(first) = family.files.first()
+        && !out.contains(first)
+    {
+        out.insert(0, first.clone());
+    }
+    out
+}
+
+#[cfg(test)]
+#[expect(
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "a test fails by panicking"
+)]
+mod tests {
+    use super::*;
+
+    fn file(path: &str, families: &[&str], style: &str, nerd: bool) -> NamedFile {
+        NamedFile {
+            path: PathBuf::from(path),
+            families: families.iter().map(|f| (*f).to_owned()).collect(),
+            style: style.to_owned(),
+            nerd,
+        }
+    }
+
+    /// A machine with Microsoft's Cascadia Code NF, Nerd Fonts'
+    /// CaskaydiaCove in its three variants, and a plain mono font.
+    fn machine() -> Vec<NamedFile> {
+        vec![
+            file(
+                "/f/CascadiaCodeNF.ttf",
+                &["Cascadia Code NF"],
+                "Regular",
+                true,
+            ),
+            file(
+                "/f/CascadiaCodeNF-Bold.ttf",
+                &["Cascadia Code NF"],
+                "Bold",
+                true,
+            ),
+            file(
+                "/f/CaskaydiaCoveNerdFont-Regular.ttf",
+                &["CaskaydiaCove Nerd Font", "CaskaydiaCove NF"],
+                "Regular",
+                true,
+            ),
+            file(
+                "/f/CaskaydiaCoveNerdFontMono-Regular.ttf",
+                &["CaskaydiaCove Nerd Font Mono", "CaskaydiaCove NFM"],
+                "Regular",
+                true,
+            ),
+            file(
+                "/f/CaskaydiaCoveNerdFontMono-Bold.ttf",
+                &["CaskaydiaCove Nerd Font Mono", "CaskaydiaCove NFM"],
+                "Bold",
+                true,
+            ),
+            file(
+                "/f/CaskaydiaCoveNerdFontMono-Light.ttf",
+                &["CaskaydiaCove Nerd Font Mono", "CaskaydiaCove NFM"],
+                "Light",
+                true,
+            ),
+            file(
+                "/f/CaskaydiaCoveNerdFontPropo-Regular.ttf",
+                &["CaskaydiaCove Nerd Font Propo", "CaskaydiaCove NFP"],
+                "Regular",
+                true,
+            ),
+            file("/f/mono.bdf", &["mono"], "", false),
+        ]
+    }
+
+    fn no_kbd(_: &str) -> Option<PathBuf> {
+        None
+    }
+
+    fn one(r: Resolved) -> Family {
+        match r {
+            Resolved::One(f) => f,
+            other => panic!("{other:?}"),
+        }
+    }
+
+    // A Nerd Fonts family shows once, by its plain variant's name, and a
+    // pick takes its Mono variant's files.
+    #[test]
+    fn a_nerd_fonts_family_shows_once_and_picks_its_mono_variant() {
+        let families = families(&machine());
+        let names: Vec<&str> = families.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(
+            names,
+            ["Cascadia Code NF", "CaskaydiaCove Nerd Font", "mono"]
+        );
+        let cove = families.get(1).unwrap();
+        assert_eq!(cove.font, "CaskaydiaCove Nerd Font Mono");
+        assert_eq!(cove.files.len(), 3);
+        assert!(cove.nerd);
+    }
+
+    // A name matches by every name a file carries, with case, blanks, -
+    // and _ ignored: the typographic name and the short legacy one.
+    #[test]
+    fn a_name_matches_by_every_name_a_file_carries() {
+        let families = families(&machine());
+        for typed in [
+            "caskaydiacove nf",
+            "CaskaydiaCove Nerd Font",
+            "caskaydia_cove-nerd font mono",
+            "CaskaydiaCove NFP",
+        ] {
+            assert_eq!(
+                one(resolve(typed, &families, &no_kbd)).name,
+                "CaskaydiaCove Nerd Font",
+                "{typed}"
+            );
+        }
+        assert_eq!(
+            one(resolve("cascadia code nf", &families, &no_kbd)).name,
+            "Cascadia Code NF"
+        );
+    }
+
+    // A name that matches no family lists the closest, by spelling, and
+    // a name nothing comes close to lists none.
+    #[test]
+    fn a_name_that_matches_no_family_lists_the_closest() {
+        let families = families(&machine());
+        let Resolved::Closest(near) = resolve("Cascadia Cove NF", &families, &no_kbd) else {
+            panic!("an exact match");
+        };
+        let names: Vec<&str> = near.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(names, ["Cascadia Code NF", "CaskaydiaCove Nerd Font"]);
+        let Resolved::Closest(near) = resolve("cascadia", &families, &no_kbd) else {
+            panic!("an exact match");
+        };
+        assert_eq!(near.len(), 1, "{near:?}");
+        assert_eq!(
+            resolve("Fira Sans", &families, &no_kbd),
+            Resolved::Closest(Vec::new())
+        );
+    }
+
+    // A console font is found by its kbd name before any family.
+    #[test]
+    fn a_console_font_is_found_by_its_kbd_name_first() {
+        let families = families(&machine());
+        let kbd = |name: &str| (name == "mono").then(|| PathBuf::from("/kbd/mono.psfu.gz"));
+        let found = one(resolve("mono", &families, &kbd));
+        assert!(found.kbd);
+        assert_eq!(found.files, [PathBuf::from("/kbd/mono.psfu.gz")]);
+    }
+
+    // Two families that share a name are both offered, and none is
+    // picked.
+    #[test]
+    fn two_families_of_one_name_are_both_offered() {
+        let mut files = machine();
+        files.push(file(
+            "/g/Mono.ttf",
+            &["Mono Sans", "mono"],
+            "Regular",
+            false,
+        ));
+        let families = families(&files);
+        let Resolved::Several(both) = resolve("mono", &families, &no_kbd) else {
+            panic!("one family");
+        };
+        assert_eq!(both.len(), 2);
+    }
+
+    // A pick takes Regular, Bold, Italic and Bold Italic only, and the
+    // first file where the family names no Regular.
+    #[test]
+    fn a_pick_takes_the_four_styles_only() {
+        let files = machine();
+        let families = families(&files);
+        let cove = families.get(1).unwrap();
+        assert_eq!(
+            pick_files(cove, &files),
+            [
+                PathBuf::from("/f/CaskaydiaCoveNerdFontMono-Regular.ttf"),
+                PathBuf::from("/f/CaskaydiaCoveNerdFontMono-Bold.ttf"),
+            ]
+        );
+        let light = Family {
+            files: vec![PathBuf::from("/x/Light.ttf")],
+            ..Family::default()
+        };
+        let lights = [file("/x/Light.ttf", &["X"], "Light", false)];
+        assert_eq!(pick_files(&light, &lights), [PathBuf::from("/x/Light.ttf")]);
+    }
+
+    #[test]
+    fn distance_counts_the_letters_that_differ() {
+        assert_eq!(distance("kitten", "sitting"), 3);
+        assert_eq!(distance("", "abc"), 3);
+        assert_eq!(distance("same", "same"), 0);
+    }
+
+    #[test]
+    fn a_file_not_yet_described_stands_for_its_family_by_its_name() {
+        assert_eq!(
+            stem_family(Path::new("/f/Foo-Regular.ttf")).as_deref(),
+            Some("Foo")
+        );
+        assert_eq!(
+            stem_family(Path::new("/f/ter-v16n.psf.gz")).as_deref(),
+            Some("ter-v16n")
+        );
+    }
+}
