@@ -524,7 +524,12 @@ fn keep_then_leave_save(c: &mut Console) {
     c.key(b"\x1b");
     c.until("went back", |s| s.font == "unifont");
     c.key(b"q");
-    let save_now = format!("[s] {}", vtium_config_tui::app::words::SAVE_NOW);
+    let save_now = format!(
+        "[s] {}",
+        vtium_config_widgets::contract::row("s.question.quit")
+            .expect("the row")
+            .label
+    );
     c.until("asked before quitting", |s| s.screen.contains(&save_now));
     c.key(b"q");
 }

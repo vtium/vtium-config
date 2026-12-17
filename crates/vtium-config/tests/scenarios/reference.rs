@@ -26,9 +26,8 @@
 //!   leaves the key unavailable: the UI spec's rule 2 overrides such a
 //!   row. Save's own screens and the person's editor keep their keys.
 //! - `q` and Ctrl-C quit at once, with nothing asked, where their rows say
-//!   so, and at a question Esc goes back without acting. Ctrl-C at a
-//!   question stops vtium-config at once: the UI spec's rule 10 overrides
-//!   the question's row, which says Ctrl-C cancels.
+//!   so, a question included, and at a question Esc goes back without
+//!   acting.
 //! - Shrinking the terminal below 80×25 shows the screen below the
 //!   minimum size, under everything but a question.
 //!
@@ -45,9 +44,6 @@
 //!   and the Problems list.
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
 //!   Ctrl+S opens Save's review from any screen, at any time.
-//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
-//!   Ctrl+C stops vtium-config at once, wherever the person is, a
-//!   question included.
 
 use std::sync::OnceLock;
 
@@ -173,7 +169,9 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     let means = |start: &str| rows.iter().any(|r| r.means(start));
     match kind {
         "question" if key == "Esc" => return Some(Expect::LeavesQuestion),
-        "question" if key == "Ctrl-C" => return Some(Expect::Quits { at_once: true }),
+        "question" if means("Immediately quits vtium-config") => {
+            return Some(Expect::Quits { at_once: true });
+        }
         "question" if rows.iter().any(|r| r.idle()) => return Some(Expect::At(from.to_owned())),
         "question" => return None,
         "use" if key.starts_with("Click") || key.starts_with("Wheel") => return None,

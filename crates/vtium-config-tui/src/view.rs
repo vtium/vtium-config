@@ -581,30 +581,7 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
             button.more = Some(name);
         }
     }
-    with_save(quit_labels(bar, node), node)
-}
-
-/// `bar` with the quit question's own labels where `node` is that
-/// question: `[s] Save now`, `[q] Quit and discard` and `[Esc] Go back`,
-/// which say what each answer does with the changes not saved.
-///
-/// References:
-/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
-///   question offers Save now, Quit and discard, and Go back.
-fn quit_labels(mut bar: Bar, node: &str) -> Bar {
-    if node != crate::app::keep::QUIT_QUESTION {
-        return bar;
-    }
-    for button in &mut bar.buttons {
-        let label = match button.action {
-            Some(crate::app::keep::SAVE_THEN_QUIT) => app::words::SAVE_NOW,
-            Some(crate::app::keep::DISCARD) => app::words::QUIT_AND_DISCARD,
-            Some("esc.question") => app::words::GO_BACK,
-            _ => continue,
-        };
-        label.clone_into(&mut button.label);
-    }
-    bar
+    with_save(bar, node)
 }
 
 /// `bar`, the bar of the tab's node `node` with no sheet over it, with

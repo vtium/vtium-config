@@ -34,7 +34,8 @@ use crate::sheets::Sheet;
 /// The node of the question before quitting with changes not saved.
 pub const QUIT_QUESTION: &str = "any.question.quit";
 
-/// The row of `[s]` on the quit question: Save, then quit.
+/// The row of `[s]` on the quit question, Save now: Save's review, and
+/// the quit once the save went through.
 pub const SAVE_THEN_QUIT: &str = "s.question.quit";
 
 /// The row of `[q]` on the quit question: Quit and discard, which drops
