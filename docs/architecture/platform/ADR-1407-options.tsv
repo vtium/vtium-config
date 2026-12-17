@@ -79,6 +79,7 @@ look.add	--vtlook	NAME	text	-	set vtlook, the file of frame filters the look app
 look.add	--dry-run	-	-	-	preview changes without saving
 look.add	--install	-	-	-	install the draft after the change
 look.set	--name	NEW	new-name	-	rename the look to NEW, with every display group that uses it
+look.set	--font	FONT	text	-	give the look the installed font FONT, by its name, such as "Cascadia Code NF". vtium-config finds or makes a font set for FONT, and activates its files
 look.set	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
 look.set	--size	PT	number	-	set font-size in points (0 selects a size automatically for each display)
 look.set	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it
