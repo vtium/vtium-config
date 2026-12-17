@@ -5,9 +5,12 @@
 //! above the rows shown, the top border says how many, as `↑ 12 more`,
 //! and the foot says how many are below, as `↓ 3 more`. Where the box
 //! scrolls, the foot ends with `[Ctrl+F] Search`, which a click opens. Without color the marks, the counts and the reverse video say
-//! all of it.
+//! all of it. The rows the box sits on are blank from edge to edge, so no
+//! part of a word or a label beneath the box shows beside it.
 //!
 //! References:
+//! - The UI spec's every-screen.md, rule 17: a box over a screen covers
+//!   each line it sits on from edge to edge.
 //! - ADR-1206 D8: the list box draws in the place the tab gives it, and
 //!   returns the places of its rows.
 //! - ADR-1403 D11, "The list box": the foot's offer of the search where
@@ -72,10 +75,10 @@ impl ListBox {
         let highlight = Role::RowHighlight.style(color);
         let grey = Role::Dim.style(color);
         let inner = usize::from(rect.width.saturating_sub(2));
+        crate::frame::cover(buf, rect);
         for y in rect.top()..rect.bottom() {
             for x in rect.left()..rect.right() {
                 if let Some(cell) = buf.cell_mut((x, y)) {
-                    cell.reset();
                     cell.set_style(row.cell());
                 }
             }
