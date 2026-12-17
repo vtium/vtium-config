@@ -945,6 +945,19 @@ pub fn shown(argv: &[OsString]) -> String {
         .join(" ")
 }
 
+/// Whether a command may ask the person a question: its standard input
+/// and its standard output are both a terminal. Each command that asks
+/// tests this one thing, so a command whose output goes to a file, or
+/// whose input comes from a pipe, never writes a question nobody sees or
+/// reads an answer nobody typed.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: a command on a terminal asks the one question, and with no terminal asks nothing.
+pub fn at_terminal() -> bool {
+    use std::io::IsTerminal;
+    std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
+}
+
 /// Asks `question` on standard input, the terminal: writes it to `out`
 /// and takes `y` or `yes` as yes, and anything else as no.
 pub fn ask_line(out: &mut dyn Write, question: &str) -> bool {

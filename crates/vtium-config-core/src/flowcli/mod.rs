@@ -240,12 +240,6 @@ fn report(fail: &Fail, err: &mut dyn Write) -> u8 {
     fail.code()
 }
 
-/// Whether standard input is a terminal, where `install` asks its
-/// questions.
-fn at_terminal() -> bool {
-    std::io::IsTerminal::is_terminal(&std::io::stdin())
-}
-
 struct Command<'a, 'b> {
     session: &'a Session<'a>,
     devices: &'a Devices,
@@ -1643,10 +1637,12 @@ impl Command<'_, '_> {
 
     /// `edit [--install]`: the draft in the user's editor, as visudo edits
     /// sudoers. When the check finds problems in what the editor left, it
-    /// asks the one question, as an install does: `e` edits again, and `y`
-    /// installs the draft with its problems. Without `--install`, a no
-    /// keeps the draft as the editor left it; with `--install`, a no
-    /// installs nothing, exit 1.
+    /// asks the one question at a terminal, as an install does: `e` edits
+    /// again, and `y` installs the draft with its problems. Without
+    /// `--install`, a no keeps the draft as the editor left it; with
+    /// `--install`, a no installs nothing, exit 1. With no terminal it asks
+    /// nothing, which is a no: with `--install`, the install refuses the
+    /// draft and names `--force`, exit 1.
     ///
     /// References:
     /// - ADR-1403 D8, "`vtium config edit`, the way visudo edits sudoers": the editor and the check.
@@ -1666,10 +1662,17 @@ impl Command<'_, '_> {
         let path = session.store.draft_path(&name)?;
         let checked = session.check(&name, &draft, &path)?;
         self.print_check(&checked);
+        let found = anyway::Found::of(&checked);
+        if !found.clear() && !crate::vts::at_terminal() {
+            return match install {
+                true => Err(Fail::Check(crate::words::problems_force(&name))),
+                false => Ok(()),
+            };
+        }
         let stdin = std::io::stdin();
         let asked = anyway::ask(
             anyway::Verb::Install,
-            anyway::Found::of(&checked),
+            found,
             &mut stdin.lock(),
             self.out,
             &mut |out| {
@@ -1721,7 +1724,7 @@ pub(crate) fn install_asking(
     restart: bool,
     out: &mut dyn Write,
 ) -> Result<(), Fail> {
-    let terminal = at_terminal();
+    let terminal = crate::vts::at_terminal();
     let mut text = text.to_owned();
     let unrouted = if force {
         Unrouted::Anyway
@@ -1788,19 +1791,25 @@ fn edited(
 }
 
 /// Runs the editor [`editor`] names on `copy` and reads the copy back:
-/// `edit` and the one question's `e` run it, and so does `apply` at a
-/// terminal.
-pub(crate) fn run_editor(copy: &Path) -> Result<String, Fail> {
+/// `edit` and the one question's `e` run it. While the editor has the
+/// terminal, vtium-config holds SIGINT and SIGQUIT, as a shell does while
+/// a program it ran has the terminal, so a Ctrl+C typed there reaches the
+/// editor and ends nothing of vtium-config's ([`live::Held`]).
+fn run_editor(copy: &Path) -> Result<String, Fail> {
     let editor = editor(|k| std::env::var(k).ok());
     let sh =
         crate::host::program("sh".as_ref()).map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-    let status = std::process::Command::new(sh)
+    let mut child = std::process::Command::new(sh)
         .arg("-c")
         .arg(format!("{editor} \"$1\""))
         .arg("sh")
         .arg(copy)
-        .status()
+        .spawn()
         .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
+    let held = live::Held::new(live::EDITOR_SIGNALS);
+    let status = child.wait();
+    drop(held);
+    let status = status.map_err(|e| Fail::File(format!("{editor}: {e}")))?;
     if !status.success() {
         return Err(Fail::File(words::editor_failed(&editor)));
     }
