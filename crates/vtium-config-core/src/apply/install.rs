@@ -444,7 +444,7 @@ pub(super) fn apply(
             .as_ref()
             .map(|b| activated(b.bytes.as_deref().unwrap_or_default(), &b.target))
             .unwrap_or_default();
-        let edited = console_check(
+        console_check(
             dir,
             targets,
             runtime,
@@ -455,11 +455,6 @@ pub(super) fn apply(
             accepts,
             out,
         )?;
-        // the vtium.conf a person left in the editor at the question goes
-        // in place of the bundle's
-        if let (Some(edited), Some(conf)) = (edited, conf.as_mut()) {
-            conf.bytes = Some(edited);
-        }
     }
     // what the person chose for the VTs, and whether this install writes
     // anything a running vtium reads again when it reloads

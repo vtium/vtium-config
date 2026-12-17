@@ -354,7 +354,7 @@ fn apply_at_a_terminal_asks_nothing_and_runs_no_editor() {
     assert!(!ran_editor.exists(), "{said}");
     assert_eq!(f.conf(), "font-size=10\n");
     assert!(said.contains(aw::REFUSED_DRAFT_LIST), "{said}");
-    assert!(said.contains("vtium-config install"), "{said}");
+    assert!(said.contains(aw::INSTALL_ANYWAY_ASKS), "{said}");
 }
 
 // ADR-1403 D3: the check reads both parts of the draft's vtium.conf, so

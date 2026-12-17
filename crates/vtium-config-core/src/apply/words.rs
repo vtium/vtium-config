@@ -169,6 +169,12 @@ pub fn full_report(command: &str) -> String {
     format!("Run {command} as yourself to see the full report.")
 }
 
+/// The last line of `apply`'s refusal of problems the check found: the
+/// command that asks the person whether to install the draft anyway, since
+/// `apply` itself asks nothing.
+pub const INSTALL_ANYWAY_ASKS: &str =
+    "To install the draft anyway, run vtium config install as yourself. It asks first.";
+
 /// `apply`'s usage error.
 pub const APPLY_TAKES: &str = "apply takes one draft folder";
 
