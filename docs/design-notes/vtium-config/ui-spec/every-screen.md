@@ -116,6 +116,7 @@ The spec pages are the home of these rules (the maintainer, 2026-12-16). The rec
 - ADR-1201 D4, "Finding out what the terminal is": with allow-font-ops off, Use still works, since vtium takes a trial's request with the setting off (rule 4).
 - ADR-1401 D12, the `preview` row, "After `k`, the candidate runs until `/etc/vtium` holds it", the countdown, `installed`, root alone, and the preview's words. A confirmed Use stays until the person logs out, and vtium counts every banner itself. The banner names no client, and the person's own session needs no root (rules 4 and 5).
 - ADR-1401 D12, "An install onto a running vtium … runs the trial": Save installs with no trial when the session already runs every change (rule 5).
+- ADR-1401 D12, the control socket's table: the `revert` request and the answer `error no-trial` go, since apply ends a trial by closing its connection, and vtium answers a trial with `runs` when the session already runs every change and with `error timed-out` when no key answered it (rule 5).
 - ADR-1205 D4, its note of 2026-11-30: root's grant for a trial of a font that is not active goes, and Use offers Save first (rule 4).
 - ADR-1407's commands, `ADR-1407-commands.tsv`: the commands of [Actions without a command](#actions-without-a-command), and `use-frit`, which goes (rule 9).
 
