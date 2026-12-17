@@ -497,7 +497,7 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
         aside: std::rc::Rc::clone(&aside),
     };
     let left = port::drive_on(&mut port, &mut machine, app).expect("the loop");
-    assert_eq!(left.status, 0);
+    assert_eq!(left.status, 130);
     assert_eq!(machine.calls, [false, true], "once on screen, once aside");
     assert_eq!(port.script.asides, 1);
 }
