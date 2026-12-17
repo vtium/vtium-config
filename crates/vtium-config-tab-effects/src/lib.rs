@@ -87,7 +87,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
 
 use list::{Groups, Item, Line};
 
@@ -412,6 +412,18 @@ impl Tab<Shared, Action, Command> for Effects {
             Open::Groups(list) if list.filter().is_some_and(Search::typing) => NODE_SEARCH,
             Open::Groups(_) => NODE_GROUPS,
             Open::Nothing => NODE_LIST,
+        }
+    }
+
+    /// The list of effects, with its line of filters, holds no field. An
+    /// effect's detail does.
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        if matches!(self.open, Open::Detail { .. }) {
+            return Reading::default();
+        }
+        Reading {
+            lists: vec![Panes::of(area).list],
+            ..Reading::default()
         }
     }
 

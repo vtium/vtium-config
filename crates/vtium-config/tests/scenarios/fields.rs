@@ -12,14 +12,21 @@
 //!   the color scheme editor, where a row holds two colors, each a field;
 //! - a value being typed, read without the `_` that stands for the
 //!   cursor, and a value that is only a symbol, such as the `#` that
-//!   starts a color being typed.
+//!   starts a color being typed;
+//! - only fields: a list's line, a heading, a card's or a pane's title
+//!   and a chain such as `proof → big → All displays` read as none, and
+//!   the look's and the font set's users read as the field Used by.
 //!
 //! References:
 //! - ADR-1518 D2, "One field": the line found by its label inside the
 //!   viewer, and the text after the label as its value.
 //! - ADR-1518 D4: the fields file that debug mode writes beside each
 //!   step's screen.
+//! - The UI spec's every-screen.md, rule 14: a field is a label and its
+//!   value, and the field read takes only fields.
 
+use vtium_config_tab_flow::edit::words as card;
+use vtium_config_tab_flow::words as flow;
 use vtium_config_tab_looks::schemes::words as schemes;
 use vtium_config_tab_looks::words as looks;
 use vtium_config_tui::player::label::{self, Screen};
@@ -81,8 +88,6 @@ fn the_settings_tab_reads_a_key_in_the_pane_beside_the_sections() {
         reads(&screen, "font-name", "unset");
         reads(&screen, "font-size", "12");
         reads(&screen, "font-frits", "/etc/vtium/fonts");
-        // a section of the pane at the left reads as before
-        reads(&screen, "Colors", "22");
     }
 }
 
@@ -147,5 +152,88 @@ fn a_flow_card_s_name_being_typed_reads_without_the_cursor() {
             size,
         );
         reads(&screen, "Name", "left");
+    }
+}
+
+/// Asserts that `screen` shows no field labelled `label`, by itself or in
+/// the list of fields the fields file holds.
+fn no_field(screen: &Screen, label: &str) {
+    let rows = screen.rows().join("\n");
+    assert!(label::field(screen, label).is_err(), "{label}\n{rows}");
+    let fields = label::fields(screen);
+    assert!(
+        fields.iter().all(|(l, _)| l != label),
+        "{label} in {fields:?}\n{rows}"
+    );
+}
+
+#[test]
+fn a_list_s_lines_are_no_fields() {
+    for size in SIZES {
+        // the Looks list names each look, with its state in a column of
+        // its own, and the card beside it holds the fields
+        let screen = played("Alt+L\n", size);
+        for name in ["default", "vt-console", "big", "proof", "legacy"] {
+            no_field(&screen, name);
+        }
+        reads(&screen, looks::LINE_FONT_SET, "proof");
+        // the Fonts list and its line of filters
+        let screen = played("Alt+N\n", size);
+        assert_eq!(label::fields(&screen), Vec::new(), "{:?}", screen.rows());
+        // the Effects list and its line of filters
+        let screen = played("Alt+E\n", size);
+        assert_eq!(label::fields(&screen), Vec::new(), "{:?}", screen.rows());
+        // the Settings tab's sections, beside its keys
+        let screen = played("Alt+S\n", size);
+        for section in ["Fonts and text", "Colors", "Key bindings"] {
+            no_field(&screen, section);
+        }
+        reads(&screen, "font-name", "unset");
+    }
+}
+
+#[test]
+fn a_heading_a_title_and_a_chain_are_no_fields() {
+    for size in SIZES {
+        // the Flow tab's page draws routes, under headings such as
+        // CONFIGURATION and NEW ROUTE
+        let screen = played("Alt+O\n", size);
+        assert_eq!(label::fields(&screen), Vec::new(), "{:?}", screen.rows());
+        // a display group's card: its title, and the chain under the
+        // heading of what it draws
+        let screen = played("Alt+O\nChoose \"desk\"\n", size);
+        reads(&screen, "Name", "desk");
+        for (label, _) in label::fields(&screen) {
+            assert!(
+                !label.contains(card::TERMINAL) && !label.contains("proof"),
+                "{label} at {size:?}: {:?}",
+                screen.rows()
+            );
+        }
+        // a display's card in a route: its title
+        let screen = played("Alt+O\nChoose \"All displays\"\n", size);
+        no_field(&screen, flow::DISPLAY);
+        reads(&screen, flow::MATCHED_BY, "*");
+        // a look's card: its title
+        let screen = played("Alt+L\nChoose \"big\"\n", size);
+        no_field(&screen, "big");
+        no_field(&screen, looks::FONTS_BY_ROLE);
+        reads(&screen, "Name", "big");
+        // the Settings tab's pane of keys: its title
+        let screen = played("Alt+S\n", size);
+        no_field(&screen, "Fonts and text");
+    }
+}
+
+#[test]
+fn a_look_and_a_font_set_name_their_users_in_a_field() {
+    for size in SIZES {
+        let screen = played("Alt+L\n", size);
+        reads(&screen, looks::USED_BY, "desk");
+        let screen = played("Alt+L\nChoose \"big\"\n", size);
+        reads(&screen, looks::USED_BY, "desk");
+        let screen = played("Alt+L\nClick \"proof\"\n", size);
+        reads(&screen, looks::USED_BY, "big");
+        no_field(&screen, &looks::font_set_title("proof"));
     }
 }

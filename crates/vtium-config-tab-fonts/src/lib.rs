@@ -104,7 +104,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Choices, FindItem, Searchable, Tab};
+use vtium_config_widgets::tab::{Choices, FindItem, Reading, Searchable, Tab};
 
 use layout::Panes;
 use list::{ListPane, Opened, Sel};
@@ -555,6 +555,18 @@ impl Tab<Shared, Action, Command> for Fonts {
             Open::Adding(adding) if add::search(adding).is_some_and(Search::typing) => NODE_SEARCH,
             Open::Adding(_) => add::NODE,
             Open::Nothing => NODE,
+        }
+    }
+
+    /// The list of fonts, with its line of filters, holds no field. A
+    /// font's detail does.
+    fn reading(&self, shared: &Shared, area: Rect) -> Reading {
+        if self.detail_rows(shared, area).is_some() {
+            return Reading::default();
+        }
+        Reading {
+            lists: vec![Panes::of(area).list],
+            ..Reading::default()
         }
     }
 

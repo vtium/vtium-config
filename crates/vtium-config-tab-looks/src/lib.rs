@@ -74,7 +74,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::Choices as _;
-use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
 
 use card::Line;
 use list::Item;
@@ -542,6 +542,23 @@ impl Tab<Shared, Action, Command> for Looks {
     /// shows: the look's or the set's fonts that are not active, that are
     /// not installed or that fail the trust rule. Nothing while a line's
     /// choices, the look's name or a form is open over the card or the list.
+    /// The list of looks, font sets, color schemes and pointer themes
+    /// holds no field. The card beside it does.
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        let listed = self.form.is_none()
+            && self.scheme.is_none()
+            && self.naming.is_none()
+            && matches!(self.open, Open::Nothing);
+        Reading {
+            lists: if listed {
+                vec![draw::Panes::of(area).list]
+            } else {
+                Vec::new()
+            },
+            ..Reading::default()
+        }
+    }
+
     fn fix(&self, shared: &Shared) -> Option<Fix> {
         if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
             return None;

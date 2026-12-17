@@ -75,7 +75,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
 use vtium_settings::keys::{Key, Kind};
 
 use keys::Line;
@@ -509,6 +509,15 @@ impl Tab<Shared, Action, Command> for Settings {
                 Focus::Keys => NODE_KEYS,
                 Focus::Sections => NODE_SECTIONS,
             },
+        }
+    }
+
+    /// The list of sections at the left holds no field. The keys beside
+    /// it do.
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        Reading {
+            lists: vec![Panes::of(area).left],
+            ..Reading::default()
         }
     }
 
