@@ -549,6 +549,10 @@ fn saved(
                 .filter(|(_, copy)| active.get(copy) == Some(Change::Activate))
                 .count();
             let installed = fonts > 0;
+            // History keeps a file only where the save replaced one: a
+            // save with nothing changed writes the same vtium.conf again
+            let was = shared.document().installed().text.as_deref();
+            let replaced = was.is_some() && was != saved.installed.text.as_deref();
             shared.documents.saved(saved.installed.clone());
             if installed {
                 shared.found.again();
@@ -571,8 +575,10 @@ fn saved(
                     words::saved_unrecorded(n, &target),
                     words::done_saved(n, &target),
                 )
-            } else {
+            } else if replaced {
                 (words::saved(n, &target), words::done_saved(n, &target))
+            } else {
+                (words::saved_same(n, &target), words::done_saved(n, &target))
             };
             let system = !scratch && review::system(shared);
             (
@@ -582,6 +588,7 @@ fn saved(
                 },
                 done::Done::saved(first, outcome, system, saved.said)
                     .with_fonts(if scratch { 0 } else { fonts }, activated)
+                    .replaced(replaced)
                     .unrecorded(unrecorded),
             )
         }

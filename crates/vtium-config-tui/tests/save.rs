@@ -1130,6 +1130,62 @@ fn save_runs_the_stand_in_step_over_a_file_changed_on_disk() {
     assert_eq!(kept, DISK);
 }
 
+/// A save with nothing changed is a real install: the step runs `apply`,
+/// which writes the same vtium.conf again. History keeps nothing, since
+/// the save replaced no file, and the done line does not say that it
+/// does.
+#[test]
+fn a_save_with_nothing_changed_installs_the_same_file_again() {
+    let (paths, store) = folder("again");
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("opened");
+    let name = document.name().to_owned();
+    let documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let saved = machine.save(&name, &Plan::default()).expect("saved");
+    let [apply] = machine.ran.as_slice() else {
+        panic!("one command: {:?}", machine.ran);
+    };
+    assert!(apply.iter().any(|a| a == "apply"), "{apply:?}");
+    assert!(
+        !saved
+            .said
+            .contains(&vtium_config_core::words::nothing_to_install(&name)),
+        "{}",
+        saved.said
+    );
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, BASE);
+    assert_eq!(store.history().expect("the history"), Vec::new());
+    let shared = Shared::new(documents, Present::default());
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let mut app = App::new(tabs, shared, Size::grid(100, 30), false);
+    let read = installed(&app);
+    open(&mut app, read);
+    let target = app.shared().installs.target.clone();
+    app.event(Event::Save(Came::Saved(Ok(saved))));
+    let message = app.shared().message.as_ref().expect("the line");
+    assert_eq!(
+        message.line,
+        vtium_config_tui::save::words::saved_same(0, &target)
+    );
+}
+
 /// The stand-in console of [`folder`], which refuses a file that holds
 /// `BROKEN`, naming its line as vtium check-config does, and passes every
 /// other file.

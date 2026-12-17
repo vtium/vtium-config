@@ -50,6 +50,15 @@ pub fn saved(n: usize, target: &Path) -> String {
     format!("Saved {target}: {changes}. History keeps the old file. [F1] More")
 }
 
+/// The done line after a save of `n` changes to `target` that replaced
+/// no file, such as a save with nothing changed, which writes the same
+/// vtium.conf again. F1 opens everything the save printed.
+pub fn saved_same(n: usize, target: &Path) -> String {
+    let target = shown(target);
+    let changes = changes(n);
+    format!("Saved {target}: {changes}. [F1] More")
+}
+
 /// The done line after a save of `n` changes on a macro's scratch
 /// copy: the copy counts as saved, and `target` stays as it was. F1
 /// names the command Save would have run.

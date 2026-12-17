@@ -724,9 +724,11 @@ impl Session<'_> {
     /// the active resources ([`Session::batch_edit`]), and each font set
     /// and color scheme the draft adds, replaces or removes. A color scheme
     /// that vtium's strict reader refuses, or a removal of one that the
-    /// draft's vtium.conf still names, refuses the draft (exit 1). `None`
-    /// when the draft is the installed file already and changes nothing
-    /// else, and the installed file then becomes its base.
+    /// draft's vtium.conf still names, refuses the draft (exit 1). A draft
+    /// that is the installed file already and changes nothing else is
+    /// what `unchanged` says: with [`Unchanged::Skip`], `None`, and the
+    /// installed file then becomes its base; with [`Unchanged::Again`], a
+    /// plan that writes vtium.conf again, as Save in the TUI installs it.
     ///
     /// With [`Over::Overwrite`], it readies a draft made before the
     /// installed file changed, as `install --overwrite` does, in place of
@@ -745,6 +747,7 @@ impl Session<'_> {
         name: &str,
         text: &str,
         over: Over,
+        unchanged: Unchanged,
         anyway: bool,
         out: &mut dyn Write,
     ) -> Result<Option<Ready>, Fail> {
@@ -826,12 +829,12 @@ impl Session<'_> {
         }
         let system_fonts = self.system_fonts(name)?;
         let same = installed.as_deref() == Some(text);
-        if same
+        let nothing = same
             && batch.is_none()
             && frits.is_empty()
             && schemes.is_empty()
-            && system_fonts.is_empty()
-        {
+            && system_fonts.is_empty();
+        if nothing && unchanged == Unchanged::Skip {
             let _ = writeln!(out, "{}", crate::words::nothing_to_install(name));
             self.store.set_base(name, Some(text.as_bytes()))?;
             self.settle_batch(name)?;
@@ -869,7 +872,9 @@ impl Session<'_> {
                 old: c.old.unwrap_or_default(),
             }))
             .collect();
-        let conf = (!same).then(|| FileEdit {
+        // a save with nothing changed writes vtium.conf again, so it is a
+        // real install, which the privileged step checks and writes
+        let conf = (!same || nothing).then(|| FileEdit {
             path: self.installed_path(),
             old: installed.clone(),
             new: text.to_owned(),
@@ -883,7 +888,7 @@ impl Session<'_> {
                 after: After::Caller,
             },
             replaced: if same { None } else { installed },
-            conf: !same,
+            conf: !same || nothing,
         }))
     }
 
@@ -1068,7 +1073,17 @@ impl Session<'_> {
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
-        match self.install_after(name, text, over, unrouted, After::Caller, run, ask, out)? {
+        match self.install_after(
+            name,
+            text,
+            over,
+            Unchanged::Skip,
+            unrouted,
+            After::Caller,
+            run,
+            ask,
+            out,
+        )? {
             None => Ok(()),
             Some(unrecorded) => Err(unrecorded),
         }
@@ -1077,7 +1092,9 @@ impl Session<'_> {
     /// [`Session::install_over`], with `after` the person's answer to
     /// Save's question in the TUI, which the install bundle records, so
     /// the privileged step itself takes the step on the VTs and this one
-    /// takes none. With [`After::Caller`] it is [`Session::install_over`].
+    /// takes none, and with `unchanged` what Save does with a draft that
+    /// changes nothing ([`Unchanged`]). With [`After::Caller`] and
+    /// [`Unchanged::Skip`] it is [`Session::install_over`].
     ///
     /// `Ok` means the files are installed, or there was nothing to
     /// install. `Some` then holds why the records after the install
@@ -1086,13 +1103,14 @@ impl Session<'_> {
     /// that failure beside it, and the step on the VTs still runs.
     #[expect(
         clippy::too_many_arguments,
-        reason = "install_over's arguments, and the answer Save asked for"
+        reason = "install_over's arguments, the answer Save asked for, and what Save does with nothing changed"
     )]
     pub fn install_after(
         &self,
         name: &str,
         text: &str,
         over: Over,
+        unchanged: Unchanged,
         unrouted: Unrouted<'_>,
         after: After,
         run: Runner<'_>,
@@ -1100,7 +1118,7 @@ impl Session<'_> {
         out: &mut dyn Write,
     ) -> Result<Option<Fail>, Fail> {
         let anyway = matches!(unrouted, Unrouted::Anyway);
-        let Some(mut ready) = self.prepare_over(name, text, over, anyway, out)? else {
+        let Some(mut ready) = self.prepare_over(name, text, over, unchanged, anyway, out)? else {
             return Ok(None);
         };
         ready.plan.after = after;
@@ -1312,6 +1330,20 @@ pub enum Over {
     /// Installs it over the file changed on disk: `vtium config install
     /// --overwrite`.
     Overwrite,
+}
+
+/// What an install does with a draft that is the installed vtium.conf
+/// already and changes nothing else.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2: Save opens and saves even when nothing changed since the last save.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unchanged {
+    /// Installs nothing, and says so: `vtium config install`.
+    Skip,
+    /// Installs vtium.conf again through the privileged step, as every
+    /// install does: Save in the TUI.
+    Again,
 }
 
 /// What an install does with a draft whose only problem is that it wires

@@ -53,7 +53,7 @@ use std::io::Write;
 use vtium_config_core::apply::Runner;
 use vtium_config_core::document::{Installed, OnDisk};
 use vtium_config_core::draft::{Accepts, After, Plan};
-use vtium_config_core::drafts::{Over, Session, Unrouted};
+use vtium_config_core::drafts::{Over, Session, Unchanged, Unrouted};
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
 use vtium_config_core::vts::{self, Outcome, Question};
@@ -446,6 +446,7 @@ pub fn step_logged(
         name,
         &text,
         Over::Refuse,
+        Unchanged::Again,
         unrouted,
         after,
         &mut named,
