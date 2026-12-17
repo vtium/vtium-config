@@ -27,4 +27,4 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [u] Use  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit 
+ [Enter] Choose  [Esc] Back  [u] Use  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 

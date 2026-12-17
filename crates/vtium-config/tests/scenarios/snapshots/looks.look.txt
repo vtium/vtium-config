@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save     [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [Ctrl+S] Save  [.] More           [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbrrrrrr
 == map machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save     [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [Ctrl+S] Save  [.] More           [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbrrrrrr
 == large machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
