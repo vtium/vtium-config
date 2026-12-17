@@ -103,19 +103,19 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found
+ Show: Fonts for text ▾                     5 fonts · 2 ready │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         2 fonts · 1 active          │ A filter other than All fonts
-   ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
- ▾ Outline                        4 fonts · 2 active          │
-   ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
-   ▸ Sans serif                   1 font · 0 active           │
-   ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  named by a font set         │
-   Symbols Nerd Font Mono         ✗ missing · My-Look         │
-  ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   3 fonts                     │
+ Cullet Mono                      ready                       │ A filter other than File types
+ DejaVu Sans Mono                 ready                       │ leaves out each font the font
+ Terminus                         not active                  │ helper has not described.
+ Mine                             in your home folder         │
+ Noto Color Emoji                 not trusted                 │ [Enter] lists the filters
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
                                                               │
                                                               │
                                                               │
@@ -297,16 +297,16 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
         │ Read devices again                                    │
         │ Install as a system font… · on a font of your own     │
         └───────────────────────────────────────────────────────┘
-   ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
- ▾ Outline                        4 fonts · 2 active          │
-   ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
-   ▸ Sans serif                   1 font · 0 active           │
-   ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  named by a font set         │
-   Symbols Nerd Font Mono         ✗ missing · My-Look         │
-  ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   3 fonts                     │
+ DejaVu Sans Mono                 ready                       │ leaves out each font the font
+ Terminus                         not active                  │ helper has not described.
+ Mine                             in your home folder         │
+ Noto Color Emoji                 not trusted                 │ [Enter] lists the filters
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
                                                               │
                                                               │
                                                               │
