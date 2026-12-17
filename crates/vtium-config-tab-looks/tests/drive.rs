@@ -437,6 +437,101 @@ fn a_size_below_the_look_s_min_cell_says_another_font_draws_it() {
     );
 }
 
+/// A look whose font set names a family by `font:` draws from one file,
+/// the one the font helper's search finds: a file named for the family
+/// first, else the first that holds a Regular face of it. The size list
+/// shows that file's strikes alone, so where two files hold strikes of
+/// one height and different widths, as Misc Fixed's 6×13, 7×13 and 8×13
+/// do, it shows the width of the strike vtium draws.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 5: the size list shows each size's cell and grid beside it.
+/// - ADR-1200 D1: a `font:` source is a console font of that name, else an installed outline font of that family.
+#[test]
+fn a_family_s_sizes_are_the_strikes_of_the_file_vtium_draws() {
+    use vtium_config_core::discover::Described;
+    use vtium_font_helper::describe::Strike;
+    let (mut shared, look) = bitmap_machine();
+    // three files of Misc Fixed, made from the screen map's Terminus file
+    let terminus = shared
+        .found
+        .fonts
+        .files()
+        .iter()
+        .find(|f| f.family() == Some("Terminus"))
+        .cloned()
+        .expect("the screen map's Terminus file");
+    let mut files = shared.found.fonts.files().to_vec();
+    let fixed = [
+        ("6x13.otb", "SemiCondensed", &[(6, 13)][..]),
+        ("7x13.otb", "Regular", &[(7, 13), (7, 14)][..]),
+        ("8x13.otb", "Regular", &[(8, 13)][..]),
+        ("MiscFixed.otb", "SemiCondensed", &[(5, 13)][..]),
+    ];
+    let add = |files: &mut Vec<found::fonts::FontFile>,
+               (name, style, strikes): (&str, &str, &[(u32, u32)])| {
+        let mut file = terminus.clone();
+        file.resource.path = PathBuf::from("/usr/share/fonts/misc").join(name);
+        if let Some(Described::Font(d)) = &mut file.described {
+            for face in &mut d.faces {
+                "Misc Fixed".clone_into(&mut face.family);
+                style.clone_into(&mut face.style);
+                face.strikes = strikes
+                    .iter()
+                    .map(|&(width, height)| Strike { width, height })
+                    .collect();
+            }
+        }
+        files.push(file);
+    };
+    for f in fixed.iter().take(3) {
+        add(&mut files, *f);
+    }
+    shared.found.fonts = found::fonts::Fonts::new(files.clone());
+    let done = shared.change(Change::new(
+        "fixed",
+        Edit::All(vec![
+            Edit::FontSet {
+                frit: "fixed".to_owned(),
+                edit: FontSetEdit::Keep("source=font:Misc Fixed\n".to_owned()),
+            },
+            Edit::Conf(vec![ConfEdit::LookKey {
+                name: look,
+                key: "font-name",
+                value: Some("fixed".to_owned()),
+            }]),
+        ]),
+    ));
+    assert!(done.is_ok(), "{done:?}");
+    shared.machine.display = None;
+    let tab = card_on(&shared, 2);
+    let c = card::choices(&shared, &shown_look(&tab, &shared), Line::Size);
+    let texts: Vec<&str> = c.choices.iter().map(|c| c.text.as_str()).collect();
+    // 7x13.otb is the first file with a Regular face: 10 pt draws its
+    // 7×13 strike and 11 pt its 7×14 one, at 96 dpi
+    assert_eq!(
+        texts.get(2..4),
+        Some(
+            &[
+                words::size_with_cell("10 pt", (7, 13), None).as_str(),
+                words::size_with_cell("11 pt", (7, 14), None).as_str(),
+            ][..]
+        ),
+        "{texts:?}"
+    );
+    assert_eq!(c.count(), 4, "no other size: {texts:?}");
+    // a file named for the family comes first, whatever its style
+    if let Some(f) = fixed.get(3) {
+        add(&mut files, *f);
+    }
+    shared.found.fonts = found::fonts::Fonts::new(files);
+    let c = card::choices(&shared, &shown_look(&tab, &shared), Line::Size);
+    assert_eq!(
+        c.choices.get(2).map(|c| c.text.as_str()),
+        Some(words::size_with_cell("10 pt", (5, 13), None).as_str()),
+    );
+}
+
 /// `n` and `p` on a card open the next and the previous look's card, the
 /// built-in looks included, on the same line, and change nothing. Past
 /// either end the card stays, and Esc goes back to the list with the
