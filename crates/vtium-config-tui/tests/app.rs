@@ -35,6 +35,25 @@ fn last(log: &common::Log) -> Option<Action> {
     log.borrow().last().cloned()
 }
 
+/// What the open document counts against, as the loop reads it again.
+fn installed(app: &vtium_config_tui::app::App) -> vtium_config_core::document::Installed {
+    app.shared().document().installed().clone()
+}
+
+/// `[q]` on the quit question, which has the loop read the installed files
+/// again, then the loop's answer, `read`: what Quit and discard does then.
+fn discard(
+    app: &mut vtium_config_tui::app::App,
+    read: Result<vtium_config_core::document::Installed, String>,
+) -> Vec<Effect> {
+    assert_eq!(
+        press(app, Key::char('q')),
+        [Effect::Desk(Op::Prepare)],
+        "Quit and discard reads the installed files again"
+    );
+    app.event(Event::Save(vtium_config_tui::save::Came::Read(read)))
+}
+
 // The top row's Alt letters, F10 and the menus.
 
 #[test]
@@ -450,7 +469,8 @@ fn q_view_asks_quit_and_discard_drops_the_changes_and_ctrl_c_keeps_them() {
         "{}",
         text(&app)
     );
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
     assert_eq!(app.shared().document().count(), 0, "nothing waits");
     assert_eq!(
         app.shared().document().text(),
@@ -492,7 +512,8 @@ fn q_layer_quits_from_a_level_too() {
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "fonts.font");
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
 }
 
 #[test]
@@ -514,7 +535,8 @@ fn file_quit_asks_as_q_does() {
     let (x, y) = locate(&app, "Quit ");
     assert!(click(&mut app, x, y).is_empty(), "File › Quit asks first");
     assert_eq!(app.node(), "any.question.quit");
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
 }
 
 // With unsaved changes, q asks first; Esc stays, q discards them and
@@ -730,7 +752,13 @@ fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     ] {
         assert!(screen.contains(part), "{part:?}:\n{screen}");
     }
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    // a machine that cannot read the installed files again drops the
+    // changes against the file read at start, and still quits
+    assert_eq!(
+        discard(&mut app, Err("no machine".to_owned())),
+        [Effect::Exit(0)]
+    );
+    assert_eq!(count(&app), 0);
 }
 
 #[test]

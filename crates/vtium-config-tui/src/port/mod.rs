@@ -311,7 +311,8 @@ pub fn drive_with(
                             .map(|fonts| crate::live::machine::Readied { name, fonts });
                         queue.extend(app.event(Event::FontReady(ready)));
                     }
-                    // Save reads the installed file again for its review
+                    // Save's review and Quit and discard read the installed
+                    // files again
                     Effect::Desk(Op::Prepare) => {
                         let read = machine.installed();
                         queue.extend(app.event(Event::Save(Came::Read(read))));

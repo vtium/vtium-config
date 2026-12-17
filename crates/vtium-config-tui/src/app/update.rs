@@ -373,6 +373,12 @@ impl App {
                     carries: vtium_config_core::ui::Carries::Previewed(done),
                 },
             }),
+            // the read of the installed files that Quit and discard asked
+            // for
+            Event::Save(crate::save::Came::Read(read)) if self.discarding => {
+                self.discarding = false;
+                self.discard_read(read)
+            }
             Event::Save(came) => {
                 self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
