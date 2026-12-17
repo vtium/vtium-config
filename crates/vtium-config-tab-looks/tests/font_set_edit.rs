@@ -98,8 +98,13 @@ fn edit_s_form_counts_the_top_level_font_name_as_a_use() {
     ));
     assert!(done.is_ok(), "{done:?}");
     let mut tab = on_set(&shared, "proof");
-    // the set's detail beside the list says so too
-    let detail = vtium_config_tab_looks::words::used_by(true, &[]);
+    // the set's detail beside the list says so too, on its line Used by
+    let looks_words = vtium_config_tab_looks::words::looks;
+    let detail = format!(
+        "{:<10}{}",
+        vtium_config_tab_looks::words::USED_BY,
+        looks_words(&[vtium_config_tab_looks::words::user(None)])
+    );
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
     assert!(
         rows.iter().any(|r| r.contains(&detail)),

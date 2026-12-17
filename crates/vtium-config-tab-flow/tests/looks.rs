@@ -153,10 +153,11 @@ fn the_card_of_a_terminal_on_a_built_in_look_names_the_look_and_its_font() {
             !text.contains(&edit_words::missing_look("builtin")),
             "{cols}×{rows}:\n{text}"
         );
-        // the subflow names the font the look draws: `builtin` names the
-        // built-in font, which the top level's font-name does not change
+        // the subflow's chain starts with the font the look draws:
+        // `builtin` names the built-in font, which the top level's
+        // font-name does not change
         assert!(
-            text.contains(&edit_words::font_set_box("builtin")),
+            text.contains("builtin \u{2192} builtin \u{2192} "),
             "{cols}×{rows}:\n{text}"
         );
         assert!(

@@ -157,7 +157,7 @@ fn n_makes_a_scheme_of_your_own_from_legacy_as_one_change_that_undo_takes_back()
         assert_eq!(schemes::mark(&shared, &s), Some(words::NEW_NOT_SAVED));
         let drawn = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(
-            drawn.contains("new-scheme · new, not saved"),
+            common::listed(&drawn, "new-scheme", words::NEW_NOT_SAVED),
             "{machine}\n{drawn}"
         );
         shared.undo();
@@ -406,7 +406,10 @@ fn r_asks_once_naming_the_looks_and_the_yes_removes_the_scheme_as_one_change() {
             "{machine}"
         );
         let drawn = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
-        assert!(drawn.contains(&format!("{own} · removed")), "{drawn}");
+        assert!(
+            common::listed(&drawn, &own, words::REMOVED_AT_SAVE),
+            "{drawn}"
+        );
         assert!(drawn.contains(words::REMOVED_AT_SAVE), "{drawn}");
         // r again takes the mark back as one change
         let made = act(&mut tab, &shared, "r.view.resources");

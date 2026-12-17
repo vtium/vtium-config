@@ -63,9 +63,11 @@ pub fn draw(flow: &Flow, doc: &Doc, obj: &Obj, buf: &mut Buffer, area: Rect, col
     };
     let mut s = Sheet::new(buf, area, color);
     s.crumb(&title);
+    // the heading, the part's name and what the system calls it, one
+    // space apart, as a title
     let x = s.put(1, 2, heading, Role::Heading);
-    let x = s.put_bold(x.saturating_add(2), 2, &title, role);
-    s.put(x.saturating_add(3), 2, &detail, Role::Dim);
+    let x = s.put_bold(x.saturating_add(1), 2, &title, role);
+    s.put(x, 2, &format!(" · {detail}"), Role::Dim);
     let value_x = 19usize;
     let room = width.saturating_sub(value_x).saturating_sub(1);
     for (y, label, value) in [

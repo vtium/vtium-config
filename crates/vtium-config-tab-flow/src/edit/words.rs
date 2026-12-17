@@ -257,22 +257,13 @@ pub fn setting(line: &str, value: &str, head: &str) -> String {
 /// The heading of the card's subflow: the font set, the look and the
 /// effects the display group draws with.
 pub const SUBFLOW_TITLE: &str = "WHAT THIS DISPLAY GROUP DRAWS";
-/// The subflow's font set box while the look names no font set.
+/// The subflow's font set while neither the look nor vtium.conf's top
+/// level names one.
 pub const FONT_SET_FROM_CONF: &str = "Font set from vtium.conf";
-/// The subflow's display box while the route has no display.
+/// The subflow's display while the route has no display.
 pub const NO_DISPLAY_BOX: &str = "no display";
 /// The subflow's effects line while the look names no vtlook.
 pub const NO_VTLOOK: &str = "Effects: No filter, the built-in vtlook, which changes no color.";
-
-/// The font set box of the subflow.
-pub fn font_set_box(name: &str) -> String {
-    format!("Font set {name}")
-}
-
-/// The look box of the subflow.
-pub fn look_box(name: &str) -> String {
-    format!("look {name}")
-}
 
 /// The effects line of the subflow, for the vtlook `name`: read, broken,
 /// or not on this machine.
@@ -420,8 +411,9 @@ pub fn typed_refused(key: &str) -> &'static str {
 
 // labels
 
-/// Beside the label's editor: what Enter and a blank label do.
-pub const LABEL_HINT: &str = "[Enter] Accept   Leave blank to remove";
+/// Beside the label's editor: what a blank label does. The action bar
+/// shows what Enter does.
+pub const LABEL_HINT: &str = "Leave blank to remove";
 /// The message line once a blank label has removed the part's label.
 pub const LABEL_REMOVED: &str = "This part has no label now.";
 /// Why the label's editor refuses a label that starts with `#`.
