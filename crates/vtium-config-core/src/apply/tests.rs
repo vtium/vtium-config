@@ -1472,7 +1472,8 @@ fn answer(conn: &OwnedFd, line: &str) {
 /// answers `ok` and `kept`, and hears the trial's connection until it
 /// closes. It answers `installed` with `installed`'s line where one is
 /// given, as a vtium that went back at its limit before `installed`
-/// came, and closes the connection; `revert` it answers `ok`. Then it
+/// came, and closes the connection; apply's close of its own side ends
+/// the hearing. Then it
 /// answers each request on a later connection `ok`, as a vtium answers
 /// `reload`, until one says `done` ([`console_done`]).
 fn keeping_console<R: Send + 'static>(
@@ -1734,7 +1735,8 @@ fn the_vt_that_ran_a_kept_trial_reloads_once_it_is_installed() {
 /// A file changed in another editor while the trial ran is never written
 /// over: once k keeps the trial, apply reads vtium.conf and the batch file
 /// again, and where either is no longer what it found before the trial,
-/// it sends `revert` in place of `installed`, writes nothing, and says
+/// it closes the trial's connection in place of sending `installed`,
+/// which sends vtium back, writes nothing, and says
 /// that the file changed during the trial.
 #[test]
 fn a_file_changed_during_the_trial_is_not_written_over() {
@@ -1805,10 +1807,10 @@ fn the_trial_s_vt_is_recorded_by_its_first_answer_once_kept() {
 }
 
 /// A removal that fails after k, once vtium.conf is written, ends the
-/// kept trial with `installed`, not `revert`: /etc/vtium holds the new
+/// kept trial with `installed`, not a close: /etc/vtium holds the new
 /// configuration, which vtium then runs, and apply names the file that
 /// was not removed. A write that fails before vtium.conf is written still
-/// sends `revert`.
+/// closes the trial's connection, which sends vtium back.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: vtium never runs a configuration that `/etc/vtium` does not hold.

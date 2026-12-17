@@ -106,7 +106,7 @@ fn run_unseen(argv: &[OsString]) -> io::Result<(bool, String)> {
 /// Runs `install`, an install that runs `apply`, with the runner each
 /// command that installs passes it: at a terminal, where standard output
 /// is one, [`run`], so the person reads each line `apply` prints as it
-/// comes, "Switch to VT N" and the seconds left to press `k` among them;
+/// comes, "Switch to VT N" and the trial's outcome among them;
 /// otherwise [`run_unseen`], which hands back what `apply`
 /// printed once it ends. `out` is where the install writes.
 ///
