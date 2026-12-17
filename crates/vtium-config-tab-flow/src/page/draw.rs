@@ -203,9 +203,24 @@ fn draw_box(doc: &mut Grid, b: &Boxed, highlighted: bool, color: bool) {
     doc.put(
         b.x.saturating_add(2),
         b.title_row().saturating_add(1),
-        &fit(&b.detail, room),
+        &box_detail(&b.detail, room),
         on_fill(Role::Dim.style(color)),
     );
+}
+
+/// A box's detail in `room` cells: whole where it fits, else its first
+/// clause, before its comma, so a description such as "every display,
+/// connected now or later" ends with a whole word (every-screen.md rule
+/// 16), else cut with `…` as a name is.
+fn box_detail(detail: &str, room: usize) -> String {
+    let cells = vtium_config_widgets::canvas::cells;
+    if cells(detail) <= room {
+        return detail.to_owned();
+    }
+    match detail.split_once(", ") {
+        Some((first, _)) if cells(first) <= room => first.to_owned(),
+        _ => fit(detail, room),
+    }
 }
 
 /// The cells of a wire's path, in order from its first point to its last.
