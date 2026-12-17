@@ -11,7 +11,9 @@
 //! with its bold and italic faces after it, then the scripts, the symbols
 //! and icons, the emoji and the fallback. [`parts`] keeps each source
 //! with the lines that describe it, so a source read and written again
-//! keeps its `url=`, `cover=` and `style=` lines.
+//! keeps its `url=`, `cover=` and `style=` lines. [`roles`] reads which
+//! role each source and layer fills, for the form and for `edit-frit`
+//! alike, and changes the fonts of the roles `edit-frit` names.
 //!
 //! References:
 //! - ADR-1205 D6: the roles and their order, and, in its note of 2026-11-29, a proportional face in the text role.
@@ -19,11 +21,13 @@
 //! - ADR-1403 D11, its note of 2026-11-29: Edit, Copy and Rename on a font set, and the Fonts tab's Add to a font set.
 
 pub mod change;
+pub mod roles;
 pub mod words;
 
 use std::path::{Path, PathBuf};
 
 use crate::describe::{Face, Group};
+use crate::found::Fonts;
 use crate::ui::Shared;
 
 /// A role a font fills in a font set, in the order vtium tries them. Box
@@ -89,6 +93,70 @@ pub fn proportional(face: &Face) -> bool {
     !face.monospaced
 }
 
+/// A family's name with only its letters and digits, in lowercase, so
+/// that `Cullet Mono` and `CulletMono` are one family.
+pub fn squashed(family: &str) -> String {
+    family
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|c| c.to_ascii_lowercase())
+        .collect()
+}
+
+/// The face of a source, as the font helper described the font its
+/// spelling names among `fonts`: a file by its path, or a family's
+/// upright face, else its first face.
+pub fn face_of<'a>(fonts: &'a Fonts, spelling: &str) -> Option<&'a Face> {
+    let (kind, rest) = spelling.split_once(':')?;
+    match kind {
+        "font" => {
+            let want = squashed(rest);
+            let mut faces = fonts
+                .files()
+                .iter()
+                .flat_map(|f| f.faces())
+                .filter(|face| squashed(&face.family) == want);
+            let first = faces.next()?;
+            if styled(first) == (false, false) {
+                return Some(first);
+            }
+            Some(
+                faces
+                    .find(|face| styled(face) == (false, false))
+                    .unwrap_or(first),
+            )
+        }
+        "file" | "bdf" | "hex" | "outline" => fonts.file(Path::new(rest))?.faces().first(),
+        _ => None,
+    }
+}
+
+/// The font files among `fonts` that a font set can use, as the font set
+/// form offers them: each passes the trust rule, lies in no person's own
+/// folder, is hidden by no administrator's file, and is active once the
+/// draft's changes `changes` are counted. Each comes with the faces the
+/// font helper described and the `source=` spelling that names the file.
+///
+/// References:
+/// - ADR-1205 D4: only active fonts are offered.
+pub fn active_fonts<'a>(
+    fonts: &'a Fonts,
+    changes: &crate::batch::Changes,
+) -> Vec<(&'a Path, &'a [Face], String)> {
+    fonts
+        .files()
+        .iter()
+        .filter(|f| {
+            let r = &f.resource;
+            !r.own && !r.hidden && r.trust.is_ok() && r.active(changes)
+        })
+        .filter_map(|f| {
+            let spelling = crate::discover::source_of(f.path())?;
+            Some((f.path(), f.faces(), spelling))
+        })
+        .collect()
+}
+
 /// The role a source of an existing font set fills, from the face the
 /// font helper described for it: the emoji for a color emoji face, the
 /// symbols for a Nerd Fonts or Powerline face, the scripts for a face
@@ -141,11 +209,14 @@ pub fn ships(shared: &Shared, name: &str) -> bool {
 /// from its `role=` line. It reads the layers' folder, a few small files,
 /// so a tab asks it only when the person acts on one font set.
 pub fn layer_roles(shared: &Shared) -> Vec<(String, SetRole)> {
+    frits_dir(shared).map(layer_roles_in).unwrap_or_default()
+}
+
+/// The role each layer of the font sets' directory `frits` fills, by its
+/// name, from its `role=` line.
+pub fn layer_roles_in(frits: &Path) -> Vec<(String, SetRole)> {
     use vtium_font::set::layer::Role;
-    let Some(dir) = frits_dir(shared) else {
-        return Vec::new();
-    };
-    crate::fontlist::layers(dir)
+    crate::fontlist::layers(frits)
         .into_iter()
         .map(|(name, role)| {
             let role = match role {
@@ -186,6 +257,10 @@ pub struct Parts {
     /// `license=`, apart from `name=` and `glyph-source-box=`.
     pub set_lines: Vec<String>,
     pub blocks: Vec<Block>,
+    /// The lines of each of [`Parts::blocks`], by their places among the
+    /// text's lines counted from 0, so a change to one block can keep
+    /// every other line of the text as it is.
+    pub at: Vec<Vec<usize>>,
     /// The value of the `glyph-source-box=` line, where the set has one.
     pub boxes: Option<String>,
 }
@@ -213,32 +288,46 @@ const SOURCE_KEYS: [&str; 11] = [
 /// is kept with the set's lines, so nothing the text holds is lost.
 pub fn parts(text: &str) -> Parts {
     let mut out = Parts::default();
-    for raw in text.lines() {
+    for (at, raw) in text.lines().enumerate() {
         let body = raw.split('#').next().unwrap_or_default().trim();
         let Some((key, value)) = body.split_once('=') else {
             continue;
         };
         let (key, value) = (key.trim(), value.trim());
         let line = format!("{key}={value}");
-        match key {
-            "name" => {}
-            "glyph-source-box" => out.boxes = Some(value.to_owned()),
-            "layer" => out.blocks.push(Block::Layer(value.to_owned())),
-            "source" => out.blocks.push(Block::Source {
+        let block = match key {
+            "name" => None,
+            "glyph-source-box" => {
+                out.boxes = Some(value.to_owned());
+                None
+            }
+            "layer" => Some(Block::Layer(value.to_owned())),
+            "source" => Some(Block::Source {
                 spelling: value.to_owned(),
                 styled: false,
                 lines: vec![line],
             }),
-            _ if SOURCE_KEYS.contains(&key) || key == "render" => match out.blocks.last_mut() {
-                Some(Block::Source { styled, lines, .. }) => {
-                    if key == "style" && value != "regular" {
-                        *styled = true;
+            _ if SOURCE_KEYS.contains(&key) || key == "render" => {
+                match (out.blocks.last_mut(), out.at.last_mut()) {
+                    (Some(Block::Source { styled, lines, .. }), Some(lines_at)) => {
+                        if key == "style" && value != "regular" {
+                            *styled = true;
+                        }
+                        lines.push(line);
+                        lines_at.push(at);
                     }
-                    lines.push(line);
+                    _ => out.set_lines.push(line),
                 }
-                _ => out.set_lines.push(line),
-            },
-            _ => out.set_lines.push(line),
+                None
+            }
+            _ => {
+                out.set_lines.push(line);
+                None
+            }
+        };
+        if let Some(block) = block {
+            out.blocks.push(block);
+            out.at.push(vec![at]);
         }
     }
     out
@@ -291,6 +380,7 @@ mod tests {
         );
         assert!(matches!(&p.blocks[1], Block::Source { styled: true, .. }));
         assert_eq!(p.blocks[2], Block::Layer("unifont".to_owned()));
+        assert_eq!(p.at, [vec![3, 4], vec![5, 6], vec![8]]);
     }
 
     #[test]

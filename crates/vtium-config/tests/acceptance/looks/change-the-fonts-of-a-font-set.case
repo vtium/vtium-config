@@ -1,12 +1,13 @@
 kind how-do-i
 title How do I change the fonts of a font set?
 intro Edit opens the form of a font set of your own, filled in with the font for each role. Pick another font for a role, and keep the changes. The font set changes in your draft, and Save installs it.
-intro On the command line, `vtium-config edit-frit` gives the font set other fonts.
+intro On the command line, `vtium-config edit-frit` changes the font of each role you name, such as `--text` or `--fallback`, and keeps the rest of the font set as it is. It takes only an active font, as the form offers only active fonts.
 see looks/make-a-font-set-from-a-font-for-each-role
 
 Given
 # Two bitmap fonts are installed and active: mono, 8×16, and tall,
-# 16×32. The font set mine is the person's own, and draws mono.
+# 16×32. A third, off, is installed and not active. The font set mine
+# is the person's own: its text font is mono and its fallback is tall.
 terminal 80x25
 file etc/vtium.conf
     version = 1
@@ -24,26 +25,43 @@ file etc/batch.conf
     ROOT/fonts/tall.bdf
 font fonts/mono.bdf 8x16
 font fonts/tall.bdf 16x32
+font fonts/off.bdf 8x16
 frit mine
     source=bdf:ROOT/fonts/mono.bdf
+    source=bdf:ROOT/fonts/tall.bdf
 
 When
-1. Run `vtium-config edit-frit mine bdf:ROOT/fonts/tall.bdf`.
+1. Run `vtium-config edit-frit mine --text tall`.
 Then
-at the fonts from the command line
+at the text font from the command line
 check command exited 0
 check said shows "The font set mine is changed."
 
 When
-2. Go to the Looks tab.
-3. Highlight mine.
-4. Press e.
+2. Run `vtium-config edit-frit mine --text tall`.
+Then
+at the same font again
+check command exited 0
+check said shows "Font set mine is unchanged. No files written."
+
+When
+3. Run `vtium-config edit-frit mine --fallback off`.
+Then
+at a font that is not active
+check command exited 2
+check said shows "The font off is not active"
+
+When
+4. Go to the Looks tab.
+5. Highlight mine.
+6. Press e.
 Then
 at the form
 check field "Text font" shows "tall"
+check field "Fallback" shows "tall"
 
 When
-5. Set Fallback to mono.
+7. Set Fallback to mono.
 Then
 at the new font in its role
 check field "Text font" shows "tall"
@@ -51,15 +69,15 @@ check field "Fallback" shows "mono"
 check the screen matches its baseline
 
 When
-6. Choose Keep the changes.
+8. Choose Keep the changes.
 Then
 at the font set changed
 check screen shows "The font set mine is changed."
 check changes wait to be saved
 
 When
-7. Press Ctrl-S to save.
-8. Press Ctrl-S to save.
+9. Press Ctrl-S to save.
+10. Press Ctrl-S to save.
 note vtium.conf stays as it is, so Save installs the font set with no trial on the console.
 Then
 at the install

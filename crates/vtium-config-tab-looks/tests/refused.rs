@@ -3,7 +3,8 @@
 //! reason, and never on the message that says what the change did. Each
 //! key that makes a change and says what it did is driven: a look's
 //! Activate, `r` on a font set that is installed, added or marked for
-//! removal, `r` on a color scheme marked for removal, and `n` on a look.
+//! removal, `r` on a color scheme marked for removal, `n` on a look, `c`
+//! on a look, `c` and F2 on a font set, and Edit's last row.
 //!
 //! References:
 //! - ADR-1206 D2: a tab's update returns commands, and the shell applies them in order.
@@ -11,11 +12,12 @@
 
 mod common;
 
-use common::{act, apply, as_shell, go_to, refusing, screen};
+use common::{act, apply, as_shell, go_to, refusing, screen, type_in};
 use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Command, Request, Shared};
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::forms::set_name;
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_tab_looks::schemes::{self, Kind};
 use vtium_config_widgets::tab::Tab;
@@ -138,4 +140,50 @@ fn n_on_a_look_that_the_document_refuses_says_why() {
     );
     let made = act(&mut tab, &shared, "n.view.looks");
     refused(&mut shared, &made, "n on a look");
+}
+
+/// `c` on a look, and Enter on the copy's name, whose change the document
+/// refuses: the message line says why, not that the copy was made.
+#[test]
+fn a_look_s_copy_that_the_document_refuses_says_why() {
+    let mut shared = fixture::padnoir::shared();
+    let look = common::own_look(&shared).name;
+    let mut tab = on(&shared, |i| *i == Item::Look(look.clone()));
+    act(&mut tab, &shared, set_name::COPY);
+    let made = act(&mut tab, &shared, "enter.typing");
+    refused(&mut shared, &made, "c on a look");
+}
+
+/// `c` and F2 on a font set, and Enter on the typed name, whose change the
+/// document refuses: the message line says why.
+#[test]
+fn a_font_set_s_copy_and_rename_that_the_document_refuses_say_why() {
+    for (key, what) in [(set_name::COPY, "c"), (set_name::RENAME, "F2")] {
+        let mut shared = fixture::padnoir::shared();
+        let mut tab = on(&shared, |i| *i == Item::FontSet("proof".to_owned()));
+        act(&mut tab, &shared, key);
+        if key == set_name::RENAME {
+            type_in(&mut tab, &shared, "char.typing", "proof-two");
+        }
+        let made = act(&mut tab, &shared, "enter.typing");
+        refused(&mut shared, &made, &format!("{what} on a font set"));
+    }
+}
+
+/// Edit on a font set of your own, a change to box drawing, and the last
+/// row, whose change the document refuses: the message line says why.
+#[test]
+fn a_font_set_s_edit_that_the_document_refuses_says_why() {
+    let mut shared = fixture::padnoir::shared();
+    let mut tab = on(&shared, |i| *i == Item::FontSet("proof".to_owned()));
+    act(&mut tab, &shared, set_name::EDIT);
+    screen(&tab, &shared, 100, 30, true);
+    act(&mut tab, &shared, "home.layer.new-frit");
+    act(&mut tab, &shared, "down.layer.new-frit");
+    act(&mut tab, &shared, "list.system-fonts");
+    act(&mut tab, &shared, "end.layer.list");
+    act(&mut tab, &shared, "enter.layer.list");
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    refused(&mut shared, &made, "the form's last row on Edit");
 }

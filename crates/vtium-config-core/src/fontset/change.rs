@@ -8,7 +8,9 @@
 //! under the new name, takes the old one away, and moves each `font-name`
 //! line of vtium.conf that named the old name to the new one, in one
 //! change. An edit writes the changed text in place of a font set of the
-//! person's own. A name a font set cannot have, a built-in font's, and a
+//! person's own: the form's whole text, or `edit-frit`'s text with the
+//! fonts of the roles it names changed and every other line as it was
+//! ([`super::roles`]). A name a font set cannot have, a built-in font's, and a
 //! name some font set has already are refused, and so is a text vtium's
 //! reader refuses. A set that ships with vtium sits in a category folder
 //! of the font sets' directory and is never renamed or changed in place.
@@ -33,7 +35,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::words;
+use super::roles::{self, RoleFonts};
+use super::{SetRole, words};
+use crate::describe::Face;
 use crate::document::{Change, ConfEdit, Content, Document, Edit, FontSetEdit, Installed, Made};
 use crate::places::Paths;
 use crate::store::{FritChanges, Store};
@@ -275,6 +279,44 @@ impl<'a> Sets<'a> {
             said: words::changed(name),
         })
     }
+
+    /// The font set `name` of the person's own with the fonts of the roles
+    /// and the lines of the whole set that `fonts` names in place of its
+    /// own, through [`Sets::edit`], as one change; `None` where the set
+    /// has those fonts and lines already; or why not. `face_of` gives the
+    /// face the font helper described for a source's spelling, from which
+    /// a source's role follows, as the font set form reads the set.
+    pub fn edit_roles<'f>(
+        &self,
+        name: &str,
+        fonts: &RoleFonts,
+        face_of: impl Fn(&str) -> Option<&'f Face>,
+    ) -> Result<Option<Made>, String> {
+        if self.removed(name) {
+            return Err(words::cannot_edit_removed_set(name));
+        }
+        let old = self.read(name)?;
+        if self.ships(name) {
+            return Err(words::cannot_edit_shipped_set(name));
+        }
+        let parts = super::parts(old);
+        let layers = self.frits.map(super::layer_roles_in).unwrap_or_default();
+        let places = roles::places(
+            &parts.blocks,
+            |spelling| super::role_of(face_of(spelling)),
+            |layer| {
+                layers
+                    .iter()
+                    .find(|(n, _)| n == layer)
+                    .map_or(SetRole::Fallback, |(_, r)| *r)
+            },
+        );
+        let new = roles::edited(old, &parts, &places, fonts);
+        if new == old {
+            return Ok(None);
+        }
+        self.edit(name, &new).map(Some)
+    }
 }
 
 /// Whether `name` is one a font set cannot have: it breaks the rule of a
@@ -327,6 +369,29 @@ mod tests {
             ..Content::default()
         };
         Document::new("d", content, installed)
+    }
+
+    // a set that ships with vtium keeps its name taken when the draft
+    // removes an installed set of that name, since vtium-config never
+    // installs a set of a name a category folder holds
+    #[test]
+    fn a_name_a_shipped_set_has_stays_taken_when_the_draft_removes_it() {
+        let frits = crate::scratch::Scratch::new("sets-taken-shipped");
+        let code = frits.join("code");
+        std::fs::create_dir_all(&code).unwrap();
+        std::fs::write(code.join("mono.vtfrit"), "name=mono\nsource=font:Mono\n").unwrap();
+        let mut doc = document();
+        let mut content = doc.content().clone();
+        content.font_sets.removed.insert("mono".to_owned());
+        doc = Document::new("d", content, doc.installed().clone());
+        let sets = Sets::new(&doc, Some(&frits));
+        assert!(sets.removed("mono"));
+        assert_eq!(sets.taken("mono"), Some(words::set_taken("mono")));
+        assert_eq!(sets.free("mono"), "mono-2");
+        assert_eq!(sets.refusal("mono"), Some(words::set_taken("mono")));
+        // without the category folder, the draft's removal frees the name
+        let sets = Sets::new(&doc, None);
+        assert_eq!(sets.taken("mono"), None);
     }
 
     #[test]
