@@ -1,7 +1,7 @@
 == map machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme legacy-copy › Edit                                                     new, not saved 
+ Color scheme legacy-copy › Edit · new, not saved                                                   
                    ┌────────────────────────────────┐                                               
                    │ ○ Type a color as #rrggbb…     │                                               
                    │ ● ██  0 black          #000000 │                                               
@@ -63,7 +63,7 @@
 == map machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color scheme legacy-copy › Edit                                 new, not saved 
+ Color scheme legacy-copy › Edit · new, not saved                               
                    ┌────────────────────────────────┐                           
                    │ ○ Type a color as #rrggbb…     │                           
                    │ ● ██  0 black          #000000 │                           
@@ -115,7 +115,7 @@
 == large machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme nord-copy › Edit                                                       new, not saved 
+ Color scheme nord-copy › Edit · new, not saved                                                     
                    ┌────────────────────────────────┐                                               
                    │ ○ Type a color as #rrggbb…     │                                               
                    │ ● ██  0 black          #3b4252 │                                               
@@ -177,7 +177,7 @@
 == large machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color scheme nord-copy › Edit                                   new, not saved 
+ Color scheme nord-copy › Edit · new, not saved                                 
                    ┌────────────────────────────────┐                           
                    │ ○ Type a color as #rrggbb…     │                           
                    │ ● ██  0 black          #3b4252 │                           

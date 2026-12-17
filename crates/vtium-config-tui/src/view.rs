@@ -294,6 +294,29 @@ fn rows(buf: &Buffer) -> Vec<Row> {
         .collect()
 }
 
+/// The sheet open over the viewer, such as the question before a system
+/// font is installed, if one is, with the part of the viewer it leaves
+/// the open tab and the area it takes.
+fn live_sheet(app: &App, viewer: Rect) -> Option<(crate::live::sheet::Open, Rect, Rect)> {
+    let tab = app.tabs().get(app.nav().tab());
+    crate::live::sheet::open(app, viewer).map(|open| {
+        let taken = tab.and_then(|t| t.rows_taken(app.shared(), viewer));
+        let (viewer, area) = open.place(viewer, taken);
+        (open, viewer, area)
+    })
+}
+
+/// The area the open tab draws in at `app`'s size: the viewer, or the
+/// part of it that a sheet open over the viewer leaves. `None` where the
+/// screen is too small to draw the tab.
+pub fn tab_area(app: &App) -> Option<Rect> {
+    if app.size().too_small() {
+        return None;
+    }
+    let viewer = layout(app).frame.regions().viewer;
+    Some(live_sheet(app, viewer).map_or(viewer, |s| s.1))
+}
+
 /// Draws the screen for `app` on a screen of `size` into `frame`.
 fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if size.too_small() {
@@ -304,11 +327,7 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     let regions = *shown.frame.regions();
     let nav = app.nav();
     let tab = app.tabs().get(nav.tab());
-    let sheet = crate::live::sheet::open(app, regions.viewer).map(|open| {
-        let taken = tab.and_then(|t| t.rows_taken(app.shared(), regions.viewer));
-        let (viewer, area) = open.place(regions.viewer, taken);
-        (open, viewer, area)
-    });
+    let sheet = live_sheet(app, regions.viewer);
     if let Some(tab) = tab {
         let viewer = sheet.as_ref().map_or(regions.viewer, |s| s.1);
         tab.draw(app.shared(), frame, viewer);

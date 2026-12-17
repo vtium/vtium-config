@@ -39,6 +39,10 @@
 //!   effect as a picture of the console.
 //! - ADR-1403 D11, "Problems and their fixes": a look's card, a font set's
 //!   detail and a setting's row that show a problem offer `[f] Fix`.
+//! - The UI spec's every-screen.md, rule 14: a field is a label and its
+//!   value, and a list's line, a heading, a title, a hint and a chain are
+//!   none, so [`Tab::reading`] tells the player's field read what the
+//!   screen alone does not.
 
 mod choices;
 mod fixes;
@@ -50,7 +54,7 @@ pub use fixes::{FIX_ROWS, Fixes};
 pub use previews::Previews;
 pub use search::{Haystack, Searchable};
 
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 
 use crate::contract::{self, Row};
@@ -210,6 +214,30 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     fn fix(&self, _shared: &S) -> Option<S::Fix> {
         None
     }
+
+    /// What the player's field read cannot tell from the screen the tab
+    /// draws in `area`, as it stands: where the tab draws a list, and
+    /// where a field shows an empty value. A tab that draws neither
+    /// answers the default, which leaves the read to the screen alone.
+    fn reading(&self, _shared: &S, _area: Rect) -> Reading {
+        Reading::default()
+    }
+}
+
+/// What a tab tells the player's field read about its screen. A list's
+/// line names one thing and its state in columns, as a field shows its
+/// label and its value, so the screen alone cannot tell a list from a
+/// card. A field whose value is empty shows its label alone, as a
+/// heading shows its words, so the screen alone cannot tell the two
+/// apart either.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Reading {
+    /// The parts of the tab's area that hold no field: a list, whose
+    /// lines each name one thing, or a diagram, such as the Flow tab's
+    /// routes. The field read takes no line that starts there.
+    pub lists: Vec<Rect>,
+    /// The first cell of each label whose field shows an empty value.
+    pub empty: Vec<Position>,
 }
 
 /// An item a tab adds to the Actions menu.

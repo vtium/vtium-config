@@ -352,6 +352,15 @@ pub fn choices(flow: &Flow, obj: &Obj) -> Vec<(String, String, String)> {
 /// choices' heading.
 pub const CHOICES_TOP: usize = 6;
 
+/// The row of a part's Label line, under its title.
+pub const LABEL_ROW: u16 = 3;
+
+/// The column where a part's Label line starts.
+pub const LABEL_AT: u16 = 3;
+
+/// The column where a part's label shows, as the label's editor types it.
+pub const LABEL_VALUE_X: usize = 13;
+
 /// The first choice the detail shows when its viewer has `rows` rows and
 /// the cursor is on `line`, where line 0 is the label and line 1 the first
 /// choice: the window of choices scrolls just enough to show the cursor.
@@ -405,11 +414,13 @@ pub fn draw_detail(
     };
     let mut s = Sheet::new(buf, area, color);
     s.crumb(&name);
+    // the heading and the part's name, one space apart, as a title
     let x = s.put(1, 2, part, Role::Heading);
-    s.put_bold(x.saturating_add(2), 2, &name, role);
+    s.put_bold(x.saturating_add(1), 2, &name, role);
     // the label's line, highlighted whole while the cursor is on it
+    let label_row = usize::from(LABEL_ROW);
     if line == 0 {
-        s.highlight(3);
+        s.highlight(label_row);
     }
     let label_role = if line == 0 {
         Role::RowHighlight
@@ -417,21 +428,23 @@ pub fn draw_detail(
         Role::Row
     };
     s.put(
-        3,
-        3,
+        usize::from(LABEL_AT),
+        label_row,
         words::LABEL_FIELD,
         if line == 0 { label_role } else { Role::Dim },
     );
-    let shown = doc.label(kind, sel).unwrap_or(words::NO_LABEL);
-    let x = s.put(13, 3, shown, label_role);
-    let about_x = x.saturating_add(4).max(40.min(width / 2));
+    // an empty label shows as empty, and the bar offers Enter to set it;
+    // what the label is for goes under its value, on a line of its own
+    if let Some(shown) = doc.label(kind, sel) {
+        s.put(LABEL_VALUE_X, label_row, shown, label_role);
+    }
     s.put(
-        about_x,
-        3,
-        &fit(about, width.saturating_sub(about_x).saturating_sub(1)),
-        if line == 0 { label_role } else { Role::Dim },
+        LABEL_VALUE_X,
+        label_row.saturating_add(1),
+        &fit(about, width.saturating_sub(LABEL_VALUE_X).saturating_sub(1)),
+        Role::Dim,
     );
-    let x = s.put(1, 5, heading, Role::Heading).saturating_add(2);
+    let x = s.put(1, 5, heading, Role::Heading).saturating_add(1);
     s.put(
         x,
         5,

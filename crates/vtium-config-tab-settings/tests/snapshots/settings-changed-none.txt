@@ -1,7 +1,7 @@
 == fresh 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                               fresh
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  0 settings 
+ Settings                            │ Changed settings · 0 settings                                
                                      │                                                              
    Fonts and text                24  │ No setting has changed since vtium-config loaded the         
    Colors                        22  │ configuration.                                               
@@ -63,7 +63,7 @@
 == fresh 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           fresh
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         0 settings 
+ Settings                 │ Changed settings · 0 settings                       
                           │                                                     
    Fonts and text     24  │ No setting has changed since vtium-config loaded    
    Colors             22  │ the configuration.                                  
@@ -115,7 +115,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  0 settings 
+ Settings                            │ Changed settings · 0 settings                                
                                      │                                                              
    Fonts and text                24  │ No setting has changed since vtium-config loaded the         
    Colors                        22  │ configuration.                                               
@@ -177,7 +177,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         0 settings 
+ Settings                 │ Changed settings · 0 settings                       
                           │                                                     
    Fonts and text     24  │ No setting has changed since vtium-config loaded    
    Colors             22  │ the configuration.                                  

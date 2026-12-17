@@ -61,8 +61,9 @@ pub const LINE_SIZE: &str = "Size";
 /// The label of the card's line that picks the look's color scheme.
 pub const LINE_PALETTE: &str = "Color scheme";
 
-/// The label of the card's line that picks the look's vtlook.
-pub const LINE_VTLOOK: &str = "vtlook";
+/// The label of the card's line that picks the look's vtlook, the file
+/// that lists the effects the look draws with.
+pub const LINE_VTLOOK: &str = "Effects";
 
 /// The label of the card's line that picks the look's pointer theme.
 pub const LINE_POINTER: &str = "Pointer theme";
@@ -242,16 +243,12 @@ pub fn look_gone(name: &str) -> String {
     format!("The look {name} is no longer in the configuration. Press [Esc] to go back.")
 }
 
-/// Which display groups draw a look, at the right of the look card's
-/// title.
-pub fn drawn_by(groups: &[String]) -> String {
+/// The display groups that draw a look, after the label Used by on the
+/// look's card and beside the list.
+pub fn display_groups(groups: &[String]) -> String {
     match groups {
-        [] => "No display shows this look".to_owned(),
-        [one] => format!("The display group {one} uses this look"),
-        many => {
-            let names = many.join(", ");
-            format!("The display groups {names} use this look")
-        }
+        [] => "no display group".to_owned(),
+        many => many.join(", "),
     }
 }
 

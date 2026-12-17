@@ -29,7 +29,11 @@ file etc/looks/amber.vtlook
 When
 1. Go to the Looks tab.
 2. Choose plain.
-3. Set vtlook to amber.
+3. Set Effects to amber.
+Then
+check field "Effects" shows "amber"
+
+When
 4. Press Ctrl-S to save.
 5. Press Ctrl-S to save.
 6. Press k on the console to keep the new configuration.

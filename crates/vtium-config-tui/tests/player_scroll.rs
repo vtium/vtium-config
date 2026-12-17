@@ -129,7 +129,7 @@ impl Tab<Shared, Action, Command> for Looks {
 
     fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         let picked = self.picked.map_or_else(|| "none".to_owned(), font);
-        self.list.draw(frame, area, &format!("Picked: {picked}"));
+        self.list.draw(frame, area, &format!("Picked  {picked}"));
     }
 
     fn update(&mut self, _shared: &Shared, action: Action) -> Vec<Command> {

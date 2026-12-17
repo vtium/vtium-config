@@ -528,13 +528,11 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
         .collect();
     bench.event(Event::Helped(Helped::Described(answers)));
     let (row, fonts) = look_rows(&mut bench);
-    assert_eq!(
-        row,
-        format!(
-            "cove · {}",
-            vtium_config_tab_looks::words::fonts_not_active(3)
-        ),
-        "{fonts}"
+    // the look's name, and its state in a column of its own
+    let state = vtium_config_tab_looks::words::fonts_not_active(3);
+    assert!(
+        row.starts_with("cove  ") && row.ends_with(&state),
+        "{row} | {fonts}"
     );
     let (tree, _) = family_rows(&mut bench);
     assert!(bold(&tree).contains("cove"), "{tree:#?}");

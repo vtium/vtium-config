@@ -1,13 +1,13 @@
 == map machine, 100×30: looks-resources (keys: 3 End)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ Pointer theme stray                                             
-   big · 1 font missing           │                                                                 
+   builtin               built in │ Pointer theme stray                                             
+   big             1 font missing │                                                                 
  Font sets                        │ Folder    /usr/share/icons/stray                                
    broken                         │           each file in the folder is active while the folder is 
    latin1                         │           active                                                
    minspec-16                     │ State     ○ not active · fails trust                            
-   proof · 1 font missing         │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symbol… 
+   proof           1 font missing │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symbol… 
    tiny5                          │ Used by   no look                                               
  Color schemes                    │                                                                 
    legacy                         │ vtium treats a theme that fails the trust rule as missing.      
@@ -64,7 +64,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
    minspec-16             │ Pointer theme stray                                 
-   proof · 1 font missing │                                                     
+   proof   1 font missing │                                                     
    tiny5                  │ Folder    /usr/share/icons/stray                    
  Color schemes            │           each file in the folder is active while   
    legacy                 │           the folder is active                      

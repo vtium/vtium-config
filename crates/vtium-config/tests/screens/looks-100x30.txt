@@ -1,15 +1,15 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ big                       The display group desk uses this look
-   default · built in             │
-   vt-console · built in          │ Font set       proof
-   builtin · built in             │ Size           11 pt
-   big · 1 font missing           │ Color scheme   legacy, from vtium.conf
- Font sets                        │ vtlook         No filter
+ Looks                            │ big
+   default               built in │ Used by        desk
+   vt-console            built in │ Font set       proof
+   builtin               built in │ Size           11 pt
+   big             1 font missing │ Color scheme   legacy, from vtium.conf
+ Font sets                        │ Effects        No filter
    broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
    latin1                         │ Smallest cell  any
    minspec-16                     │ Fonts          ○ 1 font missing
-   proof · 1 font missing         │                [Enter] says which and why
+   proof           1 font missing │                [Enter] says which and why
    tiny5                          │ ┌ drawn in the console's current font ────────────────────────┐
  Color schemes                    │ │user@desk:~/notes$ ls -l                                     │
    legacy                         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │

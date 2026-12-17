@@ -506,8 +506,12 @@ fn to_looks(c: &mut Console) {
 /// Waits until the card beside the Looks tab's list names the look `look`
 /// at its top, which says the highlight is on it.
 fn highlighted(c: &Console, look: &str) {
-    let card = format!("│ {look} ");
-    c.until(&format!("highlighted {look}"), |s| s.screen.contains(&card));
+    let card = format!("│ {look}");
+    c.until(&format!("highlighted {look}"), |s| {
+        s.screen
+            .lines()
+            .any(|l| l.trim_end().ends_with(&card) || l.contains(&format!("{card} ")))
+    });
 }
 
 /// Enter on Use's question keeps the look and opens Save's review, and
@@ -1131,7 +1135,11 @@ fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsSt
 /// keeps the name, and Esc closes its card.
 fn new_look(c: &mut Console) {
     c.key(b"n");
-    c.until("typed the name", |s| s.screen.contains(" new-look "));
+    c.until("typed the name", |s| {
+        s.screen
+            .lines()
+            .any(|l| l.split_whitespace().last() == Some("new-look"))
+    });
     c.key(b"\r");
     c.until("the card", |s| s.screen.contains("[Esc] Back"));
     c.key(b"\x1b");

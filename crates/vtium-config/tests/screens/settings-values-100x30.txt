@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings
+ Settings                            │ Fonts and text · 24 settings
                                      │
    Fonts and text                24  │   glyph-source           unset                   default
    Colors                        22  │   glyph-source-box       unset                   default

@@ -1,13 +1,13 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                          The display group desk uses this look 
-                                                                                                    
+ big                                                                                                
+   Used by        desk                                                                              
    Name           big                                                                               
    Font set       proof                                                                             
    Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
+   Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
                  ┌─────────────────────────────────────────┐                                        
                  │ ● vtium's own pictures, from vtium.conf │                                        
@@ -63,13 +63,13 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big                                      The display group desk uses this look 
-                                                                                
+ big                                                                            
+   Used by        desk                                                          
    Name           big                                                           
    Font set       proof                                                         
    Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
+   Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
                  ┌─────────────────────────────────────────┐                    
                  │ ● vtium's own pictures, from vtium.conf │                    
@@ -115,13 +115,13 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0                                                        The display group gpu0 uses this look 
-                                                                                                    
+ card0                                                                                              
+   Used by        gpu0                                                                              
    Name           card0                                                                             
    Font set       proof                                                                             
    Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
+   Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
                  ┌─────────────────────────────────────────┐                                        
                  │ ● vtium's own pictures, from vtium.conf │                                        
@@ -177,13 +177,13 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0                                    The display group gpu0 uses this look 
-                                                                                
+ card0                                                                          
+   Used by        gpu0                                                          
    Name           card0                                                         
    Font set       proof                                                         
    Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
+   Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
                  ┌─────────────────────────────────────────┐                    
                  │ ● vtium's own pictures, from vtium.conf │                    

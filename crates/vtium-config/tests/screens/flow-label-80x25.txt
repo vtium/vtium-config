@@ -2,10 +2,10 @@
 ────────────────────────────────────────────────────────────────────────────────
  Flow › keyboard
 
- INPUT PART  keyboard
-   Label     Left desk_                 [Enter] Accept   Leave blank to remove
-
- CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Ent…
+ INPUT PART keyboard
+   Label     Left desk_                 Leave blank to remove
+             shown in vtium-config
+ CHOOSE WHICH INPUTS THIS PART MATCHES from the widest to the narrowest; [Ente…
    ○ All keyboards        every keyboard, connected now or later
    ○ keyboards on USB 0   every input on that port
    ● keyboard (by id)     id 046d:c31c

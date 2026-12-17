@@ -48,7 +48,7 @@ pub mod words;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::flow::Kind;
 use vtium_config_core::ui::{
@@ -56,7 +56,7 @@ use vtium_config_core::ui::{
 };
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::input::{Button, Key};
-use vtium_config_widgets::tab::{FindItem, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Tab};
 use vtium_settings::looks::BuiltinLook;
 
 use crate::page::layout::{Layout, Obj, Slot};
@@ -387,6 +387,35 @@ impl Tab<Shared, Action, Command> for FlowTab {
     /// - ADR-1403 D11, its note of 2026-12-02: Ctrl+F opens a list box's search on any list box whose node names fields.
     fn bar(&self, _shared: &Shared) -> Vec<&'static Row> {
         contract::buttons(self.node())
+    }
+
+    /// The page is a diagram of routes, with no field. A part's detail
+    /// shows its Label empty while the part has no label.
+    fn reading(&self, shared: &Shared, area: Rect) -> Reading {
+        match &self.level {
+            Level::Page => Reading {
+                lists: vec![area],
+                ..Reading::default()
+            },
+            Level::Detail { obj, .. } => {
+                let model = self.model(shared);
+                let unlabelled = parts::detail_target(obj)
+                    .is_some_and(|(kind, sel)| model.doc.label(kind, sel).is_none());
+                Reading {
+                    empty: unlabelled
+                        .then(|| {
+                            Position::new(
+                                area.x.saturating_add(3),
+                                area.y.saturating_add(parts::LABEL_ROW),
+                            )
+                        })
+                        .into_iter()
+                        .collect(),
+                    ..Reading::default()
+                }
+            }
+            _ => Reading::default(),
+        }
     }
 
     fn full_text(&self, shared: &Shared) -> Option<String> {

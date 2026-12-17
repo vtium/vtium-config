@@ -1,18 +1,18 @@
 == map machine, 100×30: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big-copy                                                                No display shows this look 
-                                                                                                    
+ big-copy                                                                                           
+   Used by        no display group                                                                  
    Name           big-copy                                                                          
    Font set       proof                                                                             
    Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
+   Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
  Save applies a new size to the consoles at once.                                                   
-                                                                                                    
- Fonts by role                                                                     ○ not all active 
+   Fonts          ○ not all active                                                                  
+ Fonts by role                                                                                      
    Text           JetBrains Mono                                 ✗ missing  [Enter] Details         
                                                                                                     
                                                                                                     
@@ -63,18 +63,18 @@
 == map machine, 80×25: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big-copy                                            No display shows this look 
-                                                                                
+ big-copy                                                                       
+   Used by        no display group                                              
    Name           big-copy                                                      
    Font set       proof                                                         
    Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
+   Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
  Save applies a new size to the consoles at once.                               
-                                                                                
- Fonts by role                                                 ○ not all active 
+   Fonts          ○ not all active                                              
+ Fonts by role                                                                  
    Text           JetBrains Mono                   ✗ missing  [Enter] Details   
                                                                                 
                                                                                 
@@ -115,18 +115,18 @@
 == large machine, 100×30: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0-copy                                                              No display shows this look 
-                                                                                                    
+ card0-copy                                                                                         
+   Used by        no display group                                                                  
    Name           card0-copy                                                                        
    Font set       proof                                                                             
    Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
+   Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
  Save applies a new size to the consoles at once.                                                   
-                                                                                                    
- Fonts by role                                                                     ○ not all active 
+   Fonts          ○ not all active                                                                  
+ Fonts by role                                                                                      
    Text           proof                                          ✗ missing  [Enter] Details         
                                                                                                     
                                                                                                     
@@ -177,18 +177,18 @@
 == large machine, 80×25: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0-copy                                          No display shows this look 
-                                                                                
+ card0-copy                                                                     
+   Used by        no display group                                              
    Name           card0-copy                                                    
    Font set       proof                                                         
    Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
+   Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
  Save applies a new size to the consoles at once.                               
-                                                                                
- Fonts by role                                                 ○ not all active 
+   Fonts          ○ not all active                                              
+ Fonts by role                                                                  
    Text           proof                            ✗ missing  [Enter] Details   
                                                                                 
                                                                                 

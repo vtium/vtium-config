@@ -847,15 +847,20 @@ pub fn draw(
     cursor
 }
 
-/// The terminal's subflow under its card, from row `y`: its look's font
-/// set, then the look, then its displays, left to right, and a line under
-/// them that names the vtlook the look draws, as the Effects tab found
-/// it. The font set is the section's `font-name`, else the first font of
-/// a built-in look that names its fonts, else vtium.conf's.
+/// The terminal's subflow under its card, from row `y`: under a heading
+/// of its own, one chain of names, such as `mono → warm → Virtual-1`: its
+/// look's font set, then the look, then its displays. A line under the
+/// chain names the vtlook the look draws, as the Effects tab found it.
+/// The font set is the section's `font-name`, else the first font of a
+/// built-in look that names its fonts, else vtium.conf's top-level
+/// `font-name`. The chain's names stand one space from each arrow, so it
+/// reads as one line and never as a label and its value.
 ///
 /// References:
 /// - ADR-1204 D16: `vt-console` and `builtin` name their fonts, which win
 ///   over the top level's `font-name`; `default` names none.
+/// - The UI spec's every-screen.md, rule 14: a chain such as
+///   `mono → warm → Virtual-1` is not a field.
 fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: usize, width: usize) {
     let flow = &model.flow;
     s.put_bold(1, y, words::SUBFLOW_TITLE, Role::Heading);
@@ -875,14 +880,19 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
             let first = built_in?.chain(false).first()?;
             Some(first.font.name().to_owned())
         })
-        .map_or_else(
-            || words::FONT_SET_FROM_CONF.to_owned(),
-            |f| words::font_set_box(&f),
-        );
+        .or_else(|| {
+            flow.base
+                .set
+                .iter()
+                .rev()
+                .find(|(k, _)| k == "font-name")
+                .map(|(_, v)| v.clone())
+        })
+        .unwrap_or_else(|| words::FONT_SET_FROM_CONF.to_owned());
     let look = match &path.look {
         None => words::DEFAULT_LOOK.to_owned(),
-        Some(l) if parts::has_look(flow, l) => words::look_box(l),
-        Some(l) => words::look_box(&words::missing_look(l)),
+        Some(l) if parts::has_look(flow, l) => l.clone(),
+        Some(l) => words::missing_look(l),
     };
     let displays: Vec<String> = path
         .displays
@@ -905,7 +915,7 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
     .enumerate()
     {
         if i > 0 {
-            x = s.put(x, row, "  \u{2192}  ", Role::Dim);
+            x = s.put(x, row, " \u{2192} ", Role::Dim);
         }
         x = s.put(
             x,
