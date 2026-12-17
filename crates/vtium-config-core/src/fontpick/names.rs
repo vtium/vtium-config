@@ -331,7 +331,7 @@ fn distance(a: &str, b: &str) -> usize {
 /// style, such as Light or SemiBold.
 fn slot(style: &str) -> Option<usize> {
     match style.to_ascii_lowercase().trim() {
-        "" | "regular" | "book" | "normal" | "roman" => Some(0),
+        "" | "regular" | "normal" | "roman" => Some(0),
         "bold" => Some(1),
         "italic" | "oblique" => Some(2),
         "bold italic" | "bold oblique" => Some(3), // not on screen: the styles a font states
