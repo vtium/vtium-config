@@ -1,6 +1,7 @@
 //! The flow's commands (ADR-1403 D8): `flow`, `diff`, `install`,
 //! `set`, `get`, `revert`, `new`, `rule`, `display-group`, `route`,
-//! `label`, `look`, `draft`, `history`, `restore`, `library` and `edit`. Each that changes the
+//! `label`, `look`, `draft`, `history`, `restore`, `library`, `edit`,
+//! `copy-frit`, `rename-frit` and `edit-frit`. Each that changes the
 //! configuration reads the draft and the devices afresh, makes its change
 //! through [`crate::ops`], writes the draft whatever the check says, and
 //! prints what `vtium check-config` finds in it; `--dry-run` prints the
@@ -255,6 +256,7 @@ impl Command<'_, '_> {
             "restore" => self.restore(words),
             "library" => self.library(words),
             "edit" => self.edit(words),
+            "copy-frit" | "rename-frit" | "edit-frit" => self.frit(command, words),
             other => Err(Fail::Usage(crate::help::words::not_a_command(
                 other,
                 crate::complete::NAMES[0],
@@ -1000,7 +1002,9 @@ impl Command<'_, '_> {
         self.route_write(&args, &name, &text, &edits, &said)
     }
 
-    /// `look add`, `look set` and `look rm`.
+    /// `look add`, `look set`, `look copy` and `look rm`. `look copy`
+    /// makes the copy through [`crate::look::copy`], the code `c` on the
+    /// Looks tab runs.
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -1044,6 +1048,15 @@ impl Command<'_, '_> {
                     }
                 })
             }
+            "copy" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [from, name] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::LOOK_COPY_TAKES.to_owned()));
+                };
+                self.document_change(&args, |document, _| {
+                    crate::look::copy(document.text(), from, name).map(Some)
+                })
+            }
             "rm" => {
                 let args = Args::parse(rest, &[&CHANGE[..], &["--force"]].concat(), &[])?;
                 let [name] = args.words.as_slice() else {
@@ -1054,6 +1067,123 @@ impl Command<'_, '_> {
             }
             other => Err(Fail::Usage(words::look_not(other))),
         }
+    }
+
+    /// `copy-frit NAME NEW`, `rename-frit NAME NEW` and `edit-frit NAME
+    /// [FONT...] [--layer NAME]... [--cell WxH] [--size POINTS]`: each
+    /// makes its change through [`crate::fontset::change`], the code the
+    /// Looks tab's `c`, F2 and the font set form's last row run, and says
+    /// what the Looks tab says. `edit-frit` gives the font set the fonts
+    /// FONT in place of its own, in order, as `new-frit` takes them, and
+    /// the layers in place of its layers; each other line of the set
+    /// stays, apart from the cell and the size its options set.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9
+    ///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): every
+    ///   action has a command, and both run the same code.
+    fn frit(&mut self, command: &str, words: &[String]) -> Result<(), Fail> {
+        match command {
+            "edit-frit" => {
+                let args = Args::parse(words, &[], &["--layer", "--cell", "--size"])?;
+                let [name, fonts @ ..] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
+                };
+                let layers = args.values("--layer");
+                let (cell, size) = (args.value("--cell"), args.value("--size"));
+                if fonts.is_empty() && layers.is_empty() && cell.is_none() && size.is_none() {
+                    return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
+                }
+                let layers = match &self.session.paths.frits {
+                    _ if layers.is_empty() => None,
+                    Ok(frits) => {
+                        Some(crate::commands::layer_order(frits, layers).map_err(Fail::Usage)?)
+                    }
+                    Err(why) => return Err(Fail::File(why.clone())),
+                };
+                self.document_change(&args, |document, frits| {
+                    let sets = crate::fontset::change::Sets::new(document, frits);
+                    let old = sets
+                        .text(name)
+                        .and_then(|b| std::str::from_utf8(b).ok())
+                        .ok_or_else(|| crate::fontset::words::no_such_set(name))?;
+                    let new = crate::commands::edited_frit(
+                        name,
+                        old,
+                        fonts,
+                        layers.as_deref(),
+                        cell,
+                        size,
+                    );
+                    sets.edit(name, &new).map(Some)
+                })
+            }
+            _ => {
+                let args = Args::parse(words, &[], &[])?;
+                let [from, to] = args.words.as_slice() else {
+                    return Err(Fail::Usage(
+                        if command == "copy-frit" {
+                            words::COPY_FRIT_TAKES
+                        } else {
+                            words::RENAME_FRIT_TAKES
+                        }
+                        .to_owned(),
+                    ));
+                };
+                self.document_change(&args, |document, frits| {
+                    let sets = crate::fontset::change::Sets::new(document, frits);
+                    if command == "copy-frit" {
+                        sets.copy(from, to).map(Some)
+                    } else {
+                        sets.rename(from, to)
+                    }
+                })
+            }
+        }
+    }
+
+    /// Makes the change `make` gives on the current draft, opened as the
+    /// TUI opens it, through the one change function that writes the
+    /// draft for the TUI, so the command and the TUI write the same
+    /// draft. Says the sentence `make` gives with the change, then what
+    /// the check finds, as every changing command does. With `--dry-run`
+    /// it prints the difference to vtium.conf and the check's verdict and
+    /// writes nothing; with `--install` it installs the draft. A change
+    /// `make` refuses exits 1 with its reason, and one that changes
+    /// nothing says that the draft is unchanged.
+    fn document_change(
+        &mut self,
+        args: &Args,
+        make: impl FnOnce(
+            &crate::document::Document,
+            Option<&Path>,
+        ) -> Result<Option<crate::document::Made>, String>,
+    ) -> Result<(), Fail> {
+        use crate::document::{Documents, Done, OnDisk};
+        let session = self.session;
+        let document = OnDisk::open(session)?;
+        let name = document.name().to_owned();
+        let old = document.text().to_owned();
+        let frits = session.paths.frits.as_deref().ok();
+        let Some(made) = make(&document, frits).map_err(Fail::Check)? else {
+            self.say(&words::unchanged(&name));
+            return Ok(());
+        };
+        if args.has("--dry-run") {
+            let after = document
+                .content()
+                .edited(&made.change.edit, document.installed())
+                .map_err(Fail::Check)?;
+            return self.write(&name, &old, &after.text, true, false);
+        }
+        let desk = OnDisk::new(session.store.clone(), session.installed_path());
+        let mut documents = Documents::new(document, Box::new(desk));
+        match documents.change(made.change).map_err(Fail::Check)? {
+            Done::Same => self.say(&words::unchanged(&name)),
+            Done::Made => self.say(&made.said),
+        }
+        let new = documents.document().text().to_owned();
+        self.after_write(&name, &new, args.has("--install"))
     }
 
     /// Refuses the `--frit` of `args` for the look `look` where it names no

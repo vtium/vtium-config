@@ -25,8 +25,6 @@
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": a look's own mark in its row.
 //! - ADR-1204 D16: the built-in looks listed first, a section of their name adjusting them, and the mark of a partial layer stack.
 
-use std::collections::BTreeSet;
-
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::ui::Shared;
@@ -34,93 +32,10 @@ use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
 
-use vtium_settings::looks::BuiltinLook;
-
 use crate::draw::put;
 use crate::words;
 
-/// One look: a built-in look, with the keys of the section that adjusts
-/// it where the document has one, or a look of the document. Each key its
-/// card shows is `None` where the look leaves the key to vtium.conf's top
-/// level, or for a built-in look to what vtium compiles in.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Look {
-    pub name: String,
-    /// The built-in look of this name, `None` for a look the person wrote.
-    pub builtin: Option<BuiltinLook>,
-    /// Whether the document has a `[look NAME]` section for the look: for
-    /// a built-in look, whether a section adjusts it.
-    pub section: bool,
-    pub font_set: Option<String>,
-    pub size: Option<String>,
-    pub palette: Option<String>,
-    pub vtlook: Option<String>,
-    /// The look's own `pointer-theme`: the SVG file or cursor theme folder
-    /// whose pictures its pointer takes.
-    pub pointer: Option<String>,
-    /// The look's own `min-cell`: the smallest character cell its font may
-    /// draw in, `any` where it is `None`.
-    pub min_cell: Option<String>,
-}
-
-/// The looks of vtium.conf's text `text`: the built-in looks in their
-/// order, each with the keys of the section that adjusts it, then the
-/// document's other looks in the file's order. A text whose sections do
-/// not read has the built-in looks alone.
-pub fn looks(text: &str) -> Vec<Look> {
-    let written: Vec<Look> = vtium_settings::sections(text.as_bytes())
-        .map(|reading| reading.parsed.config.looks)
-        .unwrap_or_default()
-        .into_iter()
-        .map(|l| {
-            let value = |key: &str| {
-                l.settings
-                    .iter()
-                    .rev()
-                    .find(|s| s.key.name == key)
-                    .map(|s| s.value.clone())
-            };
-            Look {
-                builtin: BuiltinLook::named(&l.name),
-                section: true,
-                font_set: value("font-name"),
-                size: value("font-size"),
-                palette: value("palette"),
-                vtlook: l.vtlook.clone(),
-                pointer: value("pointer-theme"),
-                min_cell: value(vtium_settings::keys::MIN_CELL.name),
-                name: l.name,
-            }
-        })
-        .collect();
-    let built_in = BuiltinLook::ALL.into_iter().map(|b| {
-        written
-            .iter()
-            .find(|l| l.builtin == Some(b))
-            .cloned()
-            .unwrap_or_else(|| Look {
-                name: b.name().to_owned(),
-                builtin: Some(b),
-                ..Look::default()
-            })
-    });
-    let own: Vec<Look> = written
-        .iter()
-        .filter(|l| l.builtin.is_none())
-        .cloned()
-        .collect();
-    built_in.chain(own).collect()
-}
-
-/// The built-in look named `name`, `None` for a look the person wrote.
-pub fn builtin(name: &str) -> Option<BuiltinLook> {
-    BuiltinLook::named(name)
-}
-
-/// The look named `name` in `text`.
-pub fn look(text: &str, name: &str) -> Option<Look> {
-    looks(text).into_iter().find(|l| l.name == name)
-}
+pub use vtium_config_core::look::{Look, builtin, look, looks};
 
 /// The terminals of `text` that draw the look `name`: those whose
 /// `look =` names it, and for `default` those that name none or name a
@@ -278,10 +193,7 @@ pub fn pointer_name(file: &str) -> String {
 /// The font sets the document sees, by name, in order: the installed
 /// ones and those the document adds.
 pub fn font_sets(shared: &Shared) -> Vec<String> {
-    let document = shared.document();
-    let mut names: BTreeSet<String> = document.installed().frits.keys().cloned().collect();
-    names.extend(document.content().font_sets.kept.keys().cloned());
-    names.into_iter().collect()
+    vtium_config_core::fontset::change::Sets::of(shared).names()
 }
 
 /// Every item of the list, in its order: the looks, the built-in ones

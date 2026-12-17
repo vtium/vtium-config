@@ -258,7 +258,7 @@ impl OnDisk {
 /// folders, by its name, as its bytes, when it is no larger than the
 /// largest font set the glyph helper reads. A built-in font's name is no
 /// font set.
-fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+pub(crate) fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
     use std::io::Read;
     let max = u64::try_from(crate::frit::FRIT_BYTES_MAX).unwrap_or(0);
     let mut out = BTreeMap::new();

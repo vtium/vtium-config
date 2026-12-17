@@ -1,17 +1,18 @@
 //! What the Looks tab does with a font set beyond making and removing
 //! one: `c` copies the highlighted set, `e` edits it, and `F2` renames
-//! it. Each act that changes the document is one change, which Undo takes
-//! back and Save makes real.
+//! it; and `c` on a look copies the look. Each act that changes the
+//! document is one change, which Undo takes back and Save makes real.
 //!
 //! Copy and Rename first let the person type the name, with one offered:
-//! for Copy one that no font set has, for Rename the set's own. The first
-//! character typed replaces the offered name whole, and Enter keeps the
-//! name. A name a font set cannot have, a built-in font's, and a name
-//! some font set has already are refused, and the message line says why
-//! while the name stays typed and offered again.
-//! Copy writes the set's text under the new name. Rename writes it under
-//! the new name, takes the old one away, and moves each `font-name` line
-//! of vtium.conf that named the old name to the new one, in one change.
+//! for Copy one that no font set or look has, for Rename the set's own.
+//! The first character typed replaces the offered name whole, and Enter
+//! keeps the name and makes the change. A name the copy or the renamed
+//! set cannot have is refused, and the message line says why while the
+//! name stays typed and offered again. The change itself, and what the
+//! message line says of it, come from [`vtium_config_core::fontset::change`]
+//! and [`vtium_config_core::look`], which `vtium-config copy-frit`,
+//! `rename-frit` and `look copy` run too. A look's copy opens the copy's
+//! card.
 //!
 //! Edit opens the form for a new font set filled in with the set's roles
 //! ([`super::set_read`]), and the form's last row writes the changed set
@@ -24,20 +25,22 @@
 //! - ADR-1403 D11, its note of 2026-11-29: Edit, Copy and Rename on a font set, with the keys of a color scheme's.
 //! - ADR-1403 D8, "Every font set change is kept at once": a font set change is a change of the document.
 //! - ADR-1204 D9: the sets vtium ships sit in the category folders, and a name stays unique across them.
+//! - The UI spec's Looks page, "How do I copy a look?": Enter makes the copy, with the name the person keeps, as one change.
+//! - The UI spec's rules on every screen, rule 9: the TUI and the command run the same code and say the same words.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
-use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
-use vtium_config_core::fontset;
+use vtium_config_core::document::Made;
+use vtium_config_core::fontset::change::Sets;
 use vtium_config_core::names::Typed;
-use vtium_config_core::ui::{Action, Change as UiChange, Command, Shared};
+use vtium_config_core::ui::{Action, Change as UiChange, Command, Message, Shared};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 
 use super::{pressed, say, set_read, words};
 use crate::draw::{Panes, put};
-use crate::{Looks, list, view};
+use crate::{Card, CardOpen, Looks, Open, list, view};
 
 /// The row of Copy on a font set.
 pub const COPY: &str = "c.view.looks";
@@ -63,6 +66,8 @@ pub enum Act {
     Copy { from: String },
     /// The person's own font set `old`, under a new name.
     Rename { old: String },
+    /// A copy of the look `from`.
+    CopyLook { from: String },
 }
 
 /// A font set's name being typed, for what `act` makes.
@@ -70,21 +75,6 @@ pub enum Act {
 pub struct Naming {
     pub act: Act,
     pub text: Typed,
-}
-
-/// Why `name` cannot name a font set the document adds, `None` where it
-/// can: a font set of that name is in the list already, or one that ships
-/// with vtium holds it, which vtium-config never replaces.
-pub fn taken(shared: &Shared, name: &str) -> Option<String> {
-    let sets = &shared.document().content().font_sets;
-    let listed = list::font_sets(shared).iter().any(|n| n == name) && !sets.removed.contains(name);
-    (listed || fontset::ships(shared, name)).then(|| words::set_taken(name))
-}
-
-/// `base`, or the first of `base-2`, `base-3` and so on that no font set
-/// has, each short enough to be a font set's name.
-pub fn free(shared: &Shared, base: &str) -> String {
-    vtium_config_core::names::free_font_set(base, |n| taken(shared, n).is_some())
 }
 
 /// Acts on `action` on the highlighted font set `name`, where the action
@@ -98,21 +88,33 @@ pub fn act(tab: &mut Looks, shared: &Shared, action: &Action, name: &str) -> Opt
     })
 }
 
-/// Whether the document removes the font set `name` at the next save.
-fn removed(shared: &Shared, name: &str) -> bool {
-    shared.document().content().font_sets.removed.contains(name)
-}
-
 /// `c` on `name`: the name of its copy typed, with a free one offered.
 fn copy(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
-    if crate::sizes::font_set_text(shared, name).is_none() {
+    let sets = Sets::of(shared);
+    if sets.text(name).is_none() {
         return say(words::no_such_set(name));
     }
     tab.naming = Some(Naming {
         act: Act::Copy {
             from: name.to_owned(),
         },
-        text: Typed::offer(free(shared, &words::copy_name(name))),
+        text: Typed::offer(sets.copy_name(name)),
+    });
+    say(words::type_copy(name))
+}
+
+/// `c` on the look `name`: the name of its copy typed, with one offered
+/// that no look has. Enter makes the copy.
+pub fn copy_look(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
+    let text = shared.document().text();
+    if list::look(text, name).is_none() {
+        return Vec::new();
+    }
+    tab.naming = Some(Naming {
+        act: Act::CopyLook {
+            from: name.to_owned(),
+        },
+        text: Typed::offer(vtium_config_core::look::copy_name(text, name)),
     });
     say(words::type_copy(name))
 }
@@ -120,7 +122,7 @@ fn copy(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
 /// `e` on `name`: the form on the font set, in place for one of the
 /// person's own, under a copy's name for one that ships with vtium.
 fn edit(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
-    if removed(shared, name) {
+    if Sets::of(shared).removed(name) {
         return say(words::cannot_edit_removed_set(name));
     }
     let Some(form) = set_read::form_on(shared, name) else {
@@ -137,11 +139,12 @@ fn edit(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
 
 /// `F2` on `name`: its new name typed, or why it cannot be renamed.
 fn rename(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
-    if fontset::ships(shared, name) {
+    let sets = Sets::of(shared);
+    if sets.ships(name) {
         return say(words::cannot_rename_shipped_set(name));
     }
-    if removed(shared, name) {
-        return say(words::cannot_rename_removed(name));
+    if sets.removed(name) {
+        return say(vtium_config_core::fontset::words::cannot_rename_removed_set(name));
     }
     tab.naming = Some(Naming {
         act: Act::Rename {
@@ -171,117 +174,69 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
     Vec::new()
 }
 
-/// Why the typed name `name` cannot name the copy, the renamed set or a
-/// new font set, `None` where it can.
-pub(super) fn refusal(shared: &Shared, name: &str) -> Option<String> {
-    if !vtium_font_helper::frit::valid_name(name)
-        || vtium_font_helper::frit::RESERVED.contains(&name)
-    {
-        return Some(words::BAD_NAME.to_owned());
-    }
-    taken(shared, name)
-}
-
 /// The lines of vtium.conf that name the font set `name`: whether the top
 /// level's `font-name` does, and each look whose own `font-name` does.
 pub fn named_by(shared: &Shared, name: &str) -> (bool, Vec<String>) {
-    let text = shared.document().text();
-    let key = vtium_settings::keys::FONT_NAME.name;
-    let top = vtium_settings::setting(text, key).is_some_and(|v| v == name);
-    let looks = list::looks(text)
-        .into_iter()
-        .filter(|l| l.font_set.as_deref() == Some(name))
-        .map(|l| l.name)
-        .collect();
-    (top, looks)
+    Sets::of(shared).named_by(name)
 }
 
-/// The one change that renames the font set `old` to `new`: its text
-/// under the new name, the old one taken away, and each line of
-/// vtium.conf that named it moved to the new name.
-fn renamed(shared: &Shared, old: &str, new: &str, text: &str) -> Edit {
-    let installed = shared.document().installed().frits.contains_key(old);
-    let mut edits = vec![
-        Edit::FontSet {
-            frit: new.to_owned(),
-            edit: FontSetEdit::Keep(fontset::renamed(text, new)),
-        },
-        Edit::FontSet {
-            frit: old.to_owned(),
-            edit: if installed {
-                FontSetEdit::Remove
-            } else {
-                FontSetEdit::Forget
-            },
-        },
-    ];
-    let (top, looks) = named_by(shared, old);
-    let key = vtium_settings::keys::FONT_NAME.name;
-    let mut conf: Vec<ConfEdit> = looks
-        .into_iter()
-        .map(|name| ConfEdit::LookKey {
-            name,
-            key,
-            value: Some(new.to_owned()),
-        })
-        .collect();
-    if top {
-        conf.push(ConfEdit::Top {
-            key,
-            value: Some(new.to_owned()),
-        });
+/// What Enter on the typed name `name` makes for `act`: the change and
+/// what the message line says of it, `None` for a rename to the name the
+/// set has; or why not.
+fn made(shared: &Shared, act: &Act, name: &str) -> Result<Option<Made>, String> {
+    let sets = Sets::of(shared);
+    match act {
+        Act::Copy { from } => sets.copy(from, name).map(Some),
+        Act::Rename { old } => sets.rename(old, name),
+        Act::CopyLook { from } => {
+            vtium_config_core::look::copy(shared.document().text(), from, name).map(Some)
+        }
     }
-    if !conf.is_empty() {
-        edits.push(Edit::Conf(conf));
-    }
-    Edit::All(edits)
 }
 
-/// Enter on the typed name: the change that copies or renames the set,
-/// with the naming closed and the set highlighted; or why not, with the
-/// name still typed and offered again.
+/// Enter on the typed name: the change that copies or renames the set, or
+/// copies the look, with the naming closed and the set highlighted or
+/// the look's copy open on its card, and the message line saying what
+/// changed; or why not, with the name still typed and offered again.
 fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let Some(Naming { act, text }) = tab.naming.clone() else {
         return Vec::new();
     };
     let name = text.text().trim().to_owned();
-    let from = match &act {
-        Act::Copy { from } => from,
-        Act::Rename { old } if *old == name => {
+    let made = match made(shared, &act, &name) {
+        Ok(Some(made)) => made,
+        Ok(None) => {
             tab.naming = None;
             return Vec::new();
         }
-        Act::Rename { old } => old,
-    };
-    if let Some(why) = refusal(shared, &name) {
-        if let Some(naming) = tab.naming.as_mut() {
-            naming.text.offer_again();
+        Err(why) => {
+            if let Some(naming) = tab.naming.as_mut() {
+                naming.text.offer_again();
+            }
+            return say(why);
         }
-        return say(why);
-    }
-    let Some(set) = crate::sizes::font_set_text(shared, from)
-        .and_then(|b| std::str::from_utf8(b).ok())
-        .map(str::to_owned)
-    else {
-        return say(words::no_such_set(from));
-    };
-    let (step, edit) = match &act {
-        Act::Copy { from } => (
-            words::set_copied(from, &name),
-            Edit::FontSet {
-                frit: name.clone(),
-                edit: FontSetEdit::Keep(fontset::renamed(&set, &name)),
-            },
-        ),
-        Act::Rename { old } => (
-            words::set_renamed(old, &name),
-            renamed(shared, old, &name, &set),
-        ),
     };
     tab.naming = None;
-    tab.highlight.set(place_after(shared, &name, &act));
-    tab.placed = Some(false);
-    vec![Command::Change(UiChange::Document(Change::new(step, edit)))]
+    match &act {
+        Act::CopyLook { .. } => {
+            tab.open = Open::Card(Card {
+                name: name.clone(),
+                row: 0,
+                open: CardOpen::Nothing,
+            });
+        }
+        Act::Copy { .. } | Act::Rename { .. } => {
+            tab.highlight.set(place_after(shared, &name, &act));
+            tab.placed = Some(false);
+        }
+    }
+    vec![
+        Command::Change(UiChange::Document(made.change)),
+        Command::Change(UiChange::Say(Message {
+            line: made.said,
+            more: None,
+        })),
+    ]
 }
 
 /// The place in the list the font set `name` takes once the document
@@ -338,7 +293,7 @@ fn pane(tab: &Looks, naming: &Naming, shared: &Shared, buf: &mut Buffer, area: R
     }
     let r = panes.card;
     let title = match &naming.act {
-        Act::Copy { from } => words::copy_title(from),
+        Act::Copy { from } | Act::CopyLook { from } => words::copy_title(from),
         Act::Rename { old } => words::rename_title(old),
     };
     view::title(buf, r, &title, "", color);
@@ -351,7 +306,9 @@ fn pane(tab: &Looks, naming: &Naming, shared: &Shared, buf: &mut Buffer, area: R
         r.x.saturating_add(u16::try_from(canvas::cells(&line)).unwrap_or(u16::MAX))
             .min(r.right().saturating_sub(1));
     let second = match &naming.act {
-        Act::Copy { from } => format!("{:<LABEL$}{from}", words::SET_FROM_LABEL),
+        Act::Copy { from } | Act::CopyLook { from } => {
+            format!("{:<LABEL$}{from}", words::SET_FROM_LABEL)
+        }
         Act::Rename { old } => {
             let (top, looks) = named_by(shared, old);
             let mut by: Vec<String> = Vec::new();

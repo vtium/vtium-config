@@ -818,6 +818,34 @@ vtium\-config look set big \-\-palette nord \-\-vtlook amber
 .RE
 .PP
 See also: look add, display-group set, preview
+.SS "look copy"
+\fBvtium\-config\fR \fBlook\fR \fBcopy\fR \fINAME\fR \fINEW\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Copy a look.
+.PP
+Adds a copy of the look NAME to the draft, under the name NEW, with every key that NAME sets. A copy of a built-in look is a look of your own that draws as the built-in look does. look copy refuses a NEW that a look or a built-in look has. The Looks tab's [c] on a look makes the same copy.
+.TP
+\fINAME\fR
+the name of the look to copy
+.TP
+\fINEW\fR
+the name of the copy
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config look copy big large
+.fi
+.RE
+.PP
+See also: look add, look set
 .SS "look rm"
 \fBvtium\-config\fR \fBlook\fR \fBrm\fR \fINAME\fR [\fB\-\-force\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
@@ -1434,6 +1462,81 @@ vtium\-config remove\-frit my\-font
 In the TUI: [r] Remove, on the Looks tab
 .PP
 See also: new-frit, fonts
+.SS copy\-frit
+\fBvtium\-config\fR \fBcopy\-frit\fR \fINAME\fR \fINEW\fR
+.PP
+Copy a font set in your draft.
+.PP
+Copies the font set NAME as the font set NEW, in your draft. The copy waits in ~/.config/vtium/drafts/DRAFT.frits/ until you install the draft. copy-frit refuses a NEW that a font set or a built-in font has. The Looks tab's [c] on a font set makes the same copy.
+.TP
+\fINAME\fR
+the name of the font set to copy
+.TP
+\fINEW\fR
+the name of the copy
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config copy\-frit mono my\-mono
+.fi
+.RE
+.PP
+See also: new-frit, rename-frit, edit-frit
+.SS rename\-frit
+\fBvtium\-config\fR \fBrename\-frit\fR \fINAME\fR \fINEW\fR
+.PP
+Rename a font set of your own in your draft.
+.PP
+Renames the font set NAME to NEW, in your draft. Each font-name line of the draft that names NAME then names NEW, in the same change. rename-frit does not rename a font set that ships with vtium, or a font set that your draft removes. The Looks tab's [F2] on a font set makes the same change.
+.TP
+\fINAME\fR
+the font set's name
+.TP
+\fINEW\fR
+the font set's new name
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config rename\-frit my\-mono mono\-14
+.fi
+.RE
+.PP
+See also: copy-frit, remove-frit, look set
+.SS edit\-frit
+\fBvtium\-config\fR \fBedit\-frit\fR \fINAME\fR [\fIFONT\fR...] [\fB\-\-layer\fR \fINAME\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-size\fR \fIPOINTS\fR]
+.PP
+Change the fonts of a font set of your own in your draft.
+.PP
+Gives the font set NAME the fonts FONT in place of its own fonts, in order, as new-frit takes them. Each later font supplies characters that the earlier ones lack. \-\-layer gives the layers in place of the set's layers, and \-\-cell and \-\-size set the character size. The other lines of the font set stay. edit-frit does not change a font set that ships with vtium: copy-frit makes a copy of your own first. The Looks tab's [e] on a font set opens the same change in the font set's form.
+.TP
+\fINAME\fR
+the font set's name
+.TP
+[\fIFONT\fR...]
+a font family, such as unifont, or a font source as a font set file writes it, such as kbd:ter-v16n
+.TP
+\fB\-\-layer\fR \fINAME\fR
+use layer NAME, such as nerd-symbols or noto-emoji, in place of the set's layers. Repeat for each layer
+.TP
+\fB\-\-cell\fR \fIWxH\fR
+set the font set's character cell, in pixels
+.TP
+\fB\-\-size\fR \fIPOINTS\fR
+set the font set's size, in points
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config edit\-frit my\-mono unifont \-\-size 16
+.fi
+.RE
+.PP
+See also: new-frit, copy-frit, fonts
 .SS activate
 \fBvtium\-config\fR \fBactivate\fR [\fIPATH\fR...] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .br

@@ -23,7 +23,7 @@ use vtium_config_core::ui::{Command, Shared};
 use vtium_font_helper::describe::Face;
 
 use super::new_frit::{self, Field, Form, FormOpen, NewFrit, Pick};
-use super::{say, set_name, words};
+use super::{say, words};
 use crate::{Looks, Open, sizes};
 
 /// The face of a source, as the font helper described the font its
@@ -210,7 +210,7 @@ pub fn form_on(shared: &Shared, name: &str) -> Option<Form> {
     let lacks = vtium_config_core::fontuse::lacks::of_set(shared, name);
     let row = naming(&frit, &lacks).map_or(0, Field::row);
     let editing = if fontset::ships(shared, name) {
-        frit.name = set_name::free(shared, &words::copy_name(name));
+        frit.name = vtium_config_core::fontset::change::Sets::of(shared).copy_name(name);
         None
     } else {
         Some(name.to_owned())

@@ -156,7 +156,7 @@ ops-off any.filter	Tab	ops-off looks(Looks)
 ops-off any.filter	Up	ops-off effects(=Show:)	
 ops-off any.filter	Up	ops-off looks(^Font)	
 ops-off any.filter	a	ops-off fonts(=Show:)	
-ops-off any.filter	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off any.filter	c	ops-off looks.font-set-name(^Font)	
 ops-off any.filter	e	ops-off looks(^Font)	
 ops-off any.filter	i	ops-off help(Help)	
 ops-off any.filter	n	ops-off fonts(=Show:)	
@@ -297,7 +297,7 @@ ops-off any.filter(undo)	Tab	ops-off looks(Looks; undo)
 ops-off any.filter(undo)	Up	ops-off effects(=Show:; undo)	
 ops-off any.filter(undo)	Up	ops-off looks(^Font; undo)	
 ops-off any.filter(undo)	a	ops-off fonts(=Show:; undo)	
-ops-off any.filter(undo)	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off any.filter(undo)	c	ops-off looks.font-set-name(^Font; undo)	
 ops-off any.filter(undo)	e	ops-off looks(^Font; undo)	
 ops-off any.filter(undo)	i	ops-off help(Help; undo)	
 ops-off any.filter(undo)	n	ops-off fonts(=Show:; undo)	
@@ -365,7 +365,7 @@ ops-off any.filter(undo) +unsaved	Tab	ops-off fonts(=Show:; undo) +unsaved
 ops-off any.filter(undo) +unsaved	Tab	ops-off looks(Looks; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Up	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	a	ops-off fonts(Monospace; undo) +unsaved	
-ops-off any.filter(undo) +unsaved	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off any.filter(undo) +unsaved	c	ops-off looks.font-set-name(^Font; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	e	ops-off looks(^Font; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	i	ops-off help(Help; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	n	ops-off fonts(Monospace; undo) +unsaved	
@@ -7166,7 +7166,7 @@ ops-off looks(Looks)	Shift-Tab	ops-off effects(=Show:)
 ops-off looks(Looks)	Shrink	ops-off any.too-small	
 ops-off looks(Looks)	Tab	ops-off flow(DISPLAYS)	
 ops-off looks(Looks)	Up	ops-off looks(^Font)	
-ops-off looks(Looks)	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off looks(Looks)	c	ops-off looks.font-set-name(^Font)	
 ops-off looks(Looks)	e	ops-off looks(^Font)	
 ops-off looks(Looks)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks)	o	ops-off looks(^Font)	
@@ -7211,7 +7211,7 @@ ops-off looks(Looks) +unsaved	Shift-Tab	ops-off effects(=Show:) +unsaved
 ops-off looks(Looks) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks(Looks) +unsaved	Tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off looks(Looks) +unsaved	Up	ops-off looks(^Font) +unsaved	
-ops-off looks(Looks) +unsaved	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off looks(Looks) +unsaved	c	ops-off looks.font-set-name(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	e	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks) +unsaved	o	ops-off looks(^Font) +unsaved	
@@ -7256,7 +7256,7 @@ ops-off looks(Looks; undo)	Shift-Tab	ops-off effects(=Show:; undo)
 ops-off looks(Looks; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks(Looks; undo)	Tab	ops-off flow(DISPLAYS; undo)	
 ops-off looks(Looks; undo)	Up	ops-off looks(^Font; undo)	
-ops-off looks(Looks; undo)	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off looks(Looks; undo)	c	ops-off looks.font-set-name(^Font; undo)	
 ops-off looks(Looks; undo)	e	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks; undo)	o	ops-off looks(^Font; undo)	
@@ -7302,7 +7302,7 @@ ops-off looks(Looks; undo) +unsaved	Shift-Tab	ops-off effects(=Show:; undo) +uns
 ops-off looks(Looks; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	Tab	ops-off flow(NEW; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	Up	ops-off looks(^Font; undo) +unsaved	
-ops-off looks(Looks; undo) +unsaved	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off looks(Looks; undo) +unsaved	c	ops-off looks.font-set-name(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	e	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks; undo) +unsaved	o	ops-off looks(^Font; undo) +unsaved	
@@ -7494,7 +7494,7 @@ ops-off looks(^Font)	Home	ops-off looks(Looks)
 ops-off looks(^Font)	Shift-Tab	ops-off effects(=Show:)	
 ops-off looks(^Font)	Shrink	ops-off any.too-small	
 ops-off looks(^Font)	Tab	ops-off flow(DISPLAYS)	
-ops-off looks(^Font)	c	ops-off looks.look.typing(builtin-copy; undo) +unsaved	change
+ops-off looks(^Font)	c	ops-off looks.font-set-name(^Font)	
 ops-off looks(^Font)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font)	q	ops-off left	exit 0
 ops-off looks(^Font)	w	ops-off any.question.confirm(yes window-ops.view.looks)	
@@ -7531,7 +7531,7 @@ ops-off looks(^Font) +unsaved	PgDn	ops-off looks(^Color) +unsaved
 ops-off looks(^Font) +unsaved	Shift-Tab	ops-off effects(=Show:) +unsaved	
 ops-off looks(^Font) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks(^Font) +unsaved	Tab	ops-off flow(DISPLAYS) +unsaved	
-ops-off looks(^Font) +unsaved	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off looks(^Font) +unsaved	c	ops-off looks.font-set-name(^Font) +unsaved	
 ops-off looks(^Font) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks(^Font) +unsaved	r	ops-off any.question.confirm(yes r.view.looks) +unsaved	
@@ -7567,7 +7567,7 @@ ops-off looks(^Font; undo)	Home	ops-off looks(Looks; undo)
 ops-off looks(^Font; undo)	Shift-Tab	ops-off effects(=Show:; undo)	
 ops-off looks(^Font; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks(^Font; undo)	Tab	ops-off flow(DISPLAYS; undo)	
-ops-off looks(^Font; undo)	c	ops-off looks.look.typing(builtin-copy; undo) +unsaved	change
+ops-off looks(^Font; undo)	c	ops-off looks.font-set-name(^Font; undo)	
 ops-off looks(^Font; undo)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font; undo)	q	ops-off left	exit 0
 ops-off looks(^Font; undo)	w	ops-off any.question.confirm(yes window-ops.view.looks; undo)	
@@ -7605,7 +7605,7 @@ ops-off looks(^Font; undo) +unsaved	PgDn	ops-off looks(^Color; undo) +unsaved
 ops-off looks(^Font; undo) +unsaved	Shift-Tab	ops-off effects(=Show:; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	Tab	ops-off flow(DISPLAYS; undo) +unsaved	
-ops-off looks(^Font; undo) +unsaved	c	ops-off looks.look.typing(big-copy; undo) +unsaved	change
+ops-off looks(^Font; undo) +unsaved	c	ops-off looks.font-set-name(^Font; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	r	ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	
@@ -7884,25 +7884,34 @@ ops-off looks.font-set-name(^Color; undo) +unsaved	Ctrl-S	ops-off any.save(undo)
 ops-off looks.font-set-name(^Color; undo) +unsaved	Enter	ops-off looks(^Color; undo) +unsaved	change
 ops-off looks.font-set-name(^Color; undo) +unsaved	Esc	ops-off looks(^Color; undo) +unsaved	
 ops-off looks.font-set-name(^Color; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
-ops-off looks.look	.	ops-off any.menu.actions(item 0)	
-ops-off looks.look	?	ops-off any.find	
-ops-off looks.look	A	ops-off looks(^Font)	
-ops-off looks.look	Click button	ops-off looks(^Font)	
-ops-off looks.look	Ctrl-C	ops-off left	exit 130
-ops-off looks.look	Ctrl-F	ops-off any.find	
-ops-off looks.look	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
-ops-off looks.look	Ctrl-S	ops-off any.save	prepare
-ops-off looks.look	Ctrl-Y	ops-off looks.look(builtin-copy; undo) +unsaved	change
-ops-off looks.look	Down	ops-off looks(^Font)	
-ops-off looks.look	Enter	ops-off looks(^Font)	
-ops-off looks.look	Esc	ops-off looks(^Font)	
-ops-off looks.look	F1	ops-off any.about	
-ops-off looks.look	Left	ops-off looks(^Font)	
-ops-off looks.look	Right	ops-off looks(^Font)	
-ops-off looks.look	Shrink	ops-off any.too-small	
-ops-off looks.look	Up	ops-off looks(^Font)	
-ops-off looks.look	q	ops-off left	exit 0
-ops-off looks.look	u	ops-off looks(^Font)	
+ops-off looks.font-set-name(^Font)	Click button	ops-off looks(^Font)	
+ops-off looks.font-set-name(^Font)	Ctrl-C	ops-off left	exit 130
+ops-off looks.font-set-name(^Font)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
+ops-off looks.font-set-name(^Font)	Ctrl-S	ops-off any.save	prepare
+ops-off looks.font-set-name(^Font)	Enter	ops-off looks.look(big-copy; undo) +unsaved	change
+ops-off looks.font-set-name(^Font)	Esc	ops-off looks(^Font)	
+ops-off looks.font-set-name(^Font)	Shrink	ops-off any.too-small	
+ops-off looks.font-set-name(^Font) +unsaved	Click button	ops-off looks(^Font) +unsaved	
+ops-off looks.font-set-name(^Font) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.font-set-name(^Font) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off looks.font-set-name(^Font) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off looks.font-set-name(^Font) +unsaved	Enter	ops-off looks.look(big-copy; undo) +unsaved	change
+ops-off looks.font-set-name(^Font) +unsaved	Esc	ops-off looks(^Font) +unsaved	
+ops-off looks.font-set-name(^Font) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.font-set-name(^Font; undo)	Click button	ops-off looks(^Font; undo)	
+ops-off looks.font-set-name(^Font; undo)	Ctrl-C	ops-off left	exit 130
+ops-off looks.font-set-name(^Font; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
+ops-off looks.font-set-name(^Font; undo)	Ctrl-S	ops-off any.save(undo)	prepare
+ops-off looks.font-set-name(^Font; undo)	Enter	ops-off looks.look(big-copy; undo) +unsaved	change
+ops-off looks.font-set-name(^Font; undo)	Esc	ops-off looks(^Font; undo)	
+ops-off looks.font-set-name(^Font; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off looks.font-set-name(^Font; undo) +unsaved	Click button	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.font-set-name(^Font; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.font-set-name(^Font; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.font-set-name(^Font; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.font-set-name(^Font; undo) +unsaved	Enter	ops-off looks.look(big-copy; undo) +unsaved	change
+ops-off looks.font-set-name(^Font; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
+ops-off looks.font-set-name(^Font; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks.look +unsaved	?	ops-off any.find +unsaved	
 ops-off looks.look +unsaved	A	ops-off looks(^Font) +unsaved	
@@ -8018,19 +8027,6 @@ ops-off looks.look(builtin) +unsaved	Esc	ops-off looks(^Font) +unsaved
 ops-off looks.look(builtin) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.look(builtin) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.look(builtin) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	Click button	ops-off looks.look.typing(builtin-copy; undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off looks.look(builtin-copy; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
-ops-off looks.look(builtin-copy; undo) +unsaved	Ctrl-Z	ops-off looks.look	change
-ops-off looks.look(builtin-copy; undo) +unsaved	Enter	ops-off looks.look.typing(builtin-copy; undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
-ops-off looks.look(builtin-copy; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look(builtin; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off looks.look(builtin; undo)	?	ops-off any.find(undo)	
 ops-off looks.look(builtin; undo)	Ctrl-C	ops-off left	exit 130
@@ -8257,11 +8253,6 @@ ops-off looks.look.typing(big; undo)	Ctrl-C	ops-off left	exit 130
 ops-off looks.look.typing(big; undo)	Enter	ops-off looks.look(big; undo)	
 ops-off looks.look.typing(big; undo)	Esc	ops-off looks.look(big; undo)	
 ops-off looks.look.typing(big; undo)	Shrink	ops-off any.too-small(undo)	
-ops-off looks.look.typing(builtin-copy; undo) +unsaved	Click button	ops-off looks.look(builtin-copy; undo) +unsaved	
-ops-off looks.look.typing(builtin-copy; undo) +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off looks.look.typing(builtin-copy; undo) +unsaved	Enter	ops-off looks.look(builtin-copy; undo) +unsaved	
-ops-off looks.look.typing(builtin-copy; undo) +unsaved	Esc	ops-off looks.look(builtin-copy; undo) +unsaved	
-ops-off looks.look.typing(builtin-copy; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look.typing(new-look; undo) +unsaved	Click button	ops-off looks.look(new-look; undo) +unsaved	
 ops-off looks.look.typing(new-look; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off looks.look.typing(new-look; undo) +unsaved	Enter	ops-off looks.look(new-look; undo) +unsaved	

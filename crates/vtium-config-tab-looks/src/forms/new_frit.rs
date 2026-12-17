@@ -61,9 +61,11 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
-use vtium_config_core::fontset::{self, SetRole};
+use vtium_config_core::fontset::{self, SetRole, change::Sets};
 use vtium_config_core::names::Typed;
-use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Request, Shared};
+use vtium_config_core::ui::{
+    Action, Carries, Change as UiChange, Command, Message, Request, Shared,
+};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract::Row;
 use vtium_config_widgets::list_box::{self, ListBox, Outcome};
@@ -626,9 +628,7 @@ impl Form {
     /// `new-font-set`, `new-font-set-2` and on.
     pub fn new(shared: &Shared) -> Form {
         let frit = NewFrit {
-            name: vtium_config_core::names::new_font_set(|n| {
-                super::set_name::taken(shared, n).is_some()
-            }),
+            name: Sets::of(shared).new_name(),
             ..NewFrit::default()
         };
         Form {
@@ -830,10 +830,10 @@ fn list_keys(form: &mut Form, shared: &Shared, action: &Action, area: Rect) -> V
 /// Enter keeps it and moves to the next row, and Esc drops it. On the
 /// name the value is the name, which opens on the name the font set has:
 /// the first character typed replaces that name whole, Enter with
-/// nothing typed keeps it, and a name the last row would refuse for its
-/// name, as Copy and Rename refuse it, stays typed and offered again
-/// while the message line says why. On a role
-/// the value is a font, which fills the role unless it is empty.
+/// nothing typed keeps it, and a name [`Sets::refusal`] refuses, as the
+/// last row, Copy and Rename refuse it, stays typed and offered again
+/// while the message line says why. On a role the value is a font, which
+/// fills the role unless it is empty.
 fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
     let editing = form.editing.is_some();
     let FormOpen::Typing { field, text } = &mut form.open else {
@@ -846,7 +846,7 @@ fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
                 Field::Name if typed.is_empty() => {}
                 Field::Name => {
                     if let Some(why) = (!editing)
-                        .then(|| super::set_name::refusal(shared, &typed))
+                        .then(|| Sets::of(shared).refusal(&typed))
                         .flatten()
                     {
                         text.offer_again();
@@ -875,43 +875,16 @@ fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
     Vec::new()
 }
 
-/// Why the form cannot add `frit` as the font set `name`, `None` where it
-/// can: it has no text font, its name is not one a font set can have, the
-/// installed file of that name is not text, or the console would not read
-/// it. A name some font set has already is [`add`]'s to refuse.
-fn refusal(shared: &Shared, form: &Form, name: &str, text: &str) -> Option<String> {
-    let frit = &form.frit;
-    if frit.text.is_none() {
-        return Some(words::NEEDS_TEXT.to_owned());
-    }
-    if !vtium_font_helper::frit::valid_name(name)
-        || vtium_font_helper::frit::RESERVED.contains(&name)
-    {
-        return Some(words::BAD_NAME.to_owned());
-    }
-    if shared
-        .document()
-        .installed()
-        .frits
-        .get(name)
-        .is_some_and(|b| std::str::from_utf8(b).is_err())
-    {
-        return Some(words::replaces_binary(name));
-    }
-    let file = Path::new(name).with_extension("vtfrit");
-    vtium_font_helper::frit::Frit::parse(text.as_bytes(), &file, name)
-        .err()
-        .map(|e| words::does_not_read(&e.why))
-}
-
 /// The add row: the font set put into the document as one change, the
 /// form closed and the font set highlighted in the list; or why not, on
-/// the message line. A new set whose name some font set has already
+/// the message line. A set needs a text font. A new set whose name
+/// [`Sets::refusal`] refuses, such as one some font set has already,
 /// opens the name line with the name offered, so the person types
-/// another. An edited set replaces the old one under its name,
-/// unless the form holds no change: then the form closes and writes
-/// nothing, because the form's text of the set drops the set's comments
-/// and puts its sources in the order of the roles.
+/// another. An edited set replaces the old one under its
+/// name through the code `vtium-config edit-frit` runs, which says the
+/// same sentence, unless the form holds no change: then the form closes
+/// and writes nothing, because the form's text of the set drops the
+/// set's comments and puts its sources in the order of the roles.
 fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let Some(form) = tab.form.as_ref() else {
         return Vec::new();
@@ -921,40 +894,54 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         tab.form = None;
         return say(line);
     }
+    if form.frit.text.is_none() {
+        return say(words::NEEDS_TEXT);
+    }
     let name = form.editing.clone().unwrap_or_else(|| form.frit.name());
     let text = form.frit.text();
-    if let Some(why) = refusal(shared, form, &name, &text) {
-        return say(why);
-    }
-    if form.editing.is_none()
-        && let Some(why) = super::set_name::taken(shared, &name)
-    {
-        if let Some(form) = tab.form.as_mut() {
-            form.row = Field::ALL
-                .iter()
-                .position(|f| *f == Field::Name)
-                .unwrap_or(form.row);
-            form.open = FormOpen::Typing {
-                field: Field::Name,
-                text: Typed::offer(name),
-            };
+    let sets = Sets::of(shared);
+    let made = match &form.editing {
+        Some(_) => match sets.edit(&name, &text) {
+            Ok(made) => made,
+            Err(why) => return say(why),
+        },
+        None => {
+            if let Some(why) = sets.refusal(&name) {
+                if let Some(form) = tab.form.as_mut() {
+                    form.row = Field::Name.row();
+                    form.open = FormOpen::Typing {
+                        field: Field::Name,
+                        text: Typed::offer(name),
+                    };
+                }
+                return say(why);
+            }
+            if let Some(why) = sets.unreadable(&name, &text) {
+                return say(why);
+            }
+            let change = Change::new(
+                words::added(&name),
+                Edit::FontSet {
+                    frit: name.clone(),
+                    edit: FontSetEdit::Keep(text),
+                },
+            );
+            tab.form = None;
+            tab.highlight.set(place_after_add(shared, &name));
+            tab.placed = Some(false);
+            return vec![Command::Change(UiChange::Document(change))];
         }
-        return say(why);
-    }
-    let step = match &form.editing {
-        Some(_) => words::edited(&name),
-        None => words::added(&name),
     };
     tab.form = None;
     tab.highlight.set(place_after_add(shared, &name));
     tab.placed = Some(false);
-    vec![Command::Change(UiChange::Document(Change::new(
-        step,
-        Edit::FontSet {
-            frit: name,
-            edit: FontSetEdit::Keep(text),
-        },
-    )))]
+    vec![
+        Command::Change(UiChange::Document(made.change)),
+        Command::Change(UiChange::Say(Message {
+            line: made.said,
+            more: None,
+        })),
+    ]
 }
 
 /// The place in the list the font set `name` takes once the document

@@ -1133,3 +1133,81 @@ fn new_frit_without_a_name_takes_new_s_default_name() {
         ["new-font-set-3.vtfrit", "new-font-set-4.vtfrit"]
     );
 }
+
+/// `copy-frit`, `rename-frit` and `edit-frit` write the draft's font set
+/// folder as the Looks tab's `c`, F2 and the font set form's last row
+/// write it, and say the Looks tab's sentence; `look copy` copies a look
+/// with every key it sets, as `c` on a look does. A name a font set has
+/// already, and a look that does not exist, are refused, exit 1, and the
+/// draft stays as it was.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9
+///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): the command
+///   runs the TUI's code, writes the same draft and says the same words.
+#[test]
+fn copy_rename_and_edit_of_a_font_set_and_a_look_s_copy_say_the_looks_tab_s_words() {
+    use vtium_config_core::fontset::words as sw;
+    use vtium_config_core::look::words as lw;
+    let f = fixture("looks-tab");
+    f.desk();
+    let copied = f.ok(&["copy-frit", "kept", "mine"]);
+    assert!(
+        copied
+            .out
+            .starts_with(&format!("{}\n", sw::copied("kept", "mine"))),
+        "{}",
+        copied.out
+    );
+    let mine = std::fs::read_to_string(f.folder("desk").join("mine.vtfrit")).expect("the copy");
+    assert_eq!(mine, "name=mine\nsource=builtin:unscii-8\n");
+    let taken = f.run(&["copy-frit", "kept", "old"]);
+    assert_eq!(
+        (taken.status, taken.err.lines().next()),
+        (
+            1,
+            Some(format!("vtium-config: {}", sw::set_taken("old")).as_str())
+        )
+    );
+    f.ok(&["set", "font-name", "mine"]);
+    let renamed = f.ok(&["rename-frit", "mine", "ours"]);
+    assert!(
+        renamed
+            .out
+            .starts_with(&format!("{}\n", sw::renamed("mine", "ours"))),
+        "{}",
+        renamed.out
+    );
+    assert_eq!(f.held("desk"), ["ours.vtfrit"]);
+    let draft =
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft");
+    assert!(draft.contains("font-name=ours\n"), "{draft}");
+    let edited = f.ok(&["edit-frit", "ours", "builtin:unifont", "--size", "14"]);
+    assert!(
+        edited
+            .out
+            .starts_with(&format!("{}\n", sw::changed("ours"))),
+        "{}",
+        edited.out
+    );
+    let ours = std::fs::read_to_string(f.folder("desk").join("ours.vtfrit")).expect("the set");
+    assert_eq!(ours, "name=ours\nsize=14\nsource=builtin:unifont\n");
+    f.ok(&["look", "add", "big", "--size", "24"]);
+    let look = f.ok(&["look", "copy", "big", "large"]);
+    assert!(
+        look.out
+            .starts_with(&format!("{}\n", lw::copied("big", "large"))),
+        "{}",
+        look.out
+    );
+    let draft =
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft");
+    assert!(draft.contains("[look large]\nfont-size = 24\n"), "{draft}");
+    let missing = f.run(&["look", "copy", "huge", "x"]);
+    assert_eq!(missing.status, 1, "{}", missing.err);
+    assert_eq!(
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft"),
+        draft,
+        "a refusal writes nothing"
+    );
+}

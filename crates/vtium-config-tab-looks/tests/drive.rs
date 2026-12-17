@@ -106,6 +106,7 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
         "looks-resources",
         "looks.look",
         "looks.look.list",
+        "looks.font-set-name",
         "looks.look.typing",
         "looks.font-set",
         "looks.palette",

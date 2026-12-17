@@ -50,6 +50,11 @@ Fonts and resources:
   new-frit       create a font set in your draft
                  from the specified fonts
   remove-frit    remove a font set from your draft
+  copy-frit      copy a font set in your draft
+  rename-frit    rename a font set of your own in
+                 your draft
+  edit-frit      change the fonts of a font set of
+                 your own in your draft
   activate       activate a font, color scheme,
                  color map, shader, or pointer
                  theme
