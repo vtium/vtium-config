@@ -1,13 +1,17 @@
 //! `apply DIR` itself: the draft read and checked, file by file, then
 //! tried on a running vtium, written in its order once a person keeps
 //! the trial, and the step on the VTs after it: each other running vtium
-//! reloads, and vtium starts and restarts where the person chose.
+//! reloads, and vtium starts and restarts where the person chose. Once k
+//! keeps the trial, `apply` reads vtium.conf and the batch file again
+//! before it writes them, and a file changed in another editor during the
+//! trial ends the install with nothing written.
 //!
 //! References:
 //! - ADR-1201 D5: `apply` as the privileged step that checks a draft and installs it.
 //! - ADR-1401 D12, its note of 2026-12-03: the trial before `/etc/vtium` changes, the files the draft adds put in place first and taken back on a revert.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the step `apply` takes on the VTs as root.
 //! - ADR-1406 D9: root asks each running vtium to reload once the files are written.
+//! - ADR-1201 D5, step 2: a file changed since the draft was made is never lost.
 
 use std::io::{self, Write};
 use std::os::fd::OwnedFd;
@@ -41,6 +45,17 @@ fn installed(path: &Path) -> Result<Option<String>, String> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{}: {e}", path.display())),
     }
+}
+
+/// The first of `read`'s files whose installed bytes are no longer those
+/// step 2 found there, each with the hash it found, `None` for no file.
+fn changed_since(read: &[(PathBuf, Option<String>)]) -> Result<Option<PathBuf>, String> {
+    for (path, was) in read {
+        if installed(path)? != *was {
+            return Ok(Some(path.clone()));
+        }
+    }
+    Ok(None)
 }
 
 /// Holds the configuration directory of `targets` for this `apply`
@@ -195,6 +210,9 @@ pub(super) fn apply(
     let mut frits = Vec::new();
     let mut batch = None;
     let mut conf = None;
+    // what step 2 found installed at the batch file's and vtium.conf's
+    // places, which a trial kept with k checks again before it writes
+    let mut was_read: Vec<(PathBuf, Option<String>)> = Vec::new();
     let mut removals = Vec::new();
     let mut scheme_writes: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let mut scheme_removals: Vec<PathBuf> = Vec::new();
@@ -376,8 +394,14 @@ pub(super) fn apply(
             frit: name.starts_with("fonts/"),
         };
         match name.as_str() {
-            "vtium.conf" => conf = Some(staged),
-            BATCH => batch = Some(staged),
+            "vtium.conf" => {
+                was_read.push((staged.target.clone(), was));
+                conf = Some(staged);
+            }
+            BATCH => {
+                was_read.push((staged.target.clone(), was));
+                batch = Some(staged);
+            }
             _ => frits.push(staged),
         }
     }
@@ -547,7 +571,18 @@ pub(super) fn apply(
             added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
         } else {
             match running.run(super::trial::COUNT, out) {
-                Ran::Kept => trial = Some(running),
+                // a file changed in another editor while the trial ran is
+                // never written over: vtium goes back, and the install
+                // ends as a refused one does
+                Ran::Kept => match changed_since(&was_read)? {
+                    Some(path) => {
+                        let why = running.changed(&path, out);
+                        running.end();
+                        added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
+                        return Err(why);
+                    }
+                    None => trial = Some(running),
+                },
                 Ran::Older => running.end(),
                 Ran::Ended(why) => {
                     running.end();

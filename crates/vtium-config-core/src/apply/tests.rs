@@ -1698,6 +1698,57 @@ fn the_vt_that_ran_a_kept_trial_reloads_once_it_is_installed() {
     }
 }
 
+/// A file changed in another editor while the trial ran is never written
+/// over: once k keeps the trial, apply reads vtium.conf and the batch file
+/// again, and where either is no longer what it found before the trial,
+/// it sends `revert` in place of `installed`, writes nothing, and says
+/// that the file changed during the trial.
+#[test]
+fn a_file_changed_during_the_trial_is_not_written_over() {
+    let base = trusted_base("changed-in-trial");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let batch = targets.configdir.join("batch.conf");
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 55;
+    let batch_plan = Plan {
+        files: vec![crate::draft::FileEdit {
+            path: batch.clone(),
+            old: None,
+            new: String::new(),
+        }],
+        ..Plan::default()
+    };
+    for (plan, edited) in [
+        (conf_plan(&conf, "font-size=12\n", "font-size=13\n"), &conf),
+        (batch_plan, &batch),
+    ] {
+        std::fs::write(&conf, "font-size=12\n").unwrap();
+        let _ = std::fs::remove_file(&batch);
+        let hand = edited.clone();
+        let fake = keeping_console(&run, vt, None, move |_| {
+            // the edit in another editor, during the countdown
+            std::fs::write(&hand, "font-size=99\n").unwrap();
+        });
+        let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+        console_done(&run, vt);
+        let (heard, ()) = fake.join().unwrap();
+        assert_eq!(
+            got,
+            Err(words::changed_during_trial(edited.display(), vt)),
+            "{said}"
+        );
+        assert_eq!(heard.trial, ["trial", "revert"], "{said}");
+        assert_eq!(heard.later, Vec::<String>::new(), "{said}");
+        assert_eq!(std::fs::read_to_string(edited).unwrap(), "font-size=99\n");
+        assert!(said.lines().any(|l| l == "trial reverted 55"), "{said}");
+        let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
+        assert!(!folder.exists(), "{said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}
+
 /// What the step on the VTs records of the trial's VT: the trial's first
 /// answer where vtium kept the candidate and its reload applied, and the
 /// reload's own answer otherwise.

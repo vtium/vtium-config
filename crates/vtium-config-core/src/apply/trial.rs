@@ -609,6 +609,17 @@ impl Trial {
         self.unstage();
     }
 
+    /// Ends a kept trial whose candidate `apply` does not write, because
+    /// `path` changed while the trial ran: sends `revert`, says so on
+    /// `out`, and removes what was staged. Returns the sentence that says
+    /// why nothing was installed.
+    pub(super) fn changed(&mut self, path: &Path, out: &mut dyn Write) -> String {
+        self.go_back();
+        line(out, &format!("{LINE} reverted {}", self.vt)); // not on screen: a line of apply's output that the TUI reads back
+        self.unstage();
+        words::changed_during_trial(path.display(), self.vt)
+    }
+
     /// Removes what was staged, once.
     fn unstage(&mut self) {
         if let Some(staged) = self.staged.take() {
