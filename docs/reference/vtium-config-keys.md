@@ -58,6 +58,7 @@ flowchart LR
     any_question_missing_font["any.question.missing-font"]
     any_question_window_ops["any.question.window-ops"]
     any_question_quit["any.question.quit"]
+    any_question_anyway["any.question.anyway"]
     any_use["any.use"]
     any_too_small["any.too-small"]
     any_about["any.about"]
@@ -80,7 +81,6 @@ flowchart LR
     any_save_trial["any.save.trial"]
     any_changes["any.changes"]
     any_editor["any.editor"]
-    any_question_edit_again["any.question.edit-again"]
     any_new["any.new"]
     tui --> flow
     flow --> flow_detail
@@ -131,6 +131,7 @@ flowchart LR
     any --> any_question_missing_font
     any --> any_question_window_ops
     any --> any_question_quit
+    any --> any_question_anyway
     any --> any_use
     any --> any_too_small
     any --> any_about
@@ -153,7 +154,6 @@ flowchart LR
     any_save --> any_save_trial
     any --> any_changes
     any --> any_editor
-    any --> any_question_edit_again
     any --> any_new
 ```
 
@@ -1723,9 +1723,9 @@ What opens over any view: questions, Use's countdown and the screen below the mi
 
 ## `any.question.confirm`
 
-A question before an action: Install, Revert, Restore, New, deleting a look, throwing away the changes of the font set form, or saving a file the check refuses.
+A question before an action: Install, Revert, Restore, New, deleting a look, or throwing away the changes of the font set form.
 
-**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, r on a look or a font set in looks, Esc on the font set form once it holds a change, or Ctrl-S on Save's review where vtium check-config refuses the file.
+**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, r on a look or a font set in looks, or Esc on the font set form once it holds a change.
 
 **Leave it:** Y acts; Esc goes back without acting, and Ctrl-C quits at once; every other key, n included, does nothing.
 
@@ -1835,6 +1835,27 @@ The question before vtium-config quits with changes that are not saved, which na
 | q | Quit and discard | Drops every change that is not saved and quits vtium-config. The draft is then the same as the installed vtium.conf, which does not change. |
 | Esc | Go back | Goes back to the screen you were on. Nothing changes, and the changes stay not saved. |
 | Ctrl-C | - | Immediately quits vtium-config without prompting and restores the console font, at a question as on every other screen. The draft retains all changes. |
+| Tab | - | Unavailable until you answer or cancel the prompt. |
+| Shift-Tab | - | Unavailable until you answer or cancel the prompt. |
+| any other key | - | Unavailable until you answer or cancel the prompt. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
+
+## `any.question.anyway`
+
+The one question before Save saves a configuration that the check finds problems in, with their count: Save anyway, with 2 problems?
+
+**Open it:** Ctrl-S on any.save where vtium check-config refuses the file, or the editor of any.editor exits and the check finds problems.
+
+**Leave it:** P opens any.problems under the question, and Esc there asks the question again; e goes to any.editor, which checks the file again; y saves anyway, through any.save.restart where Save asks it; Esc goes back without saving, and Ctrl-C quits at once; every other key does nothing.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| p | Problems | Lists each problem that the check finds, under the question. [f] plays the fix of the highlighted problem, where the problem has a fix. [Esc] goes back to the question. |
+| e | Edit as text | Opens vtium.conf in your editor. When the editor exits, vtium-config checks the file again. If problems are left, the question asks again with the new count. If no problem is left, the save continues. |
+| y | yes | Confirms the action and runs it. |
+| Esc | Back | Goes back to the screen you were on. Nothing is saved, and the changes stay not saved. |
+| Ctrl-C | - | Immediately quits vtium-config without prompting and restores the console font, at a question as on every other screen. The draft retains all changes. |
+| q | - | Unavailable until you answer or cancel the prompt. |
 | Tab | - | Unavailable until you answer or cancel the prompt. |
 | Shift-Tab | - | Unavailable until you answer or cancel the prompt. |
 | any other key | - | Unavailable until you answer or cancel the prompt. |
@@ -2210,7 +2231,7 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 **Open it:** Ctrl-S on a tab, Ctrl-S on a level or a sheet open over it, File › Save, or Ctrl-S in any.changes.
 
-**Leave it:** Ctrl-S or Enter saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.confirm first; where a font set lacks a font, the review lists it first and f goes to looks.new-frit on that font set; Esc goes back without saving.
+**Leave it:** Ctrl-S or Enter saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.anyway first; where a font set lacks a font, the review lists it first and f goes to looks.new-frit on that font set; Esc goes back without saving.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -2233,7 +2254,7 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 Save's question before sudo: whether to restart vtium so that the new file applies now, with what a yes starts and restarts, what a no leaves for the next start, and the VTs vtium-config enables either way.
 
-**Open it:** Ctrl-S or Enter on any.save, or y on any.question.confirm's Save anyway, where the save writes /etc/vtium/vtium.conf, a font set or a color scheme and vtium runs, or is to start, on a VT.
+**Open it:** Ctrl-S or Enter on any.save, or y on any.question.anyway, where the save writes /etc/vtium/vtium.conf, a font set or a color scheme and vtium runs, or is to start, on a VT.
 
 **Leave it:** Y or n saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; Esc goes back to any.save and saves nothing.
 
@@ -2316,28 +2337,9 @@ Show changes: the configuration's changes against /etc/vtium/vtium.conf as hunks
 
 Edit as text: your editor runs on a copy of the configuration while the TUI steps aside.
 
-**Open it:** File › Edit as text, or e in any.changes.
+**Open it:** File › Edit as text, e in any.changes, or e on any.question.anyway.
 
-**Leave it:** When the editor exits, vtium-config checks the copy, asks any.question.edit-again if it finds problems, and goes back.
-
-## `any.question.edit-again`
-
-The question after your editor left problems in the configuration: edit it again?
-
-**Open it:** The editor exits and the check finds problems.
-
-**Leave it:** Y goes to any.editor; Esc and Ctrl-C keep the text and go back.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| y | yes | Confirms the action and runs it. |
-| Esc | cancel | Cancels the question. Nothing changes. |
-| Ctrl-C | - | Immediately quits vtium-config without prompting and restores the console font, at a question as on every other screen. The draft retains all changes. |
-| q | - | Unavailable until you answer or cancel the prompt. |
-| Tab | - | Unavailable until you answer or cancel the prompt. |
-| Shift-Tab | - | Unavailable until you answer or cancel the prompt. |
-| any other key | - | Unavailable until you answer or cancel the prompt. |
-| action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
+**Leave it:** When the editor exits, vtium-config checks the copy and asks any.question.anyway if it finds problems; from e on that question, it goes on with the save where it finds none, and asks the question again where the editor changed nothing; otherwise it goes back.
 
 ## `any.new`
 

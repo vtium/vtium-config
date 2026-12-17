@@ -17,6 +17,9 @@ esc.layer.new-frit	Esc	layer:new-frit	Once the form holds a change, asks whether
 esc.typing	Esc	typing	Discards the text you entered and goes back.	supported		ADR-1403 D7		cancel		-
 esc.question	Esc	question	Cancels the question. Nothing changes.	supported		ADR-1403 D7		cancel		-
 esc.question.quit	Esc	question	Goes back to the screen you were on. Nothing changes, and the changes stay not saved.	supported		ADR-1403 D7, D11		Go back		-
+p.question.anyway	p	question	Lists each problem that the check finds, under the question. [f] plays the fix of the highlighted problem, where the problem has a fix. [Esc] goes back to the question.	supported	the question before a save of a configuration with problems	ADR-1403 D8, D11		Problems		-
+e.question.anyway	e	question	Opens vtium.conf in your editor. When the editor exits, vtium-config checks the file again. If problems are left, the question asks again with the new count. If no problem is left, the save continues.	supported	the question before a save of a configuration with problems	ADR-1403 D8, D11		Edit as text		-
+esc.question.anyway	Esc	question	Goes back to the screen you were on. Nothing is saved, and the changes stay not saved.	supported	the question before a save of a configuration with problems	ADR-1403 D7, D8		Back		-
 esc.use	Esc	use	Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries.	supported	the UI spec's rules on every screen, rule 4	ADR-1201 D4; ADR-1403 D11		-		-
 esc.too-small	Esc	too-small	Unavailable here.	supported		ADR-1201 D3		-		-
 tab.view	Tab	view	Moves to the next tab.	supported		ADR-1403 D7		next tab		-
