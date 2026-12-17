@@ -65,15 +65,3 @@ pub fn quit_question(n: usize) -> String {
         n => format!("{n} changes are not saved. Save them now, or quit and discard them."),
     }
 }
-
-/// The label of `[s]` on the question before quitting: Save's review
-/// opens, and vtium-config quits once the save has gone through.
-pub const SAVE_NOW: &str = "Save now";
-
-/// The label of `[q]` on the question before quitting: every change not
-/// saved goes, and vtium-config quits.
-pub const QUIT_AND_DISCARD: &str = "Quit and discard";
-
-/// The label of `[Esc]` on the question before quitting: back to the
-/// screen the person was on, with nothing changed.
-pub const GO_BACK: &str = "Go back";

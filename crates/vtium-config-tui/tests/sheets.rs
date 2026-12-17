@@ -374,6 +374,40 @@ fn f1_opens_the_full_text_behind_the_highlighted_line_else_every_key() {
     assert!(text(&app).contains("It covers Latin, Greek and Cyrillic"));
 }
 
+/// F1's list of the keys that work everywhere says what q does as the
+/// quit question does it: with changes not saved, `[s]` saves them and
+/// quits, `[q]` drops them and quits, and `[Esc]` goes back.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7:
+///   the question offers Save now, Quit and discard, and Go back.
+#[test]
+fn f1_says_that_q_asks_to_save_the_changes_or_drop_them() {
+    let (mut app, ..) = app(Machine::Map);
+    press(&mut app, plain(Code::F(1)));
+    // each screen of the list as one line of words, without the box
+    let mut seen = Vec::new();
+    for _ in 0..10 {
+        let words: Vec<String> = text(&app)
+            .lines()
+            .map(|row| row.trim_matches(|c: char| c == '│' || c.is_whitespace()))
+            .flat_map(|row| {
+                row.split_whitespace()
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        seen.push(words.join(" "));
+        press(&mut app, plain(Code::PageDown));
+    }
+    let q = "[s] saves them and then quits, [q] drops them and quits, and [Esc] goes back.";
+    assert!(seen.iter().any(|s| s.contains(q)), "{seen:#?}");
+    assert!(
+        !seen.iter().any(|s| s.contains("the draft keeps them")),
+        "{seen:#?}"
+    );
+}
+
 #[test]
 fn f1_wraps_a_full_text_between_its_words_inside_its_box() {
     for size in SIZES {

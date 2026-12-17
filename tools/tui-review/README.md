@@ -20,7 +20,7 @@ The book's story runs on padnoir, a laptop with one built-in display, eDP-1, an 
 
 ## Playing a macro
 
-`tui-macro` plays a macro through vtium-config's own loop, drawn without color, as `vtium config tui --macro` plays it. A macro with `Set Live` plays live on the machine in memory, so its Save installs there. A live run leaves out the step that marks the top row LIVE and refuses a draft with changes not saved. So each screen is the one a person sees, and a chapter can start from the state the chapter before it left. Any other macro rehearses on a scratch copy.
+`tui-macro` plays a macro through vtium-config's own loop, drawn without color, as `vtium config tui --macro` plays it. A macro with `Set Live` plays live on the machine in memory, so its Save installs there. A live run leaves out the step that marks the top row LIVE, so each screen is the one a person sees. A chapter can start from the state the chapter before it left, changes not saved included, because vtium-config opens a draft with the changes it holds. Any other macro rehearses on a scratch copy.
 
 `CONSOLE=vtium` plays in a terminal that answers as a vtium console, so the Looks tab's Use applies a look to it. By default the macro plays in another terminal, where Use says that this terminal is not a vtium console. `MACHINE=screenmap`, `large` or `fresh` plays on a screen baselines' fixture instead of the laptop. `SIZE=80x25` plays at the minimum size. These options of `tui-macro` set up the book's later chapters, and `ARGS='...'` passes them:
 

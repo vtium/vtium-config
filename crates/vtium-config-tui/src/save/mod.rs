@@ -689,30 +689,56 @@ fn review_again(changed: Changed, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
 }
 
 /// The draft as a command left it, read again into the open document as
-/// one change. `Err` where the draft cannot be read, or the change cannot
-/// be made; the message row then says why.
+/// one change. `Err` where the draft is gone or cannot be read, or the
+/// change cannot be made; the message row then says why.
 fn draft_again(shared: &mut Shared) -> Result<(), ()> {
+    match take_draft(shared)? {
+        Draft::Gone => {
+            let name = shared.document().name().to_owned();
+            shared.say(words::draft_gone(&name));
+            Err(())
+        }
+        Draft::Same | Draft::Taken => Ok(()),
+    }
+}
+
+/// What reading the open document's draft again found.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Draft {
+    /// The draft holds the document's text.
+    Same,
+    /// The draft is gone.
+    Gone,
+    /// A command changed the draft's text, which came into the document
+    /// as one change.
+    Taken,
+}
+
+/// Reads the open document's draft again: where a command changed its
+/// text since the document last wrote it, the text comes into the
+/// document as one change, which Ctrl+Z takes back. Save's review and
+/// Quit and discard read it so that neither acts on a document that
+/// leaves out a command's change. `Err` where the draft cannot be read,
+/// or the change cannot be made; the message row then says why.
+pub(crate) fn take_draft(shared: &mut Shared) -> Result<Draft, ()> {
     let name = shared.document().name().to_owned();
     let text = match shared.documents.desk().read(&name) {
         Ok(Some(content)) => content.text,
-        Ok(None) => {
-            shared.say(words::draft_gone(&name));
-            return Err(());
-        }
+        Ok(None) => return Ok(Draft::Gone),
         Err(why) => {
             shared.say(why);
             return Err(());
         }
     };
     if text == shared.document().text() {
-        return Ok(());
+        return Ok(Draft::Same);
     }
     shared
         .change(document::Change::new(
             words::DRAFT_READ,
             document::Edit::Text(text),
         ))
-        .map(|_| ())
+        .map(|_| Draft::Taken)
         .map_err(|_| ())
 }
 

@@ -19,6 +19,7 @@ use vtium_config_tui::app::update::{Route, route};
 use vtium_config_tui::app::{Event, words as words_app};
 use vtium_config_tui::menus::words;
 use vtium_config_tui::nav::menus::Which;
+use vtium_config_widgets::frame::Mode;
 use vtium_config_widgets::keys::{Code, Key};
 
 const MAP: (u16, u16) = (100, 30);
@@ -33,6 +34,25 @@ fn message(app: &vtium_config_tui::app::App) -> Option<String> {
 
 fn last(log: &common::Log) -> Option<Action> {
     log.borrow().last().cloned()
+}
+
+/// What the open document counts against, as the loop reads it again.
+fn installed(app: &vtium_config_tui::app::App) -> vtium_config_core::document::Installed {
+    app.shared().document().installed().clone()
+}
+
+/// `[q]` on the quit question, which has the loop read the installed files
+/// again, then the loop's answer, `read`: what Quit and discard does then.
+fn discard(
+    app: &mut vtium_config_tui::app::App,
+    read: Result<vtium_config_core::document::Installed, String>,
+) -> Vec<Effect> {
+    assert_eq!(
+        press(app, Key::char('q')),
+        [Effect::Desk(Op::Prepare)],
+        "Quit and discard reads the installed files again"
+    );
+    app.event(Event::Save(vtium_config_tui::save::Came::Read(read)))
 }
 
 // The top row's Alt letters, F10 and the menus.
@@ -450,7 +470,8 @@ fn q_view_asks_quit_and_discard_drops_the_changes_and_ctrl_c_keeps_them() {
         "{}",
         text(&app)
     );
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
     assert_eq!(app.shared().document().count(), 0, "nothing waits");
     assert_eq!(
         app.shared().document().text(),
@@ -469,7 +490,7 @@ fn q_view_asks_quit_and_discard_drops_the_changes_and_ctrl_c_keeps_them() {
     );
     let (mut app, ..) = common::app(Machine::Map, MAP);
     keys(&mut app, &["Space", "Space", "q"]);
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
     assert_eq!(
         app.farewell().as_deref(),
         Some(words_app::farewell("workstation", 3).as_str())
@@ -492,7 +513,8 @@ fn q_layer_quits_from_a_level_too() {
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "fonts.font");
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
 }
 
 #[test]
@@ -504,7 +526,7 @@ fn q_typing_types_the_letter_and_ctrl_c_any_still_quits() {
         app.nav().search().map(|s| s.entry().to_owned()).as_deref(),
         Some("q")
     );
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
 }
 
 #[test]
@@ -514,7 +536,8 @@ fn file_quit_asks_as_q_does() {
     let (x, y) = locate(&app, "Quit ");
     assert!(click(&mut app, x, y).is_empty(), "File › Quit asks first");
     assert_eq!(app.node(), "any.question.quit");
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
 }
 
 // With unsaved changes, q asks first; Esc stays, q discards them and
@@ -576,13 +599,44 @@ fn ctrl_c_stops_at_once_on_a_question_too() {
     keys(&mut app, &["Alt-L", "n"]);
     assert_eq!(app.node(), "any.question.confirm");
     assert!(text(&app).contains("Make a new look?"));
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
     assert_eq!(looks.borrow().len(), 1, "the tab heard only n");
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char('q'));
     assert_eq!(app.node(), "any.question.quit");
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
     assert_eq!(app.shared().document().count(), 1, "the draft keeps it");
+}
+
+/// At 80×25, the box over the quit question has room for 18 of its rows,
+/// fewer than the 41 changes not saved. It names the first 17 changes,
+/// each on its own line, and its last row counts the 24 it leaves out,
+/// which Save's review lists.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
+///   question names each change on its own line.
+#[test]
+fn the_quit_question_counts_the_changes_it_has_no_room_to_name() {
+    let (mut app, ..) = common::app(Machine::Map, (80, 25));
+    for _ in 0..40 {
+        press(&mut app, Key::char(' '));
+    }
+    assert_eq!(count(&app), 41);
+    press(&mut app, Key::char('q'));
+    assert_eq!(app.node(), "any.question.quit");
+    let screen = text(&app);
+    let inside: Vec<&str> = screen
+        .lines()
+        .skip_while(|l| !l.starts_with("┌ Not saved"))
+        .skip(1)
+        .take_while(|l| !l.starts_with('└'))
+        .map(|l| l.trim_matches(|c: char| c == '│' || c == ' '))
+        .collect();
+    let mut want = vec!["font-size = 11 in [look big]".to_owned()];
+    want.extend((1..=16).map(|i| format!("mark {i}")));
+    want.push(vtium_config_tui::words::more_changes(24));
+    assert_eq!(inside, want, "{screen}");
 }
 
 #[test]
@@ -590,6 +644,40 @@ fn a_signal_quits_with_its_status() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     let effects = app.event(vtium_config_tui::app::Event::Signal(15));
     assert_eq!(effects, [Effect::Exit(143)]);
+}
+
+/// The key Ctrl+C and the signal SIGINT stop vtium-config alike, so both
+/// exit with SIGINT's status, 130, on a tab and at a question. A macro's
+/// run keeps its own statuses, so there the key exits 0 and the macro's
+/// outcome decides the status.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
+///   vtium-config treats the key and the signal alike.
+/// - ADR-1208 D4: a macro's run exits 0, 1 or 2.
+#[test]
+fn ctrl_c_exits_with_sigint_s_status_outside_a_macro_s_run() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    assert_eq!(
+        app.event(Event::Signal(2)),
+        [Effect::Exit(130)],
+        "SIGINT's status"
+    );
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('q'));
+    assert_eq!(app.node(), "any.question.quit");
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
+    for mode in [Mode::Live, Mode::ScratchCopy] {
+        let (mut app, ..) = common::app(Machine::Map, MAP);
+        app.set_macro_mode(Some(mode));
+        assert_eq!(
+            press(&mut app, Key::ctrl('c')),
+            [Effect::Exit(0)],
+            "{mode:?}"
+        );
+    }
 }
 
 // The rows that are the same everywhere.
@@ -730,7 +818,13 @@ fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     ] {
         assert!(screen.contains(part), "{part:?}:\n{screen}");
     }
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    // a machine that cannot read the installed files again drops the
+    // changes against the file read at start, and still quits
+    assert_eq!(
+        discard(&mut app, Err("no machine".to_owned())),
+        [Effect::Exit(0)]
+    );
+    assert_eq!(count(&app), 0);
 }
 
 #[test]
@@ -897,7 +991,7 @@ fn the_loop_draws_after_each_turn_and_leaves_on_ctrl_c_with_the_farewell() {
         ],
     );
     let left = drive_on(&mut port, &mut Nowhere, app).expect("the loop runs");
-    assert_eq!(left.status, 0);
+    assert_eq!(left.status, 130);
     assert_eq!(
         left.line.as_deref(),
         Some(words_app::farewell("workstation", 2).as_str())

@@ -18,9 +18,6 @@
 //! - ADR-1403 D7, "The contract": the scenario test proves that the code
 //!   does what the tables say.
 //! - ADR-1201 D4: the console gets its start font back on leaving.
-//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 7 and
-//!   10: the question before quitting offers Save now, Quit and discard
-//!   and Go back, and Ctrl+C stops vtium-config on a question too.
 
 use std::collections::BTreeSet;
 
@@ -267,12 +264,6 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
                 history.to_undo().is_some()
             } else if row.id.starts_with("ctrl-y.") {
                 history.to_redo().is_some()
-            } else if row.id == "ctrl-c.question" {
-                // Ctrl+C stops vtium-config on a question, where the row
-                // still says it cancels; the bar names it on a question
-                // whose Esc cancels, and the question before quitting
-                // names its Esc Go back
-                node != "any.question.quit"
             } else {
                 !CONDITIONAL.contains(&row.id.as_str())
             };

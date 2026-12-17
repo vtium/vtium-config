@@ -149,6 +149,9 @@ pub struct App {
     /// The Save the shell opened for a kept look or for the quit
     /// question, until its screens close.
     after_save: Option<keep::AfterSave>,
+    /// Whether Quit and discard waits for the loop's read of the installed
+    /// files, which goes to it in place of Save.
+    discarding: bool,
 }
 
 impl App {
@@ -181,6 +184,7 @@ impl App {
             handed: None,
             checked: None,
             after_save: None,
+            discarding: false,
         }
     }
 

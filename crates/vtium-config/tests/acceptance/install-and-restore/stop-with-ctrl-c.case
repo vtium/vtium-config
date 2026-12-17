@@ -35,6 +35,8 @@ When
 note vtium-config stops at once and asks nothing.
 Then
 at the stop
+# The runners play the case as a macro, and a macro's run exits 0 when
+# every step passes. A person's Ctrl+C exits 130, as SIGINT does.
 check exited 0
 check draft look plain palette vga
 check draft look plain font-name mono

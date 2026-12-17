@@ -26,9 +26,9 @@
 //!   leaves the key unavailable: the UI spec's rule 2 overrides such a
 //!   row. Save's own screens and the person's editor keep their keys.
 //! - `q` and Ctrl-C quit at once, with nothing asked, where their rows say
-//!   so, and at a question Esc goes back without acting. Ctrl-C at a
-//!   question stops vtium-config at once: the UI spec's rule 10 overrides
-//!   the question's row, which says Ctrl-C cancels.
+//!   so, a question included, and at a question Esc goes back without
+//!   acting. Ctrl-C exits with SIGINT's status, 130, wherever it quits:
+//!   the UI spec's rule 10 treats the key and the signal alike.
 //! - Shrinking the terminal below 80×25 shows the screen below the
 //!   minimum size, under everything but a question.
 //!
@@ -46,12 +46,16 @@
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
 //!   Ctrl+S opens Save's review from any screen, at any time.
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
-//!   Ctrl+C stops vtium-config at once, wherever the person is, a
-//!   question included.
+//!   Ctrl+C and SIGINT stop vtium-config alike.
 
 use std::sync::OnceLock;
 
 use super::tables::{self, TreeNode};
+
+/// The exit status of the TUI that Ctrl-C stops: SIGINT's, 128 and the
+/// signal's number, 2, because the UI spec's rule 10 treats the key and the
+/// signal alike. The walk plays no macro, whose run would exit 0.
+const SIGINT_STATUS: u8 = 130;
 
 /// What the tables say a key does.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -61,8 +65,9 @@ pub enum Expect {
     /// The TUI is on this tab with nothing open after the key, in
     /// whichever of the tab's nodes its highlight calls for.
     InTab(String),
-    /// The TUI leaves, with status 0 where the row says it quits at once.
-    Quits { at_once: bool },
+    /// The TUI leaves, with this exit status where the tables and the UI
+    /// spec decide it.
+    Quits { status: Option<u8> },
     /// The question closes without acting, back to the node under it.
     LeavesQuestion,
     /// Use's countdown ends, back to the node under it.
@@ -173,11 +178,19 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     let means = |start: &str| rows.iter().any(|r| r.means(start));
     match kind {
         "question" if key == "Esc" => return Some(Expect::LeavesQuestion),
-        "question" if key == "Ctrl-C" => return Some(Expect::Quits { at_once: true }),
+        "question" if means("Immediately quits vtium-config") => {
+            return Some(Expect::Quits {
+                status: Some(SIGINT_STATUS),
+            });
+        }
         "question" if rows.iter().any(|r| r.idle()) => return Some(Expect::At(from.to_owned())),
         "question" => return None,
         "use" if key.starts_with("Click") || key.starts_with("Wheel") => return None,
-        "use" if key == "Ctrl-C" => return Some(Expect::Quits { at_once: false }),
+        "use" if key == "Ctrl-C" => {
+            return Some(Expect::Quits {
+                status: Some(SIGINT_STATUS),
+            });
+        }
         "use" if means("Restores the console settings from before Use") => {
             return Some(Expect::LeavesUse);
         }
@@ -185,7 +198,9 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         _ => {}
     }
     if means("Immediately quits vtium-config") {
-        return Some(Expect::Quits { at_once: true });
+        return Some(Expect::Quits {
+            status: Some(SIGINT_STATUS),
+        });
     }
     if key == "q" && means("Quits vtium-config. With changes that are not saved, it asks first") {
         return Some(Expect::QuitsOrAsks);
@@ -194,7 +209,9 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         && (means("Saves the changes")
             || means("Restores the console font and size before quitting"))
     {
-        return Some(Expect::Quits { at_once: false });
+        return Some(Expect::Quits {
+            status: (key == "Ctrl-C").then_some(SIGINT_STATUS),
+        });
     }
     // Ctrl-S opens Save's review from any screen, over a row that leaves
     // the key unavailable there, as on New…'s sheet; a node with a row of
@@ -322,7 +339,7 @@ pub fn agrees(want: &Expect, to: &str, exit: Option<u8>) -> Result<(), String> {
     let ok = match want {
         Expect::At(id) => exit.is_none() && to == id,
         Expect::InTab(tab) => exit.is_none() && kind(to) == "view" && tab_of(to) == *tab,
-        Expect::Quits { at_once } => exit.is_some() && (!at_once || exit == Some(0)),
+        Expect::Quits { status } => exit.is_some() && status.is_none_or(|s| exit == Some(s)),
         Expect::LeavesQuestion => exit.is_none() && kind(to) != "question",
         Expect::LeavesUse => exit.is_none() && to != "any.use",
         Expect::QuitsOrAsks => exit == Some(0) || to == "any.question.quit",
