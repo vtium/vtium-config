@@ -1,0 +1,66 @@
+kind how-do-i
+title How do I change the fonts of a font set?
+intro Edit opens the form of a font set of your own, filled in with the font for each role. Pick another font for a role, and keep the changes. The font set changes in your draft, and Save installs it.
+intro On the command line, `vtium-config edit-frit` gives the font set other fonts.
+see looks/make-a-font-set-from-a-font-for-each-role
+
+Given
+# Two bitmap fonts are installed and active: mono, 8×16, and tall,
+# 16×32. The font set mine is the person's own, and draws mono.
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [look big]
+    font-name = mine
+    [display-group console]
+    vt = 5
+    look = big
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+    ROOT/fonts/tall.bdf
+font fonts/mono.bdf 8x16
+font fonts/tall.bdf 16x32
+frit mine
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Run `vtium-config edit-frit mine bdf:ROOT/fonts/tall.bdf`.
+Then
+at the fonts from the command line
+check command exited 0
+check said shows "The font set mine is changed."
+
+When
+2. Go to the Looks tab.
+3. Highlight mine.
+4. Press e.
+Then
+at the form
+check field "Text font" shows "tall"
+
+When
+5. Set Fallback to mono.
+Then
+at the new font in its role
+check field "Text font" shows "tall"
+check field "Fallback" shows "mono"
+check the screen matches its baseline
+
+When
+6. Choose Keep the changes.
+Then
+at the font set changed
+check screen shows "The font set mine is changed."
+check changes wait to be saved
+
+When
+7. Press Ctrl-S to save.
+8. Press Ctrl-S to save.
+9. Press k on the console to keep the new configuration.
+Then
+at the install
+check no change waits to be saved
