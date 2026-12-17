@@ -69,14 +69,12 @@ flowchart LR
     any_menu_file_manage_typing["any.menu.file.manage.typing"]
     any_history_version["any.history.version"]
     any_history_view["any.history.view"]
-    any_save_settle["any.save.settle"]
     any_menu_file["any.menu.file"]
     any_menu_file_open["any.menu.file.open"]
     any_menu_file_history["any.menu.file.history"]
     any_menu_actions["any.menu.actions"]
     any_problems["any.problems"]
     any_save["any.save"]
-    any_save_changed["any.save.changed"]
     any_save_restart["any.save.restart"]
     any_save_done["any.save.done"]
     any_save_trial["any.save.trial"]
@@ -144,14 +142,12 @@ flowchart LR
     any_menu_file_manage --> any_menu_file_manage_typing
     any_menu_file_history --> any_history_version
     any_history_version --> any_history_view
-    any_save_changed --> any_save_settle
     any --> any_menu_file
     any_menu_file --> any_menu_file_open
     any_menu_file --> any_menu_file_history
     any --> any_menu_actions
     any --> any_problems
     any --> any_save
-    any_save --> any_save_changed
     any_save --> any_save_restart
     any_save --> any_save_done
     any_save --> any_save_trial
@@ -1858,27 +1854,6 @@ A version against the configuration, read-only, as Show changes shows it.
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
-## `any.save.settle`
-
-The lines both you and the change on disk changed, one at a time, each with yours beside the installed file's.
-
-**Open it:** U on the changed-on-disk form, when both changed some of the same lines.
-
-**Leave it:** M or i on the last goes to any.save; Esc cancels the update.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| m | Mine | Keeps your lines here, and goes to the next lines both of you changed. After the last, shows the review with Save. |
-| i | Installed | Keeps the installed file's lines here, and goes to the next. After the last, shows the review with Save. |
-| Esc | Cancel | Cancels the update without changing the configuration. |
-| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
-| Click on a button of the action bar | - | Does what the button's key does. |
-| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
-| Ctrl-Z | - | Unavailable while resolving conflicting edits. |
-| Ctrl-Y | - | Unavailable while resolving conflicting edits. |
-| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-
 ## `any.menu.file`
 
 The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text, Revert to saved, History and Quit, with each item's letter and shortcut.
@@ -2035,31 +2010,6 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
-## `any.save.changed`
-
-Save's review when /etc/vtium/vtium.conf changed on disk after the configuration was opened: that change beside yours, with Update, Overwrite and Revert.
-
-**Open it:** Ctrl-S while the installed file is no longer the draft's base, an installed file exists, and the draft's text is neither its base's nor the installed file's.
-
-**Leave it:** U merges and goes to any.save, or to any.save.settle where both changed the same lines; o goes to any.save to save over the change; r asks any.question.confirm; Esc goes back to the tab.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| u | Update | Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, vtium-config lists those lines one by one, for you to settle with [m] or [i]. |
-| o | Overwrite | Saves yours over the change made on disk. History keeps the file that the save replaces as a snapshot. |
-| r | Revert | Asks for confirmation before reloading the file from disk and discarding your changes. |
-| Esc | Cancel | Cancels without making changes. |
-| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
-| Click on a button of the action bar | - | Does what the button's key does. |
-| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
-| Ctrl-Z | - | Unavailable here. Press [Esc] to cancel, then [Ctrl+Z] to undo. |
-| Ctrl-Y | - | Unavailable here. |
-| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-
 ## `any.save.restart`
 
 Save's question before sudo: whether to restart vtium so that the new file applies now, with what a yes starts and restarts, what a no leaves for the next start, and the VTs vtium-config enables either way.
@@ -2087,11 +2037,11 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 
 **Open it:** Every save, once its privileged step ends: Ctrl-S or Enter on any.save, or y or n on any.save.restart, and after any.save.trial once its trial ends.
 
-**Leave it:** Enter or Esc goes back to the tab, with the done line on its message row.
+**Leave it:** Enter or Esc goes back to the screen where Save opened, with the done line on its message row.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Enter, Esc | Done | Returns to the tab and shows a summary of saved changes. Press [F1] for the full output. |
+| Enter, Esc | Done | Closes Save's last screen, back where you were, and the message row says what the save did. [o] shows everything the save printed. |
 | o | Output | Shows everything the save printed, or the summary alone again. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
@@ -2099,7 +2049,7 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 | Tab | - | Unavailable until you press [Esc] to close the current view. |
 | Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
-| Ctrl-Z | - | Unavailable here. Press [Enter] to return to the tab, then [Ctrl+Z] to undo. |
+| Ctrl-Z | - | Unavailable here. Press [Enter] to go back, then [Ctrl+Z] to undo. |
 | Ctrl-Y | - | Unavailable here. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |

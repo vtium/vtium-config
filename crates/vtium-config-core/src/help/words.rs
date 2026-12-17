@@ -185,10 +185,6 @@ pub const IN_A_LOOK_S_CARD: &str = "in a look's card";
 /// Where a key of Show changes acts, on a card's In the TUI line.
 pub const IN_SHOW_CHANGES: &str = "in Show changes";
 
-/// Where a key of Save's review acts when the installed vtium.conf
-/// changed after the draft was made, on a card's In the TUI line.
-pub const IN_SAVE_S_REVIEW_WHEN_CHANGED: &str = "in Save's review when vtium.conf changed on disk";
-
 /// Where a key of File › Open's submenu acts, on a card's In the TUI line.
 pub const IN_FILE_OPEN: &str = "in File › Open";
 

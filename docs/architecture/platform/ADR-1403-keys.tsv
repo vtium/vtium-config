@@ -215,17 +215,13 @@ ctrl-z.layer	Ctrl-Z	layer	Undoes the last change and identifies it without closi
 ctrl-z.typing	Ctrl-Z	typing	Unavailable while typing. Press [Esc] to discard the text you entered.	supported		ADR-1403 D11	#479	-		-
 ctrl-z.layer.menu	Ctrl-Z	layer:menu	Unavailable while a menu is open. Choose File › Undo.	supported		ADR-1403 D11	#479	-		-
 ctrl-z.layer.save	Ctrl-Z	layer:save	Unavailable during the save review. Press [Esc] to go back, then [Ctrl+Z] to undo.	supported		ADR-1403 D11	#479	-		-
-ctrl-z.layer.save-changed	Ctrl-Z	layer:save-changed	Unavailable here. Press [Esc] to cancel, then [Ctrl+Z] to undo.	supported		ADR-1403 D11	#479	-		-
-ctrl-z.layer.save-settle	Ctrl-Z	layer:save-settle	Unavailable while resolving conflicting edits.	supported		ADR-1403 D11	#479	-		-
 ctrl-z.layer.save-restart	Ctrl-Z	layer:save-restart	Unavailable here. Press [Esc] to return to the review, then [Ctrl+Z] to undo.	supported		ADR-1403 D11	#479	-		-
-ctrl-z.layer.save-done	Ctrl-Z	layer:save-done	Unavailable here. Press [Enter] to return to the tab, then [Ctrl+Z] to undo.	supported		ADR-1403 D11	#479	-		-
+ctrl-z.layer.save-done	Ctrl-Z	layer:save-done	Unavailable here. Press [Enter] to go back, then [Ctrl+Z] to undo.	supported		ADR-1403 D11	#479	-		-
 ctrl-y.view	Ctrl-Y	view	Restores the last undone change and identifies it, or reports that there is nothing to redo.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Redo		-
 ctrl-y.layer	Ctrl-Y	layer	Restores the last undone change and identifies it without closing the current view.	supported		ADR-1403 D11; ADR-1206 D3	#479	Redo		-
 ctrl-y.typing	Ctrl-Y	typing	Unavailable while typing.	supported		ADR-1403 D11	#479	-		-
 ctrl-y.layer.menu	Ctrl-Y	layer:menu	Unavailable while a menu is open. Choose File › Redo.	supported		ADR-1403 D11	#479	-		-
 ctrl-y.layer.save	Ctrl-Y	layer:save	Unavailable during the save review.	supported		ADR-1403 D11	#479	-		-
-ctrl-y.layer.save-changed	Ctrl-Y	layer:save-changed	Unavailable here.	supported		ADR-1403 D11	#479	-		-
-ctrl-y.layer.save-settle	Ctrl-Y	layer:save-settle	Unavailable while resolving conflicting edits.	supported		ADR-1403 D11	#479	-		-
 ctrl-y.layer.save-restart	Ctrl-Y	layer:save-restart	Unavailable here.	supported		ADR-1403 D11	#479	-		-
 ctrl-y.layer.save-done	Ctrl-Y	layer:save-done	Unavailable here.	supported		ADR-1403 D11	#479	-		-
 f1.view	F1	view	Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Help		-
@@ -273,14 +269,11 @@ esc.layer.history-version	Esc	layer:history-version	Closes the sheet. Nothing ch
 w.layer.history-view	w, Click on the checked pair	layer:history-view	Switches between the changes only and the whole file.	supported		ADR-1403 D11	#479	Whole file		-
 scroll.layer.history-view	Up, Down, PgUp, PgDn, Home, End	layer:history-view	Scrolls the changes.	supported		ADR-1403 D11	#479	move		-
 esc.layer.history-view	Esc	layer:history-view	Goes back to the snapshot's sheet.	supported		ADR-1403 D11	#479	Back		-
-m.layer.save-settle	m	layer:save-settle	Keeps your lines here, and goes to the next lines both of you changed. After the last, shows the review with Save.	supported		ADR-1403 D8	#479	Mine		-
-i.layer.save-settle	i	layer:save-settle	Keeps the installed file's lines here, and goes to the next. After the last, shows the review with Save.	supported		ADR-1403 D8	#479	Installed		-
-esc.layer.save-settle	Esc	layer:save-settle	Cancels the update without changing the configuration.	supported		ADR-1403 D8	#479	Cancel		-
 y.layer.save-restart	y	layer:save-restart	Saves. Once Save writes the new file, each vtium that runs and can reload applies the file. vtium starts on the VTs that vtium-config enables. vtium restarts where a changed key waits for a restart, or where the vtium on that VT cannot reload. Sessions do not stop, but each restarted screen loses its scrollback.	supported		ADR-1403 D8; ADR-1201 D5; ADR-1406 D9	#479	Restart		-
 n.layer.save-restart	n	layer:save-restart	Saves without starting or restarting vtium. Running instances that support reloading apply the file immediately. Changes that require a restart take effect the next time vtium starts.	supported		ADR-1403 D8; ADR-1201 D5; ADR-1406 D9	#479	Not now		-
 esc.layer.save-restart	Esc	layer:save-restart	Returns to the review without saving.	supported		ADR-1403 D8	#479	Back		-
 o.layer.save-done	o	layer:save-done	Shows everything the save printed, or the summary alone again.	supported		ADR-1403 D8	#479	Output		-
-enter.layer.save-done	Enter, Esc	layer:save-done	Returns to the tab and shows a summary of saved changes. Press [F1] for the full output.	supported		ADR-1403 D8	#479	Done		-
+enter.layer.save-done	Enter, Esc	layer:save-done	Closes Save's last screen, back where you were, and the message row says what the save did. [o] shows everything the save printed.	supported		ADR-1403 D8	#479	Done		-
 esc.layer.save-trial	Esc, Ctrl-C	layer:save-trial	While the live trial runs, ends the live trial. The vtium on the live trial's VT goes back to the configuration that it ran before, and nothing is saved. Save's last screen then says so, and your changes stay. Once [k] has kept the live trial, does nothing, and vtium-config waits while the save writes the files.	supported		ADR-1401 D12; ADR-1403 D8		-		-
 k.layer.save-trial	k	layer:save-trial	Unavailable here. On the live trial's VT, [k] keeps the live trial once that VT shows the new configuration. The save then writes the files. Any other key on that VT ends the live trial at once, as the end of its 10 seconds does.	supported		ADR-1401 D12; ADR-1403 D8		-		-
 other.layer.save-trial	any other key	layer:save-trial	Unavailable while the save runs. A key meant for the live trial's VT does nothing here.	supported		ADR-1401 D12; ADR-1403 D8		-		-
@@ -318,9 +311,6 @@ w.layer.save	w	layer:save	Shows the whole file, or only the changes again.	suppo
 esc.layer.save	Esc	layer:save	Cancels without making changes.	supported		ADR-1403 D8	#479	Cancel		-
 f.layer.save	f	layer:save	Goes to a font set that names a font that this machine lacks: one that the save installs, or one that a look uses. The font set's form opens with the highlight on the role that names the font. Nothing is saved.	supported	Save's review, where the check finds a font set that lacks a font	ADR-1403 D8, D11		Go to the font set		-
 scroll.layer.save	Up, Down, PgUp, PgDn, Home, End	layer:save	Scrolls the review.	supported		ADR-1403 D8	#479	move		-
-u.layer.save-changed	u	layer:save-changed	Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, vtium-config lists those lines one by one, for you to settle with [m] or [i].	supported		ADR-1403 D8	#479	Update		update
-o.layer.save-changed	o	layer:save-changed	Saves yours over the change made on disk. History keeps the file that the save replaces as a snapshot.	supported		ADR-1403 D8; ADR-1201 D5	#479	Overwrite		install
-r.layer.save-changed	r	layer:save-changed	Asks for confirmation before reloading the file from disk and discarding your changes.	supported		ADR-1403 D8	#479	Revert		revert
 w.layer.changes	w, Click on the checked pair	layer:changes	Switches between the changes only and the whole file.	supported		ADR-1403 D11	#479	Whole file		-
 e.layer.changes	e	layer:changes	Opens the configuration in your editor and checks it when you return.	supported		ADR-1403 D11	#479	Edit as text		edit
 ctrl-s.layer.changes	Ctrl-S	layer:changes	Opens Save's review.	supported		ADR-1403 D11	#479	Save		-

@@ -15,7 +15,9 @@
 //! given the same values. Every link of the key table has its pair here,
 //! or is listed in [`APART`] with the reason it has nothing to compare,
 //! and the test fails on a link that is neither. A pair whose key changes
-//! nothing fails too, since it would prove nothing.
+//! nothing fails too, since it would prove nothing. A link may have a
+//! second pair on a machine of its own, as Save has for a vtium.conf that
+//! changed on disk after the draft was made.
 //!
 //! Beside a link's pair, [`REFUSED`] may list a change that the key and
 //! the command both refuse, such as the removal of a font set of vtium's
@@ -271,10 +273,10 @@ const PAIRS: &[Pair] = &[
         words: &["install"],
     },
     // Save over a file changed on disk installs what vtium-config shows,
-    // as install --overwrite does; the key table names that link on the
-    // row of Overwrite, which no screen offers any more
+    // as install --overwrite does: a second pair of the same link, on a
+    // machine whose vtium.conf changed after the draft was made
     Pair {
-        row: "o.layer.save-changed",
+        row: "ctrl-s.view",
         command: "install",
         seed: &[
             Seed::Run(&["set", "font-size", "14"]),
@@ -548,12 +550,6 @@ const REFUSED: &[Pair] = &[Pair {
     words: &["remove-frit", "cullet-mono"],
 }];
 
-/// Why Update and Revert of Save's screen for a file changed on disk pair
-/// with no command: Save installs what vtium-config shows over that file
-/// and asks nothing, so the screen never shows. The key table keeps their
-/// rows until the record changes.
-const SAVE_OVER_DISK: &str = "Save installs what vtium-config shows over a file changed on disk, and no screen offers Update or Revert";
-
 /// The links whose key and command change nothing, each with the reason,
 /// so the store holds nothing to compare, and the links that this test
 /// cannot play, each with the reason and where they are checked instead.
@@ -578,8 +574,6 @@ const APART: &[(&str, &str, &str)] = &[
         "route.use",
         "the live trial of a route runs on a console through sudo, which the pairs' machine lacks; heads-and-rules/try-a-route-before-adding-it runs the key and the command on the stand-in console",
     ),
-    ("u.layer.save-changed", "update", SAVE_OVER_DISK),
-    ("r.layer.save-changed", "revert", SAVE_OVER_DISK),
     (
         "file.changes",
         "diff",
@@ -1026,7 +1020,7 @@ fn judge(sim: &Sim, check: Tape) -> Result<(), String> {
 
 /// Runs `pair` on two fresh copies; where they differ, why.
 fn compare(pair: &Pair) -> Result<(), String> {
-    let name = format!("{}--{}", pair.row, pair.command);
+    let name = format!("{}--{}", pair.row, pair.words.join("-"));
     let by_key = Home::new(&name, "key");
     let by_command = Home::new(&name, "command");
     by_key.seed(pair.seed);
@@ -1207,9 +1201,10 @@ fn each_key_that_names_a_command_does_what_the_command_does() {
             links.insert((row.id, command));
         }
     }
-    let mut paired: BTreeSet<(&str, &str)> = BTreeSet::new();
-    let apart = APART.iter().map(|(row, command, _)| (*row, *command));
-    for link in PAIRS.iter().map(|p| (p.row, p.command)).chain(apart) {
+    // a link may have more than one pair, each on a machine of its own,
+    // but a link set apart has none
+    let mut paired: BTreeSet<(&str, &str)> = PAIRS.iter().map(|p| (p.row, p.command)).collect();
+    for link in APART.iter().map(|(row, command, _)| (*row, *command)) {
         assert!(paired.insert(link), "{link:?} is paired twice");
     }
     for p in REFUSED {

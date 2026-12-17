@@ -495,7 +495,7 @@ pub fn acted(before: &[String], after: &[String], step: &Step) -> bool {
 }
 
 /// The nodes no state of the walk reaches yet, each with the reason.
-const WAITING: [(&str, &str); 10] = [
+const WAITING: [(&str, &str); 8] = [
     ("flow.card.list", FLOW_LEVELS),
     ("flow.maker.picker", FLOW_LEVELS),
     ("flow.maker.picker.typing", FLOW_LEVELS),
@@ -504,8 +504,6 @@ const WAITING: [(&str, &str); 10] = [
         "the screen map's machine has no resource that a look uses and that can be deactivated",
     ),
     ("any.question.window-ops", ASKED_AS_CONFIRM),
-    ("any.save.changed", CHANGED_ON_DISK),
-    ("any.save.settle", CHANGED_ON_DISK),
     (
         "any.save.trial",
         "the TUI is there only while the loop watches the trial that apply runs on a vtium, and the stand-in privileged step runs no trial",
@@ -525,9 +523,6 @@ const FLOW_LEVELS: &str = "the abstract state does not tell the line of a card o
 
 /// Why a tab's question of its own waits.
 const ASKED_AS_CONFIRM: &str = "vtium-config-core's Request::Ask names no node, so the shell asks every question a tab asks as any.question.confirm, this one included";
-
-/// Why Save's screens for a file changed on disk wait.
-const CHANGED_ON_DISK: &str = "Save installs what vtium-config shows over a file changed on disk and asks nothing about it, so no screen of vtium-config's shows the change on disk; the key table keeps the node until its record changes";
 
 /// Every supported node of the tree is a state the walk reaches, apart
 /// from the two that group others, `tui` and `any`, and the nodes that

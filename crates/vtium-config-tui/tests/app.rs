@@ -510,11 +510,7 @@ fn ctrl_z_layer_menu_and_ctrl_y_layer_menu_do_nothing_in_a_menu() {
 fn ctrl_z_and_ctrl_y_in_save_s_screens_are_the_shell_s_and_do_nothing() {
     for id in [
         "ctrl-z.layer.save",
-        "ctrl-z.layer.save-changed",
-        "ctrl-z.layer.save-settle",
         "ctrl-y.layer.save",
-        "ctrl-y.layer.save-changed",
-        "ctrl-y.layer.save-settle",
         "ctrl-z.typing",
         "ctrl-y.typing",
         "ctrl-z.layer.menu",
