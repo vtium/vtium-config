@@ -394,7 +394,7 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 │ Edit as text…                            │
 ├──────────────────────────────────────────┤
 │ Revert to saved…                         │
-│ History                                › │
+│ History                         Ctrl+R › │
 ├──────────────────────────────────────────┤
 │ Quit                                 q   │
 └──────────────────────────────────────────┘
