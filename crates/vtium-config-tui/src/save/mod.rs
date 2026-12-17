@@ -7,7 +7,8 @@
 //! sheet over the tab: Save's review of what saving changes against the
 //! installed file, with the problems the check reports. Ctrl+S again, or
 //! Enter, saves, and where the check refuses the file asks first the one
-//! question, "Save anyway, with 2 problems?" ([`ask_anyway`]). Where the installed file changed on disk while the
+//! question, "Save anyway, with 2 problems?", with `[p] Problems` and
+//! `[e] Edit as text`. Where the installed file changed on disk while the
 //! person worked, Save asks nothing about it: the review counts against
 //! the file on disk, and the save installs what vtium-config shows in its
 //! place. History keeps the file the save replaces. Where the file on
