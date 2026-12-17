@@ -38,9 +38,48 @@ pub struct Plan {
     pub files: Vec<(String, String)>,
     pub draft: Draft,
     pub devices: Vec<Device>,
+    /// Where the case starts: at the shell, or in vtium-config.
+    pub starts: Start,
     /// The checks at the start, before the first step.
     pub start: Vec<PlanCheck>,
     pub steps: Vec<PlanStep>,
+}
+
+/// Where a case starts. A task done at the shell starts there, with no
+/// vtium-config open. A runner opens vtium-config before the first step
+/// only for a case whose first step is in the TUI, so the step plays on
+/// the screen vtium-config opened on. A later step in the TUI opens
+/// vtium-config where it does not run, as the person would start it
+/// again.
+///
+/// References:
+/// - ADR-1518 D3: the runner reads the screen vtium-config opened on
+///   before the first step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Start {
+    /// At the shell: the first step runs a command or restarts vtium.
+    Shell,
+    /// In vtium-config, open on its first screen: the first step presses
+    /// a key or plays a macro line.
+    Tui,
+}
+
+impl Start {
+    /// Where a case whose first step does `first` starts.
+    fn of(first: Option<&Action>) -> Start {
+        match first {
+            Some(Action::Offered { .. } | Action::Macro(_)) => Start::Tui,
+            _ => Start::Shell,
+        }
+    }
+
+    /// The word the plan writes for it: `shell` or `tui`.
+    pub fn word(self) -> &'static str {
+        match self {
+            Start::Shell => "shell",
+            Start::Tui => "tui",
+        }
+    }
 }
 
 /// One step of a plan.
@@ -264,6 +303,7 @@ impl Plan {
                 check: Check::Unchanged,
             });
         }
+        let starts = Start::of(steps.first().and_then(|s| s.actions.first()));
         Ok(Plan {
             case: name.clone(),
             kind: case.kind,
@@ -274,6 +314,7 @@ impl Plan {
             files,
             draft,
             devices: case.devices.clone(),
+            starts,
             start,
             steps,
         })
@@ -298,6 +339,7 @@ impl Plan {
             &format!("{}x{}", self.terminal.0, self.terminal.1),
         ]);
         row(&["head", &self.head]);
+        row(&["starts", self.starts.word()]);
         for (path, _) in &self.files {
             row(&["file", path]);
         }

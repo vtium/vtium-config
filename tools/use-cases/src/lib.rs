@@ -60,6 +60,6 @@ pub use case::{CARD, Case, Device, Draft, Entry, Kind, Line, MACRO_FOLDERS, NO_P
 pub use check::{Check, Fact, FileCheck, Section, Which};
 pub use guest::{Unmapped, on_guest};
 pub use judge::{Files, judge, unchanged};
-pub use plan::{Action, Plan, PlanCheck, PlanStep, Root};
+pub use plan::{Action, Plan, PlanCheck, PlanStep, Root, Start};
 pub use reads::judge_screen;
 pub use step::Step;

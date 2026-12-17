@@ -18,9 +18,8 @@ frit mono
     source=bdf:ROOT/fonts/mono.bdf
 
 When
-1. Press q to quit.
-2. Run `vtium-config look add big`.
-3. Run `vtium-config look set big --frit mono --size 24`.
+1. Run `vtium-config look add big`.
+2. Run `vtium-config look set big --frit mono --size 24`.
 Then
 at the look is made
 check draft look big font-name mono

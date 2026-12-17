@@ -37,9 +37,14 @@
 //! A `Press` step that names a label checks the label before the key:
 //! the runner reads the latest screen the player wrote, and plays the key
 //! only when the screen's words hold `[KEY] Label`. Otherwise the step
-//! fails, naming the key and the label. Where vtium-config does not run,
-//! the runner starts it first, so the screen it reads is the one
-//! vtium-config opened on.
+//! fails, naming the key and the label.
+//!
+//! A case starts where its plan says. A task done at the shell starts
+//! there, with no vtium-config open, and its first step runs at the
+//! shell. A case whose first step is in the TUI starts with vtium-config
+//! open on its first screen, after the checks at the start, so a label
+//! check of the first step reads the screen vtium-config opened on. A
+//! later step in the TUI starts vtium-config again where it does not run.
 //!
 //! After each macro line, the runner waits for the step's file that the
 //! player writes once the TUI rests, then for the console to read every
@@ -95,7 +100,7 @@ use std::time::Duration;
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{Winsize, tcsetwinsize};
 use vtium_use_cases::baselines::{self, Judged, Store};
-use vtium_use_cases::{Action, Case, Check, Device, Files, Plan, PlanCheck, Root};
+use vtium_use_cases::{Action, Case, Check, Device, Files, Plan, PlanCheck, Root, Start};
 
 use crate::sim::Console;
 
@@ -1574,6 +1579,10 @@ fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
         run.check(&check.check)
             .map_err(|why| run.failed(check, "the start", &why))?;
     }
+    if plan.starts == Start::Tui {
+        run.running()
+            .map_err(|why| format!("{}: vtium-config does not open: {why}", plan.case))?;
+    }
     for (n, step) in plan.steps.iter().enumerate() {
         run.step = step.number;
         let named = format!("step {} {:?}", step.number, step.sentence);
@@ -1959,8 +1968,9 @@ fn a_screen_check_compares_the_whole_screen_with_its_baseline() {
 }
 
 /// A `Press` step that names a label plays its key only when the screen
-/// offers the key with that label. A case may start with one, since the
-/// runner reads the screen vtium-config opened on; a label the screen
+/// offers the key with that label. A case may start with one, since a
+/// case whose first step is in the TUI starts with vtium-config open on
+/// its first screen, which the runner reads; a label the screen
 /// lacks fails the step at its line, naming the key and the label, and
 /// the key is not pressed.
 #[test]
@@ -2082,6 +2092,18 @@ fn a_command_s_exit_status_is_checked() {
     )
     .expect_err("no command ran");
     assert!(e.contains("the case has run no command"), "{e}");
+}
+
+/// A task done at the shell starts there: its first step runs a command
+/// with no vtium-config open. A later step in the TUI opens vtium-config
+/// where it does not run.
+#[test]
+fn a_task_at_the_shell_starts_with_no_vtium_config_open() {
+    own(
+        "at-the-shell",
+        "When\n1. Run `vtium-config --version`.\nThen\ncheck command exited 0\nWhen\n2. Go to the Looks tab.\nThen\ncheck screen shows \"Font sets\"\n",
+    )
+    .unwrap_or_else(|e| panic!("the command runs at the shell: {e}"));
 }
 
 /// A step that plays a macro by a name no folder holds fails the case at

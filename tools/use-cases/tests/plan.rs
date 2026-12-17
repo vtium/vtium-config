@@ -383,6 +383,7 @@ fn a_plan_writes_its_steps_its_machine_and_its_draft() {
         "title\tCheck if it works.",
         "terminal\t100x30",
         "head\tconsole",
+        "starts\ttui",
         "file\t/etc/vtium/vtium.conf",
         "file\t/etc/vtium/batch.conf",
         "file\t/etc/vtium/fonts/mono.vtfrit",
@@ -416,6 +417,39 @@ fn a_plan_writes_its_steps_its_machine_and_its_draft() {
         draft.starts_with("version = 1\nfont-name = mono\n"),
         "{draft}"
     );
+}
+
+/// A task done at the shell starts there. vtium-config is open before
+/// the first step only for a case whose first step is in the TUI, and
+/// the plan says which, so every runner starts the case in one place.
+#[test]
+fn a_case_starts_where_its_first_step_is() {
+    for (n, (body, starts)) in [
+        (
+            "When\n1. Run `vtium-config look add big`.\n2. Go to the Looks tab.\n",
+            "shell",
+        ),
+        (
+            "When\n1. Restart vtium.\n2. Go to the Looks tab.\n",
+            "shell",
+        ),
+        (
+            "When\n1. Go to the Looks tab.\n2. Press q to quit.\n3. Run `vtium-config install`.\n",
+            "tui",
+        ),
+        ("When\n1. Press Ctrl-S to save.\n", "tui"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let p = plan("how-do-i", body);
+        assert_eq!(p.starts.word(), starts, "{body}");
+        let dir = scratch(&format!("starts-{n}"));
+        p.write(&dir).expect("the plan's files");
+        let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+        let records: Vec<&str> = tsv.lines().filter(|l| l.starts_with("starts\t")).collect();
+        assert_eq!(records, [format!("starts\t{starts}")], "{body}\n{tsv}");
+    }
 }
 
 #[test]
