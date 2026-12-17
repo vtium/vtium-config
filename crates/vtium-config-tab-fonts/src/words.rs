@@ -552,10 +552,10 @@ pub fn filter_facts(found: usize, waiting: usize) -> Vec<String> {
     out
 }
 
-/// What a filter other than All fonts leaves out, which the facts beside
+/// What a filter other than File types leaves out, which the facts beside
 /// the filter line wrap to their width.
 pub const FILTER_LEAVES_OUT: &str =
-    "A filter other than All fonts leaves out each font the font helper has not described.";
+    "A filter other than File types leaves out each font the font helper has not described.";
 
 /// The list's line when the scan found no font.
 pub const EMPTY: &str = "No font files found in the configured search folders.";

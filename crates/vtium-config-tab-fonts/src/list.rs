@@ -18,7 +18,7 @@
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   the list's first item, Activate needed fonts with its count.
 //! - ADR-1205 D2: the tree's levels, and each family's styles and mark.
-//! - ADR-1205 D3: the filters, and that only All fonts keeps a font the
+//! - ADR-1205 D3: the filters, and that only File types, all fonts by file type, keeps a font the
 //!   font helper has not described.
 
 use std::collections::BTreeSet;
