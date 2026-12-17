@@ -255,6 +255,15 @@ pub fn nowhere_to_choose(label: &str) -> String {
     )
 }
 
+/// Why `Choose … For` failed: the viewer shows no line that begins with
+/// `field`, and moving the highlight to each end of the viewer's list did
+/// not bring one into sight.
+pub fn nowhere_to_set(field: &str) -> String {
+    format!(
+        "no line of the viewer begins with {field:?}, with the highlight moved to either end of the list."
+    )
+}
+
 /// Why `Click` or `Choose` failed: `n` keys moved the highlight through
 /// the viewer's list without reaching either end of it, and no line or
 /// box brought into sight on the way began with `label`.

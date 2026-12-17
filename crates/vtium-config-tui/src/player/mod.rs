@@ -552,6 +552,15 @@ impl Player {
                     Ok(Turn::Done) => continue,
                     Err(why) => return self.fail(app, line, &current, &why),
                 },
+                Some(Work::Again(again)) => match again.begin(app) {
+                    Ok(work) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
                 Some(Work::Erase(mut erase)) => match erase.next(app) {
                     Ok(Some(press)) => {
                         self.work.push_front(Work::Erase(erase));
