@@ -59,7 +59,7 @@ flowchart LR
     any_question_window_ops["any.question.window-ops"]
     any_question_quit["any.question.quit"]
     any_question_anyway["any.question.anyway"]
-    any_question_anyway_problems["any.question.anyway.problems"]
+    any_problems_anyway["any.problems.anyway"]
     any_use["any.use"]
     any_too_small["any.too-small"]
     any_about["any.about"]
@@ -133,7 +133,7 @@ flowchart LR
     any --> any_question_window_ops
     any --> any_question_quit
     any --> any_question_anyway
-    any_question_anyway --> any_question_anyway_problems
+    any_question_anyway --> any_problems_anyway
     any --> any_use
     any --> any_too_small
     any --> any_about
@@ -1848,7 +1848,7 @@ The one question before Save saves a configuration that the check finds problems
 
 **Open it:** Ctrl-S on any.save where vtium check-config refuses the file, or the editor of any.editor exits and the check finds problems.
 
-**Leave it:** P opens any.question.anyway.problems under the question, and Esc there asks the question again; e goes to any.editor, which checks the file again; y saves anyway, through any.save.restart where Save asks it; Esc goes back without saving, and Ctrl-C quits at once; every other key does nothing.
+**Leave it:** P opens any.problems.anyway under the question, and Esc there asks the question again; e goes to any.editor, which checks the file again; y saves anyway, through any.save.restart where Save asks it; Esc goes back without saving, and Ctrl-C quits at once; every other key does nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1863,7 +1863,7 @@ The one question before Save saves a configuration that the check finds problems
 | any other key | - | Unavailable until you answer or cancel the prompt. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 
-## `any.question.anyway.problems`
+## `any.problems.anyway`
 
 The Problems list that [p] opens under Save anyway's question: every problem the check finds, as the Problems screen lists them, with the question on the message row.
 
