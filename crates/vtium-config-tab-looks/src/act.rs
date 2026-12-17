@@ -251,9 +251,9 @@ pub(crate) fn found(action: &Action) -> Option<usize> {
 
 /// Find's Enter on an item: the item is highlighted in the list, with
 /// nothing open over it, the filter cleared and the section that holds
-/// it open, so the item shows. A form,
-/// a color scheme's screens or a name being typed close as Esc closes
-/// them, so none of them reads Find's Enter as its own.
+/// it open, so the item shows. A form, a color scheme's screens or a name
+/// being typed close as Esc closes them, so none of them reads Find's
+/// Enter as its own.
 pub(crate) fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
     if at < list::items(shared).len() {
         tab.form = None;

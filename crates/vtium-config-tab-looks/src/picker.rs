@@ -76,6 +76,11 @@ pub struct Picker {
     pub installed: Rc<Installed>,
     /// The kbd console font the typed name names, where one does.
     kbd: Option<Family>,
+    /// The places among the installed families of those listed for the
+    /// typed name, in order, worked out once each time the name changes.
+    order: Vec<usize>,
+    /// Whether a family's name holds the typed name.
+    held: bool,
 }
 
 /// What a key did to the picker.
@@ -113,6 +118,10 @@ fn score(key: &str, family: &Family) -> Option<usize> {
                 Some(1)
             } else if k.contains(key) {
                 Some(2)
+            } else if k.chars().count().abs_diff(key.chars().count()) > most {
+                // the letters that differ are at least the difference in
+                // length
+                None
             } else {
                 let d = distance(key, k);
                 (d <= most).then(|| d.saturating_add(3))
@@ -205,22 +214,28 @@ impl Picker {
     /// The picker with nothing typed, over the installed fonts
     /// `installed`.
     pub fn open(installed: Rc<Installed>) -> Picker {
+        let order = (0..installed.families.len()).collect();
         Picker {
             typed: String::new(),
             highlight: 0,
             top: 0,
             installed,
             kbd: None,
+            order,
+            held: true,
         }
     }
 
     /// The fonts the picker lists for what is typed, in order, and whether
     /// a name holds what is typed.
     pub fn listed(&self) -> (Vec<&Family>, bool) {
-        let (at, held) = ranked(&self.typed, &self.installed.families);
         let mut out: Vec<&Family> = self.kbd.iter().collect();
-        out.extend(at.iter().filter_map(|i| self.installed.families.get(*i)));
-        (out, held || self.kbd.is_some())
+        out.extend(
+            self.order
+                .iter()
+                .filter_map(|i| self.installed.families.get(*i)),
+        );
+        (out, self.held || self.kbd.is_some())
     }
 
     /// The highlighted font.
@@ -280,19 +295,31 @@ impl Picker {
         Outcome::Moved
     }
 
-    /// After the typed name changed: the highlight goes back to the
-    /// closest font, and the kbd console font of that name is looked for.
+    /// After the typed name changed: the fonts are ranked for it again,
+    /// the highlight goes back to the closest font, and the kbd console
+    /// font of that name is looked for in kbd's folders, as a `font:`
+    /// source finds one.
     fn retyped(&mut self, shared: &Shared) {
         self.highlight = 0;
         self.top = 0;
+        (self.order, self.held) = ranked(&self.typed, &self.installed.families);
         let typed = self.typed.trim();
-        self.kbd = if typed.is_empty() {
-            None
-        } else {
-            match with_pick(shared, &self.installed.files, |p| p.resolve(typed)) {
-                Resolved::One(f) if f.kbd => Some(f),
-                _ => None,
-            }
+        let dirs = shared
+            .fonts
+            .reads()
+            .map(|r| r.kbd_dirs.as_slice())
+            .unwrap_or_default();
+        let kbd = |name: &str| {
+            vtium_font_helper::sources::find(
+                name,
+                dirs,
+                "consolefonts",
+                &vtium_font_helper::sources::FONT_SUFFIXES,
+            )
+        };
+        self.kbd = match fontpick::names::resolve(typed, &[], &kbd) {
+            Resolved::One(f) if !typed.is_empty() && f.kbd => Some(f),
+            _ => None,
         };
     }
 }

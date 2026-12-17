@@ -129,9 +129,11 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
     let (items, rows, offset) = list_rows(tab, shared, area);
     let used = shared.fonts.used();
     let text = shared.document().text();
+    let console = list::console_look(shared);
     let marks = |name: &str| {
-        list::look(text, name)
-            .and_then(|look| list::look_mark(shared, &look, missing::mark(used, name)))
+        list::look(text, name).and_then(|look| {
+            list::look_mark(shared, &look, console.as_deref(), missing::mark(used, name))
+        })
     };
     let details = |name: &str| {
         list::look(text, name).map_or_else(String::new, |look| {

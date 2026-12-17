@@ -96,23 +96,33 @@ pub fn partial(shared: &Shared, look: &Look) -> Vec<String> {
 
 /// The look this console draws: the look of the display group that
 /// vtium-config runs in, as Use finds that group, `None` where no group
-/// is known to be the console's.
+/// is known to be the console's. The configuration is read once.
 pub fn console_look(shared: &Shared) -> Option<String> {
     let head = vtium_config_core::using::console_head(shared)?;
     let text = shared.document().text();
-    looks(text)
+    let config = vtium_settings::sections(text.as_bytes())
+        .map_or_else(vtium_settings::Config::builtin, |r| r.parsed.config);
+    let run = vtium_config_core::ops::heads_run(text)
         .into_iter()
-        .map(|l| l.name)
-        .find(|name| users(text, name).contains(&head))
+        .find(|h| h.name == head)?;
+    Some(match config.drawn(&run) {
+        vtium_settings::Drawn::Builtin { look, .. } => look.name().to_owned(),
+        vtium_settings::Drawn::Written(l) => l.name.clone(),
+    })
 }
 
-/// The words beside a look in the list: that this console draws it; that
-/// it is built in, and whether a section adjusts it; the mark of a
-/// partial stack; and `fonts`, the mark of its fonts that are not all
-/// active.
-pub fn look_mark(shared: &Shared, look: &Look, fonts: Option<String>) -> Option<String> {
+/// The words beside a look in the list: that this console draws it,
+/// where `console` names it; that it is built in, and whether a section
+/// adjusts it; the mark of a partial stack; and `fonts`, the mark of its
+/// fonts that are not all active.
+pub fn look_mark(
+    shared: &Shared,
+    look: &Look,
+    console: Option<&str>,
+    fonts: Option<String>,
+) -> Option<String> {
     let mut parts = Vec::new();
-    if console_look(shared).as_deref() == Some(look.name.as_str()) {
+    if console == Some(look.name.as_str()) {
         parts.push(words::THIS_CONSOLE.to_owned());
     }
     match (look.builtin, look.section) {

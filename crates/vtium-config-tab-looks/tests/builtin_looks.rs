@@ -399,7 +399,7 @@ fn the_partial_mark_and_advice_name_every_cjk_layer_no_unifont_follows() {
         let shared = stacked(layers);
         // the list's column may cut the mark short, so read it whole
         let big = list::look(shared.document().text(), "big").unwrap_or_default();
-        let mark = list::look_mark(&shared, &big, None).unwrap_or_default();
+        let mark = list::look_mark(&shared, &big, None, None).unwrap_or_default();
         assert_eq!(mark, words::partial_mark(&partial), "{layers}");
         let mut tab = on_look(&shared, "big");
         act(&mut tab, &shared, "down.view");

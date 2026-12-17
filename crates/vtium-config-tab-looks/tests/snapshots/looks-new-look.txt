@@ -2,18 +2,18 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  new-look                                                                                           
-   Used by        no display group                                                                  
+   Used by        no display group  [u] Use on this console                                         
    Name           new-look                                                                          
-   Font set       none, from vtium.conf                                                             
+   Font           none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
    Effects        No filter                                                                         
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
-   Smallest cell  any                                                                               
- Save applies a new size to the consoles at once.                                                   
-   Fonts          ● all active                                                                      
- Fonts by role                                                                                      
-   This font set lists no font files that vtium-config can check.                                   
+   ▸ More details                                                                                   
+ Save gives the consoles a new size at once.                                                        
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -43,7 +43,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -64,18 +64,18 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  new-look                                                                       
-   Used by        no display group                                              
+   Used by        no display group  [u] Use on this console                     
    Name           new-look                                                      
-   Font set       none, from vtium.conf                                         
+   Font           none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
    Effects        No filter                                                     
-   Pointer theme  vtium's own pictures, from vtium.conf                         
-   Smallest cell  any                                                           
- Save applies a new size to the consoles at once.                               
-   Fonts          ● all active                                                  
- Fonts by role                                                                  
-   This font set lists no font files that vtium-config can check.               
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+                                                                                
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -100,7 +100,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -116,18 +116,18 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  new-look                                                                                           
-   Used by        no display group                                                                  
+   Used by        no display group  [u] Use on this console                                         
    Name           new-look                                                                          
-   Font set       none, from vtium.conf                                                             
+   Font           none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
    Effects        No filter                                                                         
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
-   Smallest cell  any                                                                               
- Save applies a new size to the consoles at once.                                                   
-   Fonts          ● all active                                                                      
- Fonts by role                                                                                      
-   This font set lists no font files that vtium-config can check.                                   
+   ▸ More details                                                                                   
+ Save gives the consoles a new size at once.                                                        
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -157,7 +157,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -178,18 +178,18 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  new-look                                                                       
-   Used by        no display group                                              
+   Used by        no display group  [u] Use on this console                     
    Name           new-look                                                      
-   Font set       none, from vtium.conf                                         
+   Font           none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
    Effects        No filter                                                     
-   Pointer theme  vtium's own pictures, from vtium.conf                         
-   Smallest cell  any                                                           
- Save applies a new size to the consoles at once.                               
-   Fonts          ● all active                                                  
- Fonts by role                                                                  
-   This font set lists no font files that vtium-config can check.               
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+                                                                                
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -214,7 +214,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
