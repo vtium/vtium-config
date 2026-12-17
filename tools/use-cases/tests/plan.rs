@@ -452,6 +452,61 @@ fn a_case_starts_where_its_first_step_is() {
     }
 }
 
+/// A program's request for a grid and an edit in another editor each
+/// have a record of their own. The edit names the installed vtium.conf by
+/// its full path, and its text, with ROOT replaced, goes in `edits/N`,
+/// since a record holds no line break.
+#[test]
+fn a_plan_writes_a_program_s_grid_and_an_edit_in_another_editor() {
+    let p = plan(
+        "how-do-i",
+        "When\n1. Go to the Looks tab.\n2. Edit vtium.conf in another editor.\n    version = 1\n    font-name = ROOT/fonts/mono.bdf\n3. A program asks for a grid of 100x40.\n",
+    );
+    let actions: Vec<Vec<Action>> = p.steps.iter().map(|s| s.actions.clone()).collect();
+    assert_eq!(
+        actions[1..],
+        [
+            vec![Action::Edit {
+                path: "/etc/vtium/vtium.conf".to_owned(),
+                text: "version = 1\nfont-name = /usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\n"
+                    .to_owned()
+            }],
+            vec![Action::Grid {
+                cols: 100,
+                rows: 40
+            }],
+        ]
+    );
+    let dir = scratch("grid-and-edit");
+    p.write(&dir).expect("the plan's files");
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+    let records: Vec<&str> = tsv
+        .lines()
+        .filter(|l| l.starts_with("edit\t") || l.starts_with("grid\t"))
+        .collect();
+    assert_eq!(
+        records,
+        ["edit\t2\t/etc/vtium/vtium.conf", "grid\t3\t100x40"],
+        "{tsv}"
+    );
+    let text = std::fs::read_to_string(dir.join("edits/2")).expect("the edit's text");
+    assert_eq!(
+        text,
+        "version = 1\nfont-name = /usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf\n"
+    );
+    // a plan written again leaves no edit of the plan before
+    let q = plan("how-do-i", "When\n1. Go to the Looks tab.\n");
+    q.write(&dir).expect("the plan's files");
+    assert!(!dir.join("edits").exists());
+    // a case that starts with either starts at the shell
+    for body in [
+        "When\n1. A program asks for a grid of 80x24.\n",
+        "When\n1. Edit vtium.conf in another editor.\n    version = 1\n",
+    ] {
+        assert_eq!(plan("how-do-i", body).starts.word(), "shell", "{body}");
+    }
+}
+
 #[test]
 fn a_plan_whose_draft_starts_from_the_installed_file_writes_no_draft() {
     let text = "kind how-do-i\ntitle How do I go?\nwaits-for the fix of the grid\nGiven\nfile etc/vtium.conf\n    version = 1\nWhen\n1. Press q.\n";

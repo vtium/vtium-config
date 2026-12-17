@@ -21,8 +21,18 @@ When
 1. Go to the Looks tab.
 2. Choose plain.
 3. Set Color scheme to vga.
-4. Add the line "font-size = 30" to vtium.conf in another editor.
-note The other editor saves vtium.conf while vtium-config holds the change to plain.
+4. Edit vtium.conf in another editor.
+    version = 1
+    font-name = vtium-builtin
+    font-size = 30
+    [look plain]
+    palette = legacy
+    [display-group console]
+    vt = 5
+    look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+note The other editor adds the line font-size = 30 and saves vtium.conf, while vtium-config holds the change to plain.
 5. Press Ctrl-S to save.
 Then
 at the review

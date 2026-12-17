@@ -324,12 +324,14 @@ impl Case {
             lines: Vec::new(),
             macros: Vec::new(),
         };
-        // the block an indented line belongs to: a file's text, or the
-        // draft's
+        // the block an indented line belongs to: a file's text, the
+        // draft's, or the new text of an edit in another editor, by the
+        // index of its step's line
         enum Block {
             None,
             File(usize),
             Draft,
+            Edit(usize),
         }
         let mut block = Block::None;
         let mut kind = None;
@@ -351,10 +353,17 @@ impl Case {
                         Draft::Text(t) => Some(t),
                         Draft::FromInstalled => None,
                     },
+                    Block::Edit(i) => match case.lines.get_mut(i).map(|l| &mut l.entry) {
+                        Some(Entry::Step {
+                            step: Step::Edit(t),
+                            ..
+                        }) => Some(t),
+                        _ => None,
+                    },
                     Block::None => None,
                 };
                 let text = text.ok_or_else(|| {
-                    fail("an indented line belongs under a file, frit or draft line")
+                    fail("an indented line belongs under a file, frit or draft line, or an edit in another editor")
                 })?;
                 text.push_str(body);
                 text.push('\n');
@@ -403,6 +412,9 @@ impl Case {
                 }
                 let sentence = sentence.trim();
                 let step = Step::parse(sentence).map_err(|e| fail(&e))?;
+                if matches!(step, Step::Edit(_)) {
+                    block = Block::Edit(case.lines.len());
+                }
                 case.lines.push(Line {
                     number: n,
                     entry: Entry::Step {
@@ -526,6 +538,17 @@ impl Case {
         }
         if part == Part::When && when.1 == 0 {
             return Err(format!("{name}:{}: a When holds a numbered step", when.0));
+        }
+        // an edit in another editor saves a file, so it needs its text
+        if let Some(edit) = case
+            .lines
+            .iter()
+            .find(|l| matches!(&l.entry, Entry::Step { step: Step::Edit(t), .. } if t.is_empty()))
+        {
+            return Err(format!(
+                "{name}:{}: an edit in another editor holds vtium.conf's new text, indented below it",
+                edit.number
+            ));
         }
         Ok(case)
     }

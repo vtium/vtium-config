@@ -33,6 +33,11 @@
 //!   plan, which the runner plays as it plays any macro line.
 //! - A restart of vtium is the stand-in console's restart, which reads
 //!   the installed vtium.conf again.
+//! - A program's request for a grid is XTWINOPS 8 written on the
+//!   console's pty, which the stand-in console grants or refuses.
+//! - An edit of vtium.conf in another editor writes the machine's
+//!   installed vtium.conf with the step's text, while vtium-config runs
+//!   on with what it shows.
 //!
 //! A `Press` step that names a label checks the label before the key:
 //! the runner reads the latest screen the player wrote, and plays the key
@@ -1200,11 +1205,30 @@ impl Run<'_> {
                 self.command = Some((command.clone(), out.status.code().unwrap_or(-1)));
             }
             Action::Restart => self.pty.with(Console::restart),
+            Action::Grid { cols, rows } => self.grid(*cols, *rows)?,
+            Action::Edit { path, text } => self.edit(path, text),
             Action::Trial => self.trial()?,
             Action::Console(key) => self.control.press(key)?,
         }
         self.pty.drained();
         Ok(())
+    }
+
+    /// A program on the console asks for a grid of `cols` by `rows`: it
+    /// writes XTWINOPS 8, `CSI 8 ; ROWS ; COLS t`, on the console's pty,
+    /// as any program of the session writes to its terminal, and the
+    /// console grants it or refuses it by its own rules.
+    fn grid(&mut self, cols: u16, rows: u16) -> Result<(), String> {
+        (&self.pty.slave)
+            .write_all(format!("\x1b[8;{rows};{cols}t").as_bytes())
+            .map_err(|e| format!("the program's request for a grid: {e}"))
+    }
+
+    /// Another editor saves the installed vtium.conf at `path` with
+    /// `text`, as the person who owns the machine's files, while
+    /// vtium-config goes on with what it shows.
+    fn edit(&mut self, path: &str, text: &str) {
+        self.m.write(path, text);
     }
 
     /// vtium-config, started for a live run where it does not run.
