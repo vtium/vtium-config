@@ -57,7 +57,7 @@ fn plan_writes_a_plan_for_every_case() {
         [
             "macro\t1\tAlt+N",
             "macro\t1\tExpect At fonts",
-            "macro\t1\tChoose \"All fonts by file type\" For \"Show\"",
+            "macro\t1\tChoose \"File types\" For \"Show\"",
             "macro\t1\tClick \"vtium-builtin\"",
             "macro\t1\tSpace",
             "macro\t1\tExpect At fonts",

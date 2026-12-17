@@ -8,7 +8,7 @@
 # plays this macro and checks what Space did.
 Alt+N
 Expect At fonts
-Choose 'All fonts by file type' For "Show"
+Choose 'File types' For "Show"
 Click "vtium-builtin"
 Space
 Expect At fonts
