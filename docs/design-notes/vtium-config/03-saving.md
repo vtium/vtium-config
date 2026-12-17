@@ -292,7 +292,7 @@ With nothing changed since the save, File's items that act on changes are greyed
 │ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ AT Translated Set 2 k… │
 │ Redo · nothing to redo              Ctrl+Y   │very VT      │  ┆        │ id 0001:0001           │
 ├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
-│ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
+│ Save…                               Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
 │ Show changes · none                          │
 │ Problems                             Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
 │ Edit as text…                                │             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │

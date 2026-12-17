@@ -519,12 +519,13 @@ fn q_with_unsaved_changes_asks_and_q_with_none_quits_at_once() {
     let document = app.shared().document();
     let installed =
         vtium_config_tui::player::scratch::would_install(document.installed(), document.content());
-    app.event(Event::Save(Came::Saved(Ok(Saved::done(
+    // a save with nothing more to say shows no last screen, so
+    // vtium-config quits once it has gone through
+    let quit = app.event(Event::Save(Came::Saved(Ok(Saved::done(
         installed,
         String::new(),
     )))));
-    assert_eq!(app.leaving(), None, "the last screen shows first");
-    assert_eq!(press(&mut app, plain(Code::Enter)), [Effect::Exit(0)]);
+    assert_eq!(quit, [Effect::Exit(0)]);
     // s, then Esc on Save's review: vtium-config stays
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char('q'));

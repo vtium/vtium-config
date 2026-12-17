@@ -256,6 +256,12 @@ impl Nav {
         if kind == Kind::Menu {
             return self.menu_key(key, node, here);
         }
+        // Ctrl+S opens Save's review from every tab, level and sheet that
+        // has no row of its own for it, before the sheet, card or form
+        // there sees the key
+        if *key == Key::ctrl('s') && levels::saves_from(node) {
+            return self.row(levels::SAVE, key, here);
+        }
         if let Some(step) = self.sheet_key(key, node) {
             return step;
         }

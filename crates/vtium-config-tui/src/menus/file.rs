@@ -67,7 +67,7 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         stepping(undo_item, "ctrl-z.view"),
         stepping(redo_item, "ctrl-y.view"),
         Line::Separator,
-        save_item(cx),
+        save_item(),
         acting(
             unless(Item::new(words::SHOW_CHANGES).letter('c'), NO_CHANGES),
             crate::changes::OPEN,
@@ -100,21 +100,17 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
     ]
 }
 
-/// Save…, greyed out with "nothing to save" while the document has no
-/// change that is not saved.
+/// Save…, which opens Save's review whether or not anything changed since
+/// the last save.
 ///
 /// References:
-/// - ADR-1403 D11, "The menus": an item with nothing to act on is greyed
-///   out with its reason.
-fn save_item(cx: &Context<'_>) -> Line {
-    let mut choice = Choice::acting(
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2: Save
+///   opens from any screen, even with nothing changed.
+fn save_item() -> Line {
+    Line::Choice(Choice::acting(
         Item::new("Save…").letter('s').shortcut("Ctrl+S"),
         "ctrl-s.view",
-    );
-    if cx.shared.document().count() == 0 {
-        choice.item = choice.item.greyed(words::NOTHING_TO_SAVE);
-    }
-    Line::Choice(choice)
+    ))
 }
 
 /// File › Open's lines: each configuration, the open one marked, and

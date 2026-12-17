@@ -62,7 +62,8 @@ fn update_brings_in_a_change_that_does_not_touch_the_persons_lines() {
     let Disk::Changed(changed) = on_disk(&docs, Some(ON_DISK)) else {
         panic!("the file changed on disk");
     };
-    let installed_change = changed.installed_change().expect("the base's text is kept");
+    let base = changed.base.as_deref().expect("the base's text is kept");
+    let installed_change = diff(base, &changed.installed);
     assert_eq!(
         installed_change
             .hunks
@@ -74,7 +75,10 @@ fn update_brings_in_a_change_that_does_not_touch_the_persons_lines() {
         ["osd=full", "osd=minimal"]
     );
     let merged = changed.merge().expect("a base to merge from");
-    assert!(!merged.touches(), "the two changes touch different lines");
+    assert!(
+        merged.both().next().is_none(),
+        "the two changes touch different lines"
+    );
     let change = update(&merged, ON_DISK).expect("nothing to settle");
     assert_eq!(change.name, said::UPDATE);
     docs.change(change).expect("updated");
@@ -105,7 +109,7 @@ fn lines_both_sides_changed_wait_for_the_person_to_settle_them() {
             panic!("the file changed on disk");
         };
         let mut merged = changed.merge().expect("a base to merge from");
-        assert!(merged.touches());
+        assert!(merged.both().next().is_some());
         assert_eq!(merged.settled(), (1, 0));
         let place = merged.both().next().expect("one place").clone();
         assert_eq!(
@@ -205,7 +209,7 @@ fn a_draft_with_only_its_bases_hash_finds_the_text_in_the_installed_history() {
         panic!("the file changed on disk");
     };
     assert_eq!(changed.merge().err(), Some(said::NO_BASE_TEXT));
-    assert_eq!(changed.installed_change(), None);
+    assert_eq!(changed.base, None);
     let version = |text: &str| Version {
         draft: "padnoir".to_owned(),
         number: 1,

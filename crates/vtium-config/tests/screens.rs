@@ -698,12 +698,8 @@ const SCREENS: [Script; 54] = [
         "any.history.view",
     ),
     ("save", Start::Map, "Ctrl-S", "any.save"),
-    (
-        "save-changed",
-        Start::HandEdited,
-        "Ctrl-S",
-        "any.save.changed",
-    ),
+    // Save over a file changed on disk opens the review, and asks nothing
+    ("save-over-disk", Start::HandEdited, "Ctrl-S", "any.save"),
     ("problems", Start::Map, "Alt-P", "any.problems"),
     ("changes", Start::Map, "4 Alt-F c", "any.changes"),
     // Ctrl+F searches the Fonts list, so Find opens from the menu bar,

@@ -1,23 +1,23 @@
-== save-settle on map at 100x30
- File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 1 not saved
+== save-over-disk on map at 100x30
+ File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  Both sides changed the same lines in 1 place: 0 of 1 settled.                                   │
+│  2 changes · fonts unchanged                                                                     │
 │                                                                                                  │
-│  installed     5  font-size = 12                                                                 │
-│  mine          5  font-size = 11                                                                 │
+│  @@ settings                                                                                     │
+│      1 -font-size=13                                                                             │
+│      1 +font-size=12                                                                             │
+│      2  version = 1                                                                              │
+│  @@ [look big]                                                                                   │
+│      3  [look big]                                                                               │
+│      4  font-name = proof                                                                        │
+│      5 +font-size = 11                                                                           │
 │                                                                                                  │
-│  [m] keeps mine and [i] takes the installed lines, one place at a time.                          │
-│  Save appears once every place is settled. [Esc] cancels the update.                             │
+│  No problems with saved configuration.                                                           │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
+│  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -28,11 +28,12 @@
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [m] Mine  [i] Installed  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                      [Ctrl+C] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B.......................................................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -58,38 +59,38 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-.bbbrrrrrr.bbbrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................bbbbbbbbrrrrrr
-== save-settle on map at 80x25
- File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
+== save-over-disk on map at 80x25
+ File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  Both sides changed the same lines in 1 place: 0 of 1 settled.               │
+│  2 changes · fonts unchanged                                                 │
 │                                                                              │
-│  installed     5  font-size = 12                                             │
-│  mine          5  font-size = 11                                             │
+│  @@ settings                                                                 │
+│      1 -font-size=13                                                         │
+│      1 +font-size=12                                                         │
+│      2  version = 1                                                          │
+│  @@ [look big]                                                               │
+│      3  [look big]                                                           │
+│      4  font-name = proof                                                    │
+│      5 +font-size = 11                                                       │
 │                                                                              │
-│  [m] keeps mine and [i] takes the installed lines, one place at a time.      │
-│  Save appears once every place is settled. [Esc] cancels the update.         │
+│  No problems with saved configuration.                                       │
 │                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
+│  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [m] Mine  [i] Installed  [Esc] Cancel  [F1] Help  [Ctrl+F] Find  [Ctrl+C] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B...................................................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -110,30 +111,29 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-.bbbrrrrrr.bbbrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr
-== save-settle on large at 100x30
- File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 1 not saved
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+== save-over-disk on large at 100x30
+ File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  Both sides changed the same lines in 1 place: 0 of 1 settled.                                   │
+│  2 changes · fonts unchanged                                                                     │
 │                                                                                                  │
-│  installed     6  font-size = 12                                                                 │
-│  mine          6  font-size = 11                                                                 │
+│  @@ settings                                                                                     │
+│      1 -font-size=13                                                                             │
+│      1 +font-size=12                                                                             │
+│      2  mouse                                                                                    │
+│      3  version = 1                                                                              │
+│  @@ [look card0]                                                                                 │
+│      4  [look card0]                                                                             │
+│      5  font-name = proof                                                                        │
+│      6 -font-size = 10                                                                           │
+│      6 +font-size = 11                                                                           │
 │                                                                                                  │
-│  [m] keeps mine and [i] takes the installed lines, one place at a time.                          │
-│  Save appears once every place is settled. [Esc] cancels the update.                             │
+│  No problems with saved configuration.                                                           │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
+│  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -142,11 +142,12 @@
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [m] Mine  [i] Installed  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                      [Ctrl+C] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B.......................................................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -172,38 +173,38 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-.bbbrrrrrr.bbbrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................bbbbbbbbrrrrrr
-== save-settle on large at 80x25
- File ▾  Actions ▾ │ Fonts  Looks                              lab ● 1 not saved
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
+== save-over-disk on large at 80x25
+ File ▾  Actions ▾ │ Fonts  Looks                              lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  Both sides changed the same lines in 1 place: 0 of 1 settled.               │
+│  2 changes · fonts unchanged                                                 │
 │                                                                              │
-│  installed     6  font-size = 12                                             │
-│  mine          6  font-size = 11                                             │
+│  @@ settings                                                                 │
+│      1 -font-size=13                                                         │
+│      1 +font-size=12                                                         │
+│      2  mouse                                                                │
+│      3  version = 1                                                          │
+│  @@ [look card0]                                                             │
+│      4  [look card0]                                                         │
+│      5  font-name = proof                                                    │
+│      6 -font-size = 10                                                       │
+│      6 +font-size = 11                                                       │
 │                                                                              │
-│  [m] keeps mine and [i] takes the installed lines, one place at a time.      │
-│  Save appears once every place is settled. [Esc] cancels the update.         │
+│  No problems with saved configuration.                                       │
 │                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
+│  sudo asks for your password once.                                           │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [m] Mine  [i] Installed  [Esc] Cancel  [F1] Help  [Ctrl+F] Find  [Ctrl+C] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B...................................................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -224,5 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-.bbbrrrrrr.bbbrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr

@@ -1,6 +1,7 @@
 # Chapter 4's screens: root added osd = full to the installed file while
-# the person set My-Look to 12 pt, so Save's review shows both changes;
-# Update brings root's line in, and Save saves over it.
+# the person set My-Look to 12 pt. Save's review counts the person's
+# document against the edited file, Save installs it over root's line and
+# asks nothing, and History keeps the file it replaced.
 Set Live
 Alt+L
 Expect At looks
@@ -13,14 +14,10 @@ Enter
 Expect At looks.look
 Escape
 Ctrl+S
-Expect At any.save.changed
-Screenshot 04-on-disk
-u
 Expect At any.save
-Screenshot 04-updated
+Screenshot 04-on-disk
 Ctrl+S
-Expect At any.save.done
-Enter
+Expect At looks
 Alt+F
 Click "History"
 Screenshot 04-history

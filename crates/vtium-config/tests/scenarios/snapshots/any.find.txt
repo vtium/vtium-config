@@ -28,7 +28,7 @@
  Find searches the names in Fonts, Effects, Looks, Flow, Settings and Help.                         
  Find _                                                      ^start  $end  *anywhere · case ignored 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Go  [Esc] Close                                                              [Ctrl+C] Quit 
+ [Enter] Go  [Esc] Close  [Ctrl+S] Save                                               [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B............................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 .bbbb...............................................................................................
 ....................................................................................................
-.bbbbbbbrrrr.bbbbbrrrrrrr.............................................................bbbbbbbbrrrrrr
+.bbbbbbbrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr..............................................bbbbbbbbrrrrrr
 == map machine, 80×25: any.find (keys: ?)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
  Find searches the names in Fonts, Effects, Looks, Flow, Settings and Help.     
  Find _                                  ^start  $end  *anywhere · case ignored 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Go  [Esc] Close                                          [Ctrl+C] Quit 
+ [Enter] Go  [Esc] Close  [Ctrl+S] Save                           [Ctrl+C] Quit 
 -- attributes without color --
 .B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 .bbbb...........................................................................
 ................................................................................
-.bbbbbbbrrrr.bbbbbrrrrrrr.........................................bbbbbbbbrrrrrr
+.bbbbbbbrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr..........................bbbbbbbbrrrrrr
 == large machine, 100×30: any.find (keys: ?)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
  Find searches the names in Fonts, Effects, Looks, Flow, Settings and Help.                         
  Find _                                                      ^start  $end  *anywhere · case ignored 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Go  [Esc] Close                                                              [Ctrl+C] Quit 
+ [Enter] Go  [Esc] Close  [Ctrl+S] Save                                               [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 .bbbb...............................................................................................
 ....................................................................................................
-.bbbbbbbrrrr.bbbbbrrrrrrr.............................................................bbbbbbbbrrrrrr
+.bbbbbbbrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr..............................................bbbbbbbbrrrrrr
 == large machine, 80×25: any.find (keys: ?)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
  Find searches the names in Fonts, Effects, Looks, Flow, Settings and Help.     
  Find _                                  ^start  $end  *anywhere · case ignored 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Go  [Esc] Close                                          [Ctrl+C] Quit 
+ [Enter] Go  [Esc] Close  [Ctrl+S] Save                           [Ctrl+C] Quit 
 -- attributes without color --
 .B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 .bbbb...........................................................................
 ................................................................................
-.bbbbbbbrrrr.bbbbbrrrrrrr.........................................bbbbbbbbrrrrrr
+.bbbbbbbrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr..........................bbbbbbbbrrrrrr

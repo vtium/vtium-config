@@ -113,7 +113,6 @@ problems-100x30	unapproved since 2026-12-16: the screen moved with the layout ru
 problems-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 save-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 save-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
-save-changed-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 settings-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 settings-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 settings-section-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
@@ -122,3 +121,15 @@ settings-typing-100x30	unapproved since 2026-12-16: the screen moved with the la
 settings-typing-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 settings-values-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 settings-values-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+fresh-look-fix-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-info-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-terminal-card-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-login-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-switch-on-enter-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-new-terminal-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-input-maker-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-others-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+large-flow-info-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+save-over-disk-100x30	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
+save-over-disk-80x25	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
+large-problems-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it

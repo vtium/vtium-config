@@ -46,7 +46,6 @@ use crate::save::{self, Press};
 use crate::sheets::{self, Act, Sheet};
 use crate::view;
 use vtium_config_core::fixes::{Fix, Kind};
-use vtium_config_core::versions::merge::Side;
 use vtium_config_widgets::frame::Mode;
 use vtium_config_widgets::keys::{Code, Key};
 
@@ -119,8 +118,7 @@ pub enum Route {
     /// A yes to the Manage sheet's question: deletes the configuration it
     /// named.
     Delete,
-    /// Save's keys: the review, the screen for a file changed on disk, and
-    /// settling the lines both sides changed.
+    /// Save's keys: the review, the restart question and the last screen.
     Save(crate::save::Press),
     /// File › Show changes, or a click on the count not saved; carrying a
     /// line of vtium.conf, the whole file at it.
@@ -181,12 +179,6 @@ pub fn route(id: &str) -> Route {
         "q.typing" => Route::Tab,
         "ctrl-s.layer.save" => Route::Save(Press::Save),
         save::ANYWAY => Route::Save(Press::Anyway),
-        "u.layer.save-changed" => Route::Save(Press::Update),
-        "o.layer.save-changed" => Route::Save(Press::Overwrite),
-        "r.layer.save-changed" => Route::Save(Press::Revert),
-        save::REVERTED => Route::Save(Press::Reverted),
-        "m.layer.save-settle" => Route::Save(Press::Settle(Side::Mine)),
-        "i.layer.save-settle" => Route::Save(Press::Settle(Side::Installed)),
         "y.layer.save-restart" => Route::Save(Press::Restart(true)),
         "n.layer.save-restart" => Route::Save(Press::Restart(false)),
         "enter.layer.save-done" => Route::Save(Press::Done),

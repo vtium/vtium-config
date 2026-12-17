@@ -33,6 +33,11 @@
 //!   plan, which the runner plays as it plays any macro line.
 //! - A restart of vtium is the stand-in console's restart, which reads
 //!   the installed vtium.conf again.
+//! - A program's request for a grid is XTWINOPS 8 written on the
+//!   console's pty, which the stand-in console grants or refuses.
+//! - An edit of vtium.conf in another editor writes the machine's
+//!   installed vtium.conf with the step's text, while vtium-config runs
+//!   on with what it shows.
 //!
 //! A `Press` step that names a label checks the label before the key:
 //! the runner reads the latest screen the player wrote, and plays the key
@@ -557,6 +562,9 @@ fn present(m: &Machine, devices: &[Device]) -> Result<Vec<Device>, String> {
 /// own thread.
 type Job = Box<dyn FnOnce(&mut Console) + Send>;
 
+/// Has the stand-in console reload the vtium.conf at a path: [`Pty::reloader`].
+type Reloader = Box<dyn Fn(&Path) + Send>;
+
 /// The pty that vtium-config runs on, with the stand-in console on its
 /// master side. The console lives on a thread of its own, which reads
 /// what vtium-config writes and answers it, since vtium-term's terminal
@@ -629,6 +637,22 @@ impl Pty {
         answer
             .recv_timeout(PATIENCE)
             .expect("the console answers within the wait")
+    }
+
+    /// What has the console reload a vtium.conf from another thread, the
+    /// control socket's, without waiting for it: the console reads the
+    /// file at the path given and reloads its text, after every byte
+    /// written to the pty before then.
+    fn reloader(&self) -> Reloader {
+        let jobs = self.jobs.clone();
+        let slave = self.slave.try_clone().expect("the slave");
+        Box::new(move |conf: &Path| {
+            let text = std::fs::read_to_string(conf).unwrap_or_default();
+            let job: Job = Box::new(move |c: &mut Console| c.reload(&text));
+            if jobs.send(job).is_ok() {
+                let _ = (&slave).write_all(&[0]);
+            }
+        })
     }
 
     /// Waits until the console has read every byte written to the pty
@@ -879,6 +903,10 @@ type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
 ///   connection that closes. A trial with no key for 30 s goes back and
 ///   answers `error reverted`.
 /// - `reload` answers `ok`, and `revert` with no trial `error no-trial`.
+/// - The console reloads the candidate once its countdown shows, the
+///   installed vtium.conf again once a trial goes back, and the installed
+///   vtium.conf at `reload`, so a key that a reload applies at once takes
+///   effect then (`Console::reload`).
 ///
 /// The console serves one connection at a time, which is enough for
 /// vtium-config, which sends the trial and then each reload in turn.
@@ -896,8 +924,9 @@ struct Control {
 
 impl Control {
     /// The control socket of the stand-in console on the VT whose run
-    /// directory is `vt_dir`.
-    fn open(vt_dir: &Path) -> Control {
+    /// directory is `vt_dir`, the installed vtium.conf being `installed`,
+    /// which reloads the console through `reload`.
+    fn open(vt_dir: &Path, installed: &Path, reload: Reloader) -> Control {
         use rustix::net::{
             AddressFamily, SocketAddrUnix, SocketFlags, SocketType, bind, listen, socket_with,
             sockopt,
@@ -931,10 +960,16 @@ impl Control {
         let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let (shared, ended) = (trying.clone(), stop.clone());
         let staged = vt_dir.join("trial");
+        let installed = installed.to_owned();
         let thread = std::thread::spawn(move || {
+            let files = Confs {
+                staged: &staged,
+                installed: &installed,
+                reload: &reload,
+            };
             while !ended.load(std::sync::atomic::Ordering::Relaxed) {
                 if let Ok(conn) = rustix::net::accept(&socket) {
-                    serve(&conn, &staged, &shared, &ended);
+                    serve(&conn, &files, &shared, &ended);
                 }
             }
         });
@@ -1001,13 +1036,23 @@ fn heard(conn: &impl AsFd, stop: &std::sync::atomic::AtomicBool) -> Option<Strin
     }
 }
 
+/// What the control socket's thread reloads the console from: the VT's
+/// `trial/` folder, where vtium-config stages a candidate, and the
+/// installed vtium.conf.
+struct Confs<'a> {
+    staged: &'a Path,
+    installed: &'a Path,
+    reload: &'a Reloader,
+}
+
 /// Serves one connection to the stand-in console's control socket.
 fn serve(
     conn: &rustix::fd::OwnedFd,
-    staged: &Path,
+    files: &Confs<'_>,
     shared: &Shared,
     stop: &std::sync::atomic::AtomicBool,
 ) {
+    let staged = files.staged;
     use rustix::net::sockopt;
     let _ = sockopt::set_socket_timeout(conn, sockopt::Timeout::Recv, Some(TICK));
     let say = |answer: &str| {
@@ -1019,7 +1064,10 @@ fn serve(
         return;
     };
     match request.as_str() {
-        "reload" => say("ok"),
+        "reload" => {
+            (files.reload)(files.installed);
+            say("ok");
+        }
         "revert" => say("error no-trial"),
         "trial" => {
             if !staged.join(CONF_STAGED).is_file() {
@@ -1034,9 +1082,11 @@ fn serve(
                 t.log
                     .push("trial: the countdown of the new configuration shows".to_owned());
             }
+            // the candidate runs while its countdown shows
+            (files.reload)(&staged.join(CONF_STAGED));
             say("ok");
             let start = now();
-            let ended = loop {
+            let (kept, ended) = loop {
                 let key = {
                     let t = lock.lock().expect("the trial");
                     let (mut t, _) = woken.wait_timeout(t, TICK).expect("the trial");
@@ -1046,14 +1096,17 @@ fn serve(
                     if key == "k" || key == "K" {
                         say("kept");
                         let after = heard(conn, stop);
-                        break format!("{key} kept the trial, and then came {after:?}");
+                        break (
+                            true,
+                            format!("{key} kept the trial, and then came {after:?}"),
+                        );
                     }
                     say("error reverted");
-                    break format!("{key} went back");
+                    break (false, format!("{key} went back"));
                 }
                 if start.elapsed() > TRIAL_LIMIT {
                     say("error reverted");
-                    break "no key came, and the trial went back".to_owned();
+                    break (false, "no key came, and the trial went back".to_owned());
                 }
                 match rustix::net::recv(
                     conn,
@@ -1061,24 +1114,34 @@ fn serve(
                     rustix::net::RecvFlags::DONTWAIT | rustix::net::RecvFlags::PEEK,
                 ) {
                     Ok((0, _)) => {
-                        break "the connection closed, and the trial went back".to_owned();
+                        break (
+                            false,
+                            "the connection closed, and the trial went back".to_owned(),
+                        );
                     }
                     Ok(_) => match heard(conn, stop).as_deref() {
                         Some("revert") => {
                             say("ok");
-                            break "revert went back".to_owned();
+                            break (false, "revert went back".to_owned());
                         }
                         other => {
                             say("error unknown-request");
-                            break format!("{other:?} came during the trial, which went back");
+                            break (
+                                false,
+                                format!("{other:?} came during the trial, which went back"),
+                            );
                         }
                     },
                     Err(_) if stop.load(std::sync::atomic::Ordering::Relaxed) => {
-                        break "the case ended during the trial".to_owned();
+                        break (false, "the case ended during the trial".to_owned());
                     }
                     Err(_) => {}
                 }
             };
+            // a trial that goes back runs the installed file again
+            if !kept {
+                (files.reload)(files.installed);
+            }
             let mut t = lock.lock().expect("the trial");
             t.shown = false;
             t.key = None;
@@ -1200,11 +1263,30 @@ impl Run<'_> {
                 self.command = Some((command.clone(), out.status.code().unwrap_or(-1)));
             }
             Action::Restart => self.pty.with(Console::restart),
+            Action::Grid { cols, rows } => self.grid(*cols, *rows)?,
+            Action::Edit { path, text } => self.edit(path, text),
             Action::Trial => self.trial()?,
             Action::Console(key) => self.control.press(key)?,
         }
         self.pty.drained();
         Ok(())
+    }
+
+    /// A program on the console asks for a grid of `cols` by `rows`: it
+    /// writes XTWINOPS 8, `CSI 8 ; ROWS ; COLS t`, on the console's pty,
+    /// as any program of the session writes to its terminal, and the
+    /// console grants it or refuses it by its own rules.
+    fn grid(&mut self, cols: u16, rows: u16) -> Result<(), String> {
+        (&self.pty.slave)
+            .write_all(format!("\x1b[8;{rows};{cols}t").as_bytes())
+            .map_err(|e| format!("the program's request for a grid: {e}"))
+    }
+
+    /// Another editor saves the installed vtium.conf at `path` with
+    /// `text`, as the person who owns the machine's files, while
+    /// vtium-config goes on with what it shows.
+    fn edit(&mut self, path: &str, text: &str) {
+        self.m.write(path, text);
     }
 
     /// vtium-config, started for a live run where it does not run.
@@ -1555,7 +1637,7 @@ fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
             .map_err(|e| format!("the draft's text: {}", e.text()))?;
     }
     let pty = Pty::open(&m.etc, &plan.head, plan.terminal);
-    let control = Control::open(&m.vt_dir());
+    let control = Control::open(&m.vt_dir(), &m.etc.join("vtium.conf"), pty.reloader());
     let start = (m.files(), pty.with(|c| c.facts()));
     let mut run = Run {
         plan: &plan,
@@ -2162,6 +2244,24 @@ fn the_stand_in_console_keeps_an_install_only_with_k_on_the_console() {
         "Then\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"restored the previous configuration\"\n",
     )
     .unwrap_or_else(|e| panic!("no key goes back: {e}"));
+}
+
+/// The stand-in console applies allow-window-ops at a reload, as the key
+/// table says: an install that a trial keeps lets a program resize the
+/// grid at once, with no restart, and a trial that goes back leaves the
+/// request refused.
+#[test]
+fn the_stand_in_console_applies_allow_window_ops_once_an_install_is_kept() {
+    let case = |name: &str, key: &str, grid: &str| {
+        let text = format!(
+            "kind how-do-i\ntitle How do I resize?\nGiven\nterminal 100x30\nfile etc/vtium.conf\n    version = 1\n    [display-group console]\n    vt = 5\nWhen\n1. Run `vtium-config set allow-window-ops on`.\n2. Run `vtium-config install`.\n3. Press {key} on the console.\n4. A program asks for a grid of 60x20.\nThen\ncheck console grid {grid}\n"
+        );
+        let mut case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
+        case.read_macros(&repo()).expect("no macro");
+        play_and_clear(&case, false, &no_baselines())
+    };
+    case("window-ops-kept", "k", "60x20").unwrap_or_else(|e| panic!("k keeps it: {e}"));
+    case("window-ops-back", "Esc", "100x30").unwrap_or_else(|e| panic!("Esc goes back: {e}"));
 }
 
 /// A display on a card with no path sits on a card that the stand-in

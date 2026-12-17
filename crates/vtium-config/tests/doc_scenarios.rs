@@ -234,23 +234,9 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Before::HandEdit("dpms-timeout = 300"),
         &[
             after(11, "Enter", Then::Shows("12 pt")),
-            after(
-                14,
-                "Expect At any.save.changed",
-                Then::Shows("The file changed on disk since you opened it."),
-            ),
-            after(
-                14,
-                "Expect At any.save.changed",
-                Then::Shows("+dpms-timeout = 300"),
-            ),
-            after(
-                14,
-                "Expect At any.save.changed",
-                Then::Shows("Your changes do not touch those lines."),
-            ),
-            after(16, "Expect At any.save", Then::Shows("+font-size = 12")),
-            after(17, "Ctrl+S", Then::Saved),
+            after(14, "Expect At any.save", Then::Shows("-dpms-timeout = 300")),
+            after(14, "Expect At any.save", Then::Shows("+font-size = 12")),
+            after(15, "Ctrl+S", Then::Saved),
         ],
     ),
     (

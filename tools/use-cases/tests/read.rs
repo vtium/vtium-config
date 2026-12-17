@@ -66,6 +66,18 @@ fn each_sentence_reads_as_its_step() {
         Step::Run(own("vtium-config activate ROOT/fonts/wide.bdf --dry-run"))
     );
     assert_eq!(s("Restart vtium."), Step::Restart);
+    assert_eq!(
+        s("A program asks for a grid of 100x40."),
+        Step::Grid {
+            cols: 100,
+            rows: 40
+        }
+    );
+    // the text comes from the indented lines below, which the case reads
+    assert_eq!(
+        s("Edit vtium.conf in another editor."),
+        Step::Edit(String::new())
+    );
 }
 
 #[test]
@@ -79,6 +91,10 @@ fn a_sentence_that_is_no_step_fails() {
         ("Run vtium-config install.", "Run `COMMAND`"),
         ("Type \"\".", "the text is empty"),
         ("Jump to the moon.", "is not a step"),
+        ("A program asks for a grid of 100.", "COLSxROWS"),
+        ("A program asks for a grid of 0x40.", "each 1 or more"),
+        ("A program asks for a grid of 100x40 cells.", "COLSxROWS"),
+        ("Edit batch.conf in another editor.", "is not a step"),
     ] {
         let e = Step::parse(sentence).expect_err(sentence);
         assert!(e.contains(says), "{sentence}: {e}");
@@ -552,4 +568,39 @@ fn a_tab_in_a_case_fails() {
     // the plan is tab-separated, so no field of a case may hold a tab
     let e = Case::parse("a/b", &case("When\n1. Type a\tb.\n")).expect_err("a tab");
     assert!(e.contains("tab"), "{e}");
+}
+
+/// An edit in another editor takes the indented lines below its step as
+/// vtium.conf's new text, as a `file` line takes its own; a line after
+/// them ends the text, and an edit with none fails at its step's line.
+#[test]
+fn an_edit_in_another_editor_holds_the_indented_text_below_it() {
+    let text = case(
+        "When\n1. Go to the Looks tab.\n2. Edit vtium.conf in another editor.\n    version = 1\n    font-size = 30\nnote The other editor saves the file.\n3. Press Ctrl-S to save.\n",
+    );
+    let c = Case::parse("looks/a-thing", &text).expect("the case");
+    let e = entries(&c);
+    assert!(
+        matches!(e[1], Entry::Step { number: 2, step: Step::Edit(t), .. } if t == "version = 1\nfont-size = 30\n"),
+        "{e:?}"
+    );
+    assert_eq!(
+        *e[2],
+        Entry::Note("The other editor saves the file.".to_owned())
+    );
+    let bare = case(
+        "When\n1. Go to the Looks tab.\n2. Edit vtium.conf in another editor.\n3. Press Ctrl-S to save.\n",
+    );
+    let why = Case::parse("looks/a-thing", &bare).expect_err("an edit with no text");
+    assert!(
+        why.starts_with("looks/a-thing:16: an edit in another editor holds vtium.conf's new text"),
+        "{why}"
+    );
+    // an indented line under any other step belongs to nothing
+    let stray = case("When\n1. Go to the Looks tab.\n    font-size = 30\n");
+    let why = Case::parse("looks/a-thing", &stray).expect_err("a stray indented line");
+    assert!(
+        why.starts_with("looks/a-thing:16: an indented line belongs under"),
+        "{why}"
+    );
 }

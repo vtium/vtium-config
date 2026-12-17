@@ -125,7 +125,7 @@ const CHECKS: &[(&str, usize, &str, &[Holds])] = &[
         &[Shows("Font set tiny5"), Shows("Size 12 pt")],
     ),
     // Save saved every change
-    ("look-size.vtmacro", 25, "Expect At any.save.done", &[Saved]),
+    ("look-size.vtmacro", 25, "Expect At looks", &[Saved]),
 ];
 
 /// Whether the TUI, at rest, holds what `holds` says, or why not.

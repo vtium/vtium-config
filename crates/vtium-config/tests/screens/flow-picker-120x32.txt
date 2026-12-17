@@ -29,4 +29,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Enter] Choose  [F1] Help  [Ctrl+F] Find                                            [q] Quit
+ [Enter] Pick  [Esc] Back  [Enter] Choose  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                             [q] Quit

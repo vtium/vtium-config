@@ -35,6 +35,17 @@ pub enum Step {
     Run(String),
     /// `Restart vtium.`
     Restart,
+    /// `A program asks for a grid of 100x40.`: a program on the console
+    /// asks for a grid of that many columns and rows, with XTWINOPS 8,
+    /// `CSI 8 ; ROWS ; COLS t`.
+    Grid { cols: u16, rows: u16 },
+    /// `Edit vtium.conf in another editor.`: another editor saves the
+    /// installed vtium.conf with the text of the indented lines below the
+    /// step, which [`Case::parse`] gives it, while vtium-config holds what
+    /// it shows.
+    ///
+    /// [`Case::parse`]: crate::Case::parse
+    Edit(String),
     /// `Play the macro refuse-builtin.`: the macro of that name, played
     /// line by line through the player as the plan's other macro lines
     /// are. The name is a file's name without `.vtmacro`, in lowercase
@@ -136,6 +147,14 @@ impl Step {
             }
             return Ok(Step::Play(name.to_owned()));
         }
+        if let Some(size) = s.strip_prefix("A program asks for a grid of ") {
+            let side = |n: &str| n.parse::<u16>().ok().filter(|&n| n > 0);
+            let (cols, rows) = size
+                .split_once('x')
+                .and_then(|(c, r)| Some((side(c)?, side(r)?)))
+                .ok_or("A program asks for a grid of COLSxROWS, each 1 or more")?;
+            return Ok(Step::Grid { cols, rows });
+        }
         if let Some(rest) = s.strip_prefix("Run ") {
             let command = rest
                 .strip_prefix('`')
@@ -146,6 +165,7 @@ impl Step {
         Ok(match s {
             "Erase the name" | "Erase the text" => Step::Erase,
             "Restart vtium" => Step::Restart,
+            "Edit vtium.conf in another editor" => Step::Edit(String::new()),
             _ => {
                 if let Some(l) = s.strip_prefix("Choose ") {
                     Step::Choose(nonempty(unquote(l), "the label")?)
