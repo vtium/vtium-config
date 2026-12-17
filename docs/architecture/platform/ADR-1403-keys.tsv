@@ -296,7 +296,7 @@ click-tab.view	Click on a tab's name	view	Goes to that tab.	supported		ADR-1403 
 click-row.view	Click on a row of a list	view	Highlights the row. A click on the highlighted row opens it, as [Enter] does.	supported		ADR-1403 D11	#479	-		-
 click-button.any	Click on a button of the action bar	any	Does what the button's key does.	supported		ADR-1403 D11	#479	-		-
 alt-p.view	Alt-P	view	Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text.	supported		ADR-1403 D11; ADR-1206 D2	#479	Problems		-
-ctrl-r.view	Ctrl-R	view	Opens History from any screen, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu.	supported	History's key on every screen, which File's menu shows beside History	ADR-1403 D11; ADR-1206 D2	#479	History		history
+ctrl-r.view	Ctrl-R	view	Opens History from any screen, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu.	supported	History's key on every screen, which File's menu shows beside History	ADR-1403 D11; ADR-1206 D2	#479	-		-
 click-facts.view	Click on the top row's counts	view	A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes.	supported		ADR-1403 D11	#479	-		-
 updown.layer.menu	Up, Down	layer:menu	Moves through the menu's items, past the separators and the items that are greyed out.	supported		ADR-1403 D11; ADR-1206 D3	#479	move		-
 leftright.layer.menu	Left, Right	layer:menu	Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again.	supported		ADR-1403 D11; ADR-1206 D3	#479	menus		-
