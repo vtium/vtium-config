@@ -394,7 +394,7 @@ pub const IN_ROAMING: &str = "This input roams. Press [e] to revise the roaming 
 /// holds.
 pub const NEW_TERMINAL_SPACE: &str =
     "NEW ROUTE holds the new display group already. Press [Enter] to open its card.";
-/// What F1 opens behind [`ACTIVE_NO_DISPLAY`].
+/// What F1 opens behind [`route::words::ACTIVE_NO_DISPLAY`].
 pub const ACTIVE_NO_DISPLAY_MORE: &str = "\u{201c}Active terminal\u{201d} has no display of its own. At each moment, Active terminal is one of the other terminals. Take the displays out of this route.";
 /// Why NEW ROUTE refuses No input while it goes to Active terminal or
 /// Nowhere.
