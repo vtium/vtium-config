@@ -92,7 +92,7 @@ The person highlights a look on the Looks tab. The preview beside the list names
 
 ## How do I check a look's font?
 
-The person goes to the Looks tab. Each look's line names its font and size, as `mono 16 pt`, so the person reads it there. Highlighting a look changes nothing, and no step sets the font again.
+The person goes to the Looks tab. Each look's line names its size and font, as `16 pt mono`, so the person reads it there. Highlighting a look changes nothing, and no step sets the font again.
 
 **Hero shot:** the Looks tab at 80×25, with each look's font and size under its name.
 

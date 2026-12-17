@@ -40,10 +40,10 @@ note The look this console draws comes first, marked this console, and its line 
 Then
 at the Looks tab
 check screen shows "this console"
-check screen shows "mono 12 pt"
+check screen shows "12 pt mono"
 check screen lacks "Color schemes"
 check the screen matches its baseline
-look-for The Looks tab at 80×25: My-Look first and highlighted, marked this console, with mono 12 pt under its name, and the closed section Font sets and pointer themes at the end of the list.
+look-for The Looks tab at 80×25: My-Look first and highlighted, marked this console, with 12 pt mono under its name, and the closed section Font sets and pointer themes at the end of the list.
 
 When
 2. Choose My-Look.

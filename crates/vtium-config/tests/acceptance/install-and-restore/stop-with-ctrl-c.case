@@ -56,7 +56,7 @@ When
 Then
 at the quit question
 check screen shows "palette = vga in plain"
-check screen shows "font-name = mono in plain"
+check screen shows "the font of plain to mono"
 
 When
 8. Press Ctrl-C.

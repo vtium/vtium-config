@@ -26,8 +26,8 @@ When
 1. Go to the Looks tab.
 Then
 at the Looks tab
-check screen shows "mono 16 pt"
+check screen shows "16 pt mono"
 check screen shows "this console"
 check no change waits to be saved
 check the screen matches its baseline
-look-for The Looks tab, with plain first, marked this console, and mono 16 pt under its name.
+look-for The Looks tab, with plain first, marked this console, and 16 pt mono under its name.

@@ -39,8 +39,8 @@ at big's card
 check field "Pointer theme" shows "vtium's own pictures, from vtium.conf"
 
 When
-5. Press n for next.
-note small comes after big in the list, so [n] opens small's card in place of big's, with More details still open.
+5. Press p for previous.
+note small, the look this console draws, comes first in the list, before big, so [p] opens small's card in place of big's, with More details still open.
 Then
 at small's card
 check field "Name" shows "small"

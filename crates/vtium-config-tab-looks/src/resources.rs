@@ -107,7 +107,7 @@ pub fn detail(shared: &Shared, item: &Item, used: &Used) -> Option<Detail> {
         Item::FontSet(name) => Some(font_set(shared, name, used)),
         Item::Scheme(s) => scheme(shared, s),
         Item::Pointer(at) => pointer(shared, *at),
-        Item::Look(_) => None,
+        Item::Look(_) | Item::Section => None,
     }
 }
 

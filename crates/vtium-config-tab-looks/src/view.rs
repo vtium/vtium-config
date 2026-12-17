@@ -36,9 +36,21 @@ const LABEL: usize = 15;
 /// names the display groups that use the look.
 const LINES_AT: u16 = 2;
 
-/// The card's row of "Fonts by role", below the lines, the caption and
-/// the line that says whether the look's fonts are active.
-const ROLES_AT: u16 = 11;
+/// The rows a card's lines take, from its first line's row, while More
+/// details is open where `more` is set.
+fn lines_rows(more: bool) -> u16 {
+    u16::try_from(Line::shown(more).len()).unwrap_or(u16::MAX)
+}
+
+/// The card's row of "Fonts by role" while More details is open, below
+/// the lines, the caption and the line that says whether the look's fonts
+/// are active.
+fn roles_at() -> u16 {
+    LINES_AT.saturating_add(lines_rows(true)).saturating_add(2)
+}
+
+/// The fewest rows inside the card's sample box worth drawing it for.
+const SAMPLE_MIN: u16 = 3;
 
 /// Draws the tab's screen in `area`.
 pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
@@ -48,6 +60,15 @@ pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         Open::Nothing => list_screen(tab, shared, buf, area),
         Open::Card(c) => match &c.open {
             CardOpen::Missing { top } => misses_screen(tab, shared, c, *top, buf, area),
+            CardOpen::Picker(p) => {
+                let cursor = crate::picker::draw(p, shared, &c.name, buf, area, color);
+                let panes = crate::picker::panes(area);
+                look_preview(tab, shared, buf, &panes, words::FONT_PICTURE_TITLE);
+                caption(shared, None, buf, &panes, color);
+                if let Some(at) = cursor {
+                    frame.set_cursor_position(at);
+                }
+            }
             _ => {
                 let cursor = card_screen(tab, shared, c, buf, area);
                 if let CardOpen::List { list, line } = &c.open
@@ -78,12 +99,19 @@ pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
 /// the items.
 fn list_rows(tab: &Looks, shared: &Shared, area: Rect) -> (Vec<Item>, Vec<Row>, usize) {
     let items = list::items(shared);
-    let rows = list::rows(&items, tab.filter.as_ref());
+    let rows = list::rows(&items, tab.filter.as_ref(), tab.parts);
     let at = rows
         .iter()
         .position(|r| *r == Row::Item(tab.highlight.get()));
     let height = usize::from(Panes::of(area).list.height);
-    let offset = list::settled(at, tab.offset, height, rows.len());
+    let mut offset = list::settled(at, tab.offset, height, rows.len());
+    // a look's line of its font and size stays in sight under its name
+    if let Some(at) = at
+        && rows.get(at.saturating_add(1)) == Some(&Row::Detail(tab.highlight.get()))
+        && at.saturating_add(1) >= offset.saturating_add(height)
+    {
+        offset = offset.saturating_add(1);
+    }
     (items, rows, offset)
 }
 
@@ -105,6 +133,17 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
         list::look(text, name)
             .and_then(|look| list::look_mark(shared, &look, missing::mark(used, name)))
     };
+    let details = |name: &str| {
+        list::look(text, name).map_or_else(String::new, |look| {
+            let points = look
+                .size
+                .clone()
+                .or_else(|| card::top(shared, "font-size"))
+                .and_then(|s| s.parse::<u32>().ok())
+                .unwrap_or(0);
+            words::size_and_font(points, &card::shown(shared, &look, Line::Font))
+        })
+    };
     let highlight = rows
         .contains(&Row::Item(tab.highlight.get()))
         .then_some(tab.highlight.get());
@@ -115,6 +154,8 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
         highlight,
         offset,
         marks: &marks,
+        details: &details,
+        open: tab.parts,
     }
     .draw(buf, panes.list, color);
     draw::rule(buf, panes.rule, color);
@@ -139,6 +180,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
                 caption(shared, Some(words::SIZE_APPLIES), buf, &panes, color);
             }
         }
+        Item::Section => {}
         _ => {
             let Some(d) = resources::detail(shared, item, used) else {
                 return;
@@ -302,7 +344,13 @@ pub(crate) fn scheme_box(d: &Detail, buf: &mut Buffer, rect: Rect, color: bool) 
 /// The cells one swatch takes: its number, its block and its value.
 const SWATCH_CELLS: usize = 15;
 
-/// The highlighted look's card beside the list.
+/// The lines of the highlighted look's card beside the list: those that
+/// decide what the look draws.
+const SIDE_LINES: [Line; 4] = [Line::Font, Line::Size, Line::Palette, Line::Vtlook];
+
+/// The highlighted look's card beside the list: its name, the display
+/// groups that use it, its font, size, color scheme and effects, and its
+/// fonts where they are not all active.
 fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rect, color: bool) {
     title(buf, r, &look.name, "", color);
     let users = format!(
@@ -319,24 +367,24 @@ fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rec
         r,
     );
     let mut y = r.y.saturating_add(LINES_AT);
-    for line in Line::ALL.iter().skip(1) {
+    for line in SIDE_LINES {
         let text = format!(
             "{:<LABEL$}{}",
             line.label(),
-            card::shown(shared, look, *line)
+            card::shown(shared, look, line)
         );
         put(buf, r.x, y, &text, Role::Row.style(color).cell(), r);
         y = y.saturating_add(1);
     }
+    // the look's fonts show beside the list only where they are not all
+    // active, which the person needs to decide on
     let counts = missing::counts(used, &look.name);
-    let mut parts = vec![(format!("{:<LABEL$}", words::LINE_FONTS), Role::Row)];
-    if counts.all_active() {
-        parts.push((words::ALL_ACTIVE.to_owned(), Role::Active));
-    } else {
-        parts.push((format!("○ {}", missing::counted(&counts)), Role::Warning));
-    }
-    put_parts(buf, r.x, y, &parts, color, r);
     if !counts.all_active() {
+        let parts = vec![
+            (format!("{:<LABEL$}", words::LINE_FONTS), Role::Row),
+            (format!("○ {}", missing::counted(&counts)), Role::Warning),
+        ];
+        put_parts(buf, r.x, y, &parts, color, r);
         put(
             buf,
             r.x.saturating_add(u16::try_from(LABEL).unwrap_or(0)),
@@ -535,27 +583,28 @@ pub(crate) fn inset(area: Rect) -> Rect {
     )
 }
 
-/// The rows of a card over `area`: each line's and each role's row, by
-/// its number, and the role rows' data.
-fn card_rows(area: Rect, roles: usize) -> Vec<(Rect, usize)> {
+/// The rows of the card `c` over `area`: each line's row, by its number,
+/// and while More details is open, each of `roles` role rows after them.
+fn card_rows(c: &Card, area: Rect, roles: usize) -> Vec<(Rect, usize)> {
     let r = inset(area);
+    let lines = c.lines().len();
     let mut out = Vec::new();
-    for i in 0..Line::ALL.len() {
+    for i in 0..lines {
         let y =
             r.y.saturating_add(LINES_AT)
                 .saturating_add(u16::try_from(i).unwrap_or(0));
         out.push((Rect::new(r.x, y, r.width, 1), i));
     }
+    if !c.more {
+        return out;
+    }
     for j in 0..roles {
         let y =
-            r.y.saturating_add(ROLES_AT)
+            r.y.saturating_add(roles_at())
                 .saturating_add(1)
                 .saturating_add(u16::try_from(j).unwrap_or(u16::MAX));
         if y < r.bottom() {
-            out.push((
-                Rect::new(r.x, y, r.width, 1),
-                Line::ALL.len().saturating_add(j),
-            ));
+            out.push((Rect::new(r.x, y, r.width, 1), lines.saturating_add(j)));
         }
     }
     out
@@ -601,15 +650,54 @@ fn sizes_beside(shared: &Shared, rect: Rect, buf: &mut Buffer, area: Rect, color
     }
 }
 
-/// The cell of a look's card over `area` where the line under its lines
+/// The cell of the card `c` over `area` where the line under its lines
 /// starts: the line that names the cell and the grid of the look's size.
-pub fn card_caption_at(area: Rect) -> (u16, u16) {
+pub fn card_caption_at(c: &Card, area: Rect) -> (u16, u16) {
     let r = inset(area);
-    (r.x, r.y.saturating_add(LINES_AT).saturating_add(7))
+    (
+        r.x,
+        r.y.saturating_add(LINES_AT)
+            .saturating_add(lines_rows(c.more)),
+    )
 }
 
-/// The look's card over the viewer. Returns where the cursor goes while
-/// the name is typed.
+/// The box of the card `c` over `area` that draws the sample of the
+/// console's own text, under the line beneath its lines, while More
+/// details is closed and the viewer has room for it.
+fn sample_box(c: &Card, area: Rect) -> Option<Rect> {
+    if c.more {
+        return None;
+    }
+    let r = inset(area);
+    let top = card_caption_at(c, area).1.saturating_add(1);
+    let rows = r.bottom().saturating_sub(top);
+    (rows >= SAMPLE_MIN.saturating_add(2)).then(|| Rect::new(r.x, top, r.width, rows))
+}
+
+/// Where the preview of the card `c` goes in `area`: beside the font
+/// picker's list while it is open, and else at the line under the card's
+/// lines, a place that holds no picture, so that line names the cell and
+/// the grid of the look's size.
+///
+/// References:
+/// - ADR-1201 D4, "Sizes, live on a vtium console": the line under a look card's lines names the cell and the grid of its size.
+pub fn card_place(c: &Card, area: Rect) -> vtium_config_core::preview::Place {
+    use vtium_config_core::preview::Place;
+    if matches!(c.open, CardOpen::Picker(_))
+        && let Some(place) = crate::picker::panes(area).place()
+    {
+        return place;
+    }
+    let at = card_caption_at(c, area);
+    Place::new(at.0, at.1, 0, 0)
+}
+
+/// The look's card over the viewer: its title, the display groups that
+/// use the look with the key that gives it to this console, its lines,
+/// and the line that names the cell and the grid of its size. While More
+/// details is closed, the sample box under them; while it is open, the
+/// look's fonts and its fonts by role. Returns where the cursor goes
+/// while the name is typed.
 fn card_screen(
     tab: &Looks,
     shared: &Shared,
@@ -636,7 +724,7 @@ fn card_screen(
         words::USED_BY,
         users_line(shared, &look.name)
     );
-    put(
+    let at = put(
         buf,
         r.x,
         r.y.saturating_add(1),
@@ -644,9 +732,18 @@ fn card_screen(
         Role::Row.style(color).cell(),
         r,
     );
+    put(
+        buf,
+        at.saturating_add(2),
+        r.y.saturating_add(1),
+        words::USE_ON_THIS_CONSOLE,
+        Role::Dim.style(color).cell(),
+        r,
+    );
     let used = shared.fonts.used();
     let roles = missing::roles(used, &look.name);
-    let rows = card_rows(area, roles.len());
+    let rows = card_rows(c, area, roles.len());
+    let lines = c.lines();
     let mut cursor = None;
     for (rect, i) in &rows {
         let lit = c.row == *i && !matches!(c.open, CardOpen::List { .. });
@@ -661,7 +758,17 @@ fn card_screen(
             style,
             *rect,
         );
-        if let Some(line) = Line::ALL.get(*i) {
+        if let Some(line) = lines.get(*i) {
+            if *line == Line::More {
+                let mark = if c.more {
+                    words::OPEN_MARK
+                } else {
+                    words::CLOSED_MARK
+                };
+                let text = format!("  {mark} {}", line.label());
+                put(buf, rect.x, rect.y, &text, style, *rect);
+                continue;
+            }
             let typed = match (&c.open, line) {
                 (CardOpen::Typing(typed), Line::Name) => Some(typed.text()),
                 (CardOpen::Cell(text), Line::MinCell) => Some(text.as_str()),
@@ -687,13 +794,13 @@ fn card_screen(
                 let at = rect.right().saturating_sub(5);
                 put(buf, at, rect.y, words::STEPS, style, *rect);
             }
-        } else if let Some(role) = roles.get(i.saturating_sub(Line::ALL.len())) {
+        } else if let Some(role) = roles.get(i.saturating_sub(lines.len())) {
             role_row(role, lit, buf, *rect, color);
         }
     }
     // the cell and the grid the look's size gives, or at the size the
     // size list highlights, once the font helper has measured it
-    let (_, caption_y) = card_caption_at(area);
+    let (_, caption_y) = card_caption_at(c, area);
     let sizes = shared.pictures.line.as_ref().map(|m| m.line.as_str());
     put(
         buf,
@@ -703,7 +810,19 @@ fn card_screen(
         Role::Dim.style(color).cell(),
         r,
     );
-    let heading_y = r.y.saturating_add(ROLES_AT);
+    if !c.more {
+        // the sample in the console's own font, where this is a vtium
+        // console that draws it
+        if let Some(rect) = sample_box(c, area).filter(|_| preview::text_preview(&shared.console)) {
+            let panes = Panes {
+                preview: Some(rect),
+                ..Panes::of(area)
+            };
+            look_preview(tab, shared, buf, &panes, words::LOOK_PICTURE_TITLE);
+        }
+        return cursor;
+    }
+    let heading_y = r.y.saturating_add(roles_at());
     put(
         buf,
         r.x,
@@ -803,8 +922,9 @@ pub fn list_box_rect(
     choices: &card::LineChoices,
     area: Rect,
 ) -> Rect {
-    let rows = card_rows(area, 0);
-    let row = Line::ALL
+    let rows = card_rows(c, area, 0);
+    let row = c
+        .lines()
         .iter()
         .position(|l| *l == choices.line)
         .unwrap_or(c.row);
@@ -878,7 +998,7 @@ pub fn places(tab: &Looks, shared: &Shared, area: Rect) -> Places {
                         Rect::new(list.x, list.y.saturating_add(dy), list.width, 1),
                         *i,
                     )),
-                    Row::Heading(_) => None,
+                    Row::Heading(_) | Row::Detail(_) => None,
                 })
                 .collect();
             Places {
@@ -901,8 +1021,8 @@ pub fn places(tab: &Looks, shared: &Shared, area: Rect) -> Places {
             };
             Places {
                 card: match c.open {
-                    CardOpen::Missing { .. } => Vec::new(),
-                    _ => card_rows(area, roles),
+                    CardOpen::Missing { .. } | CardOpen::Picker(_) => Vec::new(),
+                    _ => card_rows(c, area, roles),
                 },
                 list,
                 ..Places::default()
@@ -928,7 +1048,7 @@ pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
             }
         }
         Open::Card(c) => match &c.open {
-            CardOpen::Typing(_) | CardOpen::Cell(_) => None,
+            CardOpen::Typing(_) | CardOpen::Cell(_) | CardOpen::Picker(_) => None,
             CardOpen::Missing { .. } => Some(misses_lines(shared, &c.name, usize::MAX).join("\n")),
             CardOpen::List { .. } | CardOpen::Nothing => {
                 let look = list::look(shared.document().text(), &c.name)?;
@@ -936,7 +1056,7 @@ pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
                     Some(line) => Some(line_text(shared, &look, line)),
                     None => {
                         let roles = missing::roles(used, &c.name);
-                        let role = roles.get(c.row.saturating_sub(Line::ALL.len()))?;
+                        let role = roles.get(c.row.saturating_sub(c.lines().len()))?;
                         Some(role_text(role))
                     }
                 }
@@ -952,7 +1072,7 @@ fn look_text(shared: &Shared, name: &str, used: &Used) -> String {
         return String::new();
     };
     let mut out = format!("{name} · {}\n\n", users_line(shared, name));
-    for line in Line::ALL.iter().skip(1) {
+    for line in Line::ALL.iter().skip(1).filter(|l| **l != Line::More) {
         out.push_str(&format!(
             "{:<LABEL$}{}\n",
             line.label(),
@@ -1022,7 +1142,7 @@ pub fn find_item(shared: &Shared, item: &Item, index: usize, used: &Used) -> Fin
             let look = list::look(shared.document().text(), n).unwrap_or_default();
             let fact = format!(
                 "{} · {}",
-                card::shown(shared, &look, Line::FontSet),
+                card::shown(shared, &look, Line::Font),
                 card::shown(shared, &look, Line::Size)
             );
             let fact = match missing::mark(used, n) {
@@ -1031,6 +1151,7 @@ pub fn find_item(shared: &Shared, item: &Item, index: usize, used: &Used) -> Fin
             };
             (words::KIND_LOOK, fact)
         }
+        Item::Section => (words::KIND_SECTION, String::new()),
         Item::FontSet(n) => (words::KIND_FONT_SET, {
             let (top, looks) = crate::resources::set_users(shared, n);
             words::used_by(top, &looks)
