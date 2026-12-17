@@ -770,6 +770,8 @@ mod tests {
         ("set KEY VALUE", "set font-size 12", "set"),
         ("set --unset KEY", "set --unset font-size", "set"),
         ("revert [--dry-run]", "revert --dry-run", "revert"),
+        ("undo", "undo", "undo"),
+        ("redo", "redo", "redo"),
         ("new [--dry-run]", "new --dry-run", "new"),
         (
             "rule add [--before N] 'KIND MATCH -> TARGET'",
