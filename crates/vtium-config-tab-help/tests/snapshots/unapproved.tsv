@@ -9,3 +9,5 @@ help-fonts	unapproved since 2026-12-16: the screen moved with the maintainer's f
 help-looks	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 help-menus-and-save	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 help-search-activ	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+help-about	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+help-flow	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps

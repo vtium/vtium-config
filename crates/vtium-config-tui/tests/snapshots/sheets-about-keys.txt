@@ -1,7 +1,7 @@
 == sheets-about-keys on map at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                    workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-▸┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
+ ┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
  │ [Space]    Activate         On a family, activates every file of the family that passes the    │ 
  │                             trust rule, as one change. Where all those files are active,       │ 
  │                             deactivates them as one change. On a style, activates the style's  │ 
@@ -63,7 +63,7 @@
 == sheets-about-keys on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-▸┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
+ ┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
  │ [Space]    Activate         On a family, activates every file of the       │ 
  │                             family that passes the trust rule, as one      │ 
  │                             change. Where all those files are active,      │ 
@@ -115,7 +115,7 @@
 == sheets-about-keys on large at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-▸┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
+ ┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
  │ [Space]    Activate         On a family, activates every file of the family that passes the    │ 
  │                             trust rule, as one change. Where all those files are active,       │ 
  │                             deactivates them as one change. On a style, activates the style's  │ 
@@ -177,7 +177,7 @@
 == sheets-about-keys on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-▸┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
+ ┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
  │ [Space]    Activate         On a family, activates every file of the       │ 
  │                             family that passes the trust rule, as one      │ 
  │                             change. Where all those files are active,      │ 

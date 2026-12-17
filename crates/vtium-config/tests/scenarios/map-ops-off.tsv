@@ -84,7 +84,7 @@ ops-off any.changes(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.changes(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off any.changes(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.changes(undo) +unsaved	Ctrl-Z	ops-off any.changes +unsaved	change
-ops-off any.changes(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
+ops-off any.changes(undo) +unsaved	Esc	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off any.changes(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off any.changes(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.changes(undo) +unsaved	e	ops-off any.changes(undo) +unsaved	change, editor
@@ -468,6 +468,12 @@ ops-off any.menu.actions(item 0) +unsaved	Click button	ops-off fonts(=Show:) +un
 ops-off any.menu.actions(item 0) +unsaved	Click button	ops-off help(Help) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	Click button	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	Click button	ops-off settings(Settings) +unsaved	
+ops-off any.menu.actions(item 0) +unsaved	Click facts	ops-off effects(=Show:) +unsaved	
+ops-off any.menu.actions(item 0) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.actions(item 0) +unsaved	Click facts	ops-off fonts(=Show:) +unsaved	
+ops-off any.menu.actions(item 0) +unsaved	Click facts	ops-off help(Help) +unsaved	
+ops-off any.menu.actions(item 0) +unsaved	Click facts	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 0) +unsaved	Click facts	ops-off settings(Settings) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	Click outside	ops-off effects(=Show:) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.actions(item 0) +unsaved	Click outside	ops-off fonts(=Show:) +unsaved	
@@ -699,6 +705,12 @@ ops-off any.menu.actions(item 1) +unsaved	Click button	ops-off fonts(=Show:) +un
 ops-off any.menu.actions(item 1) +unsaved	Click button	ops-off help(Help) +unsaved	
 ops-off any.menu.actions(item 1) +unsaved	Click button	ops-off looks.look(big) +unsaved	
 ops-off any.menu.actions(item 1) +unsaved	Click button	ops-off settings(Settings) +unsaved	
+ops-off any.menu.actions(item 1) +unsaved	Click facts	ops-off effects(=Show:) +unsaved	
+ops-off any.menu.actions(item 1) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.actions(item 1) +unsaved	Click facts	ops-off fonts(=Show:) +unsaved	
+ops-off any.menu.actions(item 1) +unsaved	Click facts	ops-off help(Help) +unsaved	
+ops-off any.menu.actions(item 1) +unsaved	Click facts	ops-off looks.look(big) +unsaved	
+ops-off any.menu.actions(item 1) +unsaved	Click facts	ops-off settings(Settings) +unsaved	
 ops-off any.menu.actions(item 1) +unsaved	Click outside	ops-off effects(=Show:) +unsaved	
 ops-off any.menu.actions(item 1) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.actions(item 1) +unsaved	Click outside	ops-off fonts(=Show:) +unsaved	
@@ -899,6 +911,7 @@ ops-off any.menu.file(item 0)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 0) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 0) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 0) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 0) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 0) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 0) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 0) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1004,6 +1017,7 @@ ops-off any.menu.file(item 1)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 1) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 1) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 1) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 1) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 1) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 1) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 1) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1054,6 +1068,7 @@ ops-off any.menu.file(item 11)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 11) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 11) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 11) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 11) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 11) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 11) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 11) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1157,6 +1172,7 @@ ops-off any.menu.file(item 12)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 12) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 12) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 12) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 12) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 12) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 12) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 12) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1262,6 +1278,7 @@ ops-off any.menu.file(item 14)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 14) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 14) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 14) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 14) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 14) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 14) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 14) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1418,6 +1435,7 @@ ops-off any.menu.file(item 3)	s	ops-off any.menu.file(item 6)
 ops-off any.menu.file(item 3) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 3) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 3) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 3) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 3) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 3) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 3) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1519,6 +1537,7 @@ ops-off any.menu.file(item 4)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 4) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 4) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 4) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 4) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 4) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 4) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 4) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1616,6 +1635,7 @@ ops-off any.menu.file(item 6)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 6) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 6) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 6) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 6) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 6) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 6) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 6) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1717,6 +1737,7 @@ ops-off any.menu.file(item 7)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 7) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 7) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 7) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 7) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 7) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 7) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 7) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1820,6 +1841,7 @@ ops-off any.menu.file(item 8)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 8) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 8) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 8) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 8) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 8) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 8) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 8) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -1925,6 +1947,7 @@ ops-off any.menu.file(item 9)	u	ops-off any.menu.file(item 3)
 ops-off any.menu.file(item 9) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file(item 9) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 9) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file(item 9) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 9) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 9) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file(item 9) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -2016,6 +2039,7 @@ ops-off any.menu.file.history(item 12 › 0)	q	ops-off left	exit 0
 ops-off any.menu.file.history(item 12 › 0) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file.history(item 12 › 0) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.history(item 12 › 0) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file.history(item 12 › 0) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.history(item 12 › 0) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.history(item 12 › 0) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.history(item 12 › 0) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -2125,6 +2149,7 @@ ops-off any.menu.file.open(item 1 › 0)	q	ops-off left	exit 0
 ops-off any.menu.file.open(item 1 › 0) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file.open(item 1 › 0) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 0) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file.open(item 1 › 0) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 0) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 0) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 0) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -2182,6 +2207,7 @@ ops-off any.menu.file.open(item 1 › 1)	q	ops-off left	exit 0
 ops-off any.menu.file.open(item 1 › 1) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file.open(item 1 › 1) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 1) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file.open(item 1 › 1) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 1) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 1) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 1) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -2239,6 +2265,7 @@ ops-off any.menu.file.open(item 1 › 2)	q	ops-off left	exit 0
 ops-off any.menu.file.open(item 1 › 3) +unsaved	?	ops-off any.find +unsaved	
 ops-off any.menu.file.open(item 1 › 3) +unsaved	Click File	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 3) +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.menu.file.open(item 1 › 3) +unsaved	Click facts	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 3) +unsaved	Click outside	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 3) +unsaved	Click tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.open(item 1 › 3) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -2752,6 +2779,7 @@ ops-off effects(=Show:) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off effects(=Show:) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off effects(=Show:) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off effects(=Show:) +unsaved	Click button	ops-off effects.filter(=Show:) +unsaved	
+ops-off effects(=Show:) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off effects(=Show:) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off effects(=Show:) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(=Show:) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -2873,6 +2901,7 @@ ops-off effects(Filters) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off effects(Filters) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off effects(Filters) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off effects(Filters) +unsaved	Click button	ops-off effects.effect +unsaved	
+ops-off effects(Filters) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off effects(Filters) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off effects(Filters) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(Filters) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -2992,6 +3021,7 @@ ops-off effects(Show:) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off effects(Show:) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off effects(Show:) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off effects(Show:) +unsaved	Click button	ops-off effects.effect +unsaved	
+ops-off effects(Show:) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off effects(Show:) +unsaved	Click row	ops-off effects.effect +unsaved	
 ops-off effects(Show:) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off effects(Show:) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -3124,6 +3154,7 @@ ops-off effects(vtlooks) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off effects(vtlooks) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off effects(vtlooks) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off effects(vtlooks) +unsaved	Click button	ops-off effects.effect +unsaved	
+ops-off effects(vtlooks) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off effects(vtlooks) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off effects(vtlooks) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(vtlooks) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -3327,6 +3358,7 @@ ops-off flow +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow +unsaved	Click row	ops-off flow(NEW) +unsaved	
 ops-off flow +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow +unsaved	Ctrl-C	ops-off left	exit 0
@@ -3402,6 +3434,7 @@ ops-off flow(DISPLAY) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(DISPLAY) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(DISPLAY) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(DISPLAY) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(DISPLAY) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(DISPLAY) +unsaved	Click row	ops-off flow(DISPLAYS) +unsaved	
 ops-off flow(DISPLAY) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(DISPLAY) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -3541,6 +3574,7 @@ ops-off flow(DISPLAYS) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(DISPLAYS) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(DISPLAYS) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Click row	ops-off flow.info +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -3678,6 +3712,7 @@ ops-off flow(INPUTS) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(INPUTS) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(INPUTS) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(INPUTS) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(INPUTS) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(INPUTS) +unsaved	Click row	ops-off flow +unsaved	
 ops-off flow(INPUTS) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(INPUTS) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -3790,6 +3825,7 @@ ops-off flow(LOOKS) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(LOOKS) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(LOOKS) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(LOOKS) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(LOOKS) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(LOOKS) +unsaved	Click row	ops-off flow(DISPLAY) +unsaved	
 ops-off flow(LOOKS) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(LOOKS) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -3859,6 +3895,7 @@ ops-off flow(NEW Display) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(NEW Display) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(NEW Display) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(NEW Display) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(NEW Display) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(NEW Display) +unsaved	Click row	ops-off flow(NEW) +unsaved	
 ops-off flow(NEW Display) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(NEW Display) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -4003,6 +4040,7 @@ ops-off flow(NEW Input) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(NEW Input) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(NEW Input) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(NEW Input) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(NEW Input) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(NEW Input) +unsaved	Click row	ops-off flow(NEW) +unsaved	
 ops-off flow(NEW Input) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(NEW Input) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -4149,6 +4187,7 @@ ops-off flow(NEW) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(NEW) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(NEW) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(NEW) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(NEW) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(NEW) +unsaved	Click row	ops-off flow.detail.choices(CHOOSE) +unsaved	
 ops-off flow(NEW) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(NEW) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -4295,6 +4334,7 @@ ops-off flow(PARTS) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off flow(PARTS) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off flow(PARTS) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(PARTS) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(PARTS) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off flow(PARTS) +unsaved	Click row	ops-off flow(NEW) +unsaved	
 ops-off flow(PARTS) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(PARTS) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -4785,6 +4825,7 @@ ops-off fonts(=Active) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(=Active) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(=Active) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(=Active) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(=Active) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(=Active) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(=Active) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(=Active) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -4917,6 +4958,7 @@ ops-off fonts(=Bitmap) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(=Bitmap) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(=Bitmap) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(=Bitmap) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(=Bitmap) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(=Bitmap) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(=Bitmap) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off fonts(=Bitmap) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -5059,6 +5101,7 @@ ops-off fonts(=Not) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(=Not) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(=Not) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(=Not) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(=Not) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(=Not) +unsaved	Click row	ops-off fonts(not) +unsaved	
 ops-off fonts(=Not) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(=Not) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5203,6 +5246,7 @@ ops-off fonts(=Outline) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(=Outline) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(=Outline) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(=Outline) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(=Outline) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(=Outline) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(=Outline) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(=Outline) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5343,6 +5387,7 @@ ops-off fonts(=Show:) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(=Show:) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(=Show:) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(=Show:) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(=Show:) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(=Show:) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(=Show:) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(=Show:) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5478,6 +5523,7 @@ ops-off fonts(=not) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(=not) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(=not) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(=not) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(=not) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(=not) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(=not) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(=not) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5620,6 +5666,7 @@ ops-off fonts(Bitmap) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(Bitmap) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Bitmap) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(Bitmap) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(Bitmap) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(Bitmap) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(Bitmap) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Bitmap) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5730,6 +5777,7 @@ ops-off fonts(Mine) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(Mine) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Mine) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(Mine) +unsaved	Click button	ops-off any.question.system-font(yes y.question.system-font) +unsaved	system font
+ops-off fonts(Mine) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(Mine) +unsaved	Click row	ops-off fonts(not) +unsaved	
 ops-off fonts(Mine) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Mine) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5810,6 +5858,7 @@ ops-off fonts(Monospace) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(Monospace) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Monospace) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(Monospace) +unsaved	Click button	ops-off fonts(Monospace; undo) +unsaved	change
+ops-off fonts(Monospace) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(Monospace) +unsaved	Click row	ops-off fonts(not) +unsaved	
 ops-off fonts(Monospace) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Monospace) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5920,6 +5969,7 @@ ops-off fonts(Not) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved
 ops-off fonts(Not) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off fonts(Not) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Not) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off fonts(Not) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(Not) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(Not) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Not) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -6068,6 +6118,7 @@ ops-off fonts(Outline) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(Outline) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Outline) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(Outline) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(Outline) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(Outline) +unsaved	Click row	ops-off fonts(not) +unsaved	
 ops-off fonts(Outline) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Outline) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -6178,6 +6229,7 @@ ops-off fonts(Sans) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(Sans) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Sans) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(Sans) +unsaved	Click button	ops-off any.question.system-font(yes y.question.system-font) +unsaved	system font
+ops-off fonts(Sans) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(Sans) +unsaved	Click row	ops-off fonts(not) +unsaved	
 ops-off fonts(Sans) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Sans) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -6254,6 +6306,7 @@ ops-off fonts(not) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off fonts(not) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(not) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off fonts(not) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off fonts(not) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off fonts(not) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(not) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off fonts(not) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -6433,6 +6486,7 @@ ops-off help(Help) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off help(Help) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off help(Help) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off help(Help) +unsaved	Click button	ops-off any.search +unsaved	
+ops-off help(Help) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off help(Help) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off help(Help) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off help(Help) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -6511,6 +6565,7 @@ ops-off looks(Font) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off looks(Font) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off looks(Font) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off looks(Font) +unsaved	Click button	ops-off looks.font-set +unsaved	
+ops-off looks(Font) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off looks(Font) +unsaved	Click row	ops-off looks.font-set +unsaved	
 ops-off looks(Font) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks(Font) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -6637,6 +6692,7 @@ ops-off looks(Looks) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off looks(Looks) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off looks(Looks) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off looks(Looks) +unsaved	Click button	ops-off looks.look(big) +unsaved	
+ops-off looks(Looks) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off looks(Looks) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks(Looks) +unsaved	Ctrl-F	ops-off any.search +unsaved	
 ops-off looks(Looks) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
@@ -6804,6 +6860,7 @@ ops-off looks(^Color) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off looks(^Color) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off looks(^Color) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off looks(^Color) +unsaved	Click button	ops-off looks.font-set +unsaved	
+ops-off looks(^Color) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off looks(^Color) +unsaved	Click row	ops-off looks.font-set +unsaved	
 ops-off looks(^Color) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks(^Color) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -6946,6 +7003,7 @@ ops-off looks(^Font) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off looks(^Font) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off looks(^Font) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off looks(^Font) +unsaved	Click button	ops-off looks.look(big) +unsaved	
+ops-off looks(^Font) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off looks(^Font) +unsaved	Click row	ops-off looks(Font) +unsaved	
 ops-off looks(^Font) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks(^Font) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -7053,6 +7111,7 @@ ops-off looks-resources(Color) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off looks-resources(Color) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off looks-resources(Color) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off looks-resources(Color) +unsaved	Click button	ops-off looks.palette +unsaved	
+ops-off looks-resources(Color) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off looks-resources(Color) +unsaved	Click row	ops-off looks(^Color) +unsaved	
 ops-off looks-resources(Color) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks-resources(Color) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -7153,6 +7212,7 @@ ops-off looks-resources(Pointer) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved
 ops-off looks-resources(Pointer) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off looks-resources(Pointer) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off looks-resources(Pointer) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off looks-resources(Pointer) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off looks-resources(Pointer) +unsaved	Click row	ops-off looks(^Color) +unsaved	
 ops-off looks-resources(Pointer) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks-resources(Pointer) +unsaved	Ctrl-F	ops-off any.search +unsaved	
@@ -7989,11 +8049,11 @@ ops-off looks.scheme-edit +unsaved	q	ops-off any.question.quit(yes s.question.qu
 ops-off looks.scheme-edit(The; undo) +unsaved	#	ops-off looks.scheme-edit.typing(The; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
-ops-off looks.scheme-edit(The; undo) +unsaved	Click button	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	Click button	ops-off looks.scheme-edit.list(=0; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.scheme-edit(The; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit +unsaved	change
-ops-off looks.scheme-edit(The; undo) +unsaved	Enter	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	Enter	ops-off looks.scheme-edit.list(=0; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	Esc	ops-off looks-resources(Color; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
@@ -8004,7 +8064,7 @@ ops-off looks.scheme-edit.list +unsaved	Click outside	ops-off looks.scheme-edit 
 ops-off looks.scheme-edit.list +unsaved	Click row	ops-off looks.scheme-edit +unsaved	
 ops-off looks.scheme-edit.list +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.scheme-edit.list +unsaved	Ctrl-F	ops-off looks.scheme-edit +unsaved	
-ops-off looks.scheme-edit.list +unsaved	Ctrl-Y	ops-off looks.scheme-edit.list(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list +unsaved	Ctrl-Y	ops-off looks.scheme-edit.list(=0; undo) +unsaved	change
 ops-off looks.scheme-edit.list +unsaved	Down	ops-off looks.scheme-edit +unsaved	
 ops-off looks.scheme-edit.list +unsaved	End	ops-off looks.scheme-edit +unsaved	
 ops-off looks.scheme-edit.list +unsaved	Enter	ops-off looks.scheme-edit +unsaved	
@@ -8016,32 +8076,272 @@ ops-off looks.scheme-edit.list +unsaved	PgUp	ops-off looks.scheme-edit +unsaved
 ops-off looks.scheme-edit.list +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.scheme-edit.list +unsaved	Up	ops-off looks.scheme-edit +unsaved	
 ops-off looks.scheme-edit.list +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=1; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=1; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=0; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=11; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=11; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=9; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=9; undo) +unsaved	
+ops-off looks.scheme-edit.list(=10; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=12; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=12; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=10; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=10; undo) +unsaved	
+ops-off looks.scheme-edit.list(=11; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=13; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=13; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=11; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=11; undo) +unsaved	
+ops-off looks.scheme-edit.list(=12; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=14; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=14; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=12; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=12; undo) +unsaved	
+ops-off looks.scheme-edit.list(=13; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=13; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=13; undo) +unsaved	
+ops-off looks.scheme-edit.list(=14; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=14; undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=14; undo) +unsaved	
+ops-off looks.scheme-edit.list(=15; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=2; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=2; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=0; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=0; undo) +unsaved	
+ops-off looks.scheme-edit.list(=1; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=3; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=3; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=1; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=1; undo) +unsaved	
+ops-off looks.scheme-edit.list(=2; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=4; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=4; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=2; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=2; undo) +unsaved	
+ops-off looks.scheme-edit.list(=3; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=5; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=5; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=3; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=3; undo) +unsaved	
+ops-off looks.scheme-edit.list(=4; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=6; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=6; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=4; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=4; undo) +unsaved	
+ops-off looks.scheme-edit.list(=5; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=7; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=7; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=5; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=5; undo) +unsaved	
+ops-off looks.scheme-edit.list(=6; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=8; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=8; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=6; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=6; undo) +unsaved	
+ops-off looks.scheme-edit.list(=7; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=9; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=9; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=7; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=7; undo) +unsaved	
+ops-off looks.scheme-edit.list(=8; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=10; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=10; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=8; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=8; undo) +unsaved	
+ops-off looks.scheme-edit.list(=9; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Click button	ops-off looks.scheme-edit.typing(The; undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
-ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Down	ops-off looks.scheme-edit.list(The; undo) +unsaved	
-ops-off looks.scheme-edit.list(=Type; undo) +unsaved	End	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Down	ops-off looks.scheme-edit.list(=0; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	End	ops-off looks.scheme-edit.list(=15; undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Enter	ops-off looks.scheme-edit.typing(The; undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off looks.scheme-edit.list(=Type; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(=0; undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.scheme-edit.list(=Type; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
-ops-off looks.scheme-edit.list(The; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.scheme-edit.typing(The; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	
 ops-off looks.scheme-edit.typing(The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.scheme-edit.typing(The; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
@@ -8100,6 +8400,7 @@ ops-off settings(Settings) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved
 ops-off settings(Settings) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off settings(Settings) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off settings(Settings) +unsaved	Click button	ops-off settings.section(Font) +unsaved	
+ops-off settings(Settings) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off settings(Settings) +unsaved	Click row	ops-off settings.section(Font) +unsaved	
 ops-off settings(Settings) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off settings(Settings) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -8218,6 +8519,7 @@ ops-off settings(^This) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved
 ops-off settings(^This) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved	
 ops-off settings(^This) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off settings(^This) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off settings(^This) +unsaved	Click facts	ops-off any.changes +unsaved	
 ops-off settings(^This) +unsaved	Click row	ops-off settings(Settings) +unsaved	
 ops-off settings(^This) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off settings(^This) +unsaved	Ctrl-C	ops-off left	exit 0

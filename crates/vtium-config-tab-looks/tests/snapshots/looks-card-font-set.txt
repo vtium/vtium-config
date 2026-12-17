@@ -5,12 +5,12 @@
                                                                                                     
    Name           big                                                                               
    Font set       proof                                                                             
-   Size          ┌───────────────────────────┐                                                      
-   Color scheme  │ ○ none, from vtium.conf   │                                                      
-   vtlook        │ ○ minspec-16              │                                                      
-   Pointer theme │ ● proof                   │tium.conf                                             
-   Smallest cell │ ○ tiny5                   │                                                      
- Save applies a n│ ○ vtium-builtin, built in │ce.                                                   
+                 ┌───────────────────────────┐                                                      
+                 │ ○ none, from vtium.conf   │                                                      
+                 │ ○ minspec-16              │                                                      
+                 │ ● proof                   │                                                      
+                 │ ○ tiny5                   │                                                      
+                 │ ○ vtium-builtin, built in │                                                      
                  └───────────────────────────┘                                                      
  Fonts by role                                                                     ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] Details         
@@ -61,18 +61,18 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  big                                      The display group desk uses this look 
                                                                                 
    Name           big                                                           
    Font set       proof                                                         
-   Size          ┌───────────────────────────┐                                  
-   Color scheme  │ ○ none, from vtium.conf   │                                  
-   vtlook        │ ○ minspec-16              │                                  
-   Pointer theme │ ● proof                   │tium.conf                         
-   Smallest cell │ ○ tiny5                   │                                  
- Save applies a n│ ○ vtium-builtin, built in │ce.                               
+                 ┌───────────────────────────┐                                  
+                 │ ○ none, from vtium.conf   │                                  
+                 │ ○ minspec-16              │                                  
+                 │ ● proof                   │                                  
+                 │ ○ tiny5                   │                                  
+                 │ ○ vtium-builtin, built in │                                  
                  └───────────────────────────┘                                  
  Fonts by role                                                 ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] Details   
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbb............................................................................
 ................................................................................
@@ -119,15 +119,15 @@
                                                                                                     
    Name           card0                                                                             
    Font set       proof                                                                             
-   Size          ┌ ↑ 3 more ──────────────────┐                                                     
-   Color scheme  │ ○ set-02                   │                                                     
-   vtlook        │ ○ set-03                   │                                                     
-   Pointer theme │ ○ set-04                   │ium.conf                                             
-   Smallest cell │ ○ set-05                   │                                                     
- Save applies a n│ ○ set-06                   │e.                                                   
+                 ┌ ↑ 3 more ──────────────────┐                                                     
+                 │ ○ set-02                   │                                                     
+                 │ ○ set-03                   │                                                     
+                 │ ○ set-04                   │                                                     
+                 │ ○ set-05                   │                                                     
+                 │ ○ set-06                   │                                                     
                  │ ○ set-07                   │                                                     
- Fonts by role   │ ○ set-08                   │                                    ○ not all active 
-   Text          │ ○ set-09                   │                  ✗ missing  [Enter] Details         
+                 │ ○ set-08                   │                                                     
+                 │ ○ set-09                   │                                                     
                  │ ○ set-10                   │                                                     
                  │ ○ set-11                   │                                                     
                  │ ○ set-12                   │                                                     
@@ -157,7 +157,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -175,21 +175,21 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  card0                                    The display group gpu0 uses this look 
                                                                                 
    Name           card0                                                         
    Font set       proof                                                         
-   Size          ┌ ↑ 8 more ──────────────────┐                                 
-   Color scheme  │ ○ set-07                   │                                 
-   vtlook        │ ○ set-08                   │                                 
-   Pointer theme │ ○ set-09                   │ium.conf                         
-   Smallest cell │ ○ set-10                   │                                 
- Save applies a n│ ○ set-11                   │e.                               
+                 ┌ ↑ 8 more ──────────────────┐                                 
+                 │ ○ set-07                   │                                 
+                 │ ○ set-08                   │                                 
+                 │ ○ set-09                   │                                 
+                 │ ○ set-10                   │                                 
+                 │ ○ set-11                   │                                 
                  │ ○ set-12                   │                                 
- Fonts by role   │ ○ set-13                   │                ○ not all active 
-   Text          │ ○ set-14                   │    ✗ missing  [Enter] Details   
+                 │ ○ set-13                   │                                 
+                 │ ○ set-14                   │                                 
                  │ ○ set-15                   │                                 
                  │ ○ set-16                   │                                 
                  │ ○ set-17                   │                                 
@@ -201,7 +201,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbb..........................................................................
 ................................................................................
@@ -214,7 +214,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

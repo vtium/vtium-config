@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  │ DP-1         │─┲━━━━▶│ gpu9                         │◄─┬──────│ Keyboard … │ 
  │ by its conn… │ ┃     │ look card9 · every VT        │  │      │ USB 2.2    │ 

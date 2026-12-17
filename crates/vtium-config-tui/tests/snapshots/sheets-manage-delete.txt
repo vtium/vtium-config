@@ -1,10 +1,10 @@
 == sheets-manage-delete on large at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-▸ Termi┌ Manage configurations ────────────────────────────────────────────────────────── × ┐       
-  Culle│ lab            ● 1 not saved      open now                                         │       
-  Noto │ lab-01         ● 1 not saved                                                       │       
-  Unifo│ lab-02         ● 1 not saved                                                       │       
+       ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐       
+       │ lab            ● 1 not saved      open now                                         │       
+       │ lab-01         ● 1 not saved                                                       │       
+       │ lab-02         ● 1 not saved                                                       │       
        │ lab-03         ● 1 not saved                                                       │       
        │ lab-04         ● 1 not saved                                                       │       
        │ lab-05         ● 1 not saved                                                       │       
@@ -63,7 +63,7 @@
 == sheets-manage-delete on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-▸ ┌ Manage configurations ──────────────────────────────────────────────── × ┐  
+  ┌ Manage configurations ──────────────────────────────────────────────── × ┐  
   │ lab            ● 1 not saved      open now                               │  
   │ lab-01         ● 1 not saved                                             │  
   │ lab-02         ● 1 not saved                                             │  

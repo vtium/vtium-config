@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings
                           │
@@ -15,10 +15,10 @@
    Running vtium       5  │ Text area size set by programs
    ────────────────────── │   allow-window-ops       off                default
    Changed settings    0  │ The display handed to a graphical program
-                          │   allow-display-ops    ┌────────────────────┐efault
-                          │ Right-to-left text     │ ● double (default) │
-                          │   text-direction       │ ○ single           │efault
-                          │ Syllables with vowel si└────────────────────┘nts
+                                                   ┌────────────────────┐
+                                                   │ ● double (default) │
+                                                   │ ○ single           │
+                                                   └────────────────────┘
                           │   cluster-width          double             default
   cluster-width: how many character cells a syllable takes in Tamil, Devanagar…
 ────────────────────────────────────────────────────────────────────────────────

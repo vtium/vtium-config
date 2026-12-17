@@ -1,7 +1,7 @@
 == sheets-new on map at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                    workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                                           │  
   │                                                                                              │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf                          │  
@@ -63,7 +63,7 @@
 == sheets-new on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                       │  
   │                                                                          │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  
@@ -115,7 +115,7 @@
 == sheets-new on large at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                                           │  
   │                                                                                              │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf                          │  
@@ -177,7 +177,7 @@
 == sheets-new on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                       │  
   │                                                                          │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  

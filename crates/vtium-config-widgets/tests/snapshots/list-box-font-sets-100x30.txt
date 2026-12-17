@@ -4,13 +4,13 @@
  card line 3                                                                                        
  card line 4                                                                                        
  Font set       cullet-mono ▾                                                                       
- card line 6    ┌──────────────────────────────────────────┐                                        
- card line 7    │ ○ the font set vtium.conf sets (unifont) │                                        
- card line 8    │ ● cullet-mono                            │                                        
- card line 9    │ ○ jetbrains                              │                                        
- card line 10   │ ○ terminus                               │                                        
- card line 11   │ ○ unifont                                │                                        
- card line 12   └──────────────────────────────────────────┘                                        
+                ┌──────────────────────────────────────────┐                                        
+                │ ○ the font set vtium.conf sets (unifont) │                                        
+                │ ● cullet-mono                            │                                        
+                │ ○ jetbrains                              │                                        
+                │ ○ terminus                               │                                        
+                │ ○ unifont                                │                                        
+                └──────────────────────────────────────────┘                                        
  card line 13                                                                                       
  card line 14                                                                                       
  card line 15                                                                                       

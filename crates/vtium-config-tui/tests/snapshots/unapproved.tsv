@@ -19,3 +19,7 @@ shell-question	unapproved since it was written: ADR-1206 D5 calls the TUI's snap
 shell-search	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 shell-undo-message	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 sheets-about-keys	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+sheets-manage-delete	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+sheets-manage-rename	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+sheets-manage	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+sheets-new	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps

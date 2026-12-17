@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                            │ Fonts and text                                   24 settings
                                      │
@@ -20,10 +20,10 @@
                                      │ Text area size set by programs
                                      │   allow-window-ops       off                     default
                                      │ The display handed to a graphical program
-                                     │   allow-display-ops    ┌────────────────────┐    default
-                                     │ Right-to-left text     │ ● double (default) │
-                                     │   text-direction       │ ○ single           │    default
-                                     │ Syllables with vowel si└────────────────────┘nts
+                                                              ┌────────────────────┐
+                                                              │ ● double (default) │
+                                                              │ ○ single           │
+                                                              └────────────────────┘
                                      │   cluster-width          double                  default
   cluster-width: how many character cells a syllable takes in Tamil, Devanagari and other scripts …
 ────────────────────────────────────────────────────────────────────────────────────────────────────

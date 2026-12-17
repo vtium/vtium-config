@@ -1,14 +1,14 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  New font set
 
    Text font          none
-   Box drawing   ┌─────────────────────────────────────────────────────────────┐
-   Scripts       │ ○ Other…                                                    │
-   Symbols and ic│ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Emoji         │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Fallback      │ ○ vtium-builtin     built in                                │
-   Name          └─────────────────────────────────────────────────────────────┘
+                 ┌─────────────────────────────────────────────────────────────┐
+                 │ ○ Other…                                                    │
+                 │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
+                 │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
+                 │ ○ vtium-builtin     built in                                │
+                 └─────────────────────────────────────────────────────────────┘
    Add this font set
 
  Fonts in lower rows add the characters that the rows above lack.
