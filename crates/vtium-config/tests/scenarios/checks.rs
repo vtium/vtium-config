@@ -527,7 +527,7 @@ const FLOW_LEVELS: &str = "the abstract state does not tell the line of a card o
 const ASKED_AS_CONFIRM: &str = "vtium-config-core's Request::Ask names no node, so the shell asks every question a tab asks as any.question.confirm, this one included";
 
 /// Why Save's screens for a file changed on disk wait.
-const CHANGED_ON_DISK: &str = "the stand-in machine keeps the installed file the configuration was made from, so Save never finds it changed on disk";
+const CHANGED_ON_DISK: &str = "Save installs what vtium-config shows over a file changed on disk and asks nothing about it, so no screen of vtium-config's shows the change on disk; the key table keeps the node until its record changes";
 
 /// Every supported node of the tree is a state the walk reaches, apart
 /// from the two that group others, `tui` and `any`, and the nodes that

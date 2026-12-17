@@ -56,8 +56,7 @@ fn on_disk(app: &App, text: &str) -> Installed {
     }
 }
 
-/// Ctrl+S, then the loop's read of `read`: the review, or the screen for
-/// a file changed on disk.
+/// Ctrl+S, then the loop's read of `read`: the review.
 fn open(app: &mut App, read: Installed) {
     assert_eq!(press(app, ctrl_s()), vec![Effect::Desk(Op::Prepare)]);
     app.event(Event::Save(Came::Read(Ok(read))));
@@ -67,19 +66,6 @@ fn open(app: &mut App, read: Installed) {
 /// person's lines: the top level's font size.
 fn elsewhere(installed: &str) -> String {
     installed.replacen("font-size=12", "font-size=13", 1)
-}
-
-/// The installed file of `machine` with a change to the lines the person
-/// changed: a size for the look the person sized.
-fn same_lines(machine: Machine, installed: &str) -> String {
-    match machine {
-        Machine::Map => installed.replacen(
-            "font-name = proof\n",
-            "font-name = proof\nfont-size = 12\n",
-            1,
-        ),
-        Machine::Large => installed.replacen("font-size = 10", "font-size = 12", 1),
-    }
 }
 
 /// Each screen of `make` on both machines at both sizes, checked for its
@@ -139,7 +125,7 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
             ))
             .expect("made");
         assert_eq!(shared.document().count(), before + 1, "one change more");
-        let lines: Vec<String> = Review::of(&shared, None)
+        let lines: Vec<String> = Review::of(&shared)
             .lines()
             .into_iter()
             .map(|(line, _)| line)
@@ -160,7 +146,7 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
 /// The review's last lines, after the problems: when each part of the
 /// change takes effect.
 fn takes_effect(shared: &Shared) -> Vec<String> {
-    let lines: Vec<String> = Review::of(shared, None)
+    let lines: Vec<String> = Review::of(shared)
         .lines()
         .into_iter()
         .map(|(line, _)| line)
@@ -314,7 +300,7 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
                 vtium_config_core::schemes::created("mine", "background = #202020\n", &folder),
             ))
             .expect("made");
-        let lines: Vec<String> = Review::of(&shared, None)
+        let lines: Vec<String> = Review::of(&shared)
             .lines()
             .into_iter()
             .map(|(line, _)| line)
@@ -357,7 +343,7 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
         change: Some(change),
     };
     let first_line = |shared: &Shared| -> String {
-        let lines = Review::of(shared, None).lines();
+        let lines = Review::of(shared).lines();
         lines.into_iter().next().expect("the heading").0
     };
     for machine in Machine::BOTH {
@@ -385,7 +371,7 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
                 ]),
             ))
             .expect("made");
-        let lines: Vec<String> = Review::of(&shared, None)
+        let lines: Vec<String> = Review::of(&shared)
             .lines()
             .into_iter()
             .map(|(line, _)| line)
@@ -487,9 +473,8 @@ fn a_save_that_went_through_moves_the_base_and_the_mark_goes() {
         let now = app.shared().document().text().to_owned();
         let saved = Saved::done(on_disk(&app, &now), "installed draft".to_owned());
         app.event(Event::Save(Came::Saved(Ok(saved))));
-        // the last screen says what the save did, and Enter goes back
-        assert_eq!(app.node(), "any.save.done");
-        press(&mut app, plain(Code::Enter));
+        // with nothing more to say, Save closes, and the message row says
+        // that the configuration is saved
         let shared = app.shared();
         assert_eq!(shared.document().count(), 0);
         assert_eq!(shared.document().content().base, Base::of(Some(&now)));
@@ -530,7 +515,6 @@ fn review_and_save(app: &mut App) -> (String, String) {
     let now = app.shared().document().text().to_owned();
     let saved = Saved::done(on_disk(app, &now), "installed draft".to_owned());
     app.event(Event::Save(Came::Saved(Ok(saved))));
-    press(app, plain(Code::Enter));
     let line = app.shared().message.as_ref().expect("the done line");
     (review, line.line.clone())
 }
@@ -601,132 +585,63 @@ fn a_save_that_failed_keeps_the_changes_and_says_why() {
 }
 
 #[test]
-fn nothing_to_save_greys_save_and_ctrl_s_says_so() {
+fn with_nothing_changed_ctrl_s_and_file_save_open_the_review() {
     for machine in Machine::BOTH {
         let (mut app, _, _) = app(machine, (100, 30));
         // the installed file now holds the person's change
         let now = app.shared().document().text().to_owned();
         let read = on_disk(&app, &now);
         open(&mut app, read);
-        assert_eq!(app.node(), "fonts");
+        assert_eq!(app.node(), "any.save");
         assert_eq!(app.shared().document().count(), 0);
-        assert!(press(&mut app, ctrl_s()).is_empty());
-        let message = app.shared().message.as_ref().expect("the line");
-        assert_eq!(message.line, vtium_config_tui::save::words::NOTHING);
-        keys(&mut app, &["Alt-F"]);
+        let screen = text(&app);
         assert!(
-            text(&app).contains(vtium_config_tui::menus::words::NOTHING_TO_SAVE),
-            "{}",
-            text(&app)
+            screen.contains(vtium_config_tui::save::words::SAME_AGAIN),
+            "{screen}"
+        );
+        assert_eq!(
+            press(&mut app, ctrl_s()),
+            vec![Effect::Install(Plan::default())]
+        );
+        // File › Save… acts with nothing changed too
+        keys(&mut app, &["Esc", "Alt-F"]);
+        assert_eq!(
+            press(&mut app, Key::char('s')),
+            vec![Effect::Desk(Op::Prepare)]
         );
     }
     screens("save-nothing", |app, _| {
         let now = app.shared().document().text().to_owned();
         let read = on_disk(app, &now);
         open(app, read);
-        keys(app, &["Alt-F"]);
     });
 }
 
 #[test]
-fn a_file_changed_on_disk_opens_its_screen_and_update_merges_it() {
+fn ctrl_s_saves_from_a_look_s_card() {
     for machine in Machine::BOTH {
-        let (mut app, _, _) = app(machine, (100, 30));
-        let mine = app.shared().document().text().to_owned();
-        let disk = elsewhere(&installed(&app).text.expect("installed"));
-        let read = on_disk(&app, &disk);
-        open(&mut app, read);
-        assert_eq!(app.node(), "any.save.changed");
-        let screen = text(&app);
-        assert!(
-            screen.contains("The file changed on disk since you opened it"),
-            "{screen}"
-        );
-        assert!(screen.contains("+font-size=13"), "{screen}");
-        assert!(
-            screen.contains("Your changes do not touch those lines."),
-            "{screen}"
-        );
-        assert!(screen.contains("[u] Update"), "{screen}");
-        keys(&mut app, &["u"]);
-        assert_eq!(app.node(), "any.save");
-        let merged = app.shared().document().text().to_owned();
-        assert_eq!(merged, elsewhere(&mine));
-        assert_eq!(
-            app.shared().document().content().base,
-            Base::of(Some(&disk))
-        );
-        let history = app.shared().documents.history();
-        assert_eq!(
-            history.to_undo().map(|s| s.name.as_str()),
-            Some(vtium_config_core::versions::words::UPDATE)
-        );
-        // Esc, then Ctrl+Z, takes the merge and its base back in one step
-        keys(&mut app, &["Esc", "Ctrl-Z"]);
-        assert_eq!(app.shared().document().text(), mine);
+        let (mut app, _, _) = app(machine, (80, 25));
+        keys(&mut app, &["Alt-L", "Enter"]);
+        let node = app.node();
+        assert_eq!(node, "looks.look", "a look's card is open");
+        assert_eq!(press(&mut app, ctrl_s()), vec![Effect::Desk(Op::Prepare)]);
     }
-    screens("save-changed", |app, _| {
-        let disk = elsewhere(&installed(app).text.expect("installed"));
-        let read = on_disk(app, &disk);
-        open(app, read);
-    });
 }
 
 #[test]
-fn lines_both_sides_changed_are_settled_one_at_a_time() {
-    for machine in Machine::BOTH {
-        let (mut app, _, _) = app(machine, (100, 30));
-        let mine = app.shared().document().text().to_owned();
-        let disk = same_lines(machine, &installed(&app).text.expect("installed"));
-        let read = on_disk(&app, &disk);
-        open(&mut app, read);
-        assert!(text(&app).contains(&vtium_config_tui::save::words::touch(1)));
-        keys(&mut app, &["u"]);
-        assert_eq!(app.node(), "any.save.settle");
-        let screen = text(&app);
-        assert!(screen.contains("in 1 place: 0 of 1 settled."), "{screen}");
-        assert!(screen.contains("installed"), "{screen}");
-        // Esc cancels the update, and the document stays as it was
-        keys(&mut app, &["Esc"]);
-        assert_eq!(app.node(), "any.save.changed");
-        assert_eq!(app.shared().document().text(), mine);
-        keys(&mut app, &["u", "m"]);
-        assert_eq!(app.node(), "any.save");
-        assert!(text(&app).contains("[Ctrl+S] Save"));
-        assert_eq!(
-            app.shared().document().content().base,
-            Base::of(Some(&disk))
-        );
-        // the one place both changed keeps mine, and nothing else changed
-        assert_eq!(app.shared().document().text(), mine);
-    }
-    screens("save-settle", |app, machine| {
-        let disk = same_lines(machine, &installed(app).text.expect("installed"));
-        let read = on_disk(app, &disk);
-        open(app, read);
-        keys(app, &["u"]);
-    });
-}
-
-#[test]
-fn overwrite_records_the_file_on_disk_as_the_base_and_reviews() {
+fn a_file_changed_on_disk_is_saved_over_and_save_asks_nothing() {
     for machine in Machine::BOTH {
         let (mut app, _, _) = app(machine, (80, 25));
         let mine = app.shared().document().text().to_owned();
         let disk = elsewhere(&installed(&app).text.expect("installed"));
         let read = on_disk(&app, &disk);
         open(&mut app, read);
-        keys(&mut app, &["o"]);
+        // the review, with no question about the file on disk
         assert_eq!(app.node(), "any.save");
         assert_eq!(app.shared().document().text(), mine);
         assert_eq!(
             app.shared().document().content().base,
             Base::of(Some(&disk))
-        );
-        let history = app.shared().documents.history();
-        assert_eq!(
-            history.to_undo().map(|s| s.name.as_str()),
-            Some("Overwrite")
         );
         // the review counts the person's text against the file on disk
         assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
@@ -735,27 +650,23 @@ fn overwrite_records_the_file_on_disk_as_the_base_and_reviews() {
             vec![Effect::Install(Plan::default())]
         );
     }
-}
-
-#[test]
-fn revert_asks_then_starts_again_from_the_file_on_disk() {
+    // with no change of the person's, the change on disk goes too, since
+    // Save writes what vtium-config shows
     let (mut app, _, _) = app(Machine::Map, (100, 30));
-    let disk = elsewhere(&installed(&app).text.expect("installed"));
+    let shown = installed(&app).text.expect("installed");
+    let read = on_disk(&app, &shown);
+    open(&mut app, read);
+    keys(&mut app, &["Esc"]);
+    let disk = elsewhere(&shown);
     let read = on_disk(&app, &disk);
     open(&mut app, read);
-    keys(&mut app, &["r"]);
-    assert_eq!(app.node(), "any.question.confirm");
-    let question = vtium_config_tui::save::words::revert_question(app.shared());
-    let asks = question.split_inclusive('?').next().unwrap_or_default();
-    assert!(text(&app).contains(asks), "{asks}");
-    keys(&mut app, &["y"]);
-    assert_eq!(app.node(), "fonts");
-    assert_eq!(app.shared().document().text(), disk);
-    assert_eq!(app.shared().document().count(), 0);
-    assert_eq!(
-        app.shared().message.as_ref().map(|m| m.line.as_str()),
-        Some(vtium_config_tui::save::words::REVERTED)
-    );
+    assert_eq!(app.node(), "any.save");
+    assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
+    screens("save-over-disk", |app, _| {
+        let disk = elsewhere(&installed(app).text.expect("installed"));
+        let read = on_disk(app, &disk);
+        open(app, read);
+    });
 }
 
 /// A problem of the check's, for the review.
@@ -777,7 +688,7 @@ fn problem(stops: bool, line: &str) -> Problem {
 /// opens.
 fn review_with(machine: Machine, problems: Vec<Problem>) -> Save {
     let shared = machine.shared();
-    let review = Review::of(&shared, None).with_problems(problems);
+    let review = Review::of(&shared).with_problems(problems);
     Save::new(
         Screen::Review(review),
         shared.document().installed().clone(),
@@ -990,7 +901,7 @@ fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
     assert_eq!(app.node(), "any.question.confirm");
     let screen = text(&app);
-    let review = Review::of(app.shared(), None);
+    let review = Review::of(app.shared());
     let choices = vtium_config_tui::save::words::choices(1, true, false);
     for words in [
         vtium_config_tui::save::words::anyway_question(&review),
@@ -1018,9 +929,6 @@ const MINE: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfo
 
 /// The change made on disk meanwhile: both sizes, otherwise.
 const DISK: &str = "font-size=13\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
-
-/// Mine at the first place, the installed file's at the second.
-const SETTLED: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// A machine in the test's own folder, with `BASE` installed, a stand-in
 /// console whose check passes every file, and an empty store.
@@ -1126,7 +1034,7 @@ impl Loop for Folder {
 }
 
 #[test]
-fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
+fn save_runs_the_stand_in_step_over_a_file_changed_on_disk() {
     let (paths, store) = folder("update");
     let session = Session {
         store: store.clone(),
@@ -1151,18 +1059,9 @@ fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
     })];
     let app = App::new(tabs, shared, Size::grid(100, 30), false);
     let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
-    // Ctrl+S, Update, mine at the first place, installed at the second,
-    // then the review's Ctrl+S saves
-    let mut script = common::Script::new(
-        Size::grid(100, 30),
-        vec![
-            wake(b"\x13"),
-            wake(b"u"),
-            wake(b"m"),
-            wake(b"i"),
-            wake(b"\x13"),
-        ],
-    );
+    // Ctrl+S opens the review over the file changed on disk, and the
+    // review's Ctrl+S saves the person's file in its place
+    let mut script = common::Script::new(Size::grid(100, 30), vec![wake(b"\x13"), wake(b"\x13")]);
     let mut machine = Folder {
         paths: paths.clone(),
         store: store.clone(),
@@ -1177,11 +1076,11 @@ fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
     let apply = machine.ran.first().expect("the step");
     assert!(apply.iter().any(|a| a == "apply"), "{apply:?}");
     let now = std::fs::read_to_string(session.installed_path()).expect("installed");
-    assert_eq!(now, SETTLED);
+    assert_eq!(now, MINE);
     // the base moved to the file the save installed, and ● went
     assert_eq!(
         store.base(&name).expect("the base"),
-        Some(Some(vtium_config_core::store::hash(SETTLED.as_bytes())))
+        Some(Some(vtium_config_core::store::hash(MINE.as_bytes())))
     );
     assert_eq!(left.line, None);
     // History keeps the file the save replaced

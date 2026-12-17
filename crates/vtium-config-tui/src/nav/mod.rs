@@ -270,6 +270,12 @@ impl Nav {
         {
             return self.alt(letter, node, here);
         }
+        // Ctrl+S opens Save's review from every level of the tab that has
+        // no row of its own for it, before the tab, card or form there
+        // sees the key; a sheet over the tab keeps its own keys
+        if *key == Key::ctrl('s') && self.sheets.is_empty() && levels::saves_from(node) {
+            return self.row(levels::SAVE, key, here);
+        }
         let row = levels::row_for(node, key).or_else(|| {
             (node == "any.filter").then(|| levels::row_for(self.tab_node(here.tabs), key))?
         });

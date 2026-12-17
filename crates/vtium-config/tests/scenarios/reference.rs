@@ -217,12 +217,8 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         && !rows.is_empty()
         && let Some(to) = opened_from_a_tab(key)
     {
-        // Save's review opens only where there is something to save
-        return Some(if to.starts_with("any.save") {
-            Expect::OneOf(vec![to, "any.save.changed".to_owned(), from.to_owned()])
-        } else {
-            Expect::At(to)
-        });
+        // Save's review opens from every tab, with nothing to save too
+        return Some(Expect::At(to));
     }
     let order = order();
     let tab = tab_of(from);

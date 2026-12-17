@@ -233,6 +233,9 @@ const PAIRS: &[Pair] = &[
         ],
         words: &["install"],
     },
+    // Save over a file changed on disk installs what vtium-config shows,
+    // as install --overwrite does; the key table names that link on the
+    // row of Overwrite, which no screen offers any more
     Pair {
         row: "o.layer.save-changed",
         command: "install",
@@ -242,45 +245,11 @@ const PAIRS: &[Pair] = &[
         ],
         tape: &[
             Act("Ctrl+S"),
-            Act("Expect At any.save.changed"),
-            Act("o"),
             Act("Expect At any.save"),
             Act("Ctrl+S"),
             Saved,
         ],
         words: &["install", "--overwrite"],
-    },
-    Pair {
-        row: "u.layer.save-changed",
-        command: "update",
-        seed: &[
-            Seed::Run(&["set", "font-size", "14"]),
-            Seed::Installed(HAND_EDITED),
-        ],
-        tape: &[
-            Act("Ctrl+S"),
-            Act("Expect At any.save.changed"),
-            Act("u"),
-            Act("Expect At any.save"),
-            Act("Escape"),
-        ],
-        words: &["update"],
-    },
-    Pair {
-        row: "r.layer.save-changed",
-        command: "revert",
-        seed: &[
-            Seed::Run(&["set", "font-size", "14"]),
-            Seed::Installed(HAND_EDITED),
-        ],
-        tape: &[
-            Act("Ctrl+S"),
-            Act("Expect At any.save.changed"),
-            Act("r"),
-            ShowsWords(vtium_config_tui::save::words::revert_question),
-            Act("y"),
-        ],
-        words: &["revert"],
     },
     Pair {
         row: "e.layer.changes",
@@ -542,9 +511,17 @@ const REFUSED: &[Pair] = &[Pair {
     words: &["remove-frit", "cullet-mono"],
 }];
 
+/// Why Update and Revert of Save's screen for a file changed on disk pair
+/// with no command: Save installs what vtium-config shows over that file
+/// and asks nothing, so the screen never shows. The key table keeps their
+/// rows until the record changes.
+const SAVE_OVER_DISK: &str = "Save installs what vtium-config shows over a file changed on disk, and no screen offers Update or Revert";
+
 /// The links whose key and command change nothing, each with the reason,
 /// so the store holds nothing to compare.
 const APART: &[(&str, &str, &str)] = &[
+    ("u.layer.save-changed", "update", SAVE_OVER_DISK),
+    ("r.layer.save-changed", "revert", SAVE_OVER_DISK),
     (
         "file.changes",
         "diff",

@@ -590,7 +590,7 @@ fn the_first_macro_of_adr_1208_plays_to_its_end_on_a_scratch_copy() {
             passed(&run, &what);
             let out = run.out.text();
             assert!(
-                out.contains("cullet-11.vtmacro:23: Expect At any.save.done: ok"),
+                out.contains("cullet-11.vtmacro:23: Expect At looks: ok"),
                 "{what}: {out}"
             );
             // the card, back from Size's list on line 19, shows what the

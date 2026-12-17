@@ -1188,20 +1188,17 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
         s.screen.contains("[Ctrl+S] Save  [w] Whole file") && s.screen.contains(&title)
     });
     c.key(SAVE);
-    // the last screen says what the save did, and [o] shows what the
-    // step printed, which never reached the terminal by itself
+    // with nothing more to say, Save closes, the message row says what it
+    // saved, and F1 there shows what the step printed, which never
+    // reached the terminal by itself
     let done = format!("Saved {}:", vtium_config_tui::save::shown(&target));
     let shown = c.until("saved", |s| {
-        s.screen.contains(&done) && s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
+        s.screen.contains(&done) && !s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
     });
     assert!(!shown.contains("installed draft"), "{shown}");
-    c.key(b"o");
+    c.key(b"\x1bOP");
     c.until("the step's output", |s| {
         s.screen.contains("installed draft")
-    });
-    c.key(b"\r");
-    c.until("back", |s| {
-        s.screen.contains(&done) && !s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
     });
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");

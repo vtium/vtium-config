@@ -54,9 +54,6 @@ pub struct Review {
     /// lines, in the order of [`Kind::ALL`].
     active: Vec<(Kind, Vec<String>)>,
     problems: Vec<Problem>,
-    /// A line on what Save did before the review, such as taking in the
-    /// installed file's change.
-    note: Option<String>,
     /// Whether the whole file shows, rather than its changes.
     whole: bool,
     /// When each part of the change takes effect, a line each.
@@ -66,10 +63,28 @@ pub struct Review {
     system: bool,
 }
 
+/// When each part of the change takes effect, a line each: first each
+/// changed key that vtium reads only when it starts, such as
+/// allow-window-ops, then what the install does for the rest, as `parts`
+/// says.
+///
+/// References:
+/// - ADR-1406 D3: the keys that a reload leaves for a restart.
+/// - docs/design-notes/vtium-config/ui-spec/looks.md, "How do I let
+///   programs resize the console's grid?": Save's review says when a
+///   setting takes effect.
+fn when(installed: &str, text: &str, parts: Parts) -> Vec<String> {
+    let mut out: Vec<String> = vtium_config_core::vts::restart_keys(installed, text)
+        .iter()
+        .map(|key| words::at_start(key))
+        .collect();
+    out.extend(vtium_config_core::effect::words::takes_effect(parts));
+    out
+}
+
 impl Review {
-    /// The review of the open document in `shared`, with `note` under its
-    /// title.
-    pub fn of(shared: &Shared, note: Option<String>) -> Review {
+    /// The review of the open document in `shared`.
+    pub fn of(shared: &Shared) -> Review {
         let document = shared.document();
         let review = document.review();
         let files = |files: &[(String, FritEdit)]| -> Vec<String> {
@@ -98,6 +113,7 @@ impl Review {
         let mut problems = gather(shared);
         problems.sort_by_key(|p| !refuses(p));
         let installed = document.installed().text.clone().unwrap_or_default();
+        let installed_text = installed.clone();
         let parts = Parts {
             conf: !diff::diff(&installed, document.text()).is_empty(),
             font_sets: !font_sets.is_empty(),
@@ -116,9 +132,8 @@ impl Review {
             schemes,
             active,
             problems,
-            note,
             whole: false,
-            when: vtium_config_core::effect::words::takes_effect(parts),
+            when: when(&installed_text, document.text(), parts),
             system: parts.system,
         }
     }
@@ -218,8 +233,9 @@ impl Review {
             format!(" {} · {fonts}", words::changes(self.count)),
             Role::Heading,
         )];
-        if let Some(note) = &self.note {
-            out.push((format!(" {note}"), Role::Warning));
+        // with nothing changed, Save still installs, and says so first
+        if self.count == 0 {
+            out.push((format!(" {}", words::SAME_AGAIN), Role::Row));
         }
         // a font set that lacks a font is said first, before the changes,
         // so it is read before Save installs the set

@@ -126,6 +126,45 @@ impl Done {
         self
     }
 
+    /// Whether the screen has more to say than that the configuration is
+    /// saved, so that it stays open: a save that failed or could not
+    /// record the install, fonts it installed, a trial that did not end
+    /// with `k`, a vtium that did not reload the new file or that leaves a
+    /// change waiting, what became of a restart or a start of vtium, and
+    /// VTs that `vtium console` would not enable or could not read.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a save with nothing more to say closes its review, and its result
+    ///   stays open only to show output or offer a choice.
+    pub fn says_more(&self) -> bool {
+        if !self.saved || self.unrecorded.is_some() || self.fonts.0 > 0 {
+            return true;
+        }
+        let Some(outcome) = &self.outcome else {
+            return false;
+        };
+        let trial = !matches!(
+            outcome.trial,
+            None | Some(Trial::Kept(_) | Trial::Nothing | Trial::Older(_))
+        );
+        let reloads = outcome.reloaded.values().any(|reload| match reload {
+            Reload::Answered(Answer::Ok(waits)) => {
+                let waiting = Waiting::of(waits);
+                !(waiting.next_session.is_empty()
+                    && waiting.restart.is_empty()
+                    && waiting.sessions_end.is_empty()
+                    && waiting.other.is_empty())
+            }
+            _ => true,
+        });
+        trial
+            || reloads
+            || outcome.unread
+            || !outcome.refused.is_empty()
+            || !matches!(outcome.applied, Applied::Nothing)
+    }
+
     /// The done line for the tab's message row.
     pub fn message(&self) -> Option<Message> {
         self.message.clone()

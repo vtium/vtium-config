@@ -498,6 +498,31 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
             button.more = Some(name);
         }
     }
+    with_save(bar, node)
+}
+
+/// `bar`, the bar of the tab's node `node` with no sheet over it, with
+/// `[Ctrl+S] Save` where Ctrl+S opens Save's review there and the bar
+/// does not name it yet, as on a look's card or a Settings group. It goes
+/// last on the left, and the bar keeps it at every width.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
+///   Ctrl+S opens Save's review from any screen.
+fn with_save(mut bar: Bar, node: &str) -> Bar {
+    let named = bar.buttons.iter().any(|b| b.key == "Ctrl+S");
+    if named || !crate::nav::levels::saves_from(node) {
+        return bar;
+    }
+    let save = contract::row(crate::nav::levels::SAVE).into_iter();
+    let at = bar
+        .buttons
+        .iter()
+        .position(|b| b.side == vtium_config_widgets::frame::Side::Right)
+        .unwrap_or(bar.buttons.len());
+    for (i, button) in Bar::from_rows(save).buttons.into_iter().enumerate() {
+        bar.buttons.insert(at + i, button);
+    }
     bar
 }
 

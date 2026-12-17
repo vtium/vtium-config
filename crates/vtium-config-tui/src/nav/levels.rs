@@ -64,6 +64,32 @@ pub fn row_for(node: &str, key: &Key) -> Option<&'static Row> {
         .or_else(|| rows.iter().copied().find(|r| r.key == "any other key")) // not on screen: a key of ADR-1403's key table
 }
 
+/// The row whose action opens Save's review: Ctrl+S on a tab, and on
+/// every place [`saves_from`] names.
+pub const SAVE: &str = "ctrl-s.view";
+
+/// Whether Ctrl+S on the node `node`, a tab's or a level's open over
+/// it, opens Save's review through [`SAVE`]: such as a look's card, a
+/// display group's card, a form, a font's line or a Settings group. A
+/// node that lists a row of its own for Ctrl+S keeps it, as a tab and
+/// Save's review do. A question, a menu, a value being typed, the screen
+/// below the minimum size, Save's own screens and the levels that take
+/// every key do not open it.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
+///   Ctrl+S opens Save's review from any screen, with no Escape first.
+pub fn saves_from(node: &str) -> bool {
+    let place = matches!(kind(node), Kind::View | Kind::Layer);
+    let own = contract::node(node)
+        .is_some_and(|n| n.rows().any(|r| r.key.split(", ").any(|k| k == "Ctrl-S")));
+    place && !own && !node.starts_with("any.save") && !TAKES_EVERY_KEY.contains(&node)
+}
+
+/// The levels that take every key themselves: Use's countdown, and the
+/// person's editor while it runs.
+const TAKES_EVERY_KEY: [&str; 2] = ["any.use", "any.editor"];
+
 /// The row of the node `node` whose id is `id`, where the node lists it.
 pub fn listed(node: &str, id: &str) -> Option<&'static Row> {
     contract::node(node)?.rows().find(|r| r.id == id)
@@ -135,5 +161,36 @@ mod tests {
             Some("other.question")
         );
         assert_eq!(id("fonts", Key::plain(Code::F(10))), Some("f10.view"));
+    }
+
+    #[test]
+    fn ctrl_s_opens_save_from_every_tab_and_level_but_not_from_save_or_a_question() {
+        for node in [
+            "fonts",
+            "fonts.font",
+            "looks",
+            "looks.look",
+            "flow.card",
+            "settings.section",
+        ] {
+            assert!(contract::node(node).is_some(), "{node}");
+            let own = row_for(node, &Key::ctrl('s')).is_some_and(|r| r.id == SAVE);
+            assert!(own || saves_from(node), "{node}");
+        }
+        for node in [
+            "any.changes",
+            "any.editor",
+            "any.use",
+            "settings.section.typing",
+            "any.save",
+            "any.save.done",
+            "any.save.trial",
+            "any.question.confirm",
+            "any.menu.file",
+            "any.search",
+            "any.too-small",
+        ] {
+            assert!(!saves_from(node), "{node}");
+        }
     }
 }
