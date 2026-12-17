@@ -13,17 +13,30 @@
 //! reader refuses. A set that ships with vtium sits in a category folder
 //! of the font sets' directory and is never renamed or changed in place.
 //!
+//! [`Sets`] is also the one place that decides a free font set name and
+//! why a typed one is refused. A name is taken when the document adds a
+//! font set of that name, when one is installed and the document does
+//! not remove it, or when a category folder holds one. A new font set's
+//! default name, which New in the Looks tab and `new-frit` without
+//! `--name` both give, is the first of `new-font-set`, `new-font-set-2`
+//! and on that is free. The Looks tab's name lines, Copy, Rename and the
+//! New font set form, and `copy-frit`, `rename-frit` and `new-frit` ask
+//! [`Sets`], so a name one refuses the others refuse too.
+//!
 //! References:
 //! - ADR-1403 D11, its note of 2026-11-29: Edit, Copy and Rename on a font set.
 //! - ADR-1403 D8, "Every font set change is kept at once": a font set change is a change of the document.
 //! - ADR-1204 D9: the sets vtium ships sit in the category folders, and a name stays unique across them.
+//! - The UI spec's rules on every screen, rule 8 (docs/design-notes/vtium-config/ui-spec/every-screen.md): New gives what it makes a default name, and a name another thing of the same kind has is said and offered again.
 //! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every action has a command, and both run the same code.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::words;
-use crate::document::{Change, ConfEdit, Document, Edit, FontSetEdit, Made};
+use crate::document::{Change, ConfEdit, Content, Document, Edit, FontSetEdit, Installed, Made};
+use crate::places::Paths;
+use crate::store::{FritChanges, Store};
 use crate::ui::Shared;
 
 /// The font sets a document sees: those installed in the font sets'
@@ -95,9 +108,26 @@ impl<'a> Sets<'a> {
             .unwrap_or(base)
     }
 
+    /// The name a new font set has from the moment New makes it: the
+    /// first of `new-font-set`, `new-font-set-2` and on that no font set
+    /// has.
+    pub fn new_name(&self) -> String {
+        self.free(crate::words::NEW_FONT_SET_NAME)
+    }
+
     /// The name vtium-config offers for a copy of the font set `from`.
     pub fn copy_name(&self, from: &str) -> String {
         self.free(&crate::names::copy_of(from))
+    }
+
+    /// Why the typed name `name` cannot name a font set the document
+    /// adds, `None` where it can: it is one a font set cannot have, a
+    /// built-in font has it, or [`Sets::taken`] says some font set has it.
+    pub fn refusal(&self, name: &str) -> Option<String> {
+        if bad_name(name) {
+            return Some(words::BAD_NAME.to_owned());
+        }
+        self.taken(name)
     }
 
     /// Why the font set `name` with the text `text` cannot go into the
@@ -121,15 +151,6 @@ impl<'a> Sets<'a> {
         vtium_font_helper::frit::Frit::parse(text.as_bytes(), &file, name)
             .err()
             .map(|e| words::does_not_read(&e.why))
-    }
-
-    /// Why a font set the document adds cannot take the name `name`,
-    /// `None` where it can.
-    fn new_name(&self, name: &str) -> Option<String> {
-        if bad_name(name) {
-            return Some(words::BAD_NAME.to_owned());
-        }
-        self.taken(name)
     }
 
     /// The text of the font set `name`, or why it cannot be read.
@@ -158,7 +179,7 @@ impl<'a> Sets<'a> {
     /// change; or why not.
     pub fn copy(&self, from: &str, name: &str) -> Result<Made, String> {
         let text = self.read(from)?;
-        if let Some(why) = self.new_name(name) {
+        if let Some(why) = self.refusal(name) {
             return Err(why);
         }
         Ok(Made {
@@ -187,7 +208,7 @@ impl<'a> Sets<'a> {
         if old == new {
             return Ok(None);
         }
-        if let Some(why) = self.new_name(new) {
+        if let Some(why) = self.refusal(new) {
             return Err(why);
         }
         let installed = self.document.installed().frits.contains_key(old);
@@ -260,6 +281,34 @@ impl<'a> Sets<'a> {
 /// font set's name, or a built-in font has it.
 fn bad_name(name: &str) -> bool {
     !vtium_font_helper::frit::valid_name(name) || vtium_font_helper::frit::RESERVED.contains(&name)
+}
+
+/// [`Sets::new_name`] for `new-frit` without `--name`: in the current
+/// draft's font sets, read from disk without making a draft, or in none
+/// when there is no current draft yet, beside the sets installed in the
+/// font sets' directory; or why the font sets cannot be read.
+pub fn new_name_in_draft(paths: &Paths) -> Result<String, String> {
+    let frits = paths.frits.as_ref().map_err(Clone::clone)?;
+    let content = Content {
+        font_sets: current_changes().map_err(|fail| fail.text().to_owned())?,
+        ..Content::default()
+    };
+    let installed = Installed {
+        frits: crate::document::desk::installed_frits(frits),
+        ..Installed::default()
+    };
+    let document = Document::new("", content, installed);
+    Ok(Sets::new(&document, Some(frits)).new_name())
+}
+
+/// The font set changes of the current draft, none when there is no
+/// current draft yet.
+fn current_changes() -> Result<FritChanges, crate::outcome::Fail> {
+    let store = Store::system()?;
+    match store.settings()?.draft {
+        Some(draft) if store.read_draft(&draft)?.is_some() => store.frit_changes(&draft),
+        _ => Ok(FritChanges::default()),
+    }
 }
 
 #[cfg(test)]

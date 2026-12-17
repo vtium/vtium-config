@@ -628,9 +628,7 @@ impl Form {
     /// `new-font-set`, `new-font-set-2` and on.
     pub fn new(shared: &Shared) -> Form {
         let frit = NewFrit {
-            name: vtium_config_core::names::new_font_set(|n| {
-                super::set_name::taken(shared, n).is_some()
-            }),
+            name: Sets::of(shared).new_name(),
             ..NewFrit::default()
         };
         Form {
@@ -832,10 +830,10 @@ fn list_keys(form: &mut Form, shared: &Shared, action: &Action, area: Rect) -> V
 /// Enter keeps it and moves to the next row, and Esc drops it. On the
 /// name the value is the name, which opens on the name the font set has:
 /// the first character typed replaces that name whole, Enter with
-/// nothing typed keeps it, and a name the last row would refuse for its
-/// name, as Copy and Rename refuse it, stays typed and offered again
-/// while the message line says why. On a role
-/// the value is a font, which fills the role unless it is empty.
+/// nothing typed keeps it, and a name [`Sets::refusal`] refuses, as the
+/// last row, Copy and Rename refuse it, stays typed and offered again
+/// while the message line says why. On a role the value is a font, which
+/// fills the role unless it is empty.
 fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
     let editing = form.editing.is_some();
     let FormOpen::Typing { field, text } = &mut form.open else {
@@ -848,7 +846,7 @@ fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
                 Field::Name if typed.is_empty() => {}
                 Field::Name => {
                     if let Some(why) = (!editing)
-                        .then(|| super::set_name::refusal(shared, &typed))
+                        .then(|| Sets::of(shared).refusal(&typed))
                         .flatten()
                     {
                         text.offer_again();
@@ -879,9 +877,10 @@ fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
 
 /// The add row: the font set put into the document as one change, the
 /// form closed and the font set highlighted in the list; or why not, on
-/// the message line. A set needs a text font. A new set whose name some
-/// font set has already opens the name line with the name offered, so
-/// the person types another. An edited set replaces the old one under its
+/// the message line. A set needs a text font. A new set whose name
+/// [`Sets::refusal`] refuses, such as one some font set has already,
+/// opens the name line with the name offered, so the person types
+/// another. An edited set replaces the old one under its
 /// name through the code `vtium-config edit-frit` runs, which says the
 /// same sentence, unless the form holds no change: then the form closes
 /// and writes nothing, because the form's text of the set drops the
@@ -907,10 +906,7 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
             Err(why) => return say(why),
         },
         None => {
-            if let Some(why) = sets.unreadable(&name, &text) {
-                return say(why);
-            }
-            if let Some(why) = sets.taken(&name) {
+            if let Some(why) = sets.refusal(&name) {
                 if let Some(form) = tab.form.as_mut() {
                     form.row = Field::Name.row();
                     form.open = FormOpen::Typing {
@@ -918,6 +914,9 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
                         text: Typed::offer(name),
                     };
                 }
+                return say(why);
+            }
+            if let Some(why) = sets.unreadable(&name, &text) {
                 return say(why);
             }
             let change = Change::new(

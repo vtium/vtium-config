@@ -77,18 +77,6 @@ pub struct Naming {
     pub text: Typed,
 }
 
-/// Why `name` cannot name a font set the document adds, `None` where it
-/// can.
-pub fn taken(shared: &Shared, name: &str) -> Option<String> {
-    Sets::of(shared).taken(name)
-}
-
-/// `base`, or the first of `base-2`, `base-3` and so on that no font set
-/// has, each short enough to be a font set's name.
-pub fn free(shared: &Shared, base: &str) -> String {
-    Sets::of(shared).free(base)
-}
-
 /// Acts on `action` on the highlighted font set `name`, where the action
 /// is one of [`ROWS`]; `None` for any other.
 pub fn act(tab: &mut Looks, shared: &Shared, action: &Action, name: &str) -> Option<Vec<Command>> {
@@ -184,17 +172,6 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
         _ => {}
     }
     Vec::new()
-}
-
-/// Why the typed name `name` cannot name the copy, the renamed set or a
-/// new font set, `None` where it can.
-pub(super) fn refusal(shared: &Shared, name: &str) -> Option<String> {
-    if !vtium_font_helper::frit::valid_name(name)
-        || vtium_font_helper::frit::RESERVED.contains(&name)
-    {
-        return Some(words::BAD_NAME.to_owned());
-    }
-    taken(shared, name)
 }
 
 /// The lines of vtium.conf that name the font set `name`: whether the top

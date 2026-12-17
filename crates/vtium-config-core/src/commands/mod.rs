@@ -1056,7 +1056,7 @@ pub fn new(
         (None, false) => {
             let name = match a.name.clone() {
                 Some(name) => name,
-                None => match crate::names::new_font_set_in_draft(paths) {
+                None => match crate::fontset::change::new_name_in_draft(paths) {
                     Ok(name) => name,
                     Err(why) => return failed(err, &why),
                 },
