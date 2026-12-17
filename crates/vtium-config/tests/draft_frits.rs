@@ -1139,7 +1139,9 @@ fn new_frit_without_a_name_takes_new_s_default_name() {
 /// write it, and say the Looks tab's sentence; `look copy` copies a look
 /// with every key it sets, as `c` on a look does. A name a font set has
 /// already, and a look that does not exist, are refused, exit 1, and the
-/// draft stays as it was.
+/// draft stays as it was. `edit-frit` changes the role it names, says the
+/// set is unchanged when it has those fonts already, and refuses a font
+/// that is not active, exit 2.
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 9
@@ -1182,7 +1184,15 @@ fn copy_rename_and_edit_of_a_font_set_and_a_look_s_copy_say_the_looks_tab_s_word
     let draft =
         std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft");
     assert!(draft.contains("font-name=ours\n"), "{draft}");
-    let edited = f.ok(&["edit-frit", "ours", "builtin:unifont", "--size", "14"]);
+    let edit = [
+        "edit-frit",
+        "ours",
+        "--text",
+        "vtium-builtin",
+        "--size",
+        "14",
+    ];
+    let edited = f.ok(&edit);
     assert!(
         edited
             .out
@@ -1191,7 +1201,26 @@ fn copy_rename_and_edit_of_a_font_set_and_a_look_s_copy_say_the_looks_tab_s_word
         edited.out
     );
     let ours = std::fs::read_to_string(f.folder("desk").join("ours.vtfrit")).expect("the set");
-    assert_eq!(ours, "name=ours\nsize=14\nsource=builtin:unifont\n");
+    assert_eq!(ours, "name=ours\nsize=14\nsource=builtin:vtium-builtin\n");
+    // the same fonts again change nothing, as the form's last row with no
+    // change says
+    let again = f.ok(&edit);
+    assert_eq!(again.out, format!("{}\n", sw::unchanged("ours")));
+    // a font that is not active is refused, as `look add --frit` refuses a
+    // font set the console cannot load
+    let off = f.run(&["edit-frit", "ours", "--fallback", "/nowhere/off.bdf"]);
+    assert_eq!(
+        (off.status, off.err.lines().next()),
+        (
+            2,
+            Some(format!("vtium-config: {}", sw::not_active("/nowhere/off.bdf")).as_str())
+        )
+    );
+    assert_eq!(
+        std::fs::read_to_string(f.folder("desk").join("ours.vtfrit")).expect("the set"),
+        ours,
+        "a refusal writes nothing"
+    );
     f.ok(&["look", "add", "big", "--size", "24"]);
     let look = f.ok(&["look", "copy", "big", "large"]);
     assert!(

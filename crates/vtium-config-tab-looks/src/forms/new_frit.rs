@@ -75,9 +75,9 @@ use vtium_config_widgets::tab::Choices;
 use vtium_font_helper::describe::Face;
 
 use super::{click, pressed, say, verb, words};
+use crate::Looks;
 use crate::draw::put;
 use crate::list;
-use crate::{Looks, card};
 
 /// The form's node.
 const NODE: &str = "looks.new-frit";
@@ -436,16 +436,6 @@ pub(crate) fn face_name(face: &Face) -> String {
     canvas::printable(&name)
 }
 
-/// A family's name with only its letters and digits, in lowercase, so
-/// that `Cullet Mono` and `CulletMono` are one family.
-pub(crate) fn squashed(family: &str) -> String {
-    family
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .map(|c| c.to_ascii_lowercase())
-        .collect()
-}
-
 /// Whether a face can fill `field`'s role: any upright face for the
 /// text, monospaced or proportional, a face that covers a script beyond
 /// Latin, Greek and Cyrillic for the scripts, a Nerd Fonts or Powerline
@@ -459,22 +449,10 @@ fn fits(face: &Face, field: Field) -> bool {
 }
 
 /// The active font files vtium can use, each with the faces the font
-/// helper described and the `source=` spelling that names the file.
+/// helper described and the `source=` spelling that names the file, as
+/// `vtium-config edit-frit` takes them too.
 pub(crate) fn active_fonts(shared: &Shared) -> Vec<(&Path, &[Face], String)> {
-    shared
-        .found
-        .fonts
-        .files()
-        .iter()
-        .filter(|f| {
-            let r = &f.resource;
-            !r.own && !r.hidden && r.trust.is_ok() && card::active(shared, r)
-        })
-        .filter_map(|f| {
-            let spelling = vtium_config_core::discover::source_of(f.path())?;
-            Some((f.path(), f.faces(), spelling))
-        })
-        .collect()
+    fontset::active_fonts(&shared.found.fonts, &shared.document().content().active)
 }
 
 /// The text font's pick for the file `spelling` names, whose face is
@@ -483,7 +461,7 @@ pub(crate) fn active_fonts(shared: &Shared) -> Vec<(&Path, &[Face], String)> {
 pub fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str) -> Pick {
     let mut lines = vec![format!("source={spelling}")];
     let mut styles = Vec::new();
-    let family = squashed(&face.family);
+    let family = fontset::squashed(&face.family);
     for (_, faces, other) in fonts {
         let Some(f) = faces.first() else { continue };
         let style = match fontset::styled(f) {
@@ -492,7 +470,7 @@ pub fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str
             (false, true) => "italic",
             (false, false) => continue,
         };
-        if squashed(&f.family) == family && other != spelling {
+        if fontset::squashed(&f.family) == family && other != spelling {
             lines.push(format!("source={other}"));
             lines.push(format!("style={style}"));
             styles.push(style);
@@ -515,7 +493,7 @@ fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
         .waiting()
         .filter(|f| {
             let r = &f.resource;
-            !r.own && !r.hidden && r.trust.is_ok() && card::active(shared, r)
+            !r.own && !r.hidden && r.trust.is_ok() && r.active(&shared.document().content().active)
         })
         .filter_map(|f| Some((f.path(), vtium_config_core::discover::source_of(f.path())?)))
         .collect()
@@ -890,7 +868,7 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         return Vec::new();
     };
     if let (Some(name), false) = (&form.editing, form.changed()) {
-        let line = words::set_unchanged(name);
+        let line = fontset::words::unchanged(name);
         tab.form = None;
         return say(line);
     }

@@ -184,6 +184,20 @@ impl Resource {
             None => Activation::Installed(&self.origin),
         }
     }
+
+    /// Whether it is active once the open document's draft changes
+    /// `changes` are counted: the draft's change where it makes one, else
+    /// the installed batch's lists.
+    pub fn active(&self, changes: &Changes) -> bool {
+        match self.activation(changes) {
+            Activation::BuiltIn => true,
+            Activation::Draft(change) => change == Change::Activate,
+            Activation::Installed(origin) => matches!(
+                origin,
+                Origin::BatchFile | Origin::FreshInstall | Origin::List { .. }
+            ),
+        }
+    }
 }
 
 /// Where the resources are found, and whose files the trust rule accepts.

@@ -35,8 +35,8 @@ use std::borrow::Cow;
 
 use vtium_config_core::commands::value_text;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
+use vtium_config_core::found::Resource;
 use vtium_config_core::found::effects::From;
-use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::{Change as UiChange, Command, Shared};
 use vtium_config_widgets::tab::Choices;
 use vtium_settings::keys::Default as KeyDefault;
@@ -210,14 +210,7 @@ pub fn size_name(value: &str) -> String {
 
 /// Whether `r` is active once the document's own changes count.
 pub fn active(shared: &Shared, r: &Resource) -> bool {
-    match r.activation(&shared.document().content().active) {
-        Activation::BuiltIn => true,
-        Activation::Draft(c) => c == vtium_config_core::batch::Change::Activate,
-        Activation::Installed(origin) => matches!(
-            origin,
-            Origin::BatchFile | Origin::FreshInstall | Origin::List { .. }
-        ),
-    }
+    r.active(&shared.document().content().active)
 }
 
 /// The look's value of `line`'s key, `None` where it leaves the key to

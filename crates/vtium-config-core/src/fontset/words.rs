@@ -83,3 +83,26 @@ pub fn renamed(old: &str, new: &str) -> String {
 pub fn changed(name: &str) -> String {
     format!("The font set {name} is changed.")
 }
+
+/// What the form's last row and `edit-frit` say when the font set `name`
+/// is left as it was, which writes nothing.
+pub fn unchanged(name: &str) -> String {
+    format!("Font set {name} is unchanged. No files written.")
+}
+
+/// Why `edit-frit` cannot put the font `font` into a font set: no active
+/// font has that name, as the font set form offers only active fonts.
+pub fn not_active(font: &str) -> String {
+    format!(
+        "The font {font} is not active, so a font set cannot use it. Name an active font by its family or its file, or activate the font first with vtium-config activate."
+    )
+}
+
+/// Why `edit-frit` cannot put a font built into vtium into a role other
+/// than the text font.
+pub const BUILT_IN_TEXT_ONLY: &str =
+    "A font built into vtium can only be the text font of a font set.";
+
+/// Why `edit-frit` cannot leave a font set's text font empty.
+pub const NEEDS_TEXT: &str =
+    "A font set needs a text font. --text takes the name of an active font.";

@@ -537,7 +537,11 @@ fn keeping_an_unchanged_set_writes_nothing() {
     assert_eq!(tab.form().and_then(|f| f.editing.as_deref()), Some("tiny5"));
     act(&mut tab, &shared, "end.layer.new-frit");
     let made = act(&mut tab, &shared, "enter.layer.new-frit");
-    assert_eq!(said(&made), [words::set_unchanged("tiny5")], "{made:?}");
+    assert_eq!(
+        said(&made),
+        [fontset::words::unchanged("tiny5")],
+        "{made:?}"
+    );
     assert!(
         !made
             .iter()
