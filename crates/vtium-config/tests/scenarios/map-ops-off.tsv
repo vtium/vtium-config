@@ -2264,6 +2264,7 @@ ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Click File	ops-off flow(
 ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Click facts	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Click outside	ops-off flow(NEW; undo) +unsaved	
+ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Click row	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Click tab	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.file.open(item 1 › 0; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
@@ -2322,6 +2323,7 @@ ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Click File	ops-off flow(
 ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Click facts	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Click outside	ops-off flow(NEW; undo) +unsaved	
+ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Click row	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Click tab	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.file.open(item 1 › 1; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
@@ -2380,6 +2382,7 @@ ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Click File	ops-off flow(
 ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Click facts	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Click outside	ops-off flow(NEW; undo) +unsaved	
+ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Click row	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Click tab	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.file.open(item 1 › 3; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
@@ -3711,7 +3714,6 @@ ops-off flow(DISPLAYS)	Alt-N	ops-off fonts(=Show:)
 ops-off flow(DISPLAYS)	Alt-P	ops-off any.problems	
 ops-off flow(DISPLAYS)	Alt-S	ops-off settings(Settings)	
 ops-off flow(DISPLAYS)	Click File	ops-off any.menu.file(item 0)	
-ops-off flow(DISPLAYS)	Click row	ops-off flow.info	
 ops-off flow(DISPLAYS)	Click tab	ops-off looks(Looks)	
 ops-off flow(DISPLAYS)	Ctrl-C	ops-off left	exit 0
 ops-off flow(DISPLAYS)	Ctrl-F	ops-off any.find	
@@ -3745,7 +3747,6 @@ ops-off flow(DISPLAYS) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off flow(DISPLAYS) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Click facts	ops-off any.changes +unsaved	
-ops-off flow(DISPLAYS) +unsaved	Click row	ops-off flow.info +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off flow(DISPLAYS) +unsaved	Ctrl-F	ops-off any.find +unsaved	
@@ -3778,7 +3779,6 @@ ops-off flow(DISPLAYS; undo)	Alt-N	ops-off fonts(=Show:; undo)
 ops-off flow(DISPLAYS; undo)	Alt-P	ops-off any.problems(undo)	
 ops-off flow(DISPLAYS; undo)	Alt-S	ops-off settings(Settings; undo)	
 ops-off flow(DISPLAYS; undo)	Click File	ops-off any.menu.file(item 0; undo)	
-ops-off flow(DISPLAYS; undo)	Click row	ops-off flow.info(undo)	
 ops-off flow(DISPLAYS; undo)	Click tab	ops-off looks(Looks; undo)	
 ops-off flow(DISPLAYS; undo)	Ctrl-C	ops-off left	exit 0
 ops-off flow(DISPLAYS; undo)	Ctrl-F	ops-off any.find(undo)	
@@ -3813,7 +3813,6 @@ ops-off flow(DISPLAYS; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved
 ops-off flow(DISPLAYS; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
-ops-off flow(DISPLAYS; undo) +unsaved	Click row	ops-off flow.info(undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off flow(DISPLAYS; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	

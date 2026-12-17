@@ -72,8 +72,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   rolling    admin's, animated  │ license MIT                                   
   trails     admin's, animated  │ runs    on the GPU path                       
  Color maps                     │ motion  reads its previous frame              
-  sepia.cube ● active           │         animated: redraws the screen at each… 
-  warm.cube  ○ not active       │                                               
+  sepia.cube ● active           │         animated: redraws the screen at each  
+  warm.cube  ○ not active       │         refresh while shown                   
   loose.cube not active · trust │                                               
   mine.cube  your own           │                                               
  Shaders                        │                                               
@@ -186,8 +186,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  Shaders                        │ license MIT                                   
   shader-00.v… ○ not active     │ runs    on the GPU path                       
   shader-01.v… ○ not active     │ motion  reads its previous frame              
-  shader-02.v… ○ not active     │         animated: redraws the screen at each… 
-  shader-03.g… ○ not active     │                                               
+  shader-02.v… ○ not active     │         animated: redraws the screen at each  
+  shader-03.g… ○ not active     │         refresh while shown                   
   shader-04.v… ○ not active     │                                               
   shader-05.v… ○ not active     │                                               
   shader-06.v… ○ not active     │                                               

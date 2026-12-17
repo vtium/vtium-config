@@ -12,7 +12,7 @@
                  │ ○ vtium-builtin, built in │
                  └───────────────────────────┘
  Fonts by role
-   Text           JetBrains Mono                                 ✗ missing  [Enter] Details
+   Text           JetBrains Mono                             ✗ missing  [Enter] Details
 
 
 

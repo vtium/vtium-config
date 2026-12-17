@@ -6,12 +6,12 @@
  ▾ Bitmap                         2 fonts · 1 active          │ styles  Regular                     
    ▸ OpenType bitmaps             1 font · 0 active           │ files   1 file                      
    ▸ Built into vtium             1 font · 1 active           │ state   ● active                    
- ▾ Outline                        4 fonts · 2 active          │ set by  vtium-fonts.conf, the vtiu… 
-   ▸ Monospace                    2 fonts · 2 active          │ trust   trusted                     
-   ▸ Sans serif                   1 font · 0 active           │ used by no look                     
-   ▸ Symbols and glyphs           1 font · 0 active           │                                     
- ▾ Not installed                  named by a font set         │ [Space] Deactivate 1 font           
-   JetBrains Mono                 ✗ missing · big             │                                     
+ ▾ Outline                        4 fonts · 2 active          │ set by  vtium-fonts.conf, the       
+   ▸ Monospace                    2 fonts · 2 active          │         vtium-fonts package's list  
+   ▸ Sans serif                   1 font · 0 active           │ trust   trusted                     
+   ▸ Symbols and glyphs           1 font · 0 active           │ used by no look                     
+ ▾ Not installed                  named by a font set         │                                     
+   JetBrains Mono                 ✗ missing · big             │ [Space] Deactivate 1 font           
   ─────────────────────────────────────────────────────────── │                                     
  ▾ Active fonts                   3 fonts                     │                                     
    vtium-builtin                  ● built into vtium          │                                     
@@ -68,13 +68,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Built into vtium     1 font · 1 active       │ styles  Regular             
  ▾ Outline                4 fonts · 2 active      │ files   1 file              
    ▸ Monospace            2 fonts · 2 active      │ state   ● active            
-   ▸ Sans serif           1 font · 0 active       │ set by  vtium-fonts.conf, … 
-   ▸ Symbols and glyphs   1 font · 0 active       │ trust   trusted             
- ▾ Not installed          named by a font set     │ used by no look             
-   JetBrains Mono         ✗ missing · big         │                             
-  ─────────────────────────────────────────────── │ [Space] Deactivate 1 font   
+   ▸ Sans serif           1 font · 0 active       │ set by  vtium-fonts.conf,   
+   ▸ Symbols and glyphs   1 font · 0 active       │         the vtium-fonts     
+ ▾ Not installed          named by a font set     │         package's list      
+   JetBrains Mono         ✗ missing · big         │ trust   trusted             
+  ─────────────────────────────────────────────── │ used by no look             
  ▾ Active fonts           3 fonts                 │                             
-   vtium-builtin          ● built into vtium      │                             
+   vtium-builtin          ● built into vtium      │ [Space] Deactivate 1 font   
    ▸ Cullet Mono          ● vtium-fonts.conf · Re…│                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             

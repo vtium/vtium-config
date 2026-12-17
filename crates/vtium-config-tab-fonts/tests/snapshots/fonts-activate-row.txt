@@ -11,21 +11,21 @@
    ▸ Sans serif                   1 font · 0 active           │                                     
    ▸ Symbols and glyphs           1 font · 0 active           │ Cannot be activated:                
  ▾ Not installed                  named by a font set         │   JetBrains Mono: not installed     
-   JetBrains Mono                 ✗ missing · big             │   NotoColorEmoji.ttf: /usr/local/s… 
-  ─────────────────────────────────────────────────────────── │   Mine-Regular.ttf: /home/user/.lo… 
- ▸ Active fonts                   2 fonts                     │                                     
-                                                              │ [A] or [Enter] Activate all as one… 
-                                                              │                                     
-                                                              │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
+   JetBrains Mono                 ✗ missing · big             │   NotoColorEmoji.ttf:               
+  ─────────────────────────────────────────────────────────── │     /usr/local/share/fonts/NotoColo 
+ ▸ Active fonts                   2 fonts                     │     rEmoji.ttf: the file belongs to 
+                                                              │     user 1000, and only root may    
+                                                              │     own it.                         
+                                                              │   Mine-Regular.ttf:                 
+┌ sample characters ────────────────────────────────────────┐ │     /home/user/.local/share/fonts/M 
+│                                                           │ │     ine-Regular.ttf is in your own  
+│                                                           │ │     folder. vtium uses a font from  
+│                                                           │ │     that folder only after you      
+│                                                           │ │     install the font as a system    
+│                                                           │ │     font.                           
 │                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
+│                                                           │ │ [A] or [Enter] Activate all as one  
+│                                                           │ │ change                              
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit 
@@ -72,18 +72,18 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Monospace            2 fonts · 1 active      │   DejaVuSansMono.ttf        
    ▸ Sans serif           1 font · 0 active       │                             
    ▸ Symbols and glyphs   1 font · 0 active       │ Cannot be activated:        
- ▾ Not installed          named by a font set     │   JetBrains Mono: not inst… 
-   JetBrains Mono         ✗ missing · big         │   NotoColorEmoji.ttf: /usr… 
-  ─────────────────────────────────────────────── │   Mine-Regular.ttf: /home/… 
- ▸ Active fonts           2 fonts                 │                             
-┌ sample characters ────────────────────────────┐ │ [A] or [Enter] Activate al… 
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+ ▾ Not installed          named by a font set     │   JetBrains Mono: not       
+   JetBrains Mono         ✗ missing · big         │     installed               
+  ─────────────────────────────────────────────── │   NotoColorEmoji.ttf:       
+ ▸ Active fonts           2 fonts                 │     /usr/local/share/fonts/ 
+┌ sample characters ────────────────────────────┐ │     NotoColorEmoji.ttf: the 
+│                                               │ │     file belongs to user    
+│                                               │ │     1000, and only root may 
+│                                               │ │     own it.                 
+│                                               │ │   Mine-Regular.ttf:         
+│                                               │ │     /home/user/.local/share 
+│                                               │ │     /fonts/Mine-Regular.ttf 
+└───────────────────────────────────────────────┘ │     is in your own folder.  
 ────────────────────────────────────────────────────────────────────────────────
  [A] Activate needed (1)  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -125,21 +125,21 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  ▾ Outline                        1800 fonts · 499 active     │                                     
    ▸ Monospace                    400 fonts · 299 active      │ Cannot be activated:                
    ▸ Sans serif                   1000 fonts · 200 active     │   Nowhere Mono: not installed       
-   ▸ Symbols and glyphs           400 fonts · 0 active        │   Local-0013.ttf: /usr/local/share… 
- ▾ Not installed                  named by a font set         │   Mine-0002.ttf: /home/user/.local… 
-   Nowhere Mono                   ✗ missing · card0           │                                     
-  ─────────────────────────────────────────────────────────── │ [A] or [Enter] Activate all as one… 
- ▸ Active fonts                   900 fonts                   │                                     
-                                                              │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
+   ▸ Symbols and glyphs           400 fonts · 0 active        │   Local-0013.ttf:                   
+ ▾ Not installed                  named by a font set         │     /usr/local/share/fonts/Local-00 
+   Nowhere Mono                   ✗ missing · card0           │     13.ttf: the file belongs to     
+  ─────────────────────────────────────────────────────────── │     user 1000, and only root may    
+ ▸ Active fonts                   900 fonts                   │     own it.                         
+                                                              │   Mine-0002.ttf:                    
+┌ sample characters ────────────────────────────────────────┐ │     /home/user/.local/share/fonts/M 
+│                                                           │ │     ine-0002.ttf is in your own     
+│                                                           │ │     folder. vtium uses a font from  
+│                                                           │ │     that folder only after you      
+│                                                           │ │     install the font as a system    
+│                                                           │ │     font.                           
 │                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
+│                                                           │ │ [A] or [Enter] Activate all as one  
+│                                                           │ │ change                              
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit 
@@ -186,18 +186,18 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Built into vtium     1 font · 1 active       │   Family0004-Regular.ttf    
  ▾ Outline                1800 fonts · 499 active │                             
    ▸ Monospace            400 fonts · 299 active  │ Cannot be activated:        
-   ▸ Sans serif           1000 fonts · 200 active │   Nowhere Mono: not instal… 
-   ▸ Symbols and glyphs   400 fonts · 0 active    │   Local-0013.ttf: /usr/loc… 
- ▾ Not installed          named by a font set     │   Mine-0002.ttf: /home/use… 
-   Nowhere Mono           ✗ missing · card0       │                             
-┌ sample characters ────────────────────────────┐ │ [A] or [Enter] Activate al… 
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+   ▸ Sans serif           1000 fonts · 200 active │   Nowhere Mono: not         
+   ▸ Symbols and glyphs   400 fonts · 0 active    │     installed               
+ ▾ Not installed          named by a font set     │   Local-0013.ttf:           
+   Nowhere Mono           ✗ missing · card0       │     /usr/local/share/fonts/ 
+┌ sample characters ────────────────────────────┐ │     Local-0013.ttf: the     
+│                                               │ │     file belongs to user    
+│                                               │ │     1000, and only root may 
+│                                               │ │     own it.                 
+│                                               │ │   Mine-0002.ttf:            
+│                                               │ │     /home/user/.local/share 
+│                                               │ │     /fonts/Mine-0002.ttf is 
+└───────────────────────────────────────────────┘ │     in your own folder.     
 ────────────────────────────────────────────────────────────────────────────────
  [A] Activate needed (1)  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --

@@ -67,7 +67,8 @@
   │ Name    north_                                                           │  
   │                                                                          │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  
-  │         ○ from vtium's defaults, with all settings reset and one look n… │  
+  │         ○ from vtium's defaults, with all settings reset and one look    │  
+  │           named default                                                  │  
   │                                                                          │  
   │ Reopen workstation with 1 unsaved change from File › Open.               │  
   └──────────────────────────────────────────────────────────────────────────┘  
@@ -76,8 +77,7 @@
                         └──────────────────────────────┘  ┆      └────────────┘ 
                                                           └┄┄┄┄┄┄roaming inputs 
                                                                                 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐ 
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ every key… │ 
+                                                                                
  ↓ more below ───────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
@@ -103,7 +103,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbb........................................................................
+................................................................................
 .bbbbbbbbbbbbb..................................................................
 .bbbbbbbbb......................................................................
 ................................................................................
@@ -181,7 +181,8 @@
   │ Name    north_                                                           │  
   │                                                                          │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  
-  │         ○ from vtium's defaults, with all settings reset and one look n… │  
+  │         ○ from vtium's defaults, with all settings reset and one look    │  
+  │           named default                                                  │  
   │                                                                          │  
   │ Reopen lab with 1 unsaved change from File › Open.                       │  
   └──────────────────────────────────────────────────────────────────────────┘  
@@ -190,8 +191,7 @@
  ┌──────────────┐ │                                       │      ┌────────────┐ 
  │ DP-3         │─┤                                       ├──────│ Keyboard … │ 
  │ by its conn… │ │                                       │      │ USB 3.5    │ 
- └──────────────┘ │                                       │      └────────────┘ 
-                  ↓ DP…                                   ↓ Mou…                
+ └──────────────┘ ↓ DP…                                   ↓ Mou… └────────────┘ 
  ↓ 10 more routes ───────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    

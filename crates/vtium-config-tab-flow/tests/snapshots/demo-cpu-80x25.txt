@@ -1,6 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help      vtium-demo
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: keyboards that the rules don't identify go to th… 
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the 
+                 active terminal                                                
  DISPLAYS               DISPLAY GROUPS                           INPUTS         
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐         ┌────────────┐ 
  ┃ Virtual-1    ┃━┯━━━━►│ demo                         │◄────────│ All input… │ 
@@ -20,6 +21,5 @@
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
                                                                                 
  ────────────────────────────────────────────────────────────────────────────── 
- PARTS                                                                          
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

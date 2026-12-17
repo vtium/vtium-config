@@ -2264,6 +2264,7 @@ other any.menu.file.open(item 1 › 0; undo) +unsaved	Click File	other flow(NEW;
 other any.menu.file.open(item 1 › 0; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 0; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 0; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.file.open(item 1 › 0; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 0; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 0; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.open(item 1 › 0; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -2322,6 +2323,7 @@ other any.menu.file.open(item 1 › 1; undo) +unsaved	Click File	other flow(NEW;
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.file.open(item 1 › 1; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -2380,6 +2382,7 @@ other any.menu.file.open(item 1 › 3; undo) +unsaved	Click File	other flow(NEW;
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.file.open(item 1 › 3; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -3710,7 +3713,6 @@ other flow(DISPLAYS)	Alt-N	other fonts(=Show:)
 other flow(DISPLAYS)	Alt-P	other any.problems	
 other flow(DISPLAYS)	Alt-S	other settings(Settings)	
 other flow(DISPLAYS)	Click File	other any.menu.file(item 0)	
-other flow(DISPLAYS)	Click row	other flow.info	
 other flow(DISPLAYS)	Click tab	other looks(Looks)	
 other flow(DISPLAYS)	Ctrl-C	other left	exit 0
 other flow(DISPLAYS)	Ctrl-F	other any.find	
@@ -3744,7 +3746,6 @@ other flow(DISPLAYS) +unsaved	Alt-P	other any.problems +unsaved
 other flow(DISPLAYS) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(DISPLAYS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(DISPLAYS) +unsaved	Click facts	other any.changes +unsaved	
-other flow(DISPLAYS) +unsaved	Click row	other flow.info +unsaved	
 other flow(DISPLAYS) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(DISPLAYS) +unsaved	Ctrl-C	other left	exit 0
 other flow(DISPLAYS) +unsaved	Ctrl-F	other any.find +unsaved	
@@ -3777,7 +3778,6 @@ other flow(DISPLAYS; undo)	Alt-N	other fonts(=Show:; undo)
 other flow(DISPLAYS; undo)	Alt-P	other any.problems(undo)	
 other flow(DISPLAYS; undo)	Alt-S	other settings(Settings; undo)	
 other flow(DISPLAYS; undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(DISPLAYS; undo)	Click row	other flow.info(undo)	
 other flow(DISPLAYS; undo)	Click tab	other looks(Looks; undo)	
 other flow(DISPLAYS; undo)	Ctrl-C	other left	exit 0
 other flow(DISPLAYS; undo)	Ctrl-F	other any.find(undo)	
@@ -3812,7 +3812,6 @@ other flow(DISPLAYS; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved
 other flow(DISPLAYS; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other flow(DISPLAYS; undo) +unsaved	Click row	other flow.info(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(DISPLAYS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	

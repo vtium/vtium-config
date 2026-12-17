@@ -69,8 +69,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    builtin       built in │ Colors from  legacy                                 
    big     1 font missing │                                                     
  Font sets                │                                                     
-   broken                 │ [Enter] keeps the name as one change. [Esc] cancel… 
-   latin1                 │                                                     
+   broken                 │ [Enter] keeps the name as one change. [Esc]         
+   latin1                 │ cancels.                                            
    minspec-16             │                                                     
    proof   1 font missing │                                                     
    tiny5                  │ ┌ legacy's colors ────────────────────────────────┐ 
@@ -183,8 +183,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    set-04                 │ Colors from  legacy                                 
    set-05                 │                                                     
    set-06                 │                                                     
-   set-07                 │ [Enter] keeps the name as one change. [Esc] cancel… 
-   set-08                 │                                                     
+   set-07                 │ [Enter] keeps the name as one change. [Esc]         
+   set-08                 │ cancels.                                            
    set-09                 │                                                     
    set-10                 │                                                     
    set-11                 │ ┌ legacy's colors ────────────────────────────────┐ 

@@ -82,8 +82,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................
                                                                                 
                                                                                 
                                                                                 
-                                                                                
- fail.vtmacro, line 7, expects the Looks tab. vtium-config is on the Fonts tab.…
+ fail.vtmacro, line 7, expects the Looks tab. vtium-config is on the Fonts tab. 
+ Press [F1] for more.                                                           
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -196,8 +196,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................
                                                                                 
                                                                                 
                                                                                 
-                                                                                
- fail.vtmacro, line 7, expects the Looks tab. vtium-config is on the Fonts tab.…
+ fail.vtmacro, line 7, expects the Looks tab. vtium-config is on the Fonts tab. 
+ Press [F1] for more.                                                           
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
