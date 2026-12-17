@@ -7,6 +7,7 @@
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.conf` | each draft, a whole vtium.conf |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.batch` | each draft's changes to the active resources, when it has any ([`crate::batch`]) |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.palettes/` | each draft's color scheme changes, when it has any ([`crate::schemes::store`]) |
+//! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.undo` | each draft's undo steps, when it keeps any ([`crate::document::steps`]) |
 //! | `$XDG_CONFIG_HOME/vtium/library.conf` | the library, in vtium.conf's section syntax |
 //! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, and `history = N` |
 //! | `$XDG_CONFIG_HOME/vtium/installed/DRAFT-N.conf` | each installed file an install replaced |
@@ -618,6 +619,49 @@ impl Store {
         Ok(name)
     }
 
+    /// The file beside the draft `name` that keeps its undo steps,
+    /// `NAME.undo` ([`crate::document::steps`]).
+    pub fn steps_path(&self, name: &str) -> Result<PathBuf, Fail> {
+        Ok(self.drafts_dir().join(format!("{}.undo", named(name)?)))
+    }
+
+    /// The text of the draft `name`'s undo steps, `None` when it keeps
+    /// none. A file larger than the steps file keeps is refused.
+    pub fn read_steps(&self, name: &str) -> Result<Option<String>, Fail> {
+        use std::io::Read;
+        let path = self.steps_path(name)?;
+        let fail = |e: std::io::Error| Fail::File(format!("{}: {e}", path.display()));
+        let file = match std::fs::File::open(&path) {
+            Ok(f) => f,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(fail(e)),
+        };
+        let max = crate::document::steps::STEPS_MAX;
+        let mut bytes = Vec::new();
+        file.take(u64::try_from(max).unwrap_or(u64::MAX).saturating_add(1))
+            .read_to_end(&mut bytes)
+            .map_err(fail)?;
+        if bytes.len() > max {
+            return Err(Fail::File(crate::words::too_large(
+                &path.display().to_string(),
+                u64::try_from(max).unwrap_or(u64::MAX),
+            )));
+        }
+        String::from_utf8(bytes)
+            .map(Some)
+            .map_err(|_| Fail::File(crate::words::not_utf8(&path.display().to_string())))
+    }
+
+    /// Keeps `text` as the draft `name`'s undo steps, or with `None`
+    /// removes the file, which ends them.
+    pub fn write_steps(&self, name: &str, text: Option<&str>) -> Result<(), Fail> {
+        let path = self.steps_path(name)?;
+        match text {
+            Some(text) => write(&path, text),
+            None => remove(&path),
+        }
+    }
+
     /// The draft `name`'s text, `None` when it does not exist.
     pub fn read_draft(&self, name: &str) -> Result<Option<String>, Fail> {
         read(&self.draft_path(name)?)
@@ -628,11 +672,12 @@ impl Store {
     }
 
     /// Removes the draft `name`, its changes to the active resources, its
-    /// font set folder, its color scheme folder and its base, the base's
-    /// text with it.
+    /// undo steps, its font set folder, its color scheme folder and its
+    /// base, the base's text with it.
     pub fn remove_draft(&self, name: &str) -> Result<(), Fail> {
         remove(&self.draft_path(name)?)?;
         remove(&self.batch_path(name)?)?;
+        remove(&self.steps_path(name)?)?;
         self.drop_frits(name)?;
         self.drop_schemes(name)?;
         remove(&self.base_text_path(name)?)?;
@@ -640,8 +685,8 @@ impl Store {
     }
 
     /// Renames the draft `name` to `new`, with its changes to the active
-    /// resources, its font set folder, its color scheme folder and its
-    /// base, and keeps it current when it was. It refuses a name another
+    /// resources, its undo steps, its font set folder, its color scheme
+    /// folder and its base, and keeps it current when it was. It refuses a name another
     /// draft has, since vtium-config never overwrites a draft, and a draft
     /// that does not exist. The files beside the draft move first and the
     /// draft's own file last, so a draft is never listed under the new name
@@ -662,6 +707,7 @@ impl Store {
         }
         let moves = [
             (self.batch_path(name)?, self.batch_path(new)?),
+            (self.steps_path(name)?, self.steps_path(new)?),
             (self.frits_path(name)?, self.frits_path(new)?),
             (self.schemes_path(name)?, self.schemes_path(new)?),
             (self.base_text_path(name)?, self.base_text_path(new)?),
