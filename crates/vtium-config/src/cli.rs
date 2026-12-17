@@ -771,6 +771,27 @@ mod tests {
             "display-group.active",
         ),
         (
+            "route add [--display NAME]... [--input NAME]... [--name NAME] [--look L]",
+            "route add --display HDMI-A-1 --input kbd --name side --look L",
+            "route.add",
+        ),
+        (
+            "route set NAME [--display NAME]... [--input NAME]... [--name NEW] [--look L]",
+            "route set side --display DP-1",
+            "route.set",
+        ),
+        ("route rm NAME", "route rm side", "route.rm"),
+        (
+            "route use [--display NAME]... [--input NAME]...",
+            "route use --display HDMI-A-1 --input kbd",
+            "route.use",
+        ),
+        (
+            "label [--display | --input] PART LABEL",
+            "label --display HDMI-A-1 Left",
+            "label",
+        ),
+        (
             "look add NAME [--frit F] [--size PT] [--cell WxH]",
             "look add big --frit F --size 12 --cell 8x16",
             "look.add",
