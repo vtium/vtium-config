@@ -338,6 +338,11 @@ pub const LABEL_REMOVED: &str = "This part has no label now.";
 /// Why a label that starts with `#` is refused.
 pub const LABEL_HASH: &str = "A label cannot start with #. vtium.conf reads # as a comment.";
 
+/// Why a label that holds a control character, such as a new line, is
+/// refused.
+pub const LABEL_CONTROL: &str =
+    "A label cannot hold a control character. vtium.conf holds a label on one line.";
+
 /// What setting a label says.
 pub fn label_set(label: &str) -> String {
     let label = quoted(label);

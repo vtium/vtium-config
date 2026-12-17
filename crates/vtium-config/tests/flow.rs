@@ -305,6 +305,43 @@ fn route_add_makes_a_display_group_and_its_rules_and_route_rm_takes_them_out() {
     assert!(!f.draft().contains("side"), "{}", f.draft());
 }
 
+/// `label` gives a part a label through the code the Flow tab's label
+/// runs, and refuses a label that holds a control character, so a new
+/// line in the label never writes a section of its own into the draft.
+#[test]
+fn label_refuses_a_label_that_holds_a_new_line() {
+    use vtium_config_core::route::words;
+    let f = fixture("label-control");
+    card(&f);
+    f.desk();
+    let before = f.draft();
+    for typed in [
+        "Left\n[display-group x]\nvt = 2",
+        "Left\rRight",
+        "Left\u{7f}",
+    ] {
+        let refused = f.run(&["label", "--display", "DP-1", typed]);
+        assert_eq!(
+            (refused.status, refused.err.lines().next()),
+            (
+                2,
+                Some(format!("vtium-config: {}", words::LABEL_CONTROL).as_str())
+            ),
+            "{typed:?}: {}",
+            refused.out
+        );
+        assert_eq!(f.draft(), before, "{typed:?}: a refusal writes nothing");
+    }
+    let given = f.run(&["label", "--display", "DP-1", "Left screen"]);
+    assert_eq!(given.status, 0, "{}{}", given.out, given.err);
+    assert!(
+        f.draft()
+            .contains("display edid:AAA:0x0001:LARGE00001 = Left screen\n"),
+        "{}",
+        f.draft()
+    );
+}
+
 #[test]
 fn an_unfinished_draft_is_written_and_the_command_exits_0() {
     let f = fixture("unfinished");

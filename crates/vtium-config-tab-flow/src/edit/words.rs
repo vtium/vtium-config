@@ -397,6 +397,7 @@ mod tests {
             TYPED_EMPTY,
             route::words::LABEL_REMOVED,
             route::words::LABEL_HASH,
+            route::words::LABEL_CONTROL,
             NO_VTLOOK,
         ]
         .iter()

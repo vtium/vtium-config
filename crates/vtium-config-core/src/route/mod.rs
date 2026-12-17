@@ -150,7 +150,9 @@ pub fn remove(flow: &Flow, doc: &Doc, name: &str) -> Option<Removal> {
 /// The edits that give the part of `kind` that matches by `sel` the
 /// label `label` in `doc`, or take its label away where `label` is blank,
 /// and what the message line and the command say then. `Err` says why
-/// the label is refused.
+/// the label is refused: it starts with `#`, which vtium.conf reads as a
+/// comment, or it holds a control character, such as a new line, which
+/// would write a line of its own into vtium.conf.
 ///
 /// Enter on a part's Label on the Flow tab and `vtium-config label` run
 /// this.
@@ -168,6 +170,9 @@ pub fn label(
     let label = label.trim();
     if label.starts_with('#') {
         return Err(words::LABEL_HASH.to_owned());
+    }
+    if label.chars().any(char::is_control) {
+        return Err(words::LABEL_CONTROL.to_owned());
     }
     let mut doc = doc.clone();
     plan::set_label(&mut doc, kind, sel, label);
@@ -346,6 +351,33 @@ mod tests {
             label(&flow, &doc, Kind::Input, "id:046d:c31d", "#x"),
             Err(words::LABEL_HASH.to_owned())
         );
+    }
+
+    // a label that holds a control character is refused, so a new line
+    // never writes a line or a section of its own into vtium.conf
+    #[test]
+    fn a_label_with_a_control_character_is_refused() {
+        let (flow, doc) = read(TWO);
+        for typed in [
+            "Left\n[display-group x]\nvt = 2",
+            "Left\rRight",
+            "Left\tRight",
+            "Left\u{1}",
+            "Left\u{1b}[31m",
+            "Left\u{7f}",
+        ] {
+            assert_eq!(
+                label(
+                    &flow,
+                    &doc,
+                    Kind::Display,
+                    "edid:GSM:0x5b88:RIGHT0001",
+                    typed
+                ),
+                Err(words::LABEL_CONTROL.to_owned()),
+                "{typed:?}"
+            );
+        }
     }
 
     // the parts a command names are picked as PARTS picks them, and a

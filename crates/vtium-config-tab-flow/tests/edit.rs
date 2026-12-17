@@ -769,6 +769,20 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
         let out = press(&shared, &mut t, "enter.typing");
         assert_eq!(apply(&mut shared, &out), 0);
         assert_eq!(t.node(), "flow.detail.typing");
+        // a control character never reaches the label, so a new line
+        // writes no section of its own
+        for _ in 0..2 {
+            press(&shared, &mut t, "backspace.typing");
+        }
+        type_text(&shared, &mut t, "Left\n[display-group x]\r\u{7f}");
+        let out = press(&shared, &mut t, "enter.typing");
+        apply(&mut shared, &out);
+        let text = shared.document().text().to_owned();
+        assert!(
+            !text.lines().any(|l| l.starts_with("[display-group x]"))
+                && !text.contains(['\r', '\u{7f}']),
+            "{name}: {text}"
+        );
     }
 }
 
