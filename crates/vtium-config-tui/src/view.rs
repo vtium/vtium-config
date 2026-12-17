@@ -132,6 +132,12 @@ fn layout_at(app: &App, size: Size) -> Layout {
         search_rows: find_rows.max(u16::from(search_shown(app).is_some())),
         message: shared.message.is_some() || nav.question().is_some() || app.live().using.is_some(),
     };
+    let bar = sheet_with_save(app, bar_node, bar, |b| {
+        FrameLayout::new(area, options, &top, b)
+            .places()
+            .hidden
+            .is_empty()
+    });
     let frame = FrameLayout::new(area, options, &top, &bar);
     let places = frame.places();
     let more: Vec<Line> = places
@@ -509,11 +515,36 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
 ///   Ctrl+S opens Save's review from any screen.
-fn with_save(mut bar: Bar, node: &str) -> Bar {
+fn with_save(bar: Bar, node: &str) -> Bar {
     let named = bar.buttons.iter().any(|b| b.key == "Ctrl+S");
     if named || !crate::nav::levels::saves_from(node) {
         return bar;
     }
+    save_added(bar)
+}
+
+/// `bar`, the bar of the sheet on top at `node`, with `[Ctrl+S] Save`
+/// where Ctrl+S opens Save's review there, the bar does not name it yet,
+/// and the bar has room for it with no button left out, which `fits`
+/// says. Where it has no room, as on Manage configurations at 80
+/// columns, the bar leaves the label off, and the key works all the
+/// same.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
+///   Ctrl+S opens Save's review from any screen.
+fn sheet_with_save(app: &App, node: &str, bar: Bar, fits: impl Fn(&Bar) -> bool) -> Bar {
+    let on_sheet = app.nav().sheets().last().is_some_and(|s| s.node() == node);
+    let named = bar.buttons.iter().any(|b| b.key == "Ctrl+S");
+    if !on_sheet || named || !crate::nav::levels::saves_from(node) {
+        return bar;
+    }
+    let with = save_added(bar.clone());
+    if fits(&with) { with } else { bar }
+}
+
+/// `bar` with Save's button last on the left, before Menu and Quit.
+fn save_added(mut bar: Bar) -> Bar {
     let save = contract::row(crate::nav::levels::SAVE).into_iter();
     let at = bar
         .buttons

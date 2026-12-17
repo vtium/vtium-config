@@ -628,6 +628,46 @@ fn ctrl_s_saves_from_a_look_s_card() {
     }
 }
 
+/// Ctrl+S opens Save's review from every sheet, with no Escape first:
+/// Manage configurations, a snapshot of History and its changes, Problems,
+/// Find, New… and F1's help. The review opens over the sheet, and Escape
+/// there goes back to it. The sheet's bar offers `[Ctrl+S] Save` where it
+/// has room for it, and leaves it off where it has none, as Manage's bar
+/// at 80 columns.
+#[test]
+fn ctrl_s_saves_from_every_sheet() {
+    let sheets: [(&[&str], &str); 7] = [
+        (&["Alt-F", "o", "Up", "Enter"], "any.menu.file.manage"),
+        (&["Alt-F", "h", "Enter"], "any.history.version"),
+        (&["Alt-F", "h", "Enter", "v"], "any.history.view"),
+        (&["Alt-P"], "any.problems"),
+        (&["Alt-P", "Ctrl-F"], "any.find"),
+        (&["Alt-F", "n"], "any.new"),
+        (&["F1"], "any.about"),
+    ];
+    for machine in Machine::BOTH {
+        for size in SIZES {
+            for (opens, node) in sheets {
+                let (mut app, _, _) = app(machine, size);
+                keys(&mut app, opens);
+                assert_eq!(app.node(), node, "{opens:?}");
+                let shown = text(&app);
+                let offered = shown.contains("[Ctrl+S] Save");
+                if node == "any.menu.file.manage" {
+                    assert!(!offered, "Manage's bar has no room:\n{shown}");
+                } else if size.0 > 80 {
+                    assert!(offered, "{node} at {size:?}:\n{shown}");
+                }
+                let read = installed(&app);
+                open(&mut app, read);
+                assert_eq!(app.node(), "any.save", "{node}");
+                keys(&mut app, &["Esc"]);
+                assert_eq!(app.node(), node, "Escape goes back to {node}");
+            }
+        }
+    }
+}
+
 #[test]
 fn a_file_changed_on_disk_is_saved_over_and_save_asks_nothing() {
     for machine in Machine::BOTH {

@@ -256,6 +256,12 @@ impl Nav {
         if kind == Kind::Menu {
             return self.menu_key(key, node, here);
         }
+        // Ctrl+S opens Save's review from every tab, level and sheet that
+        // has no row of its own for it, before the sheet, card or form
+        // there sees the key
+        if *key == Key::ctrl('s') && levels::saves_from(node) {
+            return self.row(levels::SAVE, key, here);
+        }
         if let Some(step) = self.sheet_key(key, node) {
             return step;
         }
@@ -269,12 +275,6 @@ impl Nav {
             && let Some(letter) = key.alt_letter()
         {
             return self.alt(letter, node, here);
-        }
-        // Ctrl+S opens Save's review from every level of the tab that has
-        // no row of its own for it, before the tab, card or form there
-        // sees the key; a sheet over the tab keeps its own keys
-        if *key == Key::ctrl('s') && self.sheets.is_empty() && levels::saves_from(node) {
-            return self.row(levels::SAVE, key, here);
         }
         let row = levels::row_for(node, key).or_else(|| {
             (node == "any.filter").then(|| levels::row_for(self.tab_node(here.tabs), key))?
