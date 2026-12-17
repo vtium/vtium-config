@@ -95,6 +95,30 @@ fn resolved(dir: &Path) -> Result<PathBuf, String> {
     Ok(absolute)
 }
 
+/// Why no new scheme can be activated in `folder`, the folder a new
+/// scheme of the person's own goes in, `None` where one can. A batch line
+/// names a file by an absolute path with no `..`, and [`folders`] gives a
+/// folder named otherwise only for a configuration directory that
+/// [`folder`] refuses, so the reason is [`folder`]'s for that directory.
+///
+/// References:
+/// - ADR-1205 D4: a batch line names a file by an absolute path with no `..`.
+pub fn unnamed(folder: &Path) -> Option<String> {
+    let named = folder.is_absolute()
+        && !folder
+            .components()
+            .any(|c| c == std::path::Component::ParentDir);
+    if named {
+        return None;
+    }
+    let dir = folder.parent().unwrap_or(folder);
+    Some(
+        resolved(dir)
+            .err()
+            .unwrap_or_else(|| words::dotted_configdir(&dir.display())),
+    )
+}
+
 /// The folders vtium-config finds color schemes in for an install to
 /// `targets`, in the order vtium looks a name up: [`folder`], which the
 /// install writes and the installed schemes are read from, then the
