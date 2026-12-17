@@ -4,18 +4,20 @@ intro An effect is a vtlook: a file that lists the filters a look draws its pict
 see effects/give-a-look-a-vtlook
 
 Given
+# The vtium package ships a preset named amber, so the administrator's
+# vtlook here has a name of its own, sepia, that no preset has.
 terminal 80x25
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
     [look warm]
-    vtlook = amber
+    vtlook = sepia
     [display-group console]
     vt = 5
     look = warm
     [rules]
     display connector:pci-0000:00:01.0/Virtual-1 -> console
-file etc/looks/amber.vtlook
+file etc/looks/sepia.vtlook
     version = 1
     [color tint]
     color = 255,176,0
@@ -27,13 +29,13 @@ file etc/looks/amber.vtlook
 
 When
 1. Go to the Effects tab.
-2. Highlight amber.
+2. Highlight sepia.
 Then
-at amber highlighted
-check screen shows "amber · admin's · used by warm"
+at sepia highlighted
+check screen shows "sepia · admin's · used by warm"
 check screen shows "frame → spatial: none → turn → tint"
 check screen shows "→ contrast → screen"
 check screen shows "color 255,176,0"
 check field "contrast" shows "contrast 1.15 · brightness 0"
 check no change waits to be saved
-look-for The Effects tab with amber highlighted, and beside it amber's filters in their order, tint then contrast, each with its settings.
+look-for The Effects tab with sepia highlighted, and beside it sepia's filters in their order, tint then contrast, each with its settings.

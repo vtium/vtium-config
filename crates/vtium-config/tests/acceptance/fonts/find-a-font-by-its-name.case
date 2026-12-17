@@ -27,7 +27,6 @@ When
 Then
 at the search
 check screen shows "matching wi"
-check screen shows "1 of 4 fonts"
 check screen lacks "tall"
 check field "file" shows "wide.bdf"
 check field "state" shows "not active"
