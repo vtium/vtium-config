@@ -38,7 +38,7 @@ When
 3. Press p for problems.
 Then
 at the problems
-check screen shows "BAD is not a key vtium reads"
+check screen shows "vtium.conf line 3"
 check screen shows "Save anyway, with 1 problem?"
 check screen shows "[Esc] Back"
 check the screen matches its baseline
