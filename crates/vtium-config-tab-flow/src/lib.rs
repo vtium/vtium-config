@@ -389,12 +389,22 @@ impl Tab<Shared, Action, Command> for FlowTab {
         contract::buttons(self.node())
     }
 
-    /// The page is a diagram of routes, with no field. A part's detail
-    /// shows its Label empty while the part has no label.
+    /// The page is a diagram of routes, with no field. A part maker lists
+    /// its choices, and the list of other inputs names each input and the
+    /// rule that catches it. A part's detail shows its Label empty while
+    /// the part has no label.
     fn reading(&self, shared: &Shared, area: Rect) -> Reading {
         match &self.level {
             Level::Page => Reading {
                 lists: vec![area],
+                ..Reading::default()
+            },
+            Level::Maker(_) => Reading {
+                lists: vec![edit::makers::list_area(area)],
+                ..Reading::default()
+            },
+            Level::Others => Reading {
+                lists: vec![inputs::others_area(area)],
                 ..Reading::default()
             },
             Level::Detail { obj, .. } => {

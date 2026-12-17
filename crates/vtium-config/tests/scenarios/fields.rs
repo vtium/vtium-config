@@ -15,7 +15,12 @@
 //!   starts a color being typed;
 //! - only fields: a list's line, a heading, a card's or a pane's title
 //!   and a chain such as `proof → big → All displays` read as none, and
-//!   the look's and the font set's users read as the field Used by.
+//!   the look's and the font set's users read as the field Used by;
+//! - the titles of a part maker, of the list of other inputs, and of the
+//!   Effects and Fonts facts and details, whose words run one space
+//!   apart, and the lists a tab draws there, its choices, its inputs and
+//!   the colors and pointers a preview's box or a scheme's detail shows,
+//!   read as none.
 //!
 //! References:
 //! - ADR-1518 D2, "One field": the line found by its label inside the
@@ -235,5 +240,50 @@ fn a_look_and_a_font_set_name_their_users_in_a_field() {
         let screen = played("Alt+L\nClick \"proof\"\n", size);
         reads(&screen, looks::USED_BY, "big");
         no_field(&screen, &looks::font_set_title("proof"));
+    }
+}
+
+#[test]
+fn a_title_and_a_list_on_the_screens_beside_the_cards_are_no_fields() {
+    // each screen as a macro, and the words that begin its title or a
+    // line of its list
+    let screens: [(&str, &[&str]); 9] = [
+        // the list of other inputs, and a part maker's choices
+        (
+            "Alt+O\nEnd\nClick \"1 other input\"\nEnter\n",
+            &["OTHER INPUTS", "Power Button"],
+        ),
+        (
+            "Alt+O\nEnd\nClick \"1 other input\"\nUp\nEnter\n",
+            &["ADD AN INPUT", "No input", "OR CHOOSE BY"],
+        ),
+        // the Effects facts beside the list, and a vtlook's and a color
+        // map's detail
+        ("Alt+E\nDown\n", &["No filter"]),
+        ("Alt+E\nDown\nEnter\n", &["vtlook"]),
+        ("Alt+E\nChoose \"sepia.cube\"\n", &["Color map"]),
+        // a font file's detail
+        (
+            "Alt+N\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\nEnter\n",
+            &["NotoColorEmoji.ttf"],
+        ),
+        // the pointers' box and the colors' box under the facts beside
+        // the Looks list, and a color scheme's detail
+        ("Alt+L\nEnd\n", &["arrow", "text"]),
+        ("Alt+L\nClick \"legacy\"\n", &["0", "4"]),
+        ("Alt+L\nChoose \"legacy\"\n", &["0", "4", "8", "12"]),
+    ];
+    for size in SIZES {
+        for (keys, words) in screens {
+            let screen = played(keys, size);
+            let fields = label::fields(&screen);
+            for (label, _) in &fields {
+                assert!(
+                    !words.iter().any(|w| label::begins(label, w)),
+                    "{label} at {size:?} after {keys:?} in {fields:?}\n{}",
+                    screen.rows().join("\n")
+                );
+            }
+        }
     }
 }

@@ -78,8 +78,8 @@ fn vtlook(shared: &Shared, v: &Vtlook) -> Vec<Spans> {
                 format!(" {} {}", words::VTLOOK, chain::vtlook_name(v)),
                 Role::Heading,
             ),
-            (format!("   {}", words::from_whole(v.from)), Role::Row),
-            (format!("   {}", words::used_by(&users)), Role::Dim),
+            (format!(" · {}", words::from_whole(v.from)), Role::Row),
+            (format!(" · {}", words::used_by(&users)), Role::Dim),
         ],
         Vec::new(),
     ];
@@ -227,7 +227,7 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
                 format!(" {kind} {}", canvas::printable(&r.name())),
                 Role::Heading,
             ),
-            (format!("   {}", words::used_by(&used)), Role::Dim),
+            (format!(" · {}", words::used_by(&used)), Role::Dim),
         ],
         Vec::new(),
         labelled(
@@ -344,10 +344,10 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
                 Role::Heading,
             ),
             (
-                format!("   {}", words::filter_kind(d.layer, k.built)),
+                format!(" · {}", words::filter_kind(d.layer, k.built)),
                 Role::Row,
             ),
-            (format!("   {}", words::in_vtlooks(&naming)), Role::Dim),
+            (format!(" · {}", words::in_vtlooks(&naming)), Role::Dim),
         ],
         Vec::new(),
         labelled(

@@ -65,7 +65,7 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
         vec![
             (d.name.to_owned(), Role::Heading),
             (
-                format!("  {}", words::filter_kind(d.layer, k.built)),
+                format!(" · {}", words::filter_kind(d.layer, k.built)),
                 Role::Dim,
             ),
         ],
@@ -118,7 +118,7 @@ fn vtlook(shared: &Shared, v: &Vtlook, width: usize) -> Vec<Spans> {
             (vtlook_name(v), Role::Heading),
             (
                 format!(
-                    "  {} · {}",
+                    " · {} · {}",
                     words::from_short(v.from),
                     words::used_by(&users)
                 ),

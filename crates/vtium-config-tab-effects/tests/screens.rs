@@ -165,7 +165,7 @@ fn a_vtlook_s_chain_reads_left_to_right_beside_the_list() {
                 "map",
                 &[
                     "frame → spatial: none → turn",
-                    "amber  preset",
+                    "amber · preset",
                     "color 255,176,0 · amount 1",
                     "amber, on the sample screen",
                 ],
@@ -455,7 +455,7 @@ fn a_filter_s_facts_say_which_paths_draw_it() {
             (
                 "map",
                 &[
-                    "scanlines  spatial filter · CPU+GPU",
+                    "scanlines · spatial filter · CPU+GPU",
                     "Darkens the last row of every period rows",
                     words::does(Built::Drawn(Paths::BOTH)),
                     "in vtlooks crt",
@@ -464,7 +464,7 @@ fn a_filter_s_facts_say_which_paths_draw_it() {
             (
                 "large",
                 &[
-                    "scanlines  spatial filter · no shader file",
+                    "scanlines · spatial filter · no shader file",
                     words::does(Built::Declared),
                     "in vtlooks look-004",
                 ],

@@ -168,6 +168,22 @@ fn caught(flow: &Flow, dev: &Device) -> String {
         )
 }
 
+/// The rows above the first of the other inputs: the breadcrumb, a blank
+/// row and the heading.
+const OTHERS_TOP: u16 = 3;
+
+/// The part of the viewer `area` where the other inputs are listed, under
+/// their heading: each line names one input and the rule that catches it,
+/// so the player's field read takes none of them as a field.
+pub(crate) fn others_area(area: Rect) -> Rect {
+    Rect::new(
+        area.x,
+        area.y.saturating_add(OTHERS_TOP),
+        area.width,
+        area.height.saturating_sub(OTHERS_TOP),
+    )
+}
+
 /// Draws the list of the other inputs into `area`, under the screen's
 /// breadcrumb: a heading with what they are, then each input's name and
 /// the rule that catches it. A list longer than the area ends with a line
@@ -175,8 +191,10 @@ fn caught(flow: &Flow, dev: &Device) -> String {
 pub fn draw_others(flow: &Flow, buf: &mut Buffer, area: Rect, color: bool) {
     let mut s = Sheet::new(buf, area, color);
     s.crumb(words::OTHERS_CRUMB);
+    // the heading and what it says of the inputs, one space apart, as a
+    // title
     let x = s.put(1, 2, words::OTHERS_TITLE, Role::Heading);
-    s.put(x.saturating_add(3), 2, words::OTHERS_ABOUT, Role::Dim);
+    s.put(x.saturating_add(1), 2, words::OTHERS_ABOUT, Role::Dim);
     let width = usize::from(area.width);
     // the names take a column as wide as the longest, up to half the width
     let devices: Vec<&Device> = folded(flow)
@@ -190,11 +208,11 @@ pub fn draw_others(flow: &Flow, buf: &mut Buffer, area: Rect, color: bool) {
         .unwrap_or(0)
         .min(width / 2)
         .max(8);
-    let rows = usize::from(area.height).saturating_sub(3);
+    let rows = usize::from(area.height).saturating_sub(usize::from(OTHERS_TOP));
     let more = devices.len() > rows;
     let shown = if more { rows.saturating_sub(1) } else { rows };
     for (i, dev) in devices.iter().take(shown).enumerate() {
-        let y = 3usize.saturating_add(i);
+        let y = usize::from(OTHERS_TOP).saturating_add(i);
         s.put(3, y, &fit(&dev.name, name_w), Role::Row);
         let rx = 3usize.saturating_add(name_w).saturating_add(4);
         s.put(
@@ -211,7 +229,7 @@ pub fn draw_others(flow: &Flow, buf: &mut Buffer, area: Rect, color: bool) {
         let left = devices.len().saturating_sub(shown);
         s.put(
             3,
-            3usize.saturating_add(shown),
+            usize::from(OTHERS_TOP).saturating_add(shown),
             &words::more_others(left),
             Role::Dim,
         );

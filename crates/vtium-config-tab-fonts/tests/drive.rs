@@ -702,7 +702,7 @@ fn a_font_s_detail_scrolls_and_enter_installs_only_a_font_of_your_own() {
     }
     let rows = rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
     assert!(
-        rows.contains("NotoColorEmoji.ttf  Noto Color Emoji"),
+        rows.contains("NotoColorEmoji.ttf · Noto Color Emoji"),
         "{rows}"
     );
     assert!(rows.contains("can write them."), "{rows}");

@@ -539,18 +539,26 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 
     /// The list of looks, font sets, color schemes and pointer themes
-    /// holds no field. The card beside it does.
-    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
-        let listed = self.form.is_none()
-            && self.scheme.is_none()
-            && self.naming.is_none()
-            && matches!(self.open, Open::Nothing);
+    /// holds no field, and neither does the preview's box under the card
+    /// beside it, which lists a scheme's colors or a theme's pointers. The
+    /// card beside the list does. A scheme's detail lists its colors side
+    /// by side, a row at a time, and those rows hold no field either.
+    fn reading(&self, shared: &Shared, area: Rect) -> Reading {
+        if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
+            return Reading::default();
+        }
+        let lists = match &self.open {
+            Open::Nothing => {
+                let panes = draw::Panes::of(area);
+                std::iter::once(panes.list).chain(panes.preview).collect()
+            }
+            Open::Detail { item, top } => resources::detail(shared, item, shared.fonts.used())
+                .map(|d| view::detail_swatches(&d, *top, area))
+                .unwrap_or_default(),
+            Open::Card(_) => Vec::new(),
+        };
         Reading {
-            lists: if listed {
-                vec![draw::Panes::of(area).list]
-            } else {
-                Vec::new()
-            },
+            lists,
             ..Reading::default()
         }
     }

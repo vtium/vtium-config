@@ -186,7 +186,11 @@ fn app((cols, rows): (u16, u16)) -> App {
 /// `debug` where one is given, as the port's loop asks the player for each step
 /// once the TUI rests; the App as the run ended.
 fn play(text: &str, size: (u16, u16), debug: Option<Debug>) -> App {
-    let mut app = app(size);
+    play_on(app(size), text, debug)
+}
+
+/// Plays `text` on `app`, as [`play`] does on a fresh App.
+fn play_on(mut app: App, text: &str, debug: Option<Debug>) -> App {
     let m = parse(text).expect("the macro parses");
     let mut options = Options::new("f.vtmacro", Pace::Off);
     options.debug = debug;
@@ -484,12 +488,16 @@ impl Tab<Shared, Action, Command> for Placeholder {
     }
 }
 
+/// The App on the tab of [`Placeholder`] at `cols` by `rows`.
+fn placeholder((cols, rows): (u16, u16)) -> App {
+    let tabs: Vec<BoxTab> = vec![Box::new(Placeholder)];
+    App::new(tabs, Machine::Map.shared(), Size::grid(cols, rows), true)
+}
+
 #[test]
 fn a_field_the_tab_names_empty_reads_what_the_screen_draws_there() {
-    for (cols, rows) in SIZES {
-        let tabs: Vec<BoxTab> = vec![Box::new(Placeholder)];
-        let app = App::new(tabs, Machine::Map.shared(), Size::grid(cols, rows), true);
-        let screen = Screen::of(&app);
+    for size in SIZES {
+        let screen = Screen::of(&placeholder(size));
         assert_eq!(label::field(&screen, "Label").as_deref(), Ok("no label"));
         assert_eq!(
             label::fields(&screen),
@@ -498,5 +506,32 @@ fn a_field_the_tab_names_empty_reads_what_the_screen_draws_there() {
                 ("Label".to_owned(), "no label".to_owned()),
             ]
         );
+    }
+}
+
+/// The File menu drops from the top row over the viewer, its top corner
+/// on the rule above it, and its items such as `Undo · nothing to undo`
+/// with `Ctrl+Z` beside them stand where a field would. The menu is no
+/// part of the viewer, so the read takes none of them, nor the tab's own
+/// fields under it.
+#[test]
+fn a_menu_open_over_the_viewer_holds_no_field() {
+    for size in SIZES {
+        let app = play_on(placeholder(size), "Click \"File\"\n", None);
+        let screen = Screen::of(&app);
+        assert!(
+            screen.rows().iter().any(|r| r.contains("Ctrl+Z")),
+            "the File menu is open: {:?}",
+            screen.rows()
+        );
+        let fields = label::fields(&screen);
+        assert!(
+            fields
+                .iter()
+                .all(|(l, _)| !l.contains("Undo") && !l.contains("Redo")),
+            "{fields:?}\n{}",
+            screen.rows().join("\n")
+        );
+        assert_eq!(label::field(&screen, "Name"), Err(words::no_field("Name")));
     }
 }
