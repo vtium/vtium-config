@@ -13,12 +13,11 @@
 //! says that vtium's banner asks.
 //!
 //! Use runs the code that `vtium-config look use` runs too
-//! ([`vtium_config_core::using`]): [`using::ask`](vtium_config_core::using::ask)
-//! judges the look, makes the request and gives the look to the console's
-//! display group as one change, [`Trying::hear`] reads each answer to the
-//! trial's query, and [`using::end`](vtium_config_core::using::end) takes
-//! the change back unless the person kept the look, and says how the
-//! trial went. vtium never sends the trial's outcome unasked, so
+//! ([`vtium_config_core::using`]): [`using::ask`] judges the look, makes
+//! the request and gives the look to the console's display group as one
+//! change, [`Trying::hear`] reads each answer to the trial's query, and
+//! [`using::end`] takes the change back unless the person kept the look,
+//! and says how the trial went. vtium never sends the trial's outcome unasked, so
 //! vtium-config asks with `trial:?` after the request and again every
 //! [`POLL`] while vtium answers that the trial runs ([`heard`]). While the
 //! trial runs, vtium reads the keys itself, so a key that still reaches

@@ -316,7 +316,7 @@ impl Trying {
     /// vtium answers for Use's trial first that it runs or why it
     /// refused it; any other answer, or one that names another look, is
     /// one vtium gave before it took Use's request, and after
-    /// [`STALE_MAX`] of those in a row Use stops asking. An answer that
+    /// `STALE_MAX` of those in a row Use stops asking. An answer that
     /// names no outcome comes from a vtium older than the request.
     pub fn hear(&mut self, ran: Option<&str>) -> Heard {
         let Some((outcome, name)) = ran.and_then(outcome) else {
