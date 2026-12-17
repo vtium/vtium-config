@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help     LIVE · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't    
                  identify                                                       
