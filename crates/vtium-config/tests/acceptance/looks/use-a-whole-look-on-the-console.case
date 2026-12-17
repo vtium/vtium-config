@@ -30,9 +30,8 @@ When
 5. Set Font set to mono.
 6. Set Size to 24 pt.
 7. Set Color scheme to vga.
-8. Press Esc.
-9. Press u.
-10. Press Esc on the console to go back.
+8. Press u.
+9. Press Esc on the console to go back.
 note Esc in vtium's banner puts the console back as it was, and vtium-config takes its change back.
 Then
 at the console put back
@@ -42,8 +41,8 @@ check console palette legacy
 check draft lacks "look = big"
 
 When
-11. Press u.
-12. Press k on the console to keep the look.
+10. Press u.
+11. Press k on the console to keep the look.
 note The console draws mono at 24 pt, 32 pixels high, in the color scheme vga.
 Then
 at the look is kept

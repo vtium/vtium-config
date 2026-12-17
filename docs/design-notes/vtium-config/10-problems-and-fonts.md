@@ -135,7 +135,7 @@ A problem also offers its fix where it shows on its own screen: on a look's card
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
+ [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*

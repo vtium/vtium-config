@@ -758,7 +758,6 @@ pub fn tui_key(row: &Row) -> Option<String> {
         "layer:settings-section" => words::ON_THE_SETTINGS_TAB,
         "layer:look" => words::IN_A_LOOK_S_CARD,
         "layer:changes" => words::IN_SHOW_CHANGES,
-        "layer:save-changed" => words::IN_SAVE_S_REVIEW_WHEN_CHANGED,
         "layer:menu-open" => words::IN_FILE_OPEN,
         "layer:manage" => words::IN_MANAGE_CONFIGURATIONS,
         "layer:new" => words::IN_FILE_NEW,

@@ -29,4 +29,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save         [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                       [q] Quit

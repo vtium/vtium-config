@@ -257,28 +257,23 @@ mod tests {
     ///   vtium-config install`.
     #[test]
     fn a_key_that_a_command_matches_names_the_command_under_its_meaning() {
-        let about = About::keys("Save", "any.save.changed", 94);
+        let about = About::keys(words::MANAGE_TITLE, "any.menu.file.manage", 94);
         let lines: Vec<&str> = about.lines.iter().map(|(l, _)| l.as_str()).collect();
         let at = |needle: &str| lines.iter().position(|l| l.contains(needle));
-        let update = at("[u]");
-        let summary = at("Merge changes from the installed vtium.conf into the draft.");
-        let named = at("On the command line: vtium-config update");
-        assert!(update.is_some(), "{lines:#?}");
-        assert!(update < summary && summary < named, "{lines:#?}");
+        let delete = at("[Del]");
+        let summary = at("Delete a draft.");
+        let named = at("On the command line: vtium-config draft rm");
+        assert!(delete.is_some(), "{lines:#?}");
+        assert!(delete < summary && summary < named, "{lines:#?}");
         assert_eq!(
             named.and_then(|n| lines.get(n)).map(|l| l.trim_start()),
-            Some("On the command line: vtium-config update")
+            Some("On the command line: vtium-config draft rm")
         );
-        // [o] Overwrite on this sheet installs too, and so does [Ctrl+S]
-        // under the keys that work everywhere
+        // [Ctrl+S] installs, under the keys that work everywhere
         let install = "On the command line: vtium-config install";
         let everywhere = at(EVERYWHERE_HEADING);
         assert!(everywhere.is_some(), "{lines:#?}");
-        assert!(at(install) < everywhere, "{lines:#?}");
-        assert!(
-            lines.iter().rposition(|l| l.contains(install)) > everywhere,
-            "{lines:#?}"
-        );
+        assert!(at(install) > everywhere, "{lines:#?}");
         // a key no command matches names none
         let after_esc = at("[Esc]").and_then(|e| lines.get(e + 1));
         assert!(

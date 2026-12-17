@@ -24,10 +24,12 @@ When
 4. Press Enter.
 5. Set Font set to mono.
 6. Set Size to 12 pt.
-7. Press Esc.
 Then
-at the new look
+at the new look's card
 check screen shows "Monoid-Nerd"
+check screen shows "[Esc] Back"
+check screen lacks "keep changes"
+check changes wait to be saved
 check draft look Monoid-Nerd font-name mono
 check draft look Monoid-Nerd font-size 12
 check installed lacks "Monoid-Nerd"

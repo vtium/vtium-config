@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save     [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbrrrrr.bbbrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr......bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
 == map machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [Ctrl+S] Save  [.] More     [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [Ctrl+S] Save  [.] More          [q] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr
 == large machine, 100×30: looks.look (keys: 3 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbrrrrr.bbbrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr......bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
 == large machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [Ctrl+S] Save  [.] More     [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [Ctrl+S] Save  [.] More          [q] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr

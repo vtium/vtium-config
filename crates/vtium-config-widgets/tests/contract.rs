@@ -921,7 +921,8 @@ fn the_clicks_and_the_new_sheet_the_cards_found_missing_have_rows() -> Result<()
             "Ctrl-Z",
             "Ctrl-Y",
             "Ctrl-C",
-            "any other key"
+            "any other key",
+            "Ctrl-S"
         ]
     );
     let bar: Vec<&str> = contract::buttons("any.new")
@@ -1445,7 +1446,7 @@ fn every_link_names_a_real_row_and_a_command_that_runs() {
             .map(|r| r.id)
             .collect()
     };
-    assert_eq!(ids("install"), ["ctrl-s.view", "o.layer.save-changed"]);
+    assert_eq!(ids("install"), ["ctrl-s.view"]);
     assert_eq!(ids("draft.rm"), ["delete.layer.manage"]);
     assert_eq!(ids("look.add"), ["n.view.looks"]);
     assert_eq!(ids("new-frit"), ["n.view.looks"]);

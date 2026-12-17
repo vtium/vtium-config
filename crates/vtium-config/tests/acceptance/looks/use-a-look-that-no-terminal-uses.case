@@ -27,15 +27,14 @@ When
 5. Set Font set to mono.
 6. Set Size to 24 pt.
 7. Set Color scheme to vga.
-8. Press Esc.
 Then
 at the look is made
 check field "Used by" shows "no display group"
 check draft lacks "look = big"
 
 When
-9. Press u.
-10. Press k on the console to keep the look.
+8. Press u.
+9. Press k on the console to keep the look.
 note The console draws the look until you log out of the VT. vtium-config asks nothing of its own, and names the change it made.
 Then
 at the look is kept
@@ -46,17 +45,17 @@ check screen shows "The look of display group console changed to big."
 check changes wait to be saved
 
 When
-11. Press Ctrl-S to save.
+10. Press Ctrl-S to save.
 Then
 at Save's review
 check screen shows "+look = big"
 
 When
-12. Press Ctrl-S to save.
+11. Press Ctrl-S to save.
 # Save's install still runs vtium's trial of the new configuration, so
 # this step answers it. The card that runs Save's install through the
 # one trial removes the step, since the console already runs the look.
-13. Press k on the console to keep the new configuration.
+12. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed head console look big
