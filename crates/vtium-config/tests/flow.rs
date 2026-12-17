@@ -1178,6 +1178,42 @@ fn a_look_in_use_is_kept_unless_forced_to_the_default() {
     );
 }
 
+/// `look set` that both gives a key a value and unsets it is refused as a
+/// usage error, and writes nothing: neither the value nor the unset wins
+/// in silence.
+#[test]
+fn look_set_refuses_a_key_both_given_and_unset() {
+    let f = fixture("look-set-unset");
+    f.desk();
+    let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
+    assert_eq!(added.status, 0, "{}", added.err);
+    let before = f.draft();
+    for args in [
+        &[
+            "look", "set", "big", "--vtlook", "amber", "--unset", "vtlook",
+        ][..],
+        &["look", "set", "big", "--unset", "font-size", "--size", "14"],
+    ] {
+        let refused = f.run(args);
+        assert_eq!(
+            refused.status, 2,
+            "{args:?}: {}{}",
+            refused.out, refused.err
+        );
+        let (key, option) = if args.contains(&"vtlook") {
+            ("vtlook", "--vtlook")
+        } else {
+            ("font-size", "--size")
+        };
+        assert!(
+            refused.err.contains(&fw::given_and_unset(key, option)),
+            "{args:?}: {}",
+            refused.err
+        );
+        assert_eq!(f.draft(), before, "{args:?}");
+    }
+}
+
 // ADR-1403 D5, D8: `look add` and `look set` take a look's cell, and
 // `set`, which writes the top level, refuses it and names `look set`
 /// A look that no head uses changes nothing on screen, so `look add`,

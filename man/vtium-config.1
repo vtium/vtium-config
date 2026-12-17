@@ -735,7 +735,7 @@ See also: look set, display-group set, fonts
 .PP
 Change a look's settings.
 .PP
-Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load.
+Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load.
 .TP
 \fINAME\fR
 the look's name in the draft

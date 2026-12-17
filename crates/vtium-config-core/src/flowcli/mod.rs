@@ -1025,7 +1025,8 @@ impl Command<'_, '_> {
     /// makes the copy through [`crate::look::copy`], the code `c` on the
     /// Looks tab runs, and `look set --unset KEY` clears each key it names
     /// through [`crate::look::unset`], the change of the first choice of
-    /// the key's line on the look's card.
+    /// the key's line on the look's card. `look set` refuses a key that it
+    /// is asked both to set and to unset, exit 2.
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -1055,13 +1056,18 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_SET_TAKES.to_owned()));
                 };
-                self.font_found(name, &args)?;
                 let keys = look_keys(&args);
                 let unset = args
                     .values(UNSET_OPTION)
                     .iter()
                     .map(|k| look_key(k))
                     .collect::<Result<Vec<&'static str>, Fail>>()?;
+                // a key both given a value and unset has no one reading
+                if let Some((key, _)) = keys.iter().find(|(k, _)| unset.contains(k)) {
+                    let option = ops::look_option(key).unwrap_or(VTLOOK_OPTION);
+                    return Err(Fail::Usage(words::given_and_unset(key, option)));
+                }
+                self.font_found(name, &args)?;
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && unset.is_empty() && rename.is_none() {
                     return Err(Fail::Usage(words::LOOK_SET_NEEDS.to_owned()));

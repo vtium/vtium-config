@@ -139,6 +139,12 @@ pub fn not_a_look_key(key: &str) -> String {
     format!("look set --unset takes a key that a look sets, such as vtlook or font-size, not {key}")
 }
 
+/// Why `look set` refuses the key `key`, which it is asked both to set
+/// with `option` and to unset.
+pub fn given_and_unset(key: &str, option: &str) -> String {
+    format!("look set cannot both set and unset {key}. Give {option} or --unset {key}, not both.")
+}
+
 /// `copy-frit`'s usage error.
 pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
 
