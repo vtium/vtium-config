@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I find a font by its name?
-intro Ctrl-F on the Fonts tab opens a search row over the list. As you type part of a font's name, the list shows only the fonts that match. Enter keeps the search and goes back to the list, with the match highlighted. Act on the font, with Space or Enter, and the search closes: the whole list shows again, with that font still highlighted.
+intro Ctrl-F on the Fonts tab opens a search row over the list. As you type part of a font's name, the list shows only the families that match. Enter keeps the search and goes back to the list, with the match highlighted. Act on the font, with Space or Enter, and the search closes: the whole list shows again, with that font still highlighted.
 see fonts/activate-a-font-file-and-install-it
 
 Given
@@ -28,7 +28,7 @@ Then
 at the search
 check screen shows "matching wi"
 check screen lacks "tall"
-check field "file" shows "wide.bdf"
+check screen shows "wide not active"
 check field "state" shows "not active"
 
 When
@@ -38,8 +38,8 @@ Then
 at wide activated
 check screen lacks "matching wi"
 check screen shows "tall"
-check field "file" shows "wide.bdf"
-check field "state" shows "active"
+check screen shows "wide ready"
+check field "state" shows "ready"
 check changes wait to be saved
 check the screen matches its baseline
-look-for The Fonts tab's whole list again, with wide highlighted and marked active, and the top row counting one change that is not saved.
+look-for The Fonts tab's whole list again, with wide highlighted and ready, and the top row counting one change that is not saved.

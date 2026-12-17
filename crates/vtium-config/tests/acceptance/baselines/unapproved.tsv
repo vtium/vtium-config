@@ -1,6 +1,6 @@
 # The acceptance test cases' screen baselines that the maintainer has not approved: NAME and why. A listed baseline is compared, and a difference is reported and fails no run. The row goes when the maintainer approves the baseline on the picture sheet, and from then on a difference fails.
 install-and-restore/save-with-nothing-changed/step-2	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
-fonts/activate-a-font-file-and-install-it/step-4	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+fonts/activate-a-font-file-and-install-it/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/save-over-a-vtium-conf-changed-elsewhere/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/stop-with-ctrl-c/step-6	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/remove-a-route/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
