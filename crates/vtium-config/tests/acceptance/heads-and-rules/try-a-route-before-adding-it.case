@@ -33,6 +33,7 @@ check command exited 0
 check said shows "The live trial ended with [k]. The route runs until you log out, and the draft has it as an unsaved change."
 check said shows "VT 5 runs the route until you log out."
 check said lacks "runs its earlier configuration again."
+check console runs display-group-1
 check draft display HDMI-A-1 reaches display-group-1
 check draft input Left keyboard reaches display-group-1
 check installed lacks "display-group-1"
@@ -63,3 +64,4 @@ check draft lacks "display-group-2"
 check installed lacks "display-group-2"
 # Leaving gives nothing back: the console keeps running the route the
 # person kept until they log out of the VT.
+check console runs display-group-2
