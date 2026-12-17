@@ -1,0 +1,71 @@
+kind how-do-i
+title How do I see what Save installs?
+intro Save's review lists each change in your words, one line each, such as "The look big uses mono at 24 pt.". One line counts the fonts that the changes activate, and one counts the font sets and color schemes that Save installs. Then come the problems, and the command that Save runs under sudo.
+intro [w] Whole file shows the rest: vtium.conf whole, with each line Save adds or removes marked, and each activation and each file with its path. [w] again goes back to the words.
+see install-and-restore/count-the-changes-a-command-left
+
+Given
+terminal 80x25
+# The machine: vtium runs one head, console, on VT 5, in the built-in
+# font. The font set mono draws mono.bdf, which is active, and wide.bdf
+# is installed but not active.
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
+font fonts/wide.bdf 10x20
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose New look.
+3. Type big.
+4. Press Enter.
+5. Set Font set to mono.
+6. Set Size to 24 pt.
+7. Go to the Flow tab.
+8. Choose console.
+9. Set Look to big.
+10. Go to the Fonts tab.
+11. Highlight wide.
+12. Press Space to activate.
+13. Press Ctrl-S to save.
+Then
+at the review
+check screen shows "The look big uses mono at 24 pt."
+check screen shows "Display group console uses big."
+check screen shows "1 font activation"
+check screen lacks "@@"
+check screen lacks "font-size = 24"
+check screen lacks "changes to the active fonts"
+check the screen matches its baseline
+look-for Save's review, which lists the two changes in words, one line each, and one line that counts the font activation, with the command that Save runs under sudo below them.
+
+When
+14. Press w.
+note Whole file shows vtium.conf whole, with the lines that Save adds marked, and the activation with its path.
+Then
+at the whole file
+check screen shows "+font-size = 24"
+check screen shows "+look = big"
+check the screen matches its baseline
+look-for The review's whole file: vtium.conf with the lines Save adds marked with +, then the font that Save activates, with its path.
+
+When
+15. Press Ctrl-S to save.
+16. Press k on the console to keep the new configuration.
+Then
+at the save
+check installed head console font-name mono
+check installed head console font-size 24
+check batch has "fonts/wide.bdf"
+check no change waits to be saved

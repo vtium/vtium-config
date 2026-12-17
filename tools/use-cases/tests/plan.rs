@@ -640,3 +640,38 @@ fn a_key_on_the_console_follows_the_step_it_ends_which_has_no_checks() {
     .expect_err("two keys");
     assert!(e.contains("not one key"), "{e}");
 }
+
+/// A case that runs vtium-config away from the console, as in tmux or
+/// over ssh, says `session away`, and its plan says so to each runner. A
+/// case on the console writes no such record.
+#[test]
+fn a_case_away_from_the_console_says_so_in_its_plan() {
+    let text = |session: &str| {
+        format!(
+            "kind how-do-i\ntitle How do I work?\n\nGiven\n{session}file etc/vtium.conf\n    version = 1\n\nWhen\n1. Press q.\n"
+        )
+    };
+    let record = |session: &str| {
+        let case = Case::parse("looks/work", &text(session)).expect("the case");
+        let p = Plan::of(&case, &root()).expect("the plan");
+        let dir = scratch(if p.away {
+            "session-away"
+        } else {
+            "session-console"
+        });
+        p.write(&dir).expect("the plan's files");
+        let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+        tsv.lines()
+            .filter(|l| l.starts_with("session\t"))
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(record("session away\n"), ["session\taway"]);
+    assert!(record("session console\n").is_empty());
+    assert!(record("").is_empty());
+    let refused = Case::parse("looks/work", &text("session tmux\n")).unwrap_err();
+    assert!(
+        refused.contains("session console, or session away"),
+        "{refused}"
+    );
+}

@@ -232,6 +232,9 @@ struct Machine {
     /// a draft with.
     console: PathBuf,
     head: String,
+    /// Whether vtium-config runs away from the console, as in tmux or
+    /// over ssh, as a case's `session away` says.
+    away: bool,
 }
 
 impl Machine {
@@ -253,6 +256,7 @@ impl Machine {
             sudo: dir.join("bin/sudo"),
             console: dir.join("bin/vtium"),
             head: head.to_owned(),
+            away: false,
             dir,
         };
         for d in [
@@ -298,9 +302,10 @@ impl Machine {
     /// The variables every program on this machine runs with: the
     /// person's home and its folders, the folders a test build reads in
     /// place of the system's, and the console's terminal. No VT is named,
-    /// so nothing reaches a real console.
+    /// so nothing reaches a real console. Away from the console, as over
+    /// ssh, vtium gave the session neither its head nor its console.
     fn vars(&self) -> Vec<(&'static str, OsString)> {
-        vec![
+        let mut vars = vec![
             ("HOME", self.home.clone().into()),
             ("XDG_CONFIG_HOME", self.home.join(".config").into()),
             ("XDG_STATE_HOME", self.home.join(".local/state").into()),
@@ -321,7 +326,11 @@ impl Machine {
             ("TERM", "xterm-256color".into()),
             ("LANG", "C.UTF-8".into()),
             ("VISUAL", self.dir.join("bin/editor").into()),
-        ]
+        ];
+        if self.away {
+            vars.retain(|(name, _)| !matches!(*name, "VTIUM_HEAD" | "VTIUM_CONSOLE"));
+        }
+        vars
     }
 
     /// The text the person's editor saves the file it is given with, at
@@ -1866,7 +1875,8 @@ impl Run<'_> {
 /// Plays `case`, judging its screens against `baselines`, and gives its
 /// first failure with its evidence.
 fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
-    let m = Machine::new(&case.name, &case.head);
+    let mut m = Machine::new(&case.name, &case.head);
+    m.away = case.away;
     let plan = Plan::of(case, &m.root())?;
     for (path, text) in &plan.files {
         m.write(path, text);

@@ -34,6 +34,9 @@ pub struct Plan {
     pub waits_for: Option<String>,
     pub terminal: (u16, u16),
     pub head: String,
+    /// Whether vtium-config runs away from the console, as the case's
+    /// `session away` says: in a terminal that is no console of vtium.
+    pub away: bool,
     /// The machine's files, by their full path, with their text: the
     /// case's files and frits, and its fonts written in BDF.
     pub files: Vec<(String, String)>,
@@ -325,6 +328,7 @@ impl Plan {
             waits_for: case.waits_for.clone(),
             terminal: case.terminal,
             head: case.head.clone(),
+            away: case.away,
             files,
             draft,
             devices: case.devices.clone(),
@@ -355,6 +359,9 @@ impl Plan {
             &format!("{}x{}", self.terminal.0, self.terminal.1),
         ]);
         row(&["head", &self.head]);
+        if self.away {
+            row(&["session", "away"]);
+        }
         row(&["starts", self.starts.word()]);
         for (path, _) in &self.files {
             row(&["file", path]);

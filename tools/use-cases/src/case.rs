@@ -32,6 +32,10 @@ pub struct Case {
     pub terminal: (u16, u16),
     /// The head the console runs, `console` unless the case says.
     pub head: String,
+    /// Whether vtium-config runs away from the console, in a terminal that
+    /// is no console of vtium, as in tmux or over ssh: `session away`.
+    /// It runs on the console unless the case says.
+    pub away: bool,
     /// The machine's files, by their path under the machine's root, with
     /// their text. A `frit NAME` line is the file `etc/fonts/NAME.vtfrit`.
     pub files: Vec<(String, String)>,
@@ -279,7 +283,9 @@ impl Part {
     fn of(verb: &str) -> Option<Part> {
         Some(match verb {
             "kind" | "title" | "intro" | "see" | "waits-for" => Part::Head,
-            "terminal" | "head" | "file" | "frit" | "font" | "device" | "draft" => Part::Given,
+            "terminal" | "head" | "session" | "file" | "frit" | "font" | "device" | "draft" => {
+                Part::Given
+            }
             "note" => Part::When,
             "at" | "check" | "look-for" => Part::Then,
             _ => return None,
@@ -317,6 +323,7 @@ impl Case {
             waits_for: None,
             terminal: (100, 30),
             head: "console".to_owned(),
+            away: false,
             files: Vec::new(),
             fonts: Vec::new(),
             devices: Vec::new(),
@@ -453,6 +460,13 @@ impl Case {
                     case.terminal = size(rest).ok_or_else(|| fail("terminal COLSxROWS"))?;
                 }
                 "head" => rest.clone_into(&mut case.head),
+                "session" => {
+                    case.away = match rest {
+                        "console" => false,
+                        "away" => true,
+                        _ => return Err(fail("session console, or session away")),
+                    };
+                }
                 "file" => {
                     case.files
                         .push((under_root(rest).map_err(|e| fail(&e))?, String::new()));

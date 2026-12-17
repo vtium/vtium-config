@@ -29,7 +29,7 @@ note The draft keeps the activation until you save it.
 4. Press Ctrl-S to save.
 Then
 at the install question
-check screen shows "1 change to the active fonts"
+check screen shows "1 font activation"
 check screen lacks "no lines changed"
 check the screen matches its baseline
 

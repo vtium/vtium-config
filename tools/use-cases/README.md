@@ -51,6 +51,7 @@ check exited 0
 | `waits-for TEXT` | The defect that makes the case fail today. Both runners report the case as expected to fail until the defect is fixed. |
 | `terminal COLSxROWS` | The terminal's size, 100×30 unless a case says otherwise. |
 | `head NAME` | The head the console runs, `console` unless a case says otherwise. |
+| `session away` | vtium-config runs away from the console, in a terminal that is no console of vtium, as in tmux or over ssh. No key of the person's reaches vtium's banner, so Save installs with no trial. vtium-config runs on the console, `session console`, unless a case says otherwise. |
 | `file PATH` | A file of the machine at PATH under its root, such as `etc/vtium.conf`, with the indented lines below as its text. |
 | `frit NAME` | The font set NAME, the file `etc/fonts/NAME.vtfrit`, with the indented lines below as its text. |
 | `font PATH WxH` | A bitmap font at PATH whose character cell is W×H pixels, 1 to 64 wide and 3 to 255 high. The plan writes it in BDF. |
@@ -146,6 +147,7 @@ The records of `plan.tsv` come in this order:
 | `case`, `kind`, `title` | the case's name, its kind and its title |
 | `waits-for` | the defect the case waits for, when it waits for one |
 | `terminal`, `head` | the terminal's size as `COLSxROWS`, and the head |
+| `session` | `away`, where vtium-config runs away from the console; the plan writes no `session` record for a case that runs on the console |
 | `starts` | where the case starts: `tui` when its first step is in the TUI, so vtium-config opens before it, or `shell` |
 | `file` | a file of the machine, by its full path |
 | `device` | a device, in the words of the case's `device` line |
@@ -192,6 +194,7 @@ References:
 - ADR-1516, its second probe: the cases' devices map onto those of tier 3's guest.
 - ADR-1516, its note of 2026-12-08: the console's display named by its connector, and a trial kept through a step of the case.
 - ADR-1401 D12: the trial of a new configuration, which only a key at the machine keeps.
+- The UI spec's Fonts and looks, decision 2 (`docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md`): away from the console, Save installs with no trial, so a case says `session away`.
 - ADR-1205: a font is activated only from a root-owned folder on a filesystem that stays mounted.
 - ADR-1518 D2: an acceptance test case in three parts, its folder of its own, and no package that carries one.
 - ADR-1518 D3: the runner, not the macro, checks a `Press` step's label, and reads the screen vtium-config opened on before the first step; a step plays a macro by its name.
