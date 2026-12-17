@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 45  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 49  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
@@ -18,6 +18,8 @@
                      │                 On the command line: vtium-config install                    
                      │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
                      │                 there is nothing to undo.                                    
+                     │                 Take back the last change to the draft.                      
+                     │                 On the command line: vtium-config undo                       
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
                      │                 first: [s] saves them and then quits, [q] drops them and     
                      │                 quits, and [Esc] goes back. With nothing unsaved, it quits   
@@ -25,8 +27,6 @@
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
                      │   [2]           Opens the Effects tab.                                       
-                     │   [3]           Opens the Looks tab.                                         
-                     │   [4]           Opens the Flow tab.                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -49,6 +49,8 @@
 ....................................................................................................
 .........................bbbbbbbb...................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
 ....................................................................................................
@@ -56,14 +58,12 @@
 .........................bbbbb......................................................................
 .........................bbbbbbbbbbb................................................................
 .........................bbb........................................................................
-.........................bbb........................................................................
-.........................bbb........................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 59  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 63  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 45  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 49  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
@@ -132,6 +132,8 @@
                      │                 On the command line: vtium-config install                    
                      │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
                      │                 there is nothing to undo.                                    
+                     │                 Take back the last change to the draft.                      
+                     │                 On the command line: vtium-config undo                       
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
                      │                 first: [s] saves them and then quits, [q] drops them and     
                      │                 quits, and [Esc] goes back. With nothing unsaved, it quits   
@@ -139,8 +141,6 @@
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
                      │   [2]           Opens the Effects tab.                                       
-                     │   [3]           Opens the Looks tab.                                         
-                     │   [4]           Opens the Flow tab.                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -163,6 +163,8 @@
 ....................................................................................................
 .........................bbbbbbbb...................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
 ....................................................................................................
@@ -170,14 +172,12 @@
 .........................bbbbb......................................................................
 .........................bbbbbbbbbbb................................................................
 .........................bbb........................................................................
-.........................bbb........................................................................
-.........................bbb........................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 59  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 63  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
