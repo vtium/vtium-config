@@ -246,10 +246,10 @@ pub const THIS_CHOICE: &str = "The highlighted choice:";
 /// and the base of the next free name after it.
 pub const NEW_SCHEME_NAME: &str = "new-scheme";
 
-/// The comment on the first line of a scheme New or Copy writes.
-pub fn made_from(name: &str, from: &str) -> String {
-    format!("{name}: made by vtium-config from the colors of {from}")
-}
+pub use vtium_config_core::schemes::words::{
+    made_from, not_text, scheme_copied, scheme_kept, scheme_made, scheme_removed, scheme_renamed,
+    scheme_taken,
+};
 
 /// What the message line says while a name is typed.
 pub const TYPE_NEW_SCHEME: &str =
@@ -274,11 +274,6 @@ pub fn edit_copies(from: &str, built_in: bool) -> String {
         "ships with vtium"
     };
     format!("{from} {what}. Edit makes your own copy. Type the copy's name.")
-}
-
-/// Why a typed name cannot name a new scheme.
-pub fn scheme_taken(name: &str) -> String {
-    format!("A color scheme named {name} exists already. Type another name.")
 }
 
 /// Why a scheme cannot be copied.
@@ -309,12 +304,6 @@ pub fn cannot_remove_scheme(name: &str, built_in: bool) -> String {
     }
 }
 
-/// Why a scheme of the person's own whose file is not text cannot be
-/// renamed.
-pub fn not_text(name: &str) -> String {
-    format!("You cannot rename {name}: {name}.palette is not text.")
-}
-
 /// The question before Remove takes the scheme `name` away, naming the
 /// looks that use it: `None` among them is vtium.conf's top level.
 pub fn remove_scheme_question(name: &str, users: &[Option<String>]) -> String {
@@ -340,38 +329,6 @@ pub fn remove_scheme_question(name: &str, users: &[Option<String>]) -> String {
             )
         }
     }
-}
-
-/// The name of the change that makes a color scheme, which the message
-/// line and Undo show.
-pub fn scheme_made(name: &str) -> String {
-    format!("make the color scheme {name}")
-}
-
-/// The name of the change that copies a color scheme.
-pub fn scheme_copied(from: &str, name: &str) -> String {
-    format!("copy the color scheme {from} as {name}")
-}
-
-/// The name of the change that renames a color scheme.
-pub fn scheme_renamed(old: &str, new: &str) -> String {
-    format!("color scheme {old} renamed {new}")
-}
-
-/// The name of the change that marks a color scheme for removal.
-pub fn scheme_removed(name: &str) -> String {
-    format!("remove the color scheme {name}")
-}
-
-/// The name of the change that takes a color scheme's mark for removal
-/// back.
-pub fn scheme_kept(name: &str) -> String {
-    format!("keep the color scheme {name}")
-}
-
-/// What the message line says after Remove takes a mark back.
-pub fn scheme_removal_taken_back(name: &str) -> String {
-    format!("Canceled removal of color scheme {name}. Saving will keep it.")
 }
 
 /// The naming pane's title while a new color scheme is named.

@@ -731,11 +731,11 @@ In the TUI: [n] New, on the Looks tab
 .PP
 See also: look set, display-group set, fonts
 .SS "look set"
-\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-unset\fR \fIKEY\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a look's settings.
 .PP
-Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load.
+Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load.
 .TP
 \fINAME\fR
 the look's name in the draft
@@ -802,6 +802,9 @@ set partial-row, what the pixel lines above the text show: history, blank or fad
 .TP
 \fB\-\-vtlook\fR \fINAME\fR
 set vtlook, the file of frame filters the look applies, such as amber
+.TP
+\fB\-\-unset\fR \fIKEY\fR
+take KEY, such as vtlook, out of the look, so the look takes the value of vtium.conf. Repeat for each key
 .TP
 \fB\-\-dry\-run\fR
 preview changes without saving
@@ -1555,6 +1558,193 @@ vtium\-config edit\-frit my\-mono \-\-text unifont \-\-fallback noto\-sans\-mono
 .RE
 .PP
 See also: new-frit, copy-frit, activate, fonts
+.SS scheme
+\fBvtium\-config\fR \fBscheme\fR \fICOMMAND\fR [\fIARG\fR]...
+.PP
+Make, copy, rename, remove or change a color scheme of your own.
+.PP
+Makes, copies, renames, removes or changes a color scheme of your own, in your draft. A color scheme sets the 16 colors, the foreground and the background. The change waits in ~/.config/vtium/drafts/DRAFT.palettes/ until you install the draft. look set \-\-palette gives a look its color scheme.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme copy solarized my\-solarized
+.fi
+.RE
+.PP
+See also: look set, activate
+.SS "scheme add"
+\fBvtium\-config\fR \fBscheme\fR \fBadd\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Make a color scheme of your own.
+.PP
+Adds the color scheme NAME to your draft, with the colors of legacy, the color scheme that vtium draws when no look names one. The draft activates the new color scheme. scheme add refuses a NAME that a color scheme has. The Looks tab's [n] on a color scheme makes the same color scheme.
+.TP
+\fINAME\fR
+the new color scheme's name
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme add my\-scheme
+.fi
+.RE
+.PP
+See also: scheme set, look set
+.SS "scheme copy"
+\fBvtium\-config\fR \fBscheme\fR \fBcopy\fR \fINAME\fR \fINEW\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Copy a color scheme.
+.PP
+Copies the color scheme NAME as the color scheme NEW, in your draft. NAME can be a color scheme that is built into vtium, a color scheme that ships with vtium, or one of your own. The draft activates the copy. scheme copy refuses a NEW that a color scheme has. The Looks tab's [c] on a color scheme makes the same copy.
+.TP
+\fINAME\fR
+the name of the color scheme to copy
+.TP
+\fINEW\fR
+the name of the copy
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme copy nord my\-nord
+.fi
+.RE
+.PP
+See also: scheme set, look set
+.SS "scheme rename"
+\fBvtium\-config\fR \fBscheme\fR \fBrename\fR \fINAME\fR \fINEW\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Rename a color scheme of your own.
+.PP
+Renames your color scheme NAME to NEW, in your draft. Each look of the draft that has NAME as its color scheme then has NEW, in the same change. scheme rename does not rename a color scheme that is built into vtium or ships with vtium. The Looks tab's [F2] on a color scheme makes the same change.
+.TP
+\fINAME\fR
+the color scheme's name
+.TP
+\fINEW\fR
+the color scheme's new name
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme rename my\-nord cold
+.fi
+.RE
+.PP
+See also: scheme copy, look set
+.SS "scheme rm"
+\fBvtium\-config\fR \fBscheme\fR \fBrm\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Remove a color scheme of your own.
+.PP
+Removes your color scheme NAME, in your draft, and deactivates its file. Each look of the draft that has NAME as its color scheme then takes the color scheme of vtium.conf. scheme rm does not remove a color scheme that is built into vtium or ships with vtium. The Looks tab's [r] on a color scheme makes the same change. Until you install the draft, scheme keep takes the removal back.
+.TP
+\fINAME\fR
+the color scheme's name
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme rm cold
+.fi
+.RE
+.PP
+See also: scheme keep, scheme add, look set
+.SS "scheme keep"
+\fBvtium\-config\fR \fBscheme\fR \fBkeep\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Take back the removal of a color scheme of your own.
+.PP
+Takes back the removal of your color scheme NAME that scheme rm made in your draft, and its deactivation. The draft keeps the color scheme. The looks that scheme rm moved to the color scheme of vtium.conf stay there. When nothing removes NAME, scheme keep says that the color scheme is unchanged, and writes nothing. The Looks tab's [r] on a color scheme that Save removes makes the same change.
+.TP
+\fINAME\fR
+the color scheme's name
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme keep cold
+.fi
+.RE
+.PP
+See also: scheme rm, look set
+.SS "scheme set"
+\fBvtium\-config\fR \fBscheme\fR \fBset\fR \fINAME\fR [\fB\-\-color\fR \fIN=COLOR\fR] [\fB\-\-foreground\fR \fICOLOR\fR] [\fB\-\-background\fR \fICOLOR\fR] [\fB\-\-cursor\fR \fICOLOR\fR] [\fB\-\-selection\fR \fICOLOR\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Change the colors of a color scheme of your own.
+.PP
+Sets the colors that the options give in your color scheme NAME, in your draft, and keeps its other colors. A COLOR is # and six hex digits, such as #1e90ff. When the color scheme has these colors already, scheme set says that the color scheme is unchanged, and writes nothing. scheme set does not change a color scheme that is built into vtium or ships with vtium. scheme copy makes a copy of your own first. The Looks tab's [e] on a color scheme opens the same colors in the color scheme's editor.
+.TP
+\fINAME\fR
+the color scheme's name
+.TP
+\fB\-\-color\fR \fIN=COLOR\fR
+set the color numbered N, from 0 to 15, to COLOR. Repeat for each color
+.TP
+\fB\-\-foreground\fR \fICOLOR\fR
+set the foreground color
+.TP
+\fB\-\-background\fR \fICOLOR\fR
+set the background color
+.TP
+\fB\-\-cursor\fR \fICOLOR\fR
+set the cursor color, or with '' leave it unset, so the cursor inverts the colors under it
+.TP
+\fB\-\-selection\fR \fICOLOR\fR
+set the background color of selected text, or with '' leave it unset, so selected text shows in inverse colors
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme set my\-nord \-\-color 1=#ff5555 \-\-background #101010
+.fi
+.RE
+.PP
+See also: scheme copy, look set
 .SS activate
 \fBvtium\-config\fR \fBactivate\fR [\fIPATH\fR...] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .br

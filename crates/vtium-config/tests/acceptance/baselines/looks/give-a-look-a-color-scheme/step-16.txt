@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 6 not saved
+────────────────────────────────────────────────────────────────────────────────
+ plain                                                                          
+   Used by        console                                                       
+   Name           plain                                                         
+   Font set       mono                                                          
+   Size           automatic, from vtium.conf                                    
+   Color scheme   warm                                                    ◂ ▸   
+   Effects        No filter                                                     
+   Pointer theme  vtium's own pictures, from vtium.conf                         
+   Smallest cell  any                                                           
+ Save applies a new size to the consoles at once.                               
+   Fonts          ● all active                                                  
+ Fonts by role                                                                  
+   Text           <temporary folder>…    ● active                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back, keep changes  [Ctrl+S] Save  [.] More     [q] Quit 

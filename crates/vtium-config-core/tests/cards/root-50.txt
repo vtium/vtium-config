@@ -55,6 +55,8 @@ Fonts and resources:
                  your draft
   edit-frit      change the fonts of a font set of
                  your own in your draft
+  scheme         make, copy, rename, remove or
+                 change a color scheme of your own
   activate       activate a font, color scheme,
                  color map, shader, or pointer
                  theme

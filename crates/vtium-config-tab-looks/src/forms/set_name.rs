@@ -34,7 +34,7 @@ use ratatui_core::terminal::Frame;
 use vtium_config_core::document::Made;
 use vtium_config_core::fontset::change::Sets;
 use vtium_config_core::names::Typed;
-use vtium_config_core::ui::{Action, Change as UiChange, Command, Message, Shared};
+use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 
@@ -230,15 +230,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
             tab.placed = Some(false);
         }
     }
-    // the message goes before the change, so a change the document
-    // refuses replaces it with the reason
-    vec![
-        Command::Change(UiChange::Say(Message {
-            line: made.said,
-            more: None,
-        })),
-        Command::Change(UiChange::Document(made.change)),
-    ]
+    super::made(made)
 }
 
 /// The place in the list the font set `name` takes once the document

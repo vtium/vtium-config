@@ -99,6 +99,7 @@ look.set	--pointer-theme	PATH	dir	-	set pointer-theme, the SVG file or cursor th
 look.set	--smooth-scroll	S	text	-	set smooth-scroll: on or off
 look.set	--partial-row	P	text	-	set partial-row, what the pixel lines above the text show: history, blank or fade
 look.set	--vtlook	NAME	text	-	set vtlook, the file of frame filters the look applies, such as amber
+look.set	--unset	KEY	text	-	take KEY, such as vtlook, out of the look, so the look takes the value of vtium.conf. Repeat for each key
 look.set	--dry-run	-	-	-	preview changes without saving
 look.set	--install	-	-	-	install the draft after the change
 look.copy	--dry-run	-	-	-	preview changes without saving
@@ -131,6 +132,23 @@ edit-frit	--emoji	FONT	file	-	set the font for emoji
 edit-frit	--fallback	FONT	file	-	set the font for the characters that no other font of the set has
 edit-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 edit-frit	--size	POINTS	number	-	set the font set's size, in points
+scheme.add	--dry-run	-	-	-	preview changes without saving
+scheme.add	--install	-	-	-	install the draft after the change
+scheme.copy	--dry-run	-	-	-	preview changes without saving
+scheme.copy	--install	-	-	-	install the draft after the change
+scheme.rename	--dry-run	-	-	-	preview changes without saving
+scheme.rename	--install	-	-	-	install the draft after the change
+scheme.rm	--dry-run	-	-	-	preview changes without saving
+scheme.rm	--install	-	-	-	install the draft after the change
+scheme.keep	--dry-run	-	-	-	preview changes without saving
+scheme.keep	--install	-	-	-	install the draft after the change
+scheme.set	--color	N=COLOR	text	-	set the color numbered N, from 0 to 15, to COLOR. Repeat for each color
+scheme.set	--foreground	COLOR	text	-	set the foreground color
+scheme.set	--background	COLOR	text	-	set the background color
+scheme.set	--cursor	COLOR	text	-	set the cursor color, or with '' leave it unset, so the cursor inverts the colors under it
+scheme.set	--selection	COLOR	text	-	set the background color of selected text, or with '' leave it unset, so selected text shows in inverse colors
+scheme.set	--dry-run	-	-	-	preview changes without saving
+scheme.set	--install	-	-	-	install the draft after the change
 tui	--macro	FILE	file	own	run the keystrokes and checks in FILE on a temporary copy in the full-screen tool
 tui	--macro-debug	DIR	dir	--macro	save the screen after each step in the new folder DIR
 tui	--live	-	-	--macro	run FILE against the actual configuration and execute its commands

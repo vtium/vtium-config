@@ -56,6 +56,8 @@ pub fn runs(id: &str) -> Option<Command> {
         "copy-frit" => Command::CopyFrit,
         "rename-frit" => Command::RenameFrit,
         "edit-frit" => Command::EditFrit,
+        "scheme.add" | "scheme.copy" | "scheme.rename" | "scheme.rm" | "scheme.keep"
+        | "scheme.set" => Command::Scheme,
         "activate" => Command::Activate,
         "deactivate" => Command::Deactivate,
         "active" => Command::Active,
