@@ -415,7 +415,7 @@ impl Tab<Shared, Action, Command> for FlowTab {
                     empty: unlabelled
                         .then(|| {
                             Position::new(
-                                area.x.saturating_add(3),
+                                area.x.saturating_add(parts::LABEL_AT),
                                 area.y.saturating_add(parts::LABEL_ROW),
                             )
                         })
