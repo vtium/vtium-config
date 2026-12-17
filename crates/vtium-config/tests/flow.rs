@@ -1853,6 +1853,31 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
     assert_eq!(f.draft(), looks);
 }
 
+/// A dry run installs nothing, so it keeps the undo steps: `--dry-run
+/// --install` and `restore N --apply --dry-run` leave the step before them
+/// for `undo` to take back.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every change to the draft is a step that `vtium-config undo` takes back.
+#[test]
+fn a_dry_run_of_an_install_keeps_the_undo_steps() {
+    let f = fixture("undo-dry-run");
+    installed_14(&f);
+    let steps = f.path("home/config/vtium/drafts/desk.undo");
+    for dry_run in [
+        &["set", "font-size", "16", "--dry-run", "--install"][..],
+        &["restore", "1", "--apply", "--dry-run"],
+    ] {
+        ok(&f, &["set", "font-size", "15"]);
+        let set = f.draft();
+        ok(&f, dry_run);
+        assert!(steps.exists(), "{dry_run:?} keeps the steps");
+        assert_eq!(f.draft(), set, "{dry_run:?} writes nothing");
+        ok(&f, &["undo"]);
+        assert!(f.draft().starts_with("font-size=14\n"), "{dry_run:?}");
+    }
+}
+
 /// A draft changed outside vtium-config, as in an editor, no longer holds
 /// what its last undo step left, so `undo` takes nothing back, says why,
 /// keeps the draft as it is and exits 1. The next change starts new

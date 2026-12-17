@@ -8,8 +8,12 @@
 //!
 //! An install ends the steps: the draft is then the installed file, and
 //! the steps kept before it would take back what is installed now, so
-//! neither `undo` nor the TUI replays them. A command that installs and
-//! fails leaves them, with the change it made recorded as a step.
+//! neither `undo` nor the TUI replays them. [`Before`] reads the installed
+//! vtium.conf too, and a command ended the steps where the installed file
+//! changed while it ran and now holds the draft's text. That is what a
+//! command did, whatever its words or its exit status: a dry run installs
+//! nothing and keeps the steps, and an install that went through and then
+//! failed ends them.
 //!
 //! References:
 //! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every change to the draft, from the TUI or from a command, is one step that `vtium-config undo` takes back.
@@ -25,16 +29,17 @@ pub struct Before {
     name: Option<String>,
     /// What it held, `None` when no draft was current.
     content: Option<Content>,
-    /// Whether the command installs the draft once it has changed it.
-    installs: bool,
+    /// The installed vtium.conf's text, `Some(None)` when none is
+    /// installed, and `None` when it cannot be read.
+    installed: Option<Option<String>>,
 }
 
 impl Before {
-    /// What the current draft of `session` holds before a command runs,
-    /// which `installs` when it ends well. It reads and never makes a
-    /// draft, so a command that makes the first draft records what it made
-    /// against the installed file.
-    pub fn read(session: &Session<'_>, installs: bool) -> Before {
+    /// What the current draft of `session` and the installed vtium.conf
+    /// hold before a command runs. It reads and never makes a draft, so a
+    /// command that makes the first draft records what it made against the
+    /// installed file.
+    pub fn read(session: &Session<'_>) -> Before {
         let name = session.store.settings().ok().and_then(|s| s.draft);
         let content = name
             .as_deref()
@@ -42,18 +47,18 @@ impl Before {
         Before {
             name,
             content,
-            installs,
+            installed: session.installed().ok(),
         }
     }
 
-    /// Records the change the command made to the current draft as one
-    /// step, once the command ended with the exit status `status`. A
-    /// command that left another draft current, changed nothing, or
-    /// recorded its own step records nothing here; an install that went
-    /// through ends the steps. Nothing here fails the command: a step that
-    /// cannot be written leaves the steps kept before, which then no
-    /// longer match the draft and are not replayed.
-    pub fn record(self, session: &Session<'_>, status: u8, words: &[String]) {
+    /// Records the change the command `words` made to the current draft
+    /// as one step, once the command ended. A command that left another
+    /// draft current, changed nothing, or recorded its own step records
+    /// nothing here; one that installed the draft ends the steps. Nothing
+    /// here fails the command: a step that cannot be written leaves the
+    /// steps kept before, which then no longer match the draft and are not
+    /// replayed.
+    pub fn record(self, session: &Session<'_>, words: &[String]) {
         let mut desk = desk(session);
         let Some(name) = session.store.settings().ok().and_then(|s| s.draft) else {
             return;
@@ -61,13 +66,16 @@ impl Before {
         if self.name.as_deref().is_some_and(|n| n != name) {
             return;
         }
-        if self.installs && status == 0 {
-            let _ = desk.keep_steps(&name, None);
-            return;
-        }
         let Ok(Some(after)) = desk.read(&name) else {
             return;
         };
+        if let (Some(was), Ok(now)) = (&self.installed, session.installed())
+            && *was != now
+            && now.as_deref() == Some(after.text.as_str())
+        {
+            let _ = desk.keep_steps(&name, None);
+            return;
+        }
         let installed = OnDisk::installed(session).unwrap_or_default();
         let mut before = self.content.unwrap_or_else(|| Content {
             text: installed
@@ -113,4 +121,56 @@ impl Before {
 /// The desk of `session`'s store.
 fn desk(session: &Session<'_>) -> OnDisk {
     OnDisk::new(session.store.clone(), session.installed_path())
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
+mod tests {
+    use super::*;
+    use crate::scratch::Scratch;
+
+    const INSTALLED: &str = "version = 1\nfont-size = 12\n";
+
+    /// A command's step is recorded whatever its exit status, and a
+    /// command that installed the draft ends the steps, whatever its exit
+    /// status: here the install wrote the installed file and then failed.
+    #[test]
+    fn a_command_that_installed_the_draft_ends_the_steps_whatever_its_status() {
+        let dir = Scratch::new("command-step-install");
+        let etc = dir.join("etc");
+        std::fs::create_dir_all(&etc).unwrap();
+        std::fs::write(etc.join("vtium.conf"), INSTALLED).unwrap();
+        let paths = crate::places::Paths {
+            configdir: etc.clone(),
+            frits: Err("no font sets here".to_owned()),
+            drafts: dir.join("bundles"),
+            sudo: "sudo".into(),
+            vtium: "vtium".into(),
+            helper: crate::specimen::Helper::at(dir.join("no-helper")),
+            sys: dir.join("sys"),
+        };
+        let store = crate::store::Store {
+            config: dir.join("config"),
+            state: dir.join("state"),
+        };
+        let session = Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let (name, _) = session.current().unwrap();
+        let words = ["set".to_owned()];
+        let before = Before::read(&session);
+        store
+            .write_draft(&name, &format!("{INSTALLED}mouse\n"))
+            .unwrap();
+        before.record(&session, &words);
+        assert!(store.read_steps(&name).unwrap().is_some(), "a step");
+        // the install writes the draft's text into /etc and then fails
+        let before = Before::read(&session);
+        let text = format!("{INSTALLED}mouse\nfont-size = 14\n");
+        store.write_draft(&name, &text).unwrap();
+        std::fs::write(etc.join("vtium.conf"), &text).unwrap();
+        before.record(&session, &words);
+        assert_eq!(store.read_steps(&name).unwrap(), None, "the steps end");
+    }
 }

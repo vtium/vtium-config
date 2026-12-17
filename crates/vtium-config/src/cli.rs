@@ -552,15 +552,15 @@ impl Cli<'_> {
                 store,
                 paths: &paths,
             });
-        let before = session.as_ref().map(|s| {
-            vtium_config_core::document::command_step::Before::read(s, installs(command, rest))
-        });
+        let before = session
+            .as_ref()
+            .map(vtium_config_core::document::command_step::Before::read);
         let status = self.run(command, rest);
         if let (Some(session), Some(before)) = (&session, before) {
             let words: Vec<String> = std::iter::once(command.name().to_owned())
                 .chain(rest.iter().cloned())
                 .collect();
-            before.record(session, status, &words);
+            before.record(session, &words);
         }
         status
     }
@@ -662,13 +662,6 @@ fn makes_steps(command: Command) -> bool {
             | Command::Complete
             | Command::Report
     )
-}
-
-/// Whether a run of `command` with `rest` installs the current draft once
-/// it has changed it, which ends the draft's undo steps: `install`, and a
-/// command given `--install` or `--apply`.
-fn installs(command: Command, rest: &[String]) -> bool {
-    command == Command::Install || rest.iter().any(|w| w == "--install" || w == "--apply")
 }
 
 /// Writes the usage error `why` on `err`, with the line that points at
