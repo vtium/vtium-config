@@ -60,7 +60,7 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 │ Edit as text…                    │
 ├──────────────────────────────────┤
 │ Revert to saved…                 │
-│ History                        › │
+│ History                 Ctrl+R › │
 ├──────────────────────────────────┤
 │ Quit                         q   │
 └──────────────────────────────────┘
@@ -298,7 +298,7 @@ With nothing changed since the save, File's items that act on changes are greyed
 │ Edit as text…                                │
 ├──────────────────────────────────────────────┤
 │ Revert to saved… · nothing to drop           │
-│ History                                    › │
+│ History                             Ctrl+R › │
 ├──────────────────────────────────────────────┤
 │ Quit                                     q   │
 └──────────────────────────────────────────────┘

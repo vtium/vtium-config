@@ -797,6 +797,35 @@ impl Tab<Shared, Action, Command> for Fonts {
     fn searchable(&self) -> Option<&dyn Searchable> {
         Some(self)
     }
+
+    /// The closed nodes over the first font whose family or file's name
+    /// is `name`, outermost first: the classes and the family that a step
+    /// opens on its way to the font. A font in no closed node, or no font
+    /// of that name, has none.
+    fn closed_over(&self, shared: &Shared, name: &str) -> Vec<String> {
+        let known = self.known(shared);
+        let Some(at) = known
+            .fields
+            .iter()
+            .position(|[family, file]| family == name || file == name)
+        else {
+            return Vec::new();
+        };
+        let Some(&e) = known.tree.leaf_of.get(at) else {
+            return Vec::new();
+        };
+        let opened = self.opened();
+        let mut over: Vec<String> = known
+            .tree
+            .over(&known.layout, e)
+            .into_iter()
+            .filter_map(|p| known.node(p))
+            .filter(|n| !opened.open(n))
+            .map(|n| n.name.clone())
+            .collect();
+        over.reverse();
+        over
+    }
 }
 
 /// The `?` search over every font the tab lists, by its family and its

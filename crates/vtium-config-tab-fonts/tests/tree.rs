@@ -98,6 +98,26 @@ fn offers_space(tab: &Fonts, shared: &Shared) -> bool {
     tab.bar(shared).iter().any(|r| r.id == "space.view.fonts")
 }
 
+/// A step that reaches a font by its name opens the closed nodes over it
+/// on its way: the tab names them outermost first, and none once they are
+/// open or for a name no font has.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13.
+#[test]
+fn closed_over_names_the_closed_nodes_over_a_font_outermost_first() {
+    let shared = families();
+    let mut tab = Fonts::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    assert_eq!(
+        tab.closed_over(&shared, "vtium-builtin"),
+        [vtium_config_core::found::words::BUILT_IN]
+    );
+    assert!(tab.closed_over(&shared, "no-such-font").is_empty());
+    go_to(&mut tab, &shared, "vtium-builtin");
+    assert!(tab.closed_over(&shared, "vtium-builtin").is_empty());
+}
+
 #[test]
 fn the_tree_opens_bitmap_and_outline_and_keeps_each_class_closed() {
     let shared = families();

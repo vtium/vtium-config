@@ -8,7 +8,9 @@
 //! menu, the buttons of the action bar, the menus and tabs of the top row,
 //! and then the lines and boxes of the viewer. A menu, a tab, a button or
 //! a menu item matches when its label equals LABEL. An item's trailing
-//! `…` is no part of its name, so `Save` names `Save…`. A line or a box
+//! `…` is no part of its name, so `Save` names `Save…`, and the case of
+//! an item's or a button's first letter is no part of it either, so
+//! `the newest snapshot` names `The newest snapshot`. A line or a box
 //! of the viewer matches when it begins with LABEL as whole words, after
 //! the marks before its first word, such as `▸` or `●`. While a list box
 //! is open over the viewer, `Choose` looks only in an open menu and on
@@ -683,6 +685,20 @@ fn named(text: &str) -> &str {
         .trim_end()
 }
 
+/// Whether a menu item's or a button's name `name` is `label`. Their
+/// first letters may differ in case, since a step writes a name in the
+/// middle of its sentence, as in "Choose the newest snapshot.", where the
+/// menu begins it with a capital.
+fn same(name: &str, label: &str) -> bool {
+    let mut a = name.chars();
+    let mut b = label.chars();
+    match (a.next(), b.next()) {
+        (Some(x), Some(y)) => x.to_lowercase().eq(y.to_lowercase()) && a.eq(b),
+        (None, None) => true,
+        _ => false,
+    }
+}
+
 /// Finds `label` on `app`'s screen: in an open menu, on the action bar,
 /// on the top row, then in the viewer.
 pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
@@ -999,7 +1015,7 @@ pub(super) fn look(
                 Pick::Item(i) => menu.lines.get(*i),
             };
             if let Some(c) = line.and_then(crate::menus::Line::choice)
-                && named(&c.item.label) == label
+                && same(named(&c.item.label), label)
             {
                 hits.push(Found {
                     place: Place::MenuItem {
@@ -1027,7 +1043,7 @@ pub(super) fn look(
     // the buttons of the action bar, those More holds included
     let mut hits = Vec::new();
     for (i, b) in shown.bar.buttons.iter().enumerate() {
-        if named(&b.label) == label {
+        if same(named(&b.label), label) {
             let cell = places
                 .buttons
                 .iter()
@@ -1182,5 +1198,14 @@ mod tests {
         assert_eq!(named("Save…"), "Save");
         assert_eq!(named("New..."), "New");
         assert_eq!(named("Undo"), "Undo");
+    }
+
+    #[test]
+    fn a_step_names_a_menu_item_with_its_first_letter_in_either_case() {
+        assert!(same("The first item", "the first item"));
+        assert!(same("History", "History"));
+        assert!(!same("The first item", "the First item"));
+        assert!(!same("History", "Histor"));
+        assert!(!same("", "a"));
     }
 }

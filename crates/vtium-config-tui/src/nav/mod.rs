@@ -262,6 +262,11 @@ impl Nav {
         if *key == Key::ctrl('s') && levels::saves_from(node) {
             return self.row(levels::SAVE, key, here);
         }
+        // Ctrl+R opens History from the same places, over whatever is
+        // open there
+        if *key == Key::ctrl('r') && levels::history_from(node) {
+            return self.open_history(here);
+        }
         if let Some(step) = self.sheet_key(key, node) {
             return step;
         }
@@ -389,6 +394,21 @@ impl Nav {
         let lines = (here.menu)(which);
         if !lines.is_empty() {
             self.menu = Some(Open::new(which, &lines));
+        }
+        Step::Nothing
+    }
+
+    /// Opens File's menu with History's list open beside it, as Ctrl+R
+    /// does from any screen, the newest snapshot highlighted. Esc then
+    /// closes the list and the menu together.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+    ///   putting back 1: History in one step, from every screen.
+    fn open_history(&mut self, here: &Here<'_>) -> Step {
+        let lines = (here.menu)(Which::File);
+        if let Some(open) = Open::with_sub(Which::File, &lines, Submenu::History, here.submenu) {
+            self.menu = Some(open);
         }
         Step::Nothing
     }

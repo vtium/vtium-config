@@ -4,9 +4,6 @@ intro A kiosk of two screens is two routes: each joins one display and one keybo
 see heads-and-rules/show-a-terminal-on-a-display
 
 Given
-# the Flow tab lists the inputs below the displays, so the terminal is
-# tall enough to show both
-terminal 100x50
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin

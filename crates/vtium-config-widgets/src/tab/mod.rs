@@ -174,6 +174,21 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// where it is.
     fn show(&mut self, _shared: &S, _name: &str) {}
 
+    /// The closed groups that hold the line named `name`, outermost
+    /// first, by the names their own lines show, such as the Fonts tab's
+    /// class `Built into vtium` over the font `vtium-builtin`. A step that
+    /// reaches the line by its name opens each of them on its way with
+    /// Right, as a person opens a group to reach what is inside it. A tab
+    /// with no such line, a line in no closed group, or no groups at all
+    /// answers none.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13:
+    ///   a line inside a closed group opens the group.
+    fn closed_over(&self, _shared: &S, _name: &str) -> Vec<String> {
+        Vec::new()
+    }
+
     /// What the tab previews on `shared` and where: a font or an effect
     /// as the shared state's [`Previews::Preview`] names it. A tab that
     /// previews nothing, or nothing now, answers `None`.

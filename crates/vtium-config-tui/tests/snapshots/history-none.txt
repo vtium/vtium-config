@@ -13,7 +13,7 @@
 │ Edit as text…                    │                                                                
 ├──────────────────────────────────┤                                                                
 │ Revert to saved…                 │┌────────────────────────────────────────────────────┐          
-│ History                        › ││ No earlier snapshot · no save replaced one yet     │          
+│ History                 Ctrl+R › ││ No earlier snapshot · no save replaced one yet     │          
 ├──────────────────────────────────┤└────────────────────────────────────────────────────┘          
 │ Quit                         q   │                                                                
 └──────────────────────────────────┘                                                                
