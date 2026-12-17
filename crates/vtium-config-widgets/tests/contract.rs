@@ -921,7 +921,8 @@ fn the_clicks_and_the_new_sheet_the_cards_found_missing_have_rows() -> Result<()
             "Ctrl-Z",
             "Ctrl-Y",
             "Ctrl-C",
-            "any other key"
+            "any other key",
+            "Ctrl-S"
         ]
     );
     let bar: Vec<&str> = contract::buttons("any.new")

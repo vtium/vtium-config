@@ -68,6 +68,32 @@ pub fn row_for(node: &str, key: &Key) -> Option<&'static Row> {
 /// every place [`saves_from`] names.
 pub const SAVE: &str = "ctrl-s.view";
 
+/// The row that a level or a sheet lists for Ctrl+S where it opens
+/// Save's review as [`SAVE`] does on a tab. It is not a row of the
+/// node's own, so [`saves_from`] catches Ctrl+S there before the sheet,
+/// card or form sees the key.
+const SAVE_HERE: &str = "ctrl-s.layer";
+
+/// Whether the node `node` lists the top row's row `name`, such as
+/// `alt-tab` for a tab's Alt letter or `click-menu` for a click on a
+/// menu's name: a tab lists the row of the view, `alt-tab.view`, and a
+/// card, form or list open over a tab lists the row of the level,
+/// `alt-tab.layer`. A sheet, a question, a menu and a value being typed
+/// list neither, so the top row's keys and clicks do nothing there.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11:
+///   a key on the top row works at once, and a tab's key, or a click on
+///   a tab, works from a card or a form.
+pub fn top_row(node: &str, name: &str) -> bool {
+    contract::node(node).is_some_and(|n| {
+        n.rows().any(|r| {
+            r.id.strip_prefix(name)
+                .is_some_and(|rest| rest == ".view" || rest == ".layer")
+        })
+    })
+}
+
 /// Whether Ctrl+S on the node `node`, a tab's, a level's open over it
 /// or a sheet's, opens Save's review through [`SAVE`]: such as a look's
 /// card, a display group's card, a form, a font's line, a Settings group,
@@ -88,8 +114,10 @@ pub const SAVE: &str = "ctrl-s.view";
 ///   Ctrl+S opens Save's review from any screen, with no Escape first.
 pub fn saves_from(node: &str) -> bool {
     let place = matches!(kind(node), Kind::View | Kind::Layer) || node == "any.find";
-    let own = contract::node(node)
-        .is_some_and(|n| n.rows().any(|r| r.key.split(", ").any(|k| k == "Ctrl-S")));
+    let own = contract::node(node).is_some_and(|n| {
+        n.rows()
+            .any(|r| r.id != SAVE_HERE && r.key.split(", ").any(|k| k == "Ctrl-S"))
+    });
     place && !own && !node.starts_with("any.save") && !TAKES_EVERY_KEY.contains(&node)
 }
 

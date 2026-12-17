@@ -83,16 +83,73 @@ fn alt_a_view_opens_the_actions_menu_with_the_tab_s_own_items_after_its_own() {
 }
 
 #[test]
-fn alt_tab_view_goes_to_the_tab_of_its_letter_in_either_case_and_not_from_a_level() {
+fn alt_tab_view_goes_to_the_tab_of_its_letter_in_either_case() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, alt('l'));
     assert_eq!(app.nav().tab(), 1);
     press(&mut app, alt('N'));
     assert_eq!(app.nav().tab(), 0);
+}
+
+/// A tab's Alt letter works on a level as on a tab, with no Esc first,
+/// and the tab keeps the level open, so going back finds it.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn alt_tab_layer_goes_to_the_tab_and_the_level_stays_open_in_its_tab() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "fonts.font");
     press(&mut app, alt('l'));
-    assert_eq!(app.nav().tab(), 0, "an Alt letter acts only on a tab");
+    assert_eq!(app.nav().tab(), 1, "the Alt letter acts on a level");
+    assert_eq!(app.node(), "looks");
+    press(&mut app, alt('n'));
+    assert_eq!(app.node(), "fonts.font", "the Fonts tab kept its level");
+}
+
+/// File, Actions and the Problems list open over a level from the top
+/// row's Alt letters and clicks, and the level stays under them.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn the_top_row_s_menus_and_counts_open_over_a_level() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, plain(Code::Enter));
+    press(&mut app, alt('f'));
+    assert_eq!(app.node(), "any.menu.file");
+    keys(&mut app, &["Esc"]);
+    assert_eq!(app.node(), "fonts.font");
+    press(&mut app, alt('a'));
+    assert_eq!(app.node(), "any.menu.actions");
+    keys(&mut app, &["Esc"]);
+    let (x, y) = locate(&app, "File");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.menu.file");
+    keys(&mut app, &["Esc"]);
+    let (x, y) = locate(&app, "not saved");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.changes");
+    keys(&mut app, &["Esc"]);
+    assert_eq!(app.node(), "fonts.font");
+}
+
+/// A sheet over the tabs and a value being typed take no Alt letter of
+/// the top row: the sheet lies over every tab, and a value is typed.
+#[test]
+fn alt_tab_does_nothing_on_a_sheet_or_in_the_search_row() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    let (x, y) = locate(&app, "not saved");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.changes");
+    press(&mut app, alt('l'));
+    assert_eq!(app.node(), "any.changes");
+    assert_eq!(app.nav().tab(), 0);
+    keys(&mut app, &["Esc", "?"]);
+    assert_eq!(app.node(), "any.search");
+    press(&mut app, alt('l'));
+    assert_eq!(app.nav().tab(), 0);
 }
 
 #[test]
@@ -387,6 +444,24 @@ fn click_tab_view_goes_to_the_tab() {
     let (x, y) = locate(&app, "Looks");
     click(&mut app, x + 2, y);
     assert_eq!(app.nav().tab(), 1);
+}
+
+/// A click on a tab's name goes to that tab from a level too, which
+/// stays open in its own tab.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn click_tab_layer_goes_to_the_tab_from_a_level() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "fonts.font");
+    let (x, y) = locate(&app, "Looks");
+    click(&mut app, x + 2, y);
+    assert_eq!(app.nav().tab(), 1);
+    let (x, y) = locate(&app, "Fonts");
+    click(&mut app, x + 2, y);
+    assert_eq!(app.node(), "fonts.font");
 }
 
 #[test]
@@ -819,12 +894,16 @@ fn tab_shift_tab_and_the_digits_go_to_the_tabs_on_a_tab_and_not_from_a_level() {
 fn esc_on_a_level_closes_it_and_tells_the_tab_and_each_tab_keeps_its_own() {
     let (mut app, fonts, _) = common::app(Machine::Map, MAP);
     keys(&mut app, &["Enter", "Alt-L"]);
-    assert_eq!(app.nav().tab(), 0, "Alt waits until the level closes");
+    assert_eq!(app.nav().tab(), 1, "an Alt letter acts on a level too");
+    keys(&mut app, &["Alt-N"]);
+    assert_eq!(app.node(), "fonts.font", "the Fonts tab keeps its level");
     keys(&mut app, &["Esc"]);
     assert_eq!(app.node(), "fonts");
     assert_eq!(last(&fonts).map(|a| a.row), Some("esc.layer"));
-    keys(&mut app, &["Enter", "Esc", "Alt-L", "Enter", "Alt-N"]);
-    assert_eq!(app.node(), "looks.look");
+    keys(&mut app, &["Alt-L", "Enter", "Alt-N"]);
+    assert_eq!(app.node(), "fonts");
+    keys(&mut app, &["Alt-L"]);
+    assert_eq!(app.node(), "looks.look", "the Looks tab keeps its level");
 }
 
 #[test]

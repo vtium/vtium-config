@@ -10,9 +10,9 @@ q.too-small	q	too-small	Quits vtium-config. With changes that are not saved, it 
 esc.view	Esc	view	Unavailable here.	supported		ADR-1403 D7		-		-
 esc.view.flow	Esc	view:flow	Clears NEW ROUTE. If NEW ROUTE holds a route that you took out to revise, the route leaves the configuration. While NEW ROUTE is empty, says that there is nothing to clear.	supported	the one tab where Esc acts with nothing open	ADR-1403 D7		clear		-
 esc.layer	Esc	layer	Goes back, with the same item highlighted.	supported	the file view and Restore's list included	ADR-1403 D7		back	1	-
-esc.layer.look	Esc	layer:look	Returns to the list with the look highlighted. Press [Ctrl+S] to save your changes.	supported	the look's card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
-esc.layer.flow-card	Esc	layer:flow-card	Returns to the highlighted display group. Press [Ctrl+S] to save your changes.	supported	an added route's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
-esc.layer.flow-detail	Esc	layer:flow-detail	Returns to the highlighted part. Press [Ctrl+S] to save your changes.	supported	a part's detail had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
+esc.layer.look	Esc	layer:look	Returns to the list with the look highlighted. Each change goes into the draft as soon as you make it.	supported	the look's card had esc.layer's back until 2026-11-25; the label read back, keep changes until 2026-12-17, the UI spec's rules on every screen, rule 11	ADR-1403 D10		back	1	-
+esc.layer.flow-card	Esc	layer:flow-card	Returns to the highlighted display group. Each change goes into the draft as soon as you make it.	supported	an added route's terminal card had esc.layer's back until 2026-11-25; the label read back, keep changes until 2026-12-17, the UI spec's rules on every screen, rule 11	ADR-1403 D10		back	1	-
+esc.layer.flow-detail	Esc	layer:flow-detail	Returns to the highlighted part. Each change goes into the draft as soon as you make it.	supported	a part's detail had esc.layer's back until 2026-11-25; the label read back, keep changes until 2026-12-17, the UI spec's rules on every screen, rule 11	ADR-1403 D10		back	1	-
 esc.layer.new-frit	Esc	layer:new-frit	Once the form holds a change, asks whether to throw the change away. [y] throws it away and goes back. [Esc] keeps the form with every change. With nothing changed, goes back at once.	supported	the font set form had esc.layer's back, without asking, until 2026-12-08	ADR-1405 D5		back	1	-
 esc.typing	Esc	typing	Discards the text you entered and goes back.	supported		ADR-1403 D7		cancel		-
 esc.question	Esc	question	Cancels the question. Nothing changes.	supported		ADR-1403 D7		cancel		-
@@ -20,13 +20,13 @@ esc.question.quit	Esc	question	Goes back to the screen you were on. Nothing chan
 esc.use	Esc	use	Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries.	supported	the UI spec's rules on every screen, rule 4	ADR-1201 D4; ADR-1403 D11		-		-
 esc.too-small	Esc	too-small	Unavailable here.	supported		ADR-1201 D3		-		-
 tab.view	Tab	view	Moves to the next tab.	supported		ADR-1403 D7		next tab		-
-tab.layer	Tab	layer	Unavailable until you press [Esc] to close the current view.	supported		ADR-1403 D7		-		-
+tab.layer	Tab	layer	Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab.	supported		ADR-1403 D7		-		-
 tab.typing	Tab	typing	Unavailable while typing.	supported		ADR-1403 D7		-		-
 tab.question	Tab	question	Unavailable until you answer or cancel the prompt.	supported		ADR-1403 D7	#412	-		-
 tab.use	Tab	use	Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries.	supported	the UI spec's rules on every screen, rule 4	ADR-1201 D4; ADR-1403 D11		-		-
 tab.too-small	Tab	too-small	Unavailable here.	supported		ADR-1201 D3		-		-
 shift-tab.view	Shift-Tab	view	Moves to the tab before.	supported		ADR-1403 D7		tab before		-
-shift-tab.layer	Shift-Tab	layer	Unavailable until you press [Esc] to close the current view.	supported		ADR-1403 D7		-		-
+shift-tab.layer	Shift-Tab	layer	Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab.	supported		ADR-1403 D7		-		-
 shift-tab.typing	Shift-Tab	typing	Unavailable while typing.	supported		ADR-1403 D7		-		-
 shift-tab.question	Shift-Tab	question	Unavailable until you answer or cancel the prompt.	supported		ADR-1403 D7	#412	-		-
 shift-tab.use	Shift-Tab	use	Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries.	supported	the UI spec's rules on every screen, rule 4	ADR-1201 D4; ADR-1403 D11		-		-
@@ -84,7 +84,7 @@ esc.layer.list	Esc	layer:list	Closes the list without making a selection.	suppor
 list.settings-values	Enter	layer:settings-section	Shows the key's allowed values as a list to pick from, with the highlight on the value the key has now.	supported		ADR-1403 D7		-		-
 enter.view.settings	Enter	view:settings	Opens the highlighted section, with its keys in titled groups. On Changed settings, opens the changed keys under their sections' titles, and does nothing while no setting has changed.	supported		ADR-1201 D3		open	1	-
 enter.layer.settings-section	Enter	layer:settings-section	Lets you type the highlighted key's value, or shows its allowed values as a list.	supported		ADR-1201 D3		change	1	set
-esc.layer.settings-section	Esc	layer:settings-section	Returns to the section list. Press [Ctrl+S] to save your changes.	supported	the label read back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
+esc.layer.settings-section	Esc	layer:settings-section	Returns to the section list. Each change goes into the draft as soon as you make it.	supported	the label read back until 2026-11-25; the label read back, keep changes until 2026-12-17, the UI spec's rules on every screen, rule 11	ADR-1403 D10		back	1	-
 list.flow-card	Enter	layer:flow-card	On the VTs, shows the VTs to choose from as a list box under the line. On a display or an input device, which the card lists one to a line, takes it out of NEW ROUTE.	supported		ADR-1403 D7, D11	#453	-		-
 list.filter-picker	Enter	layer:picker	Picks the highlighted value. Each device the value matches shows on a row of its own, indented under the value.	supported		ADR-1403 D7, its note of 2026-12-03	#453	choose		-
 list.font-set-files	Enter	layer:flow-card	On the card's look, shows the looks to choose from as a list box under the line: the default look first, then the draft's looks.	supported		ADR-1205 D1; ADR-1403 D10, D11	#453	-		-
@@ -281,17 +281,25 @@ shift-a.view.fonts	A	view:fonts	Activates, as one change, the fonts that the con
 shift-a.layer.look	A	layer:look	Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate		activate
 click-choice.layer.list	Click on a choice	layer:list	Picks the choice. A click on the choice already picked keeps it, as [Enter] does.	supported		ADR-1403 D11; ADR-1206 D8	#479	-		-
 alt-f.view	Alt-F	view	Opens the File menu for managing configuration files.	supported		ADR-1403 D11; ADR-1206 D2	#479	File		-
+alt-f.layer	Alt-F	layer	Opens the File menu over what is open here.	supported	the UI spec's rules on every screen, rule 11	ADR-1403 D11		-		-
 alt-a.view	Alt-A	view	Opens the Actions menu, which holds what acts at once on this machine or on the console.	supported		ADR-1403 D11; ADR-1206 D2	#479	Actions		-
+alt-a.layer	Alt-A	layer	Opens the Actions menu over what is open here.	supported	the UI spec's rules on every screen, rule 11	ADR-1403 D11		-		-
 alt-tab.view	Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H	view	Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help.	supported		ADR-1403 D11; ADR-1206 D2	#479	go to tab		-
+alt-tab.layer	Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H	layer	Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab.	supported	the UI spec's rules on every screen, rule 11	ADR-1403 D11		-		-
 f10.view	F10	view	Opens the menu bar on the File menu.	supported		ADR-1403 D11; ADR-1206 D2	#479	Menu		-
 ctrl-s.view	Ctrl-S	view	Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves.	supported		ADR-1403 D8, D11; ADR-1206 D2	#479	Save		install
+ctrl-s.layer	Ctrl-S	layer	Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it.	supported	the UI spec's rules on every screen, rule 2	ADR-1403 D11		-		-
 click-menu.view	Click on a menu's name	view	Opens that menu.	supported		ADR-1403 D11	#479	-		-
+click-menu.layer	Click on a menu's name	layer	Opens that menu over what is open here.	supported	the UI spec's rules on every screen, rule 11	ADR-1403 D11		-		-
 click-tab.view	Click on a tab's name	view	Goes to that tab.	supported		ADR-1403 D11	#479	-		-
+click-tab.layer	Click on a tab's name	layer	Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab.	supported	the UI spec's rules on every screen, rule 11	ADR-1403 D11		-		-
 click-row.view	Click on a row of a list	view	Highlights the row. A click on the highlighted row opens it, as [Enter] does.	supported		ADR-1403 D11	#479	-		-
 click-button.any	Click on a button of the action bar	any	Does what the button's key does.	supported		ADR-1403 D11	#479	-		-
 alt-p.view	Alt-P	view	Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text.	supported		ADR-1403 D11; ADR-1206 D2	#479	Problems		-
+alt-p.layer	Alt-P	layer	Opens the Problems screen over what is open here, as File › Problems does.	supported	the UI spec's rules on every screen, rule 11	ADR-1403 D11		-		-
 ctrl-r.view	Ctrl-R	view	Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu.	supported	History's key on every screen, which File's menu shows beside History	ADR-1403 D11; ADR-1206 D2	#479	-		-
 click-facts.view	Click on the top row's counts	view	A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes.	supported		ADR-1403 D11	#479	-		-
+click-facts.layer	Click on the top row's counts	layer	A click on the problems count opens the Problems screen over what is open here, and a click on the count not saved opens Show changes there.	supported	the UI spec's rules on every screen, rule 11	ADR-1403 D11		-		-
 updown.layer.menu	Up, Down	layer:menu	Moves through the menu's items, past the separators and the items that are greyed out.	supported		ADR-1403 D11; ADR-1206 D3	#479	move		-
 leftright.layer.menu	Left, Right	layer:menu	Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again.	supported		ADR-1403 D11; ADR-1206 D3	#479	menus		-
 enter.layer.menu	Enter	layer:menu	Chooses the highlighted item.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick		-
