@@ -34,9 +34,10 @@ pub fn no_font_named(typed: &str) -> String {
 pub const CLOSEST: &str = "The installed fonts with the closest names:";
 
 /// What `look set --font` says when the name matches more than one
-/// installed font, before it lists them.
+/// installed font, before it lists each with its file, whose path names
+/// that one.
 pub fn more_than_one(typed: &str) -> String {
-    format!("More than one installed font is named {typed}. Type the whole name of one:")
+    format!("More than one installed font is named {typed}. Give the file of one as --font:")
 }
 
 /// The name of the change that gives the look `look` the font `font`,

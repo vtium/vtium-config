@@ -32,7 +32,8 @@ impl Command<'_, '_> {
     /// `look set LOOK --font TYPED [--size PT]`: the pick of the font
     /// `typed` names for the look `look`, as one change. A name that
     /// matches no installed font, or more than one, changes nothing and
-    /// lists the fonts to pick from, exit 1.
+    /// lists the fonts to pick from, exit 1: more than one each with its
+    /// file, since the path of a font's file names that font.
     pub(super) fn look_font(&mut self, args: &Args, look: &str, typed: &str) -> Result<(), Fail> {
         let paths = self.session.paths;
         let document = OnDisk::open(self.session)?;
@@ -58,15 +59,17 @@ impl Command<'_, '_> {
                 Resolved::One(family) => picker
                     .pick(look, &family, args.value("--size"))
                     .map_err(Fail::Check),
-                Resolved::Several(families) => {
-                    Err(Fail::Check(listed(&words::more_than_one(typed), &families)))
-                }
+                Resolved::Several(families) => Err(Fail::Check(listed(
+                    &words::more_than_one(typed),
+                    &families,
+                    true,
+                ))),
                 Resolved::Closest(families) => {
                     let none = words::no_font_named(typed);
                     Err(Fail::Check(if families.is_empty() {
                         none
                     } else {
-                        listed(&format!("{none}\n{}", words::CLOSEST), &families)
+                        listed(&format!("{none}\n{}", words::CLOSEST), &families, false)
                     }))
                 }
             }
@@ -75,12 +78,17 @@ impl Command<'_, '_> {
     }
 }
 
-/// `lead`, then each family of `families` on a line of its own.
-fn listed(lead: &str, families: &[Family]) -> String {
+/// `lead`, then each family of `families` on a line of its own, `by_file`
+/// with the path of its first file after its name.
+fn listed(lead: &str, families: &[Family], by_file: bool) -> String {
     let mut out = lead.to_owned();
     for family in families {
         out.push_str("\n  ");
         out.push_str(&family.name);
+        if let (true, Some(file)) = (by_file, family.files.first()) {
+            out.push_str("  ");
+            out.push_str(&file.display().to_string());
+        }
     }
     out
 }

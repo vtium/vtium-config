@@ -55,6 +55,12 @@ pub struct Family {
     pub nerd: bool,
     /// Whether the family is a kbd console font, found by its name.
     pub kbd: bool,
+    /// The family's other variants, each as a pick of it takes it: a Nerd
+    /// Fonts family's plain and Propo variants where a pick takes Mono,
+    /// which the picker keeps behind More. A variant's keys hold only the
+    /// names its own files carry and the variants do not share, so a typed
+    /// name picks a variant only when it is that variant's own.
+    pub variants: Vec<Family>,
 }
 
 /// What a typed name resolves to.
@@ -176,8 +182,8 @@ fn variant_rank(family: &str) -> u8 {
 }
 
 /// The installed families of `files`, by name: each family once, a Nerd
-/// Fonts family once with the files of the variant a pick takes. A file's
-/// first family places it.
+/// Fonts family once with the files of the variant a pick takes, and its
+/// other variants under it. A file's first family places it.
 pub fn families(files: &[NamedFile]) -> Vec<Family> {
     // each file under its group, the name a Nerd Fonts variant belongs
     // under or else its own first family
@@ -198,33 +204,7 @@ pub fn families(files: &[NamedFile]) -> Vec<Family> {
     }
     let mut out: Vec<Family> = groups
         .into_iter()
-        .map(|(name, members)| {
-            let variant = members
-                .iter()
-                .filter_map(|f| f.families.first())
-                .min_by_key(|f| (variant_rank(f), f.len()))
-                .cloned()
-                .unwrap_or_else(|| name.clone());
-            let files = members
-                .iter()
-                .filter(|f| f.families.first() == Some(&variant))
-                .map(|f| f.path.clone())
-                .collect();
-            let mut keys: Vec<String> = std::iter::once(&name)
-                .chain(members.iter().flat_map(|f| &f.families))
-                .map(|n| family_key(n))
-                .collect();
-            keys.sort();
-            keys.dedup();
-            Family {
-                nerd: members.iter().any(|f| f.nerd),
-                name,
-                font: variant,
-                files,
-                keys,
-                kbd: false,
-            }
-        })
+        .map(|(name, members)| group_family(name, &members))
         .collect();
     out.sort_by(|a, b| {
         a.name
@@ -235,16 +215,105 @@ pub fn families(files: &[NamedFile]) -> Vec<Family> {
     out
 }
 
+/// The family of the group `name`, whose files are `members`: the variant
+/// a pick takes, Mono first, with every name of the group as its keys, and
+/// each other variant under it with its own names.
+fn group_family(name: String, members: &[&NamedFile]) -> Family {
+    // each variant once, by its first file's spelling of its name
+    let mut variants: Vec<&String> = Vec::new();
+    for first in members.iter().filter_map(|f| f.families.first()) {
+        if !variants.iter().any(|v| family_key(v) == family_key(first)) {
+            variants.push(first);
+        }
+    }
+    let of_variant = |f: &NamedFile, first: &String| {
+        f.families
+            .first()
+            .is_some_and(|n| family_key(n) == family_key(first))
+    };
+    variants.sort_by_key(|f| (variant_rank(f), f.len()));
+    // the names the variants share: the group's, and each variant's name
+    // less its variant
+    let mut shared: Vec<String> = vec![family_key(&name)];
+    shared.extend(
+        members
+            .iter()
+            .flat_map(|f| &f.families)
+            .filter_map(|n| nerd_base(n))
+            .map(|n| family_key(&n)),
+    );
+    let variant = |first: &String, keys: Vec<String>| {
+        let of: Vec<&&NamedFile> = members.iter().filter(|f| of_variant(f, first)).collect();
+        Family {
+            name: first.clone(),
+            font: first.clone(),
+            files: of.iter().map(|f| f.path.clone()).collect(),
+            keys,
+            nerd: of.iter().any(|f| f.nerd),
+            kbd: false,
+            variants: Vec::new(),
+        }
+    };
+    let own = |first: &String| {
+        let mut keys: Vec<String> = members
+            .iter()
+            .filter(|f| of_variant(f, first))
+            .flat_map(|f| &f.families)
+            .map(|n| family_key(n))
+            .filter(|k| !shared.contains(k))
+            .collect();
+        keys.sort();
+        keys.dedup();
+        keys
+    };
+    let mut keys: Vec<String> = std::iter::once(&name)
+        .chain(members.iter().flat_map(|f| &f.families))
+        .map(|n| family_key(n))
+        .collect();
+    keys.sort();
+    keys.dedup();
+    let picked = variants
+        .first()
+        .map_or_else(|| name.clone(), |f| (*f).clone());
+    Family {
+        nerd: members.iter().any(|f| f.nerd),
+        variants: variants
+            .iter()
+            .skip(1)
+            .map(|first| variant(first, own(first)))
+            .collect(),
+        name,
+        keys,
+        ..variant(&picked, Vec::new())
+    }
+}
+
 /// The family the name `typed` names among `families`, as the font
-/// picker and `look set --font` resolve it: a kbd console font of that
-/// name first, which `kbd` finds, as a `font:` source finds one; else
-/// each family one of whose names is `typed`, compared as the font helper
-/// compares them; else the families whose names are closest to it.
+/// picker and `look set --font` resolve it: a font file by its path, the
+/// family or variant of that file; a kbd console font of that name, which
+/// `kbd` finds, as a `font:` source finds one; else each family one of
+/// whose names is `typed`, compared as the font helper compares them,
+/// each as the variant whose own name it is, or as the variant a pick
+/// takes for a name the variants share; else the families whose names
+/// are closest to it.
 pub fn resolve(
     typed: &str,
     families: &[Family],
     kbd: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Resolved {
+    let path = Path::new(typed);
+    for family in families {
+        if family.files.iter().any(|p| p == path) {
+            return Resolved::One(family.clone());
+        }
+        if let Some(v) = family
+            .variants
+            .iter()
+            .find(|v| v.files.iter().any(|p| p == path))
+        {
+            return Resolved::One(v.clone());
+        }
+    }
     if let Some(path) = kbd(typed) {
         return Resolved::One(Family {
             name: typed.to_owned(),
@@ -253,13 +322,20 @@ pub fn resolve(
             keys: vec![family_key(typed)],
             nerd: false,
             kbd: true,
+            variants: Vec::new(),
         });
     }
     let key = family_key(typed);
     let mut exact: Vec<Family> = families
         .iter()
         .filter(|f| f.keys.contains(&key))
-        .cloned()
+        .map(|f| {
+            f.variants
+                .iter()
+                .find(|v| v.keys.contains(&key))
+                .unwrap_or(f)
+                .clone()
+        })
         .collect();
     match exact.len() {
         1 => Resolved::One(exact.remove(0)),
@@ -271,9 +347,10 @@ pub fn resolve(
 /// The families among `families` whose names are closest to the compared
 /// name `key`, closest first, at most [`CLOSEST_MAX`]: a family one of
 /// whose names holds `key` comes first, then each by the fewest letters
-/// that differ, up to a third of the name.
+/// that differ, up to a third of the name, between `key` and a name, or
+/// the start of a name as long as `key`.
 fn closest(key: &str, families: &[Family]) -> Vec<Family> {
-    let most = (key.chars().count() / 3).max(2);
+    let most = key.chars().count().div_ceil(3).max(2);
     let mut scored: Vec<(usize, &Family)> = families
         .iter()
         .filter_map(|f| {
@@ -284,7 +361,10 @@ fn closest(key: &str, families: &[Family]) -> Vec<Family> {
                     if !key.is_empty() && k.contains(key) {
                         0
                     } else {
-                        distance(key, k).saturating_add(1)
+                        let start: String = k.chars().take(key.chars().count()).collect();
+                        distance(key, k)
+                            .min(distance(key, &start))
+                            .saturating_add(1)
                     }
                 })
                 .min()?;
@@ -467,7 +547,8 @@ mod tests {
     }
 
     // A name matches by every name a file carries, with case, blanks, -
-    // and _ ignored: the typographic name and the short legacy one.
+    // and _ ignored: the typographic name and the short legacy one. A name
+    // the variants share picks Mono; Mono's own name picks Mono too.
     #[test]
     fn a_name_matches_by_every_name_a_file_carries() {
         let families = families(&machine());
@@ -475,17 +556,40 @@ mod tests {
             "caskaydiacove nf",
             "CaskaydiaCove Nerd Font",
             "caskaydia_cove-nerd font mono",
-            "CaskaydiaCove NFP",
+            "CaskaydiaCove NFM",
         ] {
-            assert_eq!(
-                one(resolve(typed, &families, &no_kbd)).name,
-                "CaskaydiaCove Nerd Font",
-                "{typed}"
-            );
+            let found = one(resolve(typed, &families, &no_kbd));
+            assert_eq!(found.name, "CaskaydiaCove Nerd Font", "{typed}");
+            assert_eq!(found.font, "CaskaydiaCove Nerd Font Mono", "{typed}");
         }
         assert_eq!(
             one(resolve("cascadia code nf", &families, &no_kbd)).name,
             "Cascadia Code NF"
+        );
+    }
+
+    // A name that only one variant's files carry draws that variant, not
+    // Mono: the person typed the variant they want.
+    #[test]
+    fn a_variant_s_own_name_picks_that_variant() {
+        let families = families(&machine());
+        for typed in ["CaskaydiaCove Nerd Font Propo", "caskaydiacove nfp"] {
+            let found = one(resolve(typed, &families, &no_kbd));
+            assert_eq!(found.font, "CaskaydiaCove Nerd Font Propo", "{typed}");
+            assert_eq!(
+                found.files,
+                [PathBuf::from("/f/CaskaydiaCoveNerdFontPropo-Regular.ttf")],
+                "{typed}"
+            );
+            assert!(found.nerd, "{typed}");
+        }
+        // the variants a pick does not take wait behind the family, each
+        // with its own files
+        let cove = families.get(1).unwrap();
+        let fonts: Vec<&str> = cove.variants.iter().map(|v| v.font.as_str()).collect();
+        assert_eq!(
+            fonts,
+            ["CaskaydiaCove Nerd Font", "CaskaydiaCove Nerd Font Propo"]
         );
     }
 
@@ -499,10 +603,13 @@ mod tests {
         };
         let names: Vec<&str> = near.iter().map(|f| f.name.as_str()).collect();
         assert_eq!(names, ["Cascadia Code NF", "CaskaydiaCove Nerd Font"]);
+        // a family whose name starts close to the typed name is listed
+        // too: "cascadia" lists both Cascadia families
         let Resolved::Closest(near) = resolve("cascadia", &families, &no_kbd) else {
             panic!("an exact match");
         };
-        assert_eq!(near.len(), 1, "{near:?}");
+        let names: Vec<&str> = near.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(names, ["Cascadia Code NF", "CaskaydiaCove Nerd Font"]);
         assert_eq!(
             resolve("Fira Sans", &families, &no_kbd),
             Resolved::Closest(Vec::new())
@@ -520,9 +627,9 @@ mod tests {
     }
 
     // Two families that share a name are both offered, and none is
-    // picked.
+    // picked; the path of a file of one names that one.
     #[test]
-    fn two_families_of_one_name_are_both_offered() {
+    fn two_families_of_one_name_are_both_offered_and_one_is_named_by_its_file() {
         let mut files = machine();
         files.push(file(
             "/g/Mono.ttf",
@@ -535,6 +642,19 @@ mod tests {
             panic!("one family");
         };
         assert_eq!(both.len(), 2);
+        for (path, name) in [("/g/Mono.ttf", "Mono Sans"), ("/f/mono.bdf", "mono")] {
+            assert_eq!(one(resolve(path, &families, &no_kbd)).name, name, "{path}");
+        }
+        // a variant's file names the variant
+        assert_eq!(
+            one(resolve(
+                "/f/CaskaydiaCoveNerdFontPropo-Regular.ttf",
+                &families,
+                &no_kbd
+            ))
+            .font,
+            "CaskaydiaCove Nerd Font Propo"
+        );
     }
 
     // A pick takes Regular, Bold, Italic and Bold Italic only, and the

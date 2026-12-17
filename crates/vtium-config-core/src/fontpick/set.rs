@@ -156,6 +156,7 @@ mod tests {
             keys: vec![family_key("Cascadia Code NF")],
             nerd,
             kbd: false,
+            variants: Vec::new(),
         }
     }
 
