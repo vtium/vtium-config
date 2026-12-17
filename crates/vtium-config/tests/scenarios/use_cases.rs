@@ -1531,10 +1531,16 @@ impl Run<'_> {
             }
             Check::Exited(status) => {
                 let got = match status {
-                    // what still runs is read at once
+                    // what still runs is read at once; where vtium-config
+                    // never opened, or left with no status, it does not
+                    // run, which a check that it runs cannot take for one
                     None => {
                         if self.tui.as_mut().is_some_and(Tui::running) {
                             None
+                        } else if self.exited.is_none() {
+                            return Err(
+                                "vtium-config does not run: no step of the case opened it, or it left with no status".to_owned(),
+                            );
                         } else {
                             self.exited
                         }
@@ -2072,6 +2078,19 @@ fn a_check_that_does_not_hold_fails_the_case_at_its_line() {
         );
         assert!(e.contains(says), "{check}: {e}");
     }
+}
+
+/// `check exited no` holds only while vtium-config runs: a case whose step
+/// runs at the shell never opens vtium-config, so the check fails there.
+#[test]
+fn a_check_that_vtium_config_runs_fails_where_it_never_opened() {
+    let e = own(
+        "never-opened",
+        "When\n1. Run `vtium-config --version`.\nThen\ncheck exited no\n",
+    )
+    .expect_err("vtium-config never opened");
+    assert!(e.starts_with("planted/never-opened:17, "), "{e}");
+    assert!(e.contains("vtium-config does not run"), "{e}");
 }
 
 /// A check of the whole screen compares the screen after its step, masked,

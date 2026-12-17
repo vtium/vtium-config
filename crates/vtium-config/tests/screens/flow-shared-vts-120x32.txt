@@ -4,12 +4,12 @@
  DISPLAYS                            DISPLAY GROUPS                                INPUTS
  ┏━━━━━━━━━━━━━━━━━━━━━━━┓           ┌──────────────────────────────┐
  ┃ All displays          ┃━━━━━━━━━━▶│ desk                         │◄┄┄┄┄┄┄┄┄┄┄┄┄┄roaming inputs
- ┃ every display, conne… ┃           │ look big · VT 3              │
+ ┃ every display         ┃           │ look big · VT 3              │
  ┗━━━━━━━━━━━━━━━━━━━━━━━┛           └──────────────────────────────┘
 
  ┌───────────────────────┐           ┌──────────────────────────────┐              ┌──────────────────────────────────┐
  │ All displays          │──────────►│ panel                        │◄─┬───────────│ pci-0:3.3                        │
- │ every display, conne… │           │ default look · VT 4          │  ┆           │ not connected                    │
+ │ every display         │           │ default look · VT 4          │  ┆           │ not connected                    │
  └───────────────────────┘           └──────────────────────────────┘  ┆           └──────────────────────────────────┘
                                                                        └┄┄┄┄┄┄┄┄┄┄┄roaming inputs
 

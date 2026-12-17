@@ -82,8 +82,8 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
- Type a family, such as JetBrains Mono, or the spelling of a font set file, suc…
+ Type a family, such as JetBrains Mono, or the spelling of a font set file, such
+ as kbd:ter-v16n.                                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --

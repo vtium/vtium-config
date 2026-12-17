@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color map loose.cube   used by no look                                                             
+ Color map loose.cube · used by no look                                                             
                                                                                                     
    File      /etc/vtium/looks/loose.cube                                                            
    State     ○ not active · fails trust                                                             
@@ -63,7 +63,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color map loose.cube   used by no look                                         
+ Color map loose.cube · used by no look                                         
                                                                                 
    File      /etc/vtium/looks/loose.cube                                        
    State     ○ not active · fails trust                                         
@@ -115,7 +115,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color map map-01.cube   used by no look                                                            
+ Color map map-01.cube · used by no look                                                            
                                                                                                     
    File      /etc/vtium/looks/map-01.cube                                                           
    State     ○ not active · trusted                                                                 
@@ -177,7 +177,7 @@ bbbbbbbbbbbbbbbbbbbbbb..........................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color map map-01.cube   used by no look                                        
+ Color map map-01.cube · used by no look                                        
                                                                                 
    File      /etc/vtium/looks/map-01.cube                                       
    State     ○ not active · trusted                                             

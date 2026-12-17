@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook rolling   administrator's   used by no look                                                 
+ vtlook rolling · administrator's · used by no look                                                 
                                                                                                     
    File      /etc/vtium/looks/rolling.vtlook                                                        
    Reads     without errors                                                                         
@@ -63,7 +63,7 @@ bbbbbbbbbbbbbbb.................................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook rolling   administrator's   used by no look                             
+ vtlook rolling · administrator's · used by no look                             
                                                                                 
    File      /etc/vtium/looks/rolling.vtlook                                    
    Reads     without errors                                                     
@@ -115,7 +115,7 @@ bbbbbbbbbbbbbbb.................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook rolling   administrator's   used by no look                                                 
+ vtlook rolling · administrator's · used by no look                                                 
                                                                                                     
    File      /etc/vtium/looks/rolling.vtlook                                                        
    Reads     without errors                                                                         
@@ -177,7 +177,7 @@ bbbbbbbbbbbbbbb.................................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook rolling   administrator's   used by no look                             
+ vtlook rolling · administrator's · used by no look                             
                                                                                 
    File      /etc/vtium/looks/rolling.vtlook                                    
    Reads     without errors                                                     

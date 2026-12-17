@@ -69,8 +69,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    legacy                 │ Colors from  legacy                                 
    vga                    │                                                     
    nord                   │                                                     
-   solarized              │ [Enter] keeps the name as one change. [Esc] cancel… 
-   solarized-black        │                                                     
+   solarized              │ [Enter] keeps the name as one change. [Esc]         
+   solarized-black        │ cancels.                                            
    solarized-white        │                                                     
    soft-black             │                                                     
    base16-dark            │ ┌ legacy's colors ────────────────────────────────┐ 
@@ -183,8 +183,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbbbb...........................
    solarized-white        │ Colors from  nord                                   
    soft-black             │                                                     
    base16-dark            │                                                     
-   base16-light           │ [Enter] keeps the name as one change. [Esc] cancel… 
-   scheme-01              │                                                     
+   base16-light           │ [Enter] keeps the name as one change. [Esc]         
+   scheme-01              │ cancels.                                            
    scheme-02              │                                                     
    scheme-03              │                                                     
    scheme-04              │ ┌ nord's colors ──────────────────────────────────┐ 

@@ -13,7 +13,7 @@
                  │ ● vtium's own pictures, from vtium.conf │                                        
                  │ ○ vtium's own pictures                  │                                        
                  └─────────────────────────────────────────┘                                        
-   Text           JetBrains Mono                                 ✗ missing  [Enter] Details         
+   Text           JetBrains Mono                             ✗ missing  [Enter] Details             
                                                                                                     
                                                                                                     
                                                                                                     
@@ -75,7 +75,7 @@
                  │ ● vtium's own pictures, from vtium.conf │                    
                  │ ○ vtium's own pictures                  │                    
                  └─────────────────────────────────────────┘                    
-   Text           JetBrains Mono                   ✗ missing  [Enter] Details   
+   Text           JetBrains Mono         ✗ missing  [Enter] Details             
                                                                                 
                                                                                 
                                                                                 

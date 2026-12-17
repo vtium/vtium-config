@@ -12,6 +12,7 @@
 //!   and where it shows.
 //! - ADR-1403 D11, "Quitting": leaving says how many changes wait.
 //! - ADR-1403 D11, its note of 2026-11-29 under "Quitting, Ctrl-C and the signals": `q` asks first while changes are not saved.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the question offers to save the changes now, or to quit and discard them.
 
 /// The message line when Install as a system font… is chosen where the
 /// highlighted item is not a font of the person's own: on what it acts,
@@ -55,12 +56,12 @@ pub fn farewell(name: &str, n: usize) -> String {
 }
 
 /// The question on the message row when `q` would quit while `n` changes
-/// are not saved: the fact, and that quitting leaves them in the draft.
-/// The action bar under it names the keys: Save, then quit; Quit; or
-/// Cancel, which stays.
+/// are not saved. The box above it names each change, and the action bar
+/// under it names the keys: Save now; Quit and discard, which drops the
+/// changes; or Go back, which stays.
 pub fn quit_question(n: usize) -> String {
     match n {
-        1 => "1 unsaved change. If you quit, the change stays in the draft.".to_owned(),
-        n => format!("{n} unsaved changes. If you quit, the changes stay in the draft."),
+        1 => "1 change is not saved. Save it now, or quit and discard it.".to_owned(),
+        n => format!("{n} changes are not saved. Save them now, or quit and discard them."),
     }
 }

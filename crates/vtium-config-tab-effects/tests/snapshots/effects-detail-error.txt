@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook green   administrator's   used by no look                                                   
+ vtlook green · administrator's · used by no look                                                   
                                                                                                     
    File      /etc/vtium/looks/green.vtlook                                                          
              overrides the preset with the same name                                                
@@ -63,7 +63,7 @@ bbbbbbbbbbbbb...................................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook green   administrator's   used by no look                               
+ vtlook green · administrator's · used by no look                               
                                                                                 
    File      /etc/vtium/looks/green.vtlook                                      
              overrides the preset with the same name                            
@@ -115,7 +115,7 @@ bbbbbbbbbbbbb...................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook look-024   preset   used by no look                                                         
+ vtlook look-024 · preset · used by no look                                                         
                                                                                                     
    File      /usr/share/vtium/looks/look-024.vtlook                                                 
    Reads     with 1 error                                                                           
@@ -177,7 +177,7 @@ bbbbbbbbbbbbbbbb................................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook look-024   preset   used by no look                                     
+ vtlook look-024 · preset · used by no look                                     
                                                                                 
    File      /usr/share/vtium/looks/look-024.vtlook                             
    Reads     with 1 error                                                       

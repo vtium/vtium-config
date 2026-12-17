@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                                     
                                                                                                     
- ADD A DISPLAY   Which displays should this route include?                                          
+ ADD A DISPLAY Which displays should this route include?                                            
    ○ All displays    every display, connected now or later                                          
    OR CHOOSE BY                                                                                     
    ○ This display    one display by its EDID, on any port                                           

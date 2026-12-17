@@ -65,7 +65,7 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
         vec![
             (d.name.to_owned(), Role::Heading),
             (
-                format!("  {}", words::filter_kind(d.layer, k.built)),
+                format!(" · {}", words::filter_kind(d.layer, k.built)),
                 Role::Dim,
             ),
         ],
@@ -118,7 +118,7 @@ fn vtlook(shared: &Shared, v: &Vtlook, width: usize) -> Vec<Spans> {
             (vtlook_name(v), Role::Heading),
             (
                 format!(
-                    "  {} · {}",
+                    " · {} · {}",
                     words::from_short(v.from),
                     words::used_by(&users)
                 ),
@@ -267,6 +267,11 @@ fn filter_line(f: &Filter) -> Spans {
     }
 }
 
+/// The width of the label column of a color map's or a shader's facts:
+/// its longest labels, such as [`words::USED_BY`], and the two spaces
+/// that part a label from its value.
+const LABEL: usize = 9;
+
 /// A color map's or a shader's pane: its kind and name, its file, its
 /// state, the looks that use it, and for a shader its dialect, its
 /// license and the paths it runs on.
@@ -288,7 +293,7 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
             .collect::<Vec<_>>()
             .join("; ")
     };
-    let label = |l: &str| format!("{l:<8}");
+    let label = |l: &str| format!("{l:<LABEL$}");
     let mut out = vec![
         vec![(
             format!("{kind} {}", canvas::printable(&r.name())),

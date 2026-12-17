@@ -207,12 +207,12 @@ fn where_no_picture_shows_a_card_fills_with_whole_sentences() {
     };
     let top = rows
         .iter()
-        .position(|r| r.contains(" Hebrew "))
+        .position(|r| r.contains("┌ Hebrew "))
         .unwrap_or_default();
     let x = rows
         .get(top)
-        .and_then(|r| r.split(" Hebrew ").next())
-        .map_or(0, |left| left.chars().count().saturating_sub(1));
+        .and_then(|r| r.split("┌ Hebrew ").next())
+        .map_or(0, |left| left.chars().count());
     let text = card_text(&rows, top, x);
     // the sentences the card shows, in order, each whole
     let shown = hebrew
@@ -238,12 +238,12 @@ fn where_no_picture_shows_the_braille_card_shows_its_sentence_and_patterns() {
     assert_eq!(titles(&rows), [words::SAMPLE, "Braille"], "{rows:#?}");
     let top = rows
         .iter()
-        .position(|r| r.contains(" Braille "))
+        .position(|r| r.contains("┌ Braille "))
         .unwrap_or_default();
     let x = rows
         .get(top)
-        .and_then(|r| r.split(" Braille ").next())
-        .map_or(0, |left| left.chars().count().saturating_sub(1));
+        .and_then(|r| r.split("┌ Braille ").next())
+        .map_or(0, |left| left.chars().count());
     // the card's rows inside its border, down to its bottom border
     let inside: Vec<String> = rows
         .iter()

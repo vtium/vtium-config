@@ -302,7 +302,7 @@ fn the_draft_keeps_the_scheme_changes_across_a_reopen() {
     );
     assert!(again.content().schemes.removed.contains("dusk"));
     assert_eq!(again.review().count(), 2);
-    assert_eq!(again.count(), 1, "the changes it opens with count as one");
+    assert_eq!(again.count(), 2, "each change it opens with counts");
 }
 
 #[test]

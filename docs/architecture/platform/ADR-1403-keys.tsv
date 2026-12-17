@@ -1,10 +1,10 @@
 id	key	state	means	status	note	decided	issue	label	page	command
-q.view	q	view	Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once.	supported		ADR-1403 D7, D11; ADR-1201 D4	#479	Quit		-
-q.layer	q	layer	Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once.	supported	a card, detail, part maker or picker of the Flow tab, and the new-frit form's last row	ADR-1403 D7, D11; ADR-1201 D4		Quit	1	-
+q.view	q	view	Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once.	supported		ADR-1403 D7, D11; ADR-1201 D4	#479	Quit		-
+q.layer	q	layer	Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once.	supported	a card, detail, part maker or picker of the Flow tab, and the new-frit form's last row	ADR-1403 D7, D11; ADR-1201 D4		Quit	1	-
 q.typing	q	typing	Types the letter q.	supported	a value being typed takes every letter	ADR-1403 D7		-		-
 q.question	q	question	Unavailable until you answer or cancel the prompt.	supported		ADR-1403 D7	#412	-		-
-s.question.quit	s	question	Opens Save's review, and quits vtium-config once the save has gone through and its last screen closes. If you leave Save, vtium-config stays open.	supported		ADR-1403 D11		Save, then quit		-
-q.question.quit	q	question	Quits vtium-config. Your changes stay in the draft and reopen next time.	supported		ADR-1403 D11		Quit		-
+s.question.quit	s	question	Opens Save's review, and quits vtium-config once the save has gone through and its last screen closes. If you leave Save, vtium-config stays open.	supported		ADR-1403 D11		Save now		-
+q.question.quit	q	question	Drops every change that is not saved and quits vtium-config. The draft is then the same as the installed vtium.conf, which does not change.	supported		ADR-1403 D11		Quit and discard		-
 q.use	q	use	Restores the console settings from before Use without saving, just like [Esc].	supported		ADR-1201 D4; ADR-1403 D11		-		-
 q.too-small	q	too-small	Quits vtium-config. With changes that are not saved, it asks first, as [q] does on a tab.	supported		ADR-1201 D3	#412	quit		-
 esc.view	Esc	view	Unavailable here.	supported		ADR-1403 D7		-		-
@@ -13,9 +13,10 @@ esc.layer	Esc	layer	Goes back, with the same item highlighted.	supported	the fil
 esc.layer.look	Esc	layer:look	Returns to the list with the look highlighted. Press [Ctrl+S] to save your changes.	supported	the look's card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
 esc.layer.flow-card	Esc	layer:flow-card	Returns to the highlighted display group. Press [Ctrl+S] to save your changes.	supported	an added route's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
 esc.layer.flow-detail	Esc	layer:flow-detail	Returns to the highlighted part. Press [Ctrl+S] to save your changes.	supported	a part's detail had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1	-
-esc.layer.new-frit	Esc	layer:new-frit	Once the form holds a change, asks whether to throw the change away. [y] throws it away and goes back. [Esc] or [Ctrl+C] keeps the form with every change. With nothing changed, goes back at once.	supported	the font set form had esc.layer's back, without asking, until 2026-12-08	ADR-1405 D5		back	1	-
+esc.layer.new-frit	Esc	layer:new-frit	Once the form holds a change, asks whether to throw the change away. [y] throws it away and goes back. [Esc] keeps the form with every change. With nothing changed, goes back at once.	supported	the font set form had esc.layer's back, without asking, until 2026-12-08	ADR-1405 D5		back	1	-
 esc.typing	Esc	typing	Discards the text you entered and goes back.	supported		ADR-1403 D7		cancel		-
 esc.question	Esc	question	Cancels the question. Nothing changes.	supported		ADR-1403 D7		cancel		-
+esc.question.quit	Esc	question	Goes back to the screen you were on. Nothing changes, and the changes stay not saved.	supported		ADR-1403 D7, D11		Go back		-
 esc.use	Esc	use	Restores the console settings from before Use without changing the draft or vtium.conf.	supported		ADR-1201 D4; ADR-1403 D11		go back		-
 esc.too-small	Esc	too-small	Unavailable here.	supported		ADR-1201 D3		-		-
 tab.view	Tab	view	Moves to the next tab.	supported		ADR-1403 D7		next tab		-
@@ -37,7 +38,7 @@ shift-tab.too-small	Shift-Tab	too-small	Unavailable here.	supported		ADR-1201 D3
 5.view	5	view	Opens the Settings tab.	supported		ADR-1403 D10	#412	go to tab		-
 6.view	6	view	Opens the Help tab.	supported		ADR-1403 D10	#412	go to tab		-
 ctrl-c.any	Ctrl-C	any	Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes.	supported		ADR-1403 D7; ADR-1201 D4; ADR-1403 D11	#479	Quit		-
-ctrl-c.question	Ctrl-C	question	Cancels the question, as [Esc] does. Nothing changes.	supported	Ctrl-C does not quit here, nor on Save's trial screen, where it ends the trial	ADR-1403 D7		cancel		-
+ctrl-c.question	Ctrl-C	question	Immediately quits vtium-config without prompting and restores the console font, at a question as on every other screen. The draft retains all changes.	supported		ADR-1403 D7, D11		-		-
 ctrl-c.use	Ctrl-C	use	Restores the console settings from before Use and quits vtium-config without prompting. The draft retains all changes.	supported		ADR-1201 D4; ADR-1403 D11		quit		-
 ctrl-c.too-small	Ctrl-C	too-small	Restores the console font and size before quitting vtium-config without prompting. The draft retains all changes.	supported		ADR-1403 D7; ADR-1201 D3	#412	quit		-
 y.question	y	question	Confirms the action and runs it.	supported		ADR-1403 D7		yes		-

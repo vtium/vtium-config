@@ -22,7 +22,7 @@
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::flow::{Flow, Kind};
-use vtium_config_widgets::canvas::{cells, fit};
+use vtium_config_widgets::canvas::{cells, fit, wrap};
 use vtium_config_widgets::roles::Role;
 use vtium_settings::looks::{BUILTIN_LOOKS, BuiltinLook};
 
@@ -307,10 +307,30 @@ pub fn choices(flow: &Flow, obj: &Obj) -> Vec<(String, String, String)> {
         .collect()
 }
 
-/// The rows of a detail's screen above its first choice: the breadcrumb,
-/// a blank row, the part's heading, its label, a blank row and the
-/// choices' heading.
-pub const CHOICES_TOP: usize = 6;
+/// The row of the choices' heading, under the part's label and what the
+/// label is for.
+const CHOOSE_ROW: usize = 5;
+
+/// The choices' heading of a part of `kind`, and the place and lines of
+/// what it says beside it, wrapped in the `width` cells of the detail, so
+/// the words end with their last one (every-screen.md rules 15 and 16).
+fn choose(kind: Kind, width: usize) -> (&'static str, usize, Vec<String>) {
+    let heading = match kind {
+        Kind::Display => words::CHOOSE_DISPLAY,
+        Kind::Input => words::CHOOSE_INPUT,
+    };
+    let x = cells(heading).saturating_add(2);
+    let room = width.saturating_sub(x).saturating_sub(1).max(1);
+    (heading, x, wrap(words::CHOOSE_ABOUT, room, usize::MAX))
+}
+
+/// The rows of a detail's screen above its first choice, `width` cells
+/// wide, for a part of `kind`: the breadcrumb, a blank row, the part's
+/// heading, its label, a blank row and the choices' heading with the
+/// lines of what it says.
+pub fn choices_top(kind: Kind, width: usize) -> usize {
+    CHOOSE_ROW.saturating_add(choose(kind, width).2.len().max(1))
+}
 
 /// The row of a part's Label line, under its title.
 pub const LABEL_ROW: u16 = 3;
@@ -321,11 +341,12 @@ pub const LABEL_AT: u16 = 3;
 /// The column where a part's label shows, as the label's editor types it.
 pub const LABEL_VALUE_X: usize = 13;
 
-/// The first choice the detail shows when its viewer has `rows` rows and
-/// the cursor is on `line`, where line 0 is the label and line 1 the first
-/// choice: the window of choices scrolls just enough to show the cursor.
-pub fn first_shown(line: usize, rows: usize) -> usize {
-    let room = rows.saturating_sub(CHOICES_TOP).max(1);
+/// The first choice the detail shows when its viewer has `rows` rows, its
+/// choices start at row `top` and the cursor is on `line`, where line 0 is
+/// the label and line 1 the first choice: the window of choices scrolls
+/// just enough to show the cursor.
+pub fn first_shown(line: usize, rows: usize, top: usize) -> usize {
+    let room = rows.saturating_sub(top).max(1);
     line.saturating_sub(room)
 }
 
@@ -358,19 +379,13 @@ pub fn draw_detail(
         ),
         _ => title,
     };
-    let (part, heading, about, role) = match kind {
+    let (part, about, role) = match kind {
         Kind::Display => (
             words::DISPLAY_PART,
-            words::CHOOSE_DISPLAY,
             words::DISPLAY_LABEL_ABOUT,
             Role::Display,
         ),
-        Kind::Input => (
-            words::INPUT_PART,
-            words::CHOOSE_INPUT,
-            words::INPUT_LABEL_ABOUT,
-            Role::Input,
-        ),
+        Kind::Input => (words::INPUT_PART, words::INPUT_LABEL_ABOUT, Role::Input),
     };
     let mut s = Sheet::new(buf, area, color);
     s.crumb(&name);
@@ -404,19 +419,15 @@ pub fn draw_detail(
         &fit(about, width.saturating_sub(LABEL_VALUE_X).saturating_sub(1)),
         Role::Dim,
     );
-    let x = s.put(1, 5, heading, Role::Heading).saturating_add(1);
-    s.put(
-        x,
-        5,
-        &fit(
-            words::CHOOSE_ABOUT,
-            width.saturating_sub(x).saturating_sub(1),
-        ),
-        Role::Dim,
-    );
+    let (heading, x, says) = choose(kind, width);
+    s.put(1, CHOOSE_ROW, heading, Role::Heading);
+    for (i, line) in says.iter().enumerate() {
+        s.put(x, CHOOSE_ROW.saturating_add(i), line, Role::Dim);
+    }
+    let top = choices_top(kind, width);
     let list = choices(flow, obj);
     if list.is_empty() {
-        s.put(3, CHOICES_TOP, words::NO_CHOICES, Role::Dim);
+        s.put(3, top, words::NO_CHOICES, Role::Dim);
         return;
     }
     let title_w = list
@@ -426,9 +437,9 @@ pub fn draw_detail(
         .unwrap_or(0)
         .min(width / 2);
     let rows = usize::from(area.height);
-    let first = first_shown(line, rows);
+    let first = first_shown(line, rows, top);
     for (i, (t, detail, value)) in list.iter().enumerate().skip(first) {
-        let y = CHOICES_TOP.saturating_add(i.saturating_sub(first));
+        let y = top.saturating_add(i.saturating_sub(first));
         if y >= rows {
             break;
         }

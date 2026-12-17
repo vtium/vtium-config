@@ -12,10 +12,10 @@
  Save applies a new size to the consoles at once.
    Fonts          3 fonts not active · [A] Activate
  Fonts by role
-   Text           JetBrains Mono                                 ○ not active  [A] activates the f…
-   Nerd-symbols   Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
-   Noto-emoji     Noto Color Emoji                               ○ not active  [A] activates the f…
-   Unifont        /usr/share/vtium/fonts/unifont_all-17.0.03.hex ● active
+   Text           JetBrains Mono                             ○ not active  [A] activates the font
+   Nerd-symbols   Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
+   Noto-emoji     Noto Color Emoji                           ○ not active  [A] activates the font
+   Unifont        /usr/share/vtium/fonts/unifont_all-17.0.0… ● active
 
 
 

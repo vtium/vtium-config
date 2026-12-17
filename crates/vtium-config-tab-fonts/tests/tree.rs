@@ -147,7 +147,7 @@ fn enter_and_right_open_a_node_and_left_and_esc_close_the_one_the_row_is_in() {
     assert!(matches!(tab.sel(), Sel::Item(_)), "{:?}", tab.sel());
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(
-        rows.contains("file    LiberationMono-Regular.ttf"),
+        rows.contains("file     LiberationMono-Regular.ttf"),
         "{rows}"
     );
     // Left on a style closes its family and highlights it
@@ -205,10 +205,10 @@ fn a_family_s_row_shows_its_styles_its_files_and_its_mark() {
     screen(&tab, &shared, 100, 30, true);
     let facts = tab.full_text(&shared).unwrap_or_default();
     assert!(
-        facts.contains("styles  Regular, Bold, Italic, Bold Italic"),
+        facts.contains("styles   Regular, Bold, Italic, Bold Italic"),
         "{facts}"
     );
-    assert!(facts.contains("files   4 files"), "{facts}");
+    assert!(facts.contains("files    4 files"), "{facts}");
     assert_eq!(
         words::family_aside(
             &["Regular", "Bold", "Italic", "Bold Italic"].map(str::to_owned),

@@ -33,7 +33,7 @@ use vtium_config_widgets::backend::console_width;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
-    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
+    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow, message_rows,
 };
 use vtium_config_widgets::input::{Button, Key, Mouse};
 use vtium_config_widgets::keys;
@@ -404,7 +404,10 @@ pub fn screen(tab: &Fonts, shared: &Shared, w: u16, h: u16, color: bool) -> Buff
     });
     let options = Options {
         search_rows: u16::from(search_row(tab).is_some()),
-        message: shared.message.is_some(),
+        message: shared
+            .message
+            .as_ref()
+            .map_or(0, |m| message_rows(&m.line, w)),
     };
     let frame = FrameLayout::new(area, options, &top, &bar);
     let message = shared.message.as_ref().map(|m| Message {
@@ -441,7 +444,10 @@ pub fn viewer(shared: &Shared, tab: &Fonts, w: u16, h: u16) -> Rect {
     let bar = bar(tab, shared);
     let options = Options {
         search_rows: u16::from(search_row(tab).is_some()),
-        message: shared.message.is_some(),
+        message: shared
+            .message
+            .as_ref()
+            .map_or(0, |m| message_rows(&m.line, w)),
     };
     FrameLayout::new(area, options, &top, &bar).regions().viewer
 }

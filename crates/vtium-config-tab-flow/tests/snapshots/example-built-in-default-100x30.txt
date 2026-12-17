@@ -5,12 +5,12 @@
  vtium's built-in default: all displays and input devices go to the console.                        
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐                                      
  ┃ All displays     ┃━━━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄┄┄roaming inputs             
- ┃ every display, … ┃         │ default look · every VT      │                                      
+ ┃ every display    ┃         │ default look · every VT      │                                      
  ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘                                      
                                                                                                     
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
  ROAMING                      ┆ Active terminal              ┆◄┄┬┄┄┄┄┄┄┄┄│ All keyboards          │ 
- These input devices go to    ┆ the terminal on screen       ┆  ┆        │ every keyboard, conne… │ 
+ These input devices go to    ┆ the terminal on screen       ┆  ┆        │ every keyboard         │ 
  the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆        └────────────────────────┘ 
                                                                 ┆        ┌────────────────────────┐ 
                                                                 └┄┄┄┄┄┄┄┄│ All mice and touchpads │ 

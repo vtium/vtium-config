@@ -78,8 +78,8 @@ fn vtlook(shared: &Shared, v: &Vtlook) -> Vec<Spans> {
                 format!(" {} {}", words::VTLOOK, chain::vtlook_name(v)),
                 Role::Heading,
             ),
-            (format!("   {}", words::from_whole(v.from)), Role::Row),
-            (format!("   {}", words::used_by(&users)), Role::Dim),
+            (format!(" · {}", words::from_whole(v.from)), Role::Row),
+            (format!(" · {}", words::used_by(&users)), Role::Dim),
         ],
         Vec::new(),
     ];
@@ -227,7 +227,7 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
                 format!(" {kind} {}", canvas::printable(&r.name())),
                 Role::Heading,
             ),
-            (format!("   {}", words::used_by(&used)), Role::Dim),
+            (format!(" · {}", words::used_by(&used)), Role::Dim),
         ],
         Vec::new(),
         labelled(
@@ -344,10 +344,10 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
                 Role::Heading,
             ),
             (
-                format!("   {}", words::filter_kind(d.layer, k.built)),
+                format!(" · {}", words::filter_kind(d.layer, k.built)),
                 Role::Row,
             ),
-            (format!("   {}", words::in_vtlooks(&naming)), Role::Dim),
+            (format!(" · {}", words::in_vtlooks(&naming)), Role::Dim),
         ],
         Vec::new(),
         labelled(
@@ -392,61 +392,11 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
 /// `line` in lines of `width` cells: whole where it fits, and otherwise
 /// broken between words, each line under the first taking the first
 /// span's indent.
-fn wrap(line: Spans, width: usize) -> Vec<Spans> {
-    let total: usize = line.iter().map(|(t, _)| canvas::cells(t)).sum();
-    if total <= width || width < 8 {
-        return vec![line];
-    }
+pub(crate) fn wrap(line: Spans, width: usize) -> Vec<Spans> {
     let indent = line
         .first()
-        .map_or(0, |(t, _)| t.chars().take_while(|c| *c == ' ').count())
-        .min(width / 2);
-    let mut out: Vec<Spans> = Vec::new();
-    let mut cur: Spans = Vec::new();
-    let mut used = 0usize;
-    for (text, role) in line {
-        for word in split_keep(&text) {
-            let cells = canvas::cells(word);
-            if used.saturating_add(cells) > width && used > indent {
-                out.push(std::mem::take(&mut cur));
-                cur.push((" ".repeat(indent), role));
-                used = indent;
-                let word = word.trim_start();
-                let cells = canvas::cells(word);
-                cur.push((canvas::fit(word, width.saturating_sub(indent)), role));
-                used = used.saturating_add(cells);
-                continue;
-            }
-            cur.push((word.to_owned(), role));
-            used = used.saturating_add(cells);
-        }
-    }
-    if !cur.is_empty() {
-        out.push(cur);
-    }
-    out
-}
-
-/// `text` cut into words, each keeping the spaces before it.
-fn split_keep(text: &str) -> Vec<&str> {
-    let mut out = Vec::new();
-    let mut start = 0;
-    let mut in_space = true;
-    for (i, c) in text.char_indices() {
-        if c == ' ' && !in_space {
-            if let Some(w) = text.get(start..i) {
-                out.push(w);
-            }
-            start = i;
-        }
-        in_space = c == ' ';
-    }
-    if let Some(w) = text.get(start..)
-        && !w.is_empty()
-    {
-        out.push(w);
-    }
-    out
+        .map_or(0, |(t, _)| t.chars().take_while(|c| *c == ' ').count());
+    canvas::wrap_spans(line, width, indent)
 }
 
 /// The most the detail scrolls: its lines under the title less those the

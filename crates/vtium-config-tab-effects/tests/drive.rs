@@ -393,7 +393,7 @@ fn the_group_of_filters_says_which_paths_draw_each_filter() {
     let both = Built::Drawn(Paths::BOTH);
     for said in [
         "Show: Filters ▾",
-        "scanlines  spatial filter · CPU+GPU",
+        "scanlines · spatial filter · CPU+GPU",
         words::does(both),
         "period     3",
         "in vtlooks crt",

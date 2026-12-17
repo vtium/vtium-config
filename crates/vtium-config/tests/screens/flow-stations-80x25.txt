@@ -1,6 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help        stations
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't i…
+ CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't
+                 identify
  DISPLAYS               DISPLAY GROUPS                           INPUTS
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐         ┌────────────┐
  ┃ DP-1         ┃━━━━━━▶│ station-1                    │◄────────│ inputs on… │
@@ -14,7 +15,6 @@
 
  ┌──────────────┐       ┌──────────────────────────────┐         ┌────────────┐
  │ HDMI-A-1     │──────►│ station-3                    │◄────────│ inputs on… │
- │ MON0000003 … │       │ default look · every VT      │         │ every inp… │
  ↓ more below ─────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗

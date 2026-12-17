@@ -1,21 +1,21 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                             │rds that the rules don't identify go to the active terminal
-│ Open                           › │Y GROUPS                             INPUTS
-├──────────────────────────────────┤─────────────────────────┐
-│ Undo · nothing to undo  Ctrl+Z   │                         │◄┄┄┄┄┄┄┄┄┄┄roaming inputs
-│ Redo · nothing to redo  Ctrl+Y   │ big · every VT          │
-├──────────────────────────────────┤─────────────────────────┘
+│ New…                             │
+│ Open                           › │
+├──────────────────────────────────┤
+│ Undo · nothing to undo  Ctrl+Z   │
+│ Redo · nothing to redo  Ctrl+Y   │
+├──────────────────────────────────┤
 │ Save…                   Ctrl+S   │
-│ Show changes                     │─────────────────────────┐           ┌────────────────────────┐
-│ Problems                 Alt+P   │l                        │◄─┬────────│ pci-0:3.3              │
-│ Edit as text…                    │ult look · every VT      │  ┆        │ not connected          │
-├──────────────────────────────────┤─────────────────────────┘  ┆        └────────────────────────┘
-│ Revert to saved…                 │┌──────────────────────┐    └┄┄┄┄┄┄┄┄roaming inputs
+│ Show changes                     │
+│ Problems                 Alt+P   │
+│ Edit as text…                    │
+├──────────────────────────────────┤
+│ Revert to saved…                 │┌──────────────────────┐
 │ History                        › ││ 2026-11-27 09:00     │
-├──────────────────────────────────┤└──────────────────────┘┄┐           ┌────────────────────────┐
-│ Quit                         q   │ve terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ every keyboard         │
-└──────────────────────────────────┘terminal on screen       ┆           │ every input of that t… │
+├──────────────────────────────────┤└──────────────────────┘
+│ Quit                         q   │
+└──────────────────────────────────┘
  the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
  Every connected device is in a route.
  ──────────────────────────────────────────────────────────────────────────────────────────────────

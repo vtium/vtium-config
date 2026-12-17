@@ -153,7 +153,7 @@ pub fn screen(tab: &HelpTab, shared: &Shared, cols: u16, rows: u16, color: bool)
     let bar = Bar::from_rows(vtium_config_widgets::contract::buttons(node));
     let options = Options {
         search_rows: u16::from(tab.search().is_some()),
-        message: false,
+        message: 0,
     };
     let frame = FrameLayout::new(area, options, &top, &bar);
     let regions = *frame.regions();

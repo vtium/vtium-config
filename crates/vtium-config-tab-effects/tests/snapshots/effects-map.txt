@@ -3,9 +3,9 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–20 of 27 │ Color map sepia.cube                                              
                                 │                                                                   
- vtlooks                        │ file    /etc/vtium/looks/sepia.cube                               
-  No filter  built in           │ state   ● active · trusted                                        
-  amber      preset             │ used by no look                                                   
+ vtlooks                        │ file     /etc/vtium/looks/sepia.cube                              
+  No filter  built in           │ state    ● active · trusted                                       
+  amber      preset             │ used by  no look                                                  
   crt        preset             │                                                                   
   green      preset, hidden     │ ┌ sepia.cube, on the sample screen ─────────────────────────────┐ 
   green      admin's, error     │ │                                                               │ 
@@ -65,9 +65,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–15 of 27 │ Color map sepia.cube                          
                                 │                                               
- vtlooks                        │ file    /etc/vtium/looks/sepia.cube           
-  No filter  built in           │ state   ● active · trusted                    
-  amber      preset             │ used by no look                               
+ vtlooks                        │ file     /etc/vtium/looks/sepia.cube          
+  No filter  built in           │ state    ● active · trusted                   
+  amber      preset             │ used by  no look                              
   crt        preset             │                                               
   green      preset, hidden     │ ┌ sepia.cube, on the sample screen ─────────┐ 
   green      admin's, error     │ │                                           │ 
@@ -117,9 +117,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾     180–202 of 274 │ Color map map-00.cube                                             
                                 │                                                                   
-  admin-078  admin's            │ file    /etc/vtium/looks/map-00.cube                              
-  admin-079  admin's, no shade… │ state   ● active · trusted                                        
-  look-080   admin's            │ used by no look                                                   
+  admin-078  admin's            │ file     /etc/vtium/looks/map-00.cube                             
+  admin-079  admin's, no shade… │ state    ● active · trusted                                       
+  look-080   admin's            │ used by  no look                                                  
   admin-081  admin's            │                                                                   
   admin-082  admin's            │ ┌ map-00.cube, on the sample screen ────────────────────────────┐ 
   admin-083  admin's            │ │                                                               │ 
@@ -179,9 +179,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾     185–202 of 274 │ Color map map-00.cube                         
                                 │                                               
-  admin-083  admin's            │ file    /etc/vtium/looks/map-00.cube          
-  admin-084  admin's, no shade… │ state   ● active · trusted                    
-  admin-085  admin's            │ used by no look                               
+  admin-083  admin's            │ file     /etc/vtium/looks/map-00.cube         
+  admin-084  admin's, no shade… │ state    ● active · trusted                   
+  admin-085  admin's            │ used by  no look                              
   admin-086  admin's            │                                               
   admin-087  admin's            │ ┌ map-00.cube, on the sample screen ────────┐ 
   admin-088  admin's            │ │                                           │ 

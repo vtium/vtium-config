@@ -188,10 +188,11 @@ const PAIRS: &[Pair] = &[
             Shows("pairmono-regular-ttf, made from the text font"),
             Act("Click \"Add this font set\""),
             Act("Enter"),
-            // the list marks the new set in a column of its own, and the
-            // card beside it names the set whole
+            // the list marks the new set in a column of its own, on the
+            // set's own line, which cuts the name to the list's column,
+            // and the card beside it names the set whole
             Shows("Font set pairmono-regular-ttf"),
-            Shows(vtium_config_tab_looks::words::NEW_NOT_SAVED),
+            Shows("pairmono-regu… new, not saved"),
         ],
         words: &["new-frit", "outline:{font}"],
     },

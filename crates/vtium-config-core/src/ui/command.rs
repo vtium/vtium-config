@@ -112,8 +112,9 @@ pub enum Op {
     /// Checks the open document with `vtium check-config` and lists what
     /// fails.
     Check,
-    /// Readies a save: the plan the privileged step installs, or why the
-    /// document cannot be saved.
+    /// Reads the installed files again: for Save's review, which counts
+    /// what saving changes against them, and for Quit and discard, which
+    /// drops the changes against them.
     Prepare,
     /// Reads the devices present again, and the connected displays'
     /// densities.

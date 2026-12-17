@@ -249,8 +249,10 @@ pub fn strike(width: u32, height: u32) -> String {
     format!("{width}×{height}")
 }
 
-/// The width of the label column of the facts beside the list.
-pub const LABEL: usize = 8;
+/// The width of the label column of the facts beside the list: its
+/// longest labels, [`USED_BY`] and [`DUPLICATE`], and the two spaces that
+/// part a label from its value.
+pub const LABEL: usize = 9;
 
 /// The width of the label column of a font's detail.
 pub const DETAIL_LABEL: usize = 12;

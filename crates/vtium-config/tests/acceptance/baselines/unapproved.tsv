@@ -5,3 +5,5 @@ install-and-restore/save-over-a-vtium-conf-changed-elsewhere/step-5	written by a
 looks/create-a-new-look/step-8	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/remove-a-route/step-7	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/change-the-parts-of-a-route/step-9	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/leave-after-using-a-look-without-saving/step-11	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/stop-with-ctrl-c/step-6	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review

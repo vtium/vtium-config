@@ -5,7 +5,8 @@
  DISPLAY PART DP-1                                                              
    Label     Big screen                                                         
              shown on the display when you identify the displays                
- CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest; [En… 
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest;      
+                                         [Enter] picks one                      
    ○ All displays   every display, connected now or later                       
    ○ DP-1           by its connector                                            
    ○ DP-2           by its connector                                            
@@ -19,7 +20,6 @@
    ○ DP-2           by its connector                                            
    ○ DP-3           by its connector                                            
    ○ DP-4           by its connector                                            
-   ○ DP-1           by its connector                                            
  The label is now “Big screen”.                                                 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back, keep changes  [Enter] Label  [Ctrl+Z] Undo  [.] More      [q] Quit 

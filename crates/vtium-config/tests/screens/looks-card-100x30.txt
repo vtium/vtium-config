@@ -12,7 +12,7 @@
  Save applies a new size to the consoles at once.
    Fonts          ○ not all active
  Fonts by role
-   Text           JetBrains Mono                                 ✗ missing  [Enter] Details
+   Text           JetBrains Mono                             ✗ missing  [Enter] Details
 
 
 

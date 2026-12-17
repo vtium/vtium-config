@@ -68,13 +68,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  DISPLAY PART HDMI-A-2                                                          
    Label     _                          Leave blank to remove                   
              shown on the display when you identify the displays                
- CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest; [En… 
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest;      
+                                         [Enter] picks one                      
    ○ All displays   every display, connected now or later                       
    ○ DP-8           by its connector                                            
    ○ HDMI-A-2       by its connector                                            
    ○ DP-8           LARGE00001 · by EDID                                        
    ● HDMI-A-2       SMALL00001 · by EDID                                        
-                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -182,7 +182,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
  INPUT PART Keyboard 09                                                         
    Label     _                          Leave blank to remove                   
              shown in vtium-config                                              
- CHOOSE WHICH INPUTS THIS PART MATCHES from the widest to the narrowest; [Ente… 
+ CHOOSE WHICH INPUTS THIS PART MATCHES from the widest to the narrowest;        
+                                       [Enter] picks one                        
    ○ All keyboards         every keyboard, connected now or later               
    ○ inputs on USB 0       every input on that port                             
    ○ Keyboard 00 (by id)   id 046d:c300                                         
@@ -197,7 +198,6 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    ○ Keyboard 09 (by id)   id 046d:c309                                         
    ○ Keyboard 10 (by id)   id 046d:c30a                                         
    ○ Keyboard 11 (by id)   id 046d:c30b                                         
-   ○ Keyboard 12 (by id)   id 046d:c30c                                         
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --

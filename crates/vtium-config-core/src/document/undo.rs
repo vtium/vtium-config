@@ -6,9 +6,12 @@
 //! took back, as a word processor drops them.
 //!
 //! The history lives only while vtium-config runs. The draft keeps the
-//! document across a quit, but the command line may edit the same draft
-//! between two runs, and a history kept across a quit could then undo onto
-//! text it never recorded.
+//! document across a run that Ctrl+C or a signal stopped, but the command
+//! line may edit the same draft between two runs, and a history kept
+//! across a run could then undo onto text it never recorded. A document
+//! that opens with changes not saved names each of them as Save's review
+//! counts it, so the top row counts them and the question before quitting
+//! names them, and no step of the history holds them.
 //!
 //! References:
 //! - ADR-1403 D11, "Undo and redo": one change is one step, redo, undo past a Save, and the history lasting while vtium-config runs.
@@ -42,19 +45,20 @@ pub struct History {
     /// The last step that the saved document and the open one share: the
     /// saved document itself while no new change has left it behind.
     fork: usize,
-    /// How many steps the saved document lies past [`History::fork`] on
-    /// a line of steps the history no longer holds, which a change after
-    /// an undo dropped.
-    lost: usize,
+    /// The changes not saved that no step the history holds stands for,
+    /// by their names: those the document opened with, and the steps
+    /// between the saved document and [`History::fork`] that a change
+    /// after an undo dropped, taken back.
+    lost: Vec<String>,
 }
 
 impl History {
-    /// The history of a document that opens holding changes that are not
-    /// saved, when `changed`. No step of this run made those changes, so
-    /// together they count as one step before the first.
-    pub fn opened(changed: bool) -> History {
+    /// The history of a document that opens holding the changes not saved
+    /// that `changes` names. No step of this run made them, so each counts
+    /// as one step before the first.
+    pub fn opened(changes: Vec<String>) -> History {
         History {
-            lost: usize::from(changed),
+            lost: changes,
             ..History::default()
         }
     }
@@ -65,9 +69,13 @@ impl History {
         // the saved document was past this step: the steps that led to it
         // go, and it stays that many steps away
         if self.made < self.fork {
-            self.lost = self
-                .lost
-                .saturating_add(self.fork.saturating_sub(self.made));
+            let dropped = self.steps.get(self.made..self.fork).unwrap_or_default();
+            self.lost.extend(
+                dropped
+                    .iter()
+                    .rev()
+                    .map(|s| super::words::taken_back(&s.name)),
+            );
             self.fork = self.made;
         }
         self.steps.truncate(self.made);
@@ -76,15 +84,36 @@ impl History {
     }
 
     /// How many steps of Undo or Redo the open document is from the saved
-    /// one, counting the changes it opened with as one step.
+    /// one, counting each change it opened with as one step.
     pub fn away(&self) -> usize {
-        self.made.abs_diff(self.fork).saturating_add(self.lost)
+        self.made
+            .abs_diff(self.fork)
+            .saturating_add(self.lost.len())
+    }
+
+    /// The name of each change between the saved document and the open
+    /// one, oldest first, as many as [`History::away`] counts: the changes
+    /// that no step holds, then the steps made since the saved document,
+    /// or each step an undo took back past it.
+    pub fn unsaved(&self) -> Vec<String> {
+        let (from, to) = (self.fork.min(self.made), self.fork.max(self.made));
+        let steps = self.steps.get(from..to).unwrap_or_default();
+        let named: Vec<String> = if self.made >= self.fork {
+            steps.iter().map(|s| s.name.clone()).collect()
+        } else {
+            steps
+                .iter()
+                .rev()
+                .map(|s| super::words::taken_back(&s.name))
+                .collect()
+        };
+        self.lost.iter().cloned().chain(named).collect()
     }
 
     /// Records that the open document is now the saved one.
     pub(super) fn saved_here(&mut self) {
         self.fork = self.made;
-        self.lost = 0;
+        self.lost.clear();
     }
 
     /// The step Ctrl+Z would take back.

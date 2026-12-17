@@ -1,21 +1,21 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │ts · 3 active │ 5 fonts found
-│ Open                           › │nts: 1 missing│
-├──────────────────────────────────┤1 active      │ A filter other than All
-│ Undo · nothing to undo  Ctrl+Z   │ active       │ fonts leaves out each font
-│ Redo · nothing to redo  Ctrl+Y   │ active       │ the font helper has not
-├──────────────────────────────────┤2 active      │ described.
-│ Save…                   Ctrl+S   │2 active      │
-│ Show changes                     │ active       │ [Enter] lists the filters
-│ Problems                 Alt+P   │ active       │
-│ Edit as text…                    │ font set     │
-├──────────────────────────────────┤· big         │
-│ Revert to saved…                 │───────────── │
-│ History                        › │              │
-├──────────────────────────────────┤────────────┐ │
-│ Quit                         q   │            │ │
-└──────────────────────────────────┘            │ │
+│ New…                             │
+│ Open                           › │
+├──────────────────────────────────┤
+│ Undo · nothing to undo  Ctrl+Z   │
+│ Redo · nothing to redo  Ctrl+Y   │
+├──────────────────────────────────┤
+│ Save…                   Ctrl+S   │
+│ Show changes                     │
+│ Problems                 Alt+P   │
+│ Edit as text…                    │
+├──────────────────────────────────┤
+│ Revert to saved…                 │
+│ History                        › │
+├──────────────────────────────────┤
+│ Quit                         q   │
+└──────────────────────────────────┘
 │                                               │ │
 │                                               │ │
 │                                               │ │

@@ -67,11 +67,11 @@
   │ Name    kiosk-test                                                       │  
   │                                                                          │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  
-  │         ○ from vtium's defaults, with all settings reset and one look n… │  
+  │         ○ from vtium's defaults, with all settings reset and one look    │  
+  │           named default                                                  │  
   │                                                                          │  
   │ Reopen workstation with 1 unsaved change from File › Open.               │  
   └──────────────────────────────────────────────────────────────────────────┘  
-                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -181,11 +181,11 @@
   │ Name    kiosk-test                                                       │  
   │                                                                          │  
   │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  
-  │         ○ from vtium's defaults, with all settings reset and one look n… │  
+  │         ○ from vtium's defaults, with all settings reset and one look    │  
+  │           named default                                                  │  
   │                                                                          │  
   │ Reopen lab with 1 unsaved change from File › Open.                       │  
   └──────────────────────────────────────────────────────────────────────────┘  
-                                                                                
                                                                                 
                                                                                 
                                                                                 

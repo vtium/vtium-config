@@ -182,7 +182,7 @@ pub fn screen_searching(
     let row = tab.search().or(shell);
     let options = Options {
         search_rows: u16::from(row.is_some()),
-        message: false,
+        message: 0,
     };
     let frame = FrameLayout::new(area, options, &top, &bar);
     let Ok(mut terminal) = Terminal::new(TestBackend::new(w, h));

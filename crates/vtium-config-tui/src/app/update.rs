@@ -18,7 +18,8 @@
 //! A reply, the end of a wait and the first resize go to the live
 //! console's module, [`crate::live`]. While Use's question counts down, it
 //! takes every key and click before the navigation module does. `q` asks
-//! first while changes are not saved (`app/keep.rs`). Quitting gives the
+//! first while changes are not saved (`app/keep.rs`), and Ctrl-C stops at
+//! once wherever the person is, a question included. Quitting gives the
 //! console its start font back first, and from then on only the replies
 //! due, the end of the wait and a signal still count.
 //!
@@ -32,6 +33,10 @@
 //! - ADR-1403 D11, "Quitting, Ctrl-C and the signals", and its note of
 //!   2026-11-29: `q` and File › Quit ask first while changes are not
 //!   saved, and Ctrl-C and the signals quit without asking.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 7 and
+//!   10: the question's Quit and discard drops every change not saved,
+//!   and Ctrl+C stops at once at a question too, the draft keeping every
+//!   change.
 //! - ADR-1201 D4, "Giving the console back": the start font goes back as
 //!   the TUI leaves.
 
@@ -75,9 +80,13 @@ pub enum Route {
     /// `q` or File › Quit: the shell quits, giving the console its start
     /// font back first, and asks first while changes are not saved.
     Quit,
-    /// Ctrl-C, or `[q]` on the quit question: the shell quits without
-    /// asking.
-    QuitNow,
+    /// Ctrl-C, wherever the person is, a question included: the shell
+    /// stops at once and asks nothing, as on SIGINT, and the draft keeps
+    /// every change.
+    Stop,
+    /// `[q]` on the quit question, Quit and discard: the shell drops every
+    /// change not saved, as Revert to saved does, and quits.
+    Discard,
     /// `u` on the screen below the minimum size: the console gets back the
     /// font and size it had when vtium-config started or last saved.
     GiveBack,
@@ -153,7 +162,8 @@ pub fn route(id: &str) -> Route {
         "ctrl-z.view" | "ctrl-z.layer" => Route::Undo,
         "ctrl-y.view" | "ctrl-y.layer" => Route::Redo,
         "q.view" | "q.layer" | "q.too-small" => Route::Quit,
-        "ctrl-c.any" | "ctrl-c.too-small" | super::keep::QUIT_NOW => Route::QuitNow,
+        "ctrl-c.any" | "ctrl-c.too-small" | "ctrl-c.question" => Route::Stop,
+        super::keep::DISCARD => Route::Discard,
         "u.too-small" => Route::GiveBack,
         super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
         actions::READ_DEVICES => Route::Devices,
@@ -195,6 +205,10 @@ pub fn route(id: &str) -> Route {
         _ => Route::Tab,
     }
 }
+
+/// The exit status of a process that SIGINT stopped: 128 and the
+/// signal's number, 2.
+const SIGINT_STATUS: u8 = 130;
 
 /// The rows that are the shell's, by the start of their ids: the keys
 /// that are the same everywhere, and the top row's, the menus' and the
@@ -364,6 +378,12 @@ impl App {
                     carries: vtium_config_core::ui::Carries::Previewed(done),
                 },
             }),
+            // the read of the installed files that Quit and discard asked
+            // for
+            Event::Save(crate::save::Came::Read(read)) if self.discarding => {
+                self.discarding = false;
+                self.discard_read(read)
+            }
             Event::Save(came) => {
                 self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
@@ -450,7 +470,7 @@ impl App {
             }
             using::Keyed::Waits => Vec::new(),
             using::Keyed::PutBack(effects) => effects,
-            using::Keyed::Quit => self.quit(0),
+            using::Keyed::Quit => self.stop(),
         }
     }
 
@@ -516,7 +536,8 @@ impl App {
             Route::Undo => self.apply(vec![Command::Change(Change::Undo)]),
             Route::Redo => self.apply(vec![Command::Change(Change::Redo)]),
             Route::Quit => self.ask_quit(),
-            Route::QuitNow => self.quit(0),
+            Route::Stop => self.stop(),
+            Route::Discard => self.discard(),
             Route::GiveBack => crate::live::leave::give_back(&mut self.shared, &mut self.live),
             Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
@@ -733,6 +754,22 @@ impl App {
     /// Use changed the console's font and no save made it the
     /// configuration's, the console gets its start font back first, and
     /// the TUI leaves once the console answers or the wait ends.
+    /// Ctrl-C, the key: vtium-config stops as SIGINT stops it, with
+    /// SIGINT's exit status, 130. A macro's run exits only 0, 1 or 2, so
+    /// there the key exits 0, and the macro's outcome decides the status.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
+    ///   vtium-config treats the key Ctrl+C and the signal SIGINT alike.
+    /// - ADR-1208 D4: a macro's run exits 0, 1 or 2.
+    fn stop(&mut self) -> Vec<Effect> {
+        if self.macro_mode.is_some() {
+            self.quit(0)
+        } else {
+            self.quit(SIGINT_STATUS)
+        }
+    }
+
     pub(super) fn quit(&mut self, status: u8) -> Vec<Effect> {
         self.leaving = Some(status);
         leave::leave(&mut self.shared, &mut self.live, status)

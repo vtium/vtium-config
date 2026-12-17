@@ -334,14 +334,16 @@ impl Player {
         self.options.live
     }
 
-    /// Readies `app` for the run: a live run refuses a document with
-    /// changes not saved, and has a log to write to. The top row then
-    /// says LIVE, or "scratch copy".
+    /// Readies `app` for the run: a live run has a log to write to, and
+    /// opens the document as it is, with any changes not saved that a
+    /// command or a stopped run left in the draft. The top row then says
+    /// LIVE, or "scratch copy".
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 1:
+    ///   vtium-config opens with the changes the draft holds.
     pub fn start(&mut self, app: &mut App) -> Result<(), Refusal> {
         if self.options.live {
-            if app.shared().document().count() > 0 {
-                return Err(self.refuse(words::LIVE_UNSAVED.to_owned(), 1));
-            }
             if self.options.log.is_none() {
                 return Err(self.refuse(words::NO_LOG.to_owned(), 1));
             }

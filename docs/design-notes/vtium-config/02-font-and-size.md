@@ -200,22 +200,22 @@ Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                   The display group console uses this look
-
+ My-Look
+   Used by        console
    Name           My-Look
    Font set       cullet-mono
    Size           10 pt
    Color scheme   vga
-   vtlook         No filter
+   Effects        No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
  Save applies a new size to the consoles at once.
-
- Fonts by role                                                     1 font not active · [A] Activate
-   Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
+   Fonts          1 font not active · [A] Activate
+ Fonts by role
+   Text           Cullet Mono                                ● active
+   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
+   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
 
 
 
@@ -237,8 +237,8 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                   The display group console uses this look
-
+ My-Look
+   Used by        console
    Name           My-Look
    Font set       cullet-mono
                  ┌───────────────────────────┐
@@ -249,10 +249,10 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
                  │ ○ tiny5                   │
                  │ ○ vtium-builtin, built in │
                  └───────────────────────────┘
-   Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
+   Text           Cullet Mono                                ● active
+   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
+   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
 
 
 
@@ -274,8 +274,8 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                   The display group console uses this look
-
+ My-Look
+   Used by        console
    Name           My-Look
    Font set       cullet-mono
    Size           10 pt
@@ -311,22 +311,22 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                   The display group console uses this look
-
+ My-Look
+   Used by        console
    Name           My-Look
    Font set       cullet-mono
    Size           11 pt                                                                       ◂ ▸
    Color scheme   vga
-   vtlook         No filter
+   Effects        No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
  Save applies a new size to the consoles at once.
-
- Fonts by role                                                     1 font not active · [A] Activate
-   Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
+   Fonts          1 font not active · [A] Activate
+ Fonts by role
+   Text           Cullet Mono                                ● active
+   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
+   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
 
 
 
@@ -348,14 +348,14 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
 ```text
  File  Actions │ Fonts Effects Looks Flow Settings Help  1 not saved, 4 problems
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ My-Look    The display group console uses this look
-   default · built in     │
-   vt-console · built in  │ Font set       cullet-mono
-   builtin · built in     │ Size           11 pt
-   My-Look · 1 font miss… │ Color scheme   vga
- Font sets                │ vtlook         No filter
+ Looks                    │ My-Look
+   default       built in │ Used by        console
+   vt-console    built in │ Font set       cullet-mono
+   builtin       built in │ Size           11 pt
+   My-Look  1 font missi… │ Color scheme   vga
+ Font sets                │ Effects        No filter
    broken                 │ Pointer theme  vtium's own pictures, from vtium.co…
-   cullet-mono · 1 font … │ Smallest cell  any
+   cullet-mo…  1 font mi… │ Smallest cell  any
    latin1                 │ Fonts          ○ 1 font missing, 2 not active
    minspec-16             │                [Enter] says which and why
    proof                  │ ┌ drawn in the console's current font ────────────┐
@@ -382,22 +382,22 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                     │               The display group console uses this look
+│ New…                                     │
 │ Open                                   › │
-├──────────────────────────────────────────┤       cullet-mono
-│ Undo font-size = 11 in My-Look  Ctrl+Z   │       11 pt
-│ Redo · nothing to redo          Ctrl+Y   │heme   vga
-├──────────────────────────────────────────┤       No filter
-│ Save…                           Ctrl+S   │theme  vtium's own pictures, from vtium.conf
-│ Show changes                             │ cell  any
-│ Problems                         Alt+P   │       ○ 1 font missing, 2 not active
-│ Edit as text…                            │       [Enter] says which and why
-├──────────────────────────────────────────┤in the console's current font ────────────────────────┐
-│ Revert to saved…                         │sk:~/notes$ ls -l                                     │
-│ History                                › │r-x  2 user user 4096 Nov 10 09:12 drafts             │
-├──────────────────────────────────────────┤r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-│ Quit                                 q   │r-x  1 user user  512 Nov  9 17:40 build.sh           │
-└──────────────────────────────────────────┘sk:~/notes$ colors                                    │
+├──────────────────────────────────────────┤
+│ Undo font-size = 11 in My-Look  Ctrl+Z   │
+│ Redo · nothing to redo          Ctrl+Y   │
+├──────────────────────────────────────────┤
+│ Save…                           Ctrl+S   │
+│ Show changes                             │
+│ Problems                         Alt+P   │
+│ Edit as text…                            │
+├──────────────────────────────────────────┤
+│ Revert to saved…                         │
+│ History                                › │
+├──────────────────────────────────────────┤
+│ Quit                                 q   │
+└──────────────────────────────────────────┘
    solarized                      │ │red green yellow magenta cyan white                          │
    solarized-black                │ │grey red green yellow magenta cyan white                     │
    solarized-white                │ │Bold text and italic text beside plain text.                 │
@@ -419,14 +419,14 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                The display group console uses this look
-   default · built in             │
-   vt-console · built in          │ Font set       cullet-mono
-   builtin · built in             │ Size           10 pt
-   My-Look · 1 font missing, 2 n… │ Color scheme   vga
- Font sets                        │ vtlook         No filter
+ Looks                            │ My-Look
+   default               built in │ Used by        console
+   vt-console            built in │ Font set       cullet-mono
+   builtin               built in │ Size           10 pt
+   My-Look  1 font missing, 2 no… │ Color scheme   vga
+ Font sets                        │ Effects        No filter
    broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   cullet-mono · 1 font missing   │ Smallest cell  any
+   cullet-mono     1 font missing │ Smallest cell  any
    latin1                         │ Fonts          ○ 1 font missing, 2 not active
    minspec-16                     │                [Enter] says which and why
    proof                          │ ┌ drawn in the console's current font ────────────────────────┐
