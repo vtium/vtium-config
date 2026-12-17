@@ -11,7 +11,9 @@
 //! bytes. A built-in look that no section adjusts goes as an empty
 //! section of its name, which vtium draws as that built-in look. The
 //! request carries the look whole, because the look may exist only in the
-//! draft. vtium then shows its banner and counts down, and a person at
+//! draft: a look's keys sit over the top level's, so the section also
+//! carries each look key that the draft's top level sets and the look
+//! leaves unset, and the trial draws what Save installs. vtium then shows its banner and counts down, and a person at
 //! the machine keeps the look or lets it go back.
 //!
 //! vtium-config makes its change when it asks: the console's display
@@ -25,6 +27,8 @@
 //! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks through the terminal with OSC 50's trial form and needs no sudo, vtium's banner confirms it, and the configuration gives the look to the console's display group as one change that is not saved.
 //! - The UI spec's rules on every screen, rule 5: vtium reports the outcome only when asked, and the client takes its change back when the trial goes back or times out.
 //! - The UI spec's rules on every screen, rule 9: the TUI and the command line run the same code and say the same words.
+//! - ADR-1403 D5: a look's keys sit over the top level's.
+//! - ADR-1204 D16: `vt-console` and `builtin` name a font of their own, which wins over the top level's `font-name`.
 
 pub mod words;
 
@@ -39,42 +43,72 @@ pub const QUERY: &[u8] = b"\x1b]50;trial:?\x1b\\";
 /// carries: a `version` line, then the look's section as the
 /// configuration `text` writes it, its comments and blank lines included,
 /// or an empty section where `look` is a built-in look that no section
-/// adjusts. Why not: the configuration has no such look, or the text
-/// passes [`vtium_term::LOOK_TRIAL_MAX`] bytes.
+/// adjusts, then each look key that the top level sets and the look
+/// leaves unset, with the top level's value. Why not: the configuration
+/// has no such look, or the text passes [`vtium_term::LOOK_TRIAL_MAX`]
+/// bytes.
 pub fn section(text: &str, look: &str) -> Result<String, String> {
-    let header = vtium_settings::sections(text.as_bytes())
-        .and_then(|reading| {
-            reading
-                .parsed
-                .config
-                .looks
-                .into_iter()
-                .find(|l| l.name == look)
-        })
-        .map(|l| l.line);
-    let lines: Vec<&str> = text.lines().collect();
+    let written = vtium_settings::sections(text.as_bytes()).and_then(|reading| {
+        reading
+            .parsed
+            .config
+            .looks
+            .into_iter()
+            .find(|l| l.name == look)
+    });
+    let builtin = crate::look::builtin(look);
     let mut out = String::from("version = 1\n");
-    match header {
-        Some(line) => {
-            let from = line.saturating_sub(1);
-            let rest = lines.get(from..).unwrap_or_default();
-            for (n, l) in rest.iter().enumerate() {
-                if n > 0 && l.trim_start().starts_with('[') {
+    let mut own: Vec<&str> = Vec::new();
+    match &written {
+        Some(l) => {
+            own.extend(l.settings.iter().map(|s| s.key.name));
+            let lines: Vec<&str> = text.lines().collect();
+            let rest = lines.get(l.line.saturating_sub(1)..).unwrap_or_default();
+            for (n, line) in rest.iter().enumerate() {
+                if n > 0 && line.trim_start().starts_with('[') {
                     break;
                 }
-                out.push_str(l);
+                out.push_str(line);
                 out.push('\n');
             }
         }
-        None if crate::look::builtin(look).is_some() => {
+        None if builtin.is_some() => {
             out.push_str(&format!("[look {look}]\n")); // not on screen: vtium.conf's header of a look
         }
         None => return Err(crate::look::words::no_such_look(look)),
+    }
+    // `vt-console` and `builtin` name a font of their own, which wins over
+    // the top level's
+    let own_font = matches!(
+        builtin,
+        Some(
+            vtium_settings::looks::BuiltinLook::VtConsole
+                | vtium_settings::looks::BuiltinLook::Builtin
+        )
+    );
+    for key in vtium_settings::keys::at(vtium_settings::keys::Level::Look) {
+        let skip = own.contains(&key.name)
+            || login(key.name)
+            || (own_font && key.name == vtium_settings::keys::FONT_NAME.name);
+        if skip {
+            continue;
+        }
+        if let Some(value) = vtium_settings::setting(text, key.name) {
+            let value = vtium_settings::escape_label(&value);
+            out.push_str(&format!("{} = {value}\n", key.name)); // not on screen: a vtium.conf line
+        }
     }
     if out.len() > vtium_term::LOOK_TRIAL_MAX {
         return Err(words::too_long(look, vtium_term::LOOK_TRIAL_MAX));
     }
     Ok(out)
+}
+
+/// Whether `key` is a key of the login picture, which shows only at a
+/// login prompt, where no trial runs: the request leaves its lines out,
+/// since vtium refuses the trial of a look that sets `login-image`.
+fn login(key: &str) -> bool {
+    key == "login-image" || key.starts_with("login-image-") // not on screen: vtium.conf's keys
 }
 
 /// The bytes that ask vtium for the trial of the look `look` of the
@@ -149,7 +183,7 @@ pub fn said(outcome: TrialOutcome, look: &str, head: &str, changed: bool) -> Opt
 mod tests {
     use super::*;
 
-    const TEXT: &str = "version = 1\nfont-name = vtium-builtin\n# the big look\n[look big]\nfont-name = mono\n# its size\nfont-size = 24\n\n[look small]\nfont-size = 8\n[display-group console]\nvt = 5\nlook = small\n";
+    const TEXT: &str = "version = 1\nmouse = on\n# the big look\n[look big]\nfont-name = mono\n# its size\nfont-size = 24\n\n[look small]\nfont-size = 8\n[display-group console]\nvt = 5\nlook = small\n";
 
     /// The request carries the look's section as the configuration
     /// writes it, its comments included, and no other section.
@@ -168,6 +202,27 @@ mod tests {
         assert_eq!(
             bytes,
             format!("\x1b]50;trial:look:{encoded}\x1b\\").into_bytes()
+        );
+    }
+
+    /// A look's keys sit over the top level's, so the request carries each
+    /// look key the top level sets and the look leaves unset, and the
+    /// trial draws what Save installs. `vt-console` and `builtin` name a
+    /// font of their own, which wins over the top level's `font-name`.
+    #[test]
+    fn the_request_carries_the_top_level_s_look_keys_the_look_leaves_unset() {
+        let text = "version = 1\nfont-name = mono\npalette = dusk\nfont-size = 9\nmouse = on\n[look small]\nfont-size = 8\n";
+        assert_eq!(
+            section(text, "small").unwrap(),
+            "version = 1\n[look small]\nfont-size = 8\npalette = dusk\nfont-name = mono\n"
+        );
+        assert_eq!(
+            section(text, "default").unwrap(),
+            "version = 1\n[look default]\npalette = dusk\nfont-name = mono\nfont-size = 9\n"
+        );
+        assert_eq!(
+            section(text, "vt-console").unwrap(),
+            "version = 1\n[look vt-console]\npalette = dusk\nfont-size = 9\n"
         );
     }
 
