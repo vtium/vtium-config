@@ -34,7 +34,7 @@ Each section below names a family of tasks, which matches a folder of acceptance
 
 ## Fonts and looks
 
-[Fonts and looks](fonts-and-looks.md) holds the task that crosses both families, in which a person names a font and the console draws it. It sets what each screen of a font and a look shows and what waits behind More, and how vtium-config resolves a font's name. It also maps each finding of the maintainer's walk of 2026-12-17 to its change, and asks the open questions.
+[Fonts and looks](fonts-and-looks.md) holds the task that crosses both families, in which a person names a font and the console draws it. It sets what each screen of a font and a look shows and what waits behind More, and how vtium-config resolves a font's name. It also maps each finding of the maintainer's walk of 2026-12-17 to its change, and records the maintainer's decisions.
 
 ## Build order
 
@@ -64,7 +64,7 @@ The code cards below build the spec, in this order. Each card fits one agent. It
 
 Cards 1 to 3 rewrite some of the same cases, so they run one after another, and card 4 can run beside them. Card 5 comes before cards 6 to 8 and 16, and card 6 before cards 7 and 8. Two cards in one wave never rewrite the same case.
 
-The cards for [Fonts and looks](fonts-and-looks.md) come after the maintainer approves that page, and take their numbers then. They also rewrite the tasks that the page lists under [What changes on the other family pages](fonts-and-looks.md#what-changes-on-the-other-family-pages).
+The maintainer approved [Fonts and looks](fonts-and-looks.md) and took its decisions on 2026-12-17. Its cards come next, numbered from 22. They also rewrite the tasks that the page lists under [What changes on the other family pages](fonts-and-looks.md#what-changes-on-the-other-family-pages).
 
 ## References
 

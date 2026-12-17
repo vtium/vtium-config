@@ -132,6 +132,8 @@ The spec pages are the home of these rules (the maintainer, 2026-12-16). The rec
 - ADR-1403 D7, "A complete path can be previewed first": a route whose trial needs a font, a font set or a color scheme that is not installed offers Save first (rule 4).
 - ADR-1205 D4 and its notes: apply writes nothing under /etc for a preview, and a kept route draws only what is installed (rule 4).
 - ADR-1401 D12, the control socket's table: `preview` names the session that asked, as `preview HEAD CONSOLE`, and vtium answers `error no-session` when no such session runs and `error closes-policy` for a preview that closes the policy (rule 4).
+- ADR-1401 D12, "An install onto a running vtium … runs the trial": when vtium-config runs on no console of the running vtium, Save installs with no trial, and the next login on a VT takes the change ([Fonts and looks](fonts-and-looks.md#decisions), decision 2).
+- ADR-1205 D2 and D4, ADR-1201 D3's views table, ADR-1403's status line and its note of 2026-11-28, and ADR-1407's options table, as the decisions of [Fonts and looks](fonts-and-looks.md#decisions) name them (rule 20).
 
 ## What changes in the cases
 
