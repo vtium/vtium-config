@@ -380,12 +380,13 @@ impl Save {
         let lines = self.lines();
         // the done screen's message lines run as long as the path they
         // name, so they wrap between words to show all of it; what the
-        // save printed stays one line to a line; the trial's sentences
-        // wrap as they do
+        // save printed stays one line to a line; the trial's and the
+        // restart question's sentences wrap as they do, so each ends with
+        // its last word (every-screen.md rule 16)
         let lines = match self.screen {
             Screen::Done(_) => wrapped_above_output(lines, width),
-            Screen::Trial(_) => wrapped(lines, width),
-            _ => lines,
+            Screen::Trial(_) | Screen::Restart(_) => wrapped(lines, width),
+            Screen::Review(_) => lines,
         };
         let top = self.top.min(lines.len().saturating_sub(1));
         for (y, (text, role)) in lines
