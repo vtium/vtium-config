@@ -50,6 +50,16 @@ pub fn saved(n: usize, target: &Path) -> String {
     format!("Saved {target}: {changes}. History keeps the old file. [F1] More")
 }
 
+/// The message row's line when the installed `target` changed on disk
+/// after Save's review showed it, so Save installed nothing, and the
+/// review opens again against the file on disk.
+pub fn changed_on_disk(target: &Path) -> String {
+    let target = shown(target);
+    format!(
+        "Nothing saved: {target} changed after the review. The review now shows what Save installs over it."
+    )
+}
+
 /// The done line after a save of `n` changes to `target` that replaced
 /// no file, such as a save with nothing changed, which writes the same
 /// vtium.conf again. F1 opens everything the save printed.

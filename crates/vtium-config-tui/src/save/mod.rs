@@ -10,7 +10,9 @@
 //! refuses the file. Where the installed file changed on disk while the
 //! person worked, Save asks nothing about it: the review counts against
 //! the file on disk, and the save installs what vtium-config shows in its
-//! place. History keeps the file the save replaces.
+//! place. History keeps the file the save replaces. Where the file on
+//! disk changes again after the review showed it, the save installs
+//! nothing, and the review opens again over what Save installs now.
 //!
 //! Saving the system's file asks first, before sudo, whether to restart
 //! vtium so that the new file applies now ([`restart`]), and the answer
@@ -182,6 +184,19 @@ pub enum Step {
     /// Nothing is installed yet: sudo needs the password, so the loop
     /// steps aside and runs the step again on the terminal it hands back.
     Password,
+    /// Nothing is installed: what the review showed changed before the
+    /// step wrote it, so the review opens again over what Save installs
+    /// now.
+    Changed(Changed),
+}
+
+/// What changed after Save's review showed it, so that the privileged
+/// step installed nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Changed {
+    /// The installed vtium.conf, or the batch file, changed on disk: before
+    /// the step ran, or while `apply` ran its trial.
+    Disk,
 }
 
 /// Save's sheet: the screen it shows, what is installed as Save read it,
@@ -520,6 +535,10 @@ fn saved(
             ask_restart(question, shared, nav);
             return Vec::new();
         }
+        Ok(Saved {
+            step: Step::Changed(changed),
+            ..
+        }) => return review_again(changed, shared, nav),
         // the loop steps aside for the password, so a step that still
         // needs it had no terminal to ask on
         Ok(Saved {
@@ -563,7 +582,7 @@ fn saved(
             let (outcome, unrecorded) = match saved.step {
                 Step::Done(outcome) => (outcome, None),
                 Step::Unrecorded { outcome, why } => (outcome, Some(why)),
-                Step::Asks(_) | Step::Password => (None, None),
+                Step::Asks(_) | Step::Password | Step::Changed(_) => (None, None),
             };
             let (line, first) = if scratch {
                 (
@@ -627,6 +646,26 @@ fn saved(
     effects
 }
 
+/// The step installed nothing, because `changed` changed after the review
+/// showed it: Save's sheet closes, the message row says why, and the loop
+/// reads the installed file again for a new review, which shows what Save
+/// installs now.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 3: Save
+///   writes what vtium-config shows, and asks nothing about the file on
+///   disk.
+fn review_again(changed: Changed, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
+    while matches!(nav.sheets().last(), Some(Sheet::Save(_))) {
+        nav.close_sheet();
+    }
+    let line = match changed {
+        Changed::Disk => words::changed_on_disk(&shared.installs.target),
+    };
+    shared.say(line);
+    vec![Effect::Desk(Op::Prepare)]
+}
+
 /// The restart question, on Save's sheet in place of the review it was
 /// saved from: nothing is saved until the person answers.
 fn ask_restart(question: Question, shared: &mut Shared, nav: &mut Nav) {
@@ -688,8 +727,14 @@ fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
         &shared.document().content().clone(),
         installed.text.as_deref(),
     );
-    if matches!(disk, Disk::Taken | Disk::Changed(_)) {
-        let _ = shared.change(versions::overwrite::overwrite(installed.text.as_deref()));
+    // a base that cannot be recorded leaves the review closed, and the
+    // message row says why, since the save would count against the old one
+    if matches!(disk, Disk::Taken | Disk::Changed(_))
+        && shared
+            .change(versions::overwrite::overwrite(installed.text.as_deref()))
+            .is_err()
+    {
+        return;
     }
     let screen = reviewed(shared);
     let target = shared.installs.target.clone();
