@@ -34,6 +34,8 @@ pub enum Command {
     Set,
     Revert,
     New,
+    Undo,
+    Redo,
     Rule,
     Head,
     Route,
@@ -69,7 +71,7 @@ impl Command {
     /// `update` comes last: the old TUI's screen for a terminal that is too
     /// small lists the commands in this order, as far as its rows reach,
     /// and its snapshots stay as they are until the rebuilt TUI replaces it.
-    pub const ALL: [Command; 36] = [
+    pub const ALL: [Command; 38] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -77,6 +79,8 @@ impl Command {
         Command::Set,
         Command::Revert,
         Command::New,
+        Command::Undo,
+        Command::Redo,
         Command::Rule,
         Command::Head,
         Command::Route,
@@ -119,6 +123,8 @@ impl Command {
             Command::Set => "set",
             Command::Revert => "revert",
             Command::New => "new",
+            Command::Undo => "undo",
+            Command::Redo => "redo",
             Command::Rule => "rule",
             Command::Head => "display-group",
             Command::Route => "route",
@@ -167,6 +173,8 @@ impl Command {
                 | Command::Set
                 | Command::Revert
                 | Command::New
+                | Command::Undo
+                | Command::Redo
                 | Command::Rule
                 | Command::Head
                 | Command::Route

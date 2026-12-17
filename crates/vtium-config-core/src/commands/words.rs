@@ -38,7 +38,7 @@ pub fn unknown_sources(why: &str) -> String {
 }
 
 /// `check`'s usage error.
-pub const CHECK_TAKES: &str = "check requires one file";
+pub const CHECK_TAKES: &str = "check requires one file, or --fix alone";
 
 /// Why `check` reads nothing: there is no file `file`.
 pub fn no_such_file(file: &str) -> String {

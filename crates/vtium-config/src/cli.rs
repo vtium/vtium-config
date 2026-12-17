@@ -537,8 +537,36 @@ impl Drop for TryLine<'_> {
 }
 
 impl Cli<'_> {
+    /// Runs `command` with its arguments `rest`, and records the change it
+    /// made to the current draft as one undo step, where it changes the
+    /// draft ([`vtium_config_core::document::command_step`]).
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every change to the draft is a step that `vtium-config undo` takes back.
+    fn command(self, command: Command, rest: &[String]) -> u8 {
+        let paths = self.o.paths();
+        let session = vtium_config_core::store::Store::system()
+            .ok()
+            .filter(|_| makes_steps(command))
+            .map(|store| vtium_config_core::drafts::Session {
+                store,
+                paths: &paths,
+            });
+        let before = session.as_ref().map(|s| {
+            vtium_config_core::document::command_step::Before::read(s, installs(command, rest))
+        });
+        let status = self.run(command, rest);
+        if let (Some(session), Some(before)) = (&session, before) {
+            let words: Vec<String> = std::iter::once(command.name().to_owned())
+                .chain(rest.iter().cloned())
+                .collect();
+            before.record(session, status, &words);
+        }
+        status
+    }
+
     /// Runs `command` with its arguments `rest`.
-    fn command(mut self, command: Command, rest: &[String]) -> u8 {
+    fn run(mut self, command: Command, rest: &[String]) -> u8 {
         let o = self.o;
         match command {
             Command::Fonts => crate::commands::fonts(rest, &o.paths(), self.out, self.err),
@@ -615,6 +643,32 @@ impl Cli<'_> {
             _ => self.usage(words::WORKS_ON_DRAFT),
         }
     }
+}
+
+/// Whether a run of `command` can change the current draft as a step of
+/// its own. The TUI records its own steps, `undo` and `redo` move along
+/// them, `draft` changes which draft is current, and the rest change no
+/// draft or run as root.
+fn makes_steps(command: Command) -> bool {
+    !matches!(
+        command,
+        Command::Tui
+            | Command::Undo
+            | Command::Redo
+            | Command::Draft
+            | Command::Apply
+            | Command::ActivateShipped
+            | Command::Completion
+            | Command::Complete
+            | Command::Report
+    )
+}
+
+/// Whether a run of `command` with `rest` installs the current draft once
+/// it has changed it, which ends the draft's undo steps: `install`, and a
+/// command given `--install` or `--apply`.
+fn installs(command: Command, rest: &[String]) -> bool {
+    command == Command::Install || rest.iter().any(|w| w == "--install" || w == "--apply")
 }
 
 /// Writes the usage error `why` on `err`, with the line that points at

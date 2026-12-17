@@ -27,6 +27,8 @@ pub fn runs(id: &str) -> Option<Command> {
         "set" => Command::Set,
         "revert" => Command::Revert,
         "new" => Command::New,
+        "undo" => Command::Undo,
+        "redo" => Command::Redo,
         "rule.add" | "rule.set" | "rule.move" | "rule.rm" => Command::Rule,
         "display-group.add" | "display-group.set" | "display-group.rm" | "display-group.active" => {
             Command::Head

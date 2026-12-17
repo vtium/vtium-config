@@ -176,6 +176,12 @@ pub const DRAFT_FORMS: &str =
 /// `history`'s usage error.
 pub const HISTORY_TAKES: &str = "history takes no arguments";
 
+/// `undo`'s usage error.
+pub const UNDO_TAKES: &str = "undo takes no arguments";
+
+/// `redo`'s usage error.
+pub const REDO_TAKES: &str = "redo takes no arguments";
+
 /// `restore`'s usage error.
 pub const RESTORE_TAKES: &str = "restore takes at most one number";
 

@@ -14,6 +14,7 @@
 
 pub(crate) mod live;
 mod restore;
+mod undo;
 pub mod words;
 
 use std::collections::BTreeMap;
@@ -264,6 +265,8 @@ impl Command<'_, '_> {
             "get" => self.get(words),
             "set" => self.set(words),
             "revert" | "new" => self.reset(command, words),
+            "undo" => self.step(undo::Way::Undo, words),
+            "redo" => self.step(undo::Way::Redo, words),
             "rule" => self.rule(words),
             DISPLAY_GROUP => self.head(words),
             "route" => self.route(words),
