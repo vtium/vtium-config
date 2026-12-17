@@ -604,7 +604,8 @@ impl Content {
     fn edit(&mut self, edit: &Edit, installed: &Installed) -> Result<(), String> {
         match edit {
             Edit::Conf(edits) => {
-                let text = conf::apply_all(&self.text, edits).map_err(|f| f.text().to_owned())?;
+                let text = conf::apply_all_on(&self.text, edits, self.base.text.as_deref())
+                    .map_err(|f| f.text().to_owned())?;
                 self.text = loaded::restore(text, edits, installed.text.as_deref());
             }
             Edit::Text(text) => self.text.clone_from(text),

@@ -1533,9 +1533,10 @@ impl Command<'_, '_> {
     }
 
     /// The copy of the built-in look `name` that a change to it goes into,
-    /// with the edits that make it, from the current draft: the first of
-    /// `name-2`, `name-3` and on that no look has. `None` for a look the
-    /// person wrote.
+    /// with the edits that make it, from the current draft, as the TUI's
+    /// card and a font pick find it ([`crate::look::copy_for`]): the copy a
+    /// change made in this draft, or the first of `name-2`, `name-3` and on
+    /// that no look has. `None` for a look the person wrote.
     ///
     /// References:
     /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 10: the first change to a built-in look copies it under a name of the person's own.
@@ -1546,13 +1547,13 @@ impl Command<'_, '_> {
         if crate::look::builtin(name).is_none() {
             return Ok(None);
         }
-        let (_, text) = self.session.current()?;
-        let copy = crate::look::free(&text, name);
-        let made = crate::look::copy(&text, name, &copy).map_err(Fail::Check)?;
-        match made.change.edit {
-            crate::document::Edit::Conf(edits) => Ok(Some((copy, edits))),
-            _ => Ok(None),
-        }
+        let document = crate::document::OnDisk::open(self.session)?;
+        crate::look::copy_for(
+            document.text(),
+            document.content().base.text.as_deref(),
+            name,
+        )
+        .map_err(Fail::Check)
     }
 
     /// Refuses the `--frit` of `args` for the look `look` where it names no

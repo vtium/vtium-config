@@ -1198,6 +1198,35 @@ fn the_look_commands_refuse_a_font_that_this_machine_does_not_have() {
     }
 }
 
+// A change to a built-in look goes into a copy of the person's own, once
+// in a draft: a second `look set default` edits the same copy, as the
+// look's card in the TUI does.
+#[test]
+fn look_set_on_a_built_in_look_edits_one_copy_per_draft() {
+    let f = fixture("look-set-built-in");
+    f.desk();
+    for args in [
+        &["look", "set", "default", "--size", "14"][..],
+        &["look", "set", "default", "--palette", "nord"],
+    ] {
+        let set = f.run(args);
+        assert_eq!(set.status, 0, "{args:?}: {}", set.err);
+        assert!(
+            set.out
+                .contains(&vtium_config_core::fontpick::words::built_in_copied(
+                    "default",
+                    "default-2"
+                )),
+            "{args:?}: {}",
+            set.out
+        );
+    }
+    let draft = f.draft();
+    assert!(draft.contains("[look default-2]"), "{draft}");
+    assert!(!draft.contains("[look default-3]"), "{draft}");
+    assert!(!draft.contains("[look default]"), "{draft}");
+}
+
 #[test]
 fn a_look_in_use_is_kept_unless_forced_to_the_default() {
     let f = fixture("look-rm");

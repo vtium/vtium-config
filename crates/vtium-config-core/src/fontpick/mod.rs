@@ -15,7 +15,8 @@
 //!   made, beside it, so the person's own activations stay. So does a
 //!   font set that a pick made for the old font, once nothing uses it.
 //! - A built-in look is copied under a name of the person's own first,
-//!   and the change goes into the copy.
+//!   once in a draft, and the change goes into the copy
+//!   ([`crate::look::copy_for`]).
 //!
 //! The TUI's font picker and `vtium-config look set --font` run this same
 //! code ([`Picker::pick`]), so both say the same words and write the same
@@ -147,17 +148,17 @@ impl Picker<'_> {
         let changes = &self.document.content().active;
         let mut conf: Vec<ConfEdit> = Vec::new();
         let mut said: Vec<String> = Vec::new();
-        let target = match crate::look::look(text, look) {
-            Some(l) if l.builtin.is_some() => {
-                let copy = crate::look::free(text, look);
-                if let Edit::Conf(edits) = crate::look::copy(text, look, &copy)?.change.edit {
-                    conf.extend(edits);
-                }
+        if crate::look::look(text, look).is_none() {
+            return Err(crate::look::words::no_such_look(look));
+        }
+        let base = self.document.content().base.text.as_deref();
+        let target = match crate::look::copy_for(text, base, look)? {
+            Some((copy, edits)) => {
+                conf.extend(edits);
                 said.push(words::built_in_copied(look, &copy));
                 copy
             }
-            Some(_) => look.to_owned(),
-            None => return Err(crate::look::words::no_such_look(look)),
+            None => look.to_owned(),
         };
         let picked = self.pick_files(family);
         let states: Vec<(PathBuf, State)> = picked

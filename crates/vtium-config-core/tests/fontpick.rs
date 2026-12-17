@@ -487,6 +487,24 @@ fn a_pick_for_a_built_in_look_copies_it_first() {
     assert!(!after.text.contains("[look default]"), "{}", after.text);
     // the old font of My-Look is no business of a change to another look
     assert!(after.font_sets.kept.contains_key("old-set"));
+    // a second pick for the built-in look in the same draft goes into the
+    // same copy
+    let second = Document::new("test", after, document.installed().clone());
+    let made = t.with(&second, |p| {
+        p.pick("default", &family(p, "Plain"), None)
+            .unwrap_or_else(|e| panic!("{e}"))
+    });
+    let again = second
+        .content()
+        .edited(&made.change.edit, second.installed())
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(!again.text.contains("[look default-3]"), "{}", again.text);
+    assert!(
+        made.said
+            .contains(&fontpick::words::built_in_copied("default", "default-2")),
+        "{}",
+        made.said
+    );
 }
 
 // A font in the person's home folder is not picked, and the refusal says
