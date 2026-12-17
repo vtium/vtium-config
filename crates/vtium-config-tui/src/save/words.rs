@@ -33,8 +33,8 @@ pub fn at_start(key: &str) -> String {
 /// vtium.conf's old section names and keys, as the message line names it.
 pub const RESPELLED: &str = "the new names of old sections and keys";
 
-/// `n` changes, as the review's title row counts them.
-pub fn changes(n: usize) -> String {
+/// `n` changes, as the done lines count them.
+fn changes(n: usize) -> String {
     match n {
         1 => "1 change".to_owned(),
         n => format!("{n} changes"),

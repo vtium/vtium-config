@@ -110,7 +110,8 @@ fn ctrl_s_reads_the_installed_file_again_then_opens_the_review() {
             let screen = text(&app);
             assert!(screen.contains("Save to /etc/vtium/vtium.conf"), "{screen}");
             // the change in words; its line of vtium.conf waits behind [w]
-            assert!(screen.contains("What saving changes:"), "{screen}");
+            let heading = vtium_config_tui::save::words::CHANGES_HEADING;
+            assert!(screen.contains(heading), "{screen}");
             assert!(screen.contains(" uses "), "{screen}");
             assert!(screen.contains(" at 11 pt."), "{screen}");
             assert!(!screen.contains("+font-size = 11"), "{screen}");
