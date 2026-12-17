@@ -490,6 +490,29 @@ fn ctrl_c_while_the_banner_asks_stops_and_keeps_the_change() {
     assert_eq!(look_of(&app, "desk").as_deref(), Some("evening"));
 }
 
+// Ctrl+C while the trial's query waits for its answer waits up to a second
+// for that answer, and an answer that says the trial went back takes
+// nothing back: leaving stops Use, and the draft keeps the change.
+//
+// References:
+// - The UI spec's rules on every screen, rule 10: Ctrl+C stops vtium-config at once, and the draft keeps the change the trial's request made, whatever the person answers.
+#[test]
+fn a_late_answer_while_leaving_leaves_the_change_in_the_draft() {
+    let mut app = live(Machine::Map, MAP);
+    with_evening(&mut app);
+    common::use_look(&mut app);
+    outcome(&mut app, "running", "evening");
+    assert!(matches!(
+        app.event(Event::Timeout).as_slice(),
+        [Effect::Write(_)]
+    ));
+    assert!(app.awaiting(), "the trial's query waits for its answer");
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Wait(WAIT)]);
+    reply(&mut app, Reply::Font("trial:reverted:evening".into()));
+    assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(130)]);
+    assert_eq!(look_of(&app, "desk").as_deref(), Some("evening"));
+}
+
 // Leaving gives the console nothing back: a look kept in vtium's banner
 // stays in that session until the person logs out.
 //

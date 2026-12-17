@@ -22,12 +22,15 @@ use vtium_config_core::ui::{Console, Effect, Live, Shared};
 use super::{State, WAIT, follow, words};
 
 /// Leaves with `status`: at once where no reply is due, and otherwise once
-/// the replies due have come, or once the wait ends.
+/// the replies due have come, or once the wait ends. Leaving stops Use
+/// first, so a trial's outcome that comes while the TUI waits takes
+/// nothing back: the draft keeps Use's change.
 pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> {
     if state.leaving.is_some() {
         return Vec::new();
     }
     state.leaving = Some(status);
+    state.trying = None;
     if shared.askers.awaiting() {
         vec![Effect::Wait(WAIT)]
     } else {
