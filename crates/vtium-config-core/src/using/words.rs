@@ -176,7 +176,7 @@ pub fn fonts_not_active(look: &str, n: usize) -> Message {
     Message {
         line,
         more: Some(format!(
-            "Use draws the look {look} only with fonts that the saved configuration activates. [f] Fix activates the fonts in the draft. Then [Ctrl+S] Save makes the fonts active on the console."
+            "Use draws the look {look} only with fonts that are active, on the console or in the draft. [f] Fix activates the fonts in the draft, and then [u] uses the look. [Ctrl+S] Save makes the fonts active at every login."
         )),
     }
 }
