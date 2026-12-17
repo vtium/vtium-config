@@ -7,8 +7,7 @@
 //!
 //! [`Machine`] is the seam. [`System`] is this machine: sysfs and udev's
 //! database for the devices, and `vtium-config apply` through sudo for the
-//! font, for Save ([`crate::save::privileged`]) and for Use's grant
-//! ([`super::grant`]). It also runs the
+//! font and for Save ([`crate::save::privileged`]). It also runs the
 //! person's editor for Edit as text ([`crate::editor`]). [`Nowhere`]
 //! reads, installs and edits nothing, for a loop that has no machine
 //! to act on.
