@@ -130,15 +130,149 @@ pub fn resource_changed(verb: &str, path: &str) -> String {
     format!("{verb} {path}")
 }
 
-/// The same for the font at `path`, which the draft installs as a system
-/// font.
-pub fn system_font(path: &str) -> String {
-    format!("install {path} as a system font")
-}
-
 /// The name of a step that a command made where vtium-config cannot name
 /// what changed: the command, `command`, as it was typed after
 /// vtium-config.
 pub fn command_change(command: &str) -> String {
     format!("vtium-config {command}")
+}
+
+/// Save's review and the question before quitting, a line of what saving
+/// changes: the look `look` draws the font `font` at `size` points.
+pub fn look_uses_at(look: &str, font: &str, size: &str) -> String {
+    format!("The look {look} uses {font} at {size} pt.")
+}
+
+/// The same for a look whose size neither it nor vtium.conf sets.
+pub fn look_uses(look: &str, font: &str) -> String {
+    format!("The look {look} uses {font}.")
+}
+
+/// The same for a look whose font neither it nor vtium.conf names, drawn
+/// at `size` points.
+pub fn look_at(look: &str, size: &str) -> String {
+    format!("The look {look} draws its font at {size} pt.")
+}
+
+/// The same for a new look that sets nothing of its own.
+pub fn look_new(look: &str) -> String {
+    format!("The look {look} is new.")
+}
+
+/// The same for the look `look`, which the change removes.
+pub fn look_removed(look: &str) -> String {
+    format!("The look {look} is removed.")
+}
+
+/// The same for the look `look`, which draws with the color scheme
+/// `scheme`.
+pub fn look_scheme(look: &str, scheme: &str) -> String {
+    format!("The look {look} uses the color scheme {scheme}.")
+}
+
+/// The same for another key `key` of the look `look`, set to `value`.
+pub fn look_sets(look: &str, key: &str, value: &str) -> String {
+    format!("The look {look} sets {key} to {value}.")
+}
+
+/// The same for a key `key` that the look `look` no longer sets.
+pub fn look_unsets(look: &str, key: &str) -> String {
+    format!("The look {look} no longer sets {key}.")
+}
+
+/// The same for the display group `group`, which now uses the look
+/// `look`.
+pub fn group_uses(group: &str, look: &str) -> String {
+    format!("Display group {group} uses {look}.")
+}
+
+/// The same for the display group `group`, which the change adds.
+pub fn group_new(group: &str) -> String {
+    format!("Display group {group} is new.")
+}
+
+/// The same for the display group `group`, which the change removes.
+pub fn group_removed(group: &str) -> String {
+    format!("Display group {group} is removed.")
+}
+
+/// The same for another key `key` of the display group `group`, set to
+/// `value`.
+pub fn group_sets(group: &str, key: &str, value: &str) -> String {
+    format!("Display group {group} sets {key} to {value}.")
+}
+
+/// The same for a key `key` that the display group `group` no longer
+/// sets.
+pub fn group_unsets(group: &str, key: &str) -> String {
+    format!("Display group {group} no longer sets {key}.")
+}
+
+/// The same for the setting `key` at the top of vtium.conf, set to
+/// `value`.
+pub fn setting_is(key: &str, value: &str) -> String {
+    format!("The setting {key} is {value}.")
+}
+
+/// The same for a line `key` at the top of vtium.conf that sets no
+/// value.
+pub fn setting_set(key: &str) -> String {
+    format!("The setting {key} is set.")
+}
+
+/// The same for the setting `key`, which vtium.conf no longer sets.
+pub fn setting_removed(key: &str) -> String {
+    format!("The setting {key} goes back to its default.")
+}
+
+/// The same for a section of another kind, such as `rules`, whose lines
+/// change: Whole file shows them.
+pub fn section_changed(section: &str) -> String {
+    format!("The section [{section}] changes.")
+}
+
+/// Save's review and the question before quitting, the line that counts
+/// the `n` resources of the kind `kind`, such as "font", that saving
+/// activates.
+pub fn activations(n: usize, kind: &str) -> String {
+    match n {
+        1 => format!("1 {kind} activation"),
+        n => format!("{n} {kind} activations"),
+    }
+}
+
+/// The same for the `n` resources of the kind `kind` that saving
+/// deactivates.
+pub fn deactivations(n: usize, kind: &str) -> String {
+    match n {
+        1 => format!("1 {kind} deactivation"),
+        n => format!("{n} {kind} deactivations"),
+    }
+}
+
+/// Save's review and the question before quitting, the part of the line
+/// that counts the files Save installs: the `n` font sets it adds,
+/// replaces or removes.
+pub fn font_sets(n: usize) -> String {
+    match n {
+        1 => "1 font set".to_owned(),
+        n => format!("{n} font sets"),
+    }
+}
+
+/// The same for the `n` color schemes.
+pub fn schemes(n: usize) -> String {
+    match n {
+        1 => "1 color scheme".to_owned(),
+        n => format!("{n} color schemes"),
+    }
+}
+
+/// The same for the `n` fonts of the person's own that Save installs for
+/// everyone.
+pub fn system_fonts(n: usize) -> String {
+    match n {
+        1 => "1 font installed for everyone".to_owned(),
+        n => format!("{n} fonts installed for everyone"),
+    }
 }
