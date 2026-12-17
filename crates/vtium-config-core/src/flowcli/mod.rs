@@ -821,7 +821,7 @@ impl Command<'_, '_> {
                 .map_err(Fail::Usage)?;
                 let added = route::add(&flow, &doc, &new, None).map_err(Fail::Check)?;
                 if sub == "use" {
-                    return self.route_use(&name, &text, &added);
+                    return self.route_use(&name, &text, (&doc, &new), &added);
                 }
                 self.route_write(&args, &name, &text, &added.edits, &added.said)
             }
@@ -903,17 +903,28 @@ impl Command<'_, '_> {
 
     /// `route use`: asks root, through sudo, to try the draft `name`, which
     /// is `text`, with the route `added` on the running vtium, as `p` on
-    /// the Flow tab asks, and shows each line `apply` prints. When `k`
-    /// keeps the route on the console, writes the draft with it, as `route
-    /// add` writes it. A route the draft holds already is not tried, and
-    /// a trial that ends without `k` writes nothing and exits 1.
+    /// the Flow tab asks, and shows each line `apply` prints. `tried` is
+    /// the draft's routes before the trial and the route `new` that
+    /// `added` adds. When `k` keeps the route on the console, reads the
+    /// draft again, since the person may have changed it while the trial
+    /// ran, and writes it with the route added, as `route add` writes it
+    /// ([`route::add_after_trial`]). Where the route's own sections
+    /// changed meanwhile, says so, writes nothing and exits 1. A route the
+    /// draft holds already is not tried, and a trial that ends without
+    /// `k` writes nothing and exits 1.
     ///
     /// References:
     /// - The UI spec's rules on every screen, rule 4: a route reaches other
     ///   display groups, so its trial goes through sudo.
     /// - The UI spec's rules on every screen, rule 5: the client makes the
     ///   change, and vtium's preview always goes back (ADR-1401 D12).
-    fn route_use(&mut self, name: &str, text: &str, added: &route::Addition) -> Result<(), Fail> {
+    fn route_use(
+        &mut self,
+        name: &str,
+        text: &str,
+        (before, new): (&route::paths::Doc, &route::paths::Path),
+        added: &route::Addition,
+    ) -> Result<(), Fail> {
         if added.added.is_none() {
             return Err(Fail::Check(added.said.clone()));
         }
@@ -933,8 +944,16 @@ impl Command<'_, '_> {
         let said = ran.map_err(|e| Fail::Privilege(e.to_string()))?.1;
         match crate::apply::preview::Previewed::read(&said) {
             Some(end) if end.kept() => {
+                // the draft as it is now, with what the person changed
+                // while the trial ran
+                let now = self.session.store.read_draft(name)?.unwrap_or_default();
+                let (flow, doc) = self.routes(&now);
+                let again =
+                    route::add_after_trial(before, &flow, &doc, new, added).map_err(Fail::Check)?;
+                let kept = crate::document::conf::apply_all(&now, &again.edits)
+                    .map_err(|f| Fail::Check(f.text().to_owned()))?;
                 self.say(&added.said);
-                self.write(name, text, &tried, false, false)
+                self.write(name, &now, &kept, false, false)
             }
             Some(end) => Err(Fail::Check(end.sentence())),
             None => Err(Fail::Privilege(said.trim_end().to_owned())),

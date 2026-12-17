@@ -302,6 +302,20 @@ pub fn no_route(head: &str) -> String {
     format!("The draft has no route of {group}.")
 }
 
+/// Why `route use` writes nothing once `k` kept its live trial: the
+/// route of `head`, its display group or where its parts go, changed in
+/// the draft while the trial ran. `head` is empty for the roaming inputs
+/// and the route to Nowhere.
+pub fn changed_in_trial(head: &str) -> String {
+    match head {
+        "" => "This route changed in the draft while the live trial ran. vtium-config wrote nothing to the draft.".to_owned(),
+        head => {
+            let group = terminal(head);
+            format!("The route of {group} changed in the draft while the live trial ran. vtium-config wrote nothing to the draft.")
+        }
+    }
+}
+
 /// Why a command refuses the display `name`, which no display connected
 /// now has as its connector or its label.
 pub fn no_display(name: &str) -> String {

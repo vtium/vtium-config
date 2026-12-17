@@ -107,6 +107,70 @@ pub fn add(
     })
 }
 
+/// What adding the route `new` writes into the draft once `k` kept its
+/// live trial, which tried `tried`, the addition of `new` to the draft as
+/// it was before the trial, `before`. The draft is `now` and `flow` after
+/// the trial, and holds any change the person made meanwhile, such as a
+/// label or another route, so the addition is made again on it and keeps
+/// that change. `Err` says, in one sentence, that the route's own
+/// sections changed meanwhile: its display group, or the route that
+/// holds one of its parts. Then nothing is to be written.
+///
+/// `vtium-config route use` runs this once the trial ends with `k`.
+pub fn add_after_trial(
+    before: &Doc,
+    flow: &Flow,
+    now: &Doc,
+    new: &Path,
+    tried: &Addition,
+) -> Result<Addition, String> {
+    let changed = || words::changed_in_trial(&tried.name);
+    let group = match &tried.added {
+        Some(Added::Group(name)) => Some(name),
+        Some(Added::Active | Added::Nothing) => None,
+        None => return Err(changed()),
+    };
+    if group.is_some_and(|name| before.path(name) != now.path(name)) {
+        return Err(changed());
+    }
+    let parts = new.displays.iter().chain(&new.inputs);
+    if parts
+        .into_iter()
+        .any(|sel| goes(before, sel) != goes(now, sel))
+    {
+        return Err(changed());
+    }
+    let mut new = new.clone();
+    if let Some(name) = group {
+        // the trial tried the route under this name, so a default name
+        // stays the one the trial showed
+        new.name = Some(name.clone());
+    }
+    let again = add(flow, now, &new, None)?;
+    if again.added != tried.added {
+        return Err(changed());
+    }
+    Ok(again)
+}
+
+/// Where the part that matches by `sel` goes in `doc`: the display groups
+/// whose routes hold it, and whether it roams, stays off or is set aside.
+fn goes<'a>(doc: &'a Doc, sel: &str) -> (Vec<Option<&'a str>>, bool, bool, bool) {
+    let held = |list: &[String]| list.iter().any(|s| s == sel);
+    let groups = doc
+        .paths
+        .iter()
+        .filter(|p| held(&p.displays) || held(&p.inputs))
+        .map(|p| p.name.as_deref())
+        .collect();
+    (
+        groups,
+        held(&doc.roaming),
+        held(&doc.off),
+        held(&doc.ignored),
+    )
+}
+
 /// What removing the route of the display group `name` does: the edits
 /// that take the display group and its rules out of the configuration,
 /// and the sentence that names the parts that then have no terminal.
@@ -378,6 +442,63 @@ mod tests {
                 "{typed:?}"
             );
         }
+    }
+
+    // once k kept a live trial, the route is added to the draft as it is
+    // after the trial, so a change made meanwhile stays; a change to the
+    // route's own display group or to where its parts go refuses it
+    #[test]
+    fn a_kept_trial_adds_the_route_to_the_draft_as_it_is_after_the_trial() {
+        // the route puts DP-1's label before Spare's, so the edits made
+        // before the trial would write the labels as they were then
+        let before = format!("{TWO}display edid:GSM:0x5b88:RIGHT0001 = Right\n");
+        let (flow, doc) = read(&before);
+        let new = pick(
+            &flow,
+            &doc,
+            Path::default(),
+            &["DP-1".to_owned()],
+            &["Spare".to_owned()],
+        )
+        .unwrap();
+        let tried = add(&flow, &doc, &new, None).unwrap();
+        // a label and a key of another display group changed meanwhile
+        let meanwhile = before
+            .replace("[display-group desk]\n", "[display-group desk]\nvt = 3\n")
+            .replace("= Spare", "= Spare keyboard");
+        let (now_flow, now) = read(&meanwhile);
+        let again = add_after_trial(&doc, &now_flow, &now, &new, &tried).unwrap();
+        assert_eq!(again.added, tried.added);
+        let text = apply_all(&meanwhile, &again.edits).unwrap();
+        for line in [
+            "[display-group display-group-1]\n",
+            "display edid:GSM:0x5b88:RIGHT0001 -> display-group-1\n",
+            "input id:046d:c31d -> display-group-1\n",
+            "[display-group desk]\nvt = 3\n",
+            "display edid:GSM:0x5b88:RIGHT0001 = Right\ninput id:046d:c31d = Spare keyboard\n",
+        ] {
+            assert!(text.contains(line), "{line:?} in {text}");
+        }
+        // a part of the route went to another display group meanwhile
+        let moved = before.replace(
+            "input id:046d:c31c -> desk\n",
+            "input id:046d:c31c -> desk\ninput id:046d:c31d -> desk\n",
+        );
+        let (moved_flow, moved_doc) = read(&moved);
+        assert_eq!(
+            add_after_trial(&doc, &moved_flow, &moved_doc, &new, &tried),
+            Err(words::changed_in_trial("display-group-1"))
+        );
+        // the route's display group came into the draft meanwhile
+        let made = before.replace(
+            "[display-group desk]\n",
+            "[display-group desk]\n[display-group display-group-1]\nvt = 7\n",
+        );
+        let (made_flow, made_doc) = read(&made);
+        assert_eq!(
+            add_after_trial(&doc, &made_flow, &made_doc, &new, &tried),
+            Err(words::changed_in_trial("display-group-1"))
+        );
     }
 
     // the parts a command names are picked as PARTS picks them, and a
