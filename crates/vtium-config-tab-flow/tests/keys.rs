@@ -22,6 +22,7 @@ mod common;
 
 use common::*;
 use vtium_config_core::fixture;
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Op, Request, Shared};
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
 use vtium_config_tab_flow::{FlowTab, Level, words};
@@ -53,7 +54,7 @@ fn tab_on(name: &str, shared: &Shared, node: &str) -> FlowTab {
         ("flow", _) => return t,
         ("flow.detail" | "flow.detail.choices", "workstation") => ("DP-8", words::PARTS),
         ("flow.detail" | "flow.detail.choices", _) => ("Keyboard 07", words::PARTS),
-        ("flow.info", "workstation") => (words::ANY_DISPLAY, words::CONFIGURATION),
+        ("flow.info", "workstation") => (route::words::ANY_DISPLAY, words::CONFIGURATION),
         ("flow.info", _) => ("Mouse 42", words::CONFIGURATION),
         ("flow.others", _) => ("1 other input", words::PARTS),
         _ => panic!("no way to {node}"),
@@ -76,6 +77,8 @@ enum Want {
     Quiet,
     /// This request.
     Request(Request),
+    /// A question whose yes hands back this row.
+    Ask(&'static str),
     /// This effect.
     Effect(Effect),
     /// Nothing returned, and the tab on another node.
@@ -91,6 +94,7 @@ enum Want {
 /// What `commands` are, as a [`Want`] compares them.
 fn got(commands: &[Command], before: &str, after: &str) -> Want {
     match commands {
+        [Command::Request(Request::Ask { then, .. })] => Want::Ask(then.row),
         [Command::Change(Change::Say(_))] => Want::Say,
         [Command::Change(Change::Quiet)] => Want::Quiet,
         [
@@ -134,6 +138,8 @@ fn want(node: &str, row: &str) -> Want {
         // information opens
         ("flow", "enter.view.flow") => Want::Request(Request::Open("flow.info")),
         ("flow", "d.view.flow") => Want::Effect(Effect::Desk(Op::Devices)),
+        // Delete on a part of a path asks before it removes the path
+        ("flow", "delete.view.flow") => Want::Ask("delete.view.flow"),
         (
             "flow",
             "up.view.flow"

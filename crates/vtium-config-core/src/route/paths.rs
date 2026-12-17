@@ -21,10 +21,10 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use vtium_config_core::flow::{Device, Flow, Kind, Rule, RuleState, Special, Target};
+use crate::flow::{Device, Flow, Kind, Rule, RuleState, Special, Target};
 
-use crate::inputs::{Sort, port_words, sort};
-use crate::words;
+use super::devices::{Sort, port_words, sort};
+use super::words;
 
 /// The part All keyboards: every input with keys, written as a rule for
 /// full keyboards and one for the inputs with some keys. Its own word is
@@ -514,9 +514,9 @@ pub fn read(flow: &Flow) -> Doc {
 pub fn is_default(doc: &Doc) -> bool {
     static SHIPPED: OnceLock<Doc> = OnceLock::new();
     let shipped = SHIPPED.get_or_init(|| {
-        read(&vtium_config_core::flowmodel::build(
-            vtium_config_core::drafts::EXAMPLE,
-            &vtium_config_core::flowmodel::Present::default(),
+        read(&crate::flowmodel::build(
+            crate::drafts::EXAMPLE,
+            &crate::flowmodel::Present::default(),
             None,
         ))
     });
@@ -713,7 +713,7 @@ pub fn title(flow: &Flow, kind: Kind, selector: &str) -> (String, String) {
             let mut on = flow
                 .devices(kind)
                 .iter()
-                .filter(|d| d.found && crate::parts::matches(d, selector));
+                .filter(|d| d.found && super::devices::matches(d, selector));
             match (dev.or_else(|| on.next()), on.next()) {
                 (Some(d), None) => (d.name.clone(), selector.to_owned()),
                 _ => (selector.to_owned(), String::new()),
@@ -801,7 +801,7 @@ pub fn sort_of(flow: &Flow, piece: &Piece) -> Sort {
 #[expect(clippy::indexing_slicing, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
-    use vtium_config_core::flowmodel::{Present, build};
+    use crate::flowmodel::{Present, build};
 
     #[test]
     fn the_keyboard_and_pointer_classes_read_back_as_one_part_each() {
@@ -818,11 +818,7 @@ mod tests {
 
     #[test]
     fn the_shipped_example_is_the_built_in_default() {
-        let flow = build(
-            vtium_config_core::drafts::EXAMPLE,
-            &Present::default(),
-            None,
-        );
+        let flow = build(crate::drafts::EXAMPLE, &Present::default(), None);
         assert!(is_default(&read(&flow)));
     }
 

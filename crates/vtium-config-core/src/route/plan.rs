@@ -20,11 +20,11 @@
 //! - ADR-1204 D16: a path may also name a built-in look, which needs no
 //!   section, so the Flow tab writes no section for it either.
 
-use vtium_config_core::document::ConfEdit;
-use vtium_config_core::flow::{Flow, Kind, Rule, Special, Target};
+use crate::document::ConfEdit;
+use crate::flow::{Flow, Kind, Rule, Special, Target};
 
-use crate::paths::{self, Doc, Path, Piece, expand};
-use crate::words;
+use super::paths::{self, Doc, Path, Piece, expand};
+use super::words;
 
 /// The terminal settings a path writes as its head's keys: how many
 /// consoles, the login, what happens when its screen is unplugged,
@@ -252,7 +252,7 @@ pub fn check_add(flow: &Flow, doc: &Doc, new: &Path) -> Result<Adding, String> {
         if let Some((p, vt)) = clash {
             return Some(words::display_taken(&title, &name(p), vt).0);
         }
-        (!new.none && doc.off.iter().any(|x| x == d)).then(|| super::words::display_off(&title))
+        (!new.none && doc.off.iter().any(|x| x == d)).then(|| words::display_off(&title))
     };
     if new.none {
         if let Some(why) = new.displays.iter().find_map(|d| taken(d)) {
@@ -265,7 +265,7 @@ pub fn check_add(flow: &Flow, doc: &Doc, new: &Path) -> Result<Adding, String> {
     if let Some(n) = &new.name
         && !valid_name(n)
     {
-        return Err(super::words::name_invalid(n));
+        return Err(words::name_invalid(n));
     }
     let set = |v: &[String]| {
         let mut v = v.to_vec();
@@ -286,13 +286,13 @@ pub fn check_add(flow: &Flow, doc: &Doc, new: &Path) -> Result<Adding, String> {
         return if held.look == new.look {
             Ok(Adding::Same(name(held)))
         } else {
-            Err(super::words::path_other_look(&name(held)))
+            Err(words::path_other_look(&name(held)))
         };
     }
     if let Some(n) = &new.name
         && doc.path(n).is_some()
     {
-        return Err(super::words::name_taken(n));
+        return Err(words::name_taken(n));
     }
     if let Some(why) = new.displays.iter().find_map(|d| taken(d)) {
         return Err(why);
@@ -362,10 +362,10 @@ pub fn check_login(typed: &str) -> Result<String, String> {
     use std::os::unix::fs::PermissionsExt;
     let command = typed.trim();
     let Some(program) = command.split([' ', '\t']).next().filter(|p| !p.is_empty()) else {
-        return Err(super::words::LOGIN_EMPTY.to_owned());
+        return Err(words::LOGIN_EMPTY.to_owned());
     };
     if command.contains('#') {
-        return Err(super::words::LOGIN_HASH.to_owned());
+        return Err(words::LOGIN_HASH.to_owned());
     }
     // vtium replaces a word written `$NAME` with that variable of the
     // console's environment, which vtium-config cannot see, and `$$`
@@ -374,12 +374,12 @@ pub fn check_login(typed: &str) -> Result<String, String> {
         return Ok(command.to_owned());
     }
     if !program.starts_with('/') {
-        return Err(super::words::login_not_absolute(program));
+        return Err(words::login_not_absolute(program));
     }
     match std::fs::metadata(program) {
-        Err(_) => Err(super::words::login_missing(program)),
+        Err(_) => Err(words::login_missing(program)),
         Ok(m) if !m.is_file() || m.permissions().mode() & 0o111 == 0 => {
-            Err(super::words::login_not_runnable(program))
+            Err(words::login_not_runnable(program))
         }
         Ok(_) => Ok(command.to_owned()),
     }
@@ -731,8 +731,8 @@ pub fn plan_with_rename(flow: &Flow, doc: &Doc, old: &str, new: &str) -> Vec<Con
 #[cfg(test)]
 #[allow(clippy::expect_used, reason = "a test fails by panicking")]
 mod tests {
-    use vtium_config_core::document::conf::apply_all;
-    use vtium_config_core::flowmodel::{Present, build};
+    use crate::document::conf::apply_all;
+    use crate::flowmodel::{Present, build};
 
     use super::*;
 

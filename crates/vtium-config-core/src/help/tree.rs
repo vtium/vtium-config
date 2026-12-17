@@ -31,6 +31,8 @@ pub fn runs(id: &str) -> Option<Command> {
         "display-group.add" | "display-group.set" | "display-group.rm" | "display-group.active" => {
             Command::Head
         }
+        "route.add" | "route.set" | "route.rm" | "route.use" => Command::Route,
+        "label" => Command::Label,
         "look.add" | "look.set" | "look.rm" => Command::Look,
         "draft.list" | "draft.new" | "draft.switch" | "draft.rename" | "draft.rm" => Command::Draft,
         "history" => Command::History,

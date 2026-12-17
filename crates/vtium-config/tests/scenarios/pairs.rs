@@ -225,6 +225,22 @@ const PAIRS: &[Pair] = &[
         ],
         words: &["remove-frit", "a-pair"],
     },
+    // Delete on the Flow tab removes the console's route, its display
+    // group and its rules, as route rm does
+    Pair {
+        row: "delete.view.flow",
+        command: "route.rm",
+        seed: &[],
+        tape: &[
+            Act("Alt+O"),
+            Act("Expect At flow"),
+            Act("Click \"console\""),
+            Act("Delete"),
+            Shows("Remove console?"),
+            Act("y"),
+        ],
+        words: &["route", "rm", "console"],
+    },
     Pair {
         row: "ctrl-s.view",
         command: "install",
@@ -522,8 +538,29 @@ const REFUSED: &[Pair] = &[Pair {
 const SAVE_OVER_DISK: &str = "Save installs what vtium-config shows over a file changed on disk, and no screen offers Update or Revert";
 
 /// The links whose key and command change nothing, each with the reason,
-/// so the store holds nothing to compare.
+/// so the store holds nothing to compare, and the links that this test
+/// cannot play, each with the reason and where they are checked instead.
 const APART: &[(&str, &str, &str)] = &[
+    (
+        "a.view.flow",
+        "route.add",
+        "the pairs' machine has no display or input device for PARTS to offer; route add's test in tests/flow.rs checks the command's change and words",
+    ),
+    (
+        "e.view.flow",
+        "route.set",
+        "the pairs' machine has no display or input device for PARTS to offer; heads-and-rules/change-the-parts-of-a-route runs the key and the command on one machine",
+    ),
+    (
+        "enter.layer.flow-detail",
+        "label",
+        "the pairs' machine has no display or input device to label; heads-and-rules/label-a-keyboard runs the key and the command on one machine",
+    ),
+    (
+        "p.view.flow",
+        "route.use",
+        "the live trial of a route runs on a console through sudo, which the pairs' machine lacks; heads-and-rules/try-a-route-before-adding-it runs the key and the command on the stand-in console",
+    ),
     ("u.layer.save-changed", "update", SAVE_OVER_DISK),
     ("r.layer.save-changed", "revert", SAVE_OVER_DISK),
     (

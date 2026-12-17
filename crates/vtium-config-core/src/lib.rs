@@ -69,6 +69,7 @@ pub mod packages;
 pub mod places;
 pub mod preview;
 pub mod report;
+pub mod route;
 pub mod schemes;
 #[cfg(test)]
 mod scratch;

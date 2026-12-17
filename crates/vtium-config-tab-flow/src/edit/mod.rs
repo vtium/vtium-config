@@ -21,8 +21,14 @@ pub mod labels;
 pub mod makers;
 pub mod new_path;
 pub mod pickers;
-pub mod plan;
 pub mod words;
+
+pub use vtium_config_core::route::plan;
+
+/// The row of Delete on the Flow page, whose action, carrying the route's
+/// place among CONFIGURATION's routes, is also the yes to the question of
+/// removing it.
+pub const REMOVE: &str = "delete.view.flow";
 
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::document::{self, ConfEdit, Edit};

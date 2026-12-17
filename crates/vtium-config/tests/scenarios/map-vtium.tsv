@@ -2465,6 +2465,38 @@ vtium any.problems(undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved
 vtium any.problems(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium any.problems(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium any.problems(undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium any.question.confirm(yes delete.view.flow)	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow)	Esc	vtium flow(DISPLAYS)	
+vtium any.question.confirm(yes delete.view.flow)	Shrink	vtium any.question.confirm(yes delete.view.flow) below 80×25	
+vtium any.question.confirm(yes delete.view.flow)	y	vtium flow(DISPLAY; undo) +unsaved	change
+vtium any.question.confirm(yes delete.view.flow) +unsaved	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
+vtium any.question.confirm(yes delete.view.flow) +unsaved	Shrink	vtium any.question.confirm(yes delete.view.flow) below 80×25 +unsaved	
+vtium any.question.confirm(yes delete.view.flow) +unsaved	y	vtium flow(DISPLAY; undo) +unsaved	change
+vtium any.question.confirm(yes delete.view.flow) below 80×25	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow) below 80×25	Esc	vtium any.too-small	
+vtium any.question.confirm(yes delete.view.flow) below 80×25	Grow	vtium any.question.confirm(yes delete.view.flow)	
+vtium any.question.confirm(yes delete.view.flow) below 80×25	y	vtium any.too-small(undo) +unsaved	change
+vtium any.question.confirm(yes delete.view.flow) below 80×25 +unsaved	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
+vtium any.question.confirm(yes delete.view.flow) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes delete.view.flow) +unsaved	
+vtium any.question.confirm(yes delete.view.flow) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
+vtium any.question.confirm(yes delete.view.flow; undo)	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow; undo)	Esc	vtium flow(DISPLAYS; undo)	
+vtium any.question.confirm(yes delete.view.flow; undo)	Shrink	vtium any.question.confirm(yes delete.view.flow; undo) below 80×25	
+vtium any.question.confirm(yes delete.view.flow; undo)	y	vtium flow(DISPLAY; undo) +unsaved	change
+vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	Esc	vtium flow(DISPLAY; undo) +unsaved	
+vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	Shrink	vtium any.question.confirm(yes delete.view.flow; undo) below 80×25 +unsaved	
+vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	y	vtium flow(DISPLAY; undo) +unsaved	change
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25	Esc	vtium any.too-small(undo)	
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25	Grow	vtium any.question.confirm(yes delete.view.flow; undo)	
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25	y	vtium any.too-small(undo) +unsaved	change
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 130
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	
+vtium any.question.confirm(yes delete.view.flow; undo) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
 vtium any.question.confirm(yes r.view.looks)	Ctrl-C	vtium left	exit 130
 vtium any.question.confirm(yes r.view.looks)	Esc	vtium looks(^Font)	
 vtium any.question.confirm(yes r.view.looks)	Shrink	vtium any.question.confirm(yes r.view.looks) below 80×25	
@@ -4156,6 +4188,7 @@ vtium flow(DISPLAY)	Click tab	vtium looks(Looks)
 vtium flow(DISPLAY)	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAY)	Ctrl-F	vtium any.find	
 vtium flow(DISPLAY)	Ctrl-S	vtium any.save	prepare
+vtium flow(DISPLAY)	Delete	vtium any.question.confirm(yes delete.view.flow)	
 vtium flow(DISPLAY)	Down	vtium flow	
 vtium flow(DISPLAY)	End	vtium flow	
 vtium flow(DISPLAY)	Enter	vtium flow.card(DISPLAY)	
@@ -4192,6 +4225,7 @@ vtium flow(DISPLAY) +unsaved	Click tab	vtium looks(Looks) +unsaved
 vtium flow(DISPLAY) +unsaved	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAY) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium flow(DISPLAY) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
+vtium flow(DISPLAY) +unsaved	Delete	vtium any.question.confirm(yes delete.view.flow) +unsaved	
 vtium flow(DISPLAY) +unsaved	Down	vtium flow +unsaved	
 vtium flow(DISPLAY) +unsaved	End	vtium flow +unsaved	
 vtium flow(DISPLAY) +unsaved	Enter	vtium flow.card(DISPLAY) +unsaved	
@@ -4228,6 +4262,7 @@ vtium flow(DISPLAY; undo)	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAY; undo)	Ctrl-F	vtium any.find(undo)	
 vtium flow(DISPLAY; undo)	Ctrl-S	vtium any.save(undo)	prepare
 vtium flow(DISPLAY; undo)	Ctrl-Z	vtium flow(DISPLAY) +unsaved	change
+vtium flow(DISPLAY; undo)	Delete	vtium any.question.confirm(yes delete.view.flow; undo)	
 vtium flow(DISPLAY; undo)	Down	vtium flow(undo)	
 vtium flow(DISPLAY; undo)	End	vtium flow(undo)	
 vtium flow(DISPLAY; undo)	Enter	vtium flow.card(DISPLAY; undo)	
@@ -4259,19 +4294,17 @@ vtium flow(DISPLAY; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved
 vtium flow(DISPLAY; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
-vtium flow(DISPLAY; undo) +unsaved	Click row	vtium flow(DISPLAYS; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAY; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
-vtium flow(DISPLAY; undo) +unsaved	Ctrl-Z	vtium flow(DISPLAY) +unsaved	change
-vtium flow(DISPLAY; undo) +unsaved	Down	vtium flow(undo) +unsaved	
+vtium flow(DISPLAY; undo) +unsaved	Ctrl-Z	vtium flow(DISPLAYS) +unsaved	change
+vtium flow(DISPLAY; undo) +unsaved	Delete	vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	End	vtium flow(undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Enter	vtium flow.card(DISPLAY; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
-vtium flow(DISPLAY; undo) +unsaved	Home	vtium flow(DISPLAYS; undo) +unsaved	
-vtium flow(DISPLAY; undo) +unsaved	PgDn	vtium flow(DISPLAYS; undo) +unsaved	
+vtium flow(DISPLAY; undo) +unsaved	PgDn	vtium flow(undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Right	vtium flow(INPUTS; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Shift-Tab	vtium looks(Looks; undo) +unsaved	
 vtium flow(DISPLAY; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -4299,6 +4332,7 @@ vtium flow(DISPLAYS)	Click tab	vtium looks(Looks)
 vtium flow(DISPLAYS)	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAYS)	Ctrl-F	vtium any.find	
 vtium flow(DISPLAYS)	Ctrl-S	vtium any.save	prepare
+vtium flow(DISPLAYS)	Delete	vtium any.question.confirm(yes delete.view.flow)	
 vtium flow(DISPLAYS)	Down	vtium flow(DISPLAY)	
 vtium flow(DISPLAYS)	End	vtium flow	
 vtium flow(DISPLAYS)	Enter	vtium flow.info	
@@ -4332,6 +4366,7 @@ vtium flow(DISPLAYS) +unsaved	Click tab	vtium looks(Looks) +unsaved
 vtium flow(DISPLAYS) +unsaved	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAYS) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium flow(DISPLAYS) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
+vtium flow(DISPLAYS) +unsaved	Delete	vtium any.question.confirm(yes delete.view.flow) +unsaved	
 vtium flow(DISPLAYS) +unsaved	Down	vtium flow(DISPLAY) +unsaved	
 vtium flow(DISPLAYS) +unsaved	End	vtium flow +unsaved	
 vtium flow(DISPLAYS) +unsaved	Enter	vtium flow.info +unsaved	
@@ -4365,6 +4400,7 @@ vtium flow(DISPLAYS; undo)	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAYS; undo)	Ctrl-F	vtium any.find(undo)	
 vtium flow(DISPLAYS; undo)	Ctrl-S	vtium any.save(undo)	prepare
 vtium flow(DISPLAYS; undo)	Ctrl-Z	vtium flow(DISPLAYS) +unsaved	change
+vtium flow(DISPLAYS; undo)	Delete	vtium any.question.confirm(yes delete.view.flow; undo)	
 vtium flow(DISPLAYS; undo)	Down	vtium flow(DISPLAY; undo)	
 vtium flow(DISPLAYS; undo)	End	vtium flow(undo)	
 vtium flow(DISPLAYS; undo)	Enter	vtium flow.info(undo)	
@@ -4399,6 +4435,7 @@ vtium flow(DISPLAYS; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium flow(DISPLAYS; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium flow(DISPLAYS; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium flow(DISPLAYS; undo) +unsaved	Ctrl-Z	vtium flow(DISPLAYS) +unsaved	change
+vtium flow(DISPLAYS; undo) +unsaved	Delete	vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	
 vtium flow(DISPLAYS; undo) +unsaved	Down	vtium flow(DISPLAY; undo) +unsaved	
 vtium flow(DISPLAYS; undo) +unsaved	End	vtium flow(undo) +unsaved	
 vtium flow(DISPLAYS; undo) +unsaved	Enter	vtium flow.info(undo) +unsaved	
@@ -4432,6 +4469,7 @@ vtium flow(INPUTS)	Click tab	vtium looks(Looks)
 vtium flow(INPUTS)	Ctrl-C	vtium left	exit 130
 vtium flow(INPUTS)	Ctrl-F	vtium any.find	
 vtium flow(INPUTS)	Ctrl-S	vtium any.save	prepare
+vtium flow(INPUTS)	Delete	vtium any.question.confirm(yes delete.view.flow)	
 vtium flow(INPUTS)	Down	vtium flow	
 vtium flow(INPUTS)	End	vtium flow	
 vtium flow(INPUTS)	Enter	vtium flow.info	
@@ -4507,6 +4545,7 @@ vtium flow(INPUTS; undo)	Ctrl-C	vtium left	exit 130
 vtium flow(INPUTS; undo)	Ctrl-F	vtium any.find(undo)	
 vtium flow(INPUTS; undo)	Ctrl-S	vtium any.save(undo)	prepare
 vtium flow(INPUTS; undo)	Ctrl-Z	vtium flow(INPUTS) +unsaved	change
+vtium flow(INPUTS; undo)	Delete	vtium any.question.confirm(yes delete.view.flow; undo)	
 vtium flow(INPUTS; undo)	Down	vtium flow(undo)	
 vtium flow(INPUTS; undo)	End	vtium flow(undo)	
 vtium flow(INPUTS; undo)	Enter	vtium flow.info(undo)	
@@ -4540,25 +4579,23 @@ vtium flow(INPUTS; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved
 vtium flow(INPUTS; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
-vtium flow(INPUTS; undo) +unsaved	Click row	vtium flow(DISPLAYS; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium flow(INPUTS; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
-vtium flow(INPUTS; undo) +unsaved	Ctrl-Z	vtium flow(INPUTS) +unsaved	change
-vtium flow(INPUTS; undo) +unsaved	Down	vtium flow(undo) +unsaved	
+vtium flow(INPUTS; undo) +unsaved	Ctrl-Z	vtium flow +unsaved	change
+vtium flow(INPUTS; undo) +unsaved	Delete	vtium any.question.confirm(yes delete.view.flow; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	End	vtium flow(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Enter	vtium flow.info(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
-vtium flow(INPUTS; undo) +unsaved	Home	vtium flow(DISPLAYS; undo) +unsaved	
+vtium flow(INPUTS; undo) +unsaved	Home	vtium flow(DISPLAY; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Left	vtium flow(DISPLAY; undo) +unsaved	
-vtium flow(INPUTS; undo) +unsaved	PgDn	vtium flow(DISPLAYS; undo) +unsaved	
-vtium flow(INPUTS; undo) +unsaved	Right	vtium flow(undo) +unsaved	
+vtium flow(INPUTS; undo) +unsaved	PgDn	vtium flow(undo) +unsaved	
+vtium flow(INPUTS; undo) +unsaved	Right	vtium flow(DISPLAY; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Shift-Tab	vtium looks(Looks; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Tab	vtium settings(Settings; undo) +unsaved	
-vtium flow(INPUTS; undo) +unsaved	Up	vtium flow(DISPLAY; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	d	vtium flow(INPUTS; undo) +unsaved	devices
 vtium flow(INPUTS; undo) +unsaved	e	vtium flow(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	

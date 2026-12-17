@@ -24,6 +24,7 @@ use ratatui_core::layout::Rect;
 use ratatui_core::widgets::Widget;
 use ratatui_widgets::clear::Clear;
 use vtium_config_core::flow::{Flow, Kind};
+use vtium_config_core::route;
 use vtium_config_widgets::canvas::{clusters, fit, printable, shown};
 use vtium_config_widgets::color::Style;
 use vtium_config_widgets::roles::Role;
@@ -217,7 +218,7 @@ fn box_detail(detail: &str, room: usize) -> String {
     if cells(detail) <= room {
         return detail.to_owned();
     }
-    let every = [words::EVERY_DISPLAY, words::EVERY_KEYBOARD].contains(&detail);
+    let every = [route::words::EVERY_DISPLAY, route::words::EVERY_KEYBOARD].contains(&detail);
     match detail.split_once(", ") {
         Some((first, _)) if every && cells(first) <= room => first.to_owned(),
         _ => fit(detail, room),

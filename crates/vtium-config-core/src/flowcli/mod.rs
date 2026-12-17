@@ -1,6 +1,6 @@
 //! The flow's commands (ADR-1403 D8): `flow`, `diff`, `install`,
-//! `set`, `get`, `revert`, `new`, `rule`, `display-group`, `look`, `draft`,
-//! `history`, `restore`, `library` and `edit`. Each that changes the
+//! `set`, `get`, `revert`, `new`, `rule`, `display-group`, `route`,
+//! `label`, `look`, `draft`, `history`, `restore`, `library` and `edit`. Each that changes the
 //! configuration reads the draft and the devices afresh, makes its change
 //! through [`crate::ops`], writes the draft whatever the check says, and
 //! prints what `vtium check-config` finds in it; `--dry-run` prints the
@@ -29,6 +29,7 @@ use crate::flowmodel::{self, Present};
 use crate::ops::{self, RuleChange, To};
 use crate::outcome::Fail;
 use crate::places::Paths;
+use crate::route;
 use crate::store::{Store, valid_name};
 
 /// Where the devices present are read: sysfs and udev's database, and
@@ -44,6 +45,9 @@ pub struct Devices {
 struct Args {
     words: Vec<String>,
     options: BTreeMap<String, Option<String>>,
+    /// Every value of each valued option, in the order given, for an
+    /// option that may come more than once, such as `--display`.
+    all: BTreeMap<String, Vec<String>>,
 }
 
 impl Args {
@@ -51,6 +55,7 @@ impl Args {
         let mut out = Args {
             words: Vec::new(),
             options: BTreeMap::new(),
+            all: BTreeMap::new(),
         };
         let mut it = words.iter();
         while let Some(w) = it.next() {
@@ -59,6 +64,7 @@ impl Args {
                     .next()
                     .ok_or_else(|| Fail::Usage(words::needs_a_value(w)))?;
                 out.options.insert(w.clone(), Some(v.clone()));
+                out.all.entry(w.clone()).or_default().push(v.clone());
             } else if switches.contains(&w.as_str()) {
                 out.options.insert(w.clone(), None);
             } else if w.starts_with("--") {
@@ -76,6 +82,11 @@ impl Args {
 
     fn value(&self, name: &str) -> Option<&str> {
         self.options.get(name).and_then(|v| v.as_deref())
+    }
+
+    /// Every value given to the option `name`, in order.
+    fn values(&self, name: &str) -> &[String] {
+        self.all.get(name).map_or(&[], Vec::as_slice)
     }
 }
 
@@ -236,6 +247,8 @@ impl Command<'_, '_> {
             "revert" | "new" => self.reset(command, words),
             "rule" => self.rule(words),
             DISPLAY_GROUP => self.head(words),
+            "route" => self.route(words),
+            "label" => self.label(words),
             "look" => self.look(words),
             "draft" => self.draft(words),
             "history" => self.history(words),
@@ -762,6 +775,229 @@ impl Command<'_, '_> {
             "active" => Err(Fail::Usage(words::HEAD_ACTIVE_NOT_YET.to_owned())),
             other => Err(Fail::Usage(words::head_not(other))),
         }
+    }
+
+    /// The draft's flow, read with the devices present, and its routes.
+    fn routes(&self, text: &str) -> (crate::flow::Flow, route::paths::Doc) {
+        let flow = flowmodel::build(text, &self.present(), None);
+        let doc = route::paths::read(&flow);
+        (flow, doc)
+    }
+
+    /// `route add`, `route set`, `route rm` and `route use`: each makes
+    /// its change through [`crate::route`], the code the Flow tab's `a`,
+    /// `e`, Delete and `p` run, and says what the Flow tab says.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9
+    ///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): every
+    ///   action has a command, and both run the same code.
+    fn route(&mut self, words: &[String]) -> Result<(), Fail> {
+        const PARTS: [&str; 4] = ["--display", "--input", "--name", "--look"];
+        let (sub, rest) = words
+            .split_first()
+            .ok_or_else(|| Fail::Usage(words::ROUTE_TAKES.to_owned()))?;
+        let (name, text) = self.session.current()?;
+        let (flow, doc) = self.routes(&text);
+        match sub.as_str() {
+            sub @ ("add" | "use") => {
+                let changes: &[&str] = if sub == "add" { &CHANGE } else { &[] };
+                let args = Args::parse(rest, changes, &PARTS)?;
+                if !args.words.is_empty() {
+                    return Err(Fail::Usage(words::route_parts_take(sub)));
+                }
+                let new = route::paths::Path {
+                    name: args.value("--name").map(str::to_owned),
+                    look: args.value("--look").map(str::to_owned),
+                    ..route::paths::Path::default()
+                };
+                let new = route::pick(
+                    &flow,
+                    &doc,
+                    new,
+                    args.values("--display"),
+                    args.values("--input"),
+                )
+                .map_err(Fail::Usage)?;
+                let added = route::add(&flow, &doc, &new, None).map_err(Fail::Check)?;
+                if sub == "use" {
+                    return self.route_use(&name, &text, (&doc, &new), &added);
+                }
+                self.route_write(&args, &name, &text, &added.edits, &added.said)
+            }
+            "set" => {
+                let args = Args::parse(rest, &CHANGE, &PARTS)?;
+                let [group] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::ROUTE_SET_TAKES.to_owned()));
+                };
+                if PARTS.iter().all(|o| !args.has(o)) {
+                    return Err(Fail::Usage(words::ROUTE_SET_NEEDS.to_owned()));
+                }
+                let revising = route::plan::Revising::Path(group.clone());
+                let (rest, mut new) = route::plan::revise(&doc, &revising)
+                    .ok_or_else(|| Fail::Usage(route::words::no_route(group)))?;
+                // the parts an option names take the place of the route's
+                // parts of that kind, and the others stay
+                if args.has("--display") {
+                    new.displays.clear();
+                }
+                if args.has("--input") {
+                    new.inputs.clear();
+                }
+                if let Some(n) = args.value("--name") {
+                    new.name = Some(n.to_owned());
+                }
+                if let Some(l) = args.value("--look") {
+                    new.look = Some(l.to_owned());
+                }
+                let new = route::pick(
+                    &flow,
+                    &rest,
+                    new,
+                    args.values("--display"),
+                    args.values("--input"),
+                )
+                .map_err(Fail::Usage)?;
+                let added = route::add(&flow, &rest, &new, Some(&revising)).map_err(Fail::Check)?;
+                self.route_write(&args, &name, &text, &added.edits, &added.said)
+            }
+            "rm" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [group] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::ROUTE_RM_TAKES.to_owned()));
+                };
+                let removal = route::remove(&flow, &doc, group)
+                    .ok_or_else(|| Fail::Usage(route::words::no_route(group)))?;
+                let said = route::words::path_removed(group, &removal.lost);
+                self.route_write(&args, &name, &text, &removal.edits, &said)
+            }
+            other => Err(Fail::Usage(words::route_not(other))),
+        }
+    }
+
+    /// Writes the draft `name`, which was `text`, with `edits` made, as
+    /// every changing command writes it, and says `said` first, the
+    /// Flow tab's sentence for the change, unless the command only shows
+    /// the change.
+    fn route_write(
+        &mut self,
+        args: &Args,
+        name: &str,
+        text: &str,
+        edits: &[crate::document::ConfEdit],
+        said: &str,
+    ) -> Result<(), Fail> {
+        let new = crate::document::conf::apply_all(text, edits)
+            .map_err(|f| Fail::Check(f.text().to_owned()))?;
+        if !args.has("--dry-run") {
+            self.say(said);
+        }
+        self.write(
+            name,
+            text,
+            &new,
+            args.has("--dry-run"),
+            args.has("--install"),
+        )
+    }
+
+    /// `route use`: asks root, through sudo, to try the draft `name`, which
+    /// is `text`, with the route `added` on the running vtium, as `p` on
+    /// the Flow tab asks, and shows each line `apply` prints. `tried` is
+    /// the draft's routes before the trial and the route `new` that
+    /// `added` adds. When `k` keeps the route on the console, reads the
+    /// draft again, since the person may have changed it while the trial
+    /// ran, and writes it with the route added, as `route add` writes it
+    /// ([`route::add_after_trial`]). Where the route's own sections
+    /// changed meanwhile, says so, writes nothing and exits 1. A route the
+    /// draft holds already is not tried, and a trial that ends without
+    /// `k` writes nothing and exits 1.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 4: a route reaches other
+    ///   display groups, so its trial goes through sudo.
+    /// - The UI spec's rules on every screen, rule 5: the client makes the
+    ///   change, and vtium's preview always goes back (ADR-1401 D12).
+    fn route_use(
+        &mut self,
+        name: &str,
+        text: &str,
+        (before, new): (&route::paths::Doc, &route::paths::Path),
+        added: &route::Addition,
+    ) -> Result<(), Fail> {
+        if added.added.is_none() {
+            return Err(Fail::Check(added.said.clone()));
+        }
+        let tried = crate::document::conf::apply_all(text, &added.edits)
+            .map_err(|f| Fail::Check(f.text().to_owned()))?;
+        let program = crate::places::this_program()
+            .unwrap_or_else(|| std::path::PathBuf::from(crate::complete::NAMES[0]));
+        let ask = crate::apply::preview::ask(self.session, name, &tried, &program)
+            .map_err(Fail::Check)?;
+        let ran = live::installing(self.out, |run, out| {
+            let ran = run(&ask.argv);
+            if let Ok((_, said)) = &ran {
+                let _ = write!(out, "{said}");
+            }
+            ran
+        });
+        let said = ran
+            .map_err(|e| Fail::Privilege(format!("{} {e}", route::words::TRIAL_NOT_RUN)))?
+            .1;
+        match crate::apply::preview::Previewed::read(&said) {
+            Some(end) if end.kept() => {
+                // the draft as it is now, with what the person changed
+                // while the trial ran
+                let now = self.session.store.read_draft(name)?.unwrap_or_default();
+                let (flow, doc) = self.routes(&now);
+                let again =
+                    route::add_after_trial(before, &flow, &doc, new, added).map_err(Fail::Check)?;
+                let kept = crate::document::conf::apply_all(&now, &again.edits)
+                    .map_err(|f| Fail::Check(f.text().to_owned()))?;
+                self.say(route::words::TRIAL_KEPT);
+                self.write(name, &now, &kept, false, false)
+            }
+            // apply printed how the trial ended above
+            Some(_) => Err(Fail::Check(route::words::TRIAL_NOT_KEPT.to_owned())),
+            None => Err(Fail::Privilege(format!(
+                "{} {}",
+                route::words::TRIAL_NOT_RUN,
+                said.trim_end()
+            ))),
+        }
+    }
+
+    /// `label [--display | --input] PART LABEL`: gives the part a label,
+    /// or takes its label away when LABEL is empty, through the code that
+    /// Enter on a part's Label on the Flow tab runs.
+    fn label(&mut self, words: &[String]) -> Result<(), Fail> {
+        let args = Args::parse(
+            words,
+            &[&CHANGE[..], &["--display", "--input"]].concat(),
+            &[],
+        )?;
+        let [part, label] = args.words.as_slice() else {
+            return Err(Fail::Usage(words::LABEL_TAKES.to_owned()));
+        };
+        let kinds: &[crate::flow::Kind] = match (args.has("--display"), args.has("--input")) {
+            (true, true) => return Err(Fail::Usage(words::LABEL_ONE_KIND.to_owned())),
+            (true, false) => &[crate::flow::Kind::Display],
+            (false, true) => &[crate::flow::Kind::Input],
+            (false, false) => &[crate::flow::Kind::Display, crate::flow::Kind::Input],
+        };
+        let (name, text) = self.session.current()?;
+        let (flow, doc) = self.routes(&text);
+        let found: Vec<(crate::flow::Kind, String)> = kinds
+            .iter()
+            .filter_map(|k| route::find(&flow, &doc, *k, part).map(|sel| (*k, sel)))
+            .collect();
+        let (kind, sel) = match found.as_slice() {
+            [one] => one.clone(),
+            [] => return Err(Fail::Usage(route::words::no_part(part))),
+            _ => return Err(Fail::Usage(route::words::part_twice(part))),
+        };
+        let (edits, said) = route::label(&flow, &doc, kind, &sel, label).map_err(Fail::Usage)?;
+        self.route_write(&args, &name, &text, &edits, &said)
     }
 
     /// `look add`, `look set` and `look rm`.

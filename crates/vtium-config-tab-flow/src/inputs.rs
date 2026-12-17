@@ -18,58 +18,7 @@ use vtium_config_widgets::roles::Role;
 use crate::page::draw::Sheet;
 use crate::paths::{self, ANY_KEYBOARD, ANY_POINTER, Path};
 use crate::words;
-
-/// What sort of device a device is, by the classes it offers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Sort {
-    Keyboard,
-    Pointer,
-    /// Neither a keyboard nor a pointer: a power button, a receiver's
-    /// System Control node, an audio jack.
-    Other,
-    /// A display.
-    Screen,
-}
-
-/// The classes that make an input a pointer.
-const POINTERS: [&str; 6] = [
-    "class:mouse",
-    "class:touchpad",
-    "class:touchscreen",
-    "class:trackball",
-    "class:pointingstick",
-    "class:tablet",
-];
-
-/// The sort of the input `dev`.
-pub fn sort(dev: &Device) -> Sort {
-    if dev.keys.iter().any(|k| k == "class:keyboard") {
-        Sort::Keyboard
-    } else if dev.keys.iter().any(|k| POINTERS.contains(&k.as_str())) {
-        Sort::Pointer
-    } else {
-        Sort::Other
-    }
-}
-
-/// An input's port in a reader's words: `usb-0:3.3:1.0` reads `USB 3.3`,
-/// the keyboard controller of a laptop reads `built in`, and a port of
-/// another kind is given as it is.
-pub fn port_words(detail: &str) -> String {
-    if let Some(at) = detail.rfind("usb-") {
-        let rest = detail.get(at.saturating_add(4)..).unwrap_or_default();
-        // the bus number before the first `:`, and the interface after the
-        // second, say nothing a reader looks for
-        let mut parts = rest.split(':');
-        let first = parts.next().unwrap_or_default();
-        let port = parts.next().unwrap_or(first);
-        return words::usb_port(port);
-    }
-    if detail.contains("i8042") {
-        return words::BUILT_IN.to_owned();
-    }
-    detail.to_owned()
-}
+pub use vtium_config_core::route::devices::{Sort, port_words, sort};
 
 /// The kinds of other input, each by a part of the name a device of that
 /// kind reports, in lowercase, with the word the box of other inputs gives
@@ -257,9 +206,12 @@ mod tests {
     fn a_port_reads_as_a_reader_knows_it() {
         assert_eq!(
             port_words("pci-0000:15:00.0-usb-0:3.3:1.0"),
-            words::usb_port("3.3")
+            vtium_config_core::route::words::usb_port("3.3")
         );
-        assert_eq!(port_words("isa0060/serio0 i8042"), words::BUILT_IN);
+        assert_eq!(
+            port_words("isa0060/serio0 i8042"),
+            vtium_config_core::route::words::BUILT_IN
+        );
         assert_eq!(
             port_words("LNXPWRBN/button/input0"),
             "LNXPWRBN/button/input0"

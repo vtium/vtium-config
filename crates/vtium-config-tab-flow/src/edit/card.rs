@@ -29,6 +29,7 @@ use std::borrow::Cow;
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::flow::Kind;
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_widgets::canvas::{cells, fit, wrap};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
@@ -260,7 +261,7 @@ pub fn choices(model: &Model, path: &Path, line: &Line) -> LineChoices {
             }
         }
         Line::Vts => {
-            add(crate::words::EVERY_VT.to_owned(), String::new());
+            add(route::words::EVERY_VT.to_owned(), String::new());
             for n in 1u16..=12 {
                 add(crate::words::vt_words(&[n]), n.to_string());
             }
@@ -344,7 +345,7 @@ fn shown(model: &Model, path: &Path, line: &Line) -> String {
         Line::Name => value(path, line),
         Line::Setting("login") if !path.setting("login").is_empty() => path.setting("login"),
         Line::Part(p) if parts::connected(&model.flow, p) => words::CONNECTED.to_owned(),
-        Line::Part(_) => crate::words::NOT_PLUGGED.to_owned(),
+        Line::Part(_) => route::words::NOT_PLUGGED.to_owned(),
         _ => {
             let c = choices(model, path, line);
             c.current
@@ -654,9 +655,9 @@ impl FlowTab {
             let taken = model.full.path(&value).is_some()
                 || model.flow.heads.iter().any(|h| h.name == value);
             let why = if !plan::valid_name(&value) {
-                Some(words::name_invalid(&value))
+                Some(route::words::name_invalid(&value))
             } else if taken {
-                Some(words::name_taken(&value))
+                Some(route::words::name_taken(&value))
             } else {
                 None
             };

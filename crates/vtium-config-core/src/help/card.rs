@@ -752,6 +752,8 @@ pub fn tui_key(row: &Row) -> Option<String> {
         "view" => words::ON_ANY_TAB,
         "view:fonts" => words::ON_THE_FONTS_TAB,
         "view:looks" => words::ON_THE_LOOKS_TAB,
+        "view:flow" => words::ON_THE_FLOW_TAB,
+        "layer:flow-detail" => words::IN_A_PART_S_DETAIL,
         "view:resources" => words::ON_THE_LOOKS_AND_EFFECTS_TABS,
         "layer:settings-section" => words::ON_THE_SETTINGS_TAB,
         "layer:look" => words::IN_A_LOOK_S_CARD,

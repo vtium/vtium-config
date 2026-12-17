@@ -36,6 +36,8 @@ pub enum Command {
     New,
     Rule,
     Head,
+    Route,
+    Label,
     Look,
     Draft,
     History,
@@ -64,7 +66,7 @@ impl Command {
     /// `update` comes last: the old TUI's screen for a terminal that is too
     /// small lists the commands in this order, as far as its rows reach,
     /// and its snapshots stay as they are until the rebuilt TUI replaces it.
-    pub const ALL: [Command; 31] = [
+    pub const ALL: [Command; 33] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -74,6 +76,8 @@ impl Command {
         Command::New,
         Command::Rule,
         Command::Head,
+        Command::Route,
+        Command::Label,
         Command::Look,
         Command::Draft,
         Command::History,
@@ -111,6 +115,8 @@ impl Command {
             Command::New => "new",
             Command::Rule => "rule",
             Command::Head => "display-group",
+            Command::Route => "route",
+            Command::Label => "label",
             Command::Look => "look",
             Command::Activate => "activate",
             Command::Deactivate => "deactivate",
@@ -154,6 +160,8 @@ impl Command {
                 | Command::New
                 | Command::Rule
                 | Command::Head
+                | Command::Route
+                | Command::Label
                 | Command::Look
                 | Command::Draft
                 | Command::History
