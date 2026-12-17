@@ -815,8 +815,8 @@ impl Documents {
     /// holds what the screen shows: a desk whose write fails puts the
     /// draft back as it was, or its error says it could not. A change
     /// that changes nothing writes nothing and is no step. The change is
-    /// made on the draft as another run left it ([`Documents::take_up`]),
-    /// as Undo and Redo are. Where the draft changed outside vtium-config,
+    /// made on the draft as another run left it, the TUI's or a command's,
+    /// with the steps that run kept beside it, as Undo and Redo are. Where the draft changed outside vtium-config,
     /// a change that writes what the draft holds now loses nothing, as
     /// Save's taking in of the draft, and every other change is refused.
     pub fn change(&mut self, change: Change) -> Result<Done, String> {
