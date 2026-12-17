@@ -127,6 +127,8 @@ The spec pages are the home of these rules (the maintainer, 2026-12-16). The rec
 - ADR-1403's node table in its .md file: `any.question.edit-again` goes, since Edit as text asks the question of rule 19.
 - ADR-1516 D3's list of a case's sentences and ADR-1518's sentence table: a case also says "Press e to edit as text." with the text the editor saves, and checks `console runs NAME`, which holds when the console runs a display group of that name.
 - ADR-1518's example case: a step makes a look by "Choose New look.", which the bar offers on a look.
+- ADR-1403 D7, "A complete path can be previewed first": a route whose trial needs a font, a font set or a color scheme that is not installed offers Save first (rule 4).
+- ADR-1205 D4 and its notes: apply writes nothing under /etc for a preview, and a kept route draws only what is installed (rule 4).
 - ADR-1401 D12, the control socket's table: `preview` names the session that asked, as `preview HEAD CONSOLE`, and vtium answers `error no-session` when no such session runs and `error closes-policy` for a preview that closes the policy (rule 4).
 
 ## What changes in the cases
