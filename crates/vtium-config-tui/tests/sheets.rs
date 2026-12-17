@@ -478,6 +478,7 @@ fn problem(stops: bool, tab: &'static str, place: &str, line: &str) -> Problem {
         more: None,
         goes: Goes::Item { tab, item: Some(1) },
         fix: Fix::new(Kind::ConfLine),
+        key: Kind::ConfLine.label().to_owned(),
     }
 }
 
@@ -699,7 +700,7 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
         lines,
         [
             (
-                vtium_config_core::fontuse::activate::words::problem(1).as_str(),
+                vtium_config_tui::sheets::words::inactive_line(1).as_str(),
                 &Goes::Item {
                     tab: "fonts",
                     item: None
@@ -1082,9 +1083,7 @@ fn the_problems_screen_in_its_order_at_both_sizes() {
                 "1 stops Save",
                 words::STOP_HEADING,
                 words::WARN_HEADING,
-                "Looks › big",
-                words::FIX_BUTTON,
-                "Problems that stop Save come first",
+                &format!("[f] {}", Kind::ConfLine.label()),
             ],
             &mut out,
         );

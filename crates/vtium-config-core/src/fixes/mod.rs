@@ -131,6 +131,26 @@ impl Kind {
         Kind::OtherFile,
     ];
 
+    /// The label of the key that plays the fix, as a problem's line shows
+    /// it after `[f]`: what the fix does, in the person's words, so a fix
+    /// that only goes to the problem's place says so.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": a problem is one sentence and the key that fixes it.
+    pub fn label(self) -> &'static str {
+        match self {
+            Kind::FontsNotActive | Kind::LookFontsNotActive => words::ACTIVATE_FONTS,
+            Kind::FontFailsTrust | Kind::FontOwnFolder => words::GO_TO_FONT,
+            Kind::FontMissing => words::EDIT_FONT_SET,
+            Kind::LookFontSetMissing => words::GO_TO_LOOK,
+            Kind::HeadLookMissing | Kind::NoRoute => words::GO_TO_FLOW,
+            Kind::BadSetting => words::GO_TO_SETTING,
+            Kind::ConfLine => words::SHOW_CONF,
+            Kind::FontSetFile => words::GO_TO_FONT_SETS,
+            Kind::OtherFile => words::SHOW_WHOLE,
+        }
+    }
+
     /// The kind's row of the table.
     pub fn row(self) -> Row {
         let row = |file, text, automatic, item, then| Row {

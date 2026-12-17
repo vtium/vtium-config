@@ -282,7 +282,7 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         let first = said.split(',').next().unwrap_or_default();
         assert_eq!(screen.matches(first).count(), 1, "{at}:\n{screen}");
         assert!(
-            screen.contains(vtium_config_tui::sheets::words::FIX_BUTTON),
+            screen.contains(&format!("[f] {}", Kind::FontMissing.label())),
             "{at}:\n{screen}"
         );
         assert!(

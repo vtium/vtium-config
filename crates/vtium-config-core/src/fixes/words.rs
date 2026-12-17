@@ -53,3 +53,32 @@ pub fn unreadable(why: &str) -> String {
 pub fn failed(why: &str) -> String {
     format!("The fix cannot run here: {why}")
 }
+
+/// The label of `[f]` on a problem whose fix activates the fonts it names.
+pub const ACTIVATE_FONTS: &str = "Activate the fonts";
+/// The label of `[f]` on a problem whose fix activates the one font it
+/// names.
+pub const ACTIVATE_FONT: &str = "Activate the font";
+/// The label of `[f]` on a problem whose fix goes to a font on the Fonts
+/// tab.
+pub const GO_TO_FONT: &str = "Go to the font";
+/// The label of `[f]` on a missing font, whose fix opens the font set's
+/// form on the role that names the font.
+pub const EDIT_FONT_SET: &str = "Edit the font set";
+/// The label of `[f]` on a look whose font set is missing, whose fix opens
+/// the look's card.
+pub const GO_TO_LOOK: &str = "Go to the look";
+/// The label of `[f]` on a problem whose fix goes to the Flow tab.
+pub const GO_TO_FLOW: &str = "Go to Flow";
+/// The label of `[f]` on a setting with a value vtium cannot take, whose
+/// fix goes to the setting on the Settings tab.
+pub const GO_TO_SETTING: &str = "Go to the setting";
+/// The label of `[f]` on another problem on a line of vtium.conf, whose
+/// fix shows the configuration's changes, where Edit as text changes it.
+pub const SHOW_CONF: &str = "Show vtium.conf";
+/// The label of `[f]` on a problem in a font set's own file, whose fix
+/// goes to the font sets on the Looks tab.
+pub const GO_TO_FONT_SETS: &str = "Go to the font sets";
+/// The label of `[f]` on a problem in a file vtium-config does not edit,
+/// whose fix shows the whole problem.
+pub const SHOW_WHOLE: &str = "Show the whole problem";

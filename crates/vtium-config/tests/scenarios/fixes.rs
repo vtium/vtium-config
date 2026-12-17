@@ -161,8 +161,12 @@ fn f_on_the_line_of_fonts_not_active_activates_them_as_one_change_that_undo_take
         // the line of fonts not active comes first among the warnings
         // that the walk adds after the check's
         let text = sim.screen().join("\n");
+        // its key says what the fix does
         assert!(
-            text.contains(vtium_config_tui::sheets::words::FIX_BUTTON),
+            text.contains(&format!(
+                "[f] {}",
+                vtium_config_core::fixes::words::ACTIVATE_FONT
+            )),
             "{text}"
         );
         while sim

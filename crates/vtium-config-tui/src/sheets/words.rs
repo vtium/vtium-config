@@ -171,16 +171,8 @@ pub const STOP_HEADING: &str = "Fix these before you save";
 /// The Problems screen's heading over the warnings.
 pub const WARN_HEADING: &str = "Warnings";
 
-/// The Problems screen's line on the order of its list.
-pub const ORDER: &str =
-    "Problems that stop Save come first, then warnings. Each group follows the order of the tabs.";
-
-/// The key at the end of each problem's first line on the Problems
-/// screen.
-pub const FIX_BUTTON: &str = "[f] Fix";
-
-/// The start of the Problems screen's summary, for `n` problems that are
-/// all warnings. What `[f]` does follows it.
+/// The Problems screen's summary, for `n` problems that are all
+/// warnings.
 pub fn warnings(n: usize) -> String {
     match n {
         1 => "1 warning, and Save still works.".to_owned(),
@@ -188,8 +180,8 @@ pub fn warnings(n: usize) -> String {
     }
 }
 
-/// The start of the Problems screen's summary, for `n` problems, `s` of
-/// which stop Save. What `[f]` does follows it.
+/// The Problems screen's summary, for `n` problems, `s` of which stop
+/// Save.
 pub fn stopping(n: usize, s: usize) -> String {
     match (n, s) {
         (1, _) => "1 problem stops Save.".to_owned(),
@@ -198,22 +190,6 @@ pub fn stopping(n: usize, s: usize) -> String {
         (n, s) => format!("{n} problems, and {s} stop Save."),
     }
 }
-
-/// The end of the Problems screen's summary, with one problem, whose fix
-/// makes the change.
-pub const F_FIXES_IT: &str = "[f] fixes the problem.";
-
-/// The end of the Problems screen's summary, with one problem, whose fix
-/// only goes to its place, since vtium-config cannot resolve it itself.
-pub const F_GOES_TO_IT: &str = "[f] goes to the problem.";
-
-/// The end of the Problems screen's summary, with several problems, when
-/// the highlighted one's fix makes the change.
-pub const F_FIXES_HIGHLIGHTED: &str = "[f] fixes the highlighted problem.";
-
-/// The end of the Problems screen's summary, with several problems, when
-/// the highlighted one's fix only goes to its place.
-pub const F_GOES_TO_HIGHLIGHTED: &str = "[f] goes to the highlighted problem.";
 
 /// A problem's place on the Problems screen and in Save's review, when
 /// the check finds the same problem in `n` more places.
@@ -260,8 +236,17 @@ pub fn own_font_advice(check: &str) -> String {
     )
 }
 
-/// What resolves the `n` fonts the configuration uses that are not
-/// active.
+/// The Problems screen's sentence on the `n` fonts the configuration uses
+/// that are not active.
+pub fn inactive_line(n: usize) -> String {
+    match n {
+        1 => "A font that the configuration uses is not active.".to_owned(),
+        n => format!("{n} fonts that the configuration uses are not active."),
+    }
+}
+
+/// What F1 adds on the Problems screen to the line of `n` fonts the
+/// configuration uses that are not active: what fixes it.
 pub fn inactive_advice(n: usize) -> String {
     match n {
         1 => "To fix the problem, activate the font. [f] runs Activate needed fonts.".to_owned(),

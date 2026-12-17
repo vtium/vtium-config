@@ -763,6 +763,7 @@ fn problem(stops: bool, line: &str) -> Problem {
             item: None,
         },
         fix: vtium_config_core::fixes::Fix::new(vtium_config_core::fixes::Kind::NoRoute),
+        key: vtium_config_core::fixes::Kind::NoRoute.label().to_owned(),
     }
 }
 
