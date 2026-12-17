@@ -29,7 +29,7 @@ note allow-window-ops lets programs resize the grid.
 4. Press Ctrl-S to save.
 Then
 at the review
-check screen shows "+allow-window-ops"
+check screen shows "The setting allow-window-ops is on."
 check screen lacks "allow-window-ops applies when vtium starts again."
 
 When

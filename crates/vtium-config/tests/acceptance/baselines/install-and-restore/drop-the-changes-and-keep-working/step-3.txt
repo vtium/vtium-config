@@ -19,7 +19,7 @@
  ────────────────────────────────────────────────────────────────────────────── 
  PARTS                                                                          
  DISPLAYS                                                                       
- Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the 4  
+ Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the 2  
  changes.                                                                       
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

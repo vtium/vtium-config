@@ -31,3 +31,5 @@ history-revert	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 player-failure	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 live-kept	unapproved since 2026-12-17: card 6, Use in the TUI: written for the line that names a look kept in vtium's banner, and it waits for the maintainer's review
 changes-save-anyway	unapproved since 2026-12-17: card 21 moves it: Save's question is the one question with [p] Problems and [e] Edit as text, which waits for the maintainer's review
+save-review	unapproved since 2026-12-17: card 25: Save's review in words, its count, and a Save away from the console
+save-stopped	unapproved since 2026-12-17: card 25: Save's review in words, its count, and a Save away from the console

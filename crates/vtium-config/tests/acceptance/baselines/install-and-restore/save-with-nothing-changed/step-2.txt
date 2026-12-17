@@ -1,14 +1,14 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to etc/../etc/vtium/vtium.conf ────────────────────────────────────── × ┐
-│  0 changes · fonts unchanged                                                 │
 │  Nothing changed. Save installs the same configuration again.                │
-│                                                                              │
-│  vtium.conf is unchanged.                                                    │
 │                                                                              │
 │  No problems with saved configuration.                                       │
 │                                                                              │
 │  Console will not restart. vtium reads only the configuration in /etc/vtium. │
+│                                                                              │
+│                                                                              │
+│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │

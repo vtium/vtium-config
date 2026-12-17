@@ -38,10 +38,10 @@ Then
 at the review
 check screen lacks "changed on disk"
 check screen lacks "[o] Overwrite"
-check screen shows "-font-size = 30"
-check screen shows "+palette = vga"
+check screen shows "The setting font-size goes back to its default."
+check screen shows "The look plain uses the color scheme vga."
 check the screen matches its baseline
-look-for Save's review, which lists what the install changes against the edited file: the line the other editor added goes, and plain's color scheme changes.
+look-for Save's review, which lists in words what the install changes against the edited file: the setting the other editor added goes, and plain's color scheme changes.
 
 When
 6. Press Ctrl-S to save.
