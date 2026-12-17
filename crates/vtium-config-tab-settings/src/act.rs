@@ -23,7 +23,6 @@ use vtium_config_widgets::list_box::ListBox;
 use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::search::Search;
 
-use crate::layout::Panes;
 use crate::value::{self, Pick, Values};
 use crate::{Focus, NODE_LIST, Open, Settings, keys, position, sections};
 
@@ -124,7 +123,7 @@ fn click(action: &Action) -> Option<Position> {
 
 /// The rows a page holds in the pane that has the focus.
 fn page(tab: &Settings) -> isize {
-    let panes = Panes::of(tab.seen.get());
+    let panes = tab.panes();
     let rows = match tab.focus {
         Focus::Sections => sections::rows(panes.left),
         Focus::Keys => keys::rows(panes.right),
