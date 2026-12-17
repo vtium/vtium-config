@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [F1] Help  [Ctrl+F] Find    [q] Quit 
+ [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+S] Save  [.] More     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr
+.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
 == map machine, 80×25: flow.card (keys: Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [.] More                          [q] Quit 
+ [Enter] Set  [e] Revise this route  [Ctrl+S] Save  [.] More           [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -111,7 +111,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbrrrrrr.........................bbbrrrrrr
+.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbrrrrrr
 == large machine, 100×30: flow.card (keys: Right Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [F1] Help  [Ctrl+F] Find    [q] Quit 
+ [Enter] Set  [e] Revise this route  [Esc] Back, keep changes  [Ctrl+S] Save  [.] More     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr
+.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
 == large machine, 80×25: flow.card (keys: Right Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [.] More                          [q] Quit 
+ [Enter] Set  [e] Revise this route  [Ctrl+S] Save  [.] More           [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbrrrrrr.........................bbbrrrrrr
+.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbrrrrrr

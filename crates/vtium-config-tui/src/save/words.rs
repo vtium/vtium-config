@@ -21,8 +21,7 @@ pub const NO_MACHINE: &str = "vtium-config cannot save here: no machine to save 
 
 /// The review's line under its count when nothing changed since the
 /// last save, which Save installs all the same.
-pub const SAME_AGAIN: &str =
-    "Nothing changed since the last save. Save installs the same configuration again.";
+pub const SAME_AGAIN: &str = "Nothing changed. Save installs the same configuration again.";
 
 /// The review's line on a changed key that vtium reads only when it
 /// starts, such as allow-window-ops.

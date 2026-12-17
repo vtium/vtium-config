@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find         [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More          [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr
 == map machine, 80×25: looks.scheme-edit (keys: 3 Down Down Down Down Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [.] More     [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find         [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More          [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr
 == large machine, 80×25: looks.scheme-edit (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [.] More     [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................

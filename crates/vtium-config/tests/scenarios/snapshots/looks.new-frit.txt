@@ -28,7 +28,7 @@
                                                                                                     
  No automatic fix. Choose a font for this role or install the specified font.                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find                           [q] Quit 
+ [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find  [Ctrl+S] Save            [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr..........................bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr...........bbbrrrrrr
 == map machine, 80×25: looks.new-frit (keys: Alt-P Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
  No automatic fix. Choose a font for this role or install the specified font.   
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find       [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+S] Save  [.] More                   [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr......bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..................bbbrrrrrr
 == large machine, 100×30: looks.new-frit (keys: 3 Down Down Down Down Down Down Down Down Down Down n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find                           [q] Quit 
+ [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find  [Ctrl+S] Save            [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr..........................bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr...........bbbrrrrrr
 == large machine, 80×25: looks.new-frit (keys: 3 Down Down Down Down Down Down Down Down Down Down n)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find       [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+S] Save  [.] More                   [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr......bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..................bbbrrrrrr

@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                                      [q] Quit 
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                                       [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
 == map machine, 80×25: flow.others (keys: Alt-O End Up Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                  [q] Quit 
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                   [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -111,6 +111,6 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr..................bbbrrrrrr
 == large machine, 100×30: no flow.others, because the large machine has only keyboards and mice, so Flow has no box of other inputs
 == large machine, 80×25: no flow.others, because the large machine has only keyboards and mice, so Flow has no box of other inputs

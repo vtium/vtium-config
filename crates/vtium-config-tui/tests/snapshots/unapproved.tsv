@@ -18,3 +18,4 @@ shell-question	unapproved since it was written: ADR-1206 D5 calls the TUI's snap
 shell-search	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 shell-undo-message	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 sheets-about-keys	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+save-over-disk	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it

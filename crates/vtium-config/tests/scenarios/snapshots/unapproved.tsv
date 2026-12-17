@@ -15,3 +15,19 @@ settings	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots 
 any.about	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 flow.new-card	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 help	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+flow.card	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow.info	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow.maker	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow.others	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+fonts.add-to-set	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+fonts.filter	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.font-set-name	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.font-set	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.look.list	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.look	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.new-frit.list	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.new-frit	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.palette	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.pointer	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks.scheme-name	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+settings.section.list	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it

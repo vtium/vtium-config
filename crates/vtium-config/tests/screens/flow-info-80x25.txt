@@ -22,4 +22,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [e] Revise  [F1] Help  [Ctrl+F] Find                      [q] Quit
+ [Esc] Back  [e] Revise  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save       [q] Quit

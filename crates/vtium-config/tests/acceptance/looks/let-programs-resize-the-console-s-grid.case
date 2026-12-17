@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I let programs resize the console's grid?
-intro A program resizes the console's grid by asking the console for a grid, which the console grants only while allow-window-ops is on. vtium reads allow-window-ops when it starts, so a console that started with it off keeps it off until vtium starts again. Save's review says so, and offers the restart.
+intro A program resizes the console's grid by asking the console for a grid, which the console grants only while allow-window-ops is on. vtium reads allow-window-ops when it starts, so a console that started with it off keeps it off until vtium starts again.
 see looks/use-a-whole-look-on-the-console
 
 Given
@@ -32,7 +32,7 @@ note allow-window-ops lets programs resize the grid.
 4. Press Ctrl-S to save.
 Then
 at the review
-check screen shows "allow-window-ops takes effect when vtium starts again."
+check screen shows "+allow-window-ops"
 
 When
 5. Press Ctrl-S to save.

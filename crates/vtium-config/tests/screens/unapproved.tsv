@@ -20,3 +20,50 @@ flow-part-choices-80x25	the display part DP-8 with the cursor in its choices, at
 help-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 about-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
 flow-new-terminal-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+fonts-filter-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+fonts-filter-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+fonts-detail-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+fonts-detail-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+effects-effect-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+effects-effect-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-card-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-card-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-card-list-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-card-list-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-font-set-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-font-set-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-palette-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-palette-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-pointer-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+looks-pointer-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+new-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+new-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+new-list-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+new-list-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+settings-section-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+settings-section-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+settings-values-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+settings-values-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+fresh-look-fix-100x30	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+fresh-look-fix-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-info-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-info-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-terminal-card-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-terminal-card-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-terminal-looks-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-terminal-looks-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-login-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-login-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-switch-on-enter-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-switch-on-enter-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-new-terminal-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-input-maker-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-input-maker-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-picker-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-picker-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-others-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+flow-others-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+large-flow-info-120x32	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+large-flow-info-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+save-over-disk-100x30	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
+save-over-disk-80x25	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
