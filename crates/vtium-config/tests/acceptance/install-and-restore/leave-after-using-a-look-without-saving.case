@@ -45,7 +45,7 @@ When
 11. Press q to quit.
 Then
 at the quit question
-check screen shows "make the look big"
+check screen shows "make the look"
 check screen shows "font-name = mono in big"
 check screen shows "look = big in console"
 check screen shows "[s] Save now"

@@ -2462,140 +2462,135 @@ vtium any.problems(undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved
 vtium any.problems(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium any.problems(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium any.problems(undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium any.question.confirm(yes r.view.looks)	Ctrl-C	vtium looks(^Font)	
+vtium any.question.confirm(yes r.view.looks)	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks)	Esc	vtium looks(^Font)	
 vtium any.question.confirm(yes r.view.looks)	Shrink	vtium any.question.confirm(yes r.view.looks) below 80×25	
 vtium any.question.confirm(yes r.view.looks)	y	vtium looks(Font; undo) +unsaved	change
-vtium any.question.confirm(yes r.view.looks) +unsaved	Ctrl-C	vtium looks(^Font) +unsaved	
+vtium any.question.confirm(yes r.view.looks) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks) +unsaved	Esc	vtium looks(^Font) +unsaved	
 vtium any.question.confirm(yes r.view.looks) +unsaved	Shrink	vtium any.question.confirm(yes r.view.looks) below 80×25 +unsaved	
 vtium any.question.confirm(yes r.view.looks) +unsaved	y	vtium looks(Font; undo) +unsaved	change
-vtium any.question.confirm(yes r.view.looks) below 80×25	Ctrl-C	vtium any.too-small	
+vtium any.question.confirm(yes r.view.looks) below 80×25	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks) below 80×25	Esc	vtium any.too-small	
 vtium any.question.confirm(yes r.view.looks) below 80×25	Grow	vtium any.question.confirm(yes r.view.looks)	
 vtium any.question.confirm(yes r.view.looks) below 80×25	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Ctrl-C	vtium any.too-small +unsaved	
+vtium any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes r.view.looks) +unsaved	
 vtium any.question.confirm(yes r.view.looks) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes r.view.looks; undo)	Ctrl-C	vtium looks(^Font; undo)	
+vtium any.question.confirm(yes r.view.looks; undo)	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks; undo)	Esc	vtium looks(^Font; undo)	
 vtium any.question.confirm(yes r.view.looks; undo)	Shrink	vtium any.question.confirm(yes r.view.looks; undo) below 80×25	
 vtium any.question.confirm(yes r.view.looks; undo)	y	vtium looks(Font; undo) +unsaved	change
-vtium any.question.confirm(yes r.view.looks; undo) +unsaved	Ctrl-C	vtium looks(^Font; undo) +unsaved	
+vtium any.question.confirm(yes r.view.looks; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks; undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved	
 vtium any.question.confirm(yes r.view.looks; undo) +unsaved	Shrink	vtium any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	
 vtium any.question.confirm(yes r.view.looks; undo) +unsaved	y	vtium looks(Font; undo) +unsaved	change
-vtium any.question.confirm(yes r.view.looks; undo) below 80×25	Ctrl-C	vtium any.too-small(undo)	
+vtium any.question.confirm(yes r.view.looks; undo) below 80×25	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks; undo) below 80×25	Esc	vtium any.too-small(undo)	
 vtium any.question.confirm(yes r.view.looks; undo) below 80×25	Grow	vtium any.question.confirm(yes r.view.looks; undo)	
 vtium any.question.confirm(yes r.view.looks; undo) below 80×25	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Ctrl-C	vtium any.too-small(undo) +unsaved	
+vtium any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes r.view.looks; undo) +unsaved	
 vtium any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes r.view.resources; undo) +unsaved	Ctrl-C	vtium looks-resources(Color; undo) +unsaved	
+vtium any.question.confirm(yes r.view.resources; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.resources; undo) +unsaved	Esc	vtium looks-resources(Color; undo) +unsaved	
 vtium any.question.confirm(yes r.view.resources; undo) +unsaved	Shrink	vtium any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	
 vtium any.question.confirm(yes r.view.resources; undo) +unsaved	y	vtium looks-resources(Color; undo) +unsaved	change
-vtium any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Ctrl-C	vtium any.too-small(undo) +unsaved	
+vtium any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes r.view.resources; undo) +unsaved	
 vtium any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks)	Ctrl-C	vtium looks(^Font)	
+vtium any.question.confirm(yes window-ops.view.looks)	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks)	Esc	vtium looks(^Font)	
 vtium any.question.confirm(yes window-ops.view.looks)	Shrink	vtium any.question.confirm(yes window-ops.view.looks) below 80×25	
 vtium any.question.confirm(yes window-ops.view.looks)	y	vtium looks(^Font; undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks) +unsaved	Ctrl-C	vtium looks(^Font) +unsaved	
+vtium any.question.confirm(yes window-ops.view.looks) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks) +unsaved	Esc	vtium looks(^Font) +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks) +unsaved	Shrink	vtium any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks) +unsaved	y	vtium looks(^Font; undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks) below 80×25	Ctrl-C	vtium any.too-small	
+vtium any.question.confirm(yes window-ops.view.looks) below 80×25	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks) below 80×25	Esc	vtium any.too-small	
 vtium any.question.confirm(yes window-ops.view.looks) below 80×25	Grow	vtium any.question.confirm(yes window-ops.view.looks)	
 vtium any.question.confirm(yes window-ops.view.looks) below 80×25	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Ctrl-C	vtium any.too-small +unsaved	
+vtium any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes window-ops.view.looks) +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks; undo)	Ctrl-C	vtium looks(^Font; undo)	
+vtium any.question.confirm(yes window-ops.view.looks; undo)	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks; undo)	Esc	vtium looks(^Font; undo)	
 vtium any.question.confirm(yes window-ops.view.looks; undo)	Shrink	vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25	
 vtium any.question.confirm(yes window-ops.view.looks; undo)	y	vtium looks(^Font; undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Ctrl-C	vtium looks(^Font; undo) +unsaved	
+vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Shrink	vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	y	vtium looks(^Font; undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Ctrl-C	vtium any.too-small(undo)	
+vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Esc	vtium any.too-small(undo)	
 vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Grow	vtium any.question.confirm(yes window-ops.view.looks; undo)	
 vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Ctrl-C	vtium any.too-small(undo) +unsaved	
+vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 vtium any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.confirm(yes y.question.revert) +unsaved	Ctrl-C	vtium flow(DISPLAYS) +unsaved	
+vtium any.question.confirm(yes y.question.revert) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes y.question.revert) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
 vtium any.question.confirm(yes y.question.revert) +unsaved	Shrink	vtium any.question.confirm(yes y.question.revert) below 80×25 +unsaved	
 vtium any.question.confirm(yes y.question.revert) +unsaved	y	vtium flow(DISPLAYS; undo)	change
-vtium any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Ctrl-C	vtium any.too-small +unsaved	
+vtium any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.question.confirm(yes y.question.revert) below 80×25 +unsaved	y	vtium any.too-small(undo)	change
-vtium any.question.confirm(yes y.question.revert; undo) +unsaved	Ctrl-C	vtium flow(NEW; undo) +unsaved	
+vtium any.question.confirm(yes y.question.revert; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes y.question.revert; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
 vtium any.question.confirm(yes y.question.revert; undo) +unsaved	Shrink	vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	
 vtium any.question.confirm(yes y.question.revert; undo) +unsaved	y	vtium flow(undo)	change
-vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Ctrl-C	vtium any.too-small(undo) +unsaved	
+vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	y	vtium any.too-small(undo)	change
-vtium any.question.missing-font(yes enter.question.missing-font)	Ctrl-C	vtium looks(^Font)	
+vtium any.question.missing-font(yes enter.question.missing-font)	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font)	Enter	vtium any.use	switch
 vtium any.question.missing-font(yes enter.question.missing-font)	Esc	vtium looks(^Font)	
 vtium any.question.missing-font(yes enter.question.missing-font)	Shrink	vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	
 vtium any.question.missing-font(yes enter.question.missing-font)	f	vtium looks.new-frit(Used)	
-vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Ctrl-C	vtium looks.look(big) +unsaved	
+vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	vtium any.use +unsaved	switch
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Shrink	vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	f	vtium looks.new-frit(Used) +unsaved	
-vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Ctrl-C	vtium any.too-small	
+vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	vtium any.use below 80×25	switch
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Esc	vtium any.too-small	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Grow	vtium any.question.missing-font(yes enter.question.missing-font)	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	f	vtium any.too-small	
-vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Ctrl-C	vtium any.too-small +unsaved	
+vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	vtium any.use below 80×25 +unsaved	switch
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Grow	vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	f	vtium any.too-small +unsaved	
-vtium any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	vtium looks(^Font; undo)	
+vtium any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Enter	vtium any.use(undo)	switch
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Esc	vtium looks(^Font; undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Shrink	vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	f	vtium looks.new-frit(Used; undo)	
-vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	vtium looks(^Font; undo) +unsaved	
+vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	vtium any.use(undo) +unsaved	switch
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Shrink	vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	f	vtium looks.new-frit(Used; undo) +unsaved	
-vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Ctrl-C	vtium any.too-small(undo)	
+vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	vtium any.use(undo) below 80×25	switch
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Esc	vtium any.too-small(undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Grow	vtium any.question.missing-font(yes enter.question.missing-font; undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	f	vtium any.too-small(undo)	
-vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Ctrl-C	vtium any.too-small(undo) +unsaved	
+vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	vtium any.use(undo) below 80×25 +unsaved	switch
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Grow	vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	f	vtium any.too-small(undo) +unsaved	
-vtium any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	vtium effects(=Show:) +unsaved	
-vtium any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	vtium flow(DISPLAYS) +unsaved	
-vtium any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	vtium fonts.font +unsaved	
-vtium any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	vtium help(Help) +unsaved	
-vtium any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	vtium looks.look(big) +unsaved	
-vtium any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	vtium settings.section.list(Text) +unsaved	
+vtium any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.quit(yes s.question.quit) +unsaved	Esc	vtium effects(=Show:) +unsaved	
 vtium any.question.quit(yes s.question.quit) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
 vtium any.question.quit(yes s.question.quit) +unsaved	Esc	vtium fonts.font +unsaved	
@@ -2603,19 +2598,14 @@ vtium any.question.quit(yes s.question.quit) +unsaved	Esc	vtium help(Help) +unsa
 vtium any.question.quit(yes s.question.quit) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium any.question.quit(yes s.question.quit) +unsaved	Esc	vtium settings.section.list(Text) +unsaved	
 vtium any.question.quit(yes s.question.quit) +unsaved	Shrink	vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	
-vtium any.question.quit(yes s.question.quit) +unsaved	q	vtium left	exit 0
+vtium any.question.quit(yes s.question.quit) +unsaved	q	vtium left	change, exit 0
 vtium any.question.quit(yes s.question.quit) +unsaved	s	vtium any.save +unsaved	prepare
-vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	Ctrl-C	vtium any.too-small +unsaved	
+vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	Grow	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	q	vtium left	exit 0
+vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	q	vtium left	change, exit 0
 vtium any.question.quit(yes s.question.quit) below 80×25 +unsaved	s	vtium any.too-small +unsaved	prepare
-vtium any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	vtium effects(=Show:; undo) +unsaved	
-vtium any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	vtium flow(NEW; undo) +unsaved	
-vtium any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	vtium fonts.font(undo) +unsaved	
-vtium any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	vtium help(Help; undo) +unsaved	
-vtium any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	vtium looks.look(big; undo) +unsaved	
-vtium any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	vtium settings(Settings; undo) +unsaved	
+vtium any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.quit(yes s.question.quit; undo) +unsaved	Esc	vtium effects(=Show:; undo) +unsaved	
 vtium any.question.quit(yes s.question.quit; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
 vtium any.question.quit(yes s.question.quit; undo) +unsaved	Esc	vtium fonts.font(undo) +unsaved	
@@ -2623,29 +2613,29 @@ vtium any.question.quit(yes s.question.quit; undo) +unsaved	Esc	vtium help(Help;
 vtium any.question.quit(yes s.question.quit; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium any.question.quit(yes s.question.quit; undo) +unsaved	Esc	vtium settings(Settings; undo) +unsaved	
 vtium any.question.quit(yes s.question.quit; undo) +unsaved	Shrink	vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	
-vtium any.question.quit(yes s.question.quit; undo) +unsaved	q	vtium left	exit 0
+vtium any.question.quit(yes s.question.quit; undo) +unsaved	q	vtium left	change, exit 0
 vtium any.question.quit(yes s.question.quit; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
-vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Ctrl-C	vtium any.too-small(undo) +unsaved	
+vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Grow	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	q	vtium left	exit 0
+vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	q	vtium left	change, exit 0
 vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	s	vtium any.too-small(undo) +unsaved	prepare
-vtium any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	vtium fonts.font +unsaved	
+vtium any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.system-font(yes y.question.system-font) +unsaved	Esc	vtium fonts.font +unsaved	
 vtium any.question.system-font(yes y.question.system-font) +unsaved	Shrink	vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	
 vtium any.question.system-font(yes y.question.system-font) +unsaved	n	vtium fonts.font(undo) +unsaved	change
 vtium any.question.system-font(yes y.question.system-font) +unsaved	y	vtium fonts.font(undo) +unsaved	change
-vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Ctrl-C	vtium any.too-small +unsaved	
+vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Grow	vtium any.question.system-font(yes y.question.system-font) +unsaved	
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	vtium any.too-small(undo) +unsaved	change
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
-vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	Ctrl-C	vtium fonts.font(undo) +unsaved	
+vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	Esc	vtium fonts.font(undo) +unsaved	
 vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	Shrink	vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	
 vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	n	vtium fonts.font(undo) +unsaved	
 vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	y	vtium fonts.font(undo) +unsaved	change
-vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Ctrl-C	vtium any.too-small(undo) +unsaved	
+vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Grow	vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	n	vtium any.too-small(undo) +unsaved	

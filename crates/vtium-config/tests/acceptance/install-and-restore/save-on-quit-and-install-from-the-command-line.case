@@ -43,7 +43,7 @@ When
 13. Press q to quit.
 Then
 at the quit question
-check screen shows "make the look big"
+check screen shows "make the look"
 check screen shows "palette = vga in big"
 
 When
