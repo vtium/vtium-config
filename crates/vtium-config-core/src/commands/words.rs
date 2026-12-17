@@ -39,7 +39,7 @@ pub fn unknown_sources(why: &str) -> String {
 
 /// `check`'s usage error.
 pub const CHECK_TAKES: &str =
-    "check requires one file, or --all, each with --verbose if you like, or --fix alone";
+    "check requires one file or --all, either with --verbose, or --fix alone";
 
 /// `check`'s summary line after the problems it printed: the file or the
 /// font sets' directory it checked, `what`, and the count of problems,

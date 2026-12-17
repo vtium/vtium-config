@@ -27,6 +27,7 @@ note The configuration draws the font set wide, whose font is installed but not 
 Then
 at the problems
 check screen shows "A font that the configuration uses is not active."
+check screen lacks "wide.bdf is not active"
 check screen shows "[f] Activate the font"
 check screen lacks "[f] Fix"
 check the screen matches its baseline
