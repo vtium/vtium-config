@@ -1,9 +1,10 @@
 kind how-do-i
 title How do I leave vtium-config after using a look without saving it yet?
-intro Use applies a look to the console, and Enter keeps it and opens Save's review. When you leave the review, the console goes back and the draft keeps the look. When you quit, the draft keeps your changes, and the console keeps its installed settings until you save the draft.
+intro Use applies a look to the console, and Enter keeps it and opens Save's review. When you leave the review, the console goes back and the draft keeps the look. When you quit, vtium-config names each change that is not saved and asks what to do with them. Quit and discard drops them, so the draft is the installed file again, and the console keeps its installed settings.
 see install-and-restore/save-on-quit-and-install-from-the-command-line
 
 Given
+terminal 80x25
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
@@ -44,14 +45,20 @@ When
 11. Press q to quit.
 Then
 at the quit question
-check screen shows "[s] Save, then quit"
+check screen shows "make the look"
+check screen shows "font-name = mono in big"
+check screen shows "look = big in console"
+check screen shows "[s] Save now"
+check screen shows "[Esc] Go back"
+check the screen matches its baseline
+look-for The question before quitting, which names each change on its own line.
 
 When
-12. Press q to quit.
+12. Press q to quit and discard.
 Then
 at the end
 check exited 0
-check draft look big font-name mono
+check draft lacks "big"
 check installed lacks "big"
 # The console draws the font it drew before vtium-config started.
 check console draws vtium-builtin

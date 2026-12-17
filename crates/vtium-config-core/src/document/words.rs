@@ -49,3 +49,60 @@ pub fn wrote_vtlook(vtlook: &str, look: &str) -> String {
 /// The command of a step that writes the `[labels]` section, which no
 /// command of `vtium config` writes.
 pub const WROTE_LABELS: &str = "vtium-config wrote the [labels] section";
+
+/// The name of a step that an undo took back past the saved document,
+/// once a new change drops it, as the question before quitting names each
+/// change not saved: `step` is the step's own name.
+pub fn taken_back(step: &str) -> String {
+    format!("{step}, taken back")
+}
+
+/// The name of a change not saved that the document opened with: a line
+/// of vtium.conf, `line`, that the draft adds or changes in the section
+/// `section`.
+pub fn line_set(line: &str, section: &str) -> String {
+    format!("{line} in [{section}]")
+}
+
+/// The same for a line `line` at the top of vtium.conf, before any
+/// section.
+pub fn line_set_top(line: &str) -> String {
+    format!("{line} in vtium.conf")
+}
+
+/// The name of a change not saved that the document opened with: a line
+/// of vtium.conf, `line`, that the draft removes from the section
+/// `section`.
+pub fn line_removed(line: &str, section: &str) -> String {
+    format!("{line} removed from [{section}]")
+}
+
+/// The same for a line `line` that the draft removes from the top of
+/// vtium.conf, before any section.
+pub fn line_removed_top(line: &str) -> String {
+    format!("{line} removed from vtium.conf")
+}
+
+/// The name of a change not saved that the document opened with: the
+/// font set `set`, which the draft adds, replaces or removes, as `verb`
+/// says.
+pub fn font_set_changed(verb: &str, set: &str) -> String {
+    format!("{verb} the font set {set}")
+}
+
+/// The same for the color scheme `scheme`.
+pub fn scheme_changed(verb: &str, scheme: &str) -> String {
+    format!("{verb} the color scheme {scheme}")
+}
+
+/// The same for a resource at `path` that the draft activates or
+/// deactivates, as `verb` says.
+pub fn resource_changed(verb: &str, path: &str) -> String {
+    format!("{verb} {path}")
+}
+
+/// The same for the font at `path`, which the draft installs as a system
+/// font.
+pub fn system_font(path: &str) -> String {
+    format!("install {path} as a system font")
+}

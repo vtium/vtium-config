@@ -1,6 +1,6 @@
 //! What goes through Save on the person's behalf: a look that Use's Enter
 //! kept, and the question before quitting with changes that are not
-//! saved.
+//! saved, whose Quit and discard drops them instead.
 //!
 //! Enter on Use's question makes the look the look of the console's
 //! terminal, as one change of the document, and opens Save's review at
@@ -19,6 +19,7 @@
 //! - ADR-1403 D11, its note of 2026-11-29 under "Quitting, Ctrl-C and the signals": the quit question, and `[s]` that saves, then quits.
 //! - ADR-1403 D8, its note of 2026-11-29 under "Save: the review, then sudo once": Keep opens the review at once.
 //! - ADR-1406 D9: once Save's reload applied a kept look, vtium-config resets the console's colors.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the question names each change, and offers Save now, Quit and discard, and Go back.
 
 use vtium_config_core::document::{self, ConfEdit, Edit};
 use vtium_config_core::ui::{Action, Effect};
@@ -36,9 +37,9 @@ pub const QUIT_QUESTION: &str = "any.question.quit";
 /// The row of `[s]` on the quit question: Save, then quit.
 pub const SAVE_THEN_QUIT: &str = "s.question.quit";
 
-/// The row of `[q]` on the quit question: quit, and the draft keeps the
-/// changes.
-pub const QUIT_NOW: &str = "q.question.quit";
+/// The row of `[q]` on the quit question: Quit and discard, which drops
+/// every change not saved and quits.
+pub const DISCARD: &str = "q.question.quit";
 
 /// What the shell does once Save's screens close.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -109,7 +110,8 @@ impl App {
     }
 
     /// `q`, or File › Quit: quits at once where nothing waits to be saved,
-    /// and otherwise asks first.
+    /// and otherwise asks first. The question counts the changes not
+    /// saved, and the view names each of them on its own line.
     pub(super) fn ask_quit(&mut self) -> Vec<Effect> {
         let n = self.shared.document().count();
         // a scratch copy goes with the run, so nothing of the person's
@@ -124,6 +126,26 @@ impl App {
             Action::of(SAVE_THEN_QUIT),
         );
         Vec::new()
+    }
+
+    /// `[q]` on the quit question, Quit and discard: drops every change
+    /// not saved, as Revert to saved does, so the draft is the installed
+    /// file again, and quits. The installed file stays as it was. Where
+    /// the draft cannot be written, the message line says why, and
+    /// vtium-config stays open with the changes.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7:
+    ///   Quit and discard drops every change not saved, and the draft is
+    ///   the installed file again.
+    pub(super) fn discard(&mut self) -> Vec<Effect> {
+        let (change, _) = crate::revert::revert(self.shared.document());
+        let made = self.shared.change(change);
+        self.refresh();
+        if made.is_err() {
+            return Vec::new();
+        }
+        self.quit(0)
     }
 
     /// `[s]` on the quit question: Save's review, and the quit once the

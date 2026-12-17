@@ -430,23 +430,46 @@ fn the_bar_offers_undo_and_redo_only_while_there_is_a_step() {
 
 // Quitting.
 
+/// q asks while changes are not saved, and the question's Quit and
+/// discard drops them, so the draft is the installed file again and
+/// leaving says nothing. Ctrl+C stops at once, and the farewell counts the
+/// changes the draft keeps.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 7 and
+///   10: Quit and discard drops every change not saved, and Ctrl+C keeps
+///   them in the draft.
 #[test]
-fn q_view_asks_while_changes_are_not_saved_and_the_farewell_counts_them() {
+fn q_view_asks_quit_and_discard_drops_the_changes_and_ctrl_c_keeps_them() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
     assert_eq!(app.node(), "any.question.quit");
     assert!(text(&app).contains(&words_app::quit_question(1)));
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
-    assert_eq!(
-        app.farewell().as_deref(),
-        Some(words_app::farewell("workstation", 1).as_str())
+    assert!(
+        text(&app).contains("[q] Quit and discard"),
+        "{}",
+        text(&app)
     );
+    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    assert_eq!(app.shared().document().count(), 0, "nothing waits");
+    assert_eq!(
+        app.shared().document().text(),
+        app.shared()
+            .document()
+            .installed()
+            .text
+            .as_deref()
+            .unwrap_or_default(),
+        "the draft is the installed file again"
+    );
+    assert_eq!(app.farewell(), None);
     assert!(
         press(&mut app, Key::char('q')).is_empty(),
         "nothing after leaving"
     );
     let (mut app, ..) = common::app(Machine::Map, MAP);
-    keys(&mut app, &["Space", "Space", "q", "q"]);
+    keys(&mut app, &["Space", "Space", "q"]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
     assert_eq!(
         app.farewell().as_deref(),
         Some(words_app::farewell("workstation", 3).as_str())
@@ -494,8 +517,8 @@ fn file_quit_asks_as_q_does() {
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
-// With unsaved changes, q asks first; Esc stays, q quits and the draft
-// keeps them, and s saves, then quits once the save went through. With
+// With unsaved changes, q asks first; Esc stays, q discards them and
+// quits, and s saves, then quits once the save went through. With
 // nothing unsaved, q quits at once.
 //
 // References:
@@ -541,16 +564,25 @@ fn q_with_unsaved_changes_asks_and_q_with_none_quits_at_once() {
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
+/// Ctrl+C stops vtium-config at once on a question too, as everywhere,
+/// and the question's action never runs.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
+///   Ctrl+C stops at once, wherever the person is, a question included.
 #[test]
-fn ctrl_c_any_quits_and_ctrl_c_question_cancels_the_question() {
+fn ctrl_c_stops_at_once_on_a_question_too() {
     let (mut app, _, looks) = common::app(Machine::Map, MAP);
     keys(&mut app, &["Alt-L", "n"]);
     assert_eq!(app.node(), "any.question.confirm");
     assert!(text(&app).contains("Make a new look?"));
-    assert!(press(&mut app, Key::ctrl('c')).is_empty());
-    assert_eq!(app.node(), "looks");
     assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
     assert_eq!(looks.borrow().len(), 1, "the tab heard only n");
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('q'));
+    assert_eq!(app.node(), "any.question.quit");
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(app.shared().document().count(), 1, "the draft keeps it");
 }
 
 #[test]
@@ -691,10 +723,10 @@ fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     assert!(press(&mut app, Key::char('q')).is_empty());
     let screen = text(&app);
     for part in [
-        "1 unsaved change.",
-        "[s] Save, then quit",
-        "[Esc] Cancel",
-        "[q] Quit",
+        words_app::quit_question(1).as_str(),
+        "[s] Save now",
+        "[Esc] Go back",
+        "[q] Quit and discard",
     ] {
         assert!(screen.contains(part), "{part:?}:\n{screen}");
     }
@@ -850,7 +882,7 @@ fn the_search_row_at_both_sizes_with_both_fixtures() {
 // The loop and the terminal.
 
 #[test]
-fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
+fn the_loop_draws_after_each_turn_and_leaves_on_ctrl_c_with_the_farewell() {
     use vtium_config_tui::app::Size;
     use vtium_config_tui::live::machine::Nowhere;
     use vtium_config_tui::port::{Wake, drive_on};
@@ -860,7 +892,8 @@ fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
         vec![
             vec![Wake::Bytes(b" ".to_vec())],
             vec![Wake::Bytes(b"q".to_vec())],
-            vec![Wake::Bytes(b"q".to_vec())],
+            // Ctrl+C at the question stops, and the draft keeps the changes
+            vec![Wake::Bytes(b"\x03".to_vec())],
         ],
     );
     let left = drive_on(&mut port, &mut Nowhere, app).expect("the loop runs");

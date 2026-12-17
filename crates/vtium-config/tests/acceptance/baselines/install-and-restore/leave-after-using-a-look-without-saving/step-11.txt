@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 4 not saved
+────────────────────────────────────────────────────────────────────────────────
+ Looks                    │ big        The display group console uses this look 
+   default · built in     │                                                     
+   vt-console · built in  │ Font set       mono                                 
+   builtin · built in     │ Size           automatic, from vtium.conf           
+   big                    │ Color scheme   legacy, from vtium.conf              
+ Font sets                │ vtlook         No filter                            
+   mono                   │ Pointer theme  vtium's own pictures, from vtium.co… 
+ Color schemes            │ Smallest cell  any                                  
+   legacy                 │ Fonts          ● all active                         
+   vga                    │                                                     
+   nord                   │ ┌ drawn in the console's current font ────────────┐ 
+   solarized              │ │user@desk:~/notes$ ls -l                         │ 
+   solarized-black        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │ 
+   solarized-white        │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│ 
+┌ Not saved ───────────────────────────────────────────────────────────────────┐
+│ make the look new-look                                                       │
+│ look new-look renamed big                                                    │
+│ font-name = mono in big                                                      │
+│ look = big in console                                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+ 4 changes are not saved. Save them now, or quit and discard them.              
+────────────────────────────────────────────────────────────────────────────────
+ [s] Save now  [Esc] Go back                               [q] Quit and discard 

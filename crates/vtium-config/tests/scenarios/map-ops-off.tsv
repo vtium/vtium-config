@@ -2461,140 +2461,135 @@ ops-off any.problems(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved
 ops-off any.problems(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off any.problems(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.problems(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
-ops-off any.question.confirm(yes r.view.looks)	Ctrl-C	ops-off looks(^Font)	
+ops-off any.question.confirm(yes r.view.looks)	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks)	Esc	ops-off looks(^Font)	
 ops-off any.question.confirm(yes r.view.looks)	Shrink	ops-off any.question.confirm(yes r.view.looks) below 80×25	
 ops-off any.question.confirm(yes r.view.looks)	y	ops-off looks(Font; undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.looks) +unsaved	Ctrl-C	ops-off looks(^Font) +unsaved	
+ops-off any.question.confirm(yes r.view.looks) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks) +unsaved	Esc	ops-off looks(^Font) +unsaved	
 ops-off any.question.confirm(yes r.view.looks) +unsaved	Shrink	ops-off any.question.confirm(yes r.view.looks) below 80×25 +unsaved	
 ops-off any.question.confirm(yes r.view.looks) +unsaved	y	ops-off looks(Font; undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.looks) below 80×25	Ctrl-C	ops-off any.too-small	
+ops-off any.question.confirm(yes r.view.looks) below 80×25	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks) below 80×25	Esc	ops-off any.too-small	
 ops-off any.question.confirm(yes r.view.looks) below 80×25	Grow	ops-off any.question.confirm(yes r.view.looks)	
 ops-off any.question.confirm(yes r.view.looks) below 80×25	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small +unsaved	
+ops-off any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.confirm(yes r.view.looks) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes r.view.looks) +unsaved	
 ops-off any.question.confirm(yes r.view.looks) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.looks; undo)	Ctrl-C	ops-off looks(^Font; undo)	
+ops-off any.question.confirm(yes r.view.looks; undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off any.question.confirm(yes r.view.looks; undo)	Shrink	ops-off any.question.confirm(yes r.view.looks; undo) below 80×25	
 ops-off any.question.confirm(yes r.view.looks; undo)	y	ops-off looks(Font; undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	Ctrl-C	ops-off looks(^Font; undo) +unsaved	
+ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	Shrink	ops-off any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	
 ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	y	ops-off looks(Font; undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.looks; undo) below 80×25	Ctrl-C	ops-off any.too-small(undo)	
+ops-off any.question.confirm(yes r.view.looks; undo) below 80×25	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks; undo) below 80×25	Esc	ops-off any.too-small(undo)	
 ops-off any.question.confirm(yes r.view.looks; undo) below 80×25	Grow	ops-off any.question.confirm(yes r.view.looks; undo)	
 ops-off any.question.confirm(yes r.view.looks; undo) below 80×25	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	
 ops-off any.question.confirm(yes r.view.looks; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.resources; undo) +unsaved	Ctrl-C	ops-off looks-resources(Color; undo) +unsaved	
+ops-off any.question.confirm(yes r.view.resources; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.resources; undo) +unsaved	Esc	ops-off looks-resources(Color; undo) +unsaved	
 ops-off any.question.confirm(yes r.view.resources; undo) +unsaved	Shrink	ops-off any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	
 ops-off any.question.confirm(yes r.view.resources; undo) +unsaved	y	ops-off looks-resources(Color; undo) +unsaved	change
-ops-off any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes r.view.resources; undo) +unsaved	
 ops-off any.question.confirm(yes r.view.resources; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks)	Ctrl-C	ops-off looks(^Font)	
+ops-off any.question.confirm(yes window-ops.view.looks)	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks)	Esc	ops-off looks(^Font)	
 ops-off any.question.confirm(yes window-ops.view.looks)	Shrink	ops-off any.question.confirm(yes window-ops.view.looks) below 80×25	
 ops-off any.question.confirm(yes window-ops.view.looks)	y	ops-off looks(^Font; undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks) +unsaved	Ctrl-C	ops-off looks(^Font) +unsaved	
+ops-off any.question.confirm(yes window-ops.view.looks) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks) +unsaved	Esc	ops-off looks(^Font) +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks) +unsaved	Shrink	ops-off any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks) +unsaved	y	ops-off looks(^Font; undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks) below 80×25	Ctrl-C	ops-off any.too-small	
+ops-off any.question.confirm(yes window-ops.view.looks) below 80×25	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks) below 80×25	Esc	ops-off any.too-small	
 ops-off any.question.confirm(yes window-ops.view.looks) below 80×25	Grow	ops-off any.question.confirm(yes window-ops.view.looks)	
 ops-off any.question.confirm(yes window-ops.view.looks) below 80×25	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small +unsaved	
+ops-off any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes window-ops.view.looks) +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks; undo)	Ctrl-C	ops-off looks(^Font; undo)	
+ops-off any.question.confirm(yes window-ops.view.looks; undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off any.question.confirm(yes window-ops.view.looks; undo)	Shrink	ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25	
 ops-off any.question.confirm(yes window-ops.view.looks; undo)	y	ops-off looks(^Font; undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Ctrl-C	ops-off looks(^Font; undo) +unsaved	
+ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	Shrink	ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	y	ops-off looks(^Font; undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Ctrl-C	ops-off any.too-small(undo)	
+ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Esc	ops-off any.too-small(undo)	
 ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25	Grow	ops-off any.question.confirm(yes window-ops.view.looks; undo)	
 ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 ops-off any.question.confirm(yes window-ops.view.looks; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.confirm(yes y.question.revert) +unsaved	Ctrl-C	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.question.confirm(yes y.question.revert) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes y.question.revert) +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.question.confirm(yes y.question.revert) +unsaved	Shrink	ops-off any.question.confirm(yes y.question.revert) below 80×25 +unsaved	
 ops-off any.question.confirm(yes y.question.revert) +unsaved	y	ops-off flow(DISPLAYS; undo)	change
-ops-off any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small +unsaved	
+ops-off any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.confirm(yes y.question.revert) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes y.question.revert) +unsaved	
 ops-off any.question.confirm(yes y.question.revert) below 80×25 +unsaved	y	ops-off any.too-small(undo)	change
-ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	Ctrl-C	ops-off flow(NEW; undo) +unsaved	
+ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	Shrink	ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	y	ops-off flow(undo)	change
-ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo)	change
-ops-off any.question.missing-font(yes enter.question.missing-font)	Ctrl-C	ops-off looks(^Font)	
+ops-off any.question.missing-font(yes enter.question.missing-font)	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font)	Enter	ops-off looks(^Font)	
 ops-off any.question.missing-font(yes enter.question.missing-font)	Esc	ops-off looks(^Font)	
 ops-off any.question.missing-font(yes enter.question.missing-font)	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	
 ops-off any.question.missing-font(yes enter.question.missing-font)	f	ops-off looks.new-frit(Used)	
-ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Ctrl-C	ops-off looks.look(big) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	ops-off looks.look(big) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Esc	ops-off looks.look(big) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	f	ops-off looks.new-frit(Used) +unsaved	
-ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Ctrl-C	ops-off any.too-small	
+ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	ops-off any.too-small	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Esc	ops-off any.too-small	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Grow	ops-off any.question.missing-font(yes enter.question.missing-font)	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	f	ops-off any.too-small	
-ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	ops-off any.too-small +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Grow	ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	f	ops-off any.too-small +unsaved	
-ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	ops-off looks(^Font; undo)	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Enter	ops-off looks(^Font; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	f	ops-off looks.new-frit(Used; undo)	
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	ops-off looks(^Font; undo) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	ops-off looks(^Font; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	f	ops-off looks.new-frit(Used; undo) +unsaved	
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Ctrl-C	ops-off any.too-small(undo)	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	ops-off any.too-small(undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Esc	ops-off any.too-small(undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Grow	ops-off any.question.missing-font(yes enter.question.missing-font; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	f	ops-off any.too-small(undo)	
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Grow	ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	f	ops-off any.too-small(undo) +unsaved	
-ops-off any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	ops-off effects(=Show:) +unsaved	
-ops-off any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	ops-off flow(DISPLAYS) +unsaved	
-ops-off any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	ops-off fonts.font +unsaved	
-ops-off any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	ops-off help(Help) +unsaved	
-ops-off any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	ops-off looks.look(big) +unsaved	
-ops-off any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	ops-off settings.section.list(Text) +unsaved	
+ops-off any.question.quit(yes s.question.quit) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.quit(yes s.question.quit) +unsaved	Esc	ops-off effects(=Show:) +unsaved	
 ops-off any.question.quit(yes s.question.quit) +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.question.quit(yes s.question.quit) +unsaved	Esc	ops-off fonts.font +unsaved	
@@ -2602,19 +2597,14 @@ ops-off any.question.quit(yes s.question.quit) +unsaved	Esc	ops-off help(Help) +
 ops-off any.question.quit(yes s.question.quit) +unsaved	Esc	ops-off looks.look(big) +unsaved	
 ops-off any.question.quit(yes s.question.quit) +unsaved	Esc	ops-off settings.section.list(Text) +unsaved	
 ops-off any.question.quit(yes s.question.quit) +unsaved	Shrink	ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	
-ops-off any.question.quit(yes s.question.quit) +unsaved	q	ops-off left	exit 0
+ops-off any.question.quit(yes s.question.quit) +unsaved	q	ops-off left	change, exit 0
 ops-off any.question.quit(yes s.question.quit) +unsaved	s	ops-off any.save +unsaved	prepare
-ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small +unsaved	
+ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	Grow	ops-off any.question.quit(yes s.question.quit) +unsaved	
-ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	q	ops-off left	exit 0
+ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	q	ops-off left	change, exit 0
 ops-off any.question.quit(yes s.question.quit) below 80×25 +unsaved	s	ops-off any.too-small +unsaved	prepare
-ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	ops-off effects(=Show:; undo) +unsaved	
-ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	ops-off flow(NEW; undo) +unsaved	
-ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	ops-off fonts.font(undo) +unsaved	
-ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	ops-off help(Help; undo) +unsaved	
-ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	ops-off looks.look(big; undo) +unsaved	
-ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	ops-off settings(Settings; undo) +unsaved	
+ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
 ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Esc	ops-off fonts.font(undo) +unsaved	
@@ -2622,29 +2612,29 @@ ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Esc	ops-off help(H
 ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Esc	ops-off settings(Settings; undo) +unsaved	
 ops-off any.question.quit(yes s.question.quit; undo) +unsaved	Shrink	ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	
-ops-off any.question.quit(yes s.question.quit; undo) +unsaved	q	ops-off left	exit 0
+ops-off any.question.quit(yes s.question.quit; undo) +unsaved	q	ops-off left	change, exit 0
 ops-off any.question.quit(yes s.question.quit; undo) +unsaved	s	ops-off any.save(undo) +unsaved	prepare
-ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Grow	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
-ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	q	ops-off left	exit 0
+ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	q	ops-off left	change, exit 0
 ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	s	ops-off any.too-small(undo) +unsaved	prepare
-ops-off any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	ops-off fonts.font +unsaved	
+ops-off any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.system-font(yes y.question.system-font) +unsaved	Esc	ops-off fonts.font +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) +unsaved	Shrink	ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) +unsaved	n	ops-off fonts.font(undo) +unsaved	change
 ops-off any.question.system-font(yes y.question.system-font) +unsaved	y	ops-off fonts.font(undo) +unsaved	change
-ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small +unsaved	
+ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Grow	ops-off any.question.system-font(yes y.question.system-font) +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	ops-off any.too-small(undo) +unsaved	change
 ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	Ctrl-C	ops-off fonts.font(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	Esc	ops-off fonts.font(undo) +unsaved	
 ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	Shrink	ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	
 ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	n	ops-off fonts.font(undo) +unsaved	
 ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	y	ops-off fonts.font(undo) +unsaved	change
-ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Grow	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	
 ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	n	ops-off any.too-small(undo) +unsaved	

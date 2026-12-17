@@ -832,8 +832,14 @@ fn a_scratch_run_tells_use_that_it_plays_on_a_scratch_copy() {
     assert!(!app.live().scratch, "a live run's Use acts");
 }
 
+/// A live run opens the document as the draft holds it, with the changes
+/// not saved that a command or a stopped run left there, and plays.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 1:
+///   vtium-config opens with the changes the draft holds.
 #[test]
-fn a_live_run_refuses_a_document_with_changes_not_saved() {
+fn a_live_run_opens_a_document_with_changes_not_saved() {
     let did = Did::default();
     let mut stand_in = StandIn {
         did: Rc::clone(&did),
@@ -853,12 +859,8 @@ fn a_live_run_refuses_a_document_with_changes_not_saved() {
             }));
         },
     );
-    assert_eq!(run.status, 1);
-    assert_eq!(
-        run.out.text(),
-        "vtium-config: the configuration has changes that are not saved: save or revert them before a live run.\n"
-    );
-    assert!(did.borrow().is_empty(), "{:?}", did.borrow());
+    assert_eq!(run.status, 0, "{}", run.out.text());
+    assert!(!run.out.text().contains("not saved"), "{}", run.out.text());
 }
 
 #[test]

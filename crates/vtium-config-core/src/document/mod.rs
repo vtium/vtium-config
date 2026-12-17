@@ -272,7 +272,7 @@ impl Document {
             away: 0,
         };
         document.differs = document.differs();
-        document.away = History::opened(document.differs).away();
+        document.away = History::opened(document.changes_named()).away();
         document
     }
 
@@ -361,6 +361,75 @@ impl Document {
                 .map(|(s, t)| (s.to_path_buf(), t.to_path_buf()))
                 .collect(),
         }
+    }
+
+    /// The name of each change not saved that the document holds, one for
+    /// each entry of Save's review, where saving would change anything:
+    /// each line of vtium.conf that differs, with its section, then each
+    /// font set, color scheme and resource it changes, and each font it
+    /// installs as a system font. A document that opens with changes not
+    /// saved, which a command or a stopped run left in the draft, counts
+    /// and names them this way, since no step of this run made them.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 1:
+    ///   vtium-config opens with the changes a command or a stopped run
+    ///   left in the draft, and the top row counts them.
+    pub fn changes_named(&self) -> Vec<String> {
+        if !self.differs {
+            return Vec::new();
+        }
+        let review = self.review();
+        let lines: Vec<&str> = self.content.text.lines().collect();
+        let section = |line: usize| {
+            lines
+                .get(..line.saturating_sub(1).min(lines.len()))
+                .unwrap_or_default()
+                .iter()
+                .rev()
+                .find_map(|l| {
+                    let l = l.trim();
+                    l.strip_prefix('[')
+                        .and_then(|l| l.strip_suffix(']'))
+                        .map(str::to_owned)
+                })
+        };
+        let mut out = Vec::new();
+        for change in &review.lines {
+            let at = section(change.line);
+            out.push(match (&change.new, &change.old, at) {
+                (Some(new), _, Some(at)) => words::line_set(new.trim(), &at),
+                (Some(new), _, None) => words::line_set_top(new.trim()),
+                (None, Some(old), Some(at)) => words::line_removed(old.trim(), &at),
+                (None, Some(old), None) => words::line_removed_top(old.trim()),
+                (None, None, _) => continue,
+            });
+        }
+        out.extend(
+            review
+                .font_sets
+                .iter()
+                .map(|(name, edit)| words::font_set_changed(edit.word(), name)),
+        );
+        out.extend(
+            review
+                .schemes
+                .iter()
+                .map(|(name, edit)| words::scheme_changed(edit.word(), name)),
+        );
+        out.extend(
+            review
+                .active
+                .iter()
+                .map(|(path, c)| words::resource_changed(c.word(), &path.display().to_string())),
+        );
+        out.extend(
+            review
+                .installs
+                .iter()
+                .map(|(source, _)| words::system_font(&source.display().to_string())),
+        );
+        out
     }
 
     /// Puts `content` in place, `away` Undo steps from the saved
@@ -499,7 +568,7 @@ impl Documents {
     /// `open`, with an empty history, written through `desk`.
     pub fn new(open: Document, desk: Box<dyn Desk>) -> Documents {
         Documents {
-            history: History::opened(open.differs),
+            history: History::opened(open.changes_named()),
             open,
             kept: BTreeMap::new(),
             desk,
@@ -666,7 +735,7 @@ impl Documents {
         let history = self
             .kept
             .remove(&self.open.name)
-            .unwrap_or_else(|| History::opened(self.open.differs));
+            .unwrap_or_else(|| History::opened(self.open.changes_named()));
         self.open.away = history.away();
         let old_history = std::mem::replace(&mut self.history, history);
         self.kept.insert(old.name, old_history);
