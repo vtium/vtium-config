@@ -102,7 +102,7 @@ fn plan_writes_the_cases_it_names_on_the_root_it_is_given() {
     )
     .expect("a plan");
     assert!(
-        tsv.contains("\ncommand\t2\tvtium-config activate /srv/fonts/wide.bdf --dry-run\n"),
+        tsv.contains("\ncommand\t1\tvtium-config activate /srv/fonts/wide.bdf --dry-run\n"),
         "{tsv}"
     );
     assert!(

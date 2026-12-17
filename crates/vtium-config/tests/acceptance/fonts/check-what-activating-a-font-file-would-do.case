@@ -17,8 +17,7 @@ font fonts/mono.bdf 8x16
 font fonts/wide.bdf 10x20
 
 When
-1. Press q to quit.
-2. Run `vtium-config activate ROOT/fonts/wide.bdf --dry-run`.
+1. Run `vtium-config activate ROOT/fonts/wide.bdf --dry-run`.
 Then
 at the dry run
 check said shows "wide.bdf"
