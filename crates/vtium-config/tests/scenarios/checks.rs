@@ -151,7 +151,7 @@ fn one_node(sim: &Sim) -> Result<(), String> {
         || nav.question().is_some()
         || nav.search().is_some()
         || !nav.sheets().is_empty()
-        || app.live().using.is_some()
+        || app.trying()
     {
         return Ok(());
     }

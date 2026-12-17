@@ -1,6 +1,6 @@
 kind i-want-to
 title I want to use a look that no terminal uses yet.
-intro A new look is used by no terminal until a terminal names it. Use tries it on the console, and keeping it there gives it to the console's terminal and opens Save with that change, so you can install it.
+intro A new look is used by no terminal until a display group names it. Use tries it on the console at once, and vtium's banner counts down across the top of the display. k in the banner keeps the look for the session, and the configuration then gives the look to the console's display group, as one change that is not saved. Save installs it.
 see looks/make-a-look-and-use-it-on-the-console
 
 Given
@@ -35,23 +35,28 @@ check draft lacks "look = big"
 
 When
 9. Press u.
-note The console draws the look, and vtium-config asks whether to keep it.
-Then
-at Use
-check screen shows "Keep this look?"
-check console font mono
-
-When
-10. Press Enter to keep.
-note Keeping the look gives it to the console's terminal, and Save opens with that change.
+10. Press k on the console to keep the look.
+note The console draws the look until you log out of the VT. vtium-config asks nothing of its own, and names the change it made.
 Then
 at the look is kept
+check console draws mono
+check console palette vga
 check draft head console look big
-check screen shows "+look = big"
+check screen shows "The look of display group console changed to big."
+check changes wait to be saved
 
 When
 11. Press Ctrl-S to save.
-12. Press k on the console to keep the new configuration.
+Then
+at Save's review
+check screen shows "+look = big"
+
+When
+12. Press Ctrl-S to save.
+# Save's install still runs vtium's trial of the new configuration, so
+# this step answers it. The card that runs Save's install through the
+# one trial removes the step, since the console already runs the look.
+13. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed head console look big

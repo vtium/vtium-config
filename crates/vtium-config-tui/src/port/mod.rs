@@ -268,8 +268,8 @@ pub fn drive_with(
                             port.write(&painter.forget()?)?;
                         }
                     }
-                    // a live run logs Use's switch before the bytes go,
-                    // and a switch it cannot log does not go
+                    // a live run logs Use's request before the bytes go,
+                    // and a request it cannot log does not go
                     Effect::Trial { command, bytes } => {
                         match source.as_deref_mut().map(|s| s.before_real(&command)) {
                             Some(Err(why)) => queue.extend(app.event(Event::UseUnlogged(why))),
@@ -375,33 +375,6 @@ pub fn drive_with(
                         }
                         port.write(&painter.forget()?)?;
                         queue.extend(app.event(Event::Save(Came::Saved(done))));
-                    }
-                    // Use's grant runs through the root step as Save's
-                    // does: with the TUI on screen, and while the TUI
-                    // steps aside where sudo needs the password. A command
-                    // the source refuses does not run.
-                    Effect::Grant { font, paths } => {
-                        port.write(&painter.frame(&app)?)?;
-                        let mut before = |command: &str| match source.as_deref_mut() {
-                            Some(s) => s.before_real(command),
-                            None => Ok(()),
-                        };
-                        let mut done = machine.grant(&font, &paths, &mut before);
-                        if done == Ok(crate::live::grant::Granted::Password) {
-                            port.step_aside(&mut || {
-                                done = machine.grant(&font, &paths, &mut before);
-                                Ok(())
-                            })?;
-                            port.write(&painter.forget()?)?;
-                        }
-                        let done = match done {
-                            Ok(crate::live::grant::Granted::Done) => Ok(()),
-                            Ok(crate::live::grant::Granted::Password) => {
-                                Err(crate::live::words::NO_PASSWORD.to_owned())
-                            }
-                            Err(why) => Err(why),
-                        };
-                        queue.extend(app.event(Event::Granted { font, done }));
                     }
                     // the Flow tab's preview of a path runs through the
                     // root step as Save's does: with the TUI on screen,
@@ -553,10 +526,12 @@ pub fn drive_with(
             _ => source.as_deref_mut(),
         };
         // the source plays its next step once the TUI rests: no reply of
-        // the terminal is due, and every question put to the font helper
-        // has its answer, which a port that cannot be woken waits for here
+        // the terminal is due, no trial of a look that Use asked for waits
+        // for its outcome, and every question put to the font helper has
+        // its answer, which a port that cannot be woken waits for here
         if let Some(s) = playing
             && !app.awaiting()
+            && !app.trying()
         {
             let settled = back.settled();
             // a fix the person asked for says on the message row that it

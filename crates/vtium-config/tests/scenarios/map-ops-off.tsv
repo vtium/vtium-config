@@ -336,7 +336,7 @@ ops-off any.filter(undo) +unsaved	n	ops-off looks.look.typing(new-look; undo) +u
 ops-off any.filter(undo) +unsaved	o	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	r	ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	
-ops-off any.filter(undo) +unsaved	u	ops-off looks(^Font; undo) +unsaved	
+ops-off any.filter(undo) +unsaved	u	ops-off any.use(undo) +unsaved	trial
 ops-off any.filter(undo) +unsaved	w	ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 ops-off any.find	Backspace	ops-off flow(DISPLAYS)	
 ops-off any.find	Ctrl-C	ops-off left	exit 130
@@ -655,11 +655,11 @@ ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off settings(Setti
 ops-off any.menu.actions(item 0; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.actions(item 0; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Down	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off any.use(undo) +unsaved	trial
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off effects(=Show:; undo) +unsaved	devices
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	devices
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off fonts.font +unsaved	change
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off help(Help; undo) +unsaved	devices
-ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off settings(Settings; undo) +unsaved	devices
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
@@ -2623,42 +2623,42 @@ ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo)	change
 ops-off any.question.missing-font(yes enter.question.missing-font)	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font)	Enter	ops-off looks(^Font)	
+ops-off any.question.missing-font(yes enter.question.missing-font)	Enter	ops-off any.use	trial
 ops-off any.question.missing-font(yes enter.question.missing-font)	Esc	ops-off looks(^Font)	
 ops-off any.question.missing-font(yes enter.question.missing-font)	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	
 ops-off any.question.missing-font(yes enter.question.missing-font)	f	ops-off looks.new-frit(Used)	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	ops-off looks.look(big) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	ops-off any.use +unsaved	trial
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Esc	ops-off looks.look(big) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	f	ops-off looks.new-frit(Used) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	ops-off any.too-small	
+ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	ops-off any.use below 80×25	trial
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Esc	ops-off any.too-small	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Grow	ops-off any.question.missing-font(yes enter.question.missing-font)	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	f	ops-off any.too-small	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	ops-off any.too-small +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	ops-off any.use below 80×25 +unsaved	trial
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Grow	ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	f	ops-off any.too-small +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Enter	ops-off looks(^Font; undo)	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Enter	ops-off any.use(undo)	trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	f	ops-off looks.new-frit(Used; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	ops-off looks(^Font; undo) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	ops-off any.use(undo) +unsaved	change, trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	f	ops-off looks.new-frit(Used; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	ops-off any.too-small(undo)	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	ops-off any.use(undo) below 80×25	trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Esc	ops-off any.too-small(undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Grow	ops-off any.question.missing-font(yes enter.question.missing-font; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	f	ops-off any.too-small(undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	ops-off any.use(undo) below 80×25 +unsaved	change, trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Grow	ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	f	ops-off any.too-small(undo) +unsaved	
@@ -2945,6 +2945,22 @@ ops-off any.too-small(undo)	q	ops-off left	exit 0
 ops-off any.too-small(undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.too-small(undo) +unsaved	Grow	ops-off looks.look(big; undo) +unsaved	
 ops-off any.too-small(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	
+ops-off any.use	Ctrl-C	ops-off left	exit 130
+ops-off any.use	Shrink	ops-off any.use below 80×25	
+ops-off any.use +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use +unsaved	Shrink	ops-off any.use below 80×25 +unsaved	
+ops-off any.use below 80×25	Ctrl-C	ops-off left	exit 130
+ops-off any.use below 80×25	Grow	ops-off any.use	
+ops-off any.use below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use below 80×25 +unsaved	Grow	ops-off any.use +unsaved	
+ops-off any.use(undo)	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo)	Shrink	ops-off any.use(undo) below 80×25	
+ops-off any.use(undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo) +unsaved	Shrink	ops-off any.use(undo) below 80×25 +unsaved	
+ops-off any.use(undo) below 80×25	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo) below 80×25	Grow	ops-off any.use(undo)	
+ops-off any.use(undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo) below 80×25 +unsaved	Grow	ops-off any.use(undo) +unsaved	
 ops-off effects(=Show:)	1	ops-off fonts(=Show:)	
 ops-off effects(=Show:)	3	ops-off looks(Looks)	
 ops-off effects(=Show:)	4	ops-off flow(DISPLAYS)	
@@ -7445,6 +7461,7 @@ ops-off looks(^Font)	Tab	ops-off flow(DISPLAYS)
 ops-off looks(^Font)	c	ops-off looks.font-set-name(^Font)	
 ops-off looks(^Font)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font)	q	ops-off left	exit 0
+ops-off looks(^Font)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks(^Font)	w	ops-off any.question.confirm(yes window-ops.view.looks)	
 ops-off looks(^Font) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks(^Font) +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -7518,6 +7535,7 @@ ops-off looks(^Font; undo)	Tab	ops-off flow(DISPLAYS; undo)
 ops-off looks(^Font; undo)	c	ops-off looks.font-set-name(^Font; undo)	
 ops-off looks(^Font; undo)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font; undo)	q	ops-off left	exit 0
+ops-off looks(^Font; undo)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks(^Font; undo)	w	ops-off any.question.confirm(yes window-ops.view.looks; undo)	
 ops-off looks(^Font; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
@@ -7557,6 +7575,7 @@ ops-off looks(^Font; undo) +unsaved	c	ops-off looks.font-set-name(^Font; undo) +
 ops-off looks(^Font; undo) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	r	ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	
+ops-off looks(^Font; undo) +unsaved	u	ops-off any.use(undo) +unsaved	trial
 ops-off looks(^Font; undo) +unsaved	w	ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 ops-off looks-resources(Color) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks-resources(Color) +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -7954,6 +7973,7 @@ ops-off looks.look(big; undo) +unsaved	Left	ops-off looks.look(big; undo) +unsav
 ops-off looks.look(big; undo) +unsaved	Right	ops-off looks.look(big; undo) +unsaved	change
 ops-off looks.look(big; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(big; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(big; undo) +unsaved	u	ops-off any.use(undo) +unsaved	trial
 ops-off looks.look(builtin)	.	ops-off any.menu.actions(item 0)	
 ops-off looks.look(builtin)	?	ops-off any.find	
 ops-off looks.look(builtin)	Ctrl-C	ops-off left	exit 130
@@ -7964,6 +7984,7 @@ ops-off looks.look(builtin)	Esc	ops-off looks(^Font)
 ops-off looks.look(builtin)	F1	ops-off any.about	
 ops-off looks.look(builtin)	Shrink	ops-off any.too-small	
 ops-off looks.look(builtin)	q	ops-off left	exit 0
+ops-off looks.look(builtin)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(builtin) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks.look(builtin) +unsaved	?	ops-off any.find +unsaved	
 ops-off looks.look(builtin) +unsaved	Ctrl-C	ops-off left	exit 130
@@ -7975,6 +7996,7 @@ ops-off looks.look(builtin) +unsaved	Esc	ops-off looks(^Font) +unsaved
 ops-off looks.look(builtin) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.look(builtin) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.look(builtin) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.look(builtin) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(builtin; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off looks.look(builtin; undo)	?	ops-off any.find(undo)	
 ops-off looks.look(builtin; undo)	Ctrl-C	ops-off left	exit 130
@@ -7986,6 +8008,7 @@ ops-off looks.look(builtin; undo)	Esc	ops-off looks(^Font; undo)
 ops-off looks.look(builtin; undo)	F1	ops-off any.about(undo)	
 ops-off looks.look(builtin; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.look(builtin; undo)	q	ops-off left	exit 0
+ops-off looks.look(builtin; undo)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(new-look; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	Click button	ops-off looks.look.typing(new-look; undo) +unsaved	
@@ -7999,6 +8022,7 @@ ops-off looks.look(new-look; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsa
 ops-off looks.look(new-look; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(new-look; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks.look(undo) +unsaved	?	ops-off any.find(undo) +unsaved	
 ops-off looks.look(undo) +unsaved	A	ops-off looks(^Font; undo) +unsaved	

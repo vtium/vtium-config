@@ -1,0 +1,221 @@
+//! Use of a look: the request that asks vtium for the trial of the look in
+//! the person's own session, the change that gives the look to the
+//! console's display group, and the outcome that vtium reports. The TUI's
+//! `u` and the command line's Use run this code and say these words.
+//!
+//! The request is OSC 50's trial form, `OSC 50 ; trial:look:TEXT ST`,
+//! written to the terminal vtium-config runs in, as the user who runs it,
+//! so Use needs no sudo. TEXT is base64 of vtium.conf text that holds the
+//! look's `[look NAME]` section as the open configuration writes it, with
+//! a `version` line before it, at most [`vtium_term::LOOK_TRIAL_MAX`]
+//! bytes. A built-in look that no section adjusts goes as an empty
+//! section of its name, which vtium draws as that built-in look. The
+//! request carries the look whole, because the look may exist only in the
+//! draft. vtium then shows its banner and counts down, and a person at
+//! the machine keeps the look or lets it go back.
+//!
+//! vtium-config makes its change when it asks: the console's display
+//! group gets the look, as one change that is not saved ([`change`]).
+//! vtium reports how the trial went only when asked, with `OSC 50 ;
+//! trial:? ST`, whose answer `trial:OUTCOME:NAME` [`outcome`] reads. When
+//! vtium reports that the trial went back, timed out or was refused, the
+//! client takes its change back.
+//!
+//! References:
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks through the terminal with OSC 50's trial form and needs no sudo, vtium's banner confirms it, and the configuration gives the look to the console's display group as one change that is not saved.
+//! - The UI spec's rules on every screen, rule 5: vtium reports the outcome only when asked, and the client takes its change back when the trial goes back or times out.
+//! - The UI spec's rules on every screen, rule 9: the TUI and the command line run the same code and say the same words.
+
+pub mod words;
+
+use vtium_term::TrialOutcome;
+
+use crate::document::{Change, ConfEdit, Edit};
+
+/// What OSC 50's query of a trial asks: `trial:?`.
+pub const QUERY: &[u8] = b"\x1b]50;trial:?\x1b\\";
+
+/// The vtium.conf text that the request for the trial of the look `look`
+/// carries: a `version` line, then the look's section as the
+/// configuration `text` writes it, its comments and blank lines included,
+/// or an empty section where `look` is a built-in look that no section
+/// adjusts. Why not: the configuration has no such look, or the text
+/// passes [`vtium_term::LOOK_TRIAL_MAX`] bytes.
+pub fn section(text: &str, look: &str) -> Result<String, String> {
+    let header = vtium_settings::sections(text.as_bytes())
+        .and_then(|reading| {
+            reading
+                .parsed
+                .config
+                .looks
+                .into_iter()
+                .find(|l| l.name == look)
+        })
+        .map(|l| l.line);
+    let lines: Vec<&str> = text.lines().collect();
+    let mut out = String::from("version = 1\n");
+    match header {
+        Some(line) => {
+            let from = line.saturating_sub(1);
+            let rest = lines.get(from..).unwrap_or_default();
+            for (n, l) in rest.iter().enumerate() {
+                if n > 0 && l.trim_start().starts_with('[') {
+                    break;
+                }
+                out.push_str(l);
+                out.push('\n');
+            }
+        }
+        None if crate::look::builtin(look).is_some() => {
+            out.push_str(&format!("[look {look}]\n")); // not on screen: vtium.conf's header of a look
+        }
+        None => return Err(crate::look::words::no_such_look(look)),
+    }
+    if out.len() > vtium_term::LOOK_TRIAL_MAX {
+        return Err(words::too_long(look, vtium_term::LOOK_TRIAL_MAX));
+    }
+    Ok(out)
+}
+
+/// The bytes that ask vtium for the trial of the look `look` of the
+/// configuration `text`, `OSC 50 ; trial:look:TEXT ST`, or why not, as
+/// [`section`] says it.
+pub fn request(text: &str, look: &str) -> Result<Vec<u8>, String> {
+    let section = section(text, look)?;
+    let encoded = crate::preview::kitty::base64(section.as_bytes());
+    Ok(format!("\x1b]50;trial:look:{encoded}\x1b\\").into_bytes())
+}
+
+/// The change that gives the look `look` to the display group `head` of
+/// the configuration `text`, as one change that is not saved, named as
+/// [`words::changed`] says it; `None` where the display group has the
+/// look already.
+pub fn change(text: &str, look: &str, head: &str) -> Option<Change> {
+    let has = crate::ops::heads_run(text)
+        .iter()
+        .any(|h| h.name == head && h.look == look);
+    (!has).then(|| {
+        Change::new(
+            words::changed(look, head),
+            Edit::Conf(vec![ConfEdit::HeadKey {
+                name: head.to_owned(),
+                key: "look", // not on screen: vtium.conf's key for a display group's look
+                value: Some(look.to_owned()),
+            }]),
+        )
+    })
+}
+
+/// What vtium reports of a trial in the answer to [`QUERY`], `trial:`
+/// and then `reply`: the outcome and the look it names, or `None` where
+/// `reply` names no outcome of the trial of a look, as from a vtium older
+/// than the request, which answers with no trial or with a trial of a
+/// font's size.
+pub fn outcome(reply: &str) -> Option<(TrialOutcome, &str)> {
+    let (word, name) = reply.split_once(':')?;
+    let outcome = [
+        TrialOutcome::Running,
+        TrialOutcome::Kept,
+        TrialOutcome::Reverted,
+        TrialOutcome::TimedOut,
+        TrialOutcome::Inactive,
+        TrialOutcome::Invalid,
+        TrialOutcome::Busy,
+    ]
+    .into_iter()
+    .find(|o| o.word() == word)?;
+    Some((outcome, name))
+}
+
+/// What the message line, or the command line, says once vtium reported
+/// `outcome` for the trial of the look `look` on the display group
+/// `head`; `changed` where Use's request made a change to the
+/// configuration. `None` while the trial runs.
+pub fn said(outcome: TrialOutcome, look: &str, head: &str, changed: bool) -> Option<String> {
+    Some(match outcome {
+        TrialOutcome::Running => return None,
+        TrialOutcome::Kept if changed => words::changed(look, head),
+        TrialOutcome::Kept => words::kept_as_is(look, head),
+        TrialOutcome::Reverted => words::reverted(head),
+        TrialOutcome::TimedOut => words::TIMED_OUT.to_owned(),
+        TrialOutcome::Inactive => words::inactive(look),
+        TrialOutcome::Invalid => words::invalid(look),
+        TrialOutcome::Busy => words::busy(),
+    })
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
+mod tests {
+    use super::*;
+
+    const TEXT: &str = "version = 1\nfont-name = vtium-builtin\n# the big look\n[look big]\nfont-name = mono\n# its size\nfont-size = 24\n\n[look small]\nfont-size = 8\n[display-group console]\nvt = 5\nlook = small\n";
+
+    /// The request carries the look's section as the configuration
+    /// writes it, its comments included, and no other section.
+    #[test]
+    fn the_request_carries_the_look_s_section_alone() {
+        assert_eq!(
+            section(TEXT, "big").unwrap(),
+            "version = 1\n[look big]\nfont-name = mono\n# its size\nfont-size = 24\n\n"
+        );
+        assert_eq!(
+            section(TEXT, "small").unwrap(),
+            "version = 1\n[look small]\nfont-size = 8\n"
+        );
+        let bytes = request(TEXT, "small").unwrap();
+        let encoded = crate::preview::kitty::base64(b"version = 1\n[look small]\nfont-size = 8\n");
+        assert_eq!(
+            bytes,
+            format!("\x1b]50;trial:look:{encoded}\x1b\\").into_bytes()
+        );
+    }
+
+    /// A built-in look that no section adjusts goes as an empty section,
+    /// and a look the configuration lacks is refused.
+    #[test]
+    fn a_built_in_look_goes_as_an_empty_section_and_a_missing_look_is_refused() {
+        assert_eq!(
+            section(TEXT, "vt-console").unwrap(),
+            "version = 1\n[look vt-console]\n"
+        );
+        assert_eq!(
+            section(TEXT, "huge").unwrap_err(),
+            crate::look::words::no_such_look("huge")
+        );
+    }
+
+    /// A section past the bound vtium takes is refused before anything
+    /// goes to the console.
+    #[test]
+    fn a_section_past_the_bound_is_refused() {
+        let comment = format!("# {}\n", "x".repeat(vtium_term::LOOK_TRIAL_MAX));
+        let text = format!("version = 1\n[look big]\n{comment}font-size = 24\n");
+        assert_eq!(
+            section(&text, "big").unwrap_err(),
+            words::too_long("big", vtium_term::LOOK_TRIAL_MAX)
+        );
+    }
+
+    /// The change gives the look to the display group once, and names
+    /// itself as the message line does.
+    #[test]
+    fn the_change_gives_the_look_to_the_display_group_once() {
+        let made = change(TEXT, "big", "console").unwrap();
+        assert_eq!(made.name, words::changed("big", "console"));
+        assert!(change(TEXT, "small", "console").is_none());
+    }
+
+    #[test]
+    fn the_outcome_reads_each_word_vtium_reports() {
+        assert_eq!(outcome("kept:big"), Some((TrialOutcome::Kept, "big")));
+        assert_eq!(
+            outcome("timed-out:big"),
+            Some((TrialOutcome::TimedOut, "big"))
+        );
+        assert_eq!(outcome("invalid:"), Some((TrialOutcome::Invalid, "")));
+        // an older vtium's answers name no outcome
+        assert_eq!(outcome(""), None);
+        assert_eq!(outcome("16:mono"), None);
+    }
+}

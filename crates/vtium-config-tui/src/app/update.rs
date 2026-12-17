@@ -16,12 +16,13 @@
 //! menu's item for that row then stops being greyed out.
 //!
 //! A reply, the end of a wait and the first resize go to the live
-//! console's module, [`crate::live`]. While Use's question counts down, it
-//! takes every key and click before the navigation module does. `q` asks
-//! first while changes are not saved (`app/keep.rs`), and Ctrl-C stops at
-//! once wherever the person is, a question included. Quitting gives the
-//! console its start font back first, and from then on only the replies
-//! due, the end of the wait and a signal still count.
+//! console's module, [`crate::live`]. While vtium's banner asks whether to
+//! keep a look that Use tries, vtium reads the keys itself: a key or a
+//! click that still reaches vtium-config does nothing, apart from Ctrl-C.
+//! `q` asks first while changes are not saved (`app/keep.rs`), and Ctrl-C
+//! stops at once wherever the person is, a question included. Quitting
+//! gives the console nothing back, and from then on only the replies due,
+//! the end of the wait and a signal still count.
 //!
 //! References:
 //! - ADR-1206 D2: update hands a key to the navigation module, routes the
@@ -37,8 +38,9 @@
 //!   10: the question's Quit and discard drops every change not saved,
 //!   and Ctrl+C stops at once at a question too, the draft keeping every
 //!   change.
-//! - ADR-1201 D4, "Giving the console back": the start font goes back as
-//!   the TUI leaves.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 4 and
+//!   10: vtium's banner answers Use, and leaving gives the console
+//!   nothing back.
 
 use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Request};
 
@@ -77,8 +79,8 @@ pub enum Route {
     Undo,
     /// The shell redoes the change the last undo took back.
     Redo,
-    /// `q` or File › Quit: the shell quits, giving the console its start
-    /// font back first, and asks first while changes are not saved.
+    /// `q` or File › Quit: the shell quits, and asks first while changes
+    /// are not saved.
     Quit,
     /// Ctrl-C, wherever the person is, a question included: the shell
     /// stops at once and asks nothing, as on SIGINT, and the draft keeps
@@ -306,7 +308,7 @@ impl App {
                 if !(more && key == Key::plain(Code::F(1))) {
                     self.shared.message = None;
                 }
-                if self.live.using.is_some() {
+                if self.live.trying.is_some() {
                     return self.use_key(&key);
                 }
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
@@ -317,10 +319,9 @@ impl App {
                     return Vec::new();
                 };
                 self.shared.message = None;
-                // a click while Use's question counts down puts the
-                // console back and does nothing else
-                if self.live.using.is_some() {
-                    return using::put_back(&mut self.shared, &mut self.live);
+                // a click while vtium's banner asks does nothing
+                if self.live.trying.is_some() {
+                    return Vec::new();
                 }
                 let step = self.navigate(|nav, here, shown| {
                     nav.click(
@@ -336,15 +337,17 @@ impl App {
             Event::Resize(size) => {
                 self.size = size;
                 let grid = (usize::from(size.cols), usize::from(size.rows));
-                // a look that leaves the console below the minimum size
-                // still counts down: the screen below the minimum asks
-                // whether to keep it, with the grid it gives
                 live::resized(&mut self.shared, &mut self.live, grid)
             }
             Event::Signal(n) => self.quit(u8::try_from(n.saturating_add(128)).unwrap_or(1)),
             Event::Reply(reply) => {
                 let asking = self.shared.console.live == Live::Asking;
+                let stamp = self.shared.documents.stamp();
                 let mut out = live::reply(&mut self.shared, &mut self.live, reply);
+                // a trial that went back took Use's change back
+                if self.shared.documents.stamp() != stamp {
+                    self.refresh();
+                }
                 if asking && self.shared.console.live != Live::Asking {
                     out.extend(self.started());
                 }
@@ -366,9 +369,6 @@ impl App {
                 self.font_ready(ready);
                 Vec::new()
             }
-            Event::Granted { font, done } => {
-                using::granted(&mut self.shared, &mut self.live, &font, done)
-            }
             // the Flow tab, which asked for the preview, adds the path
             // where k kept it
             Event::Previewed(done) => self.request(Request::Hand {
@@ -387,19 +387,14 @@ impl App {
             Event::Save(came) => {
                 self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
-                let mut out = save::came(
-                    came,
-                    &mut self.shared,
-                    &mut self.nav,
-                    &mut self.live,
-                    scratch,
-                );
+                let mut out = save::came(came, &mut self.shared, &mut self.nav, scratch);
                 // the fonts a save installed as system fonts are described
                 out.extend(self.describe_found());
                 out
             }
             Event::UseUnlogged(why) => {
                 using::unlogged(&mut self.shared, &mut self.live, why);
+                self.refresh();
                 Vec::new()
             }
             Event::Said(said) => {
@@ -459,19 +454,22 @@ impl App {
         self.handed = now.map(|s| (tab, s.clone()));
     }
 
-    /// A key while Use's question counts down: Enter keeps the look and
-    /// opens Save, Ctrl+C quits, and any other key puts the console back
-    /// and does nothing else.
-    fn use_key(&mut self, key: &vtium_config_widgets::keys::Key) -> Vec<Effect> {
-        match using::key(&mut self.shared, &mut self.live, key) {
-            using::Keyed::Kept(mut effects, kept) => {
-                effects.extend(self.keep(kept));
-                effects
-            }
-            using::Keyed::Waits => Vec::new(),
-            using::Keyed::PutBack(effects) => effects,
-            using::Keyed::Quit => self.stop(),
+    /// A key while vtium's banner asks whether to keep a look that Use
+    /// tries. vtium reads the keys of the console itself, so a key that
+    /// still reaches vtium-config does nothing, and the message row keeps
+    /// saying where to answer. Ctrl+C stops vtium-config at once: the
+    /// trial goes on in vtium's banner, and the draft keeps the change.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10: Ctrl+C stops vtium-config at once, and a trial that runs goes on in vtium's banner.
+    fn use_key(&mut self, key: &Key) -> Vec<Effect> {
+        if *key == Key::ctrl('c') {
+            return self.stop();
         }
+        if let Some(t) = &self.live.trying {
+            self.shared.message = Some(live::words::trying(&t.look));
+        }
+        Vec::new()
     }
 
     /// Lays the screen out as the view draws it, then hands the navigation
@@ -554,7 +552,7 @@ impl App {
             Route::Quit => self.ask_quit(),
             Route::Stop => self.stop(),
             Route::Discard => self.discard(),
-            Route::GiveBack => crate::live::leave::give_back(&mut self.shared, &mut self.live),
+            Route::GiveBack => crate::live::leave::give_back(&mut self.shared),
             Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
             Route::ReadFonts => self.read_fonts(),
@@ -591,7 +589,11 @@ impl App {
             }
             Route::Fix => self.fix_shown(),
             Route::UseAnyway => match self.live.lacking.take() {
-                Some((look, _)) => using::use_look(&mut self.shared, &mut self.live, &look),
+                Some((look, _)) => {
+                    let out = using::use_look(&mut self.shared, &mut self.live, &look);
+                    self.refresh();
+                    out
+                }
                 None => Vec::new(),
             },
             Route::GoToSet => match self.live.lacking.take() {
@@ -690,8 +692,9 @@ impl App {
     /// The one place a change reaches the shared state. A change to the
     /// document goes through its one change function, which writes the
     /// draft and records one step of the undo history; a refusal goes on
-    /// the message line. Use changes the console's state, never the
-    /// document, and returns the switch for the loop to write.
+    /// the message line. Use gives the look to the console's display group
+    /// through the same function, and returns its request for the loop to
+    /// write.
     fn change(&mut self, change: Change) -> Vec<Effect> {
         match change {
             Change::Document(change) => {
@@ -722,7 +725,11 @@ impl App {
                             Action::of(live::GO_TO_SET),
                         );
                     }
-                    None => return using::use_look(&mut self.shared, &mut self.live, &look),
+                    None => {
+                        let out = using::use_look(&mut self.shared, &mut self.live, &look);
+                        self.refresh();
+                        return out;
+                    }
                 }
             }
         }

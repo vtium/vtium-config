@@ -1,13 +1,14 @@
 //! A macro's live run logs each real command before it acts: Use's
-//! switch of the console, and Save's privileged step with the install
+//! request for the trial of a look, and Save's privileged step with the install
 //! bundle's folder. Install as a system font runs no command of its own:
 //! it is a change of the document, which Save installs. A command that cannot be logged
 //! does not act, and its step fails.
 //!
 //! Each test plays a live macro through the loop the binary runs, on the
 //! screen map's machine and the large machine, at 100×30 and 80×25. A
-//! stand-in console answers the TUI's questions as a vtium console does
-//! and records each font switch it takes, and a stand-in machine records
+//! stand-in console answers the TUI's questions as a vtium console does,
+//! records each font switch and each request for the trial of a look it
+//! takes, and keeps each look it tries, and a stand-in machine records
 //! each install and save, in one list with the log's lines, so the order
 //! shows that each line comes before what it logs.
 //!
@@ -51,18 +52,15 @@ type Did = Rc<RefCell<Vec<String>>>;
 /// The font the stand-in console draws when the TUI starts.
 const START: &str = "terminus";
 
-/// The font set of the look Use applies: the first look's, on either
-/// machine.
-const USED: &str = "proof";
-
 /// The person's own font file, which Install as a system font copies.
 const OWN: &str = "/home/user/.local/share/fonts/Mine-Regular.ttf";
 
 /// The install bundle's folder the stand-in machine names for Save.
 const BUNDLE: &str = "/var/tmp/vtium-config-bundle-4242";
 
-/// The macro: Use a look and keep it, which the saved configuration
-/// already gives the console's terminal, Install as a system font, then a
+/// The macro: Use a look, which the saved configuration already gives
+/// the console's display group, and which the stand-in console's banner
+/// keeps, Install as a system font, then a
 /// change and Save. The comments keep the steps' lines apart from the line
 /// numbers of the file, as a macro's own comments do. On the screen map's
 /// machine, the look's font set proof names JetBrains Mono, which the
@@ -77,7 +75,7 @@ fn macro_on(machine: Machine) -> String {
 Set Live
 u
 {answer}
-Enter
+# vtium's banner keeps the look.
 Alt+N
 Alt+A
 i
@@ -89,7 +87,7 @@ Enter
     )
 }
 
-/// The line of [`macro_on`] whose key makes Use go on and log its switch:
+/// The line of [`macro_on`] whose key makes Use go on and log its request:
 /// the Enter that answers the question on the screen map's machine, `u`
 /// on the large one.
 fn use_line(machine: Machine) -> usize {
@@ -239,13 +237,16 @@ impl Log for Logged {
 }
 
 /// A vtium console: it answers XTVERSION, each OSC 50 query with the font
-/// it draws, the trial query with the trial that runs, and DA1,
-/// takes each OSC 50 switch and records it, and ends each wait the update
-/// asks for at once.
+/// it draws, the trial query with how the trial of a look goes, and DA1,
+/// takes each OSC 50 switch and each request for the trial of a look and
+/// records it, and ends each wait the update asks for at once. A person at
+/// its banner keeps each look it tries, once vtium-config has heard that
+/// the trial runs.
 struct Console {
     size: Size,
     font: String,
-    /// The trial that runs, as the console's `trial:?` reports it.
+    /// The last trial of a look, as the console's `trial:?` reports it
+    /// after `trial:`.
     trial: Option<String>,
     replies: VecDeque<u8>,
     armed: bool,
@@ -265,8 +266,9 @@ impl Console {
     }
 
     /// Reads one OSC 50 sequence's text as the console does: the font's
-    /// query, the trial query, or a switch it takes, plain or in
-    /// one of the trial forms that Use sends.
+    /// query, the trial's query, the request for the trial of a look, or a
+    /// switch it takes. The trial's query reports a trial that runs once,
+    /// and then that the person kept the look.
     fn osc_50(&mut self, text: &str) {
         if text == "?" {
             let reply = format!("\x1b]50;{}\x1b\\", self.font);
@@ -275,26 +277,45 @@ impl Console {
         }
         if text == "trial:?" {
             let ran = self.trial.clone().unwrap_or_default();
+            if let Some(look) = ran.strip_prefix("running:") {
+                self.trial = Some(format!("kept:{look}"));
+            }
             let reply = format!("\x1b]50;trial:{ran}\x1b\\");
             self.replies.extend(reply.into_bytes());
             return;
         }
+        if let Some(encoded) = text.strip_prefix("trial:look:") {
+            let look = look_of(encoded);
+            self.did
+                .borrow_mut()
+                .push(format!("console trial:look {look}"));
+            self.trial = Some(format!("running:{look}"));
+            return;
+        }
         self.did.borrow_mut().push(format!("console {text}"));
-        if let Some((size, name)) = text
-            .strip_prefix("trial:")
-            .and_then(|rest| rest.split_once(':'))
-        {
-            self.font = name.to_owned();
-            let size = if size.is_empty() { "16" } else { size };
-            self.trial = Some(format!("{size}:{name}"));
-        } else if text.starts_with("keep:") {
-            self.trial = None;
-        } else {
-            let name = text.strip_prefix("back:").unwrap_or(text);
-            self.font = name.to_owned();
-            self.trial = None;
+        self.font = text.to_owned();
+    }
+}
+
+/// The name of the look whose section the request's base64 `encoded`
+/// carries.
+fn look_of(encoded: &str) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let (mut bits, mut held, mut bytes) = (0u32, 0u32, Vec::new());
+    for b in encoded.trim_end_matches('=').bytes() {
+        let v = ALPHABET.iter().position(|&a| a == b).expect("base64");
+        bits = (bits << 6) | u32::try_from(v).expect("six bits");
+        held += 6;
+        if held >= 8 {
+            held -= 8;
+            bytes.push(u8::try_from((bits >> held) & 0xff).expect("a byte"));
         }
     }
+    let text = String::from_utf8(bytes).expect("UTF-8");
+    text.lines()
+        .find_map(|l| l.trim().strip_prefix("[look ")?.strip_suffix(']'))
+        .expect("a look's section")
+        .to_owned()
 }
 
 impl Port for Console {
@@ -401,16 +422,15 @@ fn a_live_run_logs_use_and_save_s_folder_before_each_acts_and_the_font_s_install
             assert_eq!(player.outcome(), &Outcome::Passed, "{what}: {did:?}");
             let shared = machine.shared();
             let name = shared.document().name().to_owned();
-            let (_, points) = first_look(&shared).expect("a look");
+            let (look, _) = first_look(&shared).expect("a look");
             assert_eq!(
                 did,
                 vec![
                     logged(
                         use_line(machine),
-                        &vtium_config_tui::live::words::use_command(USED)
+                        &vtium_config_tui::live::words::use_command(&look)
                     ),
-                    format!("console trial:{points}:{USED}"),
-                    format!("console keep:{USED}"),
+                    format!("console trial:look {look}"),
                     logged(12, &format!("sudo vtium-config apply {BUNDLE}")),
                     format!("save {name}"),
                 ],
@@ -421,7 +441,7 @@ fn a_live_run_logs_use_and_save_s_folder_before_each_acts_and_the_font_s_install
 }
 
 #[test]
-fn a_switch_of_use_that_cannot_be_logged_leaves_the_console_as_it_was_and_fails_its_step() {
+fn a_request_of_use_that_cannot_be_logged_leaves_the_console_as_it_was_and_fails_its_step() {
     for machine in Machine::BOTH {
         for size in SIZES {
             let what = format!("{} {}x{}", machine.name(), size.0, size.1);

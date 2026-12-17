@@ -1,6 +1,5 @@
 //! The live console: what the TUI asks the terminal, how each reply reaches
-//! the part of the TUI that asked, Use of a look, and the font given back
-//! when the TUI leaves.
+//! the part of the TUI that asked, and Use of a look.
 //!
 //! At start the TUI asks the terminal what it is ([`start`]): XTVERSION,
 //! the OSC 50 query, kitty's graphics query and XTWINOPS 14, the text area
@@ -14,16 +13,17 @@
 //! whoever asked.
 //!
 //! The console shows the font in [`Console::want`] once no other switch is
-//! in flight ([`follow`]), so at most one switch is outstanding. A reply
-//! that names another font than the one asked for means the console
-//! refused it, and the font is marked refused. [`using`] applies a look,
-//! its font and its size, and asks for ten seconds whether to keep it,
-//! once the console's answer shows the look runs, and [`guard`] says which
-//! problem of the configuration stops it. [`leave`] gives the console its
-//! start font back as the TUI leaves. Nothing here changes the document:
-//! the shell makes a kept look the configuration's. [`machine`] reads the
-//! machine for the Actions menu's items, and [`preview`] runs the Flow
-//! tab's preview of a path through the root step.
+//! in flight ([`follow`]), so at most one switch is outstanding: the
+//! screen below the minimum size puts back the start font that way. A
+//! reply that names another font than the one asked for means the console
+//! refused it, and the font is marked refused. [`using`] asks vtium for
+//! the trial of a look, which vtium's banner confirms, gives the look to
+//! the console's display group as one change, and reads how the trial
+//! went; [`guard`] says which problem of the configuration stops it.
+//! [`leave`] waits for the replies still due as the TUI leaves, and gives
+//! the console nothing back. [`machine`] reads the machine for the Actions
+//! menu's items, and [`preview`] runs the Flow tab's preview of a path
+//! through the root step.
 //!
 //! Every function here takes the shared state and this module's own
 //! [`State`], and returns the effects for the loop, so the module stays a
@@ -32,15 +32,16 @@
 //! References:
 //! - ADR-1201 D4, "Finding out what the terminal is": the requests at
 //!   start, the one-second wait, and what the answers decide.
-//! - ADR-1201 D4, "The live trial, on a key", and its note of 2026-11-29:
-//!   one switch outstanding at a time, a reply naming another font as the
-//!   console's refusal, and Use in place of the trial.
+//! - ADR-1201 D4, "The live trial, on a key": one switch outstanding at a
+//!   time, and a reply naming another font as the console's refusal.
+//! - The UI spec's rules on every screen, rules 4 and 5
+//!   (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use through
+//!   vtium's one trial, whose outcome vtium-config reads.
 //! - ADR-1206 D2: a reply goes to the live console's module, and the
 //!   module returns effects.
 //! - ADR-1201 D4, "Sizes, live on a vtium console": the text area that
 //!   sizes the grid a size gives on the console.
 
-pub mod grant;
 pub mod guard;
 pub mod helper;
 pub mod leave;
@@ -82,14 +83,15 @@ pub const GO_TO_SET: &str = "f.question.missing-font";
 pub const WAIT: Duration = Duration::from_secs(1);
 
 /// The live console's module's own state: whether the questions at start
-/// went out, what came back to them, the look Use applies, and the exit
-/// status once the TUI is leaving.
+/// went out, what came back to them, the trial of a look that Use asked
+/// for, and the exit status once the TUI is leaving.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct State {
     started: bool,
     answers: Answers,
-    /// The look whose question counts down, while one does.
-    pub using: Option<using::Using>,
+    /// The trial of a look that Use asked vtium for, until vtium reports
+    /// how it went.
+    pub trying: Option<using::Trying>,
     /// The exit status, once the TUI leaves and waits for the replies
     /// still due.
     pub leaving: Option<u8>,
@@ -106,55 +108,9 @@ pub struct State {
     /// A macro plays on a scratch copy, which changes nothing outside it:
     /// Use says what it would apply, and sends nothing to the console.
     pub scratch: bool,
-    /// The form of OSC 50 the next switch goes in, where it is one of the
-    /// console's trial forms that Use sends: it then goes whatever the
-    /// console draws.
-    pub pending: Option<Pending>,
-    /// Whether Enter kept a look since the TUI started or last saved, so
-    /// leaving gives the console its start font back even where it draws
-    /// that font, to give back the size from before Use too.
-    pub kept: bool,
-    /// The switch that starts Use, while its answers are due.
-    pub confirming: Option<Confirming>,
-    /// The look Use draws once root grants the trial of its font, while
-    /// root's step runs.
-    pub granting: Option<String>,
-    /// The font root just granted a trial of, which the next Use of it
-    /// goes ahead with once.
-    pub granted: Option<String>,
     /// The look and its font set, while the question before Use of a look
     /// whose font set lacks a font is open.
     pub lacking: Option<(String, String)>,
-}
-
-/// The switch that starts Use, while the console's answers to it are due:
-/// the font query's, then the trial query's, which says whether the look's
-/// font runs.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Confirming {
-    /// The size in points Use asked for, 0 for the automatic size, or
-    /// `None` for the size the console draws.
-    pub points: Option<u32>,
-    /// What the font query heard, once it has: the font the console
-    /// named, or `None` where it named none.
-    pub named: Option<Option<String>>,
-}
-
-/// A switch that waits to go whatever the console draws, in the form of
-/// OSC 50 that it goes in: one of the console's trial forms that Use
-/// sends, or the plain switch that gives back a kept look's size.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Pending {
-    /// `trial:SIZE:NAME`: draws the font wanted for Use's countdown, at
-    /// the size in points where it is given, 0 for the automatic size.
-    Trial(Option<u32>),
-    /// `back:NAME`: ends the countdown and puts back the font wanted at
-    /// the size the console drew before Use.
-    Back,
-    /// `NAME`, a plain switch: the console gives back the size it drew
-    /// before the first look Enter kept, even where it draws the font
-    /// wanted already, so the switch goes then too.
-    Plain,
 }
 
 /// The answers to the questions at start, until DA1's reply settles what
@@ -168,8 +124,7 @@ struct Answers {
 }
 
 /// The bytes of one font switch, `OSC 50 ; PT ST` with `pt` the font's
-/// name or one of the console's trial forms, then the query that asks which font
-/// the console draws.
+/// name, then the query that asks which font the console draws.
 fn switch(asker: Asker, pt: &str) -> Batch {
     let pt = carried(pt);
     Batch::new(asker)
@@ -183,44 +138,6 @@ fn switch(asker: Asker, pt: &str) -> Batch {
 /// so dropping them loses no font.
 fn carried(text: &str) -> String {
     text.chars().filter(|c| !c.is_control()).collect()
-}
-
-/// What OSC 50 carries for a switch to `name`: the name, or the trial
-/// form of Use's switch `pending`.
-///
-/// References:
-/// - ADR-1201 D4, its note of 2026-11-28: the console's trial forms, which Use sends.
-fn osc_50(name: &str, pending: Option<Pending>) -> String {
-    match pending {
-        None | Some(Pending::Plain) => name.to_owned(),
-        Some(Pending::Trial(points)) => {
-            let size = points.map(|p| p.to_string()).unwrap_or_default();
-            format!("trial:{size}:{name}")
-        }
-        Some(Pending::Back) => format!("back:{name}"),
-    }
-}
-
-/// The bytes that end Use's countdown of `name` and keep the font,
-/// `OSC 50 ; keep:NAME ST`. The console answers nothing, and the font it
-/// draws stays.
-fn keep(name: &str) -> Vec<u8> {
-    let name = carried(name);
-    format!("\x1b]50;keep:{name}\x1b\\").into_bytes()
-}
-
-/// The bytes that reset the console's colors to the scheme its
-/// configuration names: OSC 104 for every palette entry, OSC 110 for the
-/// default foreground and OSC 111 for the default background. A color set
-/// on the console with OSC 4, 10 or 11 is a program's own, which a reload
-/// keeps until a reset, so without one the console would not draw a saved
-/// scheme.
-///
-/// References:
-/// - ADR-1406 D9: vtium-config resets Use's colors with OSC 104, 110 and 111 after Save's reload.
-/// - ADR-1406 D4: a color a program set stays through a reload until OSC 104, 110 or 111 resets it.
-pub(crate) fn reset_colors() -> Vec<u8> {
-    b"\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\".to_vec()
 }
 
 /// Asks the terminal what it is, once, on a screen of `grid` cells: the
@@ -241,14 +158,14 @@ pub fn start(shared: &mut Shared, state: &mut State, grid: (usize, usize)) -> Ve
 }
 
 /// The screen is now `grid` cells: the requests at start, the first time,
-/// and after that a vtium console's text area again, while no countdown
-/// runs and the TUI is not leaving.
+/// and after that a vtium console's text area again, while no trial of a
+/// look waits for its outcome and the TUI is not leaving.
 pub fn resized(shared: &mut Shared, state: &mut State, grid: (usize, usize)) -> Vec<Effect> {
     if !state.started {
         return start(shared, state, grid);
     }
     if !matches!(shared.console.live, Live::On | Live::OpsOff)
-        || state.using.is_some()
+        || state.trying.is_some()
         || state.leaving.is_some()
     {
         return Vec::new();
@@ -355,35 +272,23 @@ fn decide(console: &mut Console, state: &mut State) {
 
 /// What the switch in flight hears back: the font the console draws now,
 /// or that the console left the query unanswered. A font the console did
-/// not take is marked refused, Use of it ends, and the next switch
-/// goes now that none is in flight.
-///
-/// The switch that starts Use waits for the answer to the trial's own
-/// query too, which [`using::heard`] reads: the look's font runs, the
-/// console kept its font, the console predates the trial's forms, or it
-/// named no font.
+/// not take is marked refused, and the next switch goes now that none is
+/// in flight. The answer to the trial's query, or its absence, goes to
+/// [`using::heard`].
 fn switch_answer(shared: &mut Shared, state: &mut State, answer: Answer) -> Vec<Effect> {
     let shown = match answer {
         Answer::Reply(Reply::Font(text)) if text.starts_with(queue::TRIAL) => {
-            let ran = text.strip_prefix(queue::TRIAL).map(str::to_owned);
-            return trial_answer(shared, state, ran);
+            let ran = text.strip_prefix(queue::TRIAL).unwrap_or_default();
+            return using::heard(shared, state, Some(ran));
         }
-        Answer::Unanswered(Query::Trial) => return trial_answer(shared, state, None),
+        Answer::Unanswered(Query::Trial) => return using::heard(shared, state, None),
         Answer::Reply(Reply::Font(name)) => Some(name),
         Answer::Unanswered(Query::Font) => None,
         _ => return Vec::new(),
     };
-    if state.leaving.is_none()
-        && let Some(c) = state.confirming.as_mut()
-    {
-        // Use's switch is settled once its trial query is
-        c.named = Some(shown);
-        return Vec::new();
-    }
     let console = &mut shared.console;
     let asked = console.in_flight.take();
     if state.leaving.is_some() {
-        state.confirming = None;
         console.shown_font = shown.or(console.shown_font.take());
         return Vec::new();
     }
@@ -398,46 +303,15 @@ fn switch_answer(shared: &mut Shared, state: &mut State, answer: Answer) -> Vec<
     if shown.is_some() {
         shared.console.shown_font = shown;
     }
-    follow(shared, state)
-}
-
-/// What the trial's own query heard: `ran`, the text after `trial:` that
-/// says which trial runs, empty for none, or `None` where the console left
-/// the query unanswered. The switch that started Use is settled,
-/// and the next switch goes.
-fn trial_answer(shared: &mut Shared, state: &mut State, ran: Option<String>) -> Vec<Effect> {
-    let Some(c) = state.confirming.take() else {
-        return Vec::new();
-    };
-    if state.leaving.is_some() {
-        return Vec::new();
-    }
-    let asked = shared.console.in_flight.take().unwrap_or_default();
-    let named = c.named.flatten();
-    if named.is_some() {
-        shared.console.shown_font.clone_from(&named);
-    }
-    let heard = match (ran, named) {
-        (None, None) => using::Heard::Silent,
-        (None, Some(_)) => using::Heard::Older,
-        (Some(ran), named) => match ran.split_once(':') {
-            Some((size, name)) if name == asked => match c.points {
-                Some(p) if size != p.to_string() => using::Heard::SizeKept(p),
-                _ => using::Heard::Taken,
-            },
-            _ => using::Heard::Kept(named),
-        },
-    };
-    let mut out = using::heard(shared, state, &asked, heard);
-    out.extend(follow(shared, state));
-    out
+    follow(shared)
 }
 
 /// The end of a wait. At start it is the deadline for a terminal that does
 /// not answer DA1: the TUI settles what the terminal is from the answers
 /// that came, and forgets the queries, which no reply will settle now.
 /// While the TUI leaves it is the end of the wait for the replies due.
-/// Otherwise it is one second of Use's countdown.
+/// Otherwise it is the time to ask vtium again how the trial of a look
+/// goes.
 pub fn timeout(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     if shared.console.live == Live::Asking {
         shared.askers.clear();
@@ -445,20 +319,15 @@ pub fn timeout(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     }
     match state.leaving {
         Some(status) => vec![Effect::Exit(status)],
-        None => using::tick(shared, state),
+        None => using::poll(shared, state),
     }
 }
 
 /// Sends the font the console is to draw, where no switch is outstanding:
 /// one switch at a time, naming whatever is wanted when the last reply
-/// came. A plain switch goes only where the console draws another font
-/// and has not refused this one. A [`Pending`] switch goes whatever the
-/// console draws, so Use of the font it draws, at its size or another,
-/// runs as any other, and a kept look's size goes back even where its
-/// font was the console's already; the switch that starts Use goes
-/// as [`Effect::Trial`], with the line a macro's live run logs before the
-/// bytes go, and asks after the font query whether the trial runs.
-pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
+/// came. A switch goes only where the console draws another font and has
+/// not refused this one.
+pub fn follow(shared: &mut Shared) -> Vec<Effect> {
     let console = &shared.console;
     if console.live != Live::On || console.in_flight.is_some() {
         return Vec::new();
@@ -466,35 +335,12 @@ pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let Some(name) = console.want.clone() else {
         return Vec::new();
     };
-    let pending = state.pending.take();
-    if pending.is_none()
-        && (console.shown_font.as_deref() == Some(name.as_str()) || console.refused.contains(&name))
-    {
+    if console.shown_font.as_deref() == Some(name.as_str()) || console.refused.contains(&name) {
         return Vec::new();
     }
-    let pt = osc_50(&name, pending);
-    let mut batch = switch(Asker::Switch, &pt);
-    if let Some(Pending::Trial(points)) = pending {
-        batch = batch.ask(Query::Trial);
-        state.confirming = Some(Confirming {
-            points,
-            named: None,
-        });
-        // the answers to this switch are now the Use's own
-        if let Some(u) = state.using.as_mut() {
-            u.sent = true;
-        }
-    }
-    let bytes = queue::send(&mut shared.askers, batch);
-    let effect = match pending {
-        Some(Pending::Trial(_)) => Effect::Trial {
-            command: words::use_command(&name),
-            bytes,
-        },
-        _ => Effect::Write(bytes),
-    };
+    let bytes = queue::send(&mut shared.askers, switch(Asker::Switch, &name));
     shared.console.in_flight = Some(name);
-    vec![effect]
+    vec![Effect::Write(bytes)]
 }
 
 #[cfg(test)]
@@ -527,15 +373,8 @@ mod tests {
     #[test]
     fn a_switch_never_carries_a_control_character() {
         let name = "x\x07\x1b]2;owned\u{9c}\x1b\\";
-        let bytes = queue::send(
-            &mut Default::default(),
-            switch(Asker::Switch, &osc_50(name, Some(Pending::Trial(Some(12))))),
-        );
-        assert_eq!(
-            bytes,
-            b"\x1b]50;trial:12:x]2;owned\\\x1b\\\x1b]50;?\x1b\\\x1b[c"
-        );
-        assert_eq!(keep(name), b"\x1b]50;keep:x]2;owned\\\x1b\\");
+        let bytes = queue::send(&mut Default::default(), switch(Asker::Switch, name));
+        assert_eq!(bytes, b"\x1b]50;x]2;owned\\\x1b\\\x1b]50;?\x1b\\\x1b[c");
     }
 
     #[test]
@@ -592,7 +431,7 @@ mod tests {
     fn one_switch_is_outstanding_at_a_time() {
         let (mut shared, mut state) = on_vtium("unifont");
         shared.console.want = Some("tiny5".into());
-        let out = follow(&mut shared, &mut state);
+        let out = follow(&mut shared);
         assert_eq!(
             out,
             [Effect::Write(
@@ -601,7 +440,7 @@ mod tests {
         );
         shared.console.want = Some("proof".into());
         assert!(
-            follow(&mut shared, &mut state).is_empty(),
+            follow(&mut shared).is_empty(),
             "tiny5's switch is in flight"
         );
         // the answer to tiny5's switch sends the font wanted since
@@ -619,14 +458,14 @@ mod tests {
     fn a_reply_naming_another_font_is_the_console_s_refusal() {
         let (mut shared, mut state) = on_vtium("unifont");
         shared.console.want = Some("tiny5".into());
-        follow(&mut shared, &mut state);
+        follow(&mut shared);
         reply(&mut shared, &mut state, Reply::Font("unifont".into()));
         assert!(shared.console.refused.contains("tiny5"));
         assert_eq!(shared.console.want.as_deref(), Some("unifont"));
         // a refused font is not sent again
         reply(&mut shared, &mut state, Reply::Attributes);
         shared.console.want = Some("tiny5".into());
-        assert!(follow(&mut shared, &mut state).is_empty());
+        assert!(follow(&mut shared).is_empty());
     }
 
     /// A vtium console's text area comes with the requests at start, and
