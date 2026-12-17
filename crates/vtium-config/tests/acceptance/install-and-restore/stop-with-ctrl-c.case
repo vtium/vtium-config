@@ -1,0 +1,67 @@
+kind how-do-i
+title How do I stop vtium-config at once, and keep my changes for later?
+intro Ctrl+C stops vtium-config at once and asks nothing, wherever you are, even at the question before quitting. The draft keeps each change that is not saved. The next start opens the installed configuration with those changes, and the top row counts them as not saved, so you can save them or drop them then.
+see install-and-restore/save-on-quit-and-install-from-the-command-line
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look plain]
+    palette = legacy
+    [display-group console]
+    vt = 5
+    look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose plain.
+3. Set Color scheme to vga.
+4. Set Font set to mono.
+Then
+at the two changes
+check screen shows "2 not saved"
+
+When
+5. Press Ctrl-C.
+note vtium-config stops at once and asks nothing.
+Then
+at the stop
+check exited 0
+check draft look plain palette vga
+check draft look plain font-name mono
+check installed lacks "vga"
+
+When
+6. Start on the Looks tab.
+note vtium-config opens the installed configuration with the two changes.
+Then
+at the new start
+check screen shows "2 not saved"
+check the screen matches its baseline
+look-for The Looks tab after the new start, with the top row counting two changes that are not saved.
+
+When
+7. Press q to quit.
+Then
+at the quit question
+check screen shows "palette = vga in plain"
+check screen shows "font-name = mono in plain"
+
+When
+8. Press Ctrl-C.
+note Ctrl+C stops vtium-config at the question too, and the draft keeps the changes.
+Then
+at the stop at the question
+check exited 0
+check draft look plain palette vga
+check draft look plain font-name mono
+check installed lacks "vga"
