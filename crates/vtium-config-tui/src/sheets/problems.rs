@@ -9,7 +9,9 @@
 //! table of vtium-config-core: a macro that goes to the problem's place
 //! and, where vtium-config can resolve the problem itself, makes the
 //! change, as Activate needed fonts does for the fonts the configuration
-//! uses that are not active. The key's label says which the fix does.
+//! uses that are not active. The key's label says which the fix does. A
+//! problem in a file vtium-config does not edit has no place to go to, so
+//! its key shows the whole problem, as F1 does.
 //! The place of a problem, as its tab and item or its line of vtium.conf,
 //! and the rest of what the check says wait behind F1. With no problem,
 //! the screen reads "No problems found."
@@ -52,8 +54,8 @@ use vtium_config_core::fixes::{Fix, Kind, missing_font};
 use vtium_config_core::fontuse::State;
 use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::packages;
-use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::Finding;
+use vtium_config_core::ui::{Action, Shared};
 use vtium_config_widgets::canvas::cells;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
@@ -167,7 +169,7 @@ fn untrusted(name: &str, check: &str, own: bool) -> Problem {
             tab: "fonts",
             item: None,
         },
-        fix: Fix::new(kind),
+        fix: Fix::with(kind, name),
         key: kind.label().to_owned(),
     }
 }
@@ -436,9 +438,12 @@ impl Problems {
         self.fix()
     }
 
-    /// Plays the highlighted problem's fix.
+    /// Plays the highlighted problem's fix. A problem in a file
+    /// vtium-config does not edit has no place to go to, and its key
+    /// shows the whole problem instead, as F1 does.
     fn fix(&self) -> Act {
         match self.highlighted() {
+            Some(p) if p.fix.kind == Kind::OtherFile => Act::Shell(Action::of(WHOLE)),
             Some(p) => Act::Fix(p.fix.clone()),
             None => Act::Stay,
         }
@@ -575,6 +580,10 @@ impl Problems {
         }
     }
 }
+
+/// The row of F1 on the screen, which opens the highlighted problem's
+/// whole text.
+const WHOLE: &str = "f1.layer";
 
 /// The step of PgUp and PgDn on the screen.
 const PAGE: isize = 10;
