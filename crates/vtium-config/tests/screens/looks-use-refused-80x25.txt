@@ -20,6 +20,6 @@
    paper                  │ │grey red green yellow magenta cyan white         │
    dusk                   │ └─────────────────────────────────────────────────┘
    loose                  │ Save applies a new size to the consoles at once.
- The console rejected proof and kept vtium-builtin. [F1] Details
+ The console did not try big: it needs a resource that is not active.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit

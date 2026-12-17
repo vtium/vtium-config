@@ -30,7 +30,7 @@ Then
 at the countdown's end
 check console draws vtium-builtin
 check console cell 8x16
-check screen shows "no key answered"
+check screen shows "no key answered vtium's banner"
 check no change waits to be saved
 check draft lacks "look = big"
 look-for The Looks tab after the countdown, with the message row's line about the trial that timed out.

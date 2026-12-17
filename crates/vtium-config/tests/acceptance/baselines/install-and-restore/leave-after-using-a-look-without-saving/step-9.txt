@@ -18,7 +18,7 @@
 │ make the look new-look                                                       │
 │ look new-look renamed big                                                    │
 │ font-name = mono in big                                                      │
-│ look = big in console                                                        │
+│ The look of display group console changed to big.                            │
 └──────────────────────────────────────────────────────────────────────────────┘
  4 changes are not saved. Save them now, or quit and discard them.              
 ────────────────────────────────────────────────────────────────────────────────
