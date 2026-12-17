@@ -31,24 +31,23 @@ When
 5. Set Font set to mono.
 6. Set Size to 24 pt.
 7. Set Color scheme to vga.
-8. Press Esc.
-9. Go to the Flow tab.
-10. Choose console.
-11. Set Look to big.
+8. Go to the Flow tab.
+9. Choose console.
+10. Set Look to big.
 Then
 check field "Look" shows "big"
 
 When
-12. Press q to quit.
+11. Press q to quit.
 Then
 at the quit question
 check screen shows "make the look"
 check screen shows "palette = vga in big"
 
 When
-13. Press s to save now.
-14. Press Ctrl-S to save.
-15. Press k on the console to keep the new configuration.
+12. Press s to save now.
+13. Press Ctrl-S to save.
+14. Press k on the console to keep the new configuration.
 note vtium-config quits once the save has gone through.
 Then
 at the save
@@ -58,7 +57,7 @@ check installed head console font-size 24
 check installed head console palette vga
 
 When
-16. Restart vtium.
+15. Restart vtium.
 Then
 check console draws mono
 check console cell 16x32
