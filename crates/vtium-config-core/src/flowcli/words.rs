@@ -429,7 +429,3 @@ pub fn no_earlier_file(n: usize) -> String {
 pub fn editor_failed(editor: &str) -> String {
     format!("the editor {editor} failed, so the draft is unchanged")
 }
-
-/// `edit`'s question after a check that finds problems; the answer is
-/// typed after it on the same line.
-pub const EDIT_AGAIN: &str = "The check found problems. Edit again? [y/N]";

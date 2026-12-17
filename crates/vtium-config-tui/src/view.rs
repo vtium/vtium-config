@@ -427,9 +427,14 @@ pub(crate) fn search_shown(app: &App) -> Option<&search::Search> {
 }
 
 /// The message on the viewer's last row: the question while one is open,
-/// or the message line's.
+/// or Save anyway's question while the Problems list its `[p]` opened is
+/// on top, or the message line's.
 fn message(app: &App) -> Option<Message> {
-    if let Some(q) = app.nav().question() {
+    let under = match app.nav().sheets().last() {
+        Some(crate::sheets::Sheet::Problems(p)) => p.back(),
+        _ => None,
+    };
+    if let Some(q) = app.nav().question().or(under) {
         return Some(Message {
             text: q.text.clone(),
             role: Role::Heading,

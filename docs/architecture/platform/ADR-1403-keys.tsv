@@ -17,6 +17,9 @@ esc.layer.new-frit	Esc	layer:new-frit	Once the form holds a change, asks whether
 esc.typing	Esc	typing	Discards the text you entered and goes back.	supported		ADR-1403 D7		cancel		-
 esc.question	Esc	question	Cancels the question. Nothing changes.	supported		ADR-1403 D7		cancel		-
 esc.question.quit	Esc	question	Goes back to the screen you were on. Nothing changes, and the changes stay not saved.	supported		ADR-1403 D7, D11		Go back		-
+p.question.anyway	p	question	Lists each problem that the check finds, under the question. [f] plays the fix of the highlighted problem, where the problem has a fix. [Esc] goes back to the question.	supported	the question before a save of a configuration with problems	ADR-1403 D8, D11		Problems		-
+e.question.anyway	e	question	Opens vtium.conf in your editor. When the editor exits, vtium-config checks the file again. If problems are left, the question asks again with the new count. If no problem is left, the save continues.	supported	the question before a save of a configuration with problems	ADR-1403 D8, D11		Edit as text		-
+esc.question.anyway	Esc	question	Goes back to the screen you were on. Nothing is saved, and the changes stay not saved.	supported	the question before a save of a configuration with problems	ADR-1403 D7, D8		Back		-
 esc.use	Esc	use	Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries.	supported	the UI spec's rules on every screen, rule 4	ADR-1201 D4; ADR-1403 D11		-		-
 esc.too-small	Esc	too-small	Unavailable here.	supported		ADR-1201 D3		-		-
 tab.view	Tab	view	Moves to the next tab.	supported		ADR-1403 D7		next tab		-
@@ -332,6 +335,7 @@ f.layer.font-set	f	layer:font-set	Plays the fix of the problem that the font set
 f.layer.settings-section	f	layer:settings-section	Plays the fix of the problem that the highlighted key's row shows. The fix comes from the same fixes table as the Problems screen. The fix goes to the key and says what to do there. Shows only while the key has a value that vtium cannot take.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix		-
 enter.layer.problems	Enter, Click on a problem	layer:problems	Plays the problem's fix, as [f] does.	supported		ADR-1403 D11	#479	-		-
 esc.layer.problems	Esc	layer:problems	Closes the screen.	supported		ADR-1403 D11	#479	Close		-
+esc.layer.problems.anyway	Esc	layer:problems	Goes back to the question Save anyway, with its count, as it was before [p] opened the list.	supported	the Problems list that [p] opens under the question before a save of a configuration with problems	ADR-1403 D8, D11		Back		-
 click-row.layer.settings-section	Click on a row of a list	layer:settings-section	Highlights the key. A click on the highlighted key acts as [Enter] does.	supported		ADR-1403 D11	#479	-		-
 char.layer.new	any letter	layer:new	On the name, types the character. On a starting point, does nothing.	supported		ADR-1403 D11	#479	type		-
 backspace.layer.new	Backspace	layer:new	On the name, deletes the character before the cursor. On a starting point, does nothing.	supported		ADR-1403 D11	#479	-		-

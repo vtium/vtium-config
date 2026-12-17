@@ -26,8 +26,8 @@ pub const FRITS_MOVE_FIRST: &str = "this install changes font-frits and also add
 pub const ACCEPTED_NO_ROUTE: &str = "The draft's vtium.conf has no complete route. vtium-config installs the file because you confirmed the install.";
 
 /// What `apply` prints when it installs a configuration that `vtium
-/// check-config` refuses, because the person chose Save anyway.
-pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. vtium-config installs the configuration because you chose Save anyway.";
+/// check-config` refuses, because the person chose to save or install it anyway.
+pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. vtium-config installs the configuration because you chose to install it anyway.";
 
 /// Why a font file's name is refused: it names no file.
 pub const NOT_A_FILE_NAME: &str = "this text is not a file name.";
@@ -168,6 +168,12 @@ pub const REFUSED_DRAFT_LIST: &str = "vtium check-config refused the draft:";
 pub fn full_report(command: &str) -> String {
     format!("Run {command} as yourself to see the full report.")
 }
+
+/// The last line of `apply`'s refusal of problems the check found: the
+/// command that asks the person whether to install the draft anyway, since
+/// `apply` itself asks nothing.
+pub const INSTALL_ANYWAY_ASKS: &str =
+    "To install the draft anyway, run vtium config install as yourself, which asks you first.";
 
 /// `apply`'s usage error.
 pub const APPLY_TAKES: &str = "apply takes one draft folder";

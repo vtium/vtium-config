@@ -3,18 +3,19 @@
 //! copy of the document's text, runs `$VISUAL`, else `$EDITOR`, else `vi`
 //! on it while the TUI steps aside, and runs `vtium check-config` on the
 //! copy when the editor exits ([`run`]). Update then puts the copy's text
-//! in the document as one change, and asks whether to edit again when the
-//! check found problems ([`back`]). The document keeps the text either
-//! way, since it may be unfinished, and Save refuses a configuration the
-//! check fails.
+//! in the document as one change, and where the check found problems asks
+//! Save anyway's question with their count ([`back`]). The document keeps
+//! the text either way, since it may be unfinished.
 //!
-//! File › Edit as text… and `e` in Show changes start it. Each return of
-//! the editor that changed the text is one step of the undo history, so an
-//! edit again is a step of its own.
+//! File › Edit as text…, `e` in Show changes and `[e]` on Save anyway's
+//! question start it. Each return of the editor that changed the text is
+//! one step of the undo history, so each edit is a step of its own.
 //!
 //! References:
 //! - ADR-1403 D11, "Show changes and Edit as text": the editor, the check
-//!   on return, the question to edit again, and the text kept either way.
+//!   on return, and the text kept either way.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
+//!   Edit as text asks the one question when the check finds problems.
 //! - ADR-1403 D8, "`vtium config edit`, the way visudo edits sudoers": the
 //!   editor named by `$VISUAL`, then `$EDITOR`, then `vi`, and the check.
 //! - ADR-1403 D11, "Undo and redo": the text Edit as text brings back is
@@ -26,13 +27,6 @@ use vtium_config_core::document::{Change, Document, Edit};
 use vtium_config_core::drafts::Session;
 
 pub mod words;
-
-/// The row a yes to the question after a failed check hands the shell:
-/// the editor opens again on the configuration.
-pub const AGAIN: &str = "y.question.edit-again";
-
-/// The node of that question.
-pub const QUESTION: &str = "any.question.edit-again";
 
 /// What the person's editor left: the copy's text, and what `vtium
 /// check-config` found in it.
@@ -122,12 +116,12 @@ pub enum Back {
     /// the text as it was.
     Say(String),
     /// The change that puts the text in the document, the line that says
-    /// what it changed, and the question to edit again where the check
-    /// found problems.
+    /// what it changed, and how many problems the check found, 0 where it
+    /// found none.
     Change {
         change: Change,
         said: String,
-        again: Option<String>,
+        problems: usize,
     },
 }
 
@@ -141,11 +135,14 @@ pub fn back(document: &Document, done: Result<Edited, String>) -> Back {
         return Back::Say(words::UNCHANGED.to_owned());
     }
     let (added, removed) = vtium_config_core::drafts::counts(document.text(), &edited.text);
-    let again = (!edited.problems.is_empty())
-        .then(|| words::again(edited.count.max(1), edited.problems.first()));
+    let problems = if edited.problems.is_empty() {
+        0
+    } else {
+        edited.count.max(1)
+    };
     Back::Change {
         change: Change::new(words::STEP, Edit::Text(edited.text)),
         said: words::changed(added, removed),
-        again,
+        problems,
     }
 }

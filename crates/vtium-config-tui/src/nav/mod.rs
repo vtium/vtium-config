@@ -105,6 +105,10 @@ pub struct Nav {
     /// place the person left.
     levels: Vec<Vec<&'static str>>,
     question: Option<Question>,
+    /// Save anyway's question while the step its `[p]` or `[e]` started
+    /// runs: the Problems list over it, or the person's editor. The shell
+    /// takes it, to ask it again afterwards.
+    parked: Option<Question>,
     menu: Option<Open>,
     search: Option<Search>,
     /// The sheets open over the tab, the top last: F1's help over the
@@ -339,9 +343,16 @@ impl Nav {
                 self.question = None;
                 Step::Shell(Action::of(id))
             }
-            "n.question" | "esc.question" | "esc.question.quit" => {
+            "n.question" | "esc.question" | "esc.question.quit" | crate::save::BACK => {
                 self.question = None;
                 Step::Nothing
+            }
+            // Save anyway's `[p]` and `[e]` set the question aside for the
+            // shell, which lists the problems or runs the editor and then
+            // asks it again
+            crate::save::PROBLEMS | crate::save::EDIT => {
+                self.parked = self.question.take();
+                Step::Shell(Action::of(id))
             }
             // a list box's Ctrl+F and `?` open its own search, which the
             // tab holds, as the list box reads the key `?`
@@ -749,6 +760,18 @@ impl Nav {
             then,
             no: None,
         });
+    }
+
+    /// The question that Save anyway's `[p]` or `[e]` set aside, which the
+    /// shell asks again once the step it started is done.
+    pub fn take_parked(&mut self) -> Option<Question> {
+        self.parked.take()
+    }
+
+    /// Asks `question` again, as it was asked before.
+    pub fn ask_again(&mut self, question: Question) {
+        self.menu = None;
+        self.question = Some(question);
     }
 
     /// Asks `question` as the question node `node`, a yes handing `then`

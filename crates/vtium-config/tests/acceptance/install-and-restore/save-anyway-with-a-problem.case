@@ -1,0 +1,72 @@
+kind how-do-i
+title How do I save when the check finds a problem?
+intro When the check finds problems in the configuration, Save asks one question before it saves: "Save anyway, with 1 problem?". p lists the problems, and e opens vtium.conf in your editor. When the editor exits, vtium-config checks the file again. With no problem left, the save goes on. y saves the configuration with its problems, and Esc goes back.
+see install-and-restore/save-with-nothing-changed
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+draft
+    version = 1
+    font-name = vtium-builtin
+    font-size = BAD
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+
+When
+1. Press Ctrl-S to save.
+2. Press Ctrl-S to save.
+note The check finds one problem in the font size, so Save asks before it saves.
+Then
+at the question
+check screen shows "Save anyway, with 1 problem?"
+check screen shows "[p] Problems"
+check screen shows "[e] Edit as text"
+check screen shows "[Esc] Back"
+check the screen matches its baseline
+look-for The question "Save anyway, with 1 problem?" on the message row under Save's review, with [p] Problems, [e] Edit as text, [y] and [Esc] Back on the action bar.
+
+When
+3. Press p for problems.
+Then
+at the problems
+check screen shows "BAD is not a key vtium reads"
+check screen shows "Save anyway, with 1 problem?"
+check screen shows "[Esc] Back"
+check the screen matches its baseline
+look-for The problem in the font size, listed under the question, which stays on the message row, with [Esc] Back on the action bar.
+
+When
+4. Press Esc.
+Then
+at the question again
+check screen shows "Save anyway, with 1 problem?"
+check screen shows "[e] Edit as text"
+
+When
+5. Press e to edit as text.
+    version = 1
+    font-name = vtium-builtin
+    font-size = 12
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+note In the editor, the person sets the font size to 12 and quits. vtium-config checks the file again, finds no problem, and goes on with the save.
+6. Press k on the console to keep the new configuration.
+Then
+at the save
+check installed has "font-size = 12"
+check installed lacks "BAD"
+check no change waits to be saved
+check screen lacks "Save anyway"
+check the screen matches its baseline
+look-for The screen after the save, with no question and nothing that waits to be saved.

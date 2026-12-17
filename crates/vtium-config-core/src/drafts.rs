@@ -711,8 +711,9 @@ impl Session<'_> {
     /// the installed file changed since its base (exit 3) or the check
     /// fails (exit 1), printing what the check found. A draft whose only
     /// problem is that it wires no complete route is readied with the
-    /// plan accepting [`Accepts::NoRoute`], and the caller asks the
-    /// person, or takes `--force`, before it installs it. The plan writes vtium.conf when
+    /// plan accepting [`Accepts::NoRoute`], which the caller installs only
+    /// after the person's yes to that one problem in Save's review
+    /// ([`Unrouted::Install`]). The plan writes vtium.conf when
     /// the draft differs from it, the batch file when the draft changes
     /// the active resources ([`Session::batch_edit`]), and each font set
     /// and color scheme the draft adds, replaces or removes. A color scheme
@@ -728,13 +729,15 @@ impl Session<'_> {
     /// refusing it. The plan still carries the installed file as
     /// vtium-config read it now, so the privileged step refuses a file that
     /// changes again before it runs. With `anyway`, the person's yes to
-    /// Save anyway, a draft the check refuses is readied too, with the plan
+    /// the one question, in Save or at an install, or an install with
+    /// `--force`, a draft the check refuses is readied too, with the plan
     /// accepting [`Accepts::Problems`]; every other refusal stands.
     ///
     /// References:
-    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route, and `--force` skips that one question.
+    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route.
     /// - ADR-1403 D8, "When the installed file changed on disk": `vtium config install --overwrite` installs the draft over a file changed on disk.
     /// - ADR-1403 D8, its note of 2026-11-28: Save anyway accepts what the check refuses, and nothing else.
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: every check asks the one question, and `--force` answers it.
     pub fn prepare_over(
         &self,
         name: &str,
@@ -796,7 +799,7 @@ impl Session<'_> {
         } else if checked.no_route_only(&shown.to_string_lossy()) {
             Accepts::NoRoute
         } else {
-            return Err(Fail::Check(crate::words::check_found_problems(name)));
+            return Err(Fail::Check(crate::words::problems_force(name)));
         };
         let batch = self.batch_edit(name)?;
         if batch.is_some()
@@ -1041,7 +1044,7 @@ impl Session<'_> {
         &self,
         name: &str,
         text: &str,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -1062,7 +1065,7 @@ impl Session<'_> {
         name: &str,
         text: &str,
         over: Over,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -1105,7 +1108,7 @@ impl Session<'_> {
         text: &str,
         over: Over,
         unchanged: Unchanged,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         after: After,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
@@ -1116,31 +1119,8 @@ impl Session<'_> {
             return Ok(None);
         };
         ready.plan.after = after;
-        if ready.plan.accepts == Accepts::NoRoute {
-            match unrouted {
-                Unrouted::Install | Unrouted::Anyway => {}
-                Unrouted::Refuse => {
-                    return Err(Fail::Check(crate::words::no_route_force()));
-                }
-                Unrouted::Ask(ask) => {
-                    let installed = self.installed()?;
-                    let (added, removed) = counts(installed.as_deref().unwrap_or_default(), text);
-                    let batch = if ready.plan.writes_batch() {
-                        self.store.batch_changes(name)?.len()
-                    } else {
-                        0
-                    };
-                    let question = crate::words::no_route_question(
-                        added,
-                        removed,
-                        batch,
-                        ready.plan.font_sets(),
-                    );
-                    if !ask(out, &question) {
-                        return Err(Fail::Check(crate::words::NO_ROUTE_NOT_INSTALLED.to_owned()));
-                    }
-                }
-            }
+        if ready.plan.accepts == Accepts::NoRoute && matches!(unrouted, Unrouted::Refuse) {
+            return Err(Fail::Check(crate::words::no_route_force()));
         }
         // History keeps the file the install replaces before the
         // privileged step writes anything, so a file it replaces, an edit
@@ -1343,19 +1323,17 @@ pub enum Unchanged {
 /// What an install does with a draft whose only problem is that it wires
 /// no complete route (ADR-1403 D8), and with a draft the check refuses
 /// for any other problem.
-pub enum Unrouted<'a> {
-    /// Installs a draft whose only problem is the missing route: `vtium
-    /// config install --force`.
+pub enum Unrouted {
+    /// Installs a draft whose only problem is the missing route: Save in
+    /// the TUI, after the person's yes to that one problem.
     Install,
     /// Installs a draft whatever the check reports, because the person
-    /// answered yes to Save anyway in the TUI.
+    /// answered yes to the one question, or ran `vtium config install
+    /// --force`.
     Anyway,
-    /// Asks the question, and installs it only when the answer is yes:
-    /// `vtium config install` at a terminal.
-    Ask(Ask<'a>),
-    /// Refuses it, exit 1, and says how to install it anyway: `install`
-    /// with no terminal, and every command's `--install`, which installs
-    /// only a draft the check passes.
+    /// Installs a draft only where the check passes it, and otherwise
+    /// refuses it, exit 1, and says how to install it anyway: an install
+    /// with no terminal, and one after an edit that left no problem.
     Refuse,
 }
 

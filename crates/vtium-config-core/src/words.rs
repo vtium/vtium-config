@@ -26,37 +26,8 @@ pub fn conf_edit(e: &vtium_settings::ConfEdit) -> String {
     }
 }
 
-/// Install's question: what the install changes, the lines of vtium.conf
-/// added and removed, then the `batch` changes to the active resources and
-/// the `frits` font sets it writes or removes. A draft that changes no line
-/// of vtium.conf names only what else it installs.
-fn install_question(added: usize, removed: usize, batch: usize, frits: usize) -> String {
-    let mut parts = Vec::new();
-    if (added, removed) != (0, 0) || (batch, frits) == (0, 0) {
-        parts.push(lines(added, removed));
-    }
-    if batch > 0 {
-        parts.push(crate::batch::resource_changes(batch));
-    }
-    match frits {
-        0 => {}
-        1 => parts.push("1 font set".to_owned()),
-        n => parts.push(format!("{n} font sets")),
-    }
-    let counted = match parts.split_last() {
-        Some((last, [])) => last.clone(),
-        Some((last, rest)) => {
-            let rest = rest.join(", ");
-            format!("{rest}, and {last}")
-        }
-        None => String::new(),
-    };
-    format!("Install the draft? {counted}.")
-}
-
-/// The first half of Install's question for a draft that wires no
-/// complete route, and of the refusal without a terminal (ADR-1403 D7,
-/// D8).
+/// The first half of the refusal without a terminal of a draft that
+/// wires no complete route (ADR-1403 D8).
 const NO_ROUTE: &str = "This draft has no complete route. No display group has both a connected display and a connected keyboard.";
 
 /// What `vtium config install` says, with no terminal to ask and no
@@ -65,21 +36,8 @@ pub fn no_route_force() -> String {
     format!("{NO_ROUTE} To install the draft anyway, run vtium config install --force.")
 }
 
-/// What `vtium config install` says when the person answers no.
-pub const NO_ROUTE_NOT_INSTALLED: &str =
-    "Installation canceled. Your changes are still in the draft.";
-
-/// Install's question for a draft whose only problem is that it wires no
-/// complete route (ADR-1403 D7).
-pub fn no_route_question(added: usize, removed: usize, batch: usize, frits: usize) -> String {
-    let install = install_question(added, removed, batch, frits);
-    let counted = install
-        .strip_prefix("Install the draft? ")
-        .unwrap_or(&install);
-    format!(
-        "{NO_ROUTE} After the install, possibly nobody at this machine can type into vtium. Install the draft anyway? {counted}"
-    )
-}
+/// What an install says when the person answers no to the one question.
+pub const INSTALL_CANCELED: &str = "Installation canceled. Your changes are still in the draft.";
 
 /// The TUI's message after an install of the draft `name` that started
 /// or restarted no vtium, and that no vtium reloaded.
@@ -103,11 +61,6 @@ pub const RESTART_CHOSEN: &str = "vtium-config now starts vtium, and restarts vt
 /// What `apply` says, as root, when the person answered no to Save's
 /// question in the TUI.
 pub const RESTART_DECLINED: &str = "Before Save, you chose not to start or restart vtium.";
-
-/// `3 lines added, 1 removed`.
-fn lines(added: usize, removed: usize) -> String {
-    lines_changed(added, removed)
-}
 
 /// The command line's note on a look that no display group uses: it
 /// changes nothing on screen, and the command that gives it to `head`, the
@@ -562,8 +515,16 @@ pub fn scheme_refused(name: &str) -> String {
     )
 }
 
+/// Why an install with no terminal installs nothing: vtium check-config
+/// finds problems in the draft, and only `--force` installs it with them.
+pub fn problems_force(name: &str) -> String {
+    format!(
+        "Installation skipped. Draft {name} failed validation. Your changes are still in the draft. To install the draft anyway, run vtium config install --force."
+    )
+}
+
 /// Why an install installs nothing: vtium check-config finds problems in
-/// the draft.
+/// the draft, and the person answered no to installing it anyway.
 pub fn check_found_problems(name: &str) -> String {
     format!(
         "Installation skipped. Draft {name} failed validation. Your changes are still in the draft."

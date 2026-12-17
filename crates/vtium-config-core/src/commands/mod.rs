@@ -1155,7 +1155,7 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
             &words::not_a_font(&shown_path(&font.source), &text(why)),
         );
     }
-    let terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
+    let terminal = crate::vts::at_terminal();
     match placement {
         Placement::Identical => {
             discard();

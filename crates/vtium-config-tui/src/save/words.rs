@@ -171,29 +171,6 @@ pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
     out
 }
 
-/// The question before Save saves a file the check refuses, on the
-/// message row under the review, which shows the problems and what
-/// saving anyway means: how many problems there are, and the worst
-/// that can follow. The longest is 79 characters, so it fits the
-/// message row at 80 columns.
-///
-/// References:
-/// - ADR-1403 D8, its note of 2026-11-28: the question says plainly
-///   that vtium may fall back to its defaults.
-/// - ADR-1403 D3: with no complete route, nobody at the machine may be
-///   able to type into vtium.
-pub fn anyway_question(review: &super::review::Review) -> String {
-    if review.no_route_only() {
-        return "Save anyway? No complete route: nobody at this machine may be able to type."
-            .to_owned();
-    }
-    let problems = match review.refusing().len() {
-        1 => "1 problem".to_owned(),
-        n => format!("{n} problems"),
-    };
-    format!("Save anyway, with {problems}? vtium may fall back to its defaults.")
-}
-
 /// VT numbers as Save's screens name them, a run of three or more as one
 /// range: "VT 4", "VTs 4 and 5", "VTs 3 to 6", or "VTs 2, 3 to 6, and 12".
 /// The restart question and the screen after a save name VTs through it.
