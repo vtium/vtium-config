@@ -1198,7 +1198,7 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
     assert!(!shown.contains("installed draft"), "{shown}");
     c.key(b"\x1bOP");
     c.until("the step's output", |s| {
-        s.screen.contains("installed draft")
+        s.screen.contains(vtium_config_tui::sheets::words::MESSAGE)
     });
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");

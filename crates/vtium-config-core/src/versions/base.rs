@@ -13,7 +13,6 @@
 use crate::document::{Base, Change, Content, Edit, Version};
 use crate::store::hash;
 
-use super::diff::{Diff, diff};
 use super::merge::{Merge, merge};
 use super::words;
 
@@ -46,16 +45,6 @@ pub struct Changed {
 }
 
 impl Changed {
-    /// The installed file's own change: its difference from the base.
-    pub fn installed_change(&self) -> Option<Diff> {
-        Some(diff(self.base.as_deref()?, &self.installed))
-    }
-
-    /// The person's change: the document's difference from the base.
-    pub fn my_change(&self) -> Option<Diff> {
-        Some(diff(self.base.as_deref()?, &self.mine))
-    }
-
     /// The installed file's change merged into the document, three ways,
     /// or why Update cannot run, which greys it out.
     pub fn merge(&self) -> Result<Merge, &'static str> {
