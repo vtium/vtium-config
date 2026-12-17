@@ -965,10 +965,12 @@ fn the_views_table_follows_the_tab_bar() -> Result<(), String> {
 
 // Try live is gone: no screen of a tab answers `t` or `k`, and the Actions
 // menu's letters no longer hold `t`. Use, on `u`, acts on the Looks tab's
-// list and on a look's card, and its countdown keeps a look on Enter.
+// list and on a look's card, and vtium's banner, not an Enter of
+// vtium-config's, keeps the look.
 //
 // References:
 // - ADR-1201 D4, its note of 2026-11-29: Use in place of Try live, and the Fonts and Effects tabs' previews alone.
+// - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): vtium's banner confirms Use, and vtium-config asks nothing of its own.
 #[test]
 fn no_tab_answers_t_or_k_and_u_uses_a_look() {
     let letters = |key: &str| -> Vec<String> {
@@ -987,7 +989,7 @@ fn no_tab_answers_t_or_k_and_u_uses_a_look() {
         "help",
     ];
     for node in contract::nodes() {
-        // the tabs' screens, Use's countdown and the Actions menu; a value
+        // the tabs' screens, Use's wait and the Actions menu; a value
         // being typed takes every letter, and Show changes' k scrolls
         let tab = node.id.split('.').next().is_some_and(|t| tabs.contains(&t));
         let shell = matches!(node.id, "any.use" | "any.menu.actions");
@@ -1014,8 +1016,9 @@ fn no_tab_answers_t_or_k_and_u_uses_a_look() {
         let n = contract::node(node).expect("the node");
         assert!(n.rows().any(|r| r.id == row), "{node} offers {row}");
     }
-    let enter = contract::row("enter.use").expect("Use's Enter");
-    assert_eq!((enter.key, enter.state), ("Enter", "use"));
+    // vtium's banner keeps a used look, so Use's wait has no Enter of its
+    // own that keeps it
+    assert!(contract::row("enter.use").is_none(), "Use's Enter");
 }
 
 /// The command tree's table is refused where two children of one node

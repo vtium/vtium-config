@@ -32,9 +32,9 @@ pub fn bytes(query: Query) -> Vec<u8> {
         Query::Version => XTVERSION.to_vec(),
         // OSC 50's query, which `OSC 50 ; NAME ST` answers
         Query::Font => b"\x1b]50;?\x1b\\".to_vec(),
-        // the trial's query, which `OSC 50 ; trial:SIZE:NAME ST`
-        // answers, or `OSC 50 ; trial: ST` while no trial runs
-        Query::Trial => b"\x1b]50;trial:?\x1b\\".to_vec(),
+        // the trial's query, which `OSC 50 ; trial:OUTCOME:NAME ST`
+        // answers once a trial of a look ran
+        Query::Trial => vtium_config_core::using::QUERY.to_vec(),
         Query::Graphics => graphics(QUERY_ID),
         Query::TextArea => TEXT_AREA.to_vec(),
         Query::Attributes => DA1.to_vec(),

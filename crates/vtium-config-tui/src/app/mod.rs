@@ -30,7 +30,8 @@ pub const MIN_SIZE: (u16, u16) = (80, 25);
 /// displays, the keyboards and what each one shows.
 pub const FIRST_NODE: &str = "flow";
 
-/// The node of Use's countdown, which takes every key while it runs.
+/// The node of Use's wait: vtium's banner on the console asks whether to
+/// keep a look, and vtium-config waits for the outcome.
 pub const USING: &str = "any.use";
 
 /// The screen's size: its grid, and its character cell in pixels where the
@@ -79,12 +80,6 @@ pub enum Event {
     /// The font files the loop readied as system fonts, or why one of
     /// them cannot be one.
     FontReady(Result<crate::live::machine::Readied, String>),
-    /// What root's step answered when Use asked it to let the console try
-    /// the font `font`: `Ok` where root wrote the grant, else why not.
-    Granted {
-        font: String,
-        done: Result<(), String>,
-    },
     /// How the preview of the Flow tab's NEW PATH ended, which root's step
     /// read back from `apply`, or why none ran.
     Previewed(Result<vtium_config_core::apply::preview::Previewed, String>),
@@ -93,9 +88,9 @@ pub enum Event {
     /// The person's editor exited: the copy's text and what the check
     /// found in it, or why the editor could not run.
     Edited(Result<crate::editor::Edited, String>),
-    /// Use's switch did not go to the console, because a macro's live run
-    /// could not log it first: the reason. The countdown ends, and the
-    /// console keeps the font it showed.
+    /// Use's request did not go to the console, because a macro's live
+    /// run could not log it first: the reason. Use ends, and its change
+    /// goes back.
     UseUnlogged(String),
     /// A line for the message row from the macro player: where a macro
     /// stopped, ended or failed, with the failure report behind F1.
@@ -132,8 +127,8 @@ pub struct App {
     color: bool,
     /// The exit status once the TUI is leaving.
     leaving: Option<u8>,
-    /// The live console's state: the questions at start, the look Use
-    /// applies, and the font readied as a system font.
+    /// The live console's state: the questions at start, the trial of a
+    /// look Use asked for, and the font readied as a system font.
     live: crate::live::State,
     /// What a macro's run makes of the document, which the top row says:
     /// a scratch copy, or LIVE. `None` while no macro plays.
@@ -146,8 +141,8 @@ pub struct App {
     /// The fix that `[f] Fix` asked for, which the loop plays next as a
     /// macro in this session.
     fix: Option<vtium_config_core::fixes::Fix>,
-    /// The Save the shell opened for a kept look or for the quit
-    /// question, until its screens close.
+    /// The Save the shell opened for `[s]` on the quit question, until its
+    /// screens close.
     after_save: Option<keep::AfterSave>,
     /// Whether Quit and discard waits for the loop's read of the installed
     /// files, which goes to it in place of Save.
@@ -282,6 +277,13 @@ impl App {
         &self.live
     }
 
+    /// Whether a trial of a look that Use asked vtium for still runs: the
+    /// step that pressed `u` ends once vtium reports how the trial went,
+    /// so a macro plays its next step only then.
+    pub fn trying(&self) -> bool {
+        self.live.trying.is_some()
+    }
+
     /// Whether the open document waits for `vtium check-config`: it
     /// changed since the loop last checked it. The loop checks it once the
     /// person pauses, never on each key.
@@ -302,11 +304,11 @@ impl App {
         )
     }
 
-    /// The node of the interface tree the person is on: Use's countdown
-    /// while one runs, since it takes every key, below the minimum size
-    /// too, where the question takes the screen.
+    /// The node of the interface tree the person is on: Use's wait while
+    /// vtium's banner asks whether to keep a look, below the minimum size
+    /// too.
     pub fn node(&self) -> &'static str {
-        if self.live.using.is_some() {
+        if self.live.trying.is_some() {
             return USING;
         }
         self.nav.node(&self.tabs, self.size.too_small())

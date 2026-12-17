@@ -208,10 +208,10 @@ fn layout_at(app: &App, size: Size) -> Layout {
     }
 }
 
-/// The node the person is on, on a screen of `size`: Use's countdown
-/// while one runs, as [`App::node`] says at the App's own size.
+/// The node the person is on, on a screen of `size`: Use's wait while
+/// vtium's banner asks, as [`App::node`] says at the App's own size.
 fn node_at(app: &App, size: Size) -> &'static str {
-    if app.live().using.is_some() {
+    if app.trying() {
         return crate::app::USING;
     }
     app.nav().node(app.tabs(), size.too_small())
@@ -423,21 +423,9 @@ pub(crate) fn search_shown(app: &App) -> Option<&search::Search> {
         .or_else(|| app.tabs().get(nav.tab()).and_then(|t| t.search()))
 }
 
-/// The message on the viewer's last row: Use's question while its
-/// countdown runs, or the line that says vtium-config asks the console
-/// before it does; the question while one is open; or the message line's.
+/// The message on the viewer's last row: the question while one is open,
+/// or the message line's.
 fn message(app: &App) -> Option<Message> {
-    if let Some(u) = &app.live().using {
-        let text = if u.answered {
-            crate::live::words::keep_question(u.left)
-        } else {
-            crate::live::words::asking(&u.what)
-        };
-        return Some(Message {
-            text,
-            role: Role::Heading,
-        });
-    }
     if let Some(q) = app.nav().question() {
         return Some(Message {
             text: q.text.clone(),
@@ -453,29 +441,10 @@ fn message(app: &App) -> Option<Message> {
 /// The screen below the minimum size: the line that says how large the
 /// screen must be, then `[u]` where it can put the console's font back,
 /// or else what the last key did there, or the question before quitting,
-/// each broken between words to the screen's width. While Use counts
-/// down, its question takes the screen instead.
+/// each broken between words to the screen's width.
 fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let area = frame.area();
     let width = usize::from(area.width);
-    // while Use counts down, its question takes the screen: the look the
-    // console draws left it this small, and the question says so beside
-    // the countdown, broken between words to the screen's width
-    if let Some(u) = &app.live().using {
-        let text = if u.answered {
-            crate::live::words::keep_small_question(
-                u.left, size.cols, size.rows, MIN_SIZE.0, MIN_SIZE.1,
-            )
-        } else {
-            crate::live::words::asking(&u.what)
-        };
-        let style = Role::Heading.style(app.color()).cell();
-        let rows = joined(text.split(' ').map(str::to_owned), " ", width);
-        for (y, row) in (0..area.height).zip(rows) {
-            frame.buffer_mut().set_stringn(0, y, &row, width, style);
-        }
-        return;
-    }
     // the line that says how large the screen must be, broken between
     // words to the screen's width, so `[q] Quit` at its end shows on a
     // screen narrower than the line
@@ -498,7 +467,7 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
                 .chain(joined(keys, "  ", width))
                 .map(|r| (r, style)),
         );
-    } else if crate::live::leave::changed(app.shared(), app.live()) {
+    } else if crate::live::leave::changed(app.shared()) {
         // where vtium-config changed the console's font, `u` puts it back,
         // and the row below says so
         rows.push((words::PUT_FONT_BACK.to_owned(), row_style));

@@ -376,8 +376,8 @@ fn vt_numbers_read_as_runs() {
 }
 
 /// A vtium console's state as the TUI found it at start, drawing
-/// `unifont`, and then Enter kept a look in Terminus, which is not saved
-/// yet.
+/// `unifont`, and then vtium's banner kept a look in Terminus, which is not
+/// saved yet.
 fn kept_terminus() -> App {
     let mut shared = Machine::Map.shared();
     shared.console.live = Live::On;
@@ -386,14 +386,14 @@ fn kept_terminus() -> App {
     app_on(shared, (100, 30), true).0
 }
 
-/// The bytes of a switch to `font` and its query, DA1 last.
-fn switch(font: &str) -> Vec<u8> {
-    format!("\x1b]50;{font}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes()
-}
-
+// Leaving gives the console nothing back, after a save that went through
+// and after one that failed: a look kept in vtium's banner stays in the
+// session until the person logs out.
+//
+// References:
+// - The UI spec's rules on every screen, rules 4 and 10 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a confirmed Use stays for the session, and leaving gives nothing back.
 #[test]
-fn quitting_after_a_save_puts_no_font_back_and_after_a_failed_one_it_does() {
-    // the save went through: the console's font is the saved one now
+fn quitting_after_a_save_or_a_failed_one_puts_no_font_back() {
     let mut app = kept_terminus();
     review_and_save(&mut app);
     app.event(asks(&app));
@@ -401,14 +401,15 @@ fn quitting_after_a_save_puts_no_font_back_and_after_a_failed_one_it_does() {
     app.event(restarted(&app, vec![3, 4, 5, 6, 12]));
     press(&mut app, plain(Code::Enter));
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
-    // the save failed: the font Enter kept goes back, on Ctrl+C, which
-    // quits without asking
     let mut app = kept_terminus();
     review_and_save(&mut app);
     app.event(Event::Save(Came::Saved(Err("stand-in".to_owned()))));
     press(&mut app, plain(Code::Enter));
     let effects = press(&mut app, Key::ctrl('c'));
-    assert_eq!(effects.first(), Some(&Effect::Write(switch("unifont"))));
+    assert!(
+        effects.iter().all(|e| !matches!(e, Effect::Write(_))),
+        "{effects:?}"
+    );
 }
 
 /// A machine whose step needs sudo's password until the loop steps

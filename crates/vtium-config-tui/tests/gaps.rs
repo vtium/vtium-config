@@ -1,8 +1,7 @@
 //! Behaviours of the old TUI that the rebuilt one keeps and that no other
 //! test checked: the end of the wait at start after XTVERSION alone, Use
 //! while the terminal is still being asked and Use of a look whose font
-//! set only the draft holds, leaving while the switch back is in flight,
-//! a picture that replaces another, the install of a font of your own
+//! set only the draft holds, a picture that replaces another, the install of a font of your own
 //! that is installed already or replaces another file, and the machine's
 //! own reading of a font of your own.
 //!
@@ -11,7 +10,7 @@
 //!
 //! References:
 //! - ADR-1201 D4, "Finding out what the terminal is": the one-second wait and what the answers that came decide.
-//! - ADR-1201 D4, its note of 2026-11-29: Use, its countdown, and leaving.
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use draws only active resources and offers Save first.
 //! - ADR-1205 D5, its note of 2026-11-28: the install of a font of your own, readied by the machine and copied by Save.
 //! - ADR-1206 D5, "ratatui draws what changed": a picture's cells are left alone by each frame.
 
@@ -23,7 +22,7 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use common::{Machine, keys, press};
+use common::{Machine, press};
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::apply::Placement;
@@ -34,7 +33,7 @@ use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Shared};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::live::machine::{self, Helped, Readied, Ready};
-use vtium_config_tui::live::{WAIT, using, words as live_words};
+use vtium_config_tui::live::{WAIT, words as live_words};
 use vtium_config_widgets::keys::{Code, Key, Reply};
 use vtium_config_widgets::tab::Tab;
 
@@ -106,11 +105,6 @@ fn on_vtium(shared: Shared) -> App {
     app
 }
 
-/// The bytes of a switch named `pt` and its query, DA1 last.
-fn switch(pt: &str) -> Vec<u8> {
-    format!("\x1b]50;{pt}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes()
-}
-
 /// A terminal that answers XTVERSION as a vtium console and leaves the
 /// rest of the questions at start unanswered, DA1 included, is settled
 /// when the wait ends: a vtium console that names no font has
@@ -148,7 +142,7 @@ fn u_while_the_terminal_is_still_being_asked_says_so_and_sends_nothing() {
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
         "{out:?}"
     );
-    assert!(app.live().using.is_none());
+    assert!(!app.trying());
     assert_eq!(
         app.shared().message,
         live_words::off(Live::Asking),
@@ -186,41 +180,11 @@ fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first()
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
         "{out:?}"
     );
-    assert!(app.live().using.is_none());
+    assert!(!app.trying());
     assert_eq!(
         app.shared().message,
         Some(live_words::use_after_save("draftset"))
     );
-}
-
-/// Esc during Use's countdown sends the start font back; leaving while
-/// that switch is still in flight sends no second switch, and waits for
-/// the answer, which then ends the TUI.
-#[test]
-fn leaving_while_the_switch_back_is_in_flight_sends_it_once() {
-    let mut app = on_vtium(common::console_shared(Machine::Map));
-    let used = common::use_look(&mut app);
-    assert!(
-        matches!(used.as_slice(), [Effect::Trial { .. }, Effect::Wait(t)] if *t == using::TICK),
-        "{used:?}"
-    );
-    reply(&mut app, Reply::Font("proof".into()));
-    reply(&mut app, Reply::Font("trial:11:proof".into()));
-    reply(&mut app, Reply::Attributes);
-    assert!(app.live().using.is_some(), "the countdown runs");
-    let back = keys(&mut app, &["Esc"]);
-    assert_eq!(
-        back,
-        [Effect::Write(switch(&format!("back:{START}")))],
-        "Esc sends the start font back"
-    );
-    assert_eq!(
-        press(&mut app, Key::ctrl('c')),
-        [Effect::Wait(WAIT)],
-        "the switch back is in flight, so leaving sends nothing more"
-    );
-    assert!(reply(&mut app, Reply::Font(START.into())).is_empty());
-    assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(130)]);
 }
 
 /// The built-in font's character cell at 16 pixels.

@@ -595,7 +595,7 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | c | Copy | On a font set, lets you type the name of a copy. vtium-config offers a name that no font set has. [Enter] makes the copy as one change. On a look, built in or your own, makes a copy of your own as one change, with every key that the look sets. vtium-config offers a name that no look has, and lets you type the copy's name. |
 | F2 | Rename | On a font set of your own, lets you type its new name. [Enter] renames the font set as one change. Each font-name line of vtium.conf that named the old name then names the new one. vtium-config refuses a name that a font set cannot have, or that a font set has already, and gives the reason. On a font set that ships with vtium, says why the font set cannot be renamed. On a look, says that Rename acts on a font set. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
-| u | use | Applies the selected look to this console for 10 seconds. Press [Enter] to keep it and open Save. Press [Esc] or let the timer expire to restore the previous settings without saving. For a font set, color scheme, or pointer theme, a message explains that Use requires a look. |
+| u | use | Asks vtium to try the selected look on this console. vtium draws the whole look at once, and its banner counts down. [k] in the banner keeps the look until you log out. The configuration then gives it to the console's display group, as one change that is not saved. Any other key, or the end of the countdown, puts the console back and takes the change back. A look that needs a font that only your changes activate waits for [Ctrl+S] Save. For a font set, color scheme, or pointer theme, a message explains that Use requires a look. |
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
 | w | text area size set by programs | While the draft leaves allow-window-ops off, asks whether to turn it on. The Settings tab calls allow-window-ops Text area size set by programs. The key lets programs resize the console's grid. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns allow-window-ops on, [w] asks nothing and says so. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
@@ -703,7 +703,7 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | Esc | back, keep changes | Returns to the list with the look highlighted. Press [Ctrl+S] to save your changes. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Plays the fix of the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
-| u | use | Uses this look on this console at once and asks whether to keep it, as [u] in the list does. |
+| u | use | Asks vtium to try this look on this console, as [u] in the list does. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Tab | - | Unavailable until you press [Esc] to close the current view. |
@@ -1602,22 +1602,21 @@ The question before vtium-config quits with changes that are not saved, which na
 
 ## `any.use`
 
-Use's countdown: a look used on the console, and the question on the message row whether to keep it.
+Use's wait: vtium's banner on the console asks whether to keep the look that Use tries, and vtium-config waits for the outcome.
 
 **Open it:** U on a look in looks or on its card in looks.look.
 
-**Leave it:** Enter keeps the look, makes it the console's terminal's look and opens any.save; Esc, any other key, a click or the countdown's end puts the console back and returns where Use began.
+**Leave it:** Vtium's outcome returns where Use began: k in the banner keeps the look, and any other key there or the countdown's end takes the change back; Ctrl-C quits at once; every other key does nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Enter | keep | Keeps the look for this console, as one change. Save's review then opens at once, so that one Save makes the look saved and in use. If the save fails or you leave Save, the console goes back, and the change stays in the draft. |
-| Esc | go back | Restores the console settings from before Use without changing the draft or vtium.conf. |
-| any other key | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| q | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| Tab | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| Shift-Tab | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| Ctrl-C | quit | Restores the console settings from before Use and quits vtium-config without prompting. The draft retains all changes. |
-| Click or wheel | - | Restores the console settings from before Use without saving, just like [Esc]. |
+| Esc | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| any other key | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| q | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| Tab | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| Shift-Tab | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| Ctrl-C | quit | Quits vtium-config at once without prompting. The trial goes on in vtium's banner, and the draft keeps the look's change. |
+| Click or wheel | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
 
 ## `any.too-small`
 
