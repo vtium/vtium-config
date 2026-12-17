@@ -61,3 +61,4 @@ looks.scheme-name	unapproved since 2026-12-16: the screen moved with the layout 
 looks	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 settings.section.list	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
 settings.section.typing	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+flow.policy	unapproved since 2026-12-17: written by the walk for the new node flow.policy, the list box of the policies under CONFIGURATION's heading (UI spec card 15, the Flow tab rule 1)

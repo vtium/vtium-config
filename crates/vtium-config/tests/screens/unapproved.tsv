@@ -145,3 +145,5 @@ flow-vt-clash-120x32	unapproved since 2026-12-16: every screen rules 15 to 18: t
 flow-kiosk-admin-80x25	unapproved since 2026-12-16: every screen rules 15 to 18: the layout
 flow-stations-80x25	unapproved since 2026-12-16: every screen rules 15 to 18: the layout
 flow-picker-other-120x32	unapproved since 2026-12-17: every screen rule 14: the maker's title stands one space from its question
+flow-new-path-120x32	unapproved since 2026-12-17: the Flow tab's rule 3: PARTS names its templates Add display, Add display group, Add input and Add look
+flow-vt-clash-80x25	unapproved since 2026-12-17: the Flow tab's rule 3: PARTS names its templates Add display, Add display group, Add input and Add look

@@ -1,8 +1,8 @@
 //! The Flow tab's editing: adding NEW PATH to the configuration and
 //! revising a path ([`new_path`]), a terminal's card ([`card`]), the part
 //! makers ([`makers`]) and their pickers ([`pickers`]), and a part's label
-//! and narrowing choices ([`labels`]). [`plan`] turns the paths back into
-//! vtium.conf's edits.
+//! and narrowing choices ([`labels`]), and the policy ([`policy`]).
+//! [`plan`] turns the paths back into vtium.conf's edits.
 //!
 //! Each change to the open configuration is one command, a change to the
 //! document that the shell makes through its one change function and that
@@ -21,6 +21,7 @@ pub mod labels;
 pub mod makers;
 pub mod new_path;
 pub mod pickers;
+pub mod policy;
 pub mod words;
 
 pub use vtium_config_core::route::plan;

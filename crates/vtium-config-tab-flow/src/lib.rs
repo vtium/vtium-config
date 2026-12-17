@@ -58,12 +58,21 @@ use vtium_config_core::ui::{
 };
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::input::{Button, Key};
+use vtium_config_widgets::list_box::ListBox;
 use vtium_config_widgets::tab::{FindItem, Reading, Tab};
 use vtium_settings::looks::BuiltinLook;
 
 use crate::page::layout::{Layout, Obj, Slot};
 use crate::page::{Model, Move, State};
 use crate::paths::{Picked, Piece};
+
+/// The row of Space on the Flow page, whose action, carrying a display's
+/// match, is also the yes to the offer of All displays.
+const PICK: &str = "space.view.flow";
+
+/// The match of All displays, which matches every display that no rule
+/// above it names.
+const ALL_DISPLAYS: &str = "*";
 
 /// The viewer the tab lays the page out in until it is first drawn: the
 /// viewer of a screen of 100×30, the size vtium-config is designed for.
@@ -87,6 +96,8 @@ pub enum Level {
     Card(Box<edit::card::Card>),
     /// A part maker, with its picker while one is open.
     Maker(Box<edit::makers::Maker>),
+    /// The list box of the policies, under CONFIGURATION's heading.
+    Policy(ListBox),
 }
 
 /// The Flow tab: where the highlight is, NEW PATH, the level open, and
@@ -222,6 +233,7 @@ impl FlowTab {
                 };
                 [base].into_iter().filter(|b| *b != node).collect()
             }
+            Level::Policy(_) => Vec::new(),
             Level::Maker(_) => ["flow.maker", "flow.maker.picker"]
                 .into_iter()
                 .take_while(|n| *n != node)
@@ -255,6 +267,7 @@ impl FlowTab {
             Level::Label { obj, typed } => self.label_key(shared, &model, &obj, typed, &action),
             Level::Card(card) => self.card_action(shared, &model, *card, &action),
             Level::Maker(maker) => self.maker_action(&model, *maker, &action),
+            Level::Policy(list) => self.policy_action(shared, &model, list, &action),
         }
     }
 }
@@ -320,6 +333,7 @@ impl Tab<Shared, Action, Command> for FlowTab {
             Level::Label { .. } => "flow.detail.typing",
             Level::Card(card) => card.node(),
             Level::Maker(maker) => maker.node(),
+            Level::Policy(_) => edit::policy::NODE,
         }
     }
 
@@ -355,6 +369,20 @@ impl Tab<Shared, Action, Command> for FlowTab {
             }
             Level::Maker(maker) => {
                 cursor = edit::makers::draw(&model, maker, buf, area, self.color);
+            }
+            // the page stays drawn under the list box
+            Level::Policy(list) => {
+                let (state, layout) = self.settled(&model);
+                page::draw::draw_page(
+                    &model.flow,
+                    &layout,
+                    state.at.as_ref(),
+                    state.top,
+                    buf,
+                    area,
+                    self.color,
+                );
+                edit::policy::draw(&model, list, buf, area, self.color);
             }
         }
         // the console's cursor on the `_` of a value being typed
@@ -468,7 +496,7 @@ impl Tab<Shared, Action, Command> for FlowTab {
                 ))
             }
             Level::Others => Some(inputs::others_text(&model.flow)),
-            Level::Label { .. } => None,
+            Level::Label { .. } | Level::Policy(_) => None,
             Level::Card(card) => edit::card::full_text(&model, &self.state.new, card),
             Level::Maker(maker) => edit::makers::full_text(&model, maker),
         }
@@ -581,7 +609,12 @@ impl FlowTab {
                 self.state.page(layout, down, self.window());
                 quiet
             }
-            "space.view.flow" => self.space(model),
+            // the yes to the offer of All displays in place of a display
+            // that vtium cannot identify carries the part to pick
+            PICK => match &action.carries {
+                Carries::Named(sel) => self.pick_in_place(model, sel),
+                _ => self.space(model),
+            },
             "enter.view.flow" => self.open(model),
             "esc.view.flow" if self.state.revising.is_some() => self.drop_revised(shared, model),
             "esc.view.flow" if self.state.new.is_empty() => say(words::NOTHING_TO_CLEAR),
@@ -590,6 +623,7 @@ impl FlowTab {
                 say(words::NEW_PATH_CLEARED)
             }
             "d.view.flow" => vec![Command::Effect(Effect::Desk(Op::Devices))],
+            "c.view.flow" => self.open_policy(model, layout),
             // the loop hands back how the preview `p` asked for ended
             "p.view.flow" => match (&action.carries, shared.console.live) {
                 (Carries::Previewed(done), _) => self.previewed(shared, model, done),
@@ -613,8 +647,13 @@ impl FlowTab {
         }
     }
 
-    /// A click on the page: a click on a box highlights it, and a click on
-    /// the highlighted box opens it, as Enter does.
+    /// A click on the page: a click on a display or an input device in
+    /// PARTS highlights it and picks it, or takes it out, as Space does.
+    /// A click on another box highlights it, and a click on the
+    /// highlighted box opens it, as Enter does.
+    ///
+    /// References:
+    /// - The UI spec's Flow tab rule 2 (`docs/design-notes/vtium-config/ui-spec/heads-and-rules.md`): one step picks a part.
     fn click(&mut self, model: &Model, layout: &Layout, carries: &Carries) -> Vec<Command> {
         let Carries::Key(Key::Mouse(m)) = carries else {
             return Vec::new();
@@ -649,10 +688,15 @@ impl FlowTab {
         else {
             return Vec::new();
         };
-        if self.state.at.as_ref() == Some(&b.obj) {
+        let obj = b.obj.clone();
+        // a display or an input device in PARTS is picked in one click
+        if matches!(obj, Obj::Pal(Slot::Display(_) | Slot::Input(_))) {
+            self.state.go(layout, obj, self.window());
+            return self.space(model);
+        }
+        if self.state.at.as_ref() == Some(&obj) {
             return self.open(model);
         }
-        let obj = b.obj.clone();
         self.state.go(layout, obj, self.window());
         vec![Command::Change(Change::Quiet)]
     }
@@ -811,10 +855,11 @@ impl FlowTab {
                     .iter()
                     .find(|d| d.found && paths::own_key(flow, Kind::Display, d).is_empty())
                     .map_or_else(|| words::THIS_DISPLAY.to_owned(), |d| d.name.clone());
-                say_more(
-                    words::display_no_match(&name),
-                    words::display_no_match_more(&name),
-                )
+                // the yes picks All displays, which matches the display
+                vec![Command::Request(Request::Ask {
+                    question: words::display_no_match(&name),
+                    then: Action::named(PICK, ALL_DISPLAYS),
+                })]
             }
             Obj::Pal(Slot::Display(sel)) => {
                 // a display is in one path for each VT, so picking it is
@@ -851,6 +896,27 @@ impl FlowTab {
             Obj::New(Slot::Terminal) => say(words::NEW_TERMINAL_SPACE),
             _ => Vec::new(),
         }
+    }
+
+    /// The yes to the offer of the display part `sel` in place of a
+    /// display that vtium cannot identify: PARTS gets the part, if it has
+    /// none, and the part is highlighted and picked as Space picks it.
+    ///
+    /// References:
+    /// - The UI spec's gaps, displays and keyboards row 2 (`docs/design-notes/vtium-config/ui-spec/gaps.md`): vtium-config offers All displays where it refuses a display that reports no EDID.
+    fn pick_in_place(&mut self, model: &Model, sel: &str) -> Vec<Command> {
+        let piece = Piece::Display(sel.to_owned());
+        let title = paths::title(&model.flow, Kind::Display, sel).0;
+        parts::make(&mut self.state.parts, &model.flow, piece, title);
+        // the layout from before the part was made does not hold its box
+        let cols = usize::from(self.viewer.get().width);
+        let layout = model.layout(&self.state.new, &self.state.parts, cols);
+        self.state.go(
+            &layout,
+            Obj::Pal(Slot::Display(sel.to_owned())),
+            self.window(),
+        );
+        self.space(model)
     }
 
     /// Picks `piece` into NEW PATH, or takes it out, and says what that

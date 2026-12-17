@@ -21,10 +21,10 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  PARTS                                                                                              
  DISPLAYS                                                                                           
- ╔══════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                             
- ║ Display              ║  ┃ eDP-1                    ┃                                             
- ║ Add display… [Enter] ║  ┃ in display group console ┃                                             
- ╚══════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                             
+ ╔═════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┓                                                  
+ ║ Add display     ║  ┃ eDP-1                    ┃                                                  
+ ║ Choose… [Enter] ║  ┃ in display group console ┃                                                  
+ ╚═════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛                                                  
  eDP-1 is already in display group console on VT 1: one route for each VT.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 

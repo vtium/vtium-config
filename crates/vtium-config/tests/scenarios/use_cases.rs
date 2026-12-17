@@ -165,10 +165,41 @@ const SUDO: &str = "#!/bin/sh\necho 'sudo: no root on the stand-in machine' >&2\
 /// The stand-in for `vtium check-config` that the crate's tests share,
 /// which also takes `--with-active PATH`, as vtium-config passes it for
 /// each font file a draft activates. The stand-in names each line that
-/// holds `BAD` as an error, so a case's own files pass its check.
+/// holds `BAD` as an error, so a case's own files pass its check. Here it
+/// also warns of stations, as the check of tier 3's console does
+/// ([`STATIONS`]).
 fn check_config() -> String {
-    checker::CHECKER.to_owned()
+    let fonts = "\ninactive\n";
+    assert!(
+        checker::CHECKER.contains(fonts),
+        "the stand-in checks the fonts"
+    );
+    checker::CHECKER.replacen(fonts, &format!("\n{STATIONS}inactive\nstations\n"), 1)
 }
+
+/// The check of stations in the stand-in console. Tier 3's console runs
+/// as one process, since the use cases judge one console process's state,
+/// so its check warns of a file that sets up stations: two display groups
+/// or more under the closed policy. The warning counts against the file,
+/// with exit status 1, and its words are the real check's.
+///
+/// References:
+/// - ADR-1400 D4, "Stations": check-config warns, with exit status 1, of
+///   stations on a vtium that runs no session process for each console.
+/// - crates/vtium/src/check/conf.rs, `stations`, and
+///   crates/vtium/src/check/words.rs, `stations_share` and
+///   `SESSIONS_NOT_BUILT`: when the check warns, and its words.
+/// - tools/tier3/t3_scenario.py, `TREE_WITHOUT`: tier 3's use cases run a
+///   tree built without session processes.
+const STATIONS: &str = r#"# a file that sets up stations, on a console that runs as one process
+stations() {
+  sed '/^[[:space:]]*\[/,$d' "$file" | grep -qE '^[[:space:]]*policy[[:space:]]*=[[:space:]]*closed[[:space:]]*$' || return 0
+  heads=$(grep -cE '^[[:space:]]*\[(display-group|head)[[:space:]]+[^]]*\]' "$file")
+  [ "$heads" -ge 2 ] || return 0
+  echo "$file: This file sets up stations. Under the closed policy, its $heads display groups let several people use one machine at once, each at their own display and keyboard. One process of this vtium reads the terminal output of every station and holds the terminals of every station. A program that takes control of that process reaches every station. vtium still starts with this file and runs its stations. This vtium runs no separate session process for each console, because this build of vtium leaves out the feature session-processes, which vtium's packages include." >&2
+  failed=1
+}
+"#;
 
 /// The case's machine: the folders that stand for the system's and the
 /// person's, under a folder of the case's own.
@@ -2410,6 +2441,54 @@ fn the_stand_in_console_keeps_an_install_only_with_k_on_the_console() {
         "Then\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"restored the previous configuration\"\n",
     )
     .unwrap_or_else(|e| panic!("no key goes back: {e}"));
+}
+
+/// The stand-in console's check warns of stations as the check of tier
+/// 3's console does: two display groups or more under the closed policy
+/// count against the file, and one display group, or the open policy,
+/// does not.
+#[test]
+fn the_stand_in_console_warns_of_stations_as_a_console_of_one_process_does() {
+    let m = Machine::new("console/stations", "console");
+    let check = |name: &str, text: &str| {
+        let file = m.dir.join(format!("files/{name}.conf"));
+        std::fs::write(&file, text).expect("the file");
+        let out = Command::new(&m.console)
+            .arg("check-config")
+            .arg("--configdir")
+            .arg(&m.etc)
+            .arg(&file)
+            .output()
+            .expect("the stand-in runs");
+        (
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr).into_owned(),
+        )
+    };
+    let groups = "[display-group console]\nvt = 5\n[display-group left]\n[display-group right]\n";
+    let (status, said) = check("closed", &format!("version = 1\npolicy=closed\n{groups}"));
+    assert_eq!(status, Some(1), "{said}");
+    assert!(
+        said.contains(
+            "closed.conf: This file sets up stations. Under the closed policy, its 3 display groups"
+        ),
+        "{said}"
+    );
+    for (name, text) in [
+        ("open", format!("version = 1\n{groups}")),
+        ("set-open", format!("version = 1\npolicy = open\n{groups}")),
+        (
+            "one",
+            "version = 1\npolicy = closed\n[display-group console]\n".to_owned(),
+        ),
+        (
+            "in-a-section",
+            format!("version = 1\n{groups}[look policy]\npolicy = closed\n"),
+        ),
+    ] {
+        let (status, said) = check(name, &text);
+        assert_eq!(status, Some(0), "{name}: {said}");
+    }
 }
 
 /// The stand-in console applies allow-window-ops at a reload, as the key

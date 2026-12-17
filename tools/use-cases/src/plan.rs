@@ -497,6 +497,11 @@ fn actions(step: &Step, root: &Root, macros: &[(String, String)]) -> Result<Vec<
         Step::Tab(name) => vec![line(Macro::Click(label(name)?))],
         Step::Choose(l) => vec![line(Macro::Choose(label(l)?))],
         Step::Highlight(l) => vec![line(Macro::Click(label(l)?))],
+        // the keys bring the box into sight, and the mouse clicks it
+        Step::Pick(l) => vec![
+            line(Macro::Click(label(l)?)),
+            line(Macro::ClickMouse(label(l)?)),
+        ],
         Step::Set { field, value } => vec![line(Macro::ChooseFor {
             value: label(value)?,
             field: label(field)?,

@@ -22,6 +22,7 @@ flowchart LR
     flow_maker_picker["flow.maker.picker"]
     flow_maker_picker_typing["flow.maker.picker.typing"]
     flow_others["flow.others"]
+    flow_policy["flow.policy"]
     looks["looks"]
     looks_resources["looks-resources"]
     looks_look["looks.look"]
@@ -96,6 +97,7 @@ flowchart LR
     flow_maker --> flow_maker_picker
     flow_maker_picker --> flow_maker_picker_typing
     flow --> flow_others
+    flow --> flow_policy
     tui --> looks
     looks --> looks_resources
     looks --> looks_look
@@ -183,7 +185,7 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | pick | Picks the highlighted part into NEW ROUTE, or takes it out. |
+| Space | pick | Picks the highlighted part into NEW ROUTE, or takes it out. On a display that vtium cannot identify, asks whether to pick All displays in its place, and [y] picks All displays. |
 | Enter | open | Opens the highlighted box: a part's detail, a route's card, a template's part maker, or the list of other inputs. |
 | a | add route | Adds the route in NEW ROUTE to the configuration. |
 | e | revise | Takes the highlighted route out of the configuration into NEW ROUTE, to change it. On a box that is not a route, says how to choose a route. |
@@ -213,8 +215,9 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 | d | read devices again | Reads the connected displays and input devices again. |
 | p | live trial | Runs a live trial of the complete route in NEW ROUTE on the console for 10 seconds. Then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal, says that a live trial needs a vtium console. |
 | Delete | remove route | Asks whether to remove the route of the highlighted display group, and names the displays and input devices that then lose their terminal. [y] removes the display group and its rules, as one change. On a box that is not a route, says how to choose a route. |
+| c | policy | Shows the policies in a list box under CONFIGURATION's heading. The policy says what vtium does with an input device that no rule names. [Enter] sets the highlighted policy, as one change. |
 | Click on a tab's name | - | Goes to that tab. |
-| Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |
+| Click on a box | - | Highlights the box. A click on a display or an input device in PARTS also picks it into NEW ROUTE, or takes it out, as [Space] does. A second click on another highlighted box opens it. |
 | Wheel up | - | Moves to the box above, as [Up] does. |
 | Wheel down | - | Moves to the box below, as [Down] does. |
 | Alt-F | File | Opens the File menu for managing configuration files. |
@@ -577,6 +580,35 @@ The folded list of the inputs that are neither keyboards nor pointers.
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+
+## `flow.policy`
+
+The list box of the policies under CONFIGURATION's heading: open and closed, each with what vtium does with an input device that no rule names.
+
+**Open it:** C on the Flow page.
+
+**Leave it:** Enter sets the highlighted policy and Esc closes, both to flow.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up | move | Moves to the item above. |
+| Down | move | Moves to the item below. |
+| Home | first | Goes to the first item. |
+| End | last | Goes to the last item. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
+| Esc | back | Closes the list without making a selection. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
+| Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| Click | - | Unavailable until you press [Esc] to close the current view. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
+| Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
+| Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 
 ## `looks`
 

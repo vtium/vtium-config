@@ -105,12 +105,13 @@ end.view.flow	End	view:flow	Goes to the last box.	supported		ADR-1403 D7		last		
 pgup.view.flow	PgUp	view:flow	Scrolls up by a window.	supported		ADR-1403 D7		scroll		-
 pgdn.view.flow	PgDn	view:flow	Scrolls down by a window.	supported		ADR-1403 D7		scroll		-
 enter.view.flow	Enter	view:flow	Opens the highlighted box: a part's detail, a route's card, a template's part maker, or the list of other inputs.	supported		ADR-1403 D7		open	1	-
-space.view.flow	Space	view:flow	Picks the highlighted part into NEW ROUTE, or takes it out.	supported		ADR-1403 D7		pick	1	-
+space.view.flow	Space	view:flow	Picks the highlighted part into NEW ROUTE, or takes it out. On a display that vtium cannot identify, asks whether to pick All displays in its place, and [y] picks All displays.	supported		ADR-1403 D7		pick	1	-
 a.view.flow	a	view:flow	Adds the route in NEW ROUTE to the configuration.	supported		ADR-1403 D7		add route	1	route.add
 e.view.flow	e	view:flow	Takes the highlighted route out of the configuration into NEW ROUTE, to change it. On a box that is not a route, says how to choose a route.	supported		ADR-1403 D7		revise	1	route.set
 d.view.flow	d	view:flow	Reads the connected displays and input devices again.	supported		ADR-1403 D7		read devices again		-
 p.view.flow	p	view:flow	Runs a live trial of the complete route in NEW ROUTE on the console for 10 seconds. Then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal, says that a live trial needs a vtium console.	supported		ADR-1403 D7		live trial		route.use
 delete.view.flow	Delete	view:flow	Asks whether to remove the route of the highlighted display group, and names the displays and input devices that then lose their terminal. [y] removes the display group and its rules, as one change. On a box that is not a route, says how to choose a route.	supported		ADR-1403 D7		remove route		route.rm
+c.view.flow	c	view:flow	Shows the policies in a list box under CONFIGURATION's heading. The policy says what vtium does with an input device that no rule names. [Enter] sets the highlighted policy, as one change.	supported		ADR-1403 D7; ADR-1401 D3		policy		set
 up.view	Up	view	Moves to the item above.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1	-
 down.view	Down	view	Moves to the item below.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1	-
 home.view	Home	view	Goes to the first item.	supported	in Looks, Fonts and Settings	ADR-1403 D7		first		-
@@ -193,7 +194,7 @@ end.layer.flow-choices	End	layer:flow-choices	Goes to the last choice.	supported
 pgup.layer.flow-choices	PgUp	layer:flow-choices	Moves up by a page, as far as the label line.	supported		ADR-1403 D7		page up		-
 pgdn.layer.flow-choices	PgDn	layer:flow-choices	Moves down by a page.	supported		ADR-1403 D7		page down		-
 enter.layer.flow-choices	Enter	layer:flow-choices	Picks the part narrowed to the highlighted choice into NEW ROUTE, and closes the detail.	supported		ADR-1403 D7		pick	1	-
-click-box.view.flow	Click on a box	view:flow	Highlights the box. A second click on the highlighted box opens it.	supported		ADR-1403 D7		-		-
+click-box.view.flow	Click on a box	view:flow	Highlights the box. A click on a display or an input device in PARTS also picks it into NEW ROUTE, or takes it out, as [Space] does. A second click on another highlighted box opens it.	supported		ADR-1403 D7		-		-
 wheel-up.view.flow	Wheel up	view:flow	Moves to the box above, as [Up] does.	supported		ADR-1403 D7		-		-
 wheel-down.view.flow	Wheel down	view:flow	Moves to the box below, as [Down] does.	supported		ADR-1403 D7		-		-
 click.layer	Click	layer	Unavailable until you press [Esc] to close the current view.	supported	a click on a tab's name or on a box changes nothing while something is open over the Flow tab	ADR-1403 D7		-		-

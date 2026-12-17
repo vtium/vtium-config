@@ -116,6 +116,7 @@ pub fn place(node: &str) -> String {
         "flow.maker.picker" => "the filter picker of a part maker",
         "flow.maker.picker.typing" => "the text field of the filter picker",
         "flow.others" => "the list of other inputs",
+        "flow.policy" => "the list box of the policies",
         "looks" => "the Looks tab",
         "looks-resources" => "the color schemes and pointer themes of the Looks tab",
         "looks.look" => "a look's card",

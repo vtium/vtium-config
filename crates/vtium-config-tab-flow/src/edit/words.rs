@@ -76,6 +76,18 @@ pub fn adding(head: &str) -> String {
     format!("the new route of {group}")
 }
 
+/// The message line once the list box of the policies set the policy
+/// `policy`.
+pub fn policy_set(policy: &str) -> String {
+    format!("The policy is now {policy}.")
+}
+
+/// The name of the change that sets the policy to `policy`, which Undo
+/// and the File menu name.
+pub fn policy_setting(policy: &str) -> String {
+    format!("the change of the policy to {policy}")
+}
+
 /// The name of the change that takes a revised route out.
 pub const REMOVING: &str = "the removal of the revised route";
 

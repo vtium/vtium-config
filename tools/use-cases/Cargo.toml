@@ -33,3 +33,8 @@ vtium-unapproved = { path = "../unapproved" }
 [dev-dependencies]
 # the font helper's own reader, which reads the fonts a plan writes
 vtium-font-helper.workspace = true
+# the frame that draws vtium-config's top row, and the buffer of cells it
+# draws into, so the tests of the top row's reading read each form the
+# frame draws; the version vtium-config builds
+vtium-config-widgets.workspace = true
+ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }
