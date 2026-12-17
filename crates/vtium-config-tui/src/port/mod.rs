@@ -636,7 +636,7 @@ fn watched(
     by: &mut WatchedBy<'_>,
 ) -> crate::save::privileged::Go {
     use crate::save::privileged::Go;
-    for came in watching.heard(line, wake::now()) {
+    for came in watching.heard(line) {
         let _ = by.app.event(Event::Save(came));
     }
     let mut go = Go::On;

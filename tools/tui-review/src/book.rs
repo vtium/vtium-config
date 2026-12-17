@@ -652,7 +652,7 @@ impl Machine for Book {
         let tried = [
             "trial wait 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
             "trial shown 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
-            vtium_config_core::apply::words::trial_shown(1, vts::TRIAL_COUNT.as_secs()),
+            vtium_config_core::apply::words::trial_shown(1),
             "trial kept 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
             vtium_config_core::words::trial_said(1, &Answer::Kept),
         ]

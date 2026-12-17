@@ -126,8 +126,6 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             "Ctrl+S",
             "offered [Ctrl+S] Save",
             "Ctrl+S",
-            "trial",
-            "console k",
         ]
     );
     let after = |n: usize| -> Vec<&str> {
@@ -146,7 +144,7 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
         ]
     );
     assert_eq!(
-        after(11),
+        after(10),
         [
             "installed head console look big",
             "installed head console font-name mono",

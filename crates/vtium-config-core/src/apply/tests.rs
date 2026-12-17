@@ -974,6 +974,11 @@ fn the_system_s_names_are_not_predictable() {
 enum Console {
     /// Another key: it answers `error reverted`.
     Revert,
+    /// Its countdown ends with no key: it answers `error timed-out`.
+    TimedOut,
+    /// It runs every change of the candidate already: it answers `runs`
+    /// in place of `ok`, and tries nothing.
+    Runs,
     /// It closes the connection, as a vtium that stopped.
     Close,
     /// It does not know the trial, as a vtium older than it: it answers
@@ -1030,7 +1035,11 @@ fn fake_console(
                 say("error reverted");
                 return seen;
             }
-            Console::Revert | Console::Close => {}
+            Console::Runs => {
+                say("runs");
+                return seen;
+            }
+            Console::Revert | Console::TimedOut | Console::Close => {}
         }
         say("ok");
         match console {
@@ -1038,7 +1047,15 @@ fn fake_console(
                 say("error reverted");
                 seen.heard.extend(request(&conn));
             }
-            Console::Close | Console::Older | Console::PreviewKeep | Console::PreviewRevert => {
+            Console::TimedOut => {
+                say("error timed-out");
+                seen.heard.extend(request(&conn));
+            }
+            Console::Close
+            | Console::Older
+            | Console::Runs
+            | Console::PreviewKeep
+            | Console::PreviewRevert => {
                 drop(conn);
             }
         }
@@ -1051,11 +1068,15 @@ fn fake_console(
 /// writes vtium.conf and sends `installed`. With `error reverted`, and
 /// with the connection closed, vtium.conf stays byte for byte as it was,
 /// the frit the draft added is gone, nothing staged is left, and apply
-/// says the trial ended without k. A vtium that does not know the trial
-/// gets the install without one.
+/// says the trial ended without k; so too with `error timed-out`, which
+/// apply tells apart. A vtium that does not know the trial gets the
+/// install without one, and so does a vtium that answers `runs`, since it
+/// runs every change already. apply counts nothing of its own: it sends
+/// nothing after `trial` until vtium answers how the trial ended.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: `kept` and `installed`, and a trial that ends without `k`.
+/// - The UI spec's rules on every screen, rule 5: vtium reports kept, reverted or timed out, and Save installs with no trial when the session already runs every change.
 #[test]
 fn an_install_is_tried_first_and_written_only_once_kept() {
     use crate::draft::FileEdit;
@@ -1119,6 +1140,10 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
             Console::Revert,
             crate::words::trial_said(vt, &vtium_settings::control::Answer::Reverted),
         ),
+        (
+            Console::TimedOut,
+            crate::words::trial_said(vt, &vtium_settings::control::Answer::TimedOut),
+        ),
         (Console::Close, words::trial_closed(vt)),
     ] {
         let fake = fake_console(&run, vt, frit.clone(), console);
@@ -1131,7 +1156,7 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         assert_eq!(seen.staged.as_deref(), Some("font-size=13\n"), "{said}");
         assert!(seen.added_in_place, "{said}");
         assert_eq!(seen.heard.first().map(String::as_str), Some("trial"));
-        assert!(!seen.heard.iter().any(|h| h == "installed"), "{seen:?}");
+        assert_eq!(seen.heard, ["trial"], "apply sends nothing more: {said}");
         assert_eq!(
             std::fs::read(etc.join("vtium.conf")).unwrap(),
             before.as_bytes()
@@ -1140,29 +1165,36 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         assert!(!folder.exists(), "{said}");
         let reverted = match console {
             Console::Revert => "trial reverted 63",
+            Console::TimedOut => "trial timed-out 63",
             _ => "trial closed 63",
         };
         assert!(said.lines().any(|l| l == reverted), "{said}");
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
-    // a vtium older than the trial: the install goes on without one
-    let fake = fake_console(&run, vt, frit.clone(), Console::Older);
-    let mut out = Vec::new();
-    let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
-    let older = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
-    let seen = fake.join().unwrap();
-    let said = String::from_utf8_lossy(&out);
-    assert_eq!(older, Ok(true), "{said}");
-    assert_eq!(seen.heard, ["trial"], "{said}");
-    assert_eq!(
-        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
-        "font-size=13\n"
-    );
-    assert!(!folder.exists(), "{said}");
-    assert!(said.lines().any(|l| l == "trial older 63"), "{said}");
-    std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
-    std::fs::write(etc.join("vtium.conf"), before).unwrap();
-    std::fs::remove_file(&frit).unwrap();
+    // a vtium older than the trial, or one that runs every change
+    // already: the install goes on without a trial
+    for (console, line) in [
+        (Console::Older, "trial older 63"),
+        (Console::Runs, "trial runs 63"),
+    ] {
+        let fake = fake_console(&run, vt, frit.clone(), console);
+        let mut out = Vec::new();
+        let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+        let untried = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
+        let seen = fake.join().unwrap();
+        let said = String::from_utf8_lossy(&out);
+        assert_eq!(untried, Ok(true), "{said}");
+        assert_eq!(seen.heard, ["trial"], "{said}");
+        assert_eq!(
+            std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+            "font-size=13\n"
+        );
+        assert!(!folder.exists(), "{said}");
+        assert!(said.lines().any(|l| l == line), "{said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+        std::fs::write(etc.join("vtium.conf"), before).unwrap();
+        std::fs::remove_file(&frit).unwrap();
+    }
     // k keeps the trial: the files are written, then `installed` ends it
     let fake = keeping_console(&run, vt, None, |_| ());
     let mut out = Vec::new();
@@ -1440,7 +1472,8 @@ fn answer(conn: &OwnedFd, line: &str) {
 /// answers `ok` and `kept`, and hears the trial's connection until it
 /// closes. It answers `installed` with `installed`'s line where one is
 /// given, as a vtium that went back at its limit before `installed`
-/// came, and closes the connection; `revert` it answers `ok`. Then it
+/// came, and closes the connection; apply's close of its own side ends
+/// the hearing. Then it
 /// answers each request on a later connection `ok`, as a vtium answers
 /// `reload`, until one says `done` ([`console_done`]).
 fn keeping_console<R: Send + 'static>(
@@ -1458,16 +1491,12 @@ fn keeping_console<R: Send + 'static>(
         answer(&conn, "ok");
         answer(&conn, "kept");
         while let Some(said) = request(&conn) {
-            match said.as_str() {
-                "installed" => {
-                    if let Some(line) = installed {
-                        answer(&conn, line);
-                    }
-                    heard.trial.push(said);
-                    break;
+            if said == "installed" {
+                if let Some(line) = installed {
+                    answer(&conn, line);
                 }
-                "revert" => answer(&conn, "ok"),
-                _ => {}
+                heard.trial.push(said);
+                break;
             }
             heard.trial.push(said);
         }
@@ -1706,7 +1735,8 @@ fn the_vt_that_ran_a_kept_trial_reloads_once_it_is_installed() {
 /// A file changed in another editor while the trial ran is never written
 /// over: once k keeps the trial, apply reads vtium.conf and the batch file
 /// again, and where either is no longer what it found before the trial,
-/// it sends `revert` in place of `installed`, writes nothing, and says
+/// it closes the trial's connection in place of sending `installed`,
+/// which sends vtium back, writes nothing, and says
 /// that the file changed during the trial.
 #[test]
 fn a_file_changed_during_the_trial_is_not_written_over() {
@@ -1744,7 +1774,8 @@ fn a_file_changed_during_the_trial_is_not_written_over() {
             Err(words::changed_during_trial(edited.display(), vt)),
             "{said}"
         );
-        assert_eq!(heard.trial, ["trial", "revert"], "{said}");
+        // apply closed the trial's connection, which sends vtium back
+        assert_eq!(heard.trial, ["trial"], "{said}");
         assert_eq!(heard.later, Vec::<String>::new(), "{said}");
         assert_eq!(std::fs::read_to_string(edited).unwrap(), "font-size=99\n");
         assert!(said.lines().any(|l| l == "trial reverted 55"), "{said}");
@@ -1776,10 +1807,10 @@ fn the_trial_s_vt_is_recorded_by_its_first_answer_once_kept() {
 }
 
 /// A removal that fails after k, once vtium.conf is written, ends the
-/// kept trial with `installed`, not `revert`: /etc/vtium holds the new
+/// kept trial with `installed`, not a close: /etc/vtium holds the new
 /// configuration, which vtium then runs, and apply names the file that
 /// was not removed. A write that fails before vtium.conf is written still
-/// sends `revert`.
+/// closes the trial's connection, which sends vtium back.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: vtium never runs a configuration that `/etc/vtium` does not hold.

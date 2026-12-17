@@ -414,17 +414,20 @@ pub fn trial_switch(vt: u16) -> String {
 }
 
 /// What `apply` says once the vtium on VT `vt` shows the trial: the
-/// person has `seconds` to keep it.
-pub fn trial_shown(vt: u16, seconds: u64) -> String {
+/// banner there counts down, and `k` keeps the new configuration.
+pub fn trial_shown(vt: u16) -> String {
     format!(
-        "VT {vt} runs the new configuration. Press k there within {seconds} s to keep the new configuration. Any other key, or no key, puts back the configuration that VT {vt} ran before."
+        "VT {vt} runs the new configuration. Press k there before the banner's countdown ends to keep the new configuration. Any other key, or no key, puts back the configuration that VT {vt} ran before."
     )
 }
 
-/// What `apply` says each second of the trial's countdown: `seconds`
-/// are left to press k.
-pub fn trial_left(seconds: u64) -> String {
-    format!("{seconds} s left to press k.")
+/// What `apply` says when the vtium on VT `vt` already runs every change
+/// of the new configuration, as after a confirmed Use: the install goes
+/// on without a trial.
+pub fn trial_runs(vt: u16) -> String {
+    format!(
+        "vtium-config installs the new configuration without a live trial. VT {vt} already runs every change it makes."
+    )
 }
 
 /// What `apply` says when the vtium on VT `vt` does not know the trial,

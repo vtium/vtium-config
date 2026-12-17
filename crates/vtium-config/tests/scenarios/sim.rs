@@ -560,9 +560,11 @@ impl Sim {
                     continue;
                 }
                 if name == "trial:?" {
-                    let ops_off_heard = self.term == Term::OpsOff && self.console_trial.is_some();
-                    if self.term == Term::Vtium || ops_off_heard {
-                        let ran = self.console_trial.clone().unwrap_or_default();
+                    // vtium answers only once it has said how a trial of a
+                    // look went, with font operations on or off
+                    if self.term != Term::Other
+                        && let Some(ran) = &self.console_trial
+                    {
                         replies.push(Reply::Font(format!("trial:{ran}")));
                     }
                     continue;
@@ -961,6 +963,9 @@ fn trial_started() -> std::time::Instant {
 /// The trial of a look on the stand-in console.
 struct LookTrial {
     look: String,
+    /// The look's section as the request gave it, which a kept look lays
+    /// over each vtium.conf the console reads.
+    text: String,
     /// When its countdown started.
     started: std::time::Instant,
     /// The font, its size in points and the palette the console drew
@@ -1084,7 +1089,6 @@ impl Console {
         let _ = self.term.take_replies();
         // a restart is a new start, which drops the look a trial kept
         self.trial = None;
-        self.term.clear_font_trial();
         self.log.push("restart".to_owned());
         self.configure();
         self.grid = self.fits();
@@ -1182,8 +1186,8 @@ impl Console {
         let mut rest = &kept[..];
         while !rest.is_empty() {
             let taken = self.term.input(rest).max(1).min(rest.len());
-            if let Some(request) = self.term.take_font_switch() {
-                self.font_request(request);
+            if let Some(name) = self.term.take_font_request() {
+                self.font_request(&name);
             }
             if let Some(request) = self.term.take_grid_request() {
                 self.grid_request(request);
@@ -1196,11 +1200,10 @@ impl Console {
         (self.term.take_replies(), marks)
     }
 
-    fn font_request(&mut self, request: vtium_term::FontRequest) {
-        // the forms of the old Try live switch as a plain request does;
-        // vtium-config no longer sends them
-        self.switch_to(&request.name, "a program");
-        self.term.clear_font_trial();
+    /// A program's plain OSC 50 switch to the font `name`, which the
+    /// terminal takes only under `allow-font-ops`.
+    fn font_request(&mut self, name: &str) {
+        self.switch_to(name, "a program");
         self.grid = self.fits();
     }
 
@@ -1251,6 +1254,7 @@ impl Console {
         }
         self.trial = Some(LookTrial {
             look: name.clone(),
+            text: text.to_owned(),
             started: trial_started(),
             before: (self.asked.clone(), self.points, self.palette.clone()),
             kept: false,
@@ -1275,6 +1279,44 @@ impl Console {
             "trial of the look {look:?}: {}, {why}",
             outcome.word()
         ));
+    }
+
+    /// Whether the console runs every change of the vtium.conf
+    /// `candidate` already, where `installed` is the vtium.conf it read:
+    /// the console's answer `runs` to the trial of a Save's candidate.
+    /// The real console lays the look its session kept over both files,
+    /// under a section of its own for its head, and finds the same heads,
+    /// rules, labels and policy, and every key set alike apart from those
+    /// of looks no head draws. The stand-in decides the same way.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 5: Save installs with no trial when the session already runs every change.
+    /// - ADR-1516 D9: the stand-in console refuses what the real console refuses.
+    pub fn runs_already(&mut self, installed: &str, candidate: &str) -> bool {
+        self.settle();
+        let kept = self
+            .trial
+            .as_ref()
+            .filter(|t| t.kept)
+            .map(|t| t.text.clone());
+        let laid = |text: &str| match &kept {
+            Some(look) => lay_look(text, &self.head, look),
+            None => Some(text.to_owned()),
+        };
+        let (Some(old), Some(new)) = (laid(installed), laid(candidate)) else {
+            return false;
+        };
+        let (Ok(a), Ok(b)) = (vtium_settings::parse(&old), vtium_settings::parse(&new)) else {
+            return false;
+        };
+        let (a, b) = (a.config, b.config);
+        let drawn = |name: &str| a.heads.iter().chain(&b.heads).any(|h| h.look == name);
+        shape(&a) == shape(&b)
+            && vtium_settings::keys::reload::changes(old.as_bytes(), new.as_bytes())
+                .iter()
+                .all(|c| {
+                    matches!(&c.place, vtium_settings::keys::reload::Place::Look(name) if !drawn(name))
+                })
     }
 
     /// Whether the trial of a look runs, so a key on the console answers
@@ -1481,6 +1523,58 @@ fn drawable(etc: &Path, name: &str) -> (Drawn, (u32, u32)) {
 /// The value vtium takes for `key` on the head `head` when it runs the
 /// vtium.conf `text`: the head's own section, else its look's, else the
 /// top level's, as vtium-settings reads them.
+/// `text`, a vtium.conf, with the look in the section `look` laid under
+/// the section `trial.HEAD` and given to the head `head`, as the real
+/// console lays a look a session kept; `None` where it has no place.
+fn lay_look(text: &str, head: &str, look: &str) -> Option<String> {
+    use vtium_settings::{Of, SectionEdit, add_section, remove_section, set_key};
+    let look = vtium_settings::sections(look.as_bytes())?
+        .parsed
+        .config
+        .looks
+        .into_iter()
+        .next()?;
+    let section = format!("trial.{head}");
+    let of = Of::Look(&section);
+    let mut text = match remove_section(text, of) {
+        Ok(text) => text,
+        Err(SectionEdit::NoSection(_)) => text.to_owned(),
+        Err(_) => return None,
+    };
+    text = add_section(&text, of).ok()?;
+    for setting in &look.settings {
+        text = set_key(&text, of, setting.key.name, Some(&setting.value)).ok()?;
+    }
+    if let Some(vtlook) = &look.vtlook {
+        text = set_key(&text, of, "vtlook", Some(vtlook)).ok()?;
+    }
+    set_key(&text, Of::Head(head), "look", Some(&section)).ok()
+}
+
+/// `config` with the looks, the heads' keys and every line number left
+/// out: what declares its heads, rules, labels and policy.
+fn shape(config: &vtium_settings::Config) -> vtium_settings::Config {
+    let mut shape = config.clone();
+    shape.looks.clear();
+    for head in &mut shape.heads {
+        head.line = 0;
+        head.look_line = 0;
+        head.consoles_line = 0;
+        head.settings.clear();
+    }
+    for rule in shape
+        .rules
+        .iter_mut()
+        .chain(shape.tail.iter_mut().flatten())
+    {
+        rule.line = 0;
+    }
+    for label in &mut shape.labels {
+        label.line = 0;
+    }
+    shape
+}
+
 fn head_value(text: &str, head: &str, key: &str) -> Option<String> {
     section_value(text, head, key).or_else(|| vtium_settings::setting(text, key))
 }

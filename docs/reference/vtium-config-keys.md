@@ -2275,7 +2275,7 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 
 ## `any.save.trial`
 
-Save's trial screen, while the save tries the new configuration on a running vtium before it writes the files: the VT to switch to, then the seconds left to press [k] there, and that [Esc] here ends the trial.
+Save's trial screen, while the save tries the new configuration on a running vtium before it writes the files: the VT to switch to, then that [k] there keeps the new configuration while vtium's banner counts down, and that [Esc] here ends the trial.
 
 **Open it:** Ctrl-S or Enter on any.save, or y or n on any.save.restart, where the save installs onto a vtium that runs on a VT, which tries the new configuration on one VT first.
 
