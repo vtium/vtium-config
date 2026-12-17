@@ -328,12 +328,70 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     for sheet in nav.sheets() {
         cursor = sheet.draw(buf, &sheet.place(&regions), color).or(cursor);
     }
+    if nav
+        .question()
+        .is_some_and(|q| q.node == crate::app::keep::QUIT_QUESTION)
+    {
+        quit_changes(app, buf, regions.viewer, color);
+    }
     if let Some(menu) = &shown.menu {
         menu.layout.draw(buf, color);
     }
     // the console's cursor on the `_` of a name being typed in a sheet
     if let Some(at) = cursor {
         frame.set_cursor_position(at);
+    }
+}
+
+/// The changes not saved that the question before quitting names, each on
+/// its own line, in a box across the foot of the viewer, above the
+/// question on the message row. A name wider than the box wraps inside
+/// it. Where the viewer has no room for every line, the last row counts
+/// the changes it leaves out, which Save's review lists.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
+///   question names each change on its own line.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 15
+///   and 17: a line wraps inside its column, and a box covers each row
+///   it sits on from edge to edge.
+fn quit_changes(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
+    let shared = app.shared();
+    let mut names = shared.documents.history().unsaved();
+    if names.is_empty() {
+        names = shared.document().changes_named();
+    }
+    let room = usize::from(viewer.width.saturating_sub(4)).max(1);
+    let wrapped: Vec<Vec<String>> = names
+        .iter()
+        .map(|n| vtium_config_widgets::canvas::wrap(n, room, usize::MAX))
+        .collect();
+    let rows = usize::from(viewer.height.saturating_sub(2));
+    let mut lines: Vec<String> = Vec::new();
+    for (i, name) in wrapped.iter().enumerate() {
+        let left = names.len().saturating_sub(i);
+        // the last row counts what does not fit, where any is left
+        let spare = if left > 1 { 1 } else { 0 };
+        if lines.len().saturating_add(name.len()).saturating_add(spare) > rows {
+            lines.push(words::more_changes(left));
+            break;
+        }
+        lines.extend(name.iter().cloned());
+    }
+    let height = u16::try_from(lines.len().saturating_add(2))
+        .unwrap_or(u16::MAX)
+        .min(viewer.height);
+    let area = Rect::new(
+        viewer.x,
+        viewer.bottom().saturating_sub(height),
+        viewer.width,
+        height,
+    );
+    let frame = menu::sheet::layout(area, words::QUIT_CHANGES, false);
+    frame.draw(buf, color);
+    let inner = frame.inner();
+    for (y, line) in (0..inner.height).zip(&lines) {
+        crate::sheets::put(buf, inner, 0, y, line, Role::Row, color);
     }
 }
 
@@ -504,7 +562,30 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
             button.more = Some(name);
         }
     }
-    with_save(bar, node)
+    with_save(quit_labels(bar, node), node)
+}
+
+/// `bar` with the quit question's own labels where `node` is that
+/// question: `[s] Save now`, `[q] Quit and discard` and `[Esc] Go back`,
+/// which say what each answer does with the changes not saved.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
+///   question offers Save now, Quit and discard, and Go back.
+fn quit_labels(mut bar: Bar, node: &str) -> Bar {
+    if node != crate::app::keep::QUIT_QUESTION {
+        return bar;
+    }
+    for button in &mut bar.buttons {
+        let label = match button.action {
+            Some(crate::app::keep::SAVE_THEN_QUIT) => app::words::SAVE_NOW,
+            Some(crate::app::keep::DISCARD) => app::words::QUIT_AND_DISCARD,
+            Some("esc.question") => app::words::GO_BACK,
+            _ => continue,
+        };
+        label.clone_into(&mut button.label);
+    }
+    bar
 }
 
 /// `bar`, the bar of the tab's node `node` with no sheet over it, with

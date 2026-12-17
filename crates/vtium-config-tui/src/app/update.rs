@@ -18,7 +18,8 @@
 //! A reply, the end of a wait and the first resize go to the live
 //! console's module, [`crate::live`]. While Use's question counts down, it
 //! takes every key and click before the navigation module does. `q` asks
-//! first while changes are not saved (`app/keep.rs`). Quitting gives the
+//! first while changes are not saved (`app/keep.rs`), and Ctrl-C stops at
+//! once wherever the person is, a question included. Quitting gives the
 //! console its start font back first, and from then on only the replies
 //! due, the end of the wait and a signal still count.
 //!
@@ -32,6 +33,10 @@
 //! - ADR-1403 D11, "Quitting, Ctrl-C and the signals", and its note of
 //!   2026-11-29: `q` and File › Quit ask first while changes are not
 //!   saved, and Ctrl-C and the signals quit without asking.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 7 and
+//!   10: the question's Quit and discard drops every change not saved,
+//!   and Ctrl+C stops at once at a question too, the draft keeping every
+//!   change.
 //! - ADR-1201 D4, "Giving the console back": the start font goes back as
 //!   the TUI leaves.
 
@@ -75,9 +80,12 @@ pub enum Route {
     /// `q` or File › Quit: the shell quits, giving the console its start
     /// font back first, and asks first while changes are not saved.
     Quit,
-    /// Ctrl-C, or `[q]` on the quit question: the shell quits without
-    /// asking.
-    QuitNow,
+    /// Ctrl-C, wherever the person is, a question included: the shell
+    /// stops at once and asks nothing, and the draft keeps every change.
+    Stop,
+    /// `[q]` on the quit question, Quit and discard: the shell drops every
+    /// change not saved, as Revert to saved does, and quits.
+    Discard,
     /// `u` on the screen below the minimum size: the console gets back the
     /// font and size it had when vtium-config started or last saved.
     GiveBack,
@@ -153,7 +161,8 @@ pub fn route(id: &str) -> Route {
         "ctrl-z.view" | "ctrl-z.layer" => Route::Undo,
         "ctrl-y.view" | "ctrl-y.layer" => Route::Redo,
         "q.view" | "q.layer" | "q.too-small" => Route::Quit,
-        "ctrl-c.any" | "ctrl-c.too-small" | super::keep::QUIT_NOW => Route::QuitNow,
+        "ctrl-c.any" | "ctrl-c.too-small" | "ctrl-c.question" => Route::Stop,
+        super::keep::DISCARD => Route::Discard,
         "u.too-small" => Route::GiveBack,
         super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
         actions::READ_DEVICES => Route::Devices,
@@ -516,7 +525,8 @@ impl App {
             Route::Undo => self.apply(vec![Command::Change(Change::Undo)]),
             Route::Redo => self.apply(vec![Command::Change(Change::Redo)]),
             Route::Quit => self.ask_quit(),
-            Route::QuitNow => self.quit(0),
+            Route::Stop => self.quit(0),
+            Route::Discard => self.discard(),
             Route::GiveBack => crate::live::leave::give_back(&mut self.shared, &mut self.live),
             Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
