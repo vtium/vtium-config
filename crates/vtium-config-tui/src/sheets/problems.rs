@@ -365,10 +365,12 @@ impl Problems {
         self.problems.get(self.at?)
     }
 
-    /// Acts on `key`, which chose the row `id` of `any.problems`.
+    /// Acts on `key`, which chose the row `id` of `any.problems`, or of
+    /// the list under Save anyway's question.
     pub fn key(&mut self, key: &Key, id: &str) -> Act {
         match id {
-            "esc.layer.problems" => match &self.back {
+            "esc.layer.problems" => Act::Close,
+            crate::save::PROBLEMS_BACK => match &self.back {
                 Some(question) => Act::Again(question.clone()),
                 None => Act::Close,
             },

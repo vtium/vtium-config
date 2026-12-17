@@ -104,6 +104,7 @@ impl Sheet {
         match self {
             Sheet::About(_) => "any.about",
             Sheet::Find(_) => "any.find",
+            Sheet::Problems(p) if p.back().is_some() => crate::save::PROBLEMS_UNDER,
             Sheet::Problems(_) => "any.problems",
             Sheet::New(_) => new::NODE,
             Sheet::Manage(m) => m.node(),

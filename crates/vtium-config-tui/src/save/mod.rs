@@ -113,6 +113,15 @@ pub const EDIT: &str = "e.question.anyway";
 /// The row of `[Esc] Back` on Save anyway's question: nothing is saved.
 pub const BACK: &str = "esc.question.anyway";
 
+/// The node of the Problems list that `[p]` opens under Save anyway's
+/// question: the Problems screen's keys, with Esc going back to the
+/// question.
+pub const PROBLEMS_UNDER: &str = "any.question.anyway.problems";
+
+/// The row of `[Esc] Back` on the Problems list under Save anyway's
+/// question: the question is asked again.
+pub const PROBLEMS_BACK: &str = "esc.layer.problems.anyway";
+
 /// The row of `[f]` on the review, which goes to a font set that names a
 /// font this machine lacks.
 pub const GO_TO_SET: &str = "f.layer.save";

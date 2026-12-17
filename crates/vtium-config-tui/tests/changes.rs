@@ -814,7 +814,8 @@ fn a_failed_check_asks_save_anyway_and_the_document_keeps_the_text_either_way() 
 }
 
 /// `[p]` on Save anyway's question lists the problems under it, with the
-/// question still on the message row, and Esc there asks it again. `[e]`
+/// question still on the message row and `[Esc] Back` on the bar, and Esc
+/// there asks it again. `[e]`
 /// whose editor leaves no problem goes on with the save, and one whose
 /// editor changes nothing asks the question again.
 ///
@@ -834,9 +835,12 @@ fn save_anyway_s_p_lists_the_problems_and_e_goes_on_once_none_is_left() {
     })));
     let asked = question(Verb::Save, 1);
     keys(&mut app, &["p"]);
-    assert_eq!(app.node(), "any.problems");
+    assert_eq!(app.node(), vtium_config_tui::save::PROBLEMS_UNDER);
     assert!(matches!(app.nav().sheets().last(), Some(Sheet::Problems(p)) if p.back().is_some()));
     assert!(text(&app).contains(&asked), "{}", text(&app));
+    // the bar says what Esc does there: it goes back to the question
+    assert!(text(&app).contains("[Esc] Back"), "{}", text(&app));
+    assert!(!text(&app).contains("[Esc] Close"), "{}", text(&app));
     keys(&mut app, &["Esc"]);
     assert_eq!(app.node(), vtium_config_tui::save::QUESTION);
     assert!(app.nav().sheets().is_empty());

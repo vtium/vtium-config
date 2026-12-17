@@ -153,6 +153,9 @@ pub fn place(node: &str) -> String {
         "any.question.window-ops" => "the question about Text area size set by programs",
         "any.question.quit" => "the question before Quit",
         "any.question.anyway" => "the question before Save saves anyway",
+        "any.question.anyway.problems" => {
+            "the Problems list under the question before Save saves anyway"
+        }
         "any.use" => "the countdown of Use",
         "any.too-small" => "the screen for a terminal that is too small",
         "any.about" => "the help that [F1] opens",
