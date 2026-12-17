@@ -782,6 +782,8 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
         | Answer::NoCandidate
         | Answer::CandidateInvalid
         | Answer::NoSupervisor
+        | Answer::NoSession
+        | Answer::ClosesPolicy
         | Answer::Reverted
         | Answer::TimedOut => trial_said(vt, answer),
         Answer::NotApplied(Reason::Other(_)) | Answer::Other(_) => {
@@ -821,6 +823,12 @@ pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
         }
         Answer::NoSupervisor => format!(
             "vtium could not start a live trial on VT {vt}. The new configuration uses a closed policy. Restoring the current open policy requires a restart, and vtium found no supported service manager to restart it."
+        ),
+        Answer::NoSession => format!(
+            "vtium could not start the live trial of a route on VT {vt}. vtium-config runs in no console of the vtium on VT {vt}, and only a session there can keep the route. Run the live trial from a console of that vtium."
+        ),
+        Answer::ClosesPolicy => format!(
+            "vtium could not start the live trial of a route on VT {vt}. The new configuration uses a closed policy, which a live trial of a route cannot turn on. Save the configuration to turn the closed policy on."
         ),
         Answer::Ok(_)
         | Answer::NotApplied(_)

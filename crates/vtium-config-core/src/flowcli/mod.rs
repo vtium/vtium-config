@@ -955,13 +955,19 @@ impl Command<'_, '_> {
     /// ([`route::add_after_trial`]). Where the route's own sections
     /// changed meanwhile, says so, writes nothing and exits 1. A route the
     /// draft holds already is not tried, and a trial that ends without
-    /// `k` writes nothing and exits 1.
+    /// `k` writes nothing and exits 1. A draft that needs Save first, for
+    /// a font set, a color scheme or a font that only its changes install,
+    /// is not tried either: the command offers Save first in the Flow
+    /// tab's words, asks root for nothing, and exits 1
+    /// ([`route::guard`]).
     ///
     /// References:
     /// - The UI spec's rules on every screen, rule 4: a route reaches other
     ///   display groups, so its trial goes through sudo.
+    /// - The UI spec's rules on every screen, rule 4: a route the person
+    ///   keeps with `k` runs in their session until they log out.
     /// - The UI spec's rules on every screen, rule 5: the client makes the
-    ///   change, and vtium's preview always goes back (ADR-1401 D12).
+    ///   change in the draft.
     fn route_use(
         &mut self,
         name: &str,
@@ -974,6 +980,11 @@ impl Command<'_, '_> {
         }
         let tried = crate::document::conf::apply_all(text, &added.edits)
             .map_err(|f| Fail::Check(f.text().to_owned()))?;
+        // a draft that needs Save first is not tried, as on the Flow tab
+        let shared = crate::using::command::opened(self.session, self.devices)?;
+        if let Some(offer) = route::guard::save_first(&shared) {
+            return Err(Fail::Check(crate::using::command::said(&offer)));
+        }
         let program = crate::places::this_program()
             .unwrap_or_else(|| std::path::PathBuf::from(crate::complete::NAMES[0]));
         let ask = crate::apply::preview::ask(self.session, name, &tried, &program)

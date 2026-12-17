@@ -15,6 +15,7 @@ console fell-back no
 console cell 16x32
 console grid 50x15
 console palette vga
+console runs display-group-1
 exited 0
 exited no
 field "Font set" shows "mono"

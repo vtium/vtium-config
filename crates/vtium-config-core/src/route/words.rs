@@ -15,6 +15,8 @@
 
 use vtium_config_widgets::canvas::fit;
 
+use crate::ui::Message;
+
 /// A name or a value as a message quotes it, cut so the line stays one
 /// line at 80 columns.
 fn quoted(text: &str) -> String {
@@ -302,9 +304,9 @@ pub fn path_removed(head: &str, lost: &str) -> String {
 // of the Flow tab after `p` and from `route use`
 
 /// What `p` and `route use` say once `k` on the console ended the live
-/// trial: vtium went back, and vtium-config added the route to the draft.
-pub const TRIAL_KEPT: &str =
-    "The live trial ended with [k]. The draft has the route as an unsaved change.";
+/// trial: the route runs in the person's session until they log out, and
+/// vtium-config added the route to the draft.
+pub const TRIAL_KEPT: &str = "The live trial ended with [k]. The route runs until you log out, and the draft has it as an unsaved change.";
 
 /// What `p` and `route use` say once the live trial ended without `k`.
 pub const TRIAL_NOT_KEPT: &str =
@@ -313,6 +315,44 @@ pub const TRIAL_NOT_KEPT: &str =
 /// What `p` and `route use` say when no live trial ran, as when sudo
 /// refused or no vtium answered.
 pub const TRIAL_NOT_RUN: &str = "No live trial ran. vtium-config did not add the route.";
+
+/// What F1 shows behind each line of `p` and `route use` that offers
+/// Save first: why the live trial waits for Save.
+const TRIAL_INSTALLS_NOTHING: &str = "A live trial installs nothing. The console draws only installed font sets and color schemes, and only active fonts. [Ctrl+S] Save installs and activates them. Then [p] tries the route on the console.";
+
+/// What `p` and `route use` say in place of a live trial when the draft
+/// adds or changes the font set `name`: the console reads only installed
+/// font sets, so Save installs it first.
+pub fn trial_after_save_font_set(name: &str) -> Message {
+    Message {
+        line: format!("[Ctrl+S] Save installs the font set {name}. Then [p] tries the route."),
+        more: Some(TRIAL_INSTALLS_NOTHING.to_owned()),
+    }
+}
+
+/// What `p` and `route use` say in place of a live trial when the draft
+/// adds or changes the color scheme `name`: the console reads only
+/// installed color schemes, so Save installs it first.
+pub fn trial_after_save_scheme(name: &str) -> Message {
+    Message {
+        line: format!("[Ctrl+S] Save installs the color scheme {name}. Then [p] tries the route."),
+        more: Some(TRIAL_INSTALLS_NOTHING.to_owned()),
+    }
+}
+
+/// What `p` and `route use` say in place of a live trial when the draft
+/// uses `n` fonts that only the changes not saved activate: the console
+/// draws only active fonts, so Save activates them first.
+pub fn trial_save_first(n: usize) -> Message {
+    let line = match n {
+        1 => "The live trial needs 1 font that Save activates. [Ctrl+S] Save first.".to_owned(),
+        n => format!("The live trial needs {n} fonts that Save activates. [Ctrl+S] Save first."),
+    };
+    Message {
+        line,
+        more: Some(TRIAL_INSTALLS_NOTHING.to_owned()),
+    }
+}
 
 /// Why `route rm`, `route set` and `route use` refuse `head`, which no
 /// route of the draft has.

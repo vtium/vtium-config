@@ -647,6 +647,8 @@ fn needs_restart(reload: Option<&Reload>) -> bool {
             | Answer::NoCandidate
             | Answer::CandidateInvalid
             | Answer::NoSupervisor
+            | Answer::NoSession
+            | Answer::ClosesPolicy
             | Answer::Reverted
             | Answer::TimedOut
             | Answer::Other(_) => false,

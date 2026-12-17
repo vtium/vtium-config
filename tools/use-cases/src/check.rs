@@ -63,6 +63,10 @@ pub enum Fact {
     Grid,
     /// `palette`: the name of the console's sixteen colors.
     Palette,
+    /// `runs`: a display group that the configuration the console runs
+    /// declares, by its name, as after the live trial of a route that `k`
+    /// kept.
+    Runs,
 }
 
 /// A check of the files under /etc/vtium or of the person's draft.
@@ -316,6 +320,18 @@ impl Fact {
             Fact::Cell => "cell",
             Fact::Grid => "grid",
             Fact::Palette => "palette",
+            Fact::Runs => "runs",
+        }
+    }
+
+    /// Whether `got`, what a runner read of the fact from the console,
+    /// holds the check's `value`: for `runs` one of the display groups
+    /// `got` names, one a word, and for every other fact the whole of
+    /// `got`.
+    pub fn holds(self, got: &str, value: &str) -> bool {
+        match self {
+            Fact::Runs => got.split_whitespace().any(|name| name == value),
+            _ => got == value,
         }
     }
 }
@@ -358,6 +374,7 @@ fn fact_of(word: &str) -> Option<Fact> {
         "cell" => Fact::Cell,
         "grid" => Fact::Grid,
         "palette" => Fact::Palette,
+        "runs" => Fact::Runs,
         _ => return None,
     })
 }

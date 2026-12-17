@@ -306,6 +306,37 @@ fn route_add_makes_a_display_group_and_its_rules_and_route_rm_takes_them_out() {
     assert!(!f.draft().contains("side"), "{}", f.draft());
 }
 
+/// A live trial installs nothing, and the console draws only installed
+/// font sets. So `route use` on a draft that adds a font set the system
+/// lacks says, in the Flow tab's words, that Save installs it first, runs
+/// nothing as root, writes nothing, and exits 1.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: the live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
+/// - The UI spec's rules on every screen, rule 9: the command says the TUI's words.
+#[test]
+fn route_use_on_a_draft_that_adds_a_font_set_says_save_installs_it_first() {
+    use vtium_config_core::route::words;
+    let f = fixture("route-use-font-set");
+    card(&f);
+    f.desk();
+    let held = f.path("home/config/vtium/drafts/desk.frits");
+    std::fs::create_dir_all(&held).expect("the draft's font sets");
+    std::fs::write(held.join("draftset.vtfrit"), "source=builtin:unifont\n").expect("a font set");
+    let draft = f.draft();
+    let sudo = f.path("sudo");
+    script::executable(&sudo, "#!/bin/sh\ntouch \"$0.ran\"\nexit 1\n");
+    let sudo_arg = sudo.to_str().expect("a path");
+    let ran = f.run(&["--sudo", sudo_arg, "route", "use", "--display", "DP-1"]);
+    let offer = words::trial_after_save_font_set("draftset");
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    let said = format!("{}{}", ran.out, ran.err);
+    assert!(said.contains(&offer.line), "{said}");
+    assert!(!f.path("sudo.ran").exists(), "nothing ran as root");
+    assert!(!f.path("etc/fonts/draftset.vtfrit").exists(), "{said}");
+    assert_eq!(f.draft(), draft, "the draft is as it was");
+}
+
 /// `label` gives a part a label through the code the Flow tab's label
 /// runs, and refuses a label that holds a control character, so a new
 /// line in the label never writes a section of its own into the draft.

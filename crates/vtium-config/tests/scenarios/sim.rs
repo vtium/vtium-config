@@ -1033,6 +1033,10 @@ pub struct Console {
     pub grid: (u32, u32),
     /// The palette vtium.conf names for the head.
     palette: String,
+    /// The display groups the vtium.conf the console runs declares, by
+    /// their names: the installed one, or the candidate of a trial or a
+    /// kept preview.
+    groups: Vec<String>,
     /// The terminal's colors as vtium.conf leaves them, which a program's
     /// OSC 4 changes and OSC 104 puts back.
     colors: vtium_term::Palette,
@@ -1066,6 +1070,7 @@ impl Console {
             cell: (8, 16),
             grid: (u32::from(cols), u32::from(rows)),
             palette: String::new(),
+            groups: Vec::new(),
             colors,
             received: Vec::new(),
             log: Vec::new(),
@@ -1107,6 +1112,7 @@ impl Console {
     pub fn reload(&mut self, text: &str) {
         self.log.push("reload".to_owned());
         self.switches(text);
+        self.groups = groups(text);
     }
 
     /// Sets the switches of font and window operations as the head reads
@@ -1129,6 +1135,7 @@ impl Console {
     fn configure(&mut self) {
         let text = std::fs::read_to_string(self.etc.join("vtium.conf")).unwrap_or_default();
         self.switches(&text);
+        self.groups = groups(&text);
         let value = |key: &str| head_value(&text, &self.head, key);
         self.palette = value("palette").unwrap_or_else(|| "legacy".to_owned());
         self.colors = self.term.palette().clone();
@@ -1415,6 +1422,7 @@ impl Console {
                     "custom".to_owned()
                 }
             }
+            Fact::Runs => self.groups.join(" "),
         }
     }
 
@@ -1454,6 +1462,20 @@ impl Console {
         .map(|f| self.fact(f))
         .collect::<Vec<_>>()
         .join(" ")
+    }
+}
+
+/// The display groups the vtium.conf `text` declares, by their names, as
+/// vtium runs it: a file that declares none runs the compiled-in flow,
+/// whose one display group is `console`.
+fn groups(text: &str) -> Vec<String> {
+    let heads: Vec<String> = vtium_settings::parse(text)
+        .map(|p| p.config.heads.into_iter().map(|h| h.name).collect())
+        .unwrap_or_default();
+    if heads.is_empty() {
+        vec!["console".to_owned()]
+    } else {
+        heads
     }
 }
 

@@ -4,11 +4,15 @@
 //! revised takes it out of the configuration. Delete on a path of
 //! CONFIGURATION asks once, then removes it.
 //!
-//! The preview hands vtium the configuration with the path added, through
-//! the root step, as `vtium-config route use` does, and vtium always goes
-//! back after it. Only `k` pressed on the console during the preview adds
-//! the path to the draft, as `a` would, as a change that is not saved;
-//! otherwise the path stays in NEW PATH, so the person can change it.
+//! The preview, the live trial of a route, hands vtium the configuration
+//! with the path added, through the root step, as `vtium-config route use`
+//! does. Only `k` pressed on the console during the live trial keeps the
+//! route running in the person's session until they log out, and adds the
+//! path to the draft, as `a` would, as a change that is not saved;
+//! otherwise vtium goes back, and the path stays in NEW PATH, so the
+//! person can change it. A draft that installs a font set, a color scheme
+//! or a font is not tried, since a live trial installs nothing: the
+//! message line offers Save first.
 //!
 //! Revise changes no document. NEW PATH holds the path, and CONFIGURATION
 //! leaves it out while the draft still has it, so `a` on a path that came
@@ -23,7 +27,8 @@
 //!   being revised, and Revise coming back unchanged.
 //! - ADR-1403 D7, "A complete path can be previewed first": `p`, and `k`
 //!   on the console that keeps the path.
-//! - ADR-1401 D12, "A preview is a trial that always goes back".
+//! - ADR-1401 D12, "A preview is a trial that always goes back", and its dated note of 2026-12-16: `k` keeps the change as the spec's rules 4 and 5 say.
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): the Flow tab's live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
 //! - The UI spec's Displays and keyboards, "How do I remove a route?"
 //!   (docs/design-notes/vtium-config/ui-spec/heads-and-rules.md): Delete
 //!   asks once and names the parts that lose their terminal, and the
@@ -91,11 +96,15 @@ impl FlowTab {
     }
 
     /// `p` on a vtium console: asks vtium, through the root step, to try
-    /// the configuration with NEW PATH added for 10 s and go back, as a
-    /// preview. The path stays in NEW PATH until the preview ends
-    /// ([`FlowTab::previewed`]). A path that `a` would not add is not
-    /// previewed, and the message line says why, in `a`'s words; nor is a
-    /// path the configuration holds already, which would change nothing.
+    /// the configuration with NEW PATH added, as a live trial that `k` on
+    /// the console keeps for the person's session. The path stays in NEW
+    /// PATH until the live trial ends ([`FlowTab::previewed`]). A path that
+    /// `a` would not add is not tried, and the message line says why, in
+    /// `a`'s words; nor is a path the configuration holds already, which
+    /// would change nothing. A draft that needs Save first, for a font
+    /// set, a color scheme or a font that only its changes install, is not
+    /// tried either, and the message line offers Save first
+    /// ([`route::guard`]).
     pub(crate) fn preview(&mut self, shared: &Shared, model: &Model) -> Vec<Command> {
         let adding = match self.addition(model) {
             Ok(a) => a,
@@ -103,6 +112,9 @@ impl FlowTab {
         };
         if adding.added.is_none() {
             return say(adding.said);
+        }
+        if let Some(offer) = route::guard::save_first(shared) {
+            return vec![Command::Change(Change::Say(offer))];
         }
         let text = match document::conf::apply_all(shared.document().text(), &adding.edits) {
             Ok(text) => text,

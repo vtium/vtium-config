@@ -1,7 +1,8 @@
 //! Routes: the paths of the Flow tab, each from the input devices to a
 //! display group to the displays, read from vtium.conf ([`paths`]) and
 //! written back as its edits ([`plan`]), with the devices as a route sees
-//! them ([`devices`]) and what a route says ([`words`]).
+//! them ([`devices`]), whether its live trial waits for Save
+//! ([`guard`]) and what a route says ([`words`]).
 //!
 //! The Flow tab and vtium-config's commands make each change to a route
 //! through this module, so the TUI and the command run the same code,
@@ -15,6 +16,7 @@
 //!   action has a command, and both run the same code in vtium-config-core.
 
 pub mod devices;
+pub mod guard;
 pub mod paths;
 pub mod plan;
 pub mod words;
