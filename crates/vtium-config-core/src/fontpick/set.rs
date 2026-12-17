@@ -88,7 +88,8 @@ pub fn fitting(sets: &Sets<'_>, family: &Family, made: &str) -> Option<String> {
 /// where `made` is a set made for `family`: the same sources in the same
 /// order, a source of the family standing for another however it names
 /// the family; the same layers in the same places; and the same keys that
-/// change what a set draws, apart from the keys in [`NOT_DRAWN`].
+/// change what a set draws, apart from the keys that change nothing
+/// drawn: where the font came from, its license, and its `check=` icon.
 pub fn draws_as(text: &str, made: &str, family: &Family) -> bool {
     let drawn = |lines: &[String]| {
         let mut out: Vec<String> = lines
