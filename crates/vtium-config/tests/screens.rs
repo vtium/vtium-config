@@ -181,10 +181,13 @@ struct Bench {
     app: App,
     /// The font the stand-in console draws.
     font: String,
-    /// The trial that runs for Use, as the console's `trial:?` reports it.
+    /// The last trial of a look, as the console's `trial:?` reports it
+    /// after `trial:`.
     trial: Option<String>,
-    /// Whether the console takes a font the TUI asks it to switch to;
-    /// one that refuses keeps the font it draws.
+    /// Whether the console takes a font the TUI asks it to switch to, and
+    /// the trial of a look; one that refuses keeps the font it draws, and
+    /// reports the look's trial as one that needs a resource that is not
+    /// active.
     takes: bool,
     present: Present,
     installed: Installed,
@@ -326,9 +329,11 @@ impl Bench {
 
     /// The stand-in console reads `bytes` and answers the TUI's queries in
     /// order: XTVERSION with vtium's name, DA1, each OSC 50 query with the
-    /// font it draws, and the trial query with the trial it runs. It takes each OSC 50 switch where it takes
-    /// fonts. It answers no kitty graphics query, so the previews show
-    /// their written form.
+    /// font it draws, and the trial query with how the last trial of a look
+    /// goes: it runs, where the console takes it, since nobody presses a
+    /// key in its banner. It takes each OSC 50 switch where it takes fonts.
+    /// It answers no kitty graphics query, so the previews show their
+    /// written form.
     fn console(&mut self, bytes: &[u8]) -> Vec<Reply> {
         let text = String::from_utf8_lossy(bytes);
         let mut replies = Vec::new();
@@ -351,12 +356,12 @@ impl Bench {
                 } else if name == "trial:?" {
                     let ran = self.trial.clone().unwrap_or_default();
                     replies.push(Reply::Font(format!("trial:{ran}")));
-                } else {
-                    self.trial = None;
-                    if self.takes {
-                        self.font = named(name).to_owned();
-                        self.trial = trial_of(name);
-                    }
+                } else if let Some(encoded) = name.strip_prefix("trial:look:") {
+                    let look = look_of(encoded);
+                    let outcome = if self.takes { "running" } else { "inactive" };
+                    self.trial = Some(format!("{outcome}:{look}"));
+                } else if self.takes {
+                    self.font = name.to_owned();
                 }
             } else if let Some(apc) = rest.strip_prefix("\x1b_") {
                 rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
@@ -1083,26 +1088,23 @@ fn the_rule_above_a_docked_new_path_marks_what_lies_under_it() {
     );
 }
 
-/// The trial an OSC 50 switch's `pt` starts, as the console's
-/// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
-/// where the trial names no size. A plain switch, `keep:` and `back:` end
-/// a trial and start none.
-fn trial_of(pt: &str) -> Option<String> {
-    let (size, name) = pt.strip_prefix("trial:")?.split_once(':')?;
-    let size = if size.is_empty() { "16" } else { size };
-    Some(format!("{size}:{name}"))
-}
-
-/// The font an OSC 50 switch's `pt` names, as the console reads it: the
-/// name itself, or the name after one of the trial's forms,
-/// `trial:SIZE:`, `keep:` or `back:`.
-fn named(pt: &str) -> &str {
-    pt.strip_prefix("keep:")
-        .or_else(|| pt.strip_prefix("back:"))
-        .or_else(|| {
-            pt.strip_prefix("trial:")
-                .and_then(|rest| rest.split_once(':'))
-                .map(|(_, name)| name)
-        })
-        .unwrap_or(pt)
+/// The name of the look whose section the request's base64 `encoded`
+/// carries (RFC 4648, section 4).
+fn look_of(encoded: &str) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let (mut bits, mut held, mut bytes) = (0u32, 0u32, Vec::new());
+    for b in encoded.trim_end_matches('=').bytes() {
+        let v = ALPHABET.iter().position(|&a| a == b).expect("base64");
+        bits = (bits << 6) | u32::try_from(v).expect("six bits");
+        held += 6;
+        if held >= 8 {
+            held -= 8;
+            bytes.push(u8::try_from((bits >> held) & 0xff).expect("a byte"));
+        }
+    }
+    let text = String::from_utf8(bytes).expect("UTF-8");
+    text.lines()
+        .find_map(|l| l.trim().strip_prefix("[look ")?.strip_suffix(']'))
+        .expect("a look's section")
+        .to_owned()
 }

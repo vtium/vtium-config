@@ -106,7 +106,6 @@ other any.filter	4	other flow(DISPLAYS)
 other any.filter	5	other settings(Settings)	
 other any.filter	6	other help(Help)	
 other any.filter	?	other any.search	
-other any.filter	A	other fonts(=Show:)	
 other any.filter	Alt-A	other any.menu.actions(item 0)	
 other any.filter	Alt-F	other any.menu.file(item 0)	
 other any.filter	Alt-P	other any.problems	
@@ -155,22 +154,14 @@ other any.filter	Tab	other fonts(=Show:)
 other any.filter	Tab	other looks(Looks)	
 other any.filter	Up	other effects(=Show:)	
 other any.filter	Up	other looks(^Font)	
-other any.filter	a	other fonts(=Show:)	
 other any.filter	c	other looks.font-set-name(^Font)	
 other any.filter	e	other looks(^Font)	
-other any.filter	i	other help(Help)	
-other any.filter	n	other fonts(=Show:)	
 other any.filter	n	other looks.look.typing(new-look; undo) +unsaved	change
 other any.filter	o	other effects(=Show:)	
-other any.filter	o	other fonts(=Show:)	
-other any.filter	o	other help(Help)	
 other any.filter	o	other looks(^Font)	
-other any.filter	p	other fonts(=Show:)	
 other any.filter	p	other looks(^Font)	
 other any.filter	q	other left	exit 0
 other any.filter	r	other any.question.confirm(yes r.view.looks)	
-other any.filter	r	other fonts(=Show:)	
-other any.filter	s	other help(Help)	
 other any.filter	u	other any.question.missing-font(yes enter.question.missing-font)	
 other any.filter	w	other any.question.confirm(yes window-ops.view.looks)	
 other any.filter +unsaved	1	other fonts(=Show:) +unsaved	
@@ -180,7 +171,6 @@ other any.filter +unsaved	4	other flow(DISPLAYS) +unsaved
 other any.filter +unsaved	5	other settings(Settings) +unsaved	
 other any.filter +unsaved	6	other help(Help) +unsaved	
 other any.filter +unsaved	?	other any.search +unsaved	
-other any.filter +unsaved	A	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
 other any.filter +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
 other any.filter +unsaved	Alt-P	other any.problems +unsaved	
@@ -204,7 +194,6 @@ other any.filter +unsaved	Esc	other looks-resources(Color) +unsaved
 other any.filter +unsaved	Esc	other settings.section(Font) +unsaved	
 other any.filter +unsaved	F1	other any.about +unsaved	
 other any.filter +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other any.filter +unsaved	F2	other looks-resources(Color) +unsaved	
 other any.filter +unsaved	F5	other any.filter +unsaved	fonts
 other any.filter +unsaved	Home	other effects(=Show:) +unsaved	
 other any.filter +unsaved	PgDn	other effects(=Show:) +unsaved	
@@ -222,23 +211,11 @@ other any.filter +unsaved	Tab	other flow(DISPLAYS) +unsaved
 other any.filter +unsaved	Tab	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	Tab	other looks(Looks) +unsaved	
 other any.filter +unsaved	Up	other effects(=Show:) +unsaved	
-other any.filter +unsaved	a	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	c	other looks.scheme-name(=Name) +unsaved	
 other any.filter +unsaved	e	other looks.scheme-name(=Name) +unsaved	
-other any.filter +unsaved	i	other help(Help) +unsaved	
-other any.filter +unsaved	n	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	n	other looks.scheme-name(=Name) +unsaved	
 other any.filter +unsaved	o	other effects(=Show:) +unsaved	
-other any.filter +unsaved	o	other fonts(=Show:) +unsaved	
-other any.filter +unsaved	o	other help(Help) +unsaved	
-other any.filter +unsaved	o	other looks-resources(Color) +unsaved	
-other any.filter +unsaved	p	other fonts(=Show:) +unsaved	
-other any.filter +unsaved	p	other looks-resources(Color) +unsaved	
 other any.filter +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
-other any.filter +unsaved	r	other fonts(=Show:) +unsaved	
-other any.filter +unsaved	r	other looks-resources(Color) +unsaved	
-other any.filter +unsaved	s	other help(Help) +unsaved	
-other any.filter +unsaved	u	other looks-resources(Color) +unsaved	
 other any.filter(undo)	1	other fonts(=Show:; undo)	
 other any.filter(undo)	2	other effects(=Show:; undo)	
 other any.filter(undo)	3	other looks(Looks; undo)	
@@ -246,7 +223,6 @@ other any.filter(undo)	4	other flow(DISPLAYS; undo)
 other any.filter(undo)	5	other settings(Settings; undo)	
 other any.filter(undo)	6	other help(Help; undo)	
 other any.filter(undo)	?	other any.search(undo)	
-other any.filter(undo)	A	other fonts(=Show:; undo)	
 other any.filter(undo)	Alt-A	other any.menu.actions(item 0; undo)	
 other any.filter(undo)	Alt-F	other any.menu.file(item 0; undo)	
 other any.filter(undo)	Alt-P	other any.problems(undo)	
@@ -296,22 +272,14 @@ other any.filter(undo)	Tab	other fonts(=Show:; undo)
 other any.filter(undo)	Tab	other looks(Looks; undo)	
 other any.filter(undo)	Up	other effects(=Show:; undo)	
 other any.filter(undo)	Up	other looks(^Font; undo)	
-other any.filter(undo)	a	other fonts(=Show:; undo)	
 other any.filter(undo)	c	other looks.font-set-name(^Font; undo)	
 other any.filter(undo)	e	other looks(^Font; undo)	
-other any.filter(undo)	i	other help(Help; undo)	
-other any.filter(undo)	n	other fonts(=Show:; undo)	
 other any.filter(undo)	n	other looks.look.typing(new-look; undo) +unsaved	change
 other any.filter(undo)	o	other effects(=Show:; undo)	
-other any.filter(undo)	o	other fonts(=Show:; undo)	
-other any.filter(undo)	o	other help(Help; undo)	
 other any.filter(undo)	o	other looks(^Font; undo)	
-other any.filter(undo)	p	other fonts(=Show:; undo)	
 other any.filter(undo)	p	other looks(^Font; undo)	
 other any.filter(undo)	q	other left	exit 0
 other any.filter(undo)	r	other any.question.confirm(yes r.view.looks; undo)	
-other any.filter(undo)	r	other fonts(=Show:; undo)	
-other any.filter(undo)	s	other help(Help; undo)	
 other any.filter(undo)	u	other any.question.missing-font(yes enter.question.missing-font; undo)	
 other any.filter(undo)	w	other any.question.confirm(yes window-ops.view.looks; undo)	
 other any.filter(undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
@@ -322,13 +290,13 @@ other any.filter(undo) +unsaved	4	other flow(NEW; undo) +unsaved
 other any.filter(undo) +unsaved	5	other settings(Settings; undo) +unsaved	
 other any.filter(undo) +unsaved	6	other help(Help; undo) +unsaved	
 other any.filter(undo) +unsaved	?	other any.search(undo) +unsaved	
-other any.filter(undo) +unsaved	A	other fonts(Monospace; undo) +unsaved	
 other any.filter(undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
 other any.filter(undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
 other any.filter(undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other any.filter(undo) +unsaved	Click button	other any.search(undo) +unsaved	
 other any.filter(undo) +unsaved	Click outside	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Click row	other effects(=Show:; undo) +unsaved	
+other any.filter(undo) +unsaved	Click row	other fonts(Monospace; undo) +unsaved	
 other any.filter(undo) +unsaved	Ctrl-C	other left	exit 130
 other any.filter(undo) +unsaved	Ctrl-F	other any.search(undo) +unsaved	
 other any.filter(undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
@@ -347,7 +315,6 @@ other any.filter(undo) +unsaved	Esc	other looks(^Font; undo) +unsaved
 other any.filter(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
 other any.filter(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.filter(undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other any.filter(undo) +unsaved	F2	other looks(^Font; undo) +unsaved	
 other any.filter(undo) +unsaved	F5	other any.filter(undo) +unsaved	fonts
 other any.filter(undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	PgDn	other effects(=Show:; undo) +unsaved	
@@ -364,22 +331,11 @@ other any.filter(undo) +unsaved	Tab	other flow(DISPLAYS; undo) +unsaved
 other any.filter(undo) +unsaved	Tab	other fonts(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Tab	other looks(Looks; undo) +unsaved	
 other any.filter(undo) +unsaved	Up	other effects(=Show:; undo) +unsaved	
-other any.filter(undo) +unsaved	a	other fonts(Monospace; undo) +unsaved	
 other any.filter(undo) +unsaved	c	other looks.font-set-name(^Font; undo) +unsaved	
-other any.filter(undo) +unsaved	e	other looks(^Font; undo) +unsaved	
-other any.filter(undo) +unsaved	i	other help(Help; undo) +unsaved	
-other any.filter(undo) +unsaved	n	other fonts(Monospace; undo) +unsaved	
 other any.filter(undo) +unsaved	n	other looks.look.typing(new-look; undo) +unsaved	change
 other any.filter(undo) +unsaved	o	other effects(=Show:; undo) +unsaved	
-other any.filter(undo) +unsaved	o	other fonts(Monospace; undo) +unsaved	
-other any.filter(undo) +unsaved	o	other help(Help; undo) +unsaved	
-other any.filter(undo) +unsaved	o	other looks(^Font; undo) +unsaved	
-other any.filter(undo) +unsaved	p	other fonts(Monospace; undo) +unsaved	
-other any.filter(undo) +unsaved	p	other looks(^Font; undo) +unsaved	
 other any.filter(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other any.filter(undo) +unsaved	r	other any.question.confirm(yes r.view.looks; undo) +unsaved	
-other any.filter(undo) +unsaved	r	other fonts(Monospace; undo) +unsaved	
-other any.filter(undo) +unsaved	s	other help(Help; undo) +unsaved	
 other any.filter(undo) +unsaved	u	other looks(^Font; undo) +unsaved	
 other any.filter(undo) +unsaved	w	other any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 other any.find	Backspace	other flow(DISPLAYS)	
@@ -410,7 +366,6 @@ other any.history.version	?	other any.find
 other any.history.version	Click button	other any.history.view	
 other any.history.version	Ctrl-C	other left	exit 130
 other any.history.version	Ctrl-F	other any.find	
-other any.history.version	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other any.history.version	Ctrl-S	other any.save	prepare
 other any.history.version	Esc	other flow(DISPLAYS)	
 other any.history.version	F1	other any.about	
@@ -422,7 +377,6 @@ other any.history.version +unsaved	?	other any.find +unsaved
 other any.history.version +unsaved	Click button	other any.history.view +unsaved	
 other any.history.version +unsaved	Ctrl-C	other left	exit 130
 other any.history.version +unsaved	Ctrl-F	other any.find +unsaved	
-other any.history.version +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.history.version +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.history.version +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.history.version +unsaved	F1	other any.about +unsaved	
@@ -434,7 +388,6 @@ other any.history.version(undo)	?	other any.find(undo)
 other any.history.version(undo)	Click button	other any.history.view(undo)	
 other any.history.version(undo)	Ctrl-C	other left	exit 130
 other any.history.version(undo)	Ctrl-F	other any.find(undo)	
-other any.history.version(undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other any.history.version(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.history.version(undo)	Ctrl-Z	other any.history.version +unsaved	change
 other any.history.version(undo)	Esc	other flow(DISPLAYS; undo)	
@@ -447,7 +400,6 @@ other any.history.version(undo) +unsaved	?	other any.find(undo) +unsaved
 other any.history.version(undo) +unsaved	Click button	other any.history.view(undo) +unsaved	
 other any.history.version(undo) +unsaved	Ctrl-C	other left	exit 130
 other any.history.version(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.history.version(undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.history.version(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.history.version(undo) +unsaved	Ctrl-Z	other any.history.version +unsaved	change
 other any.history.version(undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
@@ -459,7 +411,6 @@ other any.history.version(undo) +unsaved	v	other any.history.view(undo) +unsaved
 other any.history.view	?	other any.find	
 other any.history.view	Ctrl-C	other left	exit 130
 other any.history.view	Ctrl-F	other any.find	
-other any.history.view	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other any.history.view	Ctrl-S	other any.save	prepare
 other any.history.view	Esc	other any.history.version	
 other any.history.view	F1	other any.about	
@@ -468,7 +419,6 @@ other any.history.view	q	other left	exit 0
 other any.history.view +unsaved	?	other any.find +unsaved	
 other any.history.view +unsaved	Ctrl-C	other left	exit 130
 other any.history.view +unsaved	Ctrl-F	other any.find +unsaved	
-other any.history.view +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.history.view +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.history.view +unsaved	Esc	other any.history.version +unsaved	
 other any.history.view +unsaved	F1	other any.about +unsaved	
@@ -477,7 +427,6 @@ other any.history.view +unsaved	q	other any.question.quit(yes s.question.quit) +
 other any.history.view(undo)	?	other any.find(undo)	
 other any.history.view(undo)	Ctrl-C	other left	exit 130
 other any.history.view(undo)	Ctrl-F	other any.find(undo)	
-other any.history.view(undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other any.history.view(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.history.view(undo)	Ctrl-Z	other any.history.view +unsaved	change
 other any.history.view(undo)	Esc	other any.history.version(undo)	
@@ -487,7 +436,6 @@ other any.history.view(undo)	q	other left	exit 0
 other any.history.view(undo) +unsaved	?	other any.find(undo) +unsaved	
 other any.history.view(undo) +unsaved	Ctrl-C	other left	exit 130
 other any.history.view(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.history.view(undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.history.view(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.history.view(undo) +unsaved	Ctrl-Z	other any.history.view +unsaved	change
 other any.history.view(undo) +unsaved	Esc	other any.history.version(undo) +unsaved	

@@ -106,7 +106,6 @@ vtium any.filter	4	vtium flow(DISPLAYS)
 vtium any.filter	5	vtium settings(Settings)	
 vtium any.filter	6	vtium help(Help)	
 vtium any.filter	?	vtium any.search	
-vtium any.filter	A	vtium fonts(=Show:)	
 vtium any.filter	Alt-A	vtium any.menu.actions(item 0)	
 vtium any.filter	Alt-F	vtium any.menu.file(item 0)	
 vtium any.filter	Alt-P	vtium any.problems	
@@ -155,22 +154,14 @@ vtium any.filter	Tab	vtium fonts(=Show:)
 vtium any.filter	Tab	vtium looks(Looks)	
 vtium any.filter	Up	vtium effects(=Show:)	
 vtium any.filter	Up	vtium looks(^Font)	
-vtium any.filter	a	vtium fonts(=Show:)	
 vtium any.filter	c	vtium looks.font-set-name(^Font)	
 vtium any.filter	e	vtium looks(^Font)	
-vtium any.filter	i	vtium help(Help)	
-vtium any.filter	n	vtium fonts(=Show:)	
 vtium any.filter	n	vtium looks.look.typing(new-look; undo) +unsaved	change
 vtium any.filter	o	vtium effects(=Show:)	
-vtium any.filter	o	vtium fonts(=Show:)	
-vtium any.filter	o	vtium help(Help)	
 vtium any.filter	o	vtium looks(^Font)	
-vtium any.filter	p	vtium fonts(=Show:)	
 vtium any.filter	p	vtium looks(^Font)	
 vtium any.filter	q	vtium left	exit 0
 vtium any.filter	r	vtium any.question.confirm(yes r.view.looks)	
-vtium any.filter	r	vtium fonts(=Show:)	
-vtium any.filter	s	vtium help(Help)	
 vtium any.filter	u	vtium any.question.missing-font(yes enter.question.missing-font)	
 vtium any.filter	w	vtium any.question.confirm(yes window-ops.view.looks)	
 vtium any.filter +unsaved	1	vtium fonts(=Show:) +unsaved	
@@ -180,7 +171,6 @@ vtium any.filter +unsaved	4	vtium flow(DISPLAYS) +unsaved
 vtium any.filter +unsaved	5	vtium settings(Settings) +unsaved	
 vtium any.filter +unsaved	6	vtium help(Help) +unsaved	
 vtium any.filter +unsaved	?	vtium any.search +unsaved	
-vtium any.filter +unsaved	A	vtium fonts(=Show:) +unsaved	
 vtium any.filter +unsaved	Alt-A	vtium any.menu.actions(item 0) +unsaved	
 vtium any.filter +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
 vtium any.filter +unsaved	Alt-P	vtium any.problems +unsaved	
@@ -204,7 +194,6 @@ vtium any.filter +unsaved	Esc	vtium looks-resources(Color) +unsaved
 vtium any.filter +unsaved	Esc	vtium settings.section(Font) +unsaved	
 vtium any.filter +unsaved	F1	vtium any.about +unsaved	
 vtium any.filter +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
-vtium any.filter +unsaved	F2	vtium looks-resources(Color) +unsaved	
 vtium any.filter +unsaved	F5	vtium any.filter +unsaved	fonts
 vtium any.filter +unsaved	Home	vtium effects(=Show:) +unsaved	
 vtium any.filter +unsaved	PgDn	vtium effects(=Show:) +unsaved	
@@ -222,23 +211,11 @@ vtium any.filter +unsaved	Tab	vtium flow(DISPLAYS) +unsaved
 vtium any.filter +unsaved	Tab	vtium fonts(=Show:) +unsaved	
 vtium any.filter +unsaved	Tab	vtium looks(Looks) +unsaved	
 vtium any.filter +unsaved	Up	vtium effects(=Show:) +unsaved	
-vtium any.filter +unsaved	a	vtium fonts(=Show:) +unsaved	
 vtium any.filter +unsaved	c	vtium looks.scheme-name(=Name) +unsaved	
 vtium any.filter +unsaved	e	vtium looks.scheme-name(=Name) +unsaved	
-vtium any.filter +unsaved	i	vtium help(Help) +unsaved	
-vtium any.filter +unsaved	n	vtium fonts(=Show:) +unsaved	
 vtium any.filter +unsaved	n	vtium looks.scheme-name(=Name) +unsaved	
 vtium any.filter +unsaved	o	vtium effects(=Show:) +unsaved	
-vtium any.filter +unsaved	o	vtium fonts(=Show:) +unsaved	
-vtium any.filter +unsaved	o	vtium help(Help) +unsaved	
-vtium any.filter +unsaved	o	vtium looks-resources(Color) +unsaved	
-vtium any.filter +unsaved	p	vtium fonts(=Show:) +unsaved	
-vtium any.filter +unsaved	p	vtium looks-resources(Color) +unsaved	
 vtium any.filter +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium any.filter +unsaved	r	vtium fonts(=Show:) +unsaved	
-vtium any.filter +unsaved	r	vtium looks-resources(Color) +unsaved	
-vtium any.filter +unsaved	s	vtium help(Help) +unsaved	
-vtium any.filter +unsaved	u	vtium looks-resources(Color) +unsaved	
 vtium any.filter(undo)	1	vtium fonts(=Show:; undo)	
 vtium any.filter(undo)	2	vtium effects(=Show:; undo)	
 vtium any.filter(undo)	3	vtium looks(Looks; undo)	
@@ -246,7 +223,6 @@ vtium any.filter(undo)	4	vtium flow(DISPLAYS; undo)
 vtium any.filter(undo)	5	vtium settings(Settings; undo)	
 vtium any.filter(undo)	6	vtium help(Help; undo)	
 vtium any.filter(undo)	?	vtium any.search(undo)	
-vtium any.filter(undo)	A	vtium fonts(=Show:; undo)	
 vtium any.filter(undo)	Alt-A	vtium any.menu.actions(item 0; undo)	
 vtium any.filter(undo)	Alt-F	vtium any.menu.file(item 0; undo)	
 vtium any.filter(undo)	Alt-P	vtium any.problems(undo)	
@@ -296,22 +272,14 @@ vtium any.filter(undo)	Tab	vtium fonts(=Show:; undo)
 vtium any.filter(undo)	Tab	vtium looks(Looks; undo)	
 vtium any.filter(undo)	Up	vtium effects(=Show:; undo)	
 vtium any.filter(undo)	Up	vtium looks(^Font; undo)	
-vtium any.filter(undo)	a	vtium fonts(=Show:; undo)	
 vtium any.filter(undo)	c	vtium looks.font-set-name(^Font; undo)	
 vtium any.filter(undo)	e	vtium looks(^Font; undo)	
-vtium any.filter(undo)	i	vtium help(Help; undo)	
-vtium any.filter(undo)	n	vtium fonts(=Show:; undo)	
 vtium any.filter(undo)	n	vtium looks.look.typing(new-look; undo) +unsaved	change
 vtium any.filter(undo)	o	vtium effects(=Show:; undo)	
-vtium any.filter(undo)	o	vtium fonts(=Show:; undo)	
-vtium any.filter(undo)	o	vtium help(Help; undo)	
 vtium any.filter(undo)	o	vtium looks(^Font; undo)	
-vtium any.filter(undo)	p	vtium fonts(=Show:; undo)	
 vtium any.filter(undo)	p	vtium looks(^Font; undo)	
 vtium any.filter(undo)	q	vtium left	exit 0
 vtium any.filter(undo)	r	vtium any.question.confirm(yes r.view.looks; undo)	
-vtium any.filter(undo)	r	vtium fonts(=Show:; undo)	
-vtium any.filter(undo)	s	vtium help(Help; undo)	
 vtium any.filter(undo)	u	vtium any.question.missing-font(yes enter.question.missing-font; undo)	
 vtium any.filter(undo)	w	vtium any.question.confirm(yes window-ops.view.looks; undo)	
 vtium any.filter(undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
@@ -322,13 +290,13 @@ vtium any.filter(undo) +unsaved	4	vtium flow(NEW; undo) +unsaved
 vtium any.filter(undo) +unsaved	5	vtium settings(Settings; undo) +unsaved	
 vtium any.filter(undo) +unsaved	6	vtium help(Help; undo) +unsaved	
 vtium any.filter(undo) +unsaved	?	vtium any.search(undo) +unsaved	
-vtium any.filter(undo) +unsaved	A	vtium fonts(Monospace; undo) +unsaved	
 vtium any.filter(undo) +unsaved	Alt-A	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium any.filter(undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
 vtium any.filter(undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium any.filter(undo) +unsaved	Click button	vtium any.search(undo) +unsaved	
 vtium any.filter(undo) +unsaved	Click outside	vtium effects(=Show:; undo) +unsaved	
 vtium any.filter(undo) +unsaved	Click row	vtium effects(=Show:; undo) +unsaved	
+vtium any.filter(undo) +unsaved	Click row	vtium fonts(Monospace; undo) +unsaved	
 vtium any.filter(undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.filter(undo) +unsaved	Ctrl-F	vtium any.search(undo) +unsaved	
 vtium any.filter(undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
@@ -347,7 +315,6 @@ vtium any.filter(undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved
 vtium any.filter(undo) +unsaved	Esc	vtium settings.section(Font; undo) +unsaved	
 vtium any.filter(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium any.filter(undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
-vtium any.filter(undo) +unsaved	F2	vtium looks(^Font; undo) +unsaved	
 vtium any.filter(undo) +unsaved	F5	vtium any.filter(undo) +unsaved	fonts
 vtium any.filter(undo) +unsaved	Home	vtium effects(=Show:; undo) +unsaved	
 vtium any.filter(undo) +unsaved	PgDn	vtium effects(=Show:; undo) +unsaved	
@@ -364,23 +331,12 @@ vtium any.filter(undo) +unsaved	Tab	vtium flow(DISPLAYS; undo) +unsaved
 vtium any.filter(undo) +unsaved	Tab	vtium fonts(=Show:; undo) +unsaved	
 vtium any.filter(undo) +unsaved	Tab	vtium looks(Looks; undo) +unsaved	
 vtium any.filter(undo) +unsaved	Up	vtium effects(=Show:; undo) +unsaved	
-vtium any.filter(undo) +unsaved	a	vtium fonts(Monospace; undo) +unsaved	
 vtium any.filter(undo) +unsaved	c	vtium looks.font-set-name(^Font; undo) +unsaved	
-vtium any.filter(undo) +unsaved	e	vtium looks(^Font; undo) +unsaved	
-vtium any.filter(undo) +unsaved	i	vtium help(Help; undo) +unsaved	
-vtium any.filter(undo) +unsaved	n	vtium fonts(Monospace; undo) +unsaved	
 vtium any.filter(undo) +unsaved	n	vtium looks.look.typing(new-look; undo) +unsaved	change
 vtium any.filter(undo) +unsaved	o	vtium effects(=Show:; undo) +unsaved	
-vtium any.filter(undo) +unsaved	o	vtium fonts(Monospace; undo) +unsaved	
-vtium any.filter(undo) +unsaved	o	vtium help(Help; undo) +unsaved	
-vtium any.filter(undo) +unsaved	o	vtium looks(^Font; undo) +unsaved	
-vtium any.filter(undo) +unsaved	p	vtium fonts(Monospace; undo) +unsaved	
-vtium any.filter(undo) +unsaved	p	vtium looks(^Font; undo) +unsaved	
 vtium any.filter(undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium any.filter(undo) +unsaved	r	vtium any.question.confirm(yes r.view.looks; undo) +unsaved	
-vtium any.filter(undo) +unsaved	r	vtium fonts(Monospace; undo) +unsaved	
-vtium any.filter(undo) +unsaved	s	vtium help(Help; undo) +unsaved	
-vtium any.filter(undo) +unsaved	u	vtium any.use(undo) +unsaved	switch
+vtium any.filter(undo) +unsaved	u	vtium any.use(undo) +unsaved	trial
 vtium any.filter(undo) +unsaved	w	vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 vtium any.find	Backspace	vtium flow(DISPLAYS)	
 vtium any.find	Ctrl-C	vtium left	exit 130
@@ -410,7 +366,6 @@ vtium any.history.version	?	vtium any.find
 vtium any.history.version	Click button	vtium any.history.view	
 vtium any.history.version	Ctrl-C	vtium left	exit 130
 vtium any.history.version	Ctrl-F	vtium any.find	
-vtium any.history.version	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
 vtium any.history.version	Ctrl-S	vtium any.save	prepare
 vtium any.history.version	Esc	vtium flow(DISPLAYS)	
 vtium any.history.version	F1	vtium any.about	
@@ -422,7 +377,6 @@ vtium any.history.version +unsaved	?	vtium any.find +unsaved
 vtium any.history.version +unsaved	Click button	vtium any.history.view +unsaved	
 vtium any.history.version +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.history.version +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.history.version +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.history.version +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
 vtium any.history.version +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
 vtium any.history.version +unsaved	F1	vtium any.about +unsaved	
@@ -434,7 +388,6 @@ vtium any.history.version(undo)	?	vtium any.find(undo)
 vtium any.history.version(undo)	Click button	vtium any.history.view(undo)	
 vtium any.history.version(undo)	Ctrl-C	vtium left	exit 130
 vtium any.history.version(undo)	Ctrl-F	vtium any.find(undo)	
-vtium any.history.version(undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.history.version(undo)	Ctrl-S	vtium any.save(undo)	prepare
 vtium any.history.version(undo)	Ctrl-Z	vtium any.history.version +unsaved	change
 vtium any.history.version(undo)	Esc	vtium flow(DISPLAYS; undo)	
@@ -447,7 +400,6 @@ vtium any.history.version(undo) +unsaved	?	vtium any.find(undo) +unsaved
 vtium any.history.version(undo) +unsaved	Click button	vtium any.history.view(undo) +unsaved	
 vtium any.history.version(undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.history.version(undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.history.version(undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.history.version(undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium any.history.version(undo) +unsaved	Ctrl-Z	vtium any.history.version +unsaved	change
 vtium any.history.version(undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
@@ -459,7 +411,6 @@ vtium any.history.version(undo) +unsaved	v	vtium any.history.view(undo) +unsaved
 vtium any.history.view	?	vtium any.find	
 vtium any.history.view	Ctrl-C	vtium left	exit 130
 vtium any.history.view	Ctrl-F	vtium any.find	
-vtium any.history.view	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
 vtium any.history.view	Ctrl-S	vtium any.save	prepare
 vtium any.history.view	Esc	vtium any.history.version	
 vtium any.history.view	F1	vtium any.about	
@@ -468,7 +419,6 @@ vtium any.history.view	q	vtium left	exit 0
 vtium any.history.view +unsaved	?	vtium any.find +unsaved	
 vtium any.history.view +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.history.view +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.history.view +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.history.view +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
 vtium any.history.view +unsaved	Esc	vtium any.history.version +unsaved	
 vtium any.history.view +unsaved	F1	vtium any.about +unsaved	
@@ -477,7 +427,6 @@ vtium any.history.view +unsaved	q	vtium any.question.quit(yes s.question.quit) +
 vtium any.history.view(undo)	?	vtium any.find(undo)	
 vtium any.history.view(undo)	Ctrl-C	vtium left	exit 130
 vtium any.history.view(undo)	Ctrl-F	vtium any.find(undo)	
-vtium any.history.view(undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.history.view(undo)	Ctrl-S	vtium any.save(undo)	prepare
 vtium any.history.view(undo)	Ctrl-Z	vtium any.history.view +unsaved	change
 vtium any.history.view(undo)	Esc	vtium any.history.version(undo)	
@@ -487,7 +436,6 @@ vtium any.history.view(undo)	q	vtium left	exit 0
 vtium any.history.view(undo) +unsaved	?	vtium any.find(undo) +unsaved	
 vtium any.history.view(undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.history.view(undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.history.view(undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.history.view(undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium any.history.view(undo) +unsaved	Ctrl-Z	vtium any.history.view +unsaved	change
 vtium any.history.view(undo) +unsaved	Esc	vtium any.history.version(undo) +unsaved	
@@ -707,7 +655,7 @@ vtium any.menu.actions(item 0; undo) +unsaved	Click tab	vtium settings(Settings;
 vtium any.menu.actions(item 0; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.menu.actions(item 0; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium any.menu.actions(item 0; undo) +unsaved	Down	vtium any.menu.actions(item 1; undo) +unsaved	
-vtium any.menu.actions(item 0; undo) +unsaved	Enter	vtium any.use(undo) +unsaved	switch
+vtium any.menu.actions(item 0; undo) +unsaved	Enter	vtium any.use(undo) +unsaved	trial
 vtium any.menu.actions(item 0; undo) +unsaved	Enter	vtium effects(=Show:; undo) +unsaved	devices
 vtium any.menu.actions(item 0; undo) +unsaved	Enter	vtium flow(NEW; undo) +unsaved	devices
 vtium any.menu.actions(item 0; undo) +unsaved	Enter	vtium fonts.font +unsaved	change
@@ -2675,42 +2623,42 @@ vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Es
 vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Grow	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	y	vtium any.too-small(undo)	change
 vtium any.question.missing-font(yes enter.question.missing-font)	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font)	Enter	vtium any.use	switch
+vtium any.question.missing-font(yes enter.question.missing-font)	Enter	vtium any.use	trial
 vtium any.question.missing-font(yes enter.question.missing-font)	Esc	vtium looks(^Font)	
 vtium any.question.missing-font(yes enter.question.missing-font)	Shrink	vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	
 vtium any.question.missing-font(yes enter.question.missing-font)	f	vtium looks.new-frit(Used)	
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	vtium any.use +unsaved	switch
+vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	vtium any.use +unsaved	trial
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	Shrink	vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	f	vtium looks.new-frit(Used) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	vtium any.use below 80×25	switch
+vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	vtium any.use below 80×25	trial
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Esc	vtium any.too-small	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	Grow	vtium any.question.missing-font(yes enter.question.missing-font)	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25	f	vtium any.too-small	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	vtium any.use below 80×25 +unsaved	switch
+vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	vtium any.use below 80×25 +unsaved	trial
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Grow	vtium any.question.missing-font(yes enter.question.missing-font) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	f	vtium any.too-small +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font; undo)	Enter	vtium any.use(undo)	switch
+vtium any.question.missing-font(yes enter.question.missing-font; undo)	Enter	vtium any.use(undo)	trial
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Esc	vtium looks(^Font; undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Shrink	vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	f	vtium looks.new-frit(Used; undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	vtium any.use(undo) +unsaved	switch
+vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	vtium any.use(undo) +unsaved	change, trial
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Shrink	vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	f	vtium looks.new-frit(Used; undo) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	vtium any.use(undo) below 80×25	switch
+vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	vtium any.use(undo) below 80×25	trial
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Esc	vtium any.too-small(undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Grow	vtium any.question.missing-font(yes enter.question.missing-font; undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	f	vtium any.too-small(undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 130
-vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	vtium any.use(undo) below 80×25 +unsaved	switch
+vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	vtium any.use(undo) below 80×25 +unsaved	change, trial
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Grow	vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	f	vtium any.too-small(undo) +unsaved	
@@ -2997,604 +2945,22 @@ vtium any.too-small(undo)	q	vtium left	exit 0
 vtium any.too-small(undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.too-small(undo) +unsaved	Grow	vtium looks.look(big; undo) +unsaved	
 vtium any.too-small(undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	
-vtium any.use	#	vtium looks(^Font)	switch
-vtium any.use	.	vtium looks(^Font)	switch
-vtium any.use	1	vtium looks(^Font)	switch
-vtium any.use	2	vtium looks(^Font)	switch
-vtium any.use	3	vtium looks(^Font)	switch
-vtium any.use	4	vtium looks(^Font)	switch
-vtium any.use	5	vtium looks(^Font)	switch
-vtium any.use	6	vtium looks(^Font)	switch
-vtium any.use	?	vtium looks(^Font)	switch
-vtium any.use	A	vtium looks(^Font)	switch
-vtium any.use	Alt-A	vtium looks(^Font)	switch
-vtium any.use	Alt-E	vtium looks(^Font)	switch
-vtium any.use	Alt-F	vtium looks(^Font)	switch
-vtium any.use	Alt-H	vtium looks(^Font)	switch
-vtium any.use	Alt-L	vtium looks(^Font)	switch
-vtium any.use	Alt-N	vtium looks(^Font)	switch
-vtium any.use	Alt-O	vtium looks(^Font)	switch
-vtium any.use	Alt-P	vtium looks(^Font)	switch
-vtium any.use	Alt-S	vtium looks(^Font)	switch
-vtium any.use	Backspace	vtium looks(^Font)	switch
-vtium any.use	Click File	vtium looks(^Font)	switch
-vtium any.use	Click button	vtium looks(^Font)	switch
-vtium any.use	Click outside	vtium looks(^Font)	switch
-vtium any.use	Click row	vtium looks(^Font)	switch
-vtium any.use	Click tab	vtium looks(^Font)	switch
-vtium any.use	Ctrl-C	vtium left	switch, exit 130
-vtium any.use	Ctrl-D	vtium looks(^Font)	switch
-vtium any.use	Ctrl-F	vtium looks(^Font)	switch
-vtium any.use	Ctrl-R	vtium looks(^Font)	switch
-vtium any.use	Ctrl-S	vtium looks(^Font)	switch
-vtium any.use	Ctrl-U	vtium looks(^Font)	switch
-vtium any.use	Ctrl-Y	vtium looks(^Font)	switch
-vtium any.use	Ctrl-Z	vtium looks(^Font)	switch
-vtium any.use	Delete	vtium looks(^Font)	switch
-vtium any.use	Down	vtium looks(^Font)	switch
-vtium any.use	End	vtium looks(^Font)	switch
-vtium any.use	Enter	vtium any.save(undo) +unsaved	change, switch, prepare
-vtium any.use	Esc	vtium looks(^Font)	switch
-vtium any.use	F1	vtium looks(^Font)	switch
-vtium any.use	F10	vtium looks(^Font)	switch
-vtium any.use	F2	vtium looks(^Font)	switch
-vtium any.use	F5	vtium looks(^Font)	switch
-vtium any.use	G	vtium looks(^Font)	switch
-vtium any.use	Home	vtium looks(^Font)	switch
-vtium any.use	Left	vtium looks(^Font)	switch
-vtium any.use	PgDn	vtium looks(^Font)	switch
-vtium any.use	PgUp	vtium looks(^Font)	switch
-vtium any.use	Right	vtium looks(^Font)	switch
-vtium any.use	Shift-Tab	vtium looks(^Font)	switch
+vtium any.use	Ctrl-C	vtium left	exit 130
 vtium any.use	Shrink	vtium any.use below 80×25	
-vtium any.use	Space	vtium looks(^Font)	switch
-vtium any.use	Tab	vtium looks(^Font)	switch
-vtium any.use	Up	vtium looks(^Font)	switch
-vtium any.use	a	vtium looks(^Font)	switch
-vtium any.use	c	vtium looks(^Font)	switch
-vtium any.use	d	vtium looks(^Font)	switch
-vtium any.use	e	vtium looks(^Font)	switch
-vtium any.use	f	vtium looks(^Font)	switch
-vtium any.use	g	vtium looks(^Font)	switch
-vtium any.use	h	vtium looks(^Font)	switch
-vtium any.use	i	vtium looks(^Font)	switch
-vtium any.use	j	vtium looks(^Font)	switch
-vtium any.use	k	vtium looks(^Font)	switch
-vtium any.use	m	vtium looks(^Font)	switch
-vtium any.use	n	vtium looks(^Font)	switch
-vtium any.use	o	vtium looks(^Font)	switch
-vtium any.use	p	vtium looks(^Font)	switch
-vtium any.use	q	vtium looks(^Font)	switch
-vtium any.use	r	vtium looks(^Font)	switch
-vtium any.use	s	vtium looks(^Font)	switch
-vtium any.use	t	vtium looks(^Font)	switch
-vtium any.use	u	vtium looks(^Font)	switch
-vtium any.use	v	vtium looks(^Font)	switch
-vtium any.use	w	vtium looks(^Font)	switch
-vtium any.use	y	vtium looks(^Font)	switch
-vtium any.use	z	vtium looks(^Font)	switch
-vtium any.use +unsaved	#	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	.	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	1	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	2	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	3	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	4	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	5	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	6	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	?	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	A	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-A	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-E	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-F	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-H	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-L	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-N	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-O	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-P	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Alt-S	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Backspace	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Click File	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Click button	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Click facts	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Click outside	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Click row	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Click tab	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Ctrl-C	vtium left	switch, exit 130
-vtium any.use +unsaved	Ctrl-D	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Ctrl-F	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Ctrl-R	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Ctrl-S	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Ctrl-U	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Ctrl-Y	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Ctrl-Z	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Delete	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Down	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	End	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Enter	vtium any.save +unsaved	switch, prepare
-vtium any.use +unsaved	Esc	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	F1	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	F10	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	F2	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	F5	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	G	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Home	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Left	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	PgDn	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	PgUp	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Right	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Shift-Tab	vtium looks.look(big) +unsaved	switch
+vtium any.use +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.use +unsaved	Shrink	vtium any.use below 80×25 +unsaved	
-vtium any.use +unsaved	Space	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Tab	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Up	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	a	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	c	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	d	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	e	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	f	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	g	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	h	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	i	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	j	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	k	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	m	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	n	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	o	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	p	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	q	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	r	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	s	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	t	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	u	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	v	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	w	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	y	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	z	vtium looks.look(big) +unsaved	switch
-vtium any.use below 80×25	#	vtium any.too-small	switch
-vtium any.use below 80×25	.	vtium any.too-small	switch
-vtium any.use below 80×25	1	vtium any.too-small	switch
-vtium any.use below 80×25	2	vtium any.too-small	switch
-vtium any.use below 80×25	3	vtium any.too-small	switch
-vtium any.use below 80×25	4	vtium any.too-small	switch
-vtium any.use below 80×25	5	vtium any.too-small	switch
-vtium any.use below 80×25	6	vtium any.too-small	switch
-vtium any.use below 80×25	?	vtium any.too-small	switch
-vtium any.use below 80×25	A	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-A	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-E	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-F	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-H	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-L	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-N	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-O	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-P	vtium any.too-small	switch
-vtium any.use below 80×25	Alt-S	vtium any.too-small	switch
-vtium any.use below 80×25	Backspace	vtium any.too-small	switch
-vtium any.use below 80×25	Click outside	vtium any.too-small	switch
-vtium any.use below 80×25	Click row	vtium any.too-small	switch
-vtium any.use below 80×25	Ctrl-C	vtium left	switch, exit 130
-vtium any.use below 80×25	Ctrl-D	vtium any.too-small	switch
-vtium any.use below 80×25	Ctrl-F	vtium any.too-small	switch
-vtium any.use below 80×25	Ctrl-R	vtium any.too-small	switch
-vtium any.use below 80×25	Ctrl-S	vtium any.too-small	switch
-vtium any.use below 80×25	Ctrl-U	vtium any.too-small	switch
-vtium any.use below 80×25	Ctrl-Y	vtium any.too-small	switch
-vtium any.use below 80×25	Ctrl-Z	vtium any.too-small	switch
-vtium any.use below 80×25	Delete	vtium any.too-small	switch
-vtium any.use below 80×25	Down	vtium any.too-small	switch
-vtium any.use below 80×25	End	vtium any.too-small	switch
-vtium any.use below 80×25	Enter	vtium any.too-small(undo) +unsaved	change, switch, prepare
-vtium any.use below 80×25	Esc	vtium any.too-small	switch
-vtium any.use below 80×25	F1	vtium any.too-small	switch
-vtium any.use below 80×25	F10	vtium any.too-small	switch
-vtium any.use below 80×25	F2	vtium any.too-small	switch
-vtium any.use below 80×25	F5	vtium any.too-small	switch
-vtium any.use below 80×25	G	vtium any.too-small	switch
+vtium any.use below 80×25	Ctrl-C	vtium left	exit 130
 vtium any.use below 80×25	Grow	vtium any.use	
-vtium any.use below 80×25	Home	vtium any.too-small	switch
-vtium any.use below 80×25	Left	vtium any.too-small	switch
-vtium any.use below 80×25	PgDn	vtium any.too-small	switch
-vtium any.use below 80×25	PgUp	vtium any.too-small	switch
-vtium any.use below 80×25	Right	vtium any.too-small	switch
-vtium any.use below 80×25	Shift-Tab	vtium any.too-small	switch
-vtium any.use below 80×25	Space	vtium any.too-small	switch
-vtium any.use below 80×25	Tab	vtium any.too-small	switch
-vtium any.use below 80×25	Up	vtium any.too-small	switch
-vtium any.use below 80×25	a	vtium any.too-small	switch
-vtium any.use below 80×25	c	vtium any.too-small	switch
-vtium any.use below 80×25	d	vtium any.too-small	switch
-vtium any.use below 80×25	e	vtium any.too-small	switch
-vtium any.use below 80×25	f	vtium any.too-small	switch
-vtium any.use below 80×25	g	vtium any.too-small	switch
-vtium any.use below 80×25	h	vtium any.too-small	switch
-vtium any.use below 80×25	i	vtium any.too-small	switch
-vtium any.use below 80×25	j	vtium any.too-small	switch
-vtium any.use below 80×25	k	vtium any.too-small	switch
-vtium any.use below 80×25	m	vtium any.too-small	switch
-vtium any.use below 80×25	n	vtium any.too-small	switch
-vtium any.use below 80×25	o	vtium any.too-small	switch
-vtium any.use below 80×25	p	vtium any.too-small	switch
-vtium any.use below 80×25	q	vtium any.too-small	switch
-vtium any.use below 80×25	r	vtium any.too-small	switch
-vtium any.use below 80×25	s	vtium any.too-small	switch
-vtium any.use below 80×25	t	vtium any.too-small	switch
-vtium any.use below 80×25	u	vtium any.too-small	switch
-vtium any.use below 80×25	v	vtium any.too-small	switch
-vtium any.use below 80×25	w	vtium any.too-small	switch
-vtium any.use below 80×25	y	vtium any.too-small	switch
-vtium any.use below 80×25	z	vtium any.too-small	switch
-vtium any.use below 80×25 +unsaved	#	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	.	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	1	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	2	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	3	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	4	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	5	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	6	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	?	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	A	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-A	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-E	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-F	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-H	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-L	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-N	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-O	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-P	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Alt-S	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Backspace	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Click outside	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Click row	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Ctrl-C	vtium left	switch, exit 130
-vtium any.use below 80×25 +unsaved	Ctrl-D	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Ctrl-F	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Ctrl-R	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Ctrl-S	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Ctrl-U	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Ctrl-Y	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Ctrl-Z	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Delete	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Down	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	End	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Enter	vtium any.too-small +unsaved	switch, prepare
-vtium any.use below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	F1	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	F10	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	F2	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	F5	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	G	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.use below 80×25 +unsaved	Grow	vtium any.use +unsaved	
-vtium any.use below 80×25 +unsaved	Home	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Left	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	PgDn	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	PgUp	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Right	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Shift-Tab	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Space	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Tab	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	Up	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	a	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	c	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	d	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	e	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	f	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	g	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	h	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	i	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	j	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	k	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	m	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	n	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	o	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	p	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	q	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	r	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	s	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	t	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	u	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	v	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	w	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	y	vtium any.too-small +unsaved	switch
-vtium any.use below 80×25 +unsaved	z	vtium any.too-small +unsaved	switch
-vtium any.use(undo)	#	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	.	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	1	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	2	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	3	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	4	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	5	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	6	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	?	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	A	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-A	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-E	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-F	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-H	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-L	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-N	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-O	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-P	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Alt-S	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Backspace	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Click File	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Click button	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Click outside	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Click row	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Click tab	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Ctrl-C	vtium left	switch, exit 130
-vtium any.use(undo)	Ctrl-D	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Ctrl-F	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Ctrl-R	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Ctrl-S	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Ctrl-U	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Ctrl-Y	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Ctrl-Z	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Delete	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Down	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	End	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Enter	vtium any.save(undo) +unsaved	change, switch, prepare
-vtium any.use(undo)	Esc	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	F1	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	F10	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	F2	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	F5	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	G	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Home	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Left	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	PgDn	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	PgUp	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Right	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Shift-Tab	vtium looks(^Font; undo)	switch
+vtium any.use(undo)	Ctrl-C	vtium left	exit 130
 vtium any.use(undo)	Shrink	vtium any.use(undo) below 80×25	
-vtium any.use(undo)	Space	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Tab	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Up	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	a	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	c	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	d	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	e	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	f	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	g	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	h	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	i	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	j	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	k	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	m	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	n	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	o	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	p	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	q	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	r	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	s	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	t	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	u	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	v	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	w	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	y	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	z	vtium looks(^Font; undo)	switch
-vtium any.use(undo) +unsaved	#	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	.	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	1	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	2	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	3	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	4	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	5	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	6	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	?	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	A	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-A	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-E	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-F	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-H	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-L	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-N	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-O	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-P	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Alt-S	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Backspace	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Click File	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Click facts	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Click outside	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Click row	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Click tab	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Ctrl-C	vtium left	switch, exit 130
-vtium any.use(undo) +unsaved	Ctrl-D	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Ctrl-F	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Ctrl-R	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Ctrl-S	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Ctrl-U	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Ctrl-Y	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Ctrl-Z	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Delete	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Down	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	End	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Enter	vtium any.save(undo) +unsaved	switch, prepare
-vtium any.use(undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	F1	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	F10	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	F2	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	F5	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	G	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Home	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Left	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	PgDn	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	PgUp	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Right	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Shift-Tab	vtium looks.look(big; undo) +unsaved	switch
+vtium any.use(undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.use(undo) +unsaved	Shrink	vtium any.use(undo) below 80×25 +unsaved	
-vtium any.use(undo) +unsaved	Space	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Tab	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Up	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	a	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	c	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	d	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	e	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	f	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	g	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	h	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	i	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	j	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	k	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	m	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	n	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	o	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	p	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	q	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	r	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	s	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	t	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	u	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	v	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	w	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	y	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	z	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) below 80×25	#	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	.	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	1	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	2	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	3	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	4	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	5	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	6	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	?	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	A	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-A	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-E	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-F	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-H	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-L	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-N	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-O	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-P	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Alt-S	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Backspace	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Click outside	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Click row	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Ctrl-C	vtium left	switch, exit 130
-vtium any.use(undo) below 80×25	Ctrl-D	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Ctrl-F	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Ctrl-R	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Ctrl-S	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Ctrl-U	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Ctrl-Y	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Ctrl-Z	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Delete	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Down	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	End	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Enter	vtium any.too-small(undo) +unsaved	change, switch, prepare
-vtium any.use(undo) below 80×25	Esc	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	F1	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	F10	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	F2	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	F5	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	G	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Ctrl-C	vtium left	exit 130
 vtium any.use(undo) below 80×25	Grow	vtium any.use(undo)	
-vtium any.use(undo) below 80×25	Home	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Left	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	PgDn	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	PgUp	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Right	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Shift-Tab	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Space	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Tab	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	Up	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	a	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	c	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	d	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	e	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	f	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	g	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	h	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	i	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	j	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	k	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	m	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	n	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	o	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	p	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	q	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	r	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	s	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	t	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	u	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	v	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	w	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	y	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25	z	vtium any.too-small(undo)	switch
-vtium any.use(undo) below 80×25 +unsaved	#	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	.	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	1	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	2	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	3	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	4	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	5	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	6	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	?	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	A	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-A	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-E	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-F	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-H	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-L	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-N	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-O	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-P	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Alt-S	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Backspace	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Click outside	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Click row	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-C	vtium left	switch, exit 130
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-D	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-F	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-R	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-S	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-U	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-Y	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Ctrl-Z	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Delete	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Down	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	End	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Enter	vtium any.too-small(undo) +unsaved	switch, prepare
-vtium any.use(undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	F1	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	F10	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	F2	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	F5	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	G	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.use(undo) below 80×25 +unsaved	Grow	vtium any.use(undo) +unsaved	
-vtium any.use(undo) below 80×25 +unsaved	Home	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Left	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	PgDn	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	PgUp	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Right	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Shift-Tab	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Space	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Tab	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	Up	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	a	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	c	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	d	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	e	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	f	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	g	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	h	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	i	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	j	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	k	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	m	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	n	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	o	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	p	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	q	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	r	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	s	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	t	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	u	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	v	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	w	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	switch
-vtium any.use(undo) below 80×25 +unsaved	z	vtium any.too-small(undo) +unsaved	switch
 vtium effects(=Show:)	1	vtium fonts(=Show:)	
 vtium effects(=Show:)	3	vtium looks(Looks)	
 vtium effects(=Show:)	4	vtium flow(DISPLAYS)	
@@ -8095,7 +7461,7 @@ vtium looks(^Font)	Tab	vtium flow(DISPLAYS)
 vtium looks(^Font)	c	vtium looks.font-set-name(^Font)	
 vtium looks(^Font)	n	vtium looks.look.typing(new-look; undo) +unsaved	change
 vtium looks(^Font)	q	vtium left	exit 0
-vtium looks(^Font)	u	vtium any.use	switch
+vtium looks(^Font)	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks(^Font)	w	vtium any.question.confirm(yes window-ops.view.looks)	
 vtium looks(^Font) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
 vtium looks(^Font) +unsaved	1	vtium fonts(=Show:) +unsaved	
@@ -8169,7 +7535,7 @@ vtium looks(^Font; undo)	Tab	vtium flow(DISPLAYS; undo)
 vtium looks(^Font; undo)	c	vtium looks.font-set-name(^Font; undo)	
 vtium looks(^Font; undo)	n	vtium looks.look.typing(new-look; undo) +unsaved	change
 vtium looks(^Font; undo)	q	vtium left	exit 0
-vtium looks(^Font; undo)	u	vtium any.use(undo)	switch
+vtium looks(^Font; undo)	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks(^Font; undo)	w	vtium any.question.confirm(yes window-ops.view.looks; undo)	
 vtium looks(^Font; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks(^Font; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
@@ -8209,7 +7575,7 @@ vtium looks(^Font; undo) +unsaved	c	vtium looks.font-set-name(^Font; undo) +unsa
 vtium looks(^Font; undo) +unsaved	n	vtium looks.look.typing(new-look; undo) +unsaved	change
 vtium looks(^Font; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks(^Font; undo) +unsaved	r	vtium any.question.confirm(yes r.view.looks; undo) +unsaved	
-vtium looks(^Font; undo) +unsaved	u	vtium any.use(undo) +unsaved	switch
+vtium looks(^Font; undo) +unsaved	u	vtium any.use(undo) +unsaved	trial
 vtium looks(^Font; undo) +unsaved	w	vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 vtium looks-resources(Color) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
 vtium looks-resources(Color) +unsaved	1	vtium fonts(=Show:) +unsaved	
@@ -8607,7 +7973,7 @@ vtium looks.look(big; undo) +unsaved	Left	vtium looks.look(big; undo) +unsaved	c
 vtium looks.look(big; undo) +unsaved	Right	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look(big; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.look(big; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.look(big; undo) +unsaved	u	vtium any.use(undo) +unsaved	switch
+vtium looks.look(big; undo) +unsaved	u	vtium any.use(undo) +unsaved	trial
 vtium looks.look(builtin)	.	vtium any.menu.actions(item 0)	
 vtium looks.look(builtin)	?	vtium any.find	
 vtium looks.look(builtin)	Ctrl-C	vtium left	exit 130
@@ -8618,7 +7984,7 @@ vtium looks.look(builtin)	Esc	vtium looks(^Font)
 vtium looks.look(builtin)	F1	vtium any.about	
 vtium looks.look(builtin)	Shrink	vtium any.too-small	
 vtium looks.look(builtin)	q	vtium left	exit 0
-vtium looks.look(builtin)	u	vtium any.use	switch
+vtium looks.look(builtin)	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks.look(builtin) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
 vtium looks.look(builtin) +unsaved	?	vtium any.find +unsaved	
 vtium looks.look(builtin) +unsaved	Ctrl-C	vtium left	exit 130
@@ -8630,7 +7996,7 @@ vtium looks.look(builtin) +unsaved	Esc	vtium looks(^Font) +unsaved
 vtium looks.look(builtin) +unsaved	F1	vtium any.about +unsaved	
 vtium looks.look(builtin) +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.look(builtin) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium looks.look(builtin) +unsaved	u	vtium any.use +unsaved	switch
+vtium looks.look(builtin) +unsaved	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks.look(builtin; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium looks.look(builtin; undo)	?	vtium any.find(undo)	
 vtium looks.look(builtin; undo)	Ctrl-C	vtium left	exit 130
@@ -8642,7 +8008,7 @@ vtium looks.look(builtin; undo)	Esc	vtium looks(^Font; undo)
 vtium looks.look(builtin; undo)	F1	vtium any.about(undo)	
 vtium looks.look(builtin; undo)	Shrink	vtium any.too-small(undo)	
 vtium looks.look(builtin; undo)	q	vtium left	exit 0
-vtium looks.look(builtin; undo)	u	vtium any.use(undo)	switch
+vtium looks.look(builtin; undo)	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks.look(new-look; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks.look(new-look; undo) +unsaved	?	vtium any.find(undo) +unsaved	
 vtium looks.look(new-look; undo) +unsaved	Click button	vtium looks.look.typing(new-look; undo) +unsaved	
@@ -8656,7 +8022,7 @@ vtium looks.look(new-look; undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved
 vtium looks.look(new-look; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.look(new-look; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.look(new-look; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.look(new-look; undo) +unsaved	u	vtium any.use(undo) +unsaved	switch
+vtium looks.look(new-look; undo) +unsaved	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks.look(undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks.look(undo) +unsaved	?	vtium any.find(undo) +unsaved	
 vtium looks.look(undo) +unsaved	A	vtium looks(^Font; undo) +unsaved	
