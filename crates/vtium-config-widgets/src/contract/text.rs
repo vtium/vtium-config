@@ -355,7 +355,7 @@ pub(super) static ROWS: &[Row] = &[
 #[rustfmt::skip]
 pub(super) static NODES: &[Node] = &[
     Node { id: "tui", parent: "-", what: "vtium-config's TUI, run at a terminal of at least 80×25", supported: true, search: &[], rows: &[211] },
-    Node { id: "flow", parent: "tui", what: "The Flow tab: CONFIGURATION, NEW ROUTE and PARTS", supported: true, search: &[], rows: &[107, 106, 108, 113, 109, 9, 293, 299, 212, 0, 20, 26, 32, 33, 34, 36, 37, 38, 208, 209, 98, 99, 100, 101, 102, 103, 104, 105, 110, 111, 112, 295, 196, 197, 198, 289, 290, 291, 292, 294, 297, 298, 300, 221, 230, 249] },
+    Node { id: "flow", parent: "tui", what: "The Flow tab: CONFIGURATION, NEW ROUTE and PARTS", supported: true, search: &[], rows: &[107, 106, 108, 109, 9, 293, 299, 212, 0, 20, 26, 32, 33, 34, 36, 37, 38, 208, 209, 98, 99, 100, 101, 102, 103, 104, 105, 110, 111, 112, 113, 295, 196, 197, 198, 289, 290, 291, 292, 294, 297, 298, 300, 221, 230, 249] },
     Node { id: "flow.detail", parent: "flow", what: "A part's detail on its label line: the part's name and label, with the choices that narrow it below", supported: true, search: &[], rows: &[1, 13, 21, 27, 38, 207, 210, 151, 152, 153, 154, 155, 199, 200, 201, 213, 222, 231, 250] },
     Node { id: "flow.detail.typing", parent: "flow.detail", what: "A part's label being typed", supported: true, search: &[], rows: &[2, 15, 22, 28, 38, 175, 177, 178, 202, 203, 214, 223, 235, 252] },
     Node { id: "flow.detail.choices", parent: "flow.detail", what: "A part's narrowing choices: the narrower parts the part's detail offers to pick into NEW ROUTE", supported: true, search: &[], rows: &[189, 190, 191, 192, 193, 194, 195, 1, 10, 21, 27, 38, 200, 201, 199, 207, 210, 213, 222, 231, 250] },

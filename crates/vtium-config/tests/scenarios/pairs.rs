@@ -241,6 +241,23 @@ const PAIRS: &[Pair] = &[
         ],
         words: &["route", "rm", "console"],
     },
+    // c on the Flow tab sets the policy to closed, as set policy closed
+    // does
+    Pair {
+        row: "c.view.flow",
+        command: "set",
+        seed: &[],
+        tape: &[
+            Act("Alt+O"),
+            Act("Expect At flow"),
+            Act("c"),
+            Act("Expect At flow.policy"),
+            Act("Down"),
+            Act("Enter"),
+            Shows("policy closed"),
+        ],
+        words: &["set", "policy", "closed"],
+    },
     Pair {
         row: "ctrl-s.view",
         command: "install",
