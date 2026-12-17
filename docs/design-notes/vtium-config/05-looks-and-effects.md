@@ -359,7 +359,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  legacy, from vtium.conf`, row 13, `○ nord`.*
@@ -396,7 +396,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
@@ -589,7 +589,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit
+ [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
@@ -628,7 +628,7 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit
+ [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*

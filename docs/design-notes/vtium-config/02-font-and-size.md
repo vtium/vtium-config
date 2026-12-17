@@ -227,7 +227,7 @@ Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [u] Use  [.] More        [q] Quit
+ [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
@@ -264,7 +264,7 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `● cullet-mono`.*
@@ -301,7 +301,7 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 16, `○ 11 pt`.*
@@ -338,7 +338,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [u] Use  [.] More        [q] Quit
+ [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*

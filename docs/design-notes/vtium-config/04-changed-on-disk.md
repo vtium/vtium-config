@@ -13,16 +13,19 @@ Back in vtium-config, 11 pt still looks small. On the Looks tab, the person open
 Save reads the installed file again before it shows anything, and that file is no longer the one padnoir was made from. Every editor meets this case, a file changed on disk while someone edited it. So the review shows that file's change beside the person's own: root's added line 2, then the person's change of `font-size`. A line says whether the two touch the same lines, and here they do not. The top row still counts one change, the one step the person took since the save. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 sets the choices.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  The file changed on disk since you opened it. Its change:                                       │
+│  2 changes · fonts unchanged                                                                     │
+│                                                                                                  │
+│  A font required by a font set is missing:                                                       │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
+│                                                                                                  │
 │  @@ settings                                                                                     │
 │      1  version = 1                                                                              │
-│      2 +osd = full                                                                               │
-│  Your changes do not touch those lines.                                                          │
-│                                                                                                  │
-│  Your change:                                                                                    │
+│      2 -osd = full                                                                               │
 │  @@ [look My-Look]                                                                               │
 │      2  [look My-Look]                                                                           │
 │      3  font-name = cullet-mono                                                                  │
@@ -30,19 +33,16 @@ Save reads the installed file again before it shows anything, and that file is n
 │      4 +font-size = 12                                                                           │
 │      5  palette = vga                                                                            │
 │                                                                                                  │
-│    [u] Update      bring the file's change into yours, then review again                         │
-│    [o] Overwrite   save yours; History keeps the file that they replace                          │
-│    [r] Revert      read the file from disk again and drop your changes                           │
+│  3 warnings: you can save with them, or fix them first.                                          │
+│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium … │
+│    Fonts                      1 font that the configuration uses is not active                   │
+│    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [u] Update  [o] Overwrite  [r] Revert  [Esc] Cancel  [F1] Help  [Ctrl+F] Find             [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, the `-` rows are red and the `+` rows green.*
@@ -99,23 +99,23 @@ The undo history survives the save, so File's first step still names the merge: 
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-┌───────────────────────────────────────────────┐───────────────────────────────────────────────────
-│ New…                                          │          The display group console uses this look
-│ Open                                        › │
-├───────────────────────────────────────────────┤  cullet-mono
-│ Undo Update from the installed file  Ctrl+Z   │  12 pt
-│ Redo · nothing to redo               Ctrl+Y   │  vga
-├───────────────────────────────────────────────┤  No filter
-│ Save… · nothing to save              Ctrl+S   │  vtium's own pictures, from vtium.conf
-│ Show changes · none                           │  any
-│ Problems                              Alt+P   │  ○ 1 font missing, 2 not active
-│ Edit as text…                                 │  [Enter] says which and why
-├───────────────────────────────────────────────┤e console's current font ────────────────────────┐
-│ Revert to saved… · nothing to drop            │┌──────────────────────┐                         │
-│ History                                     › ││ 2026-11-28 10:20     │09:12 drafts             │
-├───────────────────────────────────────────────┤│ 2026-11-28 09:40     │09:14 plan.txt           │
-│ Quit                                      q   │└──────────────────────┘17:40 build.sh           │
-└───────────────────────────────────────────────┘notes$ colors                                    │
+┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
+│ New…                                         │           The display group console uses this look
+│ Open                                       › │
+├──────────────────────────────────────────────┤   cullet-mono
+│ Undo Overwrite                      Ctrl+Z   │   12 pt
+│ Redo · nothing to redo              Ctrl+Y   │   vga
+├──────────────────────────────────────────────┤   No filter
+│ Save…                               Ctrl+S   │e  vtium's own pictures, from vtium.conf
+│ Show changes · none                          │l  any
+│ Problems                             Alt+P   │   ○ 1 font missing, 2 not active
+│ Edit as text…                                │   [Enter] says which and why
+├──────────────────────────────────────────────┤he console's current font ────────────────────────┐
+│ Revert to saved… · nothing to drop           │┌──────────────────────┐                          │
+│ History                                    › ││ 2026-11-28 10:20     │ 09:12 drafts             │
+├──────────────────────────────────────────────┤│ 2026-11-28 09:40     │ 09:14 plan.txt           │
+│ Quit                                     q   │└──────────────────────┘ 17:40 build.sh           │
+└──────────────────────────────────────────────┘/notes$ colors                                    │
    solarized                      │ │red green yellow magenta cyan white                          │
    solarized-black                │ │grey red green yellow magenta cyan white                     │
    solarized-white                │ │Bold text and italic text beside plain text.                 │
