@@ -160,24 +160,13 @@ fn top_vtlook(shared: &Shared) -> Option<String> {
 /// `builtin` the first font vtium compiles in for them, else vtium.conf's,
 /// else for `default` the first font of its chain.
 pub fn font_set(shared: &Shared, look: &Look) -> Option<String> {
-    let first = |b: BuiltinLook| b.chain(false).first().map(|l| font_name(l.font));
+    let first = vtium_config_core::look::first_font;
     let top = || vtium_settings::setting(shared.document().text(), "font-name");
     match look.builtin {
         _ if look.font_set.is_some() => look.font_set.clone(),
         Some(BuiltinLook::Default) => top().or_else(|| first(BuiltinLook::Default)),
         Some(b) => first(b),
         None => top(),
-    }
-}
-
-/// The name a look names the text font `font` by as its font set: the
-/// catalog font set of the same name, or the built-in font's own name.
-fn font_name(font: TextFont) -> String {
-    match font {
-        TextFont::Builtin => vtium_font_helper::frit::RESERVED
-            .first()
-            .map_or_else(|| font.name().to_owned(), |n| (*n).to_owned()),
-        font => font.name().to_owned(),
     }
 }
 
@@ -197,7 +186,7 @@ fn compiled(shared: &Shared, look: &Look) -> Option<String> {
     let fonts: Vec<String> = chain
         .iter()
         .filter(|l| l.font != TextFont::Builtin || chain.len() == 1)
-        .map(|l| font_name(l.font))
+        .map(|l| vtium_config_core::look::font_name(l.font))
         .collect();
     Some(words::chain_shown(&fonts.join(words::CHAIN_THEN)))
 }
