@@ -1230,17 +1230,50 @@ fn the_manifest_names_the_vt_of_the_console_saved_from() {
     assert!(entries("trial\ttty0\n").is_err());
 }
 
-/// A preview against a fake console: the draft with the path applied is
-/// staged as the candidate and its new frit is in place when `preview`
-/// comes, and after it nothing under the configuration directory has
-/// changed, the frit is gone and nothing staged is left, whether `k` was
-/// pressed or not. `ok` keeps the path; `error reverted` does not, and
-/// apply says why.
+/// A preview's draft names the session vtium-config runs in, from the
+/// `VTIUM_HEAD` and `VTIUM_CONSOLE` vtium gives it, and apply reads it
+/// back; with no session, or a name no session could have, the line names
+/// none, and a line that names a session badly refuses the manifest.
 ///
 /// References:
-/// - ADR-1401 D12, "A preview is a trial that always goes back".
+/// - The UI spec's rules on every screen, rule 4: a confirmed route lasts as long as a confirmed look, for the session that confirmed it.
 #[test]
-fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
+fn a_preview_s_draft_names_the_session_it_runs_in() {
+    use vtium_settings::control::Session;
+    let line = preview_line(Some("desk"), Some("3"));
+    assert_eq!(line, "preview\tdesk\t3\n");
+    let session = Session {
+        head: "desk".to_owned(),
+        console: 3,
+    };
+    assert_eq!(entries(&line), Ok(vec![Entry::Preview(Some(session))]));
+    for (head, console) in [
+        (None, Some("3")),
+        (Some("desk"), None),
+        (Some("two words"), Some("3")),
+        (Some("desk"), Some("x")),
+    ] {
+        assert_eq!(
+            preview_line(head, console),
+            "preview\n",
+            "{head:?} {console:?}"
+        );
+    }
+    assert_eq!(entries("preview\n"), Ok(vec![Entry::Preview(None)]));
+    assert!(entries("preview\tdesk\tx\n").is_err());
+}
+
+/// A preview against a fake console: the draft with the path applied is
+/// staged as the candidate and its new frit is in place when `preview`
+/// comes, and after it vtium.conf is as it was and nothing staged is left.
+/// `ok` keeps the path, and the frit stays, since the route vtium keeps
+/// running draws it; `error reverted` does not, apply says why, and the
+/// frit is gone.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: a confirmed route lasts as long as a confirmed look.
+#[test]
+fn a_kept_preview_leaves_what_it_added_and_one_that_goes_back_takes_it_back() {
     use super::preview::Previewed;
     use crate::draft::FileEdit;
     let base = trusted_base("preview");
@@ -1321,7 +1354,7 @@ fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
             before.as_bytes(),
             "{said}"
         );
-        assert!(!frit.exists(), "{said}");
+        assert_eq!(frit.exists(), ended.kept(), "{said}");
         assert!(!folder.exists(), "{said}");
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
