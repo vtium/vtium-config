@@ -370,7 +370,7 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
    soft-black             │ └─────────────────────────────────────────────────┘
    base16-dark            │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font miss…`. Drawn at 80×25.*
@@ -446,7 +446,7 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
    loose                          │ Pictures need a terminal with kitty graphics.
  Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*
