@@ -1027,7 +1027,7 @@ fn the_problems_screen_in_its_order_at_both_sizes() {
                 area,
                 Options {
                     search_rows: 0,
-                    message: false,
+                    message: 0,
                 },
             );
             let mut list = vec![inactive_fonts(1)];

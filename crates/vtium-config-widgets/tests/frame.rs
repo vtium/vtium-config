@@ -20,7 +20,7 @@ use ratatui_core::layout::{Position, Rect};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
     Bar, Button, Count, Facts, FrameLayout, Hit, MenuName, Message, Mode, Options, Side, TabName,
-    TopRow,
+    TopRow, message_rows,
 };
 use vtium_config_widgets::roles::Role;
 
@@ -551,16 +551,23 @@ fn the_bar_takes_its_buttons_from_a_node_s_rows() {
     assert_eq!(card.buttons.iter().filter(|b| b.key == "Enter").count(), 1);
 }
 
+/// A message wider than the screen wraps onto the rows above the action
+/// bar and ends with its last word, and the viewer gives up those rows.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a message wraps, and
+///   never ends in an ellipsis.
 #[test]
-fn a_message_takes_the_viewer_s_last_row_and_is_cut_to_one_line() {
+fn a_message_wraps_at_the_foot_of_the_viewer_and_ends_with_its_last_word() {
     let area = Rect::new(0, 0, 80, 25);
+    let long = "Activated ter-u16n.otb, Terminus Regular, for My-Look's fallback; Save makes it real, and Ctrl+Z takes it back.";
     let opts = Options {
         search_rows: 0,
-        message: true,
+        message: message_rows(long, area.width),
     };
+    assert_eq!(opts.message, 2);
     let frame = FrameLayout::new(area, opts, &top(map_facts(), 0), &Bar::default());
     let mut buf = Buffer::empty(area);
-    let long = "Activated ter-u16n.otb, Terminus Regular, for My-Look's fallback; Save makes it real, and Ctrl+Z takes it back.";
     frame.draw(
         &mut buf,
         Some(&Message {
@@ -570,12 +577,21 @@ fn a_message_takes_the_viewer_s_last_row_and_is_cut_to_one_line() {
         true,
     );
     let r = frame.regions();
-    assert_eq!(r.message.map(|m| m.y), Some(r.viewer.bottom()));
-    let row = &rows(&buf)[usize::from(r.viewer.bottom())];
-    assert!(row.starts_with(" Activated ter-u16n.otb"), "{row}");
-    assert!(row.ends_with('…'), "{row}");
-    assert_eq!(row.chars().count(), 80);
+    assert_eq!(
+        r.message.map(|m| (m.y, m.height)),
+        Some((r.viewer.bottom(), 2))
+    );
+    let rows = rows(&buf);
+    let first = &rows[usize::from(r.viewer.bottom())];
+    let second = &rows[usize::from(r.viewer.bottom()) + 1];
+    assert!(first.starts_with(" Activated ter-u16n.otb"), "{first}");
+    assert!(second.trim_end().ends_with("takes it back."), "{second}");
+    assert!(!first.contains('…') && !second.contains('…'));
 }
+
+/// The message the Fonts tab's screens show.
+const FONTS_MESSAGE: &str =
+    "Activated ter-u16n.otb as one change: Save makes it real, and [Ctrl+Z] takes it back.";
 
 /// One screen of the frame on a tab, as a snapshot reads it: the text,
 /// then a grid of the attributes each cell keeps without color.
@@ -584,10 +600,8 @@ fn screen(facts: Facts<'static>, tab: usize, w: u16, h: u16, opts: Options, colo
     let bar = Bar::from_rows(contract::buttons(NODES[tab]));
     let frame = FrameLayout::new(area, opts, &top(facts, tab), &bar);
     let mut buf = Buffer::empty(area);
-    let message = opts.message.then(|| Message {
-        text:
-            "Activated ter-u16n.otb as one change: Save makes it real, and [Ctrl+Z] takes it back."
-                .to_owned(),
+    let message = (opts.message > 0).then(|| Message {
+        text: FONTS_MESSAGE.to_owned(),
         role: Role::Row,
     });
     frame.draw(&mut buf, message.as_ref(), color);
@@ -717,7 +731,11 @@ fn the_frame_on_each_tab_at_both_sizes_with_both_fixtures() {
                 // a message, so both rows of the frame are in a snapshot.
                 let opts = Options {
                     search_rows: u16::from(*node == "settings"),
-                    message: *node == "fonts",
+                    message: if *node == "fonts" {
+                        message_rows(FONTS_MESSAGE, w)
+                    } else {
+                        0
+                    },
                 };
                 let color = screen(facts, tab, w, h, opts, true);
                 let mono = screen(facts, tab, w, h, opts, false);
