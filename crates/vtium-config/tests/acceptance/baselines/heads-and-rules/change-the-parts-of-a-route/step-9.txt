@@ -12,10 +12,10 @@
  │ RIGHT0001 · by … │ ┃       ┃ default look · every VT      ┃           │ id 046d:c31c           │ 
  └──────────────────┘ ┃       ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛           └────────────────────────┘ 
  ┌──────────────────┐ ┃                                                                             
- │ DP-2             │━┛                                                                             
- │ THIRD0001 · by … │                                                                               
+ │ HDMI-A-1         │━┛                                                                             
+ │ LEFT0001 · by E… │                                                                               
  └──────────────────┘                                                                               
- 1 display is in no route yet.                                                                      
+ Every connected device is in a route.                                                              
  vtium-config cannot watch for new devices. Press [d] to read devices again.                        
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
@@ -27,24 +27,14 @@
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
  PARTS                                                                                              
  DISPLAYS                                                                                           
- ╔══════════════════════╗  ┌────────────────────────┐  ┌────────────────────────────────┐           
- ║ Display              ║  │ HDMI-A-1               │  │ DP-1                           │           
- ║ Add display… [Enter] ║  │ in no route · LEFT0001 │  │ in display group display-grou… │           
- ╚══════════════════════╝  └────────────────────────┘  └────────────────────────────────┘           
- ┌────────────────────────────────┐  ┌──────────────────────────┐                                   
- │ DP-2                           │  │ eDP-1                    │                                   
- │ in display group display-grou… │  │ in display group console │                                   
- └────────────────────────────────┘  └──────────────────────────┘                                   
-                                                                                                    
- DISPLAY GROUPS                                                                                     
- ╔════════════════════════════╗                                                                     
- ║ Display group              ║                                                                     
- ║ Add display group… [Enter] ║                                                                     
- ╚════════════════════════════╝                                                                     
-                                                                                                    
- INPUTS                                                                                             
- ╔════════════════════╗  ┌────────────────────────────────┐                                         
- ║ Input              ║  │ USB Keyboard                   │                                         
+ ╔══════════════════════╗  ┌────────────────────────────────┐  ┌────────────────────────────────┐   
+ ║ Display              ║  │ HDMI-A-1                       │  │ DP-1                           │   
+ ║ Add display… [Enter] ║  │ in display group display-grou… │  │ in display group display-grou… │   
+ ╚══════════════════════╝  └────────────────────────────────┘  └────────────────────────────────┘   
+ ┌──────────────────────────┐                                                                       
+ │ eDP-1                    │                                                                       
+ │ in display group console │                                                                       
+ └──────────────────────────┘                                                                       
  Added the route of the display group display-group-1.                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 

@@ -7,7 +7,7 @@ see heads-and-rules/show-a-terminal-on-a-display
 Given
 # the Flow tab lists the inputs below the displays, so the terminal is
 # tall enough to show both
-terminal 100x50
+terminal 100x40
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
@@ -23,7 +23,6 @@ file etc/batch.conf
 font fonts/mono.bdf 8x16
 device display HDMI-A-1 GSM:0x5b88:LEFT0001
 device display DP-1 DEL:0xa0c1:RIGHT0001
-device display DP-2 DEL:0xa0c2:THIRD0001
 device display eDP-1 BOE:0x0a1c:PANEL0001
 device keyboard 046d:c31c USB Keyboard
 
@@ -50,15 +49,15 @@ When
 5. Choose display-group-1.
 6. Press e to revise this route.
 note NEW ROUTE now holds the route's parts, DP-1 and USB Keyboard, and CONFIGURATION leaves the route out until you add it again.
-7. Highlight DP-2.
+7. Highlight HDMI-A-1.
 8. Press Space to pick.
 9. Press a to add route.
 Then
 at the changed route
 check changes wait to be saved
 check draft display DP-1 reaches display-group-1
-check draft display DP-2 reaches display-group-1
+check draft display HDMI-A-1 reaches display-group-1
 check draft input USB Keyboard reaches display-group-1
 check draft display eDP-1 reaches console
 check the screen matches its baseline
-look-for The Flow tab with the route drawn from USB Keyboard to display-group-1, and from display-group-1 to DP-1 and DP-2.
+look-for The Flow tab with the route drawn from USB Keyboard to display-group-1, and from display-group-1 to DP-1 and HDMI-A-1.
