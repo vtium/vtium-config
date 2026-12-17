@@ -551,6 +551,11 @@ pub fn preview_older(vt: u16) -> String {
 /// Why nothing was tried when no vtium with a control socket runs.
 pub const PREVIEW_NO_CONSOLE: &str = "vtium-config does not keep the route. No vtium with a control socket runs to show the live trial.";
 
+/// Why `apply` refuses a live trial whose draft writes a file other than
+/// vtium.conf and the batch file: a live trial installs nothing under
+/// /etc, so the font sets, color schemes and fonts it needs wait for Save.
+pub const PREVIEW_NEEDS_SAVE: &str = "this draft installs font sets, color schemes or fonts, and a live trial installs nothing. Save the draft, then try the route.";
+
 /// Why `apply` refuses a live trial whose draft writes neither vtium.conf
 /// nor the batch file: a running vtium reads nothing else to try.
 pub const PREVIEW_NOTHING: &str = "this draft holds neither vtium.conf nor the batch file. A live trial of a route tries only those two files.";

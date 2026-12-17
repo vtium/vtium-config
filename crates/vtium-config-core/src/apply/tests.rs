@@ -1264,59 +1264,21 @@ fn a_preview_s_draft_names_the_session_it_runs_in() {
 }
 
 /// A preview against a fake console: the draft with the path applied is
-/// staged as the candidate and its new frit is in place when `preview`
-/// comes, and after it vtium.conf is as it was and nothing staged is left.
-/// `ok` keeps the path, and the frit stays, since the route vtium keeps
-/// running draws it; `error reverted` does not, apply says why, and the
-/// frit is gone.
+/// staged as the candidate when `preview` comes, and after it vtium.conf
+/// is as it was and nothing staged is left, whatever key was pressed. `ok`
+/// keeps the path; `error reverted` does not, and apply says why.
 ///
 /// References:
-/// - The UI spec's rules on every screen, rule 4: a confirmed route lasts as long as a confirmed look.
+/// - The UI spec's rules on every screen, rule 4: a confirmed route lasts as long as a confirmed look, in the session, and not installed.
 #[test]
-fn a_kept_preview_leaves_what_it_added_and_one_that_goes_back_takes_it_back() {
+fn a_preview_installs_nothing_and_keeps_the_path_only_on_k() {
     use super::preview::Previewed;
-    use crate::draft::FileEdit;
-    let base = trusted_base("preview");
-    let etc = base.join("etc");
-    let fonts = etc.join("fonts");
-    std::fs::create_dir_all(&fonts).unwrap();
-    let before = "font-size=12\n";
-    std::fs::write(etc.join("vtium.conf"), before).unwrap();
-    let drafts = base.join("drafts");
-    std::fs::create_dir(&drafts).unwrap();
-    let runtime_dir = base.join("runtime");
-    std::fs::DirBuilder::new()
-        .mode(0o700)
-        .create(&runtime_dir)
-        .unwrap();
-    let runtime = Ok(runtime_dir);
+    let (base, plan, targets) = preview_plan("preview", false);
+    let etc = targets.configdir.clone();
+    let before = std::fs::read(etc.join("vtium.conf")).unwrap();
+    let (drafts, runtime) = preview_dirs(&base);
     let short = short_run();
     let run = short.to_path_buf();
-    let targets = Targets {
-        configdir: etc.clone(),
-        frits: Ok(fonts.clone()),
-        vtium: "/bin/true".into(),
-    };
-    let frit = fonts.join("mine.vtfrit");
-    let plan = Plan {
-        after: Default::default(),
-        files: vec![
-            FileEdit {
-                path: frit.clone(),
-                old: None,
-                new: "source=builtin:unifont\n".to_owned(),
-            },
-            FileEdit {
-                path: etc.join("vtium.conf"),
-                old: Some(before.to_owned()),
-                new: "font-size=13\n".to_owned(),
-            },
-        ],
-        removals: Vec::new(),
-        system_fonts: Vec::new(),
-        accepts: Accepts::Nothing,
-        reviewed: None,
-    };
     let vt = 62;
     let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
     let preview = |out: &mut Vec<u8>| {
@@ -1336,14 +1298,13 @@ fn a_kept_preview_leaves_what_it_added_and_one_that_goes_back_takes_it_back() {
         (Console::PreviewRevert, Previewed::Reverted(vt)),
         (Console::PreviewKeep, Previewed::Kept(vt)),
     ] {
-        let fake = fake_console(&run, vt, frit.clone(), console);
+        let fake = fake_console(&run, vt, etc.join("none"), console);
         let mut out = Vec::new();
         let previewed = preview(&mut out);
         let seen = fake.join().unwrap();
         let said = String::from_utf8_lossy(&out);
         assert_eq!(seen.heard, ["preview"], "{said}");
         assert_eq!(seen.staged.as_deref(), Some("font-size=13\n"), "{said}");
-        assert!(seen.added_in_place, "{said}");
         assert_eq!(Previewed::read(&said), Some(ended.clone()), "{said}");
         match ended {
             Previewed::Kept(_) => assert_eq!(previewed, Ok(true), "{said}"),
@@ -1351,13 +1312,120 @@ fn a_kept_preview_leaves_what_it_added_and_one_that_goes_back_takes_it_back() {
         }
         assert_eq!(
             std::fs::read(etc.join("vtium.conf")).unwrap(),
-            before.as_bytes(),
+            before,
             "{said}"
         );
-        assert_eq!(frit.exists(), ended.kept(), "{said}");
         assert!(!folder.exists(), "{said}");
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
+}
+
+/// A live trial installs nothing under /etc, so apply refuses a preview
+/// whose draft installs a font set, before it writes or stages anything
+/// and before it asks a vtium.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: the live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
+#[test]
+fn a_preview_whose_draft_installs_a_font_set_is_refused_before_anything() {
+    let (base, plan, targets) = preview_plan("preview-font-set", true);
+    let etc = targets.configdir.clone();
+    let before = std::fs::read(etc.join("vtium.conf")).unwrap();
+    let (drafts, runtime) = preview_dirs(&base);
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 63;
+    let frit = etc.join("fonts").join("mine.vtfrit");
+    let fake = fake_console(&run, vt, frit.clone(), Console::PreviewRevert);
+    let draft = write_preview_draft(&drafts, &plan, &targets).unwrap();
+    let mut out = Vec::new();
+    let previewed = crate::places::with_run_dir(&run, || {
+        super::install::apply(&draft, &targets, &no_helper(), &runtime, &mut out)
+    });
+    // the fake console hears this test's own line where apply asked it
+    // nothing; where apply asked it, it has closed its socket
+    let poke = rustix::net::socket(
+        rustix::net::AddressFamily::UNIX,
+        rustix::net::SocketType::SEQPACKET,
+        None,
+    )
+    .unwrap();
+    let at =
+        rustix::net::SocketAddrUnix::new(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    if rustix::net::connect(&poke, &at).is_ok() {
+        rustix::net::send(&poke, b"nothing", rustix::net::SendFlags::empty()).unwrap();
+    }
+    let seen = fake.join().unwrap();
+    let said = String::from_utf8_lossy(&out);
+    assert_eq!(
+        previewed,
+        Err(words::PREVIEW_NEEDS_SAVE.to_owned()),
+        "{said}"
+    );
+    assert_eq!(seen.heard, ["nothing"], "apply asked no vtium: {said}");
+    assert!(!seen.added_in_place, "{said}");
+    assert!(seen.staged.is_none(), "{said}");
+    assert!(!frit.exists(), "{said}");
+    assert_eq!(
+        std::fs::read(etc.join("vtium.conf")).unwrap(),
+        before,
+        "{said}"
+    );
+}
+
+/// The trusted base `name` with an installed vtium.conf, `font-size=12`,
+/// and the plan of a preview that changes it to `font-size=13`, and that
+/// adds the font set `mine` where `font_set`, with the targets under it.
+fn preview_plan(name: &str, font_set: bool) -> (Base, Plan, Targets) {
+    use crate::draft::FileEdit;
+    let base = trusted_base(name);
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let before = "font-size=12\n";
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    let mut files = vec![FileEdit {
+        path: etc.join("vtium.conf"),
+        old: Some(before.to_owned()),
+        new: "font-size=13\n".to_owned(),
+    }];
+    if font_set {
+        files.insert(
+            0,
+            FileEdit {
+                path: fonts.join("mine.vtfrit"),
+                old: None,
+                new: "source=builtin:unifont\n".to_owned(),
+            },
+        );
+    }
+    let plan = Plan {
+        after: Default::default(),
+        files,
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+        reviewed: None,
+    };
+    let targets = Targets {
+        configdir: etc,
+        frits: Ok(fonts),
+        vtium: "/bin/true".into(),
+    };
+    (base, plan, targets)
+}
+
+/// The drafts' folder and the runtime folder, under `base`, of a
+/// preview's tests.
+fn preview_dirs(base: &Path) -> (PathBuf, Result<PathBuf, String>) {
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime_dir = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime_dir)
+        .unwrap();
+    (drafts, Ok(runtime_dir))
 }
 
 /// The trial stages, beside the file the draft writes, the installed one
