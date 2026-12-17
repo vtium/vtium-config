@@ -8,7 +8,10 @@
 //!   highlighted item and any open submenu.
 //! - ADR-1403 D11, "The menus": Up and Down move past separators and
 //!   greyed items, Left and Right move between the menus or into and out
-//!   of a submenu, Enter chooses, Esc closes the submenu or the menu.
+//!   of a submenu, Enter chooses.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: Esc
+//!   on a list that a menu opened, such as History, closes the menu with
+//!   it.
 
 use crate::menus::{Line, Submenu, Then};
 
@@ -86,6 +89,27 @@ impl Open {
         }
     }
 
+    /// `which`, open on the item whose submenu is `sub`, with that
+    /// submenu open beside it and its first item that can act
+    /// highlighted. `None` where no item of `lines` opens `sub`.
+    pub fn with_sub(
+        which: Which,
+        lines: &[Line],
+        sub: Submenu,
+        sub_of: &dyn Fn(Submenu) -> Vec<Line>,
+    ) -> Option<Open> {
+        let item = lines
+            .iter()
+            .position(|l| l.choice().is_some_and(|c| c.then == Then::Sub(sub)))?;
+        let mut open = Open {
+            which,
+            highlight: Some(item),
+            sub: None,
+        };
+        open.open_sub(sub, sub_of);
+        Some(open)
+    }
+
     /// Up or Down: moves the highlight of the submenu, where one is open,
     /// or of the menu, to the item before or after that can act.
     pub fn move_by(&mut self, down: bool, lines: &[Line], sub_lines: &[Line]) {
@@ -159,13 +183,12 @@ impl Open {
         }
     }
 
-    /// Esc: closes the submenu, or the menu.
+    /// Esc: closes the menu, and the submenu open beside it with it, so
+    /// nothing a step opened stays open after it. Left closes the
+    /// submenu alone.
     pub fn escape(&mut self) -> Done {
-        if self.sub.take().is_some() {
-            Done::Stay
-        } else {
-            Done::Closed
-        }
+        self.sub = None;
+        Done::Closed
     }
 
     /// A click on the menu's item `i`.

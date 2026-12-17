@@ -104,15 +104,57 @@ fn f10_view_opens_the_menu_bar_on_file_and_f10_layer_menu_closes_it() {
     assert_eq!(app.node(), "fonts");
 }
 
+/// Esc on a list that a menu opened closes the menu with it, so nothing
+/// stays open after the step that needed it; Left closes the list alone.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
 #[test]
-fn esc_layer_menu_closes_the_submenu_first_then_the_menu() {
+fn esc_layer_menu_closes_the_submenu_and_the_menu_together() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
+    for sub in ["o", "h"] {
+        keys(&mut app, &["Alt-F", sub]);
+        assert!(app.node().starts_with("any.menu.file."), "{}", app.node());
+        press(&mut app, Key::ESCAPE);
+        assert_eq!(app.node(), "fonts", "Esc on the list of {sub}");
+    }
     keys(&mut app, &["Alt-F", "o"]);
-    assert_eq!(app.node(), "any.menu.file.open");
-    press(&mut app, Key::ESCAPE);
+    press(&mut app, plain(Code::Left));
     assert_eq!(app.node(), "any.menu.file");
-    press(&mut app, Key::ESCAPE);
-    assert_eq!(app.node(), "fonts");
+}
+
+/// Ctrl+R opens History from a tab, a level and a sheet, with the newest
+/// snapshot highlighted, and File's menu shows the key beside History.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 1.
+#[test]
+fn ctrl_r_view_opens_history_from_every_screen() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    for (before, at) in [
+        (&[][..], "fonts"),
+        (&["Enter"][..], "fonts.font"),
+        (&["Esc", "Alt-P"][..], "any.problems"),
+    ] {
+        keys(&mut app, before);
+        assert_eq!(app.node(), at);
+        press(&mut app, Key::ctrl('r'));
+        assert_eq!(app.node(), "any.menu.file.history", "Ctrl+R on {at}");
+        let screen = text(&app);
+        assert!(
+            screen.contains("History") && screen.contains("Ctrl+R ›"),
+            "{screen}"
+        );
+        let sub = app.nav().menu().and_then(|m| m.sub);
+        assert_eq!(
+            sub.and_then(|s| s.highlight),
+            Some(0),
+            "the newest snapshot"
+        );
+        press(&mut app, Key::ESCAPE);
+        assert_eq!(app.node(), at, "Esc goes back to {at}");
+    }
 }
 
 #[test]
@@ -222,8 +264,9 @@ fn enter_layer_menu_history_opens_the_sheet_of_the_version_chosen() {
         keys(&mut app, &["Alt-F", "h"]);
         assert_eq!(app.node(), "any.menu.file.history");
         let screen = text(&app);
-        // each entry is a time on the hour, and none is greyed
-        assert!(screen.contains("│ 2026-"), "{screen}");
+        // the first entry names the newest snapshot, with its time on the
+        // hour beside it, and none is greyed
+        assert!(screen.contains("│ The newest snapshot  2026-"), "{screen}");
         assert!(!screen.contains(":00 · not built"), "{screen}");
         press(&mut app, plain(Code::Enter));
         assert_eq!(app.node(), "any.history.version", "{}", machine.name());

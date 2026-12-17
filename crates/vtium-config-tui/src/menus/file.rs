@@ -3,7 +3,8 @@
 //! out with "nothing to undo" or "nothing to redo" where there is none.
 //! New…, Show changes and Revert to saved… have no shortcut: no tab's
 //! letter acts on the document. Problems opens the Problems screen, as
-//! Alt+P does from any tab. With nothing changed since the last save,
+//! Alt+P does from any tab, and History opens its list, as Ctrl+R does
+//! from any screen. With nothing changed since the last save,
 //! Show changes and Revert to saved are greyed out with their reasons.
 //!
 //! References:
@@ -89,7 +90,10 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
             crate::revert::OPEN,
         ),
         Line::Choice(Choice {
-            item: Item::new("History").letter('h').submenu(),
+            item: Item::new("History")
+                .letter('h')
+                .shortcut("Ctrl+R")
+                .submenu(),
             then: Then::Sub(Submenu::History),
         }),
         Line::Separator,
@@ -148,7 +152,13 @@ pub fn open(cx: &Context<'_>) -> Vec<Line> {
 
 /// File › History's lines: the versions installed before, newest first,
 /// by the date and time each was replaced, or one greyed line where there
-/// is none.
+/// is none. The first line names the newest snapshot in words, with its
+/// time beside them, so a step names it as "the newest snapshot".
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 3: History marks the newest snapshot in words a step
+///   can name.
 pub fn history(cx: &Context<'_>) -> Vec<Line> {
     let versions = cx.shared.documents.desk().versions().unwrap_or_default();
     if versions.is_empty() {
@@ -164,7 +174,12 @@ pub fn history(cx: &Context<'_>) -> Vec<Line> {
         .iter()
         .enumerate()
         .map(|(i, v)| {
-            let mut choice = Choice::acting(Item::new(when(v.when)), crate::history::PICK);
+            let item = if i == 0 {
+                Item::new(crate::history::words::NEWEST).shortcut(when(v.when))
+            } else {
+                Item::new(when(v.when))
+            };
+            let mut choice = Choice::acting(item, crate::history::PICK);
             choice.then = Then::Act(Action::item(crate::history::PICK, i));
             Line::Choice(choice)
         })

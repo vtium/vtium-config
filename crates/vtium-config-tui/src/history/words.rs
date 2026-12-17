@@ -12,6 +12,10 @@
 /// The one line of History's submenu with no earlier snapshot.
 pub const NONE: &str = "No earlier snapshot";
 
+/// The first line of History's submenu, the snapshot the last save
+/// replaced, with its time beside it. A step names it by these words.
+pub const NEWEST: &str = "The newest snapshot";
+
 /// Why there is none, beside that line.
 pub const NONE_WHY: &str = "no save replaced one yet";
 
