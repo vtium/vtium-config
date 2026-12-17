@@ -309,8 +309,17 @@ impl App {
                 if self.live.using.is_some() {
                     return self.use_key(&key);
                 }
+                let filtered = self.node() == "any.filter";
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
-                self.follow(step)
+                let acts = filtered && matches!(step, Step::Tab(_)) && !moves(&key);
+                let out = self.follow(step);
+                // a key that acts on a line the search found closes the
+                // search, and the tab lists every item again with the
+                // highlight still on that line
+                if acts && self.nav.search().is_some_and(|s| !s.typing()) {
+                    self.nav.close_search();
+                }
+                out
             }
             Event::Mouse(mouse) => {
                 let Some(at) = pressed(&mouse) else {
@@ -1101,3 +1110,23 @@ pub(super) fn tab_of(node: &'static str) -> &'static str {
 
 /// More levels than the interface tree has under a tab.
 pub(super) const TREE_DEPTH: usize = 8;
+
+/// Whether `key` only moves through a list, as the arrows, Home, End and
+/// the page keys do, rather than acting on the line it is on.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
+///   search's filter closes once the person acts on a line it found.
+fn moves(key: &Key) -> bool {
+    matches!(
+        key.code,
+        Code::Up
+            | Code::Down
+            | Code::Left
+            | Code::Right
+            | Code::Home
+            | Code::End
+            | Code::PageUp
+            | Code::PageDown
+    )
+}

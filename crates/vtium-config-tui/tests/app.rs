@@ -123,6 +123,30 @@ fn esc_layer_menu_closes_the_submenu_and_the_menu_together() {
     assert_eq!(app.node(), "any.menu.file");
 }
 
+/// A key that acts on a line the search found closes the search, so the
+/// tab lists every item again; the Fonts tab's own test keeps the
+/// highlight on that line once the search closes. A key that only moves
+/// keeps the filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_key_that_acts_on_a_line_the_search_found_closes_the_search() {
+    let (mut app, fonts, _) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('?'));
+    for c in "Unifont".chars() {
+        press(&mut app, Key::char(c));
+    }
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "any.filter");
+    press(&mut app, plain(Code::Down));
+    assert_eq!(app.node(), "any.filter", "a move keeps the filter");
+    press(&mut app, Key::char(' '));
+    assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
+    assert_eq!(app.node(), "fonts", "Space closes the filter");
+    assert!(app.nav().search().is_none());
+}
+
 /// Ctrl+R opens History from a tab, a level and a sheet, with the newest
 /// snapshot highlighted, and File's menu shows the key beside History.
 ///
