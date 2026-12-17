@@ -106,6 +106,7 @@ The spec pages are the home of these rules (the maintainer, 2026-12-16). The rec
 - ADR-1403 D11, "The live trial is a preview, never a change", and its note of 2026-11-29: Use confirms in vtium's banner, and makes a change (rule 4).
 - ADR-1403 D7, the preview of a tagged path: a confirmed route stays in the running session (rule 4).
 - ADR-1403's key table, `ADR-1403-keys.tsv`: Enter on "Keep this look?" goes, Ctrl+C stops at every state, and Escape on a card reads Back (rules 4, 10 and 11).
+- ADR-1208 D5, a live run that refuses to start while the draft holds changes that are not saved: a live run opens the draft with them, and the top row counts them (rule 1).
 - ADR-1201 D4, its notes of 2026-11-28 and 2026-11-29: Use asks no question of its own, opens no Save, and takes a whole look (rules 4 and 5).
 - ADR-1201 D4, "Giving the console back", and its notes of 2026-11-28 and 2026-11-29: leaving gives nothing back, since vtium runs every trial (rules 4 and 10).
 - ADR-1201 D4, "Finding out what the terminal is": with allow-font-ops off, Use still works, since vtium takes a trial's request with the setting off (rule 4).
