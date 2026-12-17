@@ -1103,15 +1103,16 @@ impl Command<'_, '_> {
     }
 
     /// `scheme add NAME`, `scheme copy NAME NEW`, `scheme rename NAME
-    /// NEW`, `scheme rm NAME` and `scheme set NAME [--color N=#rrggbb]...
-    /// [--foreground #rrggbb] [--background #rrggbb] [--cursor #rrggbb]
-    /// [--selection #rrggbb]`: each makes its change through
-    /// [`crate::schemes::change::Schemes`], the code the Looks tab's `n`,
-    /// `c`, F2, `r` and the scheme's editor run, and says what the Looks
-    /// tab says. `set` sets each color it names in one change, and an
-    /// empty value of `--cursor` or `--selection` leaves that color unset.
-    /// A `set` that changes nothing says the scheme is unchanged and
-    /// writes nothing.
+    /// NEW`, `scheme rm NAME`, `scheme keep NAME` and `scheme set NAME
+    /// [--color N=#rrggbb]... [--foreground #rrggbb] [--background
+    /// #rrggbb] [--cursor #rrggbb] [--selection #rrggbb]`: each makes its
+    /// change through [`crate::schemes::change::Schemes`], the code the
+    /// Looks tab's `n`, `c`, F2, `r` and the scheme's editor run, and says
+    /// what the Looks tab says. `keep` takes back the mark of `rm`, as `r`
+    /// on a marked scheme does. `set` sets each color it names in one
+    /// change, and an empty value of `--cursor` or `--selection` leaves
+    /// that color unset. A `keep` or a `set` that changes nothing says the
+    /// scheme is unchanged and writes nothing.
     ///
     /// References:
     /// - The UI spec's rules on every screen, rule 9
@@ -1151,6 +1152,14 @@ impl Command<'_, '_> {
                     return Err(usage(words::SCHEME_RM_TAKES));
                 };
                 self.scheme_change(&args, None, |s| s.remove(name).map(Some))
+            }
+            "keep" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [name] = args.words.as_slice() else {
+                    return Err(usage(words::SCHEME_KEEP_TAKES));
+                };
+                let unchanged = crate::schemes::words::unchanged(name);
+                self.scheme_change(&args, Some(unchanged), |s| s.kept(name))
             }
             "set" => {
                 let named = [

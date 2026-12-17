@@ -1,8 +1,9 @@
-//! A color scheme's New, Copy, Rename and Remove and the editor's colors,
-//! as the Looks tab's `n`, `c`, F2, `r` and the scheme's editor make them,
-//! and as `vtium-config scheme add`, `copy`, `rename`, `rm` and `set` make
-//! them through the same code. Each is one change of the document, and
-//! each says the same sentence once it is made.
+//! A color scheme's New, Copy, Rename and Remove, the removal taken back,
+//! and the editor's colors, as the Looks tab's `n`, `c`, F2, `r` and the
+//! scheme's editor make them, and as `vtium-config scheme add`, `copy`,
+//! `rename`, `rm`, `keep` and `set` make them through the same code. Each
+//! is one change of the document, and each says the same sentence once it
+//! is made.
 //!
 //! New and Copy add the scheme's text and activate its file in one
 //! change, since vtium draws a palette file only while the batch holds it
@@ -432,10 +433,15 @@ impl<'a> Schemes<'a> {
 
     /// The change that takes back the mark of the scheme `name`, which the
     /// document removes at the next save, and undoes the deactivation
-    /// that went with it; `None` where the document does not remove it.
-    pub fn kept(&self, name: &str) -> Option<Change> {
+    /// that went with it, as `r` on a marked scheme and `scheme keep` make
+    /// it; `None` where the document does not remove the scheme; or why
+    /// not, where no scheme has the name.
+    pub fn kept(&self, name: &str) -> Result<Option<Made>, String> {
+        if self.kind(name).is_none() {
+            return Err(words::no_such_scheme(name));
+        }
         if !self.removed(name) {
-            return None;
+            return Ok(None);
         }
         let path = self.file(name);
         let mut edits = vec![Edit::Scheme {
@@ -445,7 +451,10 @@ impl<'a> Schemes<'a> {
         if self.document.content().active.get(&path) == Some(Batch::Deactivate) {
             edits.push(Edit::Active { path, change: None });
         }
-        Some(Change::new(words::scheme_kept(name), Edit::All(edits)))
+        Ok(Some(Made {
+            change: Change::new(words::scheme_kept(name), Edit::All(edits)),
+            said: words::removal_taken_back(name),
+        }))
     }
 
     /// The change that sets each color of `colors` in the person's own

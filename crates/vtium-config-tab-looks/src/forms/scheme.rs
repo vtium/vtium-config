@@ -32,8 +32,8 @@
 //!
 //! Each change comes from vtium-config-core's
 //! [`vtium_config_core::schemes::change::Schemes`], which `vtium-config
-//! scheme add`, `copy`, `rename` and `rm` run too, and the message line
-//! says the sentence the command says.
+//! scheme add`, `copy`, `rename`, `rm` and `keep` run too, and the
+//! message line says the sentence the command says.
 //!
 //! References:
 //! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every action has a command, and both run the same code.
@@ -44,7 +44,7 @@
 
 use vtium_config_core::names::Typed;
 use vtium_config_core::schemes::change::Schemes;
-use vtium_config_core::ui::{Action, Change as UiChange, Command, Request, Shared};
+use vtium_config_core::ui::{Action, Command, Request, Shared};
 
 use super::{made, pressed, say, words};
 use crate::list::{self, Item, Scheme};
@@ -292,20 +292,17 @@ fn place_after(shared: &Shared, name: &str, old: Option<&str>) -> usize {
 /// `r` on `s`, at `at` in the list: the question before a scheme of the
 /// person's own is removed, the mark taken back where the document
 /// removes it already, or why a built-in or shipped scheme cannot be.
-/// The message of the mark taken back goes before its change, so a change
-/// the document refuses replaces the message with the reason.
+/// The mark is taken back through the change `scheme keep` makes, and its
+/// message goes before the change, so a change the document refuses
+/// replaces the message with the reason.
 fn remove(shared: &Shared, s: &Scheme, at: usize) -> Vec<Command> {
     let name = schemes::name(shared, s);
     match schemes::kind(shared, s) {
-        Kind::Own if schemes::removed(shared, &name) => {
-            let mut out = say(words::scheme_removal_taken_back(&name));
-            out.extend(
-                Schemes::of(shared)
-                    .kept(&name)
-                    .map(|change| Command::Change(UiChange::Document(change))),
-            );
-            out
-        }
+        Kind::Own if schemes::removed(shared, &name) => match Schemes::of(shared).kept(&name) {
+            Ok(Some(made)) => super::made(made),
+            Ok(None) => Vec::new(),
+            Err(why) => say(why),
+        },
         Kind::Own => vec![Command::Request(Request::Ask {
             question: words::remove_scheme_question(&name, &schemes::users(shared, &name)),
             then: Action::item(REMOVE, at),

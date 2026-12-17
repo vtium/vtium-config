@@ -100,11 +100,11 @@ pub const LOOK_RM_TAKES: &str = "look rm requires NAME";
 pub const LOOK_COPY_TAKES: &str = "look copy requires NAME and NEW";
 
 /// `scheme`'s usage error without a subcommand.
-pub const SCHEME_TAKES: &str = "scheme takes add, copy, rename, rm or set";
+pub const SCHEME_TAKES: &str = "scheme takes add, copy, rename, rm, keep or set";
 
 /// `scheme`'s usage error for a subcommand it does not have.
 pub fn scheme_not(sub: &str) -> String {
-    format!("scheme takes add, copy, rename, rm or set, not {sub}")
+    format!("scheme takes add, copy, rename, rm, keep or set, not {sub}")
 }
 
 /// `scheme add`'s usage error.
@@ -118,6 +118,9 @@ pub const SCHEME_RENAME_TAKES: &str = "scheme rename requires NAME and NEW";
 
 /// `scheme rm`'s usage error.
 pub const SCHEME_RM_TAKES: &str = "scheme rm requires NAME";
+
+/// `scheme keep`'s usage error.
+pub const SCHEME_KEEP_TAKES: &str = "scheme keep requires NAME";
 
 /// `scheme set`'s usage error without a scheme's name or a color to set.
 pub const SCHEME_SET_TAKES: &str = "scheme set requires NAME and at least one color to set";

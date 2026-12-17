@@ -140,6 +140,8 @@ scheme.rename	--dry-run	-	-	-	preview changes without saving
 scheme.rename	--install	-	-	-	install the draft after the change
 scheme.rm	--dry-run	-	-	-	preview changes without saving
 scheme.rm	--install	-	-	-	install the draft after the change
+scheme.keep	--dry-run	-	-	-	preview changes without saving
+scheme.keep	--install	-	-	-	install the draft after the change
 scheme.set	--color	N=COLOR	text	-	set the color numbered N, from 0 to 15, to COLOR. Repeat for each color
 scheme.set	--foreground	COLOR	text	-	set the foreground color
 scheme.set	--background	COLOR	text	-	set the background color

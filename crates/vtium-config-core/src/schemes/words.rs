@@ -1,8 +1,9 @@
 //! The words of the color schemes: the refusals the message line and the
 //! install show, the install's own lines, the problems of a draft's color
 //! scheme folder, how many color scheme changes Save's review counts, and
-//! what the Looks tab's New, Copy, Rename, Remove and editor say as
-//! `vtium-config scheme` says it, with the names of their changes.
+//! what the Looks tab's New, Copy, Rename, Remove, the removal taken back
+//! and the editor say as `vtium-config scheme` says it, with the names of
+//! their changes.
 //!
 //! References:
 //! - ADR-1514 D2: each text is a constant, or a function whose arguments
@@ -315,6 +316,12 @@ pub fn renamed(old: &str, new: &str) -> String {
 /// removal.
 pub fn removed(name: &str) -> String {
     format!("Save removes the color scheme {name}.")
+}
+
+/// What the message line and `scheme keep` say once a scheme's mark for
+/// removal is taken back.
+pub fn removal_taken_back(name: &str) -> String {
+    format!("Canceled removal of color scheme {name}. Saving will keep it.")
 }
 
 /// What the message line and `scheme set` say once a scheme's colors

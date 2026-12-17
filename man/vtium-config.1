@@ -1660,7 +1660,7 @@ See also: scheme copy, look set
 .PP
 Remove a color scheme of your own.
 .PP
-Removes your color scheme NAME, in your draft, and deactivates its file. Each look of the draft that has NAME as its color scheme then takes the color scheme of vtium.conf. scheme rm does not remove a color scheme that is built into vtium or ships with vtium. The Looks tab's [r] on a color scheme makes the same change.
+Removes your color scheme NAME, in your draft, and deactivates its file. Each look of the draft that has NAME as its color scheme then takes the color scheme of vtium.conf. scheme rm does not remove a color scheme that is built into vtium or ships with vtium. The Looks tab's [r] on a color scheme makes the same change. Until you install the draft, scheme keep takes the removal back.
 .TP
 \fINAME\fR
 the color scheme's name
@@ -1679,7 +1679,32 @@ vtium\-config scheme rm cold
 .fi
 .RE
 .PP
-See also: scheme add, look set
+See also: scheme keep, scheme add, look set
+.SS "scheme keep"
+\fBvtium\-config\fR \fBscheme\fR \fBkeep\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Take back the removal of a color scheme of your own.
+.PP
+Takes back the removal of your color scheme NAME that scheme rm made in your draft, and its deactivation. The draft keeps the color scheme. The looks that scheme rm moved to the color scheme of vtium.conf stay there. When nothing removes NAME, scheme keep says that the color scheme is unchanged, and writes nothing. The Looks tab's [r] on a color scheme that Save removes makes the same change.
+.TP
+\fINAME\fR
+the color scheme's name
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config scheme keep cold
+.fi
+.RE
+.PP
+See also: scheme rm, look set
 .SS "scheme set"
 \fBvtium\-config\fR \fBscheme\fR \fBset\fR \fINAME\fR [\fB\-\-color\fR \fIN=COLOR\fR] [\fB\-\-foreground\fR \fICOLOR\fR] [\fB\-\-background\fR \fICOLOR\fR] [\fB\-\-cursor\fR \fICOLOR\fR] [\fB\-\-selection\fR \fICOLOR\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP

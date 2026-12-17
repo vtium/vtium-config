@@ -331,11 +331,6 @@ pub fn remove_scheme_question(name: &str, users: &[Option<String>]) -> String {
     }
 }
 
-/// What the message line says after Remove takes a mark back.
-pub fn scheme_removal_taken_back(name: &str) -> String {
-    format!("Canceled removal of color scheme {name}. Saving will keep it.")
-}
-
 /// The naming pane's title while a new color scheme is named.
 pub const NEW_SCHEME_TITLE: &str = "New color scheme";
 

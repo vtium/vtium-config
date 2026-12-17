@@ -927,6 +927,11 @@ mod tests {
         ),
         ("scheme rm NAME", "scheme rm mine --install", "scheme.rm"),
         (
+            "scheme keep NAME",
+            "scheme keep mine --dry-run",
+            "scheme.keep",
+        ),
+        (
             "scheme set NAME [--color N=COLOR]... [--foreground COLOR] [--background COLOR] [--cursor COLOR] [--selection COLOR]",
             "scheme set mine --color 1=#ff5555 --foreground #ffffff --background #000000 --cursor '' --selection #333333",
             "scheme.set",

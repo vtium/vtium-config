@@ -613,3 +613,41 @@ fn flow_diff_and_flow_json_count_the_draft_s_color_schemes() {
     let lost = f.ok(&["revert", "--dry-run"]).out;
     assert!(lost.contains(", and 3 color scheme changes"), "{lost}");
 }
+
+/// `scheme keep` takes back the mark that `scheme rm` puts on a scheme of
+/// the person's own, with the change and the sentence of `r` on a marked
+/// scheme in the Looks tab. On a scheme with no mark it writes nothing, and
+/// it refuses a name that no scheme has.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every action has a command, and both run the same code.
+#[test]
+fn scheme_keep_takes_back_the_mark_of_scheme_rm() {
+    let f = fixture("keep", true);
+    f.desk();
+    let removed = f.ok(&["scheme", "rm", "old"]);
+    assert!(removed.out.contains(&sw::removed("old")), "{}", removed.out);
+    assert_eq!(f.held(), ["old.removed"]);
+    let kept = f.ok(&["scheme", "keep", "old"]);
+    assert!(
+        kept.out.contains(&sw::removal_taken_back("old")),
+        "{}",
+        kept.out
+    );
+    assert_eq!(f.held(), Vec::<String>::new());
+    assert!(
+        !f.read("home/config/vtium/drafts/desk.batch")
+            .unwrap_or_default()
+            .contains("old.palette"),
+        "the deactivation goes with the mark"
+    );
+    let again = f.ok(&["scheme", "keep", "old"]);
+    assert!(again.out.contains(&sw::unchanged("old")), "{}", again.out);
+    let none = f.run(&["scheme", "keep", "nosuch"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(
+        none.err.contains(&sw::no_such_scheme("nosuch")),
+        "{}",
+        none.err
+    );
+}
