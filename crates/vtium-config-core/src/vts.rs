@@ -638,6 +638,7 @@ fn needs_restart(reload: Option<&Reload>) -> bool {
             | Answer::NoTrial
             | Answer::NoSupervisor
             | Answer::Reverted
+            | Answer::TimedOut
             | Answer::Other(_) => false,
         },
     }

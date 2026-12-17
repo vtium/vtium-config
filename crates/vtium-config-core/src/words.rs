@@ -845,7 +845,8 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
         | Answer::CandidateInvalid
         | Answer::NoTrial
         | Answer::NoSupervisor
-        | Answer::Reverted => trial_said(vt, answer),
+        | Answer::Reverted
+        | Answer::TimedOut => trial_said(vt, answer),
         Answer::NotApplied(Reason::Other(_)) | Answer::Other(_) => {
             format!("vtium on VT {vt} answered the request to reload: {answer}")
         }
@@ -863,7 +864,7 @@ pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
         Answer::Kept => format!(
             "vtium kept the new configuration on VT {vt}. Someone pressed [k] at the console."
         ),
-        Answer::Reverted => format!(
+        Answer::Reverted | Answer::TimedOut => format!(
             "vtium restored the previous configuration on VT {vt}. Someone pressed a key other than [k], or the confirmation timed out."
         ),
         Answer::NoCandidate => format!(
