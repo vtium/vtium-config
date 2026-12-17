@@ -787,7 +787,7 @@ fn f1_opens_the_facts_the_pane_cut_and_find_lists_every_font() {
         let Some(text) = tab.full_text(&shared) else {
             panic!("{machine}: no full text at 80 columns");
         };
-        assert!(text.contains("folder  /usr/"), "{machine}: {text}");
+        assert!(text.contains("folder   /usr/"), "{machine}: {text}");
         assert!(!text.contains('…'), "{machine}: {text}");
     }
 }

@@ -287,3 +287,31 @@ fn a_title_and_a_list_on_the_screens_beside_the_cards_are_no_fields() {
         }
     }
 }
+
+#[test]
+fn each_label_of_the_facts_beside_a_list_stands_two_spaces_from_its_value() {
+    for size in SIZES {
+        // a font file's facts beside the Fonts list, whose longest
+        // labels are "used by" and "repeats"
+        let screen = played(
+            "Alt+N\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\n",
+            size,
+        );
+        reads(&screen, vtium_config_tab_fonts::words::USED_BY, "no look");
+        assert!(
+            label::field(&screen, vtium_config_tab_fonts::words::DUPLICATE)
+                .is_ok_and(|v| v.starts_with("a package")),
+            "{:?}",
+            label::fields(&screen)
+        );
+        // a shader's facts beside the Effects list
+        let screen = played("Alt+E\nClick \"glow.vtshad…\"\n", size);
+        reads(&screen, vtium_config_tab_effects::words::USED_BY, "no look");
+        reads(&screen, vtium_config_tab_effects::words::LICENSE, "MIT");
+        reads(
+            &screen,
+            vtium_config_tab_effects::words::DIALECT,
+            "vtium's own format",
+        );
+    }
+}

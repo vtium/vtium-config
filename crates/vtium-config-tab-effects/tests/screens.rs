@@ -618,8 +618,8 @@ fn an_animated_shader_s_facts_say_what_it_reads() {
             "*",
             &[
                 "Shader trail.vtshader",
-                "motion  reads its previous frame",
-                "animated: redraws the screen at each",
+                "motion   reads its previous frame",
+                "animated: redraws the screen at",
             ],
         )],
         |tab, shared, _, w, h| {
