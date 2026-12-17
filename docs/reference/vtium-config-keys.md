@@ -59,6 +59,7 @@ flowchart LR
     any_question_window_ops["any.question.window-ops"]
     any_question_quit["any.question.quit"]
     any_question_anyway["any.question.anyway"]
+    any_question_anyway_problems["any.question.anyway.problems"]
     any_use["any.use"]
     any_too_small["any.too-small"]
     any_about["any.about"]
@@ -132,6 +133,7 @@ flowchart LR
     any --> any_question_window_ops
     any --> any_question_quit
     any --> any_question_anyway
+    any_question_anyway --> any_question_anyway_problems
     any --> any_use
     any --> any_too_small
     any --> any_about
@@ -1846,7 +1848,7 @@ The one question before Save saves a configuration that the check finds problems
 
 **Open it:** Ctrl-S on any.save where vtium check-config refuses the file, or the editor of any.editor exits and the check finds problems.
 
-**Leave it:** P opens any.problems under the question, and Esc there asks the question again; e goes to any.editor, which checks the file again; y saves anyway, through any.save.restart where Save asks it; Esc goes back without saving, and Ctrl-C quits at once; every other key does nothing.
+**Leave it:** P opens any.question.anyway.problems under the question, and Esc there asks the question again; e goes to any.editor, which checks the file again; y saves anyway, through any.save.restart where Save asks it; Esc goes back without saving, and Ctrl-C quits at once; every other key does nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1860,6 +1862,31 @@ The one question before Save saves a configuration that the check finds problems
 | Shift-Tab | - | Unavailable until you answer or cancel the prompt. |
 | any other key | - | Unavailable until you answer or cancel the prompt. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
+
+## `any.question.anyway.problems`
+
+The Problems list that [p] opens under Save anyway's question: every problem the check finds, as the Problems screen lists them, with the question on the message row.
+
+**Open it:** P on any.question.anyway.
+
+**Leave it:** Esc asks the question again; [f], Enter or a click on a problem plays its fix.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| f | Fix | Plays the problem's fix from the fixes table. The fix is a macro that goes to the problem's place. Where vtium-config can resolve the problem itself, the fix also makes the change, as one change. Undo takes that change back, and Save makes it real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. |
+| Enter, Click on a problem | - | Plays the problem's fix, as [f] does. |
+| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Esc | Back | Goes back to the question Save anyway, with its count, as it was before [p] opened the list. |
+| Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
+| Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.use`
 

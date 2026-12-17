@@ -335,6 +335,7 @@ f.layer.font-set	f	layer:font-set	Plays the fix of the problem that the font set
 f.layer.settings-section	f	layer:settings-section	Plays the fix of the problem that the highlighted key's row shows. The fix comes from the same fixes table as the Problems screen. The fix goes to the key and says what to do there. Shows only while the key has a value that vtium cannot take.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix		-
 enter.layer.problems	Enter, Click on a problem	layer:problems	Plays the problem's fix, as [f] does.	supported		ADR-1403 D11	#479	-		-
 esc.layer.problems	Esc	layer:problems	Closes the screen.	supported		ADR-1403 D11	#479	Close		-
+esc.layer.problems.anyway	Esc	layer:problems	Goes back to the question Save anyway, with its count, as it was before [p] opened the list.	supported	the Problems list that [p] opens under the question before a save of a configuration with problems	ADR-1403 D8, D11		Back		-
 click-row.layer.settings-section	Click on a row of a list	layer:settings-section	Highlights the key. A click on the highlighted key acts as [Enter] does.	supported		ADR-1403 D11	#479	-		-
 char.layer.new	any letter	layer:new	On the name, types the character. On a starting point, does nothing.	supported		ADR-1403 D11	#479	type		-
 backspace.layer.new	Backspace	layer:new	On the name, deletes the character before the cursor. On a starting point, does nothing.	supported		ADR-1403 D11	#479	-		-
