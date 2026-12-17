@@ -93,7 +93,7 @@ fn plan_writes_the_cases_it_names_on_the_root_it_is_given() {
         "fonts/check-what-activating-a-font-file-would-do",
     ]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("41 plans"), "{}", text(&out));
+    assert!(text(&out).contains("2 plans"), "{}", text(&out));
     let tsv = std::fs::read_to_string(
         out_dir.join("fonts/check-what-activating-a-font-file-would-do/plan.tsv"),
     )
