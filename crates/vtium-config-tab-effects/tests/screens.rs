@@ -628,3 +628,55 @@ fn an_animated_shader_s_facts_say_what_it_reads() {
         },
     );
 }
+
+/// A filter's settings that do not fit beside its name go on under the
+/// settings, never under the name; and the line under the picture, here
+/// the one for a terminal that cannot display images, ends with its last
+/// word at 80 columns as at 100.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
+///   its column, and a message never ends in an ellipsis.
+#[test]
+fn a_filter_s_settings_and_the_picture_s_line_wrap_inside_their_columns() {
+    let caption = vtium_config_core::preview::words::EFFECT_NO_PICTURES;
+    for (w, h) in SIZES {
+        let mut shared = vtium_config_core::fixture::padnoir::shared();
+        shared.pictures.line = Some(vtium_config_core::ui::Message {
+            line: caption.to_owned(),
+            more: None,
+        });
+        let mut tab = Effects::new(false);
+        highlight(&mut tab, &shared, "amber", w, h);
+        let rows = rows_of(&screen(&tab, &shared, w, h, false));
+        let all = rows.join("\n");
+        // the column, in cells, where `text` starts in `row`
+        let column = |row: &str, text: &str| row.find(text).map(|b| row[..b].chars().count());
+        // the settings' column starts where tint's settings start
+        let (at, tint) = rows
+            .iter()
+            .enumerate()
+            .find_map(|(y, r)| column(r, "tint       color").map(|x| (y, x)))
+            .unwrap_or_else(|| panic!("no tint at {w}×{h}\n{all}"));
+        if !rows[at].contains("floor 0") {
+            let next = rows.get(at + 1).map_or("", String::as_str);
+            assert_eq!(
+                column(next, "floor 0"),
+                Some(tint + "tint       ".len()),
+                "tint's settings at {w}×{h} wrap under the name\n{all}"
+            );
+        }
+        // the rows under the picture's frame hold the line whole
+        let bottom = rows
+            .iter()
+            .position(|r| r.contains('└'))
+            .unwrap_or_else(|| panic!("no picture at {w}×{h}\n{all}"));
+        let under: Vec<&str> = rows
+            .iter()
+            .skip(bottom + 1)
+            .map(|r| r.split_once('│').map_or("", |(_, c)| c.trim()))
+            .take_while(|r| !r.is_empty())
+            .collect();
+        assert_eq!(under.join(" "), caption, "at {w}×{h}\n{all}");
+    }
+}
