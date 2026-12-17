@@ -26,9 +26,9 @@
 //! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
 //! - ADR-1403 D5: a look's keys sit over the top level's, so a look that sets no `palette` draws the top level's.
 
-use vtium_config_core::fontuse::checked::answered;
-use vtium_config_core::fontuse::{Font, State};
-use vtium_config_core::ui::{Message, Shared};
+use crate::fontuse::checked::answered;
+use crate::fontuse::{Font, State};
+use crate::ui::{Message, Shared};
 
 use super::words;
 
@@ -77,7 +77,7 @@ pub fn judge(shared: &Shared, look: &str, set: &str) -> Guard {
 /// The color scheme the look `look` draws in the configuration `text`:
 /// its own `palette`, else the top level's, which a look's keys sit over.
 fn palette(text: &str, look: &str) -> Option<String> {
-    vtium_config_core::look::looks(text)
+    crate::look::looks(text)
         .into_iter()
         .find(|l| l.name == look)
         .and_then(|l| l.palette)

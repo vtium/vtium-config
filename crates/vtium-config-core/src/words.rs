@@ -1,9 +1,9 @@
 //! What the files at vtium-config-core's root say: the command line's
 //! error lines, the drafts and their install, the start of vtium on its
 //! VTs, `vtium-config flow`, the font files `fonts --files` lists, the
-//! font helper's failures, `use-frit`, `library`, the options in the
-//! usage and `--help about`, and what a proportional font looks like in
-//! the console's grid. The TUI shows many of them too. The words of
+//! font helper's failures, the font set directory, `library`, the options
+//! in the usage and `--help about`, and what a proportional font looks
+//! like in the console's grid. The TUI shows many of them too. The words of
 //! `--help`, `apply`, the flow's commands and the font commands are in
 //! the words.rs of help/, apply/, flowcli/ and commands/.
 //!
@@ -355,7 +355,7 @@ pub fn bitmaps(sizes: &str) -> String {
     format!("bitmap {sizes}")
 }
 
-// switch.rs: `use-frit` and the font set directory
+// switch.rs: the font set directory
 
 /// Why vtium-config cannot find the font sets: vtium.conf at `file` sets
 /// `key` to `value`, which is not an absolute path.
@@ -384,39 +384,6 @@ pub fn in_catalog(name: &str, path: impl Display) -> String {
     format!(
         "vtium's catalog already has a font set named {name}, installed as {path}. Give your font set a different name."
     )
-}
-
-/// `use-frit`'s usage error.
-pub const USE_FRIT_TAKES_ONE: &str = "use-frit requires one font set name";
-
-/// Why `use-frit` finds no font set named `name`: the `folder` the font
-/// sets are in, and the `built_in` fonts.
-pub fn no_font_set_here(name: &str, folder: impl Display, built_in: &[&str]) -> String {
-    let built_in = built_in.join(" and ");
-    format!(
-        "there is no font set named {name}. The font sets are in {folder}, and the built-in fonts are {built_in}"
-    )
-}
-
-/// Why `use-frit` cannot run outside a vtium console.
-pub fn use_frit_needs_console(e: impl Display) -> String {
-    format!("use-frit must run in a vtium console: /dev/tty: {e}")
-}
-
-/// `use-frit`'s line when this terminal is not a vtium console: the
-/// status, the font set and why, separated by tabs.
-pub fn use_frit_not_a_console(name: &str) -> String {
-    format!("failed\t{name}\tuse-frit sent nothing, because this terminal is not a vtium console")
-}
-
-/// `use-frit`'s line when the console kept its font `kept`.
-pub fn use_frit_kept(name: &str, kept: impl Display) -> String {
-    format!("failed\t{name}\tthe console kept font {kept}. The console's log says why")
-}
-
-/// `use-frit`'s line when the console does not reply.
-pub fn use_frit_no_reply(name: &str) -> String {
-    format!("failed\t{name}\tno reply: allow-font-ops is off in this console")
 }
 
 // store.rs: where the drafts are kept

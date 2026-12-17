@@ -32,6 +32,7 @@ pub mod set_read;
 pub mod words;
 
 use ratatui_core::layout::Position;
+use vtium_config_core::document::Made;
 use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Message, Shared};
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
@@ -91,6 +92,19 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
     };
     tab.offset = view::settled_offset(tab, shared, tab.seen.get());
     Some(out)
+}
+
+/// A change that vtium-config-core made, with the message line saying
+/// what changed. The message goes before the change, so a change the
+/// document refuses replaces the message with the reason.
+pub fn made(made: Made) -> Vec<Command> {
+    vec![
+        Command::Change(UiChange::Say(Message {
+            line: made.said,
+            more: None,
+        })),
+        Command::Change(UiChange::Document(made.change)),
+    ]
 }
 
 /// A line on the message line.

@@ -47,11 +47,6 @@ pub const NEW_NOT_SAVED: &str = "new, not saved";
 /// A color scheme of the person's own whose colors the document changes.
 pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
 
-/// Where in a palette file the strict reader stops, and why.
-pub fn on_line(line: usize, why: &str) -> String {
-    format!("line {line}: {why}")
-}
-
 /// The label of the card's line that names the look.
 pub const LINE_NAME: &str = "Name";
 
@@ -254,13 +249,7 @@ pub fn does_not_read(name: &str) -> String {
     format!("{name}, does not read")
 }
 
-/// The name of the change that sets or unsets a look's key.
-pub fn change_name(key: &str, value: Option<&str>, look: &str) -> String {
-    match value {
-        Some(v) => format!("{key} = {v} in {look}"),
-        None => format!("{key} from vtium.conf in {look}"),
-    }
-}
+pub use vtium_config_core::look::words::change_name;
 
 /// The name of the change that renames a look.
 pub fn renamed(old: &str, new: &str) -> String {

@@ -1,0 +1,86 @@
+kind how-do-i
+title How do I give a look a color scheme?
+intro A look's card names the look's color scheme, which sets the 16 colors, the foreground and the background. Set Color scheme to a scheme built into vtium or to a scheme of your own.
+intro To make a scheme of your own, copy a scheme with c, open the copy with e, and change its colors in the scheme's editor. Each change waits to be saved.
+intro On the command line, `vtium-config look set NAME --palette SCHEME` sets the scheme, and `vtium-config scheme` makes and changes a scheme of your own.
+see looks/create-a-new-look
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look plain]
+    font-name = mono
+    [look big]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Run `vtium-config scheme copy nord mine`.
+Then
+at the copy from the command line
+check command exited 0
+check said shows "The color scheme mine is a copy of nord."
+
+When
+2. Run `vtium-config scheme set mine --color 1=#ff5555`.
+Then
+at a color from the command line
+check command exited 0
+check said shows "The color scheme mine is changed."
+
+When
+3. Run `vtium-config look set big --palette mine`.
+Then
+at the scheme from the command line
+check command exited 0
+check draft look big palette mine
+
+When
+4. Go to the Looks tab.
+5. Highlight legacy.
+6. Press c.
+note vtium-config offers a name that no color scheme has. Type another name, or press Enter to keep it.
+Then
+at the copy's name
+check field "Name" shows "legacy-copy"
+
+When
+7. Type warm.
+8. Press Enter.
+Then
+at the copy
+check screen shows "The color scheme warm is a copy of legacy."
+
+When
+9. Press e.
+10. Press Down.
+11. Press Enter.
+12. Press Down.
+13. Press Enter.
+note The editor opens on the copy's colors. Enter on red opens its choices, and Enter keeps the color under the highlight, green, as the new red.
+Then
+at a color in the editor
+check screen shows "The color scheme warm is changed."
+check changes wait to be saved
+
+When
+14. Press Esc.
+15. Choose plain.
+16. Set Color scheme to warm.
+Then
+at the look's color scheme
+check field "Color scheme" shows "warm"
+check draft look plain palette warm
+check changes wait to be saved
+check the screen matches its baseline

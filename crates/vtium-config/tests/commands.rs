@@ -1048,7 +1048,6 @@ fn a_font_frits_that_is_no_absolute_path_fails_every_frits_command() {
             &["remove-frit", "tiny"],
             &["fonts"],
             &["preview", "tiny"],
-            &["use-frit", "tiny"],
         ] {
             let ran = f.run_bare(&cwd, args);
             assert_eq!(ran.status, 1, "{name} {args:?}: {}{}", ran.out, ran.err);

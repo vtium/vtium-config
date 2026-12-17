@@ -249,7 +249,12 @@ impl OnDisk {
         Ok(Installed {
             text: session.installed()?,
             frits,
-            schemes: crate::schemes::installed(&session.schemes_dir()),
+            // a configuration directory that names no palette folder does
+            // not exist, so nothing is installed there
+            schemes: session
+                .schemes_dir()
+                .map(|dir| crate::schemes::installed(&dir))
+                .unwrap_or_default(),
         })
     }
 }

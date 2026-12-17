@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 1 to 24 of 47  [PgUp] [PgDn]                                 
+ Help                │ Commands  lines 1 to 24 of 48  [PgUp] [PgDn]                                 
                      │                                                                              
   Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config  
   Effects            │ COMMAND.                                                                     
@@ -21,7 +21,7 @@
                      │   display-group  add, change or delete a display group                       
                      │   route          add, change, remove or try a route                          
                      │   label          give a display or an input device a label                   
-                     │   look           add, change or delete a look                                
+                     │   look           add, change, delete or use a look                           
                      │ Drafts and snapshots:                                                        
                      │   draft          list, create, switch between, rename, or delete drafts      
                      │   history        list snapshots of vtium.conf from previous installations    
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 1 to 24 of 47  [PgUp] [PgDn]                                 
+ Help                │ Commands  lines 1 to 24 of 48  [PgUp] [PgDn]                                 
                      │                                                                              
   Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config  
   Effects            │ COMMAND.                                                                     
@@ -135,7 +135,7 @@
                      │   display-group  add, change or delete a display group                       
                      │   route          add, change, remove or try a route                          
                      │   label          give a display or an input device a label                   
-                     │   look           add, change or delete a look                                
+                     │   look           add, change, delete or use a look                           
                      │ Drafts and snapshots:                                                        
                      │   draft          list, create, switch between, rename, or delete drafts      
                      │   history        list snapshots of vtium.conf from previous installations    

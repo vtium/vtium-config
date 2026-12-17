@@ -27,8 +27,10 @@
 //!   root, so the stand-in for sudo refuses, and the tests' stand-in for
 //!   `vtium check-config` checks each draft.
 //! - A command runs the real binary at the person's shell, on the same
-//!   machine, once vtium-config has quit. The runner keeps what it printed
-//!   and its exit status.
+//!   machine, once vtium-config has quit, with the console's pty as its
+//!   controlling terminal, so `look use` asks the stand-in console for its
+//!   trial as `u` does. The runner keeps what it printed and its exit
+//!   status.
 //! - A step that plays a macro by its name is the macro's own lines in the
 //!   plan, which the runner plays as it plays any macro line.
 //! - A restart of vtium is the stand-in console's restart, which reads
@@ -1353,9 +1355,7 @@ impl Run<'_> {
                 };
                 let words: Vec<&str> = words.iter().map(String::as_str).collect();
                 let out = self
-                    .m
-                    .binary(&words)
-                    .stdin(Stdio::null())
+                    .at_shell(&words)
                     .output()
                     .map_err(|e| format!("`{command}`: {e}"))?;
                 self.said.push_str(&String::from_utf8_lossy(&out.stdout));
@@ -1380,6 +1380,36 @@ impl Run<'_> {
         }
         self.pty.drained();
         Ok(())
+    }
+
+    /// vtium-config with `words`, as the person's shell runs it on the
+    /// console: the console's pty is its controlling terminal, the
+    /// `/dev/tty` that Use writes its request to and reads vtium's answers
+    /// from, as `u` does in the TUI. Standard input reads nothing, so a
+    /// command that asks a question at a terminal asks none, as before.
+    fn at_shell(&self, words: &[&str]) -> Command {
+        let c = self.m.binary(words);
+        let mut s = Command::new("setsid");
+        s.current_dir(&self.m.system);
+        s.env_clear();
+        for (k, v) in c.get_envs() {
+            if let Some(v) = v {
+                s.env(k, v);
+            }
+        }
+        // setsid takes the controlling terminal from standard input, the
+        // pty, and the shell then reads standard input from nothing
+        s.arg("--ctty")
+            .arg("sh")
+            .arg("-c")
+            .arg("exec \"$@\" < /dev/null")
+            .arg("sh")
+            .arg(c.get_program())
+            .args(c.get_args())
+            .stdin(Stdio::from(
+                self.pty.slave.as_fd().try_clone_to_owned().expect("dup"),
+            ));
+        s
     }
 
     /// A program on the console asks for a grid of `cols` by `rows`: it
@@ -1428,9 +1458,7 @@ impl Run<'_> {
                 let words = shell_words(command)?;
                 let words: Vec<&str> = words.iter().skip(1).map(String::as_str).collect();
                 let child = self
-                    .m
-                    .binary(&words)
-                    .stdin(Stdio::null())
+                    .at_shell(&words)
                     .stdout(Stdio::piped())
                     .stderr(Stdio::piped())
                     .spawn()

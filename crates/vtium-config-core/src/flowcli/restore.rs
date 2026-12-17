@@ -152,7 +152,7 @@ impl Command<'_, '_> {
         let _ = write!(
             self.out,
             "{}",
-            crate::drafts::diff(&shown, &installed, &format!("{shown} (after)"), text)
+            crate::drafts::diff(&shown, &installed, &words::after(&shown), text)
         );
         Ok(())
     }

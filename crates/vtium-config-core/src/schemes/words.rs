@@ -1,6 +1,9 @@
 //! The words of the color schemes: the refusals the message line and the
 //! install show, the install's own lines, the problems of a draft's color
-//! scheme folder, and how many color scheme changes Save's review counts.
+//! scheme folder, how many color scheme changes Save's review counts, and
+//! what the Looks tab's New, Copy, Rename, Remove, the removal taken back
+//! and the editor say as `vtium-config scheme` says it, with the names of
+//! their changes.
 //!
 //! References:
 //! - ADR-1514 D2: each text is a constant, or a function whose arguments
@@ -86,6 +89,22 @@ pub fn no_folder_above(above: &dyn std::fmt::Display, path: &dyn std::fmt::Displ
     )
 }
 
+/// Why vtium-config cannot name the color scheme folder of `dir`, the
+/// folder of vtium.conf that `--configdir` names, which exists: the
+/// system cannot resolve its path, for `why`.
+pub fn unresolved_configdir(dir: &dyn std::fmt::Display, why: &dyn std::fmt::Display) -> String {
+    format!("vtium-config cannot resolve {dir}, the folder of vtium.conf: {why}")
+}
+
+/// Why vtium-config cannot name the color scheme folder of `dir`, the
+/// folder of vtium.conf that `--configdir` names, which does not exist
+/// and whose path holds `..`.
+pub fn dotted_configdir(dir: &dyn std::fmt::Display) -> String {
+    format!(
+        "The folder of vtium.conf, {dir}, does not exist, and its path holds \"..\". So vtium-config cannot tell which folder its color schemes go in. Name the folder without \"..\", or create it first."
+    )
+}
+
 /// The error of a color scheme path with no file name, after the path.
 pub const NO_FILE_NAME: &str = "no file name";
 
@@ -135,4 +154,200 @@ pub const NOT_A_CHANGE: &str = "this file is not a color scheme change. A draft'
 /// A draft's color scheme folder that both adds and removes a scheme.
 pub fn adds_and_removes(dir: &dyn std::fmt::Display, scheme: &str) -> String {
     format!("{dir}: the folder both adds and removes the color scheme {scheme}")
+}
+
+/// The name of each of the sixteen colors, by its number, as programs
+/// ask for it with the SGR codes 30 to 37 and 90 to 97. Code and tests
+/// reach a name through [`name`].
+const NAMES: [&str; 16] = [
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "white",
+    "bright black",
+    "bright red",
+    "bright green",
+    "bright yellow",
+    "bright blue",
+    "bright magenta",
+    "bright cyan",
+    "bright white",
+];
+
+/// The name of the color numbered `n`, `color N` past the sixteen.
+pub fn name(n: u8) -> String {
+    NAMES
+        .get(usize::from(n))
+        .map_or_else(|| format!("color {n}"), |s| (*s).to_owned())
+}
+
+/// The label of the scheme's foreground color, past the sixteen.
+pub const FOREGROUND: &str = "Foreground";
+
+/// The label of the scheme's background color.
+pub const BACKGROUND: &str = "Background";
+
+/// The label of the scheme's cursor color.
+pub const CURSOR: &str = "Cursor";
+
+/// The label of the scheme's selection color.
+pub const SELECTION: &str = "Selection";
+
+/// What a color is called in the names of changes and on the message
+/// line: `red` for color 1, `foreground`, `cursor`, `selection`.
+pub fn what(label: &str) -> String {
+    label.to_lowercase()
+}
+
+/// Where in a palette file the strict reader stops, and why.
+pub fn on_line(line: usize, why: &str) -> String {
+    format!("line {line}: {why}")
+}
+
+/// The name of the change that sets the scheme `scheme`'s color `what`
+/// to `hex`.
+pub fn color_set(scheme: &str, what: &str, hex: &str) -> String {
+    format!("set {scheme}'s {what} color to {hex}")
+}
+
+/// The name of the change that leaves the scheme `scheme`'s color `what`
+/// unset.
+pub fn color_unset(scheme: &str, what: &str) -> String {
+    format!("unset {scheme}'s {what} color")
+}
+
+/// The name of the change that sets several colors of the scheme
+/// `scheme` at once, as `scheme set` does.
+pub fn colors_set(scheme: &str) -> String {
+    format!("change the colors of the color scheme {scheme}")
+}
+
+/// The first line of a scheme that the editor writes where its text has
+/// no comment at its head.
+pub fn edited_comment(scheme: &str) -> String {
+    format!("{scheme}: a color scheme edited with vtium-config")
+}
+
+/// The comment on the first line of a scheme New or Copy writes.
+pub fn made_from(name: &str, from: &str) -> String {
+    format!("{name}: made by vtium-config from the colors of {from}")
+}
+
+/// Why a typed name cannot name a new scheme.
+pub fn scheme_taken(name: &str) -> String {
+    format!("A color scheme named {name} exists already. Type another name.")
+}
+
+/// Why a scheme of the person's own whose file is not text cannot be
+/// renamed.
+pub fn not_text(name: &str) -> String {
+    format!("You cannot rename {name}: {name}.palette is not text.")
+}
+
+/// Why a scheme cannot be copied, renamed, removed or changed: no scheme
+/// has the name `name`.
+pub fn no_such_scheme(name: &str) -> String {
+    format!("The configuration has no color scheme {name}.")
+}
+
+/// Why a scheme cannot be copied or changed: vtium cannot read it.
+pub fn unreadable_scheme(name: &str) -> String {
+    format!("vtium cannot read the color scheme {name}. vtium-config check shows why.")
+}
+
+/// Why a built-in scheme cannot be renamed, removed or changed in place.
+pub fn built_in_not_changed(name: &str) -> String {
+    format!("You cannot change {name}, which is built into vtium. Copy it to make your own.")
+}
+
+/// Why a scheme that ships with vtium cannot be renamed, removed or
+/// changed in place.
+pub fn shipped_not_changed(name: &str) -> String {
+    format!("You cannot change {name}, which ships with vtium. Copy it to make your own.")
+}
+
+/// Why a scheme that the next save removes cannot be renamed, removed or
+/// changed.
+pub fn removed_not_changed(name: &str) -> String {
+    format!("You cannot change {name}: Save removes the color scheme.")
+}
+
+/// Why a color of a scheme cannot be left unset: only the cursor and the
+/// selection can.
+pub fn cannot_unset(what: &str) -> String {
+    format!(
+        "A color scheme always sets its {what} color. Only the cursor and the selection colors can be unset."
+    )
+}
+
+/// The name of the change that makes a color scheme, which Undo and
+/// History show.
+pub fn scheme_made(name: &str) -> String {
+    format!("make the color scheme {name}")
+}
+
+/// The name of the change that copies a color scheme.
+pub fn scheme_copied(from: &str, name: &str) -> String {
+    format!("copy the color scheme {from} as {name}")
+}
+
+/// The name of the change that renames a color scheme.
+pub fn scheme_renamed(old: &str, new: &str) -> String {
+    format!("color scheme {old} renamed {new}")
+}
+
+/// The name of the change that marks a color scheme for removal.
+pub fn scheme_removed(name: &str) -> String {
+    format!("remove the color scheme {name}")
+}
+
+/// The name of the change that takes a color scheme's mark for removal
+/// back.
+pub fn scheme_kept(name: &str) -> String {
+    format!("keep the color scheme {name}")
+}
+
+/// What the message line and `scheme add` say once a new scheme is made.
+pub fn made(name: &str, from: &str) -> String {
+    format!("The color scheme {name} is new. Its colors are those of {from}.")
+}
+
+/// What the message line and `scheme copy` say once a scheme's copy is
+/// made.
+pub fn copied(from: &str, name: &str) -> String {
+    format!("The color scheme {name} is a copy of {from}.")
+}
+
+/// What the message line and `scheme rename` say once a scheme is
+/// renamed.
+pub fn renamed(old: &str, new: &str) -> String {
+    format!("The color scheme {old} is now {new}.")
+}
+
+/// What the message line and `scheme rm` say once a scheme is marked for
+/// removal.
+pub fn removed(name: &str) -> String {
+    format!("Save removes the color scheme {name}.")
+}
+
+/// What the message line and `scheme keep` say once a scheme's mark for
+/// removal is taken back.
+pub fn removal_taken_back(name: &str) -> String {
+    format!("Canceled removal of color scheme {name}. Saving will keep it.")
+}
+
+/// What the message line and `scheme set` say once a scheme's colors
+/// change.
+pub fn changed(name: &str) -> String {
+    format!("The color scheme {name} is changed.")
+}
+
+/// What `scheme set` says when the scheme `name` has the colors given
+/// already, which writes nothing.
+pub fn unchanged(name: &str) -> String {
+    format!("Color scheme {name} is unchanged. No files written.")
 }

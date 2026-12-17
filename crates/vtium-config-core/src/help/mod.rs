@@ -52,11 +52,11 @@ pub enum Command {
     CopyFrit,
     RenameFrit,
     EditFrit,
+    Scheme,
     Activate,
     Deactivate,
     Active,
     Preview,
-    UseFrit,
     Apply,
     Report,
     ActivateShipped,
@@ -95,11 +95,11 @@ impl Command {
         Command::CopyFrit,
         Command::RenameFrit,
         Command::EditFrit,
+        Command::Scheme,
         Command::Activate,
         Command::Deactivate,
         Command::Active,
         Command::Preview,
-        Command::UseFrit,
         Command::Apply,
         Command::Report,
         Command::Update,
@@ -140,8 +140,8 @@ impl Command {
             Command::CopyFrit => "copy-frit",
             Command::RenameFrit => "rename-frit",
             Command::EditFrit => "edit-frit",
+            Command::Scheme => "scheme",
             Command::Preview => "preview",
-            Command::UseFrit => "use-frit",
             Command::Apply => "apply",
             Command::Report => "report",
             Command::ActivateShipped => "activate-shipped",
@@ -180,6 +180,7 @@ impl Command {
                 | Command::CopyFrit
                 | Command::RenameFrit
                 | Command::EditFrit
+                | Command::Scheme
         )
     }
 

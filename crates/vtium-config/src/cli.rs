@@ -572,13 +572,6 @@ impl Cli<'_> {
                 crate::commands::new(rest, &o.paths(), &o.devices(), self.out, self.err)
             }
             Command::Preview => crate::preview::command(rest, &o.paths(), self.out, self.err),
-            Command::UseFrit => match o.paths().frits {
-                Ok(frits) => crate::switch::command(rest, &frits, self.out, self.err),
-                Err(why) => {
-                    let _ = writeln!(self.err, "{}", words::says(&why));
-                    1
-                }
-            },
             Command::Apply => {
                 let paths = o.paths();
                 crate::apply::command(rest, &paths.targets(), &paths.helper, self.out, self.err)
@@ -797,8 +790,8 @@ mod tests {
             "look.add",
         ),
         (
-            "look set NAME [--name NEW] [--frit F] [--size PT] [--cell WxH] [--engine E] [--hinting H] [--line-spacing PCT] [--ligatures L] [--display-depth D] [--display-dpi DPI] [--login-image FILE] [--login-image-fit FIT] [--login-image-rows N] [--login-image-position P] [--login-image-scale PCT] [--palette NAME] [--pointer-theme PATH] [--smooth-scroll S] [--partial-row P] [--vtlook NAME]",
-            "look set big --name b --size 14 --palette P --vtlook V",
+            "look set NAME [--name NEW] [--frit F] [--size PT] [--cell WxH] [--engine E] [--hinting H] [--line-spacing PCT] [--ligatures L] [--display-depth D] [--display-dpi DPI] [--login-image FILE] [--login-image-fit FIT] [--login-image-rows N] [--login-image-position P] [--login-image-scale PCT] [--palette NAME] [--pointer-theme PATH] [--smooth-scroll S] [--partial-row P] [--vtlook NAME] [--unset KEY]...",
+            "look set big --name b --size 14 --palette P --vtlook V --unset cell",
             "look.set",
         ),
         (
@@ -807,6 +800,7 @@ mod tests {
             "look.copy",
         ),
         ("look rm NAME [--force]", "look rm big --force", "look.rm"),
+        ("look use NAME", "look use big", "look.use"),
         ("draft list", "draft list", "draft.list"),
         (
             "draft new [NAME] [--from installed|empty|DRAFT]",
@@ -914,6 +908,28 @@ mod tests {
             "edit-frit F --text a.ttf --bold b.ttf --italic c.ttf --bold-italic d.ttf --script e.ttf --script f.ttf --symbols g.ttf --emoji h.ttf --fallback i.ttf --cell 8x16 --size 12",
             "edit-frit",
         ),
+        ("scheme add NAME", "scheme add mine --dry-run", "scheme.add"),
+        (
+            "scheme copy NAME NEW",
+            "scheme copy nord mine",
+            "scheme.copy",
+        ),
+        (
+            "scheme rename NAME NEW",
+            "scheme rename mine ours",
+            "scheme.rename",
+        ),
+        ("scheme rm NAME", "scheme rm mine --install", "scheme.rm"),
+        (
+            "scheme keep NAME",
+            "scheme keep mine --dry-run",
+            "scheme.keep",
+        ),
+        (
+            "scheme set NAME [--color N=COLOR]... [--foreground COLOR] [--background COLOR] [--cursor COLOR] [--selection COLOR]",
+            "scheme set mine --color 1=#ff5555 --foreground #ffffff --background #000000 --cursor '' --selection #333333",
+            "scheme.set",
+        ),
         (
             "activate PATH... [--dry-run] [--install]",
             "activate a.ttf b.ttf --dry-run --install",
@@ -935,7 +951,6 @@ mod tests {
             "preview a.ttf --size 12",
             "preview",
         ),
-        ("use-frit NAME", "use-frit F", "use-frit"),
         ("apply DIR", "apply /tmp/d", "apply"),
         ("activate-shipped", "activate-shipped", "activate-shipped"),
         (

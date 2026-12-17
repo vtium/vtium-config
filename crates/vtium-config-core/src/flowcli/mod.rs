@@ -1,7 +1,7 @@
 //! The flow's commands (ADR-1403 D8): `flow`, `diff`, `install`,
 //! `set`, `get`, `revert`, `new`, `rule`, `display-group`, `route`,
 //! `label`, `look`, `draft`, `history`, `restore`, `library`, `edit`,
-//! `copy-frit`, `rename-frit` and `edit-frit`. Each that changes the
+//! `copy-frit`, `rename-frit`, `edit-frit` and `scheme`. Each that changes the
 //! configuration reads the draft and the devices afresh, makes its change
 //! through [`crate::ops`], writes the draft whatever the check says, and
 //! prints what `vtium check-config` finds in it; `--dry-run` prints the
@@ -275,6 +275,7 @@ impl Command<'_, '_> {
             "library" => self.library(words),
             "edit" => self.edit(words),
             "copy-frit" | "rename-frit" | "edit-frit" => self.frit(command, words),
+            "scheme" => self.scheme(words),
             other => Err(Fail::Usage(crate::help::words::not_a_command(
                 other,
                 crate::complete::NAMES[0],
@@ -510,7 +511,8 @@ impl Command<'_, '_> {
         )
     }
 
-    /// Writes `new` over the draft `name`, which was `old`.
+    /// Writes `new` over the draft `name`, which was `old`; with
+    /// `dry_run`, shows the change and writes nothing ([`Self::dry_run`]).
     fn write(
         &mut self,
         name: &str,
@@ -519,23 +521,10 @@ impl Command<'_, '_> {
         dry_run: bool,
         install: bool,
     ) -> Result<(), Fail> {
-        let path = self.session.store.draft_path(name)?;
         if dry_run {
-            let shown = path.to_string_lossy();
-            let _ = write!(
-                self.out,
-                "{}",
-                diff(&shown, old, &format!("{shown} (after)"), new)
-            );
-            let checked = self.session.check(name, new, &path)?;
-            self.print_check(&checked);
-            self.say(if checked.verdict == Verdict::Passed {
-                words::DRY_RUN_PASSES
-            } else {
-                words::DRY_RUN_PROBLEMS
-            });
-            return Ok(());
+            return self.dry_run(name, old, new, &[]);
         }
+        let path = self.session.store.draft_path(name)?;
         if new == old {
             self.say(&words::unchanged(name));
         } else {
@@ -543,6 +532,38 @@ impl Command<'_, '_> {
             self.say(&words::wrote(path.display()));
         }
         self.after_write(name, new, install)
+    }
+
+    /// What a change would do to the draft `name`, which is `old` and
+    /// would be `new`, and writes nothing: the difference to vtium.conf,
+    /// then each scheme file of `schemes` before and after, then what the
+    /// check finds in `new` and its verdict.
+    fn dry_run(
+        &mut self,
+        name: &str,
+        old: &str,
+        new: &str,
+        schemes: &[crate::schemes::session::SchemeFile],
+    ) -> Result<(), Fail> {
+        let path = self.session.store.draft_path(name)?;
+        let draft = path.to_string_lossy();
+        let files = schemes.iter().map(|f| {
+            let path = f.path.to_string_lossy().into_owned();
+            let (old, new) = (f.old.as_deref(), f.new.as_deref());
+            (path, old.unwrap_or_default(), new.unwrap_or_default())
+        });
+        for (shown, old, new) in std::iter::once((draft.into_owned(), old, new)).chain(files) {
+            let after = words::after(&shown);
+            let _ = write!(self.out, "{}", diff(&shown, old, &after, new));
+        }
+        let checked = self.session.check(name, new, &path)?;
+        self.print_check(&checked);
+        self.say(if checked.verdict == Verdict::Passed {
+            words::DRY_RUN_PASSES
+        } else {
+            words::DRY_RUN_PROBLEMS
+        });
+        Ok(())
     }
 
     /// After a change to the draft `name`, whose text is now `new`, was
@@ -1020,9 +1041,13 @@ impl Command<'_, '_> {
         self.route_write(&args, &name, &text, &edits, &said)
     }
 
-    /// `look add`, `look set`, `look copy` and `look rm`. `look copy`
-    /// makes the copy through [`crate::look::copy`], the code `c` on the
-    /// Looks tab runs.
+    /// `look add`, `look set`, `look copy`, `look rm` and `look use`.
+    /// `look copy` makes the copy through [`crate::look::copy`], the code
+    /// `c` on the Looks tab runs, and `look set --unset KEY` clears each
+    /// key it names through [`crate::look::unset`], the change of the
+    /// first choice of the key's line on the look's card. `look set`
+    /// refuses a key that it is asked both to set and to unset, exit 2.
+    /// `look use` is the Looks tab's `u` ([`crate::using::command`]).
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -1046,20 +1071,31 @@ impl Command<'_, '_> {
                 let valued: Vec<&str> = ops::LOOK_KEYS
                     .iter()
                     .map(|(_, o)| *o)
-                    .chain([VTLOOK_OPTION, "--name"])
+                    .chain([VTLOOK_OPTION, "--name", UNSET_OPTION])
                     .collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_SET_TAKES.to_owned()));
                 };
-                self.font_found(name, &args)?;
                 let keys = look_keys(&args);
+                let unset = args
+                    .values(UNSET_OPTION)
+                    .iter()
+                    .map(|k| look_key(k))
+                    .collect::<Result<Vec<&'static str>, Fail>>()?;
+                // a key both given a value and unset has no one reading
+                if let Some((key, _)) = keys.iter().find(|(k, _)| unset.contains(k)) {
+                    let option = ops::look_option(key).unwrap_or(VTLOOK_OPTION);
+                    return Err(Fail::Usage(words::given_and_unset(key, option)));
+                }
+                self.font_found(name, &args)?;
                 let rename = args.value("--name").map(str::to_owned);
-                if keys.is_empty() && rename.is_none() {
+                if keys.is_empty() && unset.is_empty() && rename.is_none() {
                     return Err(Fail::Usage(words::LOOK_SET_NEEDS.to_owned()));
                 }
                 self.change(&args, |t| {
                     let set = ops::section_keys(t, Of::Look(name), &keys)?;
+                    let set = crate::look::unset(&set, name, &unset).map_err(Fail::Check)?;
                     match &rename {
                         Some(new) => ops::rename(&set, Of::Look(name), new),
                         None => Ok(set),
@@ -1083,8 +1119,143 @@ impl Command<'_, '_> {
                 let force = args.has("--force");
                 self.change(&args, |t| ops::look_rm(t, name, force))
             }
+            "use" => {
+                let args = Args::parse(rest, &[], &[])?;
+                let [name] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::LOOK_USE_TAKES.to_owned()));
+                };
+                crate::using::command::run(self.session, self.devices, name, self.out)
+            }
             other => Err(Fail::Usage(words::look_not(other))),
         }
+    }
+
+    /// `scheme add NAME`, `scheme copy NAME NEW`, `scheme rename NAME
+    /// NEW`, `scheme rm NAME`, `scheme keep NAME` and `scheme set NAME
+    /// [--color N=#rrggbb]... [--foreground #rrggbb] [--background
+    /// #rrggbb] [--cursor #rrggbb] [--selection #rrggbb]`: each makes its
+    /// change through [`crate::schemes::change::Schemes`], the code the
+    /// Looks tab's `n`, `c`, F2, `r` and the scheme's editor run, and says
+    /// what the Looks tab says. `keep` takes back the mark of `rm`, as `r`
+    /// on a marked scheme does. `set` sets each color it names in one
+    /// change, and an empty value of `--cursor` or `--selection` leaves
+    /// that color unset. A `keep` or a `set` that changes nothing says the
+    /// scheme is unchanged and writes nothing.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9
+    ///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): every
+    ///   action has a command, and both run the same code.
+    fn scheme(&mut self, words: &[String]) -> Result<(), Fail> {
+        use crate::schemes::change::Slot;
+        let (sub, rest) = words
+            .split_first()
+            .ok_or_else(|| Fail::Usage(words::SCHEME_TAKES.to_owned()))?;
+        let usage = |text: &str| Fail::Usage(text.to_owned());
+        match sub.as_str() {
+            "add" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [name] = args.words.as_slice() else {
+                    return Err(usage(words::SCHEME_ADD_TAKES));
+                };
+                self.scheme_change(&args, None, |s| s.add(name).map(Some))
+            }
+            "copy" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [from, name] = args.words.as_slice() else {
+                    return Err(usage(words::SCHEME_COPY_TAKES));
+                };
+                self.scheme_change(&args, None, |s| s.copy(from, name).map(Some))
+            }
+            "rename" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [old, new] = args.words.as_slice() else {
+                    return Err(usage(words::SCHEME_RENAME_TAKES));
+                };
+                self.scheme_change(&args, None, |s| s.rename(old, new))
+            }
+            "rm" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [name] = args.words.as_slice() else {
+                    return Err(usage(words::SCHEME_RM_TAKES));
+                };
+                self.scheme_change(&args, None, |s| s.remove(name).map(Some))
+            }
+            "keep" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [name] = args.words.as_slice() else {
+                    return Err(usage(words::SCHEME_KEEP_TAKES));
+                };
+                let unchanged = crate::schemes::words::unchanged(name);
+                self.scheme_change(&args, Some(unchanged), |s| s.kept(name))
+            }
+            "set" => {
+                let named = [
+                    ("--foreground", Slot::Foreground),
+                    ("--background", Slot::Background),
+                    ("--cursor", Slot::Cursor),
+                    ("--selection", Slot::Selection),
+                ];
+                let valued: Vec<&str> = std::iter::once("--color")
+                    .chain(named.iter().map(|(o, _)| *o))
+                    .collect();
+                let args = Args::parse(rest, &CHANGE, &valued)?;
+                let [name] = args.words.as_slice() else {
+                    return Err(usage(words::SCHEME_SET_TAKES));
+                };
+                let mut colors = Vec::new();
+                for value in args.values("--color") {
+                    colors.push(numbered_color(value)?);
+                }
+                for (option, slot) in named {
+                    let Some(value) = args.value(option) else {
+                        continue;
+                    };
+                    let rgb = match value {
+                        "" if slot.unsettable() => None,
+                        v => Some(
+                            crate::schemes::change::typed_color(v)
+                                .ok_or_else(|| Fail::Usage(words::not_a_color(option, v)))?,
+                        ),
+                    };
+                    colors.push((slot, rgb));
+                }
+                if colors.is_empty() {
+                    return Err(usage(words::SCHEME_SET_TAKES));
+                }
+                let unchanged = crate::schemes::words::unchanged(name);
+                self.scheme_change(&args, Some(unchanged), |s| s.set(name, &colors))
+            }
+            other => Err(Fail::Usage(words::scheme_not(other))),
+        }
+    }
+
+    /// Makes the scheme change `make` gives on the current draft, opened as
+    /// the TUI opens it, with the color schemes found in the folders an
+    /// install of the draft reads, as `document_change` makes a change. A
+    /// configuration directory that names no palette folder refuses every
+    /// scheme change with the reason, exit 1 ([`crate::schemes::folder`]).
+    fn scheme_change(
+        &mut self,
+        args: &Args,
+        unchanged: Option<String>,
+        make: impl FnOnce(
+            crate::schemes::change::Schemes<'_>,
+        ) -> Result<Option<crate::document::Made>, String>,
+    ) -> Result<(), Fail> {
+        let paths = self.session.paths;
+        let targets = paths.targets();
+        crate::schemes::folder(&targets).map_err(Fail::Check)?;
+        let document = crate::document::OnDisk::open(self.session)?;
+        let places = crate::found::Places::system(
+            Some(document.text()),
+            crate::batch::rule_user(&targets, &paths.sudo),
+            &targets,
+        );
+        let found = crate::found::scheme_files(&places);
+        self.change_on(args, document, unchanged, |document, _| {
+            make(crate::schemes::change::Schemes::new(document, &found))
+        })
     }
 
     /// `copy-frit NAME NEW`, `rename-frit NAME NEW` and `edit-frit NAME
@@ -1303,7 +1474,9 @@ impl Command<'_, '_> {
                 .content()
                 .edited(&made.change.edit, document.installed())
                 .map_err(Fail::Check)?;
-            return self.write(&name, &old, &after.text, true, false);
+            let schemes =
+                session.scheme_files_moved(&document.content().schemes, &after.schemes)?;
+            return self.dry_run(&name, &old, &after.text, &schemes);
         }
         let desk = OnDisk::new(session.store.clone(), session.installed_path());
         let mut documents = Documents::new(document, Box::new(desk));
@@ -1602,6 +1775,37 @@ pub fn editor(var: impl Fn(&str) -> Option<String>) -> String {
 /// References:
 /// - ADR-1403 D8: every change the view makes is also a command.
 const VTLOOK_OPTION: &str = "--vtlook";
+
+/// The option of `look set` that clears a key of the look.
+const UNSET_OPTION: &str = "--unset";
+
+/// The key of a look that `look set --unset` names as `key`: a key of
+/// [`ops::LOOK_KEYS`], or `vtlook`; else why not, exit 2.
+fn look_key(key: &str) -> Result<&'static str, Fail> {
+    ops::LOOK_KEYS
+        .iter()
+        .map(|(k, _)| *k)
+        .chain(["vtlook"])
+        .find(|k| *k == key)
+        .ok_or_else(|| Fail::Usage(words::not_a_look_key(key)))
+}
+
+/// One color of `scheme set --color N=#rrggbb`: the color numbered N, 0 to
+/// 15, and its value; else why not, exit 2.
+fn numbered_color(
+    value: &str,
+) -> Result<(crate::schemes::change::Slot, Option<vtium_term::Rgb>), Fail> {
+    let refused = || Fail::Usage(words::not_a_numbered_color(value));
+    let (n, color) = value.split_once('=').ok_or_else(refused)?;
+    let n = n
+        .trim()
+        .parse::<u8>()
+        .ok()
+        .filter(|n| *n < 16)
+        .ok_or_else(refused)?;
+    let rgb = crate::schemes::change::typed_color(color).ok_or_else(refused)?;
+    Ok((crate::schemes::change::Slot::Color(n), Some(rgb)))
+}
 
 /// The look keys that `args` gives values to, in the order of
 /// [`ops::LOOK_KEYS`], then `vtlook`.

@@ -65,7 +65,7 @@ pub const HEAD_ACTIVE_NOT_YET: &str =
     "display-group active does not work yet: vtium has no way to receive the request";
 
 /// `look`'s usage error with no subcommand.
-pub const LOOK_TAKES: &str = "look takes add, set, copy or rm";
+pub const LOOK_TAKES: &str = "look takes add, set, copy, rm or use";
 
 /// `look add`'s usage error.
 pub const LOOK_ADD_TAKES: &str = "look add requires NAME";
@@ -73,8 +73,11 @@ pub const LOOK_ADD_TAKES: &str = "look add requires NAME";
 /// `look set`'s usage error without a look's name.
 pub const LOOK_SET_TAKES: &str = "look set requires NAME and the settings to change";
 
+/// `look use`'s usage error.
+pub const LOOK_USE_TAKES: &str = "look use requires NAME";
+
 /// `look set`'s usage error without a setting to change.
-pub const LOOK_SET_NEEDS: &str = "look set requires at least one setting to change";
+pub const LOOK_SET_NEEDS: &str = "look set requires at least one setting to change or unset";
 
 /// Why `look add` and `look set` refuse `--frit FONT` for the look
 /// `look`: no font of that name is on this machine, as `vtium
@@ -98,6 +101,55 @@ pub const LOOK_RM_TAKES: &str = "look rm requires NAME";
 
 /// `look copy`'s usage error.
 pub const LOOK_COPY_TAKES: &str = "look copy requires NAME and NEW";
+
+/// `scheme`'s usage error without a subcommand.
+pub const SCHEME_TAKES: &str = "scheme takes add, copy, rename, rm, keep or set";
+
+/// `scheme`'s usage error for a subcommand it does not have.
+pub fn scheme_not(sub: &str) -> String {
+    format!("scheme takes add, copy, rename, rm, keep or set, not {sub}")
+}
+
+/// `scheme add`'s usage error.
+pub const SCHEME_ADD_TAKES: &str = "scheme add requires NAME";
+
+/// `scheme copy`'s usage error.
+pub const SCHEME_COPY_TAKES: &str = "scheme copy requires NAME and NEW";
+
+/// `scheme rename`'s usage error.
+pub const SCHEME_RENAME_TAKES: &str = "scheme rename requires NAME and NEW";
+
+/// `scheme rm`'s usage error.
+pub const SCHEME_RM_TAKES: &str = "scheme rm requires NAME";
+
+/// `scheme keep`'s usage error.
+pub const SCHEME_KEEP_TAKES: &str = "scheme keep requires NAME";
+
+/// `scheme set`'s usage error without a scheme's name or a color to set.
+pub const SCHEME_SET_TAKES: &str = "scheme set requires NAME and at least one color to set";
+
+/// Why `scheme set` refuses the value `value` of `--color`, which is no
+/// color number and color.
+pub fn not_a_numbered_color(value: &str) -> String {
+    format!("--color takes N=#rrggbb, with N from 0 to 15, not {value}")
+}
+
+/// Why `scheme set` refuses the value `value` of the option `option`,
+/// which is no color.
+pub fn not_a_color(option: &str, value: &str) -> String {
+    format!("{option} takes a color as #rrggbb, not {value}")
+}
+
+/// Why `look set --unset` refuses the key `key`, which no look sets.
+pub fn not_a_look_key(key: &str) -> String {
+    format!("look set --unset takes a key that a look sets, such as vtlook or font-size, not {key}")
+}
+
+/// Why `look set` refuses the key `key`, which it is asked both to set
+/// with `option` and to unset.
+pub fn given_and_unset(key: &str, option: &str) -> String {
+    format!("look set cannot both set and unset {key}. Give {option} or --unset {key}, not both.")
+}
 
 /// `copy-frit`'s usage error.
 pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
@@ -212,6 +264,12 @@ pub fn unknown_option(option: &str) -> String {
 /// The usage error for a rule number that is not one.
 pub fn not_a_rule_number(word: &str) -> String {
     format!("{word:?} is not a rule number. Rule numbers start at 1")
+}
+
+/// The name `--dry-run`'s difference gives the file at `path` as the
+/// change would leave it.
+pub fn after(path: &str) -> String {
+    format!("{path} (after)")
 }
 
 /// The name `diff` gives the file at `path` as installing the draft would
@@ -331,7 +389,7 @@ pub fn old_command(old: &str, new: &str) -> String {
 
 /// `look`'s usage error for a subcommand it does not take.
 pub fn look_not(sub: &str) -> String {
-    format!("look takes add, set, copy or rm, not {sub}")
+    format!("look takes add, set, copy, rm or use, not {sub}")
 }
 
 /// Why `draft new` refuses `name` as a draft's name.
