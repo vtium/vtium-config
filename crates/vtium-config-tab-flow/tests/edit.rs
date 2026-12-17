@@ -956,6 +956,40 @@ fn said(commands: &[Command]) -> (String, Option<String>) {
         .expect("a message")
 }
 
+/// Delete asks once, and its yes names the route by its display group, so
+/// a change made while the question waits never removes another route. A
+/// yes for a route that is gone by then says so and changes nothing.
+#[test]
+fn delete_s_yes_removes_the_route_it_named() {
+    let mut shared = machine("workstation", ADDED, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    let ask = |shared: &Shared, t: &mut FlowTab, name: &str| -> Action {
+        let _ = screen(shared, t, 100, 30, true);
+        assert!(go_to(shared, t, name, "CONFIGURATION"), "{name}");
+        let out = press(shared, t, "delete.view.flow");
+        match out.as_slice() {
+            [Command::Request(Request::Ask { then, .. })] => then.clone(),
+            _ => panic!("{name}: {out:?}"),
+        }
+    };
+    let panel = ask(&shared, &mut t, "panel");
+    let desk = ask(&shared, &mut t, "desk");
+    let out = t.update(&shared, desk);
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    // the routes after desk moved up, and the yes still names panel
+    let out = t.update(&shared, panel.clone());
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    let text = shared.document().text().to_owned();
+    assert!(
+        !text.contains("[display-group panel]") && text.contains("[display-group display-group-1]"),
+        "{text}"
+    );
+    let out = t.update(&shared, panel);
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(said(&out).0, route::words::no_route("panel"));
+    assert_eq!(shared.document().text(), text);
+}
+
 /// On a vtium console, NEW PATH's status names `p` once the path is
 /// complete, and `p` asks the loop to preview the configuration with the
 /// path added, as `a` would write it, and changes nothing yet. The path

@@ -593,10 +593,10 @@ impl FlowTab {
                 Some(at) => self.revise(model, &at),
                 None => say(edit::words::REVISE_WHERE),
             },
-            // the question's yes hands back the route it named, by its
-            // place among CONFIGURATION's routes
-            edit::REMOVE => match action.carries {
-                Carries::Item(at) => self.remove(shared, model, at),
+            // the question's yes hands back the route it named, by the
+            // name of its display group
+            edit::REMOVE => match &action.carries {
+                Carries::Named(name) => self.remove(shared, model, name),
                 _ => self.ask_remove(model),
             },
             _ => Vec::new(),

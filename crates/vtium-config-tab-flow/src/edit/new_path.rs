@@ -143,40 +143,34 @@ impl FlowTab {
 
     /// Delete on the page: asks whether to remove the route of the
     /// highlighted display group, naming its parts, which then lose their
-    /// terminal. The question's yes comes back with the route's place
-    /// among CONFIGURATION's routes ([`FlowTab::remove`]). On a box that
-    /// is no display group's route, says how to choose one.
+    /// terminal. The question's yes comes back with the display group's
+    /// name ([`FlowTab::remove`]). On a box that is no display group's
+    /// route, says how to choose one.
     pub(crate) fn ask_remove(&mut self, model: &Model) -> Vec<Command> {
         let Some(Obj::Doc(name, _)) = &self.state.at else {
             return say(words::REMOVE_WHERE);
         };
-        let at = model
-            .doc
-            .paths
-            .iter()
-            .position(|p| p.name.as_ref() == Some(name));
-        let (Some(at), Some(removal)) = (at, route::remove(&model.flow, &model.doc, name)) else {
+        let Some(removal) = route::remove(&model.flow, &model.doc, name) else {
             return say(words::REMOVE_WHERE);
         };
         vec![Command::Request(Request::Ask {
             question: route::words::remove_question(name, &removal.lost),
-            then: Action::item(super::REMOVE, at),
+            then: Action::named(super::REMOVE, name.clone()),
         })]
     }
 
-    /// The yes to the question of Delete: the route at `at` among CONFIGURATION's
-    /// routes leaves the configuration, with its display group and its
+    /// The yes to the question of Delete: the route of the display group
+    /// `name` leaves the configuration, with its display group and its
     /// rules, as one change, through the code `vtium-config route rm`
-    /// runs.
-    pub(crate) fn remove(&mut self, shared: &Shared, model: &Model, at: usize) -> Vec<Command> {
-        let Some(name) = model.doc.paths.get(at).and_then(|p| p.name.clone()) else {
-            return Vec::new();
+    /// runs. Where no route has that name any more, as when the person
+    /// changed the configuration while the question waited, says so and
+    /// changes nothing.
+    pub(crate) fn remove(&mut self, shared: &Shared, model: &Model, name: &str) -> Vec<Command> {
+        let Some(removal) = route::remove(&model.flow, &model.doc, name) else {
+            return say(route::words::no_route(name));
         };
-        let Some(removal) = route::remove(&model.flow, &model.doc, &name) else {
-            return Vec::new();
-        };
-        let said = route::words::path_removed(&name, &removal.lost);
-        match super::changed(shared, words::removing(&name), removal.edits, said) {
+        let said = route::words::path_removed(name, &removal.lost);
+        match super::changed(shared, words::removing(name), removal.edits, said) {
             Ok(out) => {
                 self.state.at = None;
                 out
