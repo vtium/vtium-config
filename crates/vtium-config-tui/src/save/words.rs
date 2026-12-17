@@ -66,7 +66,8 @@ pub fn changed_on_disk(target: &Path) -> String {
 pub const DRAFT_CHANGED: &str = "Nothing saved: a command changed the draft after the review. The review now shows what Save installs.";
 
 /// The step of the undo history that brings in the draft as a command
-/// changed it while Save's review was open, as the message line names it.
+/// changed it while Save's review or the question before quitting was
+/// open, as the message line and that question's list of changes name it.
 pub const DRAFT_READ: &str = "the draft as a command changed it";
 
 /// Why Save cannot open its review again: the draft `name` is gone.

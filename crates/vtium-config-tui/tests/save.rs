@@ -1570,6 +1570,57 @@ fn quit_and_discard_reverts_to_the_installed_file_as_it_is_now() {
     );
 }
 
+/// A command that writes the draft while the quit question is open is not
+/// discarded unseen: Quit and discard takes the draft in as one change
+/// and asks again, and the question names that change. The next Quit and
+/// discard drops it with the rest.
+#[test]
+fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
+    const OTHER: &str = "font-size=15\nversion = 1\n";
+    let (paths, store, mut app) = changed("discard-draft");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
+    store.write_draft(&name, OTHER).expect("the command");
+    assert_eq!(
+        press(&mut app, Key::char('q')),
+        vec![Effect::Desk(Op::Prepare)]
+    );
+    let read = privileged::read(&session).expect("the installed file");
+    assert!(
+        app.event(Event::Save(Came::Read(Ok(read.clone()))))
+            .is_empty(),
+        "vtium-config stays"
+    );
+    assert_eq!(app.node(), "any.question.quit", "and asks again");
+    assert_eq!(app.shared().document().text(), OTHER);
+    assert_eq!(
+        store.read_draft(&name).expect("read").as_deref(),
+        Some(OTHER),
+        "the command's change stays in the draft"
+    );
+    assert!(
+        text(&app).contains(vtium_config_tui::save::words::DRAFT_READ),
+        "the question names the command's change:\n{}",
+        text(&app)
+    );
+    assert_eq!(
+        press(&mut app, Key::char('q')),
+        vec![Effect::Desk(Op::Prepare)]
+    );
+    assert_eq!(
+        app.event(Event::Save(Came::Read(Ok(read)))),
+        vec![Effect::Exit(0)]
+    );
+    assert_eq!(
+        store.read_draft(&name).expect("read").as_deref(),
+        Some(BASE)
+    );
+}
+
 /// The folder `test`'s document with the person's change, and the App
 /// over it, on the Looks tab of the test's own.
 fn changed(test: &str) -> (Paths, Store, App) {

@@ -143,16 +143,29 @@ impl App {
     /// The installed file stays as it was. Where the loop cannot read the
     /// installed files, the changes are dropped against the installed
     /// file as vtium-config read it at start, so Quit and discard still
-    /// quits. Where the draft cannot be written, the message line says
-    /// why, and vtium-config stays open with the changes.
+    /// quits.
+    ///
+    /// A command may have written the draft while the question was open.
+    /// Its change was not among those the question named, so it comes
+    /// into the document as one change, and the question asks again and
+    /// names it. Where the draft cannot be read or written, the message
+    /// line says why, and vtium-config stays open with the changes.
     ///
     /// References:
     /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7:
-    ///   Quit and discard drops every change not saved, and the draft is
-    ///   the installed file again.
+    ///   the question names each change, and Quit and discard drops every
+    ///   change not saved, so the draft is the installed file again.
     pub(super) fn discard_read(&mut self, read: Result<Installed, String>) -> Vec<Effect> {
         if let Ok(installed) = read {
             self.shared.documents.refresh(installed);
+        }
+        match save::take_draft(&mut self.shared) {
+            Err(()) => return Vec::new(),
+            Ok(save::Draft::Taken) => {
+                self.refresh();
+                return self.ask_quit();
+            }
+            Ok(save::Draft::Same | save::Draft::Gone) => {}
         }
         let (change, _) = crate::revert::revert(self.shared.document());
         let made = self.shared.change(change);
