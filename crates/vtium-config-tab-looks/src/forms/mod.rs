@@ -71,7 +71,7 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
     let out = match (action.row, tab.highlighted(shared)?) {
         ("n.view.looks", Item::Look(_)) => new_look::make(tab, shared),
         ("n.view.looks", Item::FontSet(_)) => {
-            tab.form = Some(new_frit::Form::default());
+            tab.form = Some(new_frit::Form::new(shared));
             Vec::new()
         }
         ("r.view.looks", Item::Look(name)) => remove::ask_delete(shared, &name, at),

@@ -261,7 +261,7 @@ pub fn take(tab: &mut Looks, shared: &Shared, to: &ToFontSet) -> Vec<Command> {
             return say(words::FORM_HOLDS_CHANGES);
         }
         open => match &to.set {
-            None => (Form::default(), Vec::new()),
+            None => (Form::new(shared), Vec::new()),
             Some(name) => match form_on(shared, name) {
                 Some(form) if form.editing.is_none() => (form, say(words::edit_copies_set(name))),
                 Some(form) => (form, Vec::new()),

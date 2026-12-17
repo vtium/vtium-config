@@ -267,7 +267,7 @@ fn copy_types_a_free_name_and_enter_makes_the_copy_as_one_change() {
     assert_eq!(said(&made), [words::type_copy("proof")]);
     screen(&tab, &shared, 100, 30, true);
     assert_eq!(tab.node(), set_name::NODE);
-    assert_eq!(tab.naming().map(|n| n.text.as_str()), Some("proof-copy"));
+    assert_eq!(tab.naming().map(|n| n.text.text()), Some("proof-copy"));
     // a taken name is refused and stays typed
     for _ in 0.."proof-copy".len() {
         act(&mut tab, &shared, "backspace.typing");
@@ -299,7 +299,8 @@ fn rename_moves_the_looks_that_name_the_set_in_one_change() {
     let mut tab = on_set(&shared, "proof");
     let made = act(&mut tab, &shared, set_name::RENAME);
     assert_eq!(said(&made), [words::type_rename("proof")]);
-    type_in(&mut tab, &shared, "char.typing", "ed");
+    // the name typed replaces the set's own name whole
+    type_in(&mut tab, &shared, "char.typing", "proofed");
     let made = act(&mut tab, &shared, "enter.typing");
     assert_eq!(
         one_change(&made).name,

@@ -170,9 +170,10 @@ impl Start {
     }
 }
 
-/// The six tabs, in the top row's order, as the binary builds them.
-fn tabs() -> Vec<BoxTab> {
-    vtium_config::start::tabs(true, vtium_config::start::Start::Tabs)
+/// The six tabs, in the top row's order, as the binary builds them over
+/// `shared`.
+fn tabs(shared: &Shared) -> Vec<BoxTab> {
+    vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, shared)
 }
 
 /// The TUI with a stand-in console and machine around it.
@@ -205,7 +206,7 @@ impl Bench {
         }
         let size = Size::grid(cols, rows);
         let mut bench = Bench {
-            app: App::new(tabs(), shared, size, true),
+            app: App::new(tabs(&shared), shared, size, true),
             font: START_FONT.to_owned(),
             trial: None,
             takes,

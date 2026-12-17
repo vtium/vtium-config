@@ -68,6 +68,7 @@ use std::cell::{Cell, RefCell};
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::Fix;
+use vtium_config_core::names::Typed;
 use vtium_config_core::preview::{Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::contract::{self, Row};
@@ -103,8 +104,8 @@ const NODE_SEARCH: &str = "any.search.list";
 pub enum CardOpen {
     /// Nothing: Up and Down move between the lines and the fonts.
     Nothing,
-    /// The look's name, being typed.
-    Typing(String),
+    /// The look's name, being typed, which opens on the name offered.
+    Typing(Typed),
     /// The look's smallest character cell, its `min-cell`, being typed.
     Cell(String),
     /// A line's choices, in the list box under the line.
@@ -251,10 +252,11 @@ impl Looks {
         self.form.as_ref()
     }
 
-    /// Opens the new font set's form, empty, as `n` on a font set does:
-    /// `vtium config new-frit` with nothing after it opens the TUI here.
-    pub fn open_new_frit(&mut self) {
-        self.form = Some(forms::new_frit::Form::default());
+    /// Opens the new font set's form, with no font and its default name,
+    /// as `n` on a font set does: `vtium config new-frit` with nothing
+    /// after it opens the TUI here.
+    pub fn open_new_frit(&mut self, shared: &Shared) {
+        self.form = Some(forms::new_frit::Form::new(shared));
     }
 
     /// A font set's name being typed, if it is.

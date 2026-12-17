@@ -564,7 +564,8 @@ pub fn step(shared: &Shared, look: &Look, line: Line, by: isize) -> Vec<Command>
 /// The change that renames the look `old` to the typed `text`, with every
 /// terminal that draws it, or why the document refuses the name. A name
 /// left as it was makes no change. A built-in look's name is refused,
-/// since a section of that name would adjust the built-in look.
+/// since a section of that name would adjust the built-in look, and so is
+/// a name another look has.
 pub fn rename(shared: &Shared, old: &str, text: &str) -> Result<Vec<Command>, String> {
     let new = text.trim();
     if new == old {
@@ -572,6 +573,9 @@ pub fn rename(shared: &Shared, old: &str, text: &str) -> Result<Vec<Command>, St
     }
     if list::builtin(new).is_some() {
         return Err(words::name_is_built_in(new));
+    }
+    if vtium_config_core::names::another_look_has(shared.document().text(), old, new) {
+        return Err(words::another_look_has(new, old));
     }
     let edit = Edit::Conf(vec![ConfEdit::LookRename {
         name: old.to_owned(),
