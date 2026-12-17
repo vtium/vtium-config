@@ -5,7 +5,7 @@
   amber      preset             │ frame → spatial: none → turn → tint → screen
   crt        preset             │
   green      preset, hidden     │ tint       color 255,176,0 · amount 1 ·
-  green      admin's, error     │ floor 0
+  green      admin's, error     │            floor 0
   sepia      admin's            │
  Color maps                     │ ┌ amber, on the sample screen ──────────────┐
   sepia.cube ● active           │ │                                           │

@@ -68,7 +68,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
    File      /etc/vtium/looks/loose.cube                                        
    State     ○ not active · fails trust                                         
    Trust     /etc/vtium/looks/loose.cube: the file belongs to user 1000, and    
-   only root may own it.                                                        
+             only root may own it.                                              
                                                                                 
                                                                                 
                                                                                 

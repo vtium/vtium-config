@@ -20,6 +20,6 @@
                                                                                 
                                                                                 
                                                                                 
- Name is now desk for desk.                                                     
+ The display group console is now named desk.                                   
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Set  [e] Revise this route  [Ctrl+S] Save  [.] More           [q] Quit 

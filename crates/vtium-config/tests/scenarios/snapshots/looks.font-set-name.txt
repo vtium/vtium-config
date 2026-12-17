@@ -1,10 +1,10 @@
-== map machine, 100×30: looks.font-set-name (keys: 3 c)
+== map machine, 100×30: looks.font-set-name (keys: 3 F2)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   big             1 font missing │ Copy of big                                                     
+   big             1 font missing │ Rename big                                                      
  Font sets                        │                                                                 
-   broken                         │ Name         big-copy                                           
-   latin1                         │ Copies       big                                                
+   broken                         │ Name         big                                                
+   latin1                         │ Used by      desk                                               
    minspec-16                     │                                                                 
    proof           1 font missing │                                                                 
    tiny5                          │ [Enter] keeps the name as one change. [Esc] cancels.            
@@ -26,13 +26,13 @@
    vtium's own pictures           │                                                                 
    Adwaita                        │                                                                 
    stray                          │                                                                 
- Type a name for the copy of big, then press [Enter].                                               
+ Type a new name and press [Enter]. Display groups that use big follow the rename.                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete  [Ctrl+S] Save                        [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbb.....................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbb......................................................
 .bbbbbbbbb..........................................................................................
 ....................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
@@ -60,13 +60,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbb.................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.......................bbbbbbbbrrrrrr
-== map machine, 80×25: looks.font-set-name (keys: 3 c)
+== map machine, 80×25: looks.font-set-name (keys: 3 F2)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   big     1 font missing │ Copy of big                                         
+   big     1 font missing │ Rename big                                          
  Font sets                │                                                     
-   broken                 │ Name         big-copy                               
-   latin1                 │ Copies       big                                    
+   broken                 │ Name         big                                    
+   latin1                 │ Used by      desk                                   
    minspec-16             │                                                     
    proof   1 font missing │                                                     
    tiny5                  │ [Enter] keeps the name as one change. [Esc]         
@@ -82,14 +82,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbb.................................
    base16-light           │                                                     
    paper                  │                                                     
    dusk                   │                                                     
-   loose                  │                                                     
- Type a name for the copy of big, then press [Enter].                           
+ Type a new name and press [Enter]. Display groups that use big follow the      
+ rename.                                                                        
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete  [Ctrl+S] Save    [Ctrl+C] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbb.........................................
+rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbb..........................................
 .bbbbbbbbb......................................................................
 ............................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
@@ -112,13 +112,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbb.........................................
 ................................................................................
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr...bbbbbbbbrrrrrr
-== large machine, 100×30: looks.font-set-name (keys: 3 c)
+== large machine, 100×30: looks.font-set-name (keys: 3 F2)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   card0           1 font missing │ Copy of card0                                                   
+   card0           1 font missing │ Rename card0                                                    
    card1           1 font missing │                                                                 
-   card2           1 font missing │ Name         card0-copy                                         
-   card3           1 font missing │ Copies       card0                                              
+   card2           1 font missing │ Name         card0                                              
+   card3           1 font missing │ Used by      gpu0                                               
    card4           1 font missing │                                                                 
    card5           1 font missing │                                                                 
    card6           1 font missing │ [Enter] keeps the name as one change. [Esc] cancels.            
@@ -140,13 +140,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbb.........................................
    set-11                         │                                                                 
    set-12                         │                                                                 
    set-13                         │                                                                 
- Type a name for the copy of card0, then press [Enter].                                             
+ Type a new name and press [Enter]. Display groups that use card0 follow the rename.                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete  [Ctrl+S] Save                        [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb...................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbb....................................................
 ....................................................................................................
 ....................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
@@ -174,13 +174,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb...............................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.......................bbbbbbbbrrrrrr
-== large machine, 80×25: looks.font-set-name (keys: 3 c)
+== large machine, 80×25: looks.font-set-name (keys: 3 F2)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   card0   1 font missing │ Copy of card0                                       
+   card0   1 font missing │ Rename card0                                        
    card1   1 font missing │                                                     
-   card2   1 font missing │ Name         card0-copy                             
-   card3   1 font missing │ Copies       card0                                  
+   card2   1 font missing │ Name         card0                                  
+   card3   1 font missing │ Used by      gpu0                                   
    card4   1 font missing │                                                     
    card5   1 font missing │                                                     
    card6   1 font missing │ [Enter] keeps the name as one change. [Esc]         
@@ -196,14 +196,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb...............................
    set-05                 │                                                     
    set-06                 │                                                     
    set-07                 │                                                     
-   set-08                 │                                                     
- Type a name for the copy of card0, then press [Enter].                         
+ Type a new name and press [Enter]. Display groups that use card0 follow the    
+ rename.                                                                        
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete  [Ctrl+S] Save    [Ctrl+C] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbb.......................................
+rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbb........................................
 ................................................................................
 ............................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................

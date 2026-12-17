@@ -6,7 +6,8 @@
    File      /etc/vtium/looks/rolling.vtlook                                                        
    Reads     without errors                                                                         
    Motion    animated by roll. The console shows the motion. While the console shows this vtlook,   
-   it redraws the screen at each refresh. The picture beside the list shows the first frame.        
+             it redraws the screen at each refresh. The picture beside the list shows the first     
+             frame.                                                                                 
                                                                                                     
  Spatial layer, in order                                                                            
    1  roll       animated · speed 60                                                                
@@ -15,7 +16,6 @@
                                                                                                     
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -68,8 +68,8 @@ bbbbbbbbbbbbbbb.................................................................
    File      /etc/vtium/looks/rolling.vtlook                                    
    Reads     without errors                                                     
    Motion    animated by roll. The console shows the motion. While the console  
-   shows this vtlook, it redraws the screen at each refresh. The picture beside 
-   the list shows the first frame.                                              
+             shows this vtlook, it redraws the screen at each refresh. The      
+             picture beside the list shows the first frame.                     
                                                                                 
  Spatial layer, in order                                                        
    1  roll       animated · speed 60                                            
@@ -120,7 +120,8 @@ bbbbbbbbbbbbbbb.................................................................
    File      /etc/vtium/looks/rolling.vtlook                                                        
    Reads     without errors                                                                         
    Motion    animated by roll. The console shows the motion. While the console shows this vtlook,   
-   it redraws the screen at each refresh. The picture beside the list shows the first frame.        
+             it redraws the screen at each refresh. The picture beside the list shows the first     
+             frame.                                                                                 
                                                                                                     
  Spatial layer, in order                                                                            
    1  roll       animated · speed 60                                                                
@@ -129,7 +130,6 @@ bbbbbbbbbbbbbbb.................................................................
                                                                                                     
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -182,8 +182,8 @@ bbbbbbbbbbbbbbb.................................................................
    File      /etc/vtium/looks/rolling.vtlook                                    
    Reads     without errors                                                     
    Motion    animated by roll. The console shows the motion. While the console  
-   shows this vtlook, it redraws the screen at each refresh. The picture beside 
-   the list shows the first frame.                                              
+             shows this vtlook, it redraws the screen at each refresh. The      
+             picture beside the list shows the first frame.                     
                                                                                 
  Spatial layer, in order                                                        
    1  roll       animated · speed 60                                            
