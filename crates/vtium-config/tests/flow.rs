@@ -859,32 +859,42 @@ fn history_says_so_when_no_install_has_replaced_a_vtium_conf() {
     );
 }
 
+// The UI spec's every screen rule 19: with no terminal, `edit` asks
+// nothing, whatever its standard input holds. The draft keeps what the
+// editor left, and with `--install` the install refuses it and names
+// `--force`.
 #[test]
-fn edit_installs_nothing_when_the_editor_adds_a_bad_line() {
+fn edit_with_no_terminal_asks_nothing_and_installs_nothing() {
     let f = fixture("edit");
     f.desk();
     let editor = f.path("editor");
     script::executable(&editor, "#!/bin/sh\necho 'BAD line' >> \"$1\"\n");
+    let said = format!(
+        "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\n",
+        vtium_settings::Drops::Line
+    );
     let mut c = f.command(&["edit", "--install"]);
     c.env("EDITOR", &editor);
-    let ran = f.run_with(c, "n\n");
+    let ran = f.run_with(c, "y\n");
     assert_eq!(
-        (ran.status, ran.out, ran.err.as_str()),
+        (ran.status, ran.out.as_str(), ran.err.as_str()),
         (
             1,
-            format!(
-                "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\n{} ",
-                vtium_settings::Drops::Line,
-                vtium_config_core::anyway::words::prompt(
-                    vtium_config_core::anyway::Verb::Install,
-                    1
-                )
-            ),
-            format!("vtium-config: {}\n", cw::check_found_problems("desk")).as_str()
+            said.as_str(),
+            format!("vtium-config: {}\n", cw::problems_force("desk")).as_str()
         )
     );
     assert_eq!(f.installed(), INSTALLED);
     assert_eq!(f.draft(), format!("{INSTALLED}BAD line\n"));
+    // without --install, the draft keeps the second line too, and the
+    // command ends there
+    let mut c = f.command(&["edit"]);
+    c.env("EDITOR", &editor);
+    let ran = f.run_with(c, "y\n");
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(!ran.out.contains("[y/N/p/e]"), "{}", ran.out);
+    assert_eq!(f.installed(), INSTALLED);
+    assert_eq!(f.draft(), format!("{INSTALLED}BAD line\nBAD line\n"));
 }
 
 #[test]
@@ -1642,6 +1652,76 @@ fn install_at_a_terminal_asks_the_one_question() {
         "{said}"
     );
     assert_eq!(f.installed(), f.draft());
+}
+
+/// The UI spec's every screen rule 19: a command asks only where its
+/// standard input and its standard output are both a terminal. With its
+/// output sent to a file, `set K V --install` asks nothing, writes no
+/// question to the file, and refuses the draft, naming `--force`.
+#[test]
+fn an_install_with_its_output_in_a_file_asks_nothing() {
+    let f = fixture("output-in-a-file");
+    f.desk();
+    let ran = pty::run(
+        f.command(&["set", "login", "BAD", "--install"]),
+        "y\n",
+        pty::Stdout::Pipe,
+    );
+    let said = format!("{}{}", ran.stdout, ran.terminal);
+    assert_eq!(ran.status, 1, "{said}");
+    assert!(!said.contains("[y/N/p/e]"), "{said}");
+    assert!(said.contains(&cw::problems_force("desk")), "{said}");
+    assert_eq!(f.installed(), INSTALLED);
+}
+
+/// The edit copies under the fixture's state folder, which `e` writes
+/// for the editor and removes once the editor exits.
+fn edit_copies(f: &Fixture) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let mut dirs = vec![f.path("home/state")];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("edit-"))
+            {
+                found.push(path);
+            }
+        }
+    }
+    found
+}
+
+/// The UI spec's every screen rule 19: `e` runs the person's editor, and
+/// a Ctrl+C or Ctrl+\\ typed while the editor runs reaches the editor, not
+/// vtium-config, as a shell holds them while a program it ran has the
+/// terminal. Once the editor exits, vtium-config checks the file again
+/// and goes on, and the copy it gave the editor is gone.
+#[test]
+fn a_ctrl_c_in_the_editor_does_not_end_vtium_config() {
+    use std::os::unix::process::CommandExt;
+    let f = fixture("ctrl-c-in-the-editor");
+    f.desk();
+    assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
+    // the editor holds both signals itself, sends them to everything in
+    // its process group, vtium-config among them, and takes the bad line
+    // out
+    let editor = f.path("editor");
+    script::executable(
+        &editor,
+        "#!/bin/sh\ntrap '' INT QUIT\nkill -INT 0\nkill -QUIT 0\nsed -i '/BAD/d' \"$1\"\n",
+    );
+    let mut c = f.command(&["install"]);
+    c.env("EDITOR", &editor).process_group(0);
+    let (status, said) = at_terminal(c, "e\n");
+    assert_eq!(status, 0, "{said}");
+    assert_eq!(f.installed(), f.draft(), "{said}");
+    assert!(!f.draft().contains("BAD"), "{said}");
+    assert_eq!(edit_copies(&f), Vec::<PathBuf>::new(), "{said}");
 }
 
 // ADR-1403 D8: --force never skips the refusal of a draft made before the
