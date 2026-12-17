@@ -136,7 +136,7 @@ pub fn not_a_color(option: &str, value: &str) -> String {
 
 /// Why `look set --unset` refuses the key `key`, which no look sets.
 pub fn not_a_look_key(key: &str) -> String {
-    format!("look set --unset takes a key that a look sets, such as vtlook or palette, not {key}")
+    format!("look set --unset takes a key that a look sets, such as vtlook or font-size, not {key}")
 }
 
 /// `copy-frit`'s usage error.

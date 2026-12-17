@@ -1206,7 +1206,7 @@ impl Command<'_, '_> {
             crate::batch::rule_user(&targets, &paths.sudo),
             &targets,
         );
-        let found = crate::found::palettes(&places);
+        let found = crate::found::scheme_files(&places);
         self.change_on(args, document, unchanged, |document, _| {
             make(crate::schemes::change::Schemes::new(document, &found))
         })

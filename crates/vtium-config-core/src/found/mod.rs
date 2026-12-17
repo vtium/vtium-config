@@ -376,7 +376,7 @@ impl Found {
 /// The color schemes at `places`, as [`Found::find`] finds them, for a
 /// command that needs no other kind of resource, such as `vtium-config
 /// scheme`.
-pub fn palettes(places: &Places) -> Palettes {
+pub fn scheme_files(places: &Places) -> Palettes {
     let batch = installed_batch(places);
     palettes::scan(places, &|path| Origin::of(&batch, path))
 }

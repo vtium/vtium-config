@@ -44,11 +44,6 @@ pub const NEW_NOT_SAVED: &str = "new, not saved";
 /// A color scheme of the person's own whose colors the document changes.
 pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
 
-/// Where in a palette file the strict reader stops, and why.
-pub fn on_line(line: usize, why: &str) -> String {
-    format!("line {line}: {why}")
-}
-
 /// The label of the card's line that names the look.
 pub const LINE_NAME: &str = "Name";
 

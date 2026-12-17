@@ -33,7 +33,7 @@ use vtium_term::Palette;
 use crate::card;
 use crate::list::{self, Scheme};
 
-pub use vtium_config_core::schemes::change::{Kind, default_scheme, parsed};
+pub use vtium_config_core::schemes::change::{Kind, default_scheme};
 
 /// The file of the person's own scheme `name`, in the administrator's
 /// palette folder as the scan found it, which Save writes and the batch
@@ -103,12 +103,6 @@ pub fn name(shared: &Shared, s: &Scheme) -> String {
 /// changes, else the built-in table or the file as it was found.
 pub fn colors(shared: &Shared, s: &Scheme) -> Option<Result<Palette, String>> {
     Schemes::of(shared).colors(&name(shared, s))
-}
-
-/// The text of the person's own scheme `name`: the document's, else the
-/// installed file's, where that is text.
-pub fn own_text(shared: &Shared, name: &str) -> Option<String> {
-    Schemes::of(shared).own_text(name)
 }
 
 /// Whether the document removes the scheme `name` at the next save.
