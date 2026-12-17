@@ -196,6 +196,17 @@ impl State {
         self.offset = signed(y).saturating_sub(signed(top));
     }
 
+    /// Scrolls the viewer to the document's top, where CONFIGURATION's
+    /// heading and the policy beside it are, with the highlight on the
+    /// first box.
+    pub fn to_top(&mut self, layout: &Layout, window: usize) {
+        if let Some(b) = layout.reading().first() {
+            self.at = Some(b.obj.clone());
+            self.offset = signed(b.y);
+        }
+        self.settle(layout, window);
+    }
+
     /// Moves the highlight to `to`, scrolling only as far as keeps it in
     /// sight, line by line.
     pub fn go(&mut self, layout: &Layout, to: Obj, window: usize) {

@@ -58,6 +58,7 @@ use vtium_config_core::ui::{
 };
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::input::{Button, Key};
+use vtium_config_widgets::list_box::ListBox;
 use vtium_config_widgets::tab::{FindItem, Reading, Tab};
 use vtium_settings::looks::BuiltinLook;
 
@@ -95,6 +96,8 @@ pub enum Level {
     Card(Box<edit::card::Card>),
     /// A part maker, with its picker while one is open.
     Maker(Box<edit::makers::Maker>),
+    /// The list box of the policies, under CONFIGURATION's heading.
+    Policy(ListBox),
 }
 
 /// The Flow tab: where the highlight is, NEW PATH, the level open, and
@@ -230,6 +233,7 @@ impl FlowTab {
                 };
                 [base].into_iter().filter(|b| *b != node).collect()
             }
+            Level::Policy(_) => Vec::new(),
             Level::Maker(_) => ["flow.maker", "flow.maker.picker"]
                 .into_iter()
                 .take_while(|n| *n != node)
@@ -263,6 +267,7 @@ impl FlowTab {
             Level::Label { obj, typed } => self.label_key(shared, &model, &obj, typed, &action),
             Level::Card(card) => self.card_action(shared, &model, *card, &action),
             Level::Maker(maker) => self.maker_action(&model, *maker, &action),
+            Level::Policy(list) => self.policy_action(shared, &model, list, &action),
         }
     }
 }
@@ -328,6 +333,7 @@ impl Tab<Shared, Action, Command> for FlowTab {
             Level::Label { .. } => "flow.detail.typing",
             Level::Card(card) => card.node(),
             Level::Maker(maker) => maker.node(),
+            Level::Policy(_) => edit::policy::NODE,
         }
     }
 
@@ -363,6 +369,20 @@ impl Tab<Shared, Action, Command> for FlowTab {
             }
             Level::Maker(maker) => {
                 cursor = edit::makers::draw(&model, maker, buf, area, self.color);
+            }
+            // the page stays drawn under the list box
+            Level::Policy(list) => {
+                let (state, layout) = self.settled(&model);
+                page::draw::draw_page(
+                    &model.flow,
+                    &layout,
+                    state.at.as_ref(),
+                    state.top,
+                    buf,
+                    area,
+                    self.color,
+                );
+                edit::policy::draw(&model, list, buf, area, self.color);
             }
         }
         // the console's cursor on the `_` of a value being typed
@@ -476,7 +496,7 @@ impl Tab<Shared, Action, Command> for FlowTab {
                 ))
             }
             Level::Others => Some(inputs::others_text(&model.flow)),
-            Level::Label { .. } => None,
+            Level::Label { .. } | Level::Policy(_) => None,
             Level::Card(card) => edit::card::full_text(&model, &self.state.new, card),
             Level::Maker(maker) => edit::makers::full_text(&model, maker),
         }
@@ -603,6 +623,7 @@ impl FlowTab {
                 say(words::NEW_PATH_CLEARED)
             }
             "d.view.flow" => vec![Command::Effect(Effect::Desk(Op::Devices))],
+            "c.view.flow" => self.open_policy(model, layout),
             // the loop hands back how the preview `p` asked for ended
             "p.view.flow" => match (&action.carries, shared.console.live) {
                 (Carries::Previewed(done), _) => self.previewed(shared, model, done),

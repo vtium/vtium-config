@@ -138,6 +138,8 @@ fn want(node: &str, row: &str) -> Want {
         // information opens
         ("flow", "enter.view.flow") => Want::Request(Request::Open("flow.info")),
         ("flow", "d.view.flow") => Want::Effect(Effect::Desk(Op::Devices)),
+        // c shows the policies in a list box of its own
+        ("flow", "c.view.flow") => Want::Request(Request::Open("flow.policy")),
         // Delete on a part of a path asks before it removes the path
         ("flow", "delete.view.flow") => Want::Ask("delete.view.flow"),
         (
@@ -470,4 +472,143 @@ fn a_device_that_comes_is_a_new_part_and_one_that_goes_stays_not_connected() {
         .find(|p| p.title == "HDMI-A-2")
         .expect("HDMI-A-2 stays");
     assert!(!gone.connected);
+}
+
+/// Flow tab rule 2: a click on a display or an input device in PARTS
+/// picks it, as Space does, and a second click takes it out. A click on
+/// another box still highlights it.
+#[test]
+fn a_click_on_a_part_in_parts_picks_it_and_a_second_takes_it_out() {
+    let shared = examples::roaming();
+    let mut t = tab(&shared);
+    assert!(go_to(&shared, &mut t, "ThinkPad Extra Buttons", "PARTS"));
+    let buf = screen(&shared, &t, 100, 30, true);
+    let (x, y) = find(&buf, "ThinkPad Extra Buttons").expect("the part on screen");
+    let said = click(&shared, &mut t, "click-box.view.flow", x, y);
+    assert!(
+        said.iter()
+            .any(|c| matches!(c, Command::Change(Change::Say(_)))),
+        "{said:?}"
+    );
+    assert_eq!(t.state().new.inputs.len(), 1, "one click picks the part");
+    assert_eq!(t.node(), "flow", "the click opens nothing");
+    let buf = screen(&shared, &t, 100, 30, true);
+    let (x, y) = find(&buf, "✓ ThinkPad Extra Buttons").expect("the picked part");
+    click(&shared, &mut t, "click-box.view.flow", x, y);
+    assert!(t.state().new.is_empty(), "a second click takes it out");
+}
+
+/// A machine with eDP-1 on the console, DVI-I-1, which reports no EDID on
+/// a card with no path, and a keyboard.
+fn no_edid() -> Shared {
+    use vtium_config_core::flowmodel::Present;
+    use vtium_settings::{Class, Edid, Identity};
+    let mut panel = Identity::display();
+    panel.connector = Some("eDP-1".to_owned());
+    panel.card = Some("pci-0000:00:01.0".to_owned());
+    panel.edid = Some(Edid {
+        maker: "BOE".to_owned(),
+        product: 0x0a1c,
+        serial: "PANEL0001".to_owned(),
+    });
+    let mut dvi = Identity::display();
+    dvi.connector = Some("DVI-I-1".to_owned());
+    let mut keyboard = Identity::input().with_class(Class::Keyboard);
+    keyboard.name = Some("USB Keyboard".to_owned());
+    keyboard.path = Some("pci-0000:00:14.0-usb-0:1:1.0".to_owned());
+    keyboard.id = Some((0x046d, 0xc31c));
+    machine(
+        "mine",
+        "version = 1\n[display-group console]\nvt = 5\n[rules]\ndisplay connector:pci-0000:00:01.0/eDP-1 -> console\n",
+        Present {
+            devices: vec![panel, dvi, keyboard],
+            ..Present::default()
+        },
+    )
+}
+
+/// Displays and keyboards 2: Space on a display that vtium cannot
+/// identify asks whether to pick All displays in its place, and the yes
+/// puts All displays in PARTS and picks it into NEW ROUTE.
+#[test]
+fn a_display_vtium_cannot_identify_offers_all_displays_in_its_place() {
+    let shared = no_edid();
+    let mut t = tab(&shared);
+    assert!(go_to(&shared, &mut t, "DVI-I-1", "PARTS"));
+    let asked = press(&shared, &mut t, "space.view.flow");
+    let [Command::Request(Request::Ask { question, then })] = asked.as_slice() else {
+        panic!("Space asks: {asked:?}");
+    };
+    assert_eq!(*question, words::display_no_match("DVI-I-1"));
+    assert!(t.state().new.is_empty(), "the question picks nothing yet");
+    t.update(&shared, then.clone());
+    assert_eq!(t.state().new.displays, ["*"], "the yes picks All displays");
+    assert_eq!(
+        t.state().at,
+        Some(Obj::Pal(Slot::Display("*".to_owned()))),
+        "the highlight is on All displays in PARTS"
+    );
+    let text = text_of(&screen(&shared, &t, 100, 30, true));
+    assert!(text.contains("✓ All displays"), "{text}");
+}
+
+/// Flow tab rule 1: `c` shows the policies in a list box under
+/// CONFIGURATION's heading, and the choice kept sets the policy as one
+/// change, to the text that `vtium-config set policy` writes.
+#[test]
+fn c_shows_the_policies_and_the_choice_kept_sets_the_policy_as_set_policy_does() {
+    let mut shared = examples::roaming();
+    let before = shared.document().text().to_owned();
+    let mut t = tab(&shared);
+    press(&shared, &mut t, "end.view.flow");
+    assert_eq!(
+        press(&shared, &mut t, "c.view.flow"),
+        [Command::Request(Request::Open("flow.policy"))]
+    );
+    assert_eq!(t.node(), "flow.policy");
+    assert_eq!(t.state().top, 0, "the page scrolls to the policy line");
+    let text = text_of(&screen(&shared, &t, 80, 25, true));
+    assert!(
+        text.contains(&format!("● {}", words::policy_choice("open"))),
+        "{text}"
+    );
+    press(&shared, &mut t, "down.layer.list");
+    let set = press(&shared, &mut t, "enter.layer.list");
+    assert_eq!(t.node(), "flow");
+    with_message(&mut shared, &set);
+    let changes: Vec<_> = set
+        .iter()
+        .filter_map(|c| match c {
+            Command::Change(Change::Document(d)) => Some(d.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(changes.len(), 1, "{set:?}");
+    for d in changes {
+        shared.change(d).expect("the change is made");
+    }
+    let by_command =
+        vtium_config_core::ops::set_top(&before, "policy", "closed").expect("set policy closed");
+    assert_eq!(shared.document().text(), by_command);
+    assert_eq!(
+        shared.message.as_ref().map(|m| m.line.as_str()),
+        Some(vtium_config_tab_flow::edit::words::policy_set("closed").as_str())
+    );
+    // Esc closes the list box and changes nothing
+    press(&shared, &mut t, "c.view.flow");
+    press(&shared, &mut t, "esc.layer.list");
+    assert_eq!(t.node(), "flow");
+    assert_eq!(shared.document().text(), by_command);
+}
+
+/// Flow tab rule 3: the template that adds a display to PARTS is named
+/// Add display, and NEW ROUTE's empty place keeps the name Display.
+#[test]
+fn the_template_that_adds_a_display_is_named_add_display() {
+    let shared = examples::roaming();
+    let mut t = tab(&shared);
+    press(&shared, &mut t, "end.view.flow");
+    let text = text_of(&screen(&shared, &t, 100, 30, true));
+    assert!(text.contains("║ Add display "), "{text}");
+    assert!(!text.contains("║ Display  "), "{text}");
 }

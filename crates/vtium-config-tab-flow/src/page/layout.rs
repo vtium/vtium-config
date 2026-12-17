@@ -53,7 +53,7 @@ const TERM_MIN_W: usize = 32;
 const STATUS_X: usize = 14;
 
 /// The column of the policy, after CONFIGURATION's heading.
-const POLICY_X: usize = 17;
+pub const POLICY_X: usize = 17;
 
 /// The width a box takes for its text: the longer of its two lines, with
 /// a border and a blank on each side, up to [`BOX_MAX`].
@@ -306,6 +306,13 @@ pub fn geometry(cols: usize) -> Geometry {
         screen_join: screen_x + screen_w + 1,
         dev_join: term_x + term_w + 2,
     }
+}
+
+/// The policy beside CONFIGURATION's heading, wrapped in its column of a
+/// page `cols` wide, a line a row from the document's top.
+pub fn policy_lines(flow: &Flow, cols: usize) -> Vec<String> {
+    let room = cols.saturating_sub(POLICY_X).saturating_sub(1);
+    wrap(&words::policy(&flow.policy), room, usize::MAX)
 }
 
 /// The look a terminal draws with, on its second line and on a look's box.
@@ -828,8 +835,7 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         words::CONFIGURATION.to_owned(),
         NoteKind::Heading,
     );
-    let room = ctx.cols.saturating_sub(POLICY_X).saturating_sub(1);
-    let policy = wrap(words::policy(&ctx.flow.policy), room, usize::MAX);
+    let policy = policy_lines(ctx.flow, ctx.cols);
     let titles = policy.len().max(1);
     for (row, line) in policy.into_iter().enumerate() {
         note(&mut out, POLICY_X, row, line, NoteKind::Grey);

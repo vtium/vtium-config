@@ -62,10 +62,17 @@ pub fn more_paths(n: usize) -> String {
 pub const MORE_BELOW: &str = "↓ more below";
 
 /// The policy, beside CONFIGURATION's heading.
-pub fn policy(policy: &str) -> &'static str {
+pub fn policy(policy: &str) -> String {
+    format!("policy {}", policy_choice(policy))
+}
+
+/// The policy `policy` and what vtium does under it: a choice of the list
+/// box that `c` opens under CONFIGURATION's heading, and the policy line
+/// after the word "policy".
+pub fn policy_choice(policy: &str) -> &'static str {
     match policy {
-        "closed" => "policy closed: vtium ignores keyboards that the rules don't identify",
-        _ => "policy open: keyboards that the rules don't identify go to the active terminal",
+        "closed" => "closed: vtium ignores keyboards that the rules don't identify",
+        _ => "open: keyboards that the rules don't identify go to the active terminal",
     }
 }
 
