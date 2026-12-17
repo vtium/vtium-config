@@ -198,7 +198,7 @@ fn run(fixture: Fixture) -> Result<u8, String> {
     let color = vtium_config_widgets::color::enabled(&|name| std::env::var(name).ok());
     let start = vtium_config::start::Start::Tabs;
     vtium_config_tui::run_on(
-        vtium_config::start::tabs(color, start),
+        vtium_config::start::tabs(color, start, &shared),
         vtium_config::start::first_tab(start),
         shared,
         color,
