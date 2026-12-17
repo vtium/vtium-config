@@ -187,6 +187,14 @@ pub fn card_set(line: &str, value: &str, head: &str) -> String {
     format!("{line} is now {value} for {group}.")
 }
 
+/// What the message line says once the Name line renames the display
+/// group `old` to `new`.
+pub fn renamed(old: &str, new: &str) -> String {
+    let old = quoted(old);
+    let new = quoted(new);
+    format!("The display group {old} is now named {new}.")
+}
+
 /// The name of the change a card's line makes.
 pub fn setting(line: &str, value: &str, head: &str) -> String {
     let group = route::words::terminal(head);
@@ -413,6 +421,7 @@ mod tests {
             route::words::login_not_runnable(long),
             missing_look_about(long),
             card_set(SWITCH, long, long),
+            renamed(long, long),
             part_made(long),
             typed_bad_mark(long),
             route::words::label_set(long),
