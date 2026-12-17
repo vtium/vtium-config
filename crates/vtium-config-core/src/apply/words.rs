@@ -173,7 +173,7 @@ pub fn full_report(command: &str) -> String {
 /// command that asks the person whether to install the draft anyway, since
 /// `apply` itself asks nothing.
 pub const INSTALL_ANYWAY_ASKS: &str =
-    "To install the draft anyway, run vtium config install as yourself. It asks first.";
+    "To install the draft anyway, run vtium config install as yourself, which asks you first.";
 
 /// `apply`'s usage error.
 pub const APPLY_TAKES: &str = "apply takes one draft folder";
