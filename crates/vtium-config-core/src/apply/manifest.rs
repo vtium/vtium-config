@@ -25,7 +25,9 @@ pub const MANIFEST: &str = "MANIFEST";
 const ACCEPT_NO_ROUTE: &str = "accept\tno-complete-route";
 
 /// The manifest line's words that accept every problem the check reports,
-/// after Save anyway (ADR-1403 D8, its note of 2026-11-28).
+/// after a yes to the one question, or an install with `--force`
+/// (ADR-1403 D8, its note of 2026-11-28; the UI spec's every screen rule
+/// 19).
 const ACCEPT_PROBLEMS: &str = "accept\tproblems";
 
 /// The manifest line's words for Save's no: enable vtium on the VTs the

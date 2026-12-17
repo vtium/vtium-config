@@ -87,9 +87,12 @@ pub enum After {
 /// check that finds only fonts the machine lacks.
 ///
 /// References:
-/// - ADR-1403 D8: a missing complete route that the person confirms, or
-///   that `vtium config install --force` accepts; and, from its note of
-///   2026-11-28, every problem, after Save anyway in the TUI.
+/// - ADR-1403 D8: a missing complete route that the person confirms in
+///   Save's review; and, from its note of 2026-11-28, every problem, after
+///   Save anyway in the TUI.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
+///   every problem, after a yes to the one question at any check, or an
+///   install with `--force`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Accepts {
     /// Nothing more: the check must pass, or find only fonts this machine
@@ -98,8 +101,9 @@ pub enum Accepts {
     Nothing,
     /// A vtium.conf whose one problem is that it wires no complete route.
     NoRoute,
-    /// Every problem the check reports, because the person chose Save
-    /// anyway. A check that cannot run still stops the install.
+    /// Every problem the check reports, because the person answered yes
+    /// to the one question, in Save or at an install, or ran the install
+    /// with `--force`. A check that cannot run still stops the install.
     Problems,
 }
 

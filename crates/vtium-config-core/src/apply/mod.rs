@@ -12,8 +12,9 @@
 //! `remove`, the file's name in the draft, and the SHA-256 of the installed
 //! file it replaces as it was when the draft was made, or `new`. A last
 //! line, `accept` and `no-complete-route`, records that the person
-//! confirmed a vtium.conf that wires no complete route, or ran `install
-//! --force`. A line `after` and `enable` or `restart` records the
+//! confirmed a vtium.conf that wires no complete route in Save's review,
+//! and `accept` and `problems` records the person's yes to the one
+//! question, or an install with `--force`. A line `after` and `enable` or `restart` records the
 //! person's answer to Save's question in the TUI: once every file is
 //! written, `apply` enables vtium on each VT a head names, and after a yes
 //! starts and restarts it there ([`crate::vts::after_apply`]). A line

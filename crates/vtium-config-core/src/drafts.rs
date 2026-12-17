@@ -718,8 +718,9 @@ impl Session<'_> {
     /// the installed file changed since its base (exit 3) or the check
     /// fails (exit 1), printing what the check found. A draft whose only
     /// problem is that it wires no complete route is readied with the
-    /// plan accepting [`Accepts::NoRoute`], and the caller asks the
-    /// person, or takes `--force`, before it installs it. The plan writes vtium.conf when
+    /// plan accepting [`Accepts::NoRoute`], which the caller installs only
+    /// after the person's yes to that one problem in Save's review
+    /// ([`Unrouted::Install`]). The plan writes vtium.conf when
     /// the draft differs from it, the batch file when the draft changes
     /// the active resources ([`Session::batch_edit`]), and each font set
     /// and color scheme the draft adds, replaces or removes. A color scheme
@@ -735,13 +736,15 @@ impl Session<'_> {
     /// refusing it. The plan still carries the installed file as
     /// vtium-config read it now, so the privileged step refuses a file that
     /// changes again before it runs. With `anyway`, the person's yes to
-    /// Save anyway, a draft the check refuses is readied too, with the plan
+    /// the one question, in Save or at an install, or an install with
+    /// `--force`, a draft the check refuses is readied too, with the plan
     /// accepting [`Accepts::Problems`]; every other refusal stands.
     ///
     /// References:
-    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route, and `--force` skips that one question.
+    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route.
     /// - ADR-1403 D8, "When the installed file changed on disk": `vtium config install --overwrite` installs the draft over a file changed on disk.
     /// - ADR-1403 D8, its note of 2026-11-28: Save anyway accepts what the check refuses, and nothing else.
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: every check asks the one question, and `--force` answers it.
     pub fn prepare_over(
         &self,
         name: &str,

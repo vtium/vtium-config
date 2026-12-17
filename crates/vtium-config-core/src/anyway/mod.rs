@@ -8,10 +8,10 @@
 //!
 //! The question's words and its keys live here once. The TUI's Save, its
 //! Edit as text, and the commands `edit`, `install`, each command's
-//! `--install` and `restore --apply` take them from here, and so does
-//! `apply` when a person runs it at a terminal. A command at a terminal
-//! asks it as a prompt, `Install anyway, with 2 problems? [y/N/p/e]`,
-//! through [`ask`].
+//! `--install` and `restore --apply` take them from here. A command at a
+//! terminal asks it as a prompt, `Install anyway, with 2 problems?
+//! [y/N/p/e]`, through [`ask`]. `apply` runs as root and never asks it: it
+//! refuses what the check finds, and names `vtium config install`.
 //!
 //! References:
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
@@ -42,8 +42,7 @@ pub const YES: char = 'y';
 pub enum Verb {
     /// Save, in the TUI: Save's review and Edit as text.
     Save,
-    /// An install: `install`, `--install`, `edit`, `restore --apply` and
-    /// `apply`.
+    /// An install: `install`, `--install`, `edit` and `restore --apply`.
     Install,
 }
 
