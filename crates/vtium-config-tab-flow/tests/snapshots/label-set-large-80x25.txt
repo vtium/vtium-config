@@ -22,4 +22,4 @@
    ○ DP-4           by its connector                                            
  The label is now “Big screen”.                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+Z] Undo  [.] More      [q] Quit 
+ [Esc] Back  [Enter] Label  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More     [q] Quit 

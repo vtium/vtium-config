@@ -1,30 +1,30 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 4 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Monoid-Nerd                                                     
-   default               built in │ Used by        no display group                                 
-   vt-console            built in │ Font set       mono                                             
-   builtin               built in │ Size           12 pt                                            
-   Monoid-Nerd                    │ Color scheme   legacy, from vtium.conf                          
- Font sets                        │ Effects        No filter                                        
-   mono                           │ Pointer theme  vtium's own pictures, from vtium.conf            
- Color schemes                    │ Smallest cell  any                                              
-   legacy                         │ Fonts          ● all active                                     
-   vga                            │                                                                 
-   nord                           │ ┌ drawn in the console's current font ────────────────────────┐ 
-   solarized                      │ │user@desk:~/notes$ ls -l                                     │ 
-   solarized-black                │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │ 
-   solarized-white                │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │ 
-   soft-black                     │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │ 
-   base16-dark                    │ │user@desk:~/notes$ colors                                    │ 
-   base16-light                   │ │red green yellow magenta cyan white                          │ 
- Pointer themes                   │ │grey red green yellow magenta cyan white                     │ 
-   vtium's own pictures           │ │Bold text and italic text beside plain text.                 │ 
-                                  │ │┌──────────┬──────────┐                                      │ 
-                                  │ ││ name     │ size     │                                      │ 
-                                  │ │├──────────┼──────────┤                                      │ 
-                                  │ ││ plan.txt │ 1.8 KiB  │                                      │ 
-                                  │ │└──────────┴──────────┘                                      │ 
-                                  │ └─────────────────────────────────────────────────────────────┘ 
-                                  │ Pictures need a terminal with kitty graphics.                   
+ Monoid-Nerd                                                                                        
+   Used by        no display group                                                                  
+   Name           Monoid-Nerd                                                                       
+   Font set       mono                                                                              
+   Size           12 pt                                                                       ◂ ▸   
+   Color scheme   legacy, from vtium.conf                                                           
+   Effects        No filter                                                                         
+   Pointer theme  vtium's own pictures, from vtium.conf                                             
+   Smallest cell  any                                                                               
+ mono at 12 pt: 8×16 px character cells, 80×30 characters.                                          
+   Fonts          ● all active                                                                      
+ Fonts by role                                                                                      
+   Text           <temporary folder>…                        ● active                               
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
+ [Enter] Choose  [Esc] Back  [u] Use  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save  [.] More    [q] Quit 

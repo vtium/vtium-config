@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save          [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B............................................
 ....................................................................................................
@@ -59,7 +59,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == map machine, 80×25: flow.detail (keys: e Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+S] Save  [.] More      [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save    [q] Quit 
 -- attributes without color --
 .B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
@@ -111,7 +111,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr
 == large machine, 100×30: flow.detail (keys: e Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    ○ DP-2           by its connector                                                                
    ○ DP-3           by its connector                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save          [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == large machine, 80×25: flow.detail (keys: e Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    ○ DP-4           by its connector                                            
    ○ DP-1           by its connector                                            
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+S] Save  [.] More      [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save    [q] Quit 
 -- attributes without color --
 .B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr

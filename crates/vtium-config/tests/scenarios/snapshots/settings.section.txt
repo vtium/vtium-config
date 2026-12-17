@@ -28,7 +28,7 @@
                                      │   blink-text             partial                 default     
   font-name: the console's font.                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Ctrl+S] Save  [.] More             [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B.......B.rXrrrrrrrrB............................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr............bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr..........bbbrrrrrr
 == map machine, 80×25: settings.section (keys: 5 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                      │   blink-text             partial                 default     
   font-name: the console's font.                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Ctrl+S] Save  [.] More             [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr............bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr..........bbbrrrrrr
 == large machine, 80×25: settings.section (keys: 5 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
