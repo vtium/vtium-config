@@ -225,13 +225,7 @@ pub fn does_not_read(name: &str) -> String {
     format!("{name}, does not read")
 }
 
-/// The name of the change that sets or unsets a look's key.
-pub fn change_name(key: &str, value: Option<&str>, look: &str) -> String {
-    match value {
-        Some(v) => format!("{key} = {v} in {look}"),
-        None => format!("{key} from vtium.conf in {look}"),
-    }
-}
+pub use vtium_config_core::look::words::change_name;
 
 /// The name of the change that renames a look.
 pub fn renamed(old: &str, new: &str) -> String {

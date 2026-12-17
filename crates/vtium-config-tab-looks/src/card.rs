@@ -494,35 +494,14 @@ pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
 }
 
 /// The change that sets `line`'s key of `look` to `value`, or unsets it
-/// with `None`. A built-in look with no section in the document gets the
-/// section that adjusts it, with the key, in the same change; a key unset
-/// on such a look makes no change, since nothing sets it.
+/// with `None`, through vtium-config-core's
+/// [`vtium_config_core::look::key_change`], which `look set --unset`
+/// runs too.
 pub fn pick(look: &Look, line: Line, value: Option<String>) -> Vec<Command> {
-    let Some(key) = line.key() else {
-        return Vec::new();
-    };
-    let name = &look.name;
-    let mut edits = Vec::new();
-    if !look.section {
-        if value.is_none() {
-            return Vec::new();
-        }
-        edits.push(ConfEdit::LookAdd {
-            name: name.clone(),
-            keys: Vec::new(),
-            vtlook: None,
-        });
-    }
-    edits.push(ConfEdit::LookKey {
-        name: name.clone(),
-        key,
-        value: value.clone(),
-    });
-    let change = Change::new(
-        words::change_name(key, value.as_deref(), name),
-        Edit::Conf(edits),
-    );
-    vec![Command::Change(UiChange::Document(change))]
+    line.key()
+        .and_then(|key| vtium_config_core::look::key_change(look, key, value))
+        .map(|change| vec![Command::Change(UiChange::Document(change))])
+        .unwrap_or_default()
 }
 
 /// Left or Right on `line`: the change that steps it `by` one choice, or

@@ -16,6 +16,7 @@
 //! - ADR-1205 D10, "Where palette files live": the administrator's folder, the file's name and the name rule.
 //! - ADR-1403 D8, "A draft's font set changes": the folder beside the draft that a scheme's changes copy.
 
+pub mod change;
 pub mod install;
 pub mod session;
 pub mod store;

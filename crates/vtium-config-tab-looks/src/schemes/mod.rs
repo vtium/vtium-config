@@ -26,34 +26,14 @@ pub mod words;
 use std::path::PathBuf;
 
 use vtium_config_core::batch::Change as Batch;
+use vtium_config_core::schemes::change::Schemes;
 use vtium_config_core::ui::Shared;
 use vtium_term::Palette;
 
 use crate::card;
 use crate::list::{self, Scheme};
 
-/// Where a color scheme comes from, which decides what the person can do
-/// with it: a built-in or shipped scheme is copied before it is edited,
-/// and only the person's own is renamed or removed.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Kind {
-    /// Built into vtium, with no file.
-    BuiltIn,
-    /// A file of the package's folder, which the package installs.
-    Shipped,
-    /// A file of the administrator's folder, installed or added by the
-    /// document.
-    Own,
-}
-
-/// The scheme vtium draws where nothing names one, whose colors New
-/// starts from.
-pub fn default_scheme() -> &'static str {
-    vtium_term::PALETTE_NAMES
-        .first()
-        .copied()
-        .unwrap_or("legacy")
-}
+pub use vtium_config_core::schemes::change::{Kind, default_scheme, parsed};
 
 /// The file of the person's own scheme `name`, in the administrator's
 /// palette folder as the scan found it, which Save writes and the batch
@@ -65,11 +45,7 @@ pub fn path(shared: &Shared, name: &str) -> PathBuf {
 /// The file the batch names for the person's own scheme `name`: the file
 /// found where the scan found one, else the one Save writes.
 pub fn file(shared: &Shared, name: &str) -> PathBuf {
-    shared
-        .found
-        .palettes
-        .file_named(name)
-        .map_or_else(|| path(shared, name), |f| f.resource.path.clone())
+    Schemes::of(shared).file(name)
 }
 
 /// The schemes of the person's own that only the document adds, in the
@@ -95,13 +71,14 @@ pub fn by_name(shared: &Shared, name: &str) -> Option<Scheme> {
     })
 }
 
-/// Where the scheme `s` comes from.
+/// Where the scheme `s` comes from. A file that takes a built-in
+/// scheme's name is one that ships, whose name vtium never reads.
 pub fn kind(shared: &Shared, s: &Scheme) -> Kind {
     match s {
         Scheme::BuiltIn(_) => Kind::BuiltIn,
         Scheme::Added(_) => Kind::Own,
-        Scheme::File(at) => match shared.found.palettes.files.get(*at) {
-            Some(f) if shared.document().installed().schemes.contains_key(&f.name) => Kind::Own,
+        Scheme::File(_) => match Schemes::of(shared).kind(&name(shared, s)) {
+            Some(Kind::Own) => Kind::Own,
             _ => Kind::Shipped,
         },
     }
@@ -122,54 +99,21 @@ pub fn name(shared: &Shared, s: &Scheme) -> String {
     }
 }
 
-/// The colors of the palette file `text`, as vtium reads them, or the
-/// first error that makes vtium treat the file as missing, with its line.
-pub fn parsed(text: &str) -> Result<Palette, String> {
-    match vtium_settings::palette::parse(text.as_bytes()) {
-        Ok((palette, ..)) => Ok(palette),
-        Err((faults, _)) => Err(faults.first().map_or_else(String::new, |f| match f.line {
-            Some(line) => crate::words::on_line(line, &f.reason.to_string()),
-            None => f.reason.to_string(),
-        })),
-    }
-}
-
 /// The scheme's colors: the document's text for a scheme it adds or
 /// changes, else the built-in table or the file as it was found.
 pub fn colors(shared: &Shared, s: &Scheme) -> Option<Result<Palette, String>> {
-    let kept = shared
-        .document()
-        .content()
-        .schemes
-        .kept
-        .get(&name(shared, s));
-    match (s, kept) {
-        (Scheme::BuiltIn(n), _) => Palette::named(n).map(Ok),
-        (_, Some(text)) => Some(parsed(text)),
-        (Scheme::File(at), None) => shared
-            .found
-            .palettes
-            .files
-            .get(*at)
-            .map(|f| f.colors.clone()),
-        (Scheme::Added(_), None) => None,
-    }
+    Schemes::of(shared).colors(&name(shared, s))
 }
 
 /// The text of the person's own scheme `name`: the document's, else the
 /// installed file's, where that is text.
 pub fn own_text(shared: &Shared, name: &str) -> Option<String> {
-    let document = shared.document();
-    if let Some(text) = document.content().schemes.kept.get(name) {
-        return Some(text.clone());
-    }
-    let bytes = document.installed().schemes.get(name)?;
-    String::from_utf8(bytes.clone()).ok()
+    Schemes::of(shared).own_text(name)
 }
 
 /// Whether the document removes the scheme `name` at the next save.
 pub fn removed(shared: &Shared, name: &str) -> bool {
-    shared.document().content().schemes.removed.contains(name)
+    Schemes::of(shared).removed(name)
 }
 
 /// Whether the scheme `s` is active once the document's own changes
@@ -208,39 +152,17 @@ pub fn mark(shared: &Shared, s: &Scheme) -> Option<&'static str> {
 /// Whether some scheme has the name `name` already: a built-in one, a
 /// file found in either folder, one the document adds, or one installed.
 pub fn taken(shared: &Shared, name: &str) -> bool {
-    let document = shared.document();
-    vtium_settings::palette::built_in(name)
-        || name == vtium_settings::palette::CUSTOM
-        || shared.found.palettes.files.iter().any(|f| f.name == name)
-        || document.content().schemes.kept.contains_key(name)
-        || document.installed().schemes.contains_key(name)
-}
-
-/// The first name of `base`, `base-2`, `base-3` and on that no scheme
-/// has, cut so that it stays a name a look can name.
-pub fn free(shared: &Shared, base: &str) -> String {
-    let base: String = base.chars().take(56).collect();
-    std::iter::once(base.clone())
-        .chain((2..).map(|n| format!("{base}-{n}")))
-        .find(|n| !taken(shared, n))
-        .unwrap_or(base)
+    Schemes::of(shared).taken(name)
 }
 
 /// The lines of vtium.conf that name the scheme `name`: whether the top
 /// level's `palette` does, and each look whose own `palette` does.
 pub fn naming(shared: &Shared, name: &str) -> (bool, Vec<String>) {
-    let text = shared.document().text();
-    let top = vtium_settings::setting(text, "palette").is_some_and(|p| p == name);
-    let looks = list::looks(text)
-        .into_iter()
-        .filter(|l| l.palette.as_deref() == Some(name))
-        .map(|l| l.name)
-        .collect();
-    (top, looks)
+    Schemes::of(shared).named_by(name)
 }
 
 /// The looks that draw with the scheme `name`, `None` for vtium.conf's
 /// top level, as the scheme's detail and Remove's question name them.
 pub fn users(shared: &Shared, name: &str) -> Vec<Option<String>> {
-    vtium_config_core::batch::drawing_palette(shared.document().text(), name)
+    Schemes::of(shared).users(name)
 }

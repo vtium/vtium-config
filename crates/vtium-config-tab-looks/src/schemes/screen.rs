@@ -136,7 +136,7 @@ pub fn draw(ed: &Editor, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
     let mut cursor = None;
     for row in 0..ROWS {
         for column in 0..2 {
-            let Some(slot) = Slot::at(row, column) else {
+            let Some(slot) = super::editor::at(row, column) else {
                 continue;
             };
             let lit = row == ed.row && column == ed.column;
