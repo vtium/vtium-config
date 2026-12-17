@@ -203,7 +203,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     let hint = match space {
         Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
         Space::Install { paths, .. } => words::install_hint(paths.len()),
-        Space::Says(m) | Space::Off(m) => m.line.clone(),
+        Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
     out.push(Vec::new());
     out.push(vec![(hint, Role::Dim)]);
@@ -383,7 +383,7 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
             if listed {
                 out.push(fact(words::FROM, words::BUILT_IN_FROM));
                 out.push(Vec::new());
-                for part in canvas::wrap(words::SPACE_BUILT_IN, width.max(8), usize::MAX) {
+                for part in canvas::wrap(words::BUILT_IN_HINT, width.max(8), usize::MAX) {
                     out.push(vec![(part, Role::Dim)]);
                 }
             }

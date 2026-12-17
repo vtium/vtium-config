@@ -246,7 +246,7 @@ fn a_font_the_draft_activates_joins_at_once_and_space_there_deactivates_it_as_on
 }
 
 #[test]
-fn space_does_nothing_on_active_fonts_itself_and_on_a_built_in_font_says_it_is_always_active() {
+fn space_does_nothing_on_active_fonts_itself_and_on_a_built_in_font_says_it_cannot_be_turned_off() {
     let shared = fixture::padnoir::shared();
     let mut tab = Fonts::new(true);
     screen(&tab, &shared, 100, 30, true);

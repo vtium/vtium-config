@@ -292,6 +292,10 @@ pub enum Space {
     Off(Message),
     /// Space does nothing to this font, and the message says why.
     Says(Message),
+    /// Space does nothing to a font built into vtium, which is always
+    /// active. The bar offers Space there under a label that says it
+    /// explains, and the message says that the font cannot be turned off.
+    Why(Message),
     /// Space changes these files, as one change.
     Changes(Files),
     /// Space starts the install of these fonts of your own as system
@@ -361,7 +365,7 @@ fn one(known: &Known, shared: &Shared, at: usize, entry: usize) -> Space {
             Item::Named(_) => Space::Says(message(words::space_missing(
                 known.fields.get(at).map_or("", |f| f[0].as_str()),
             ))),
-            _ => Space::Off(message(words::SPACE_BUILT_IN)),
+            _ => Space::Why(message(words::SPACE_BUILT_IN)),
         };
     };
     let Some(f) = shared.found.fonts.files().get(i) else {
@@ -479,7 +483,9 @@ fn family(known: &Known, shared: &Shared, e: usize, name: &str) -> Space {
 fn space(tab: &Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
     let known = tab.known(shared);
     let files = match space_on(tab, shared, &known) {
-        Space::Off(m) | Space::Says(m) => return vec![Command::Change(Change::Say(m))],
+        Space::Off(m) | Space::Says(m) | Space::Why(m) => {
+            return vec![Command::Change(Change::Say(m))];
+        }
         Space::Install { name, paths } => return own::install(name, paths),
         Space::Changes(files) => files,
     };

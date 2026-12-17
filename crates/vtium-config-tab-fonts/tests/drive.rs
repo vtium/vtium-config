@@ -485,7 +485,7 @@ fn the_bar_shows_search_and_activate_needed_together_at_100_by_30_and_more_holds
 }
 
 #[test]
-fn space_s_button_says_deactivate_only_on_an_active_font_file() {
+fn space_s_button_says_deactivate_on_an_active_font_file_and_why_on_a_built_in_font() {
     let shared = map();
     let mut tab = Fonts::new(true);
     let space = |tab: &Fonts, shared: &Shared| {
@@ -499,7 +499,49 @@ fn space_s_button_says_deactivate_only_on_an_active_font_file() {
     go_to(&mut tab, &shared, "ter-u16n.otb");
     assert_eq!(space(&tab, &shared), None, "ter-u16n.otb is not active");
     go_to(&mut tab, &shared, "vtium-builtin");
-    assert_eq!(space(&tab, &shared), None, "a built-in font is not a file");
+    assert_eq!(
+        space(&tab, &shared).as_deref(),
+        Some(words::WHY),
+        "Space explains on a built-in font"
+    );
+}
+
+// Space on the built-in font changes nothing, and says what the screen
+// did not show before: the facts already say `● always active`, so Space
+// says that the font cannot be turned off. The bar offers Space there,
+// under a label that says it explains.
+//
+// References:
+// - The UI spec's task "Can the built-in font be turned off?", in
+//   docs/design-notes/vtium-config/ui-spec/fonts.md: Space's message and
+//   its place on the bar.
+#[test]
+fn space_on_the_built_in_font_says_it_cannot_be_turned_off_and_the_bar_offers_it() {
+    let shared = map();
+    let mut tab = Fonts::new(true);
+    go_to(&mut tab, &shared, "vtium-builtin");
+    for (w, h) in [(100, 30), (80, 25)] {
+        let rows = rows_of(&screen(&tab, &shared, w, h, false));
+        // the facts beside the list wrap a sentence over their rows, so
+        // they are read on their own, one space between words
+        let facts: Vec<&str> = rows
+            .iter()
+            .filter_map(|r| r.rsplit_once('│').map(|(_, f)| f))
+            .collect();
+        for text in [rows.join(" "), facts.join(" ")] {
+            let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            assert!(
+                !text.contains(words::SPACE_BUILT_IN),
+                "{w}x{h}: the screen says it before Space"
+            );
+        }
+        let last = rows.last().cloned().unwrap_or_default();
+        let button = format!("[Space] {}", words::WHY);
+        assert!(last.contains(&button), "{w}x{h}: {button} is not on {last}");
+    }
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert!(edits(&made).is_empty(), "{made:?}");
+    assert_eq!(said(&made).as_deref(), Some(words::SPACE_BUILT_IN));
 }
 
 // The Fonts tab previews a font and sends none to the console: its list

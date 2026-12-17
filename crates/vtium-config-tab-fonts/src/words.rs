@@ -589,8 +589,19 @@ pub const SPACE_ON_FILTER: &str = "[Space] activates a family or a style. Move d
 pub const SPACE_ON_GROUP: &str =
     "[Space] activates a family or a style, not a whole group. Open the group first.";
 
-/// Space on a font built into vtium.
-pub const SPACE_BUILT_IN: &str = "This font is always active. vtium has the font built in.";
+/// What Space says on a font built into vtium, on the message row. The
+/// facts already show `● always active`, so Space says what they do not:
+/// that the font cannot be turned off.
+pub const SPACE_BUILT_IN: &str = "The built-in font cannot be turned off.";
+
+/// Space's label on the action bar on a font built into vtium, where
+/// Space changes nothing and says why the font stays active. One short
+/// word keeps Search on the bar at 80 columns.
+pub const WHY: &str = "Why";
+
+/// The hint under the facts of a font built into vtium under Active
+/// fonts: why it is active.
+pub const BUILT_IN_HINT: &str = "This font is always active. vtium has the font built in.";
 
 /// The change Space makes on a family, as Undo names it.
 pub fn activate_family_step(name: &str, n: usize) -> String {
@@ -742,7 +753,7 @@ pub fn source_from(source: &Source) -> Option<String> {
 /// changes its activation, and where, which the pane wraps to its width.
 pub fn source_hint(source: &Source) -> String {
     match source {
-        Source::BuiltIn => SPACE_BUILT_IN.to_owned(),
+        Source::BuiltIn => BUILT_IN_HINT.to_owned(),
         Source::BatchFile => {
             "[Space] deactivates the font. Save then takes the font's line out of batch.conf.".to_owned()
         }
