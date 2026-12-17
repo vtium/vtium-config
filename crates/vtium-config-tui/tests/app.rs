@@ -608,6 +608,37 @@ fn ctrl_c_stops_at_once_on_a_question_too() {
     assert_eq!(app.shared().document().count(), 1, "the draft keeps it");
 }
 
+/// At 80×25, the box over the quit question has room for 18 of its rows,
+/// fewer than the 41 changes not saved. It names the first 17 changes,
+/// each on its own line, and its last row counts the 24 it leaves out,
+/// which Save's review lists.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
+///   question names each change on its own line.
+#[test]
+fn the_quit_question_counts_the_changes_it_has_no_room_to_name() {
+    let (mut app, ..) = common::app(Machine::Map, (80, 25));
+    for _ in 0..40 {
+        press(&mut app, Key::char(' '));
+    }
+    assert_eq!(count(&app), 41);
+    press(&mut app, Key::char('q'));
+    assert_eq!(app.node(), "any.question.quit");
+    let screen = text(&app);
+    let inside: Vec<&str> = screen
+        .lines()
+        .skip_while(|l| !l.starts_with("┌ Not saved"))
+        .skip(1)
+        .take_while(|l| !l.starts_with('└'))
+        .map(|l| l.trim_matches(|c: char| c == '│' || c == ' '))
+        .collect();
+    let mut want = vec!["font-size = 11 in [look big]".to_owned()];
+    want.extend((1..=16).map(|i| format!("mark {i}")));
+    want.push(vtium_config_tui::words::more_changes(24));
+    assert_eq!(inside, want, "{screen}");
+}
+
 #[test]
 fn a_signal_quits_with_its_status() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
