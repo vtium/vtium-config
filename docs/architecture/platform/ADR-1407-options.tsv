@@ -101,6 +101,8 @@ look.set	--partial-row	P	text	-	set partial-row, what the pixel lines above the 
 look.set	--vtlook	NAME	text	-	set vtlook, the file of frame filters the look applies, such as amber
 look.set	--dry-run	-	-	-	preview changes without saving
 look.set	--install	-	-	-	install the draft after the change
+look.copy	--dry-run	-	-	-	preview changes without saving
+look.copy	--install	-	-	-	install the draft after the change
 look.rm	--force	-	-	-	switch affected display groups to the default look before deleting this look
 look.rm	--dry-run	-	-	-	preview changes without saving
 look.rm	--install	-	-	-	install the draft after the change
@@ -119,6 +121,9 @@ new-frit	--size	POINTS	number	-	set the font set's size, in points
 new-frit	--layer	NAME	text	-	add layer NAME, such as nerd-symbols or noto-emoji. Repeat for each layer
 new-frit	--from	FILE	file	own	add the font set in FILE to your draft
 new-frit	--template	-	-	own	print an editable font set for use with new-frit --from
+edit-frit	--layer	NAME	text	-	use layer NAME, such as nerd-symbols or noto-emoji, in place of the set's layers. Repeat for each layer
+edit-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
+edit-frit	--size	POINTS	number	-	set the font set's size, in points
 tui	--macro	FILE	file	own	run the keystrokes and checks in FILE on a temporary copy in the full-screen tool
 tui	--macro-debug	DIR	dir	--macro	save the screen after each step in the new folder DIR
 tui	--live	-	-	--macro	run FILE against the actual configuration and execute its commands
