@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                                            [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                             [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr...........................................bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr............................bbbrrrrrr
 == map machine, 80×25: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                        [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save         [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -111,7 +111,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........bbbrrrrrr
 == large machine, 100×30: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                                            [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                             [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr...........................................bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr............................bbbrrrrrr
 == large machine, 80×25: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                        [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save         [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........bbbrrrrrr

@@ -31,3 +31,8 @@ looks.palette	moved by every screen rule 2 of the UI spec: the action bar offers
 looks.pointer	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
 looks.scheme-name	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
 settings.section.list	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
+any.find	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+any.history.version	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+any.history.view	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+any.new	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+any.problems	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it

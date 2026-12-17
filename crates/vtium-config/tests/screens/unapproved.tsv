@@ -67,3 +67,16 @@ large-flow-info-120x32	moved by every screen rule 2 of the UI spec: the action b
 large-flow-info-80x25	moved by every screen rule 2 of the UI spec: the action bar offers [Ctrl+S] Save on every level of a tab; unapproved until the maintainer approves it
 save-over-disk-100x30	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
 save-over-disk-80x25	new: Save's review over a vtium.conf that changed on disk, which every screen rule 3 of the UI spec installs over; unapproved until the maintainer approves it
+history-version-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+history-version-80x25	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+history-changes-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+history-changes-80x25	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+problems-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+problems-80x25	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+find-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+find-80x25	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+about-80x25	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+new-configuration-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+new-configuration-80x25	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+large-problems-100x30	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+large-problems-80x25	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it

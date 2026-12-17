@@ -27,4 +27,4 @@
    8 +look = proof
                                                                               lines 1 to 23 of 29
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [w] Whole file  [Esc] Back                                                           [Ctrl+C] Quit
+ [w] Whole file  [Esc] Back  [Ctrl+S] Save                                            [Ctrl+C] Quit

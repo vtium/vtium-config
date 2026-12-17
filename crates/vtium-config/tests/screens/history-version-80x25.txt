@@ -22,4 +22,4 @@
  ║ [Enter] ║            ║ new: display-group-1         ║         ║ [Enter] ║
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
 ────────────────────────────────────────────────────────────────────────────────
- [v] View changes  [a] Use this snapshot  [Esc] Close
+ [v] View changes  [a] Use this snapshot  [Esc] Close  [Ctrl+S] Save

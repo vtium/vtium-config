@@ -9,6 +9,7 @@ other any.about	Click button	other looks(Looks)
 other any.about	Click button	other settings(Settings)	
 other any.about	Ctrl-C	other left	exit 0
 other any.about	Ctrl-F	other any.find	
+other any.about	Ctrl-S	other any.save	prepare
 other any.about	Esc	other any.filter	
 other any.about	Esc	other effects(=Show:)	
 other any.about	Esc	other flow(DISPLAYS)	
@@ -26,6 +27,7 @@ other any.about +unsaved	Click button	other looks.look(big) +unsaved
 other any.about +unsaved	Click button	other settings.section.list(Text) +unsaved	
 other any.about +unsaved	Ctrl-C	other left	exit 0
 other any.about +unsaved	Ctrl-F	other any.find +unsaved	
+other any.about +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.about +unsaved	Esc	other any.filter +unsaved	
 other any.about +unsaved	Esc	other effects(=Show:) +unsaved	
 other any.about +unsaved	Esc	other flow(DISPLAYS) +unsaved	
@@ -43,6 +45,7 @@ other any.about(undo)	Click button	other looks(Looks; undo)
 other any.about(undo)	Click button	other settings(Settings; undo)	
 other any.about(undo)	Ctrl-C	other left	exit 0
 other any.about(undo)	Ctrl-F	other any.find(undo)	
+other any.about(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.about(undo)	Ctrl-Z	other any.about +unsaved	change
 other any.about(undo)	Esc	other any.filter(undo)	
 other any.about(undo)	Esc	other effects(=Show:; undo)	
@@ -61,6 +64,7 @@ other any.about(undo) +unsaved	Click button	other looks.look(big; undo) +unsaved
 other any.about(undo) +unsaved	Click button	other settings(Settings; undo) +unsaved	
 other any.about(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.about(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.about(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.about(undo) +unsaved	Ctrl-Z	other any.about +unsaved	change
 other any.about(undo) +unsaved	Esc	other any.filter(undo) +unsaved	
 other any.about(undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved	
@@ -319,24 +323,29 @@ other any.filter(undo) +unsaved	r	other any.question.confirm(yes r.view.looks; u
 other any.filter(undo) +unsaved	w	other any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 other any.find	Backspace	other flow(DISPLAYS)	
 other any.find	Ctrl-C	other left	exit 0
+other any.find	Ctrl-S	other any.save	prepare
 other any.find	Esc	other flow(DISPLAYS)	
 other any.find	Shrink	other any.too-small	
 other any.find +unsaved	Backspace	other flow(DISPLAYS) +unsaved	
 other any.find +unsaved	Ctrl-C	other left	exit 0
+other any.find +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.find +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.find +unsaved	Shrink	other any.too-small +unsaved	
 other any.find(undo)	Backspace	other flow(DISPLAYS; undo)	
 other any.find(undo)	Ctrl-C	other left	exit 0
+other any.find(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.find(undo)	Esc	other flow(DISPLAYS; undo)	
 other any.find(undo)	Shrink	other any.too-small(undo)	
 other any.find(undo) +unsaved	Backspace	other looks.look(big; undo) +unsaved	
 other any.find(undo) +unsaved	Ctrl-C	other left	exit 0
+other any.find(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.find(undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other any.find(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.history.version	?	other any.find	
 other any.history.version	Click button	other any.history.view	
 other any.history.version	Ctrl-C	other left	exit 0
 other any.history.version	Ctrl-F	other any.find	
+other any.history.version	Ctrl-S	other any.save	prepare
 other any.history.version	Esc	other flow(DISPLAYS)	
 other any.history.version	F1	other any.about	
 other any.history.version	Shrink	other any.too-small	
@@ -347,6 +356,7 @@ other any.history.version +unsaved	?	other any.find +unsaved
 other any.history.version +unsaved	Click button	other any.history.view +unsaved	
 other any.history.version +unsaved	Ctrl-C	other left	exit 0
 other any.history.version +unsaved	Ctrl-F	other any.find +unsaved	
+other any.history.version +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.history.version +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.history.version +unsaved	F1	other any.about +unsaved	
 other any.history.version +unsaved	Shrink	other any.too-small +unsaved	
@@ -357,6 +367,7 @@ other any.history.version(undo)	?	other any.find(undo)
 other any.history.version(undo)	Click button	other any.history.view(undo)	
 other any.history.version(undo)	Ctrl-C	other left	exit 0
 other any.history.version(undo)	Ctrl-F	other any.find(undo)	
+other any.history.version(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.history.version(undo)	Ctrl-Z	other any.history.version +unsaved	change
 other any.history.version(undo)	Esc	other flow(DISPLAYS; undo)	
 other any.history.version(undo)	F1	other any.about(undo)	
@@ -368,6 +379,7 @@ other any.history.version(undo) +unsaved	?	other any.find(undo) +unsaved
 other any.history.version(undo) +unsaved	Click button	other any.history.view(undo) +unsaved	
 other any.history.version(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.history.version(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.history.version(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.history.version(undo) +unsaved	Ctrl-Z	other any.history.version +unsaved	change
 other any.history.version(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.history.version(undo) +unsaved	F1	other any.about(undo) +unsaved	
@@ -378,6 +390,7 @@ other any.history.version(undo) +unsaved	v	other any.history.view(undo) +unsaved
 other any.history.view	?	other any.find	
 other any.history.view	Ctrl-C	other left	exit 0
 other any.history.view	Ctrl-F	other any.find	
+other any.history.view	Ctrl-S	other any.save	prepare
 other any.history.view	Esc	other any.history.version	
 other any.history.view	F1	other any.about	
 other any.history.view	Shrink	other any.too-small	
@@ -385,6 +398,7 @@ other any.history.view	q	other left	exit 0
 other any.history.view +unsaved	?	other any.find +unsaved	
 other any.history.view +unsaved	Ctrl-C	other left	exit 0
 other any.history.view +unsaved	Ctrl-F	other any.find +unsaved	
+other any.history.view +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.history.view +unsaved	Esc	other any.history.version +unsaved	
 other any.history.view +unsaved	F1	other any.about +unsaved	
 other any.history.view +unsaved	Shrink	other any.too-small +unsaved	
@@ -392,6 +406,7 @@ other any.history.view +unsaved	q	other any.question.quit(yes s.question.quit) +
 other any.history.view(undo)	?	other any.find(undo)	
 other any.history.view(undo)	Ctrl-C	other left	exit 0
 other any.history.view(undo)	Ctrl-F	other any.find(undo)	
+other any.history.view(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.history.view(undo)	Ctrl-Z	other any.history.view +unsaved	change
 other any.history.view(undo)	Esc	other any.history.version(undo)	
 other any.history.view(undo)	F1	other any.about(undo)	
@@ -400,6 +415,7 @@ other any.history.view(undo)	q	other left	exit 0
 other any.history.view(undo) +unsaved	?	other any.find(undo) +unsaved	
 other any.history.view(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.history.view(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.history.view(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.history.view(undo) +unsaved	Ctrl-Z	other any.history.view +unsaved	change
 other any.history.view(undo) +unsaved	Esc	other any.history.version(undo) +unsaved	
 other any.history.view(undo) +unsaved	F1	other any.about(undo) +unsaved	
@@ -2116,6 +2132,7 @@ other any.menu.file.manage	?	other any.find
 other any.menu.file.manage	Click button	other flow(DISPLAYS)	
 other any.menu.file.manage	Ctrl-C	other left	exit 0
 other any.menu.file.manage	Ctrl-F	other any.find	
+other any.menu.file.manage	Ctrl-S	other any.save	prepare
 other any.menu.file.manage	Enter	other flow(DISPLAYS)	
 other any.menu.file.manage	Esc	other flow(DISPLAYS)	
 other any.menu.file.manage	F1	other any.about	
@@ -2125,6 +2142,7 @@ other any.menu.file.manage +unsaved	?	other any.find +unsaved
 other any.menu.file.manage +unsaved	Click button	other flow(DISPLAYS) +unsaved	
 other any.menu.file.manage +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.manage +unsaved	Ctrl-F	other any.find +unsaved	
+other any.menu.file.manage +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.menu.file.manage +unsaved	Enter	other flow(DISPLAYS) +unsaved	
 other any.menu.file.manage +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.menu.file.manage +unsaved	F1	other any.about +unsaved	
@@ -2134,6 +2152,7 @@ other any.menu.file.manage(undo)	?	other any.find(undo)
 other any.menu.file.manage(undo)	Click button	other flow(DISPLAYS; undo)	
 other any.menu.file.manage(undo)	Ctrl-C	other left	exit 0
 other any.menu.file.manage(undo)	Ctrl-F	other any.find(undo)	
+other any.menu.file.manage(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.menu.file.manage(undo)	Ctrl-Z	other any.menu.file.manage +unsaved	change
 other any.menu.file.manage(undo)	Enter	other flow(DISPLAYS; undo)	
 other any.menu.file.manage(undo)	Esc	other flow(DISPLAYS; undo)	
@@ -2144,6 +2163,7 @@ other any.menu.file.manage(undo) +unsaved	?	other any.find(undo) +unsaved
 other any.menu.file.manage(undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
 other any.menu.file.manage(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.manage(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.menu.file.manage(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.menu.file.manage(undo) +unsaved	Ctrl-Z	other any.menu.file.manage +unsaved	change
 other any.menu.file.manage(undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	
 other any.menu.file.manage(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
@@ -2356,24 +2376,29 @@ other any.menu.file.open(item 1 › 4)	Shrink	other any.too-small
 other any.menu.file.open(item 1 › 4)	Up	other any.menu.file.open(item 1 › 2)	
 other any.menu.file.open(item 1 › 4)	q	other left	exit 0
 other any.new	Ctrl-C	other left	exit 0
+other any.new	Ctrl-S	other any.save	prepare
 other any.new	Enter	other flow(DISPLAYS)	
 other any.new	Esc	other flow(DISPLAYS)	
 other any.new	Shrink	other any.too-small	
 other any.new +unsaved	Ctrl-C	other left	exit 0
+other any.new +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.new +unsaved	Enter	other flow(DISPLAYS)	change
 other any.new +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.new +unsaved	Shrink	other any.too-small +unsaved	
 other any.new(undo)	Ctrl-C	other left	exit 0
+other any.new(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.new(undo)	Enter	other flow(DISPLAYS)	
 other any.new(undo)	Esc	other flow(DISPLAYS; undo)	
 other any.new(undo)	Shrink	other any.too-small(undo)	
 other any.new(undo) +unsaved	Ctrl-C	other left	exit 0
+other any.new(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.new(undo) +unsaved	Enter	other flow	change
 other any.new(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.new(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.problems	?	other any.find	
 other any.problems	Ctrl-C	other left	exit 0
 other any.problems	Ctrl-F	other any.find	
+other any.problems	Ctrl-S	other any.save	prepare
 other any.problems	Esc	other flow(DISPLAYS)	
 other any.problems	F1	other any.about	
 other any.problems	Shrink	other any.too-small	
@@ -2382,6 +2407,7 @@ other any.problems +unsaved	?	other any.find +unsaved
 other any.problems +unsaved	Click button	other looks.new-frit(Used) +unsaved	
 other any.problems +unsaved	Ctrl-C	other left	exit 0
 other any.problems +unsaved	Ctrl-F	other any.find +unsaved	
+other any.problems +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.problems +unsaved	Enter	other looks.new-frit(Used) +unsaved	
 other any.problems +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.problems +unsaved	F1	other any.about +unsaved	
@@ -2391,6 +2417,7 @@ other any.problems +unsaved	q	other any.question.quit(yes s.question.quit) +unsa
 other any.problems(undo)	?	other any.find(undo)	
 other any.problems(undo)	Ctrl-C	other left	exit 0
 other any.problems(undo)	Ctrl-F	other any.find(undo)	
+other any.problems(undo)	Ctrl-S	other any.save(undo)	prepare
 other any.problems(undo)	Ctrl-Z	other any.problems +unsaved	change
 other any.problems(undo)	Esc	other flow(DISPLAYS; undo)	
 other any.problems(undo)	F1	other any.about(undo)	
@@ -2399,6 +2426,7 @@ other any.problems(undo)	q	other left	exit 0
 other any.problems(undo) +unsaved	?	other any.find(undo) +unsaved	
 other any.problems(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.problems(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.problems(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other any.problems(undo) +unsaved	Ctrl-Z	other any.problems +unsaved	change
 other any.problems(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.problems(undo) +unsaved	F1	other any.about(undo) +unsaved	

@@ -9,6 +9,7 @@ ops-off any.about	Click button	ops-off looks(Looks)
 ops-off any.about	Click button	ops-off settings(Settings)	
 ops-off any.about	Ctrl-C	ops-off left	exit 0
 ops-off any.about	Ctrl-F	ops-off any.find	
+ops-off any.about	Ctrl-S	ops-off any.save	prepare
 ops-off any.about	Esc	ops-off any.filter	
 ops-off any.about	Esc	ops-off effects(=Show:)	
 ops-off any.about	Esc	ops-off flow(DISPLAYS)	
@@ -26,6 +27,7 @@ ops-off any.about +unsaved	Click button	ops-off looks.look(big) +unsaved
 ops-off any.about +unsaved	Click button	ops-off settings.section.list(Text) +unsaved	
 ops-off any.about +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.about +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.about +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.about +unsaved	Esc	ops-off any.filter +unsaved	
 ops-off any.about +unsaved	Esc	ops-off effects(=Show:) +unsaved	
 ops-off any.about +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
@@ -43,6 +45,7 @@ ops-off any.about(undo)	Click button	ops-off looks(Looks; undo)
 ops-off any.about(undo)	Click button	ops-off settings(Settings; undo)	
 ops-off any.about(undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.about(undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off any.about(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off any.about(undo)	Ctrl-Z	ops-off any.about +unsaved	change
 ops-off any.about(undo)	Esc	ops-off any.filter(undo)	
 ops-off any.about(undo)	Esc	ops-off effects(=Show:; undo)	
@@ -61,6 +64,7 @@ ops-off any.about(undo) +unsaved	Click button	ops-off looks.look(big; undo) +uns
 ops-off any.about(undo) +unsaved	Click button	ops-off settings(Settings; undo) +unsaved	
 ops-off any.about(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.about(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.about(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.about(undo) +unsaved	Ctrl-Z	ops-off any.about +unsaved	change
 ops-off any.about(undo) +unsaved	Esc	ops-off any.filter(undo) +unsaved	
 ops-off any.about(undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
@@ -319,24 +323,29 @@ ops-off any.filter(undo) +unsaved	r	ops-off any.question.confirm(yes r.view.look
 ops-off any.filter(undo) +unsaved	w	ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 ops-off any.find	Backspace	ops-off flow(DISPLAYS)	
 ops-off any.find	Ctrl-C	ops-off left	exit 0
+ops-off any.find	Ctrl-S	ops-off any.save	prepare
 ops-off any.find	Esc	ops-off flow(DISPLAYS)	
 ops-off any.find	Shrink	ops-off any.too-small	
 ops-off any.find +unsaved	Backspace	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.find +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.find +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.find +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.find +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off any.find(undo)	Backspace	ops-off flow(DISPLAYS; undo)	
 ops-off any.find(undo)	Ctrl-C	ops-off left	exit 0
+ops-off any.find(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off any.find(undo)	Esc	ops-off flow(DISPLAYS; undo)	
 ops-off any.find(undo)	Shrink	ops-off any.too-small(undo)	
 ops-off any.find(undo) +unsaved	Backspace	ops-off looks.look(big; undo) +unsaved	
 ops-off any.find(undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.find(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.find(undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.find(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.history.version	?	ops-off any.find	
 ops-off any.history.version	Click button	ops-off any.history.view	
 ops-off any.history.version	Ctrl-C	ops-off left	exit 0
 ops-off any.history.version	Ctrl-F	ops-off any.find	
+ops-off any.history.version	Ctrl-S	ops-off any.save	prepare
 ops-off any.history.version	Esc	ops-off flow(DISPLAYS)	
 ops-off any.history.version	F1	ops-off any.about	
 ops-off any.history.version	Shrink	ops-off any.too-small	
@@ -347,6 +356,7 @@ ops-off any.history.version +unsaved	?	ops-off any.find +unsaved
 ops-off any.history.version +unsaved	Click button	ops-off any.history.view +unsaved	
 ops-off any.history.version +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.history.version +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.history.version +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.history.version +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.history.version +unsaved	F1	ops-off any.about +unsaved	
 ops-off any.history.version +unsaved	Shrink	ops-off any.too-small +unsaved	
@@ -357,6 +367,7 @@ ops-off any.history.version(undo)	?	ops-off any.find(undo)
 ops-off any.history.version(undo)	Click button	ops-off any.history.view(undo)	
 ops-off any.history.version(undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.history.version(undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off any.history.version(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off any.history.version(undo)	Ctrl-Z	ops-off any.history.version +unsaved	change
 ops-off any.history.version(undo)	Esc	ops-off flow(DISPLAYS; undo)	
 ops-off any.history.version(undo)	F1	ops-off any.about(undo)	
@@ -368,6 +379,7 @@ ops-off any.history.version(undo) +unsaved	?	ops-off any.find(undo) +unsaved
 ops-off any.history.version(undo) +unsaved	Click button	ops-off any.history.view(undo) +unsaved	
 ops-off any.history.version(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.history.version(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.history.version(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.history.version(undo) +unsaved	Ctrl-Z	ops-off any.history.version +unsaved	change
 ops-off any.history.version(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
 ops-off any.history.version(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
@@ -378,6 +390,7 @@ ops-off any.history.version(undo) +unsaved	v	ops-off any.history.view(undo) +uns
 ops-off any.history.view	?	ops-off any.find	
 ops-off any.history.view	Ctrl-C	ops-off left	exit 0
 ops-off any.history.view	Ctrl-F	ops-off any.find	
+ops-off any.history.view	Ctrl-S	ops-off any.save	prepare
 ops-off any.history.view	Esc	ops-off any.history.version	
 ops-off any.history.view	F1	ops-off any.about	
 ops-off any.history.view	Shrink	ops-off any.too-small	
@@ -385,6 +398,7 @@ ops-off any.history.view	q	ops-off left	exit 0
 ops-off any.history.view +unsaved	?	ops-off any.find +unsaved	
 ops-off any.history.view +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.history.view +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.history.view +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.history.view +unsaved	Esc	ops-off any.history.version +unsaved	
 ops-off any.history.view +unsaved	F1	ops-off any.about +unsaved	
 ops-off any.history.view +unsaved	Shrink	ops-off any.too-small +unsaved	
@@ -392,6 +406,7 @@ ops-off any.history.view +unsaved	q	ops-off any.question.quit(yes s.question.qui
 ops-off any.history.view(undo)	?	ops-off any.find(undo)	
 ops-off any.history.view(undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.history.view(undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off any.history.view(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off any.history.view(undo)	Ctrl-Z	ops-off any.history.view +unsaved	change
 ops-off any.history.view(undo)	Esc	ops-off any.history.version(undo)	
 ops-off any.history.view(undo)	F1	ops-off any.about(undo)	
@@ -400,6 +415,7 @@ ops-off any.history.view(undo)	q	ops-off left	exit 0
 ops-off any.history.view(undo) +unsaved	?	ops-off any.find(undo) +unsaved	
 ops-off any.history.view(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.history.view(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.history.view(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.history.view(undo) +unsaved	Ctrl-Z	ops-off any.history.view +unsaved	change
 ops-off any.history.view(undo) +unsaved	Esc	ops-off any.history.version(undo) +unsaved	
 ops-off any.history.view(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
@@ -2116,6 +2132,7 @@ ops-off any.menu.file.manage	?	ops-off any.find
 ops-off any.menu.file.manage	Click button	ops-off flow(DISPLAYS)	
 ops-off any.menu.file.manage	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.file.manage	Ctrl-F	ops-off any.find	
+ops-off any.menu.file.manage	Ctrl-S	ops-off any.save	prepare
 ops-off any.menu.file.manage	Enter	ops-off flow(DISPLAYS)	
 ops-off any.menu.file.manage	Esc	ops-off flow(DISPLAYS)	
 ops-off any.menu.file.manage	F1	ops-off any.about	
@@ -2125,6 +2142,7 @@ ops-off any.menu.file.manage +unsaved	?	ops-off any.find +unsaved
 ops-off any.menu.file.manage +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.manage +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.file.manage +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.menu.file.manage +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.menu.file.manage +unsaved	Enter	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.manage +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.menu.file.manage +unsaved	F1	ops-off any.about +unsaved	
@@ -2134,6 +2152,7 @@ ops-off any.menu.file.manage(undo)	?	ops-off any.find(undo)
 ops-off any.menu.file.manage(undo)	Click button	ops-off flow(DISPLAYS; undo)	
 ops-off any.menu.file.manage(undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.file.manage(undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off any.menu.file.manage(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off any.menu.file.manage(undo)	Ctrl-Z	ops-off any.menu.file.manage +unsaved	change
 ops-off any.menu.file.manage(undo)	Enter	ops-off flow(DISPLAYS; undo)	
 ops-off any.menu.file.manage(undo)	Esc	ops-off flow(DISPLAYS; undo)	
@@ -2144,6 +2163,7 @@ ops-off any.menu.file.manage(undo) +unsaved	?	ops-off any.find(undo) +unsaved
 ops-off any.menu.file.manage(undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.manage(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.file.manage(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.menu.file.manage(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.menu.file.manage(undo) +unsaved	Ctrl-Z	ops-off any.menu.file.manage +unsaved	change
 ops-off any.menu.file.manage(undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.file.manage(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
@@ -2356,24 +2376,29 @@ ops-off any.menu.file.open(item 1 › 4)	Shrink	ops-off any.too-small
 ops-off any.menu.file.open(item 1 › 4)	Up	ops-off any.menu.file.open(item 1 › 2)	
 ops-off any.menu.file.open(item 1 › 4)	q	ops-off left	exit 0
 ops-off any.new	Ctrl-C	ops-off left	exit 0
+ops-off any.new	Ctrl-S	ops-off any.save	prepare
 ops-off any.new	Enter	ops-off flow(DISPLAYS)	
 ops-off any.new	Esc	ops-off flow(DISPLAYS)	
 ops-off any.new	Shrink	ops-off any.too-small	
 ops-off any.new +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.new +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.new +unsaved	Enter	ops-off flow(DISPLAYS)	change
 ops-off any.new +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.new +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off any.new(undo)	Ctrl-C	ops-off left	exit 0
+ops-off any.new(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off any.new(undo)	Enter	ops-off flow(DISPLAYS)	
 ops-off any.new(undo)	Esc	ops-off flow(DISPLAYS; undo)	
 ops-off any.new(undo)	Shrink	ops-off any.too-small(undo)	
 ops-off any.new(undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.new(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.new(undo) +unsaved	Enter	ops-off flow	change
 ops-off any.new(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
 ops-off any.new(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.problems	?	ops-off any.find	
 ops-off any.problems	Ctrl-C	ops-off left	exit 0
 ops-off any.problems	Ctrl-F	ops-off any.find	
+ops-off any.problems	Ctrl-S	ops-off any.save	prepare
 ops-off any.problems	Esc	ops-off flow(DISPLAYS)	
 ops-off any.problems	F1	ops-off any.about	
 ops-off any.problems	Shrink	ops-off any.too-small	
@@ -2382,6 +2407,7 @@ ops-off any.problems +unsaved	?	ops-off any.find +unsaved
 ops-off any.problems +unsaved	Click button	ops-off looks.new-frit(Used) +unsaved	
 ops-off any.problems +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.problems +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.problems +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.problems +unsaved	Enter	ops-off looks.new-frit(Used) +unsaved	
 ops-off any.problems +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.problems +unsaved	F1	ops-off any.about +unsaved	
@@ -2391,6 +2417,7 @@ ops-off any.problems +unsaved	q	ops-off any.question.quit(yes s.question.quit) +
 ops-off any.problems(undo)	?	ops-off any.find(undo)	
 ops-off any.problems(undo)	Ctrl-C	ops-off left	exit 0
 ops-off any.problems(undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off any.problems(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off any.problems(undo)	Ctrl-Z	ops-off any.problems +unsaved	change
 ops-off any.problems(undo)	Esc	ops-off flow(DISPLAYS; undo)	
 ops-off any.problems(undo)	F1	ops-off any.about(undo)	
@@ -2399,6 +2426,7 @@ ops-off any.problems(undo)	q	ops-off left	exit 0
 ops-off any.problems(undo) +unsaved	?	ops-off any.find(undo) +unsaved	
 ops-off any.problems(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.problems(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.problems(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off any.problems(undo) +unsaved	Ctrl-Z	ops-off any.problems +unsaved	change
 ops-off any.problems(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
 ops-off any.problems(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	

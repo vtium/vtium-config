@@ -27,4 +27,4 @@
  Find searches the names in Fonts, Effects, Looks, Flow, Settings and Help.
  Find _                                                      ^start  $end  *anywhere · case ignored
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Go  [Esc] Close                                                              [Ctrl+C] Quit
+ [Enter] Go  [Esc] Close  [Ctrl+S] Save                                               [Ctrl+C] Quit
