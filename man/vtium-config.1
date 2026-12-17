@@ -464,7 +464,7 @@ See also: flow, display-group, rule, label
 .PP
 Add a route.
 .PP
-Adds a route of the parts that \-\-display and \-\-input name: a [display-group NAME] section, and a rule for each part that sends the part to that display group. Without \-\-name, the display group takes the next default name, such as display-group-1. route add refuses a route that the Flow tab's [a] refuses, in the same words.
+Adds a route of the parts that \-\-display and \-\-input name. The route is a [display-group NAME] section, with a rule for each part that sends the part to that display group. Without \-\-name, the display group takes the next default name, such as display-group-1. route add refuses a route that the Flow tab's [a] refuses, in the same words.
 .TP
 \fB\-\-display\fR \fINAME\fR
 pick the display NAME, by its connector or its label. Repeat for each display
@@ -500,7 +500,7 @@ See also: route use, route set
 .PP
 Change the parts of a route.
 .PP
-Changes the route of the display group NAME. The displays that \-\-display names take the place of the route's displays, and the input devices that \-\-input names take the place of its input devices. The parts of a kind that no option names stay. \-\-name renames the display group and its rules, and \-\-look sets its look.
+Changes the route of the display group NAME. The displays that \-\-display names replace the route's displays. The input devices that \-\-input names replace its input devices. The parts of a kind that no option names stay. \-\-name renames the display group and its rules, and \-\-look sets its look.
 .TP
 \fINAME\fR
 the name of the route's display group
