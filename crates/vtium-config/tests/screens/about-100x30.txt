@@ -15,7 +15,8 @@
  │            the style or the family in the same way, as one change, so the style or family      │
  │            leaves the list. On bitmap or outline, on a class and on Active fonts itself, does  │
  │            nothing. A whole group is too wide to activate, and the action bar does not offer   │
- │            [Space] there.                                                                      │
+ │            [Space] there. On a font built into vtium, changes nothing and says that the font   │
+ │            cannot be turned off. The action bar offers [Space] there as Why.                   │
  │            Activate a font, color scheme, color map, shader, or pointer theme.                 │
  │            On the command line: vtium-config activate                                          │
  │            Deactivate a resource, so that vtium does not use it.                               │
@@ -24,7 +25,6 @@
  │            installed and trusted but not active. Undo takes the change back, and Save makes it │
  │            real. Says what it activated.                                                       │
  │            Activate a font, color scheme, color map, shader, or pointer theme.                 │
- │            On the command line: vtium-config activate                                          │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                                                 [q] Quit
