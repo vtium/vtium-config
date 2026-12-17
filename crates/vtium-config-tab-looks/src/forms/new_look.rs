@@ -1,7 +1,9 @@
 //! `n` and `c` among the looks: a new look, or a copy of the highlighted
-//! look, goes into the document as one change, and its card opens with
-//! the name being typed. Enter on the typed name renames the look as a
-//! second change, and Esc keeps the name it has.
+//! look, goes into the document as one change under a default name, and
+//! its card opens on that name being typed. The first character typed
+//! replaces the default name whole. Enter on the typed name renames the
+//! look as a second change, and Enter with nothing typed, or Esc, keeps
+//! the default name.
 //!
 //! A new look takes the next free name of `new-look`, `new-look-2` and
 //! on, and leaves its font set, size, color scheme and pointer theme to
@@ -20,9 +22,11 @@
 //! - ADR-1304 D4, its note of 2026-11-19: a new look starts on No filter.
 //! - ADR-1304 D5: the look's vtlook wins, then the top level's, then the built-in one.
 //! - ADR-1206 D2: the look is one change, which the shell's one change function makes.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: New gives the look a default name, which typing replaces whole.
 //! - ADR-1204 D16, "The names are protected": vtium-config can copy a built-in look into a look of the person's own.
 
 use vtium_config_core::document::{Change, ConfEdit, Edit};
+use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{Change as UiChange, Command, Message, Shared};
 
 use vtium_settings::looks::BuiltinLook;
@@ -142,7 +146,7 @@ fn open_typed(
     tab.open = Open::Card(Card {
         name: name.clone(),
         row: 0,
-        open: CardOpen::Typing(name),
+        open: CardOpen::Typing(Typed::offer(name)),
     });
     vec![
         Command::Change(UiChange::Say(Message {

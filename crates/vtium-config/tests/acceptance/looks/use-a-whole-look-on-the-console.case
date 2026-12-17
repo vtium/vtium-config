@@ -23,23 +23,23 @@ frit mono
 When
 1. Go to the Looks tab.
 2. Choose New.
-3. Erase the name.
-4. Type big.
-5. Press Enter.
-6. Set Font set to mono.
-7. Set Size to 24 pt.
-8. Set Color scheme to vga.
-9. Press Esc.
-10. Press u.
+3. Type big.
+4. Press Enter.
+5. Set Font set to mono.
+6. Set Size to 24 pt.
+7. Set Color scheme to vga.
+8. Press Esc.
+9. Press u.
 note The console shows mono at 24 pt, 32 pixels high, and asks whether to keep it.
 Then
 at Use
+check draft has "[look big]"
 check console received "\e]50;trial:24:mono"
 check console draws mono
 check screen shows "Keep this look?"
 
 When
-11. Press Esc.
+10. Press Esc.
 note Esc puts the console back as it was and writes nothing.
 Then
 at the console put back

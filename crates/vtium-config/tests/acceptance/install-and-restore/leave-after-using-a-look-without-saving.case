@@ -21,28 +21,27 @@ frit mono
 When
 1. Go to the Looks tab.
 2. Choose New.
-3. Erase the name.
-4. Type big.
-5. Press Enter.
-6. Set Font set to mono.
-7. Press Esc.
-8. Press u.
+3. Type big.
+4. Press Enter.
+5. Set Font set to mono.
+6. Press Esc.
+7. Press u.
 Then
 at the look in use
 check console draws mono
 check screen shows "Keep this look?"
 
 When
-9. Press Enter to keep.
+8. Press Enter to keep.
 note Save's review opens, and the terminal console uses big in the draft.
-10. Press Esc.
+9. Press Esc.
 note The console goes back, and the draft keeps the look.
 Then
 at the review left
 check console draws vtium-builtin
 
 When
-11. Press q to quit.
+10. Press q to quit.
 Then
 at the quit question
 check screen shows "make the look"
@@ -54,7 +53,7 @@ check the screen matches its baseline
 look-for The question before quitting, which names each change on its own line.
 
 When
-12. Press q to quit and discard.
+11. Press q to quit and discard.
 Then
 at the end
 check exited 0

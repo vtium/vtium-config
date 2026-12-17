@@ -13,6 +13,7 @@
 
 use ratatui_core::layout::Position;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
+use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{
     Action, Carries, Change as UiChange, Command, Message, Request, Shared,
 };
@@ -378,7 +379,7 @@ fn enter_card(tab: &mut Looks, shared: &Shared, look: &list::Look) -> Vec<Comman
         Some(Line::Name) if look.builtin.is_some() => {
             return say(words::cannot_rename_built_in(&look.name));
         }
-        Some(Line::Name) => c.open = CardOpen::Typing(look.name.clone()),
+        Some(Line::Name) => c.open = CardOpen::Typing(Typed::offer(look.name.clone())),
         Some(Line::MinCell) => {
             let now = look.min_cell.as_deref().unwrap_or(words::CELL_ANY);
             c.open = CardOpen::Cell(now.to_owned());
@@ -451,37 +452,48 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
     }
 }
 
-/// The keys of the look's name being typed: a character or Backspace
-/// edits it, Enter renames the look as one change, and Esc keeps the name
-/// it had. A name the document refuses stays typed, and the message line
-/// says why.
+/// The keys of the look's name being typed, which opens on the name the
+/// look has: the first character typed replaces that name whole,
+/// Backspace edits it, Enter renames the look as one change, and Esc
+/// keeps the name it had. Enter with nothing typed keeps the name too. A
+/// name the document refuses, such as one another look has, stays typed
+/// and offered again, and the message line says why.
 fn typing(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
-    let CardOpen::Typing(text) = &mut c.open else {
+    let CardOpen::Typing(typed) = &mut c.open else {
         return Vec::new();
     };
     match action.row {
-        "enter.typing" => match card::rename(shared, &c.name, text) {
-            Ok(out) => {
-                c.name = text.trim().to_owned();
-                c.open = CardOpen::Nothing;
-                out
+        "enter.typing" => {
+            let new = match typed.text().trim() {
+                "" => c.name.clone(),
+                t => t.to_owned(),
+            };
+            match card::rename(shared, &c.name, &new) {
+                Ok(out) => {
+                    c.name = new;
+                    c.open = CardOpen::Nothing;
+                    out
+                }
+                Err(why) => {
+                    typed.offer_again();
+                    say(why)
+                }
             }
-            Err(why) => say(why),
-        },
+        }
         "esc.typing" => {
             c.open = CardOpen::Nothing;
             Vec::new()
         }
         "backspace.typing" => {
-            text.pop();
+            typed.erase();
             Vec::new()
         }
         "char.typing" | "q.typing" => {
             if let Some(ch) = pressed(action).and_then(|k| k.typed()) {
-                text.push(ch);
+                typed.put(ch);
             }
             Vec::new()
         }

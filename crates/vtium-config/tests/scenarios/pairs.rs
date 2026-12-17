@@ -185,16 +185,16 @@ const PAIRS: &[Pair] = &[
             Act("Enter"),
             Act("Type \"outline:{font}\""),
             Act("Enter"),
-            Shows("pairmono-regular-ttf, made from the text font"),
+            // the set has its default name from the moment the form opens
+            Shows("Name new-font-set"),
             Act("Click \"Add this font set\""),
             Act("Enter"),
             // the list marks the new set in a column of its own, on the
-            // set's own line, which cuts the name to the list's column,
-            // and the card beside it names the set whole
-            Shows("Font set pairmono-regular-ttf"),
-            Shows("pairmono-regu… new, not saved"),
+            // set's own line, and the card beside it names the set
+            Shows("Font set new-font-set"),
+            Shows("new-font-set new, not saved"),
         ],
-        words: &["new-frit", "outline:{font}"],
+        words: &["new-frit", "outline:{font}", "--name", "new-font-set"],
     },
     Pair {
         row: "r.view.looks",

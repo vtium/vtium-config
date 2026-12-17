@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- New look big-copy, a copy of big. Type the look's name, then press [Enter].                        
+ New look big-copy, a copy of big. Type a name in its place, or press [Enter] to keep it.           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -82,8 +82,8 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
- New look big-copy, a copy of big. Type the look's name, then press [Enter].    
+ New look big-copy, a copy of big. Type a name in its place, or press [Enter] to
+ keep it.                                                                       
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- New look card0-copy, a copy of card0. Type the look's name, then press [Enter].                    
+ New look card0-copy, a copy of card0. Type a name in its place, or press [Enter] to keep it.       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -196,8 +196,8 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
- New look card0-copy, a copy of card0. Type the look's name, then press [Enter].
+ New look card0-copy, a copy of card0. Type a name in its place, or press       
+ [Enter] to keep it.                                                            
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --

@@ -3,10 +3,12 @@
 //! it. Each act that changes the document is one change, which Undo takes
 //! back and Save makes real.
 //!
-//! Copy and Rename first let the person type the name, with one offered
-//! that no font set has, and Enter keeps it. A name a font set cannot
-//! have, a built-in font's, and a name some font set has already are
-//! refused, and the message line says why while the name stays typed.
+//! Copy and Rename first let the person type the name, with one offered:
+//! for Copy one that no font set has, for Rename the set's own. The first
+//! character typed replaces the offered name whole, and Enter keeps the
+//! name. A name a font set cannot have, a built-in font's, and a name
+//! some font set has already are refused, and the message line says why
+//! while the name stays typed and offered again.
 //! Copy writes the set's text under the new name. Rename writes it under
 //! the new name, takes the old one away, and moves each `font-name` line
 //! of vtium.conf that named the old name to the new one, in one change.
@@ -28,6 +30,7 @@ use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
 use vtium_config_core::fontset;
+use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{Action, Change as UiChange, Command, Shared};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
@@ -66,7 +69,7 @@ pub enum Act {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Naming {
     pub act: Act,
-    pub text: String,
+    pub text: Typed,
 }
 
 /// Why `name` cannot name a font set the document adds, `None` where it
@@ -113,7 +116,7 @@ fn copy(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
         act: Act::Copy {
             from: name.to_owned(),
         },
-        text: free(shared, &words::copy_name(name)),
+        text: Typed::offer(free(shared, &words::copy_name(name))),
     });
     say(words::type_copy(name))
 }
@@ -148,7 +151,7 @@ fn rename(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
         act: Act::Rename {
             old: name.to_owned(),
         },
-        text: name.to_owned(),
+        text: Typed::offer(name),
     });
     say(words::type_rename(name))
 }
@@ -161,12 +164,10 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
     match action.row {
         "enter.typing" => return keep(tab, shared),
         "esc.typing" => tab.naming = None,
-        "backspace.typing" => {
-            naming.text.pop();
-        }
+        "backspace.typing" => naming.text.erase(),
         "char.typing" | "q.typing" => {
             if let Some(ch) = pressed(action).and_then(|k| k.typed()) {
-                naming.text.push(ch);
+                naming.text.put(ch);
             }
         }
         _ => {}
@@ -242,12 +243,12 @@ fn renamed(shared: &Shared, old: &str, new: &str, text: &str) -> Edit {
 
 /// Enter on the typed name: the change that copies or renames the set,
 /// with the naming closed and the set highlighted; or why not, with the
-/// name still typed.
+/// name still typed and offered again.
 fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let Some(Naming { act, text }) = tab.naming.clone() else {
         return Vec::new();
     };
-    let name = text.trim().to_owned();
+    let name = text.text().trim().to_owned();
     let from = match &act {
         Act::Copy { from } => from,
         Act::Rename { old } if *old == name => {
@@ -257,6 +258,9 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         Act::Rename { old } => old,
     };
     if let Some(why) = refusal(shared, &name) {
+        if let Some(naming) = tab.naming.as_mut() {
+            naming.text.offer_again();
+        }
         return say(why);
     }
     let Some(set) = crate::sizes::font_set_text(shared, from)
@@ -345,7 +349,7 @@ fn pane(tab: &Looks, naming: &Naming, shared: &Shared, buf: &mut Buffer, area: R
     let name_y = r.y.saturating_add(2);
     let lit = Role::RowHighlight.style(color).cell();
     put(buf, r.x, name_y, &" ".repeat(usize::from(r.width)), lit, r);
-    let line = format!("{:<LABEL$}{}", words::NAME_LABEL, naming.text);
+    let line = format!("{:<LABEL$}{}", words::NAME_LABEL, naming.text.text());
     put(buf, r.x, name_y, &line, lit, r);
     let at =
         r.x.saturating_add(u16::try_from(canvas::cells(&line)).unwrap_or(u16::MAX))

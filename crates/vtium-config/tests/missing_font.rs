@@ -31,8 +31,9 @@ use vtium_settings::fonts_report::{Named, how_to_install, missing};
 /// The font the maintainer typed, which no font on the machine has.
 const GONE: &str = "Gone Mono";
 
-/// The font set the form names after it.
-const SET: &str = "gone-mono";
+/// The font set the form makes, under the default name it gives a new
+/// set from the moment it opens.
+const SET: &str = "new-font-set";
 
 /// The look the set is given to, the screen map's one look.
 const LOOK: &str = "big";
@@ -49,7 +50,7 @@ struct Bench {
 
 impl Bench {
     fn new(shared: Shared, (cols, rows): (u16, u16)) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs);
+        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
         let size = Size::grid(cols, rows);
         let mut bench = Bench {
             app: App::new(tabs, shared, size, true),

@@ -167,12 +167,12 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
     else {
         panic!("not a new font set: {change:?}");
     };
-    assert_eq!(frit, "cullet-mono");
+    assert_eq!(frit, "new-font-set");
     let lines: Vec<&str> = text.lines().filter(|l| !l.starts_with('#')).collect();
     assert_eq!(
         lines,
         [
-            "name=cullet-mono",
+            "name=new-font-set",
             "source=outline:/usr/share/vtium/fonts/cullet-mono.otf",
             "source=outline:/usr/share/fonts/TTF/DejaVuSansMono.ttf",
             "source=outline:/usr/share/vtium/fonts/cullet-mono.otf",
@@ -187,11 +187,11 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
             .content()
             .font_sets
             .kept
-            .contains_key("cullet-mono")
+            .contains_key("new-font-set")
     );
     assert_eq!(
         tab.highlighted(&shared),
-        Some(Item::FontSet("cullet-mono".to_owned()))
+        Some(Item::FontSet("new-font-set".to_owned()))
     );
 }
 
@@ -456,6 +456,50 @@ fn the_form_refuses_a_font_set_without_a_text_font_or_with_a_bad_name() {
     assert!(tab.form().is_some());
 }
 
+/// The form opens with a default name, which a name typed on the Name
+/// line replaces whole. A name another font set has is refused there and
+/// on the last row, and the Name line opens again with it offered, so the
+/// next name typed replaces it (every screen rule 8).
+#[test]
+fn the_form_names_the_set_new_font_set_and_offers_a_rename_for_a_name_another_set_has() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let other = list::font_sets(&shared)
+        .into_iter()
+        .next()
+        .unwrap_or_default();
+    let mut tab = form_open(&shared);
+    assert_eq!(
+        tab.form().map(|f| f.frit.name()),
+        Some(forms::words::NEW_FONT_SET_NAME.to_owned())
+    );
+    keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
+    to_field(&mut tab, &shared, Field::Name);
+    act(&mut tab, &shared, "enter.layer.new-frit");
+    type_in(&mut tab, &shared, "char.typing", &other);
+    let made = act(&mut tab, &shared, "enter.typing.new-frit");
+    assert_eq!(said(&made), [forms::words::set_taken(&other)]);
+    assert_eq!(tab.node(), "looks.new-frit.typing");
+    type_in(&mut tab, &shared, "char.typing", "mine");
+    act(&mut tab, &shared, "enter.typing.new-frit");
+    assert_eq!(tab.form().map(|f| f.frit.name()), Some("mine".to_owned()));
+    // a name kept before another set took it is refused on the last row
+    let set = Edit::FontSet {
+        frit: "mine".to_owned(),
+        edit: FontSetEdit::Keep("name=mine\nsource=builtin:vtium-builtin\n".to_owned()),
+    };
+    apply(
+        &mut shared,
+        &[Command::Change(UiChange::Document(Change::new(
+            "add mine", set,
+        )))],
+    );
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    assert_eq!(said(&made), [forms::words::set_taken("mine")]);
+    assert_eq!(tab.node(), "looks.new-frit.typing");
+    assert_eq!(tab.form().map(|f| f.field()), Some(Some(Field::Name)));
+}
+
 #[test]
 fn esc_leaves_the_form_and_makes_nothing() {
     for (machine, build) in machines() {
@@ -471,7 +515,10 @@ fn esc_leaves_the_form_and_makes_nothing() {
         act(&mut tab, &shared, "n.view.looks");
         assert_eq!(
             tab.form().map(|f| f.frit.clone()),
-            Some(new_frit::NewFrit::default())
+            Some(new_frit::NewFrit {
+                name: forms::words::NEW_FONT_SET_NAME.to_owned(),
+                ..new_frit::NewFrit::default()
+            })
         );
     }
 }

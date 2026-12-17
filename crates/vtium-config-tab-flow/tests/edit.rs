@@ -1130,6 +1130,31 @@ const KEPT: &str = "version = 1\n[display-group desk]\nvt = 1\nsmooth-scroll = o
 /// rule that sends to it change, and nothing else.
 const KEPT_RENAMED: &str = "version = 1\n[display-group work]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> work\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
+/// The name line opens on the terminal's name, and the first character
+/// typed replaces it whole, so no step erases it. A name another terminal
+/// has is refused, and the line stays open with it offered, so the next
+/// name typed replaces it too (every screen rule 8).
+#[test]
+fn a_name_typed_on_a_terminal_s_card_replaces_its_name_whole() {
+    let mut shared = machine("workstation", KEPT, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    assert!(go_to(&shared, &mut t, "desk", "CONFIGURATION"));
+    keys(
+        &mut shared,
+        &mut t,
+        &["enter.view.flow", "enter.layer.flow-card"],
+    );
+    assert_eq!(t.node(), "flow.card.typing");
+    type_text(&shared, &mut t, "panel");
+    let out = press(&shared, &mut t, "enter.typing");
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(t.node(), "flow.card.typing");
+    type_text(&shared, &mut t, "work");
+    let out = press(&shared, &mut t, "enter.typing");
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    assert_eq!(shared.document().text(), KEPT_RENAMED);
+}
+
 #[test]
 fn renaming_a_terminal_keeps_its_head_s_other_keys_and_comments() {
     // on its card in CONFIGURATION

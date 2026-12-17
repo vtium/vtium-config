@@ -384,12 +384,21 @@ fn a_typed_name_renames_the_look_as_one_change_or_says_why_not() {
             shown_look(&tab, &shared).name.ends_with("-evening"),
             "{machine}"
         );
-        // a name with a space is refused: the entry stays and says why
+        // a name with a space is refused: the entry stays, offered again,
+        // and says why; the name typed next replaces it whole
         act(&mut tab, &shared, "enter.layer.look");
-        type_in(&mut tab, &shared, "char.typing", " x");
+        type_in(&mut tab, &shared, "char.typing", "a x");
         let made = act(&mut tab, &shared, "enter.typing");
         assert_eq!(said(&made).len(), 1, "{machine}: {made:?}");
         assert_eq!(tab.node(), "looks.look.typing");
+        type_in(&mut tab, &shared, "char.typing", "ax");
+        let made = act(&mut tab, &shared, "enter.typing");
+        assert!(
+            matches!(&one_change(&made).edit, Edit::Conf(e) if matches!(e.as_slice(), [ConfEdit::LookRename { new, .. }] if new == "ax")),
+            "{machine}: {made:?}"
+        );
+        apply(&mut shared, &made);
+        act(&mut tab, &shared, "enter.layer.look");
         assert!(act(&mut tab, &shared, "esc.typing").is_empty());
         assert_eq!(tab.node(), "looks.look");
     }

@@ -23,7 +23,7 @@ pub fn look_made(name: &str) -> String {
 
 /// What the message line says once `n` has made a look.
 pub fn type_look_name(name: &str) -> String {
-    format!("New look {name}. Type the look's name, then press [Enter].")
+    format!("New look {name}. Type a name in its place, or press [Enter] to keep it.")
 }
 
 /// The question before `r` deletes the look `name`, which names the
@@ -65,7 +65,9 @@ pub fn look_copied(from: &str, name: &str) -> String {
 /// What the message line says once `c` has copied the look `from` into
 /// the look `name`.
 pub fn type_copy_name(from: &str, name: &str) -> String {
-    format!("New look {name}, a copy of {from}. Type the look's name, then press [Enter].")
+    format!(
+        "New look {name}, a copy of {from}. Type a name in its place, or press [Enter] to keep it."
+    )
 }
 
 /// The name of the change that deletes a look.
@@ -156,6 +158,10 @@ pub const FIELD_FALLBACK: &str = "Fallback";
 /// The label of the form's row for the font set's name, its last field.
 pub const FIELD_NAME: &str = "Name";
 
+/// The name a new font set has from the moment its form opens, and the
+/// base of the next free name after it.
+pub const NEW_FONT_SET_NAME: &str = "new-font-set";
+
 /// The form's last row, which adds the font set.
 pub const ADD: &str = "Add this font set";
 
@@ -193,15 +199,6 @@ pub const BOX_FONT: &str = "the text font's own lines";
 /// Where box drawing comes from with `glyph-source-box=auto`.
 pub const BOX_AUTO: &str = "the text font's own lines, and vtium's where the font lacks one";
 
-/// The name row while the person has typed no name.
-pub fn name_from(made: &str) -> String {
-    if made.is_empty() {
-        "made from the text font".to_owned()
-    } else {
-        format!("{made}, made from the text font")
-    }
-}
-
 /// The text font's pick, with the bold and italic faces it brings, as
 /// `Mono with bold, italic`.
 pub fn with_styles(face: &str, styles: &[&str]) -> String {
@@ -217,8 +214,7 @@ pub fn with_styles(face: &str, styles: &[&str]) -> String {
 pub const TYPE_FONT: &str = "Type a family, such as JetBrains Mono, or the spelling of a font set file, such as kbd:ter-v16n.";
 
 /// What the message line says while the name is typed.
-pub const TYPE_NAME: &str =
-    "Type the font set's name: up to 64 letters, digits, '.', '_', '+' or '-'.";
+pub const TYPE_NAME: &str = "Type a name in its place, or press [Enter] to keep it: up to 64 letters, digits, '.', '_', '+' or '-'.";
 
 /// The action bar's label for Enter on the name, which Enter lets the
 /// person type.

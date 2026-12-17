@@ -36,6 +36,7 @@ at the form
 check screen shows "New font set"
 check screen shows "Text font"
 check screen shows "Fallback"
+check field "Name" shows "new-font-set"
 
 When
 4. Set Text font to tall.

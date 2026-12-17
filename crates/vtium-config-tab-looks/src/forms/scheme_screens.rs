@@ -30,7 +30,7 @@ const LABEL: usize = 13;
 pub fn draw(tab: &Looks, form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
     match form {
         Form::Naming { act, text } => {
-            let cursor = naming(tab, shared, act, text, frame.buffer_mut(), area);
+            let cursor = naming(tab, shared, act, text.text(), frame.buffer_mut(), area);
             if let Some(at) = cursor {
                 frame.set_cursor_position(at);
             }

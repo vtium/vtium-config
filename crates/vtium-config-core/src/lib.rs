@@ -33,7 +33,8 @@
 //! screens on. [`found`], [`preview`], [`fontuse`] and [`versions`] are
 //! the resources found on the machine, the pictures, the fonts a
 //! configuration uses, and the document's versions; [`fontset`] is what
-//! the Looks and Fonts tabs share about a font set's roles.
+//! the Looks and Fonts tabs share about a font set's roles, and [`names`]
+//! a name being typed and the check of a look's name.
 //!
 //! vtium-config re-exports each module that its own code used before the
 //! split at its root, so `vtium_config::drafts` and the rest keep their
@@ -62,6 +63,7 @@ pub mod found;
 pub mod help;
 pub mod host;
 pub mod library;
+pub mod names;
 pub mod ops;
 pub mod options;
 pub mod outcome;

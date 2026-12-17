@@ -22,20 +22,19 @@ frit mono
 When
 1. Go to the Looks tab.
 2. Choose New.
-3. Erase the name.
-4. Type big.
-5. Press Enter.
-6. Set Font set to mono.
-7. Set Size to 24 pt.
-8. Set Color scheme to vga.
-9. Press Esc.
+3. Type big.
+4. Press Enter.
+5. Set Font set to mono.
+6. Set Size to 24 pt.
+7. Set Color scheme to vga.
+8. Press Esc.
 Then
 at the look is made
 check field "Used by" shows "no display group"
 check draft lacks "look = big"
 
 When
-10. Press u.
+9. Press u.
 note The console draws the look, and vtium-config asks whether to keep it.
 Then
 at Use
@@ -43,7 +42,7 @@ check screen shows "Keep this look?"
 check console font mono
 
 When
-11. Press Enter to keep.
+10. Press Enter to keep.
 note Keeping the look gives it to the console's terminal, and Save opens with that change.
 Then
 at the look is kept
@@ -51,8 +50,8 @@ check draft head console look big
 check screen shows "+look = big"
 
 When
-12. Press Ctrl-S to save.
-13. Press k on the console to keep the new configuration.
+11. Press Ctrl-S to save.
+12. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed head console look big

@@ -5,9 +5,12 @@
 //! document is one change, which Undo takes back and Save makes real.
 //!
 //! New, Copy and Rename first let the person type the name, with one
-//! offered that no scheme has, and Enter keeps it. A name a look cannot
-//! name, a built-in scheme's, `custom` and a name some scheme has already
-//! are refused, and the message line says why while the name stays typed.
+//! offered: for New and Copy one that no scheme has, for Rename the
+//! scheme's own. The first character typed replaces the offered name
+//! whole, and Enter keeps the name. A name a look cannot name, a built-in
+//! scheme's, `custom` and a name some scheme has already are refused, and
+//! the message line says why while the name stays typed and offered
+//! again.
 //! New and Copy make the scheme and activate its file in one change,
 //! since vtium draws a palette file only while the batch holds it. Rename
 //! adds the scheme under its new name with its activation, takes the old
@@ -35,6 +38,7 @@
 
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::{Change, ConfEdit, Edit, SchemeEdit};
+use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{Action, Change as UiChange, Command, Request, Shared};
 
 use super::{pressed, say, words};
@@ -78,7 +82,7 @@ pub enum Naming {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Form {
     /// A name being typed, for what `act` makes.
-    Naming { act: Naming, text: String },
+    Naming { act: Naming, text: Typed },
     /// The editor, on a scheme of the person's own.
     Editing(Editor),
 }
@@ -130,7 +134,10 @@ fn naming(tab: &mut Looks, shared: &Shared, act: Naming) -> Vec<Command> {
         }
         Naming::Rename { old } => (old.clone(), words::type_rename(old)),
     };
-    tab.scheme = Some(Form::Naming { act, text });
+    tab.scheme = Some(Form::Naming {
+        act,
+        text: Typed::offer(text),
+    });
     say(line)
 }
 
@@ -194,12 +201,10 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
     match action.row {
         "enter.typing" => return keep(tab, shared),
         "esc.typing" => tab.scheme = None,
-        "backspace.typing" => {
-            text.pop();
-        }
+        "backspace.typing" => text.erase(),
         "char.typing" | "q.typing" => {
             if let Some(ch) = pressed(action).and_then(|k| k.typed()) {
-                text.push(ch);
+                text.put(ch);
             }
         }
         _ => {}
@@ -231,12 +236,12 @@ fn refusal(shared: &Shared, name: &str) -> Option<String> {
 
 /// Enter on the typed name: the change that makes the scheme, copies it
 /// or renames it, with the form closed and the scheme highlighted; or
-/// why not, with the name still typed.
+/// why not, with the name still typed and offered again.
 fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let Some(Form::Naming { act, text }) = tab.scheme.clone() else {
         return Vec::new();
     };
-    let name = text.trim().to_owned();
+    let name = text.text().trim().to_owned();
     if let Naming::Rename { old } = &act
         && *old == name
     {
@@ -244,6 +249,9 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         return Vec::new();
     }
     if let Some(why) = refusal(shared, &name) {
+        if let Some(Form::Naming { text, .. }) = tab.scheme.as_mut() {
+            text.offer_again();
+        }
         return say(why);
     }
     let made = match &act {

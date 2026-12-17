@@ -662,8 +662,13 @@ fn card_screen(
             *rect,
         );
         if let Some(line) = Line::ALL.get(*i) {
-            let value = match (&c.open, line) {
-                (CardOpen::Typing(text), Line::Name) | (CardOpen::Cell(text), Line::MinCell) => {
+            let typed = match (&c.open, line) {
+                (CardOpen::Typing(typed), Line::Name) => Some(typed.text()),
+                (CardOpen::Cell(text), Line::MinCell) => Some(text.as_str()),
+                _ => None,
+            };
+            let value = match typed {
+                Some(text) => {
                     let x = rect
                         .x
                         .saturating_add(u16::try_from(LABEL.saturating_add(2)).unwrap_or(0));
@@ -672,9 +677,9 @@ fn card_screen(
                         x.saturating_add(cells),
                         rect.y,
                     ));
-                    text.clone()
+                    text.to_owned()
                 }
-                _ => card::shown(shared, &look, *line),
+                None => card::shown(shared, &look, *line),
             };
             let text = format!("  {:<LABEL$}{value}", line.label());
             put(buf, rect.x, rect.y, &text, style, *rect);
