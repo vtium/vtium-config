@@ -68,7 +68,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  vtlooks                        │ frame → spatial: none → turn → tint → screen  
   green      preset, hidden     │                                               
   green      admin's, error     │ tint       color 51,255,102 · amount 1 ·      
-                                │ floor 0                                       
+                                │            floor 0                            
                                 │                                               
                                 │ ┌ green, on the sample screen ──────────────┐ 
                                 │ │                                           │ 
@@ -184,7 +184,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   admin-012  admin's            │                                               
   admin-013  admin's            │ gamma      gamma 1.2                          
   admin-014  admin's, no shade… │ tint       color 255,176,0 · amount 1 ·       
-  admin-015  admin's            │ floor 0                                       
+  admin-015  admin's            │            floor 0                            
   admin-016  admin's            │                                               
   admin-017  admin's            │ ┌ admin-011, on the sample screen ──────────┐ 
   admin-018  admin's            │ │                                           │ 

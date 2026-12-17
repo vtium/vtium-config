@@ -517,7 +517,7 @@ fn a_look_that_names_a_scheme_only_the_draft_adds_installs() {
     f.desk();
     // a look that names a scheme nobody adds is refused
     std::fs::write(&draft, naming("vtium-test-nobody")).expect("the draft");
-    let refused = f.run(&["install", "--force"]);
+    let refused = f.run(&["install"]);
     assert_eq!(refused.status, 1, "{}{}", refused.out, refused.err);
     assert!(
         refused

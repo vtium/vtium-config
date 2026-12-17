@@ -19,8 +19,9 @@ pub fn too_small(need_cols: u16, need_rows: u16, cols: u16, rows: u16) -> String
 /// and size it had when vtium-config started or last saved.
 pub const PUT_FONT_BACK: &str = "[u] Put the font back";
 
-/// The title of the box over the question before quitting, which names
-/// each change that is not saved on its own line.
+/// The title of the box over the question before quitting and over
+/// Revert to saved's question, which names each change that is not saved
+/// on its own line.
 pub const QUIT_CHANGES: &str = "Not saved";
 
 /// The last row of that box, where the screen has no room to name the

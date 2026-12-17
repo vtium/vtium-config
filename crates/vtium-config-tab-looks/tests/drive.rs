@@ -584,11 +584,14 @@ fn the_card_s_keys_open_the_next_and_the_previous_look() {
     }
 }
 
-/// The bar names what `[n]` makes on a font set in the list: a new font
-/// set. On a look and on a color scheme the row's own label stands.
+/// The bar names what `[n]` makes in the list: a new look on a look, and
+/// a new font set on a font set. On a color scheme the row's own label
+/// stands, and a look's card names no new item, since `n` there opens the
+/// next look's card.
 ///
 /// References:
 /// - The UI spec's gaps.md, looks 9: the bar names what `n` makes.
+/// - The UI spec's looks.md, "How do I make a font set from a font for each role?": `[n] New font set` on a font set and `[n] New look` on a look.
 #[test]
 fn n_names_on_the_bar_what_it_makes() {
     let shared = vtium_config_core::fixture::padnoir::shared();
@@ -601,7 +604,7 @@ fn n_names_on_the_bar_what_it_makes() {
             .map(|(_, l)| l)
     };
     go_to(&mut tab, &shared, a_look);
-    assert_eq!(label(&tab), None);
+    assert_eq!(label(&tab).as_deref(), Some(words::NEW_LOOK));
     go_to(&mut tab, &shared, |i| matches!(i, Item::FontSet(_)));
     assert_eq!(label(&tab).as_deref(), Some(words::NEW_FONT_SET));
     go_to(&mut tab, &shared, |i| matches!(i, Item::Scheme(_)));

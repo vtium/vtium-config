@@ -368,9 +368,7 @@ impl Tab<Shared, Action, Command> for Looks {
         match highlighted {
             Some(Item::FontSet(_)) => {}
             Some(Item::Look(_)) => {
-                rows.retain(|r| {
-                    r.id == forms::set_name::COPY || !forms::set_name::ROWS.contains(&r.id)
-                });
+                rows.retain(|r| r.id != forms::set_name::EDIT);
             }
             _ => rows.retain(|r| !forms::set_name::ROWS.contains(&r.id)),
         }
@@ -381,8 +379,8 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 
     /// Enter's label on the new font set's form, where it differs from
-    /// its row's, and `[n] New font set` on a font set in the list, which
-    /// names what `[n]` makes there.
+    /// its row's, and on the list, the name of what `[n]` makes: a new
+    /// look on a look, and a new font set on a font set.
     ///
     /// References:
     /// - The UI spec's gaps.md, looks 9: the bar names what `n` makes.
@@ -390,12 +388,12 @@ impl Tab<Shared, Action, Command> for Looks {
         if let Some(form) = &self.form {
             return form.bar_labels();
         }
-        match (&self.open, self.highlighted(shared)) {
-            (Open::Nothing, Some(Item::FontSet(_))) => {
-                vec![(ROW_NEW, words::NEW_FONT_SET.to_owned())]
-            }
-            _ => Vec::new(),
-        }
+        let new = match (&self.open, self.highlighted(shared)) {
+            (Open::Nothing, Some(Item::Look(_))) => words::NEW_LOOK,
+            (Open::Nothing, Some(Item::FontSet(_))) => words::NEW_FONT_SET,
+            _ => return Vec::new(),
+        };
+        vec![(ROW_NEW, new.to_owned())]
     }
 
     fn letter(&self) -> char {

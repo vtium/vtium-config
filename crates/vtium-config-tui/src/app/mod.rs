@@ -147,6 +147,9 @@ pub struct App {
     /// Whether Quit and discard waits for the loop's read of the installed
     /// files, which goes to it in place of Save.
     discarding: bool,
+    /// Save anyway's question while `[e]` on it runs the person's editor,
+    /// which the editor's return asks again or answers by saving.
+    anyway: Option<crate::nav::Question>,
 }
 
 impl App {
@@ -180,6 +183,7 @@ impl App {
             checked: None,
             after_save: None,
             discarding: false,
+            anyway: None,
         }
     }
 

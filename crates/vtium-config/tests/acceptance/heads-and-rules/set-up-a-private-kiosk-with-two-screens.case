@@ -56,6 +56,8 @@ Then
 at the question
 check screen shows "This file sets up stations."
 check screen shows "Save anyway, with 1 problem?"
+check screen shows "[p] Problems"
+check screen shows "[e] Edit as text"
 
 When
 12. Press y for yes.

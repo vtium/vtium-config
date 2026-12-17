@@ -1,0 +1,79 @@
+kind how-do-i
+title How do I undo a restore?
+intro Use this snapshot loads a snapshot into the draft as one change, and Ctrl+Z takes it back like any other change: the configuration is as it was before the restore.
+intro The draft keeps its undo steps beside it, so `vtium-config undo` and `vtium-config redo` take back and make again a restore that the TUI made, and `vtium-config undo` takes back one that `vtium-config restore` made.
+see install-and-restore/put-back-the-vtium-conf-from-before-an-install
+see looks/undo-a-change
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Run `vtium-config set font-name mono`.
+2. Run `vtium-config install`.
+3. Press k on the console to keep the new configuration.
+Then
+at the install
+check installed has "font-name = mono"
+
+When
+4. Press Ctrl-R.
+5. Choose the newest snapshot.
+6. Choose Use this snapshot.
+Then
+at the restore
+check draft has "font-name = vtium-builtin"
+check changes wait to be saved
+check screen shows "Press [Ctrl+Z] to undo."
+
+When
+7. Press Ctrl-Z.
+note The configuration is as it was before the restore, and the top row's count is back as it was.
+Then
+at the undo
+check draft has "font-name = mono"
+check no change waits to be saved
+check the screen matches its baseline
+look-for The screen after Ctrl+Z, with the message row naming the restore it undid and the top row counting no change.
+
+When
+8. Press Ctrl-C.
+9. Run `vtium-config redo`.
+note The command makes the restore again from the steps the TUI kept.
+Then
+at the redo from the command line
+check command exited 0
+check said shows "Redid "
+check draft has "font-name = vtium-builtin"
+
+When
+10. Start on the Flow tab.
+11. Press Ctrl-Z.
+note The TUI takes back the restore that the command made again.
+Then
+at the undo in the TUI
+check screen shows "Undid "
+check draft has "font-name = mono"
+
+When
+12. Press Ctrl-C.
+13. Run `vtium-config restore`.
+14. Run `vtium-config undo`.
+note A restore on the command line is one step too, which `vtium-config undo` takes back.
+Then
+at the undo of a restore from the command line
+check command exited 0
+check said shows "Undid "
+check draft has "font-name = mono"

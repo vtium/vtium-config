@@ -1,0 +1,50 @@
+kind how-do-i
+title How do I rename a look?
+intro F2 on the Looks tab renames the highlighted look of your own. Each display group that named the old name names the new one, in the same change. vtium-config refuses a name that another look has, and lets you type another.
+intro On the command line, `vtium-config look set NAME --name NEW` renames a look.
+see looks/remove-a-look
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    font-size = 24
+    [look small]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    look = big
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Highlight big.
+3. Press F2.
+4. Type small.
+5. Press Enter.
+Then
+at a name another look has
+check screen shows "Another look is named small."
+check no change waits to be saved
+
+When
+6. Type large.
+7. Press Enter.
+Then
+at the new name
+check draft look large font-size 24
+check draft head console look large
+check draft lacks "[look big]"
+check draft has "[look small]"
+check changes wait to be saved
+check the screen matches its baseline
+look-for The Looks tab with the look under its new name, large, and the top row counting one change that is not saved.

@@ -4,8 +4,9 @@
 //! and its base, the installed file it was made from. Every change to it passes
 //! [`Documents::change`], which applies the change, writes the draft
 //! through a [`Desk`] and records the change as one step of the undo
-//! history ([`undo`]). So the draft on disk always holds what the screen
-//! shows, and quitting loses nothing.
+//! history ([`undo`]), which the desk keeps beside the draft ([`steps`]).
+//! So the draft on disk always holds what the screen shows, quitting loses
+//! nothing, and a command takes back the same steps as the TUI.
 //!
 //! The count of changes not saved counts the steps Ctrl+Z would take back
 //! one at a time to reach the saved document, so "one change" means one
@@ -21,10 +22,13 @@
 //! - ADR-1403 D8, "The draft and the installed file": the draft, its base, its font set folder and its active resources.
 //! - ADR-1205 D10, "Where palette files live": the color schemes of the person's own, which the document adds, replaces and removes as it does font sets.
 //! - ADR-1206 D3, "The undo history lives in `shared`": every change passes one place, which records it as one step.
+//! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): the draft keeps its undo steps beside it, so the TUI and the commands take back the same steps.
 
+pub mod command_step;
 pub mod conf;
 pub mod desk;
 pub mod loaded;
+pub mod steps;
 pub mod undo;
 pub mod words;
 
@@ -392,31 +396,7 @@ impl Document {
             return Vec::new();
         }
         let review = self.review();
-        let lines: Vec<&str> = self.content.text.lines().collect();
-        let section = |line: usize| {
-            lines
-                .get(..line.saturating_sub(1).min(lines.len()))
-                .unwrap_or_default()
-                .iter()
-                .rev()
-                .find_map(|l| {
-                    let l = l.trim();
-                    l.strip_prefix('[')
-                        .and_then(|l| l.strip_suffix(']'))
-                        .map(str::to_owned)
-                })
-        };
-        let mut out = Vec::new();
-        for change in &review.lines {
-            let at = section(change.line);
-            out.push(match (&change.new, &change.old, at) {
-                (Some(new), _, Some(at)) => words::line_set(new.trim(), &at),
-                (Some(new), _, None) => words::line_set_top(new.trim()),
-                (None, Some(old), Some(at)) => words::line_removed(old.trim(), &at),
-                (None, Some(old), None) => words::line_removed_top(old.trim()),
-                (None, None, _) => continue,
-            });
-        }
+        let mut out = line_names(&self.content.text, &review.lines);
         out.extend(
             review
                 .font_sets
@@ -453,7 +433,151 @@ impl Document {
     }
 }
 
+/// The most lines of vtium.conf that the name of a command's step names
+/// one by one ([`Content::changes_from`]).
+const NAMED_LINES_MAX: usize = 3;
+
+/// The name of each line of `lines`, the lines of vtium.conf that differ
+/// in `text` from a text before it, with the section of `text` it sits
+/// in: as the question before quitting names a line not saved.
+fn line_names(text: &str, lines: &[crate::draft::Change]) -> Vec<String> {
+    let all: Vec<&str> = text.lines().collect();
+    let section = |line: usize| {
+        all.get(..line.saturating_sub(1).min(all.len()))
+            .unwrap_or_default()
+            .iter()
+            .rev()
+            .find_map(|l| {
+                let l = l.trim();
+                l.strip_prefix('[')
+                    .and_then(|l| l.strip_suffix(']'))
+                    .map(str::to_owned)
+            })
+    };
+    lines
+        .iter()
+        .filter_map(|change| {
+            let at = section(change.line);
+            Some(match (&change.new, &change.old, at) {
+                (Some(new), _, Some(at)) => words::line_set(new.trim(), &at),
+                (Some(new), _, None) => words::line_set_top(new.trim()),
+                (None, Some(old), Some(at)) => words::line_removed(old.trim(), &at),
+                (None, Some(old), None) => words::line_removed_top(old.trim()),
+                (None, None, _) => return None,
+            })
+        })
+        .collect()
+}
+
 impl Content {
+    /// Whether this content and `other` hold the same draft: the same
+    /// vtium.conf, font set changes, color scheme changes, changes to the
+    /// active resources and base. The base's text is not compared: the
+    /// store keeps it only while its hash is the base's, and the hash is.
+    pub fn holds_same(&self, other: &Content) -> bool {
+        self.text == other.text
+            && self.font_sets == other.font_sets
+            && self.schemes == other.schemes
+            && self.active == other.active
+            && self.base.hash == other.base.hash
+    }
+
+    /// The name of each change from `before` to this content, for a step
+    /// that a command made without naming it: each line of vtium.conf that
+    /// differs, with its section, then each font set, color scheme and
+    /// resource that the draft changes in another way than before, in the
+    /// words the question before quitting names a change with. A blank
+    /// line or a comment is no change a person reads a name for. `None`
+    /// where a section's first line differs, or more than three other
+    /// lines do: the change is then better named by the command that made
+    /// it ([`words::command_change`]).
+    pub fn changes_from(&self, before: &Content) -> Option<Vec<String>> {
+        let lines: Vec<crate::draft::Change> = crate::draft::changes(&before.text, &self.text)
+            .into_iter()
+            .filter(|change| {
+                let line = change.new.as_deref().or(change.old.as_deref());
+                let line = line.unwrap_or_default().trim();
+                !line.is_empty() && !line.starts_with('#')
+            })
+            .collect();
+        let section = |line: &Option<String>| {
+            line.as_deref()
+                .is_some_and(|l| l.trim().starts_with('[') && l.trim().ends_with(']'))
+        };
+        if lines.len() > NAMED_LINES_MAX || lines.iter().any(|c| section(&c.new) || section(&c.old))
+        {
+            return None;
+        }
+        let mut out = line_names(&self.text, &lines);
+        let kinds = [
+            (
+                (&before.font_sets.kept, &before.font_sets.removed),
+                (&self.font_sets.kept, &self.font_sets.removed),
+                words::font_set_changed as fn(&str, &str) -> String,
+            ),
+            (
+                (&before.schemes.kept, &before.schemes.removed),
+                (&self.schemes.kept, &self.schemes.removed),
+                words::scheme_changed,
+            ),
+        ];
+        for ((was_kept, was_removed), (kept, removed), named) in kinds {
+            let names: std::collections::BTreeSet<&String> = was_kept
+                .keys()
+                .chain(was_removed)
+                .chain(kept.keys())
+                .chain(removed)
+                .collect();
+            for name in names {
+                let was = (was_kept.get(name), was_removed.contains(name));
+                let now = (kept.get(name), removed.contains(name));
+                if was == now {
+                    continue;
+                }
+                let edit = match now {
+                    (Some(_), _) if was.0.is_some() => crate::drafts::FritEdit::Replace,
+                    (Some(_), _) => crate::drafts::FritEdit::Add,
+                    (None, true) => crate::drafts::FritEdit::Remove,
+                    (None, false) => {
+                        let undone = if was.1 {
+                            crate::drafts::FritEdit::Remove
+                        } else {
+                            crate::drafts::FritEdit::Add
+                        };
+                        out.push(words::taken_back(&named(undone.word(), name)));
+                        continue;
+                    }
+                };
+                out.push(named(edit.word(), name));
+            }
+        }
+        let paths: Vec<&Path> = before
+            .active
+            .iter()
+            .chain(self.active.iter())
+            .map(|(p, _)| p)
+            .collect();
+        let mut seen = std::collections::BTreeSet::new();
+        for path in paths {
+            if !seen.insert(path) {
+                continue;
+            }
+            let shown = path.display().to_string();
+            match (before.active.get(path), self.active.get(path)) {
+                (was, now) if was == now => {}
+                (_, Some(now)) => out.push(words::resource_changed(now.word(), &shown)),
+                (Some(was), None) => {
+                    out.push(words::taken_back(&words::resource_changed(
+                        was.word(),
+                        &shown,
+                    )));
+                }
+                (None, None) => {}
+            }
+        }
+        Some(out)
+    }
+
     /// This content with `edit` made, or why the edit cannot be made.
     /// `installed` says which font sets and color schemes a removal can
     /// remove.
@@ -558,18 +682,31 @@ pub enum Done {
     Made,
 }
 
-/// The documents open while vtium-config runs: the open one, its undo
-/// history, the histories of the others opened before it, and the desk
-/// that every draft is written through.
+/// The documents open while vtium-config runs, or while a command acts on
+/// the current draft: the open one, its undo history, the histories of
+/// the others opened before it, and the desk that every draft is written
+/// through. Each history is the one the desk keeps beside its draft, and
+/// each change, Undo and Redo writes it there again.
 ///
 /// References:
-/// - ADR-1403 D11, "Undo and redo": each document under File › Open keeps its own history while vtium-config runs, and New and Open switch between documents without a step of their own.
+/// - ADR-1403 D11, "Undo and redo": each document under File › Open keeps its own history, and New and Open switch between documents without a step of their own.
+/// - The UI spec's rules on every screen, rule 9: the draft keeps its undo steps beside it.
 #[derive(Debug)]
 pub struct Documents {
     open: Document,
     history: History,
-    /// The history of each document opened before, by its name.
-    kept: BTreeMap<String, History>,
+    /// Why the steps the desk kept beside the open draft are not
+    /// replayed, where it kept steps that the draft no longer matches or
+    /// that cannot be read. A change made then starts new steps.
+    stale: Option<String>,
+    /// What the desk held as the open draft when this run last read or
+    /// wrote it, `None` where it held no draft or could not be read.
+    seen: Option<Content>,
+    /// The history of each document opened before, by its name, with what
+    /// the desk held as its draft when it was last open here, which
+    /// [`Documents::take_up`] reads the draft back against once it opens
+    /// again.
+    kept: BTreeMap<String, (History, Option<Content>)>,
     desk: Box<dyn Desk>,
     /// New each time the open document changes in any way, or another
     /// document opens ([`crate::stamp`]).
@@ -577,15 +714,76 @@ pub struct Documents {
 }
 
 impl Documents {
-    /// `open`, with an empty history, written through `desk`.
-    pub fn new(open: Document, desk: Box<dyn Desk>) -> Documents {
+    /// `open`, written through `desk`, with the history the desk keeps
+    /// beside its draft.
+    pub fn new(mut open: Document, desk: Box<dyn Desk>) -> Documents {
+        let (history, stale) = kept_history(desk.as_ref(), &open);
+        open.away = history.away();
         Documents {
-            history: History::opened(open.changes_named()),
+            history,
+            stale,
+            seen: desk.read(open.name()).ok().flatten(),
             open,
             kept: BTreeMap::new(),
             desk,
             stamp: crate::stamp::next(),
         }
+    }
+
+    /// Writes the open document's history beside its draft, as the desk
+    /// keeps it. The draft is written already, and a history that cannot
+    /// be written leaves the steps kept before, which then no longer
+    /// match the draft and are not replayed, so a failure here loses no
+    /// change and is not reported.
+    fn keep_history(&mut self) {
+        let _ = self.desk.keep_steps(&self.open.name, Some(&self.history));
+        self.stale = None;
+    }
+
+    /// Takes up what another run did to the open draft since this run
+    /// last read or wrote it, before a change, Undo or Redo writes the
+    /// draft: the TUI and a command in another terminal, or two commands,
+    /// write the same draft and the same steps. The desk's draft is read
+    /// back first. Where another run changed it, the steps that run kept
+    /// beside the draft hold its change as their newest step, and this run
+    /// takes them up and opens the draft as that run left it, so an undo
+    /// takes back that change first and nothing is lost. Where the draft
+    /// changed outside vtium-config, so no steps hold the change, it
+    /// returns what the draft holds, and the caller writes nothing that
+    /// would lose it.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9: the TUI takes back a change a command made, and a command one the TUI made.
+    fn take_up(&mut self) -> Option<Content> {
+        let Ok(Some(now)) = self.desk.read(&self.open.name) else {
+            // no draft to lose, or one the write reports on
+            return None;
+        };
+        if self.seen.as_ref().is_some_and(|seen| seen.holds_same(&now)) {
+            return None;
+        }
+        match self.desk.steps(&self.open.name) {
+            Ok(Some(history)) if !history.steps().is_empty() && history.matches(&now) => {
+                self.history = history;
+                self.stale = None;
+                self.open.set(now.clone(), self.history.away());
+                self.seen = Some(now);
+                self.stamp = crate::stamp::next();
+                None
+            }
+            _ => Some(now),
+        }
+    }
+
+    /// Ends the open draft's undo steps, so neither the TUI nor a command
+    /// takes them back again: a quit by q ends them, as it ends the run
+    /// they were made in. The history of this run starts again from the
+    /// document as it is.
+    pub fn end_steps(&mut self) {
+        let _ = self.desk.keep_steps(&self.open.name, None);
+        self.history = History::opened(self.open.changes_named());
+        self.open.away = self.history.away();
+        self.stale = None;
     }
 
     /// A number that is new each time the open document changes, by a
@@ -616,47 +814,71 @@ impl Documents {
     /// write leaves the document as it was, and the draft on disk always
     /// holds what the screen shows: a desk whose write fails puts the
     /// draft back as it was, or its error says it could not. A change
-    /// that changes nothing writes nothing and is no step.
+    /// that changes nothing writes nothing and is no step. The change is
+    /// made on the draft as another run left it, the TUI's or a command's,
+    /// with the steps that run kept beside it, as Undo and Redo are. Where
+    /// the draft changed outside vtium-config, a change that writes what
+    /// the draft holds now loses nothing, as Save's taking in of the draft,
+    /// and every other change is refused.
     pub fn change(&mut self, change: Change) -> Result<Done, String> {
+        let outside = self.take_up();
         let before = self.open.content.clone();
         let after = before.edited(&change.edit, &self.open.installed)?;
         if after == before {
             return Ok(Done::Same);
         }
+        if outside.is_some_and(|now| !now.holds_same(&after)) {
+            return Err(words::STEPS_UNMATCHED.to_owned());
+        }
         self.desk.write(&self.open.name, &after)?;
+        self.seen = Some(after.clone());
         self.history.record(Step {
             name: change.name,
             before,
             after: after.clone(),
         });
+        self.keep_history();
         self.open.set(after, self.history.away());
         self.stamp = crate::stamp::next();
         Ok(Done::Made)
     }
 
-    /// Takes the last step back, writing the draft as every change does,
-    /// and returns the step's name; `None` with nothing to undo.
+    /// Takes the last step back, writing the draft and its history as
+    /// every change does, and returns the step's name; `None` with nothing
+    /// to undo. Where the desk kept steps that the draft no longer
+    /// matches, `Err` says so, and the draft stays as it is.
     pub fn undo(&mut self) -> Result<Option<String>, String> {
+        if self.take_up().is_some() {
+            return Err(words::STEPS_UNMATCHED.to_owned());
+        }
         let Some(step) = self.history.to_undo() else {
-            return Ok(None);
+            return self.stale.clone().map_or(Ok(None), Err);
         };
         let (name, content) = (step.name.clone(), step.before.clone());
         self.desk.write(&self.open.name, &content)?;
+        self.seen = Some(content.clone());
         self.history.back();
+        self.keep_history();
         self.open.set(content, self.history.away());
         self.stamp = crate::stamp::next();
         Ok(Some(name))
     }
 
     /// Makes again the step the last undo took back, and returns its name;
-    /// `None` with nothing to redo.
+    /// `None` with nothing to redo. Where the desk kept steps that the
+    /// draft no longer matches, `Err` says so, as for [`Documents::undo`].
     pub fn redo(&mut self) -> Result<Option<String>, String> {
+        if self.take_up().is_some() {
+            return Err(words::STEPS_UNMATCHED.to_owned());
+        }
         let Some(step) = self.history.to_redo() else {
-            return Ok(None);
+            return self.stale.clone().map_or(Ok(None), Err);
         };
         let (name, content) = (step.name.clone(), step.after.clone());
         self.desk.write(&self.open.name, &content)?;
+        self.seen = Some(content.clone());
         self.history.forward();
+        self.keep_history();
         self.open.set(content, self.history.away());
         self.stamp = crate::stamp::next();
         Ok(Some(name))
@@ -684,7 +906,7 @@ impl Documents {
         let base = Base::of(installed.text.as_deref());
         let was = self.open.installed.clone();
         let saved = self.open.content.active.clone();
-        for history in self.kept.values_mut() {
+        for (history, _) in self.kept.values_mut() {
             history.rebase(|content| undo::rebase(content, &saved, &was, &installed));
         }
         let rebase = |content: &mut Content| {
@@ -697,6 +919,8 @@ impl Documents {
         rebase(&mut content);
         self.open.installed = installed;
         self.open.set(content, self.history.away());
+        self.seen = self.desk.read(&self.open.name).ok().flatten();
+        self.keep_history();
         self.stamp = crate::stamp::next();
     }
 
@@ -744,14 +968,35 @@ impl Documents {
     pub fn switch(&mut self, document: Document) -> Result<(), String> {
         self.desk.set_current(document.name())?;
         let old = std::mem::replace(&mut self.open, document);
-        let history = self
-            .kept
-            .remove(&self.open.name)
-            .unwrap_or_else(|| History::opened(self.open.changes_named()));
+        let (history, stale, seen) = match self.kept.remove(&self.open.name) {
+            Some((history, seen)) => (history, None, seen),
+            None => {
+                let (history, stale) = kept_history(self.desk.as_ref(), &self.open);
+                let seen = self.desk.read(&self.open.name).ok().flatten();
+                (history, stale, seen)
+            }
+        };
         self.open.away = history.away();
+        self.stale = stale;
         let old_history = std::mem::replace(&mut self.history, history);
-        self.kept.insert(old.name, old_history);
+        let old_seen = std::mem::replace(&mut self.seen, seen);
+        self.kept.insert(old.name, (old_history, old_seen));
         self.stamp = crate::stamp::next();
         Ok(())
+    }
+}
+
+/// The history that `desk` keeps beside the draft of `open`, where the
+/// draft holds what its last step left; otherwise a history that holds
+/// none of the changes `open` opened with as a step, and why the steps
+/// kept are not replayed, where the desk kept any.
+fn kept_history(desk: &dyn Desk, open: &Document) -> (History, Option<String>) {
+    let opened = || History::opened(open.changes_named());
+    match desk.steps(open.name()) {
+        Ok(Some(history)) if history.steps().is_empty() => (opened(), None),
+        Ok(Some(history)) if history.matches(open.content()) => (history, None),
+        Ok(Some(_)) => (opened(), Some(words::STEPS_UNMATCHED.to_owned())),
+        Ok(None) => (opened(), None),
+        Err(why) => (opened(), Some(words::steps_unread(&why))),
     }
 }

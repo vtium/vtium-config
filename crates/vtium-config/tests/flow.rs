@@ -9,6 +9,8 @@
 mod checker;
 #[path = "common/home.rs"]
 mod home;
+#[path = "common/pty.rs"]
+mod pty;
 use vtium_config_core::flowcli::words as fw;
 use vtium_config_core::words as cw;
 use vtium_testscript as script;
@@ -304,6 +306,37 @@ fn route_add_makes_a_display_group_and_its_rules_and_route_rm_takes_them_out() {
     assert!(!f.draft().contains("side"), "{}", f.draft());
 }
 
+/// A live trial installs nothing, and the console draws only installed
+/// font sets. So `route use` on a draft that adds a font set the system
+/// lacks says, in the Flow tab's words, that Save installs it first, runs
+/// nothing as root, writes nothing, and exits 1.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: the live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
+/// - The UI spec's rules on every screen, rule 9: the command says the TUI's words.
+#[test]
+fn route_use_on_a_draft_that_adds_a_font_set_says_save_installs_it_first() {
+    use vtium_config_core::route::words;
+    let f = fixture("route-use-font-set");
+    card(&f);
+    f.desk();
+    let held = f.path("home/config/vtium/drafts/desk.frits");
+    std::fs::create_dir_all(&held).expect("the draft's font sets");
+    std::fs::write(held.join("draftset.vtfrit"), "source=builtin:unifont\n").expect("a font set");
+    let draft = f.draft();
+    let sudo = f.path("sudo");
+    script::executable(&sudo, "#!/bin/sh\ntouch \"$0.ran\"\nexit 1\n");
+    let sudo_arg = sudo.to_str().expect("a path");
+    let ran = f.run(&["--sudo", sudo_arg, "route", "use", "--display", "DP-1"]);
+    let offer = words::trial_after_save_font_set("draftset");
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    let said = format!("{}{}", ran.out, ran.err);
+    assert!(said.contains(&offer.line), "{said}");
+    assert!(!f.path("sudo.ran").exists(), "nothing ran as root");
+    assert!(!f.path("etc/fonts/draftset.vtfrit").exists(), "{said}");
+    assert_eq!(f.draft(), draft, "the draft is as it was");
+}
+
 /// `label` gives a part a label through the code the Flow tab's label
 /// runs, and refuses a label that holds a control character, so a new
 /// line in the label never writes a section of its own into the draft.
@@ -368,12 +401,13 @@ fn an_unfinished_draft_is_written_and_the_command_exits_0() {
         "{}",
         json.out
     );
-    // installing it fails the check, exit 1, and the draft keeps the change
+    // installing it with no terminal fails the check, exit 1, names
+    // --force, and the draft keeps the change
     let install = f.run(&["install"]);
     assert_eq!(install.status, 1, "{}{}", install.out, install.err);
     assert_eq!(
         install.err,
-        format!("vtium-config: {}\n", cw::check_found_problems("desk"))
+        format!("vtium-config: {}\n", cw::problems_force("desk"))
     );
     assert_eq!(f.installed(), INSTALLED);
     assert!(f.draft().contains("font-name=BAD"));
@@ -856,28 +890,42 @@ fn history_says_so_when_no_install_has_replaced_a_vtium_conf() {
     );
 }
 
+// The UI spec's every screen rule 19: with no terminal, `edit` asks
+// nothing, whatever its standard input holds. The draft keeps what the
+// editor left, and with `--install` the install refuses it and names
+// `--force`.
 #[test]
-fn edit_installs_nothing_when_the_editor_adds_a_bad_line() {
+fn edit_with_no_terminal_asks_nothing_and_installs_nothing() {
     let f = fixture("edit");
     f.desk();
     let editor = f.path("editor");
     script::executable(&editor, "#!/bin/sh\necho 'BAD line' >> \"$1\"\n");
+    let said = format!(
+        "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\n",
+        vtium_settings::Drops::Line
+    );
     let mut c = f.command(&["edit", "--install"]);
     c.env("EDITOR", &editor);
-    let ran = f.run_with(c, "n\n");
+    let ran = f.run_with(c, "y\n");
     assert_eq!(
-        (ran.status, ran.out, ran.err.as_str()),
+        (ran.status, ran.out.as_str(), ran.err.as_str()),
         (
             1,
-            format!(
-                "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\nThe check found problems. Edit again? [y/N] ",
-                vtium_settings::Drops::Line
-            ),
-            format!("vtium-config: {}\n", cw::check_found_problems("desk")).as_str()
+            said.as_str(),
+            format!("vtium-config: {}\n", cw::problems_force("desk")).as_str()
         )
     );
     assert_eq!(f.installed(), INSTALLED);
     assert_eq!(f.draft(), format!("{INSTALLED}BAD line\n"));
+    // without --install, the draft keeps the second line too, and the
+    // command ends there
+    let mut c = f.command(&["edit"]);
+    c.env("EDITOR", &editor);
+    let ran = f.run_with(c, "y\n");
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(!ran.out.contains("[y/N/p/e]"), "{}", ran.out);
+    assert_eq!(f.installed(), INSTALLED);
+    assert_eq!(f.draft(), format!("{INSTALLED}BAD line\nBAD line\n"));
 }
 
 #[test]
@@ -1531,8 +1579,9 @@ fn no_route_checker(f: &Fixture) {
 }
 
 // ADR-1403 D8: a draft whose only problem is a missing complete route is
-// refused without a terminal, names --force, and installs with --force;
-// --force skips no other refusal
+// refused without a terminal, names --force, and installs with --force.
+// The UI spec's every screen rule 19: --force answers the one question,
+// so apply accepts every problem the check reports
 #[test]
 fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let f = fixture("no-route");
@@ -1555,14 +1604,14 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let set = f.run(&["set", "font-size", "13", "--install"]);
     assert_eq!(set.status, 1, "{}{}", set.out, set.err);
     assert_eq!(f.installed(), INSTALLED);
-    // --force installs it, and apply accepts that one problem because the
+    // --force installs it, and apply accepts its problems because the
     // bundle records the --force
     let forced = f.run(&["install", "--force"]);
     assert_eq!(forced.status, 0, "{}{}", forced.out, forced.err);
     assert!(
         forced
             .out
-            .contains(vtium_config::apply::words::ACCEPTED_NO_ROUTE),
+            .contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
         "{}",
         forced.out
     );
@@ -1570,24 +1619,140 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     assert!(f.installed().contains("font-name=NOROUTE"));
 }
 
+/// The UI spec's every screen rule 19: `--force` installs a draft with
+/// any problem the check finds, as a yes to the one question does, and with
+/// no terminal and no `--force` the install refuses it and names `--force`.
 #[test]
-fn install_force_skips_no_other_problem() {
+fn install_force_installs_a_draft_with_any_problem() {
     let f = fixture("no-route-and-bad");
     no_route_checker(&f);
     f.desk();
     assert_eq!(f.run(&["set", "font-name", "NOROUTE"]).status, 0);
     assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
-    let ran = f.run(&["install", "--force"]);
+    let refused = f.run(&["install"]);
     assert_eq!(
-        (ran.status, ran.err.as_str()),
+        (refused.status, refused.err.as_str()),
         (
             1,
-            format!("vtium-config: {}\n", cw::check_found_problems("desk")).as_str()
+            format!("vtium-config: {}\n", cw::problems_force("desk")).as_str()
         ),
+        "{}",
+        refused.out
+    );
+    assert_eq!(f.installed(), INSTALLED);
+    let ran = f.run(&["install", "--force"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out
+            .contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
         "{}",
         ran.out
     );
+    assert_eq!(f.installed(), f.draft());
+}
+
+/// Runs `c` at a terminal of its own, after typing `typed` there, and
+/// gives its exit status and every byte it wrote there.
+fn at_terminal(c: Command, typed: &str) -> (i32, String) {
+    let ran = pty::run(c, typed, pty::Stdout::Terminal);
+    (ran.status, ran.terminal)
+}
+
+/// The UI spec's every screen rule 19: `install` at a terminal asks the
+/// one question, `Install anyway, with 1 problem? [y/N/p/e]`. `p` prints
+/// the problems and asks again, no installs nothing, and a yes installs
+/// the draft with its problems.
+#[test]
+fn install_at_a_terminal_asks_the_one_question() {
+    use vtium_config_core::anyway::{Verb, words::prompt};
+    let f = fixture("ask-at-a-terminal");
+    f.desk();
+    assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
+    let asked = prompt(Verb::Install, 1);
+    let (status, said) = at_terminal(f.command(&["install"]), "p\nn\n");
+    assert_eq!(status, 1, "{said}");
+    assert_eq!(said.matches(&asked).count(), 2, "{said}");
+    assert!(said.contains("BAD is not a key vtium reads"), "{said}");
+    assert!(said.contains(cw::INSTALL_CANCELED), "{said}");
     assert_eq!(f.installed(), INSTALLED);
+    let (status, said) = at_terminal(f.command(&["install"]), "y\n");
+    assert_eq!(status, 0, "{said}");
+    assert_eq!(said.matches(&asked).count(), 1, "{said}");
+    assert!(
+        said.contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
+        "{said}"
+    );
+    assert_eq!(f.installed(), f.draft());
+}
+
+/// The UI spec's every screen rule 19: a command asks only where its
+/// standard input and its standard output are both a terminal. With its
+/// output sent to a file, `set K V --install` asks nothing, writes no
+/// question to the file, and refuses the draft, naming `--force`.
+#[test]
+fn an_install_with_its_output_in_a_file_asks_nothing() {
+    let f = fixture("output-in-a-file");
+    f.desk();
+    let ran = pty::run(
+        f.command(&["set", "login", "BAD", "--install"]),
+        "y\n",
+        pty::Stdout::Pipe,
+    );
+    let said = format!("{}{}", ran.stdout, ran.terminal);
+    assert_eq!(ran.status, 1, "{said}");
+    assert!(!said.contains("[y/N/p/e]"), "{said}");
+    assert!(said.contains(&cw::problems_force("desk")), "{said}");
+    assert_eq!(f.installed(), INSTALLED);
+}
+
+/// The edit copies under the fixture's state folder, which `e` writes
+/// for the editor and removes once the editor exits.
+fn edit_copies(f: &Fixture) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let mut dirs = vec![f.path("home/state")];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("edit-"))
+            {
+                found.push(path);
+            }
+        }
+    }
+    found
+}
+
+/// The UI spec's every screen rule 19: `e` runs the person's editor, and
+/// a Ctrl+C or Ctrl+\\ typed while the editor runs reaches the editor, not
+/// vtium-config, as a shell holds them while a program it ran has the
+/// terminal. Once the editor exits, vtium-config checks the file again
+/// and goes on, and the copy it gave the editor is gone.
+#[test]
+fn a_ctrl_c_in_the_editor_does_not_end_vtium_config() {
+    use std::os::unix::process::CommandExt;
+    let f = fixture("ctrl-c-in-the-editor");
+    f.desk();
+    assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
+    // the editor holds both signals itself, sends them to everything in
+    // its process group, vtium-config among them, and takes the bad line
+    // out
+    let editor = f.path("editor");
+    script::executable(
+        &editor,
+        "#!/bin/sh\ntrap '' INT QUIT\nkill -INT 0\nkill -QUIT 0\nsed -i '/BAD/d' \"$1\"\n",
+    );
+    let mut c = f.command(&["install"]);
+    c.env("EDITOR", &editor).process_group(0);
+    let (status, said) = at_terminal(c, "e\n");
+    assert_eq!(status, 0, "{said}");
+    assert_eq!(f.installed(), f.draft(), "{said}");
+    assert!(!f.draft().contains("BAD"), "{said}");
+    assert_eq!(edit_copies(&f), Vec::<PathBuf>::new(), "{said}");
 }
 
 // ADR-1403 D8: --force never skips the refusal of a draft made before the
@@ -1790,4 +1955,150 @@ fn library_add_head_still_saves_a_display_group_and_names_the_new_command() {
             .expect("the library")
             .contains("[display-group desk]\n")
     );
+}
+
+/// Runs `args` and checks that it exits 0.
+fn ok(f: &Fixture, args: &[&str]) -> Ran {
+    let ran = f.run(args);
+    assert_eq!(ran.status, 0, "{args:?}: {}{}", ran.out, ran.err);
+    ran
+}
+
+/// `undo` and `redo` take back and make again each change to the draft
+/// that a command made, one step for each command, named for what
+/// changed as the question before quitting names it. They say what they
+/// did in the words of the TUI's message line, and exit 1 with nothing to
+/// take back or make again. An install ends the steps.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` and `redo` read the undo steps the draft keeps beside it.
+#[test]
+fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo");
+    f.desk();
+    ok(&f, &["set", "font-size", "14"]);
+    let set = f.draft();
+    ok(&f, &["look", "add", "big"]);
+    ok(&f, &["look", "set", "big", "--size", "24"]);
+    let looks = f.draft();
+    let undo = ok(&f, &["undo"]);
+    assert_eq!(
+        undo.out,
+        format!(
+            "{}\n",
+            dw::undid_command(&dw::line_set("font-size = 24", "look big"))
+        )
+    );
+    let undo = ok(&f, &["undo"]);
+    assert!(undo.out.starts_with("Undid "), "{}", undo.out);
+    assert_eq!(f.draft(), set);
+    let undo = ok(&f, &["undo"]);
+    assert_eq!(
+        undo.out,
+        format!("{}\n", dw::undid_command(&dw::line_set_top("font-size=14")))
+    );
+    assert_eq!(f.draft(), INSTALLED);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
+    for _ in 0..3 {
+        let redo = ok(&f, &["redo"]);
+        assert!(redo.out.starts_with("Redid "), "{}", redo.out);
+    }
+    assert_eq!(f.draft(), looks);
+    let none = f.run(&["redo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_REDO), "{}", none.err);
+    // an install ends the steps, since the draft is then the installed file
+    ok(&f, &["install"]);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
+    assert_eq!(f.draft(), looks);
+}
+
+/// The step of a command that rewrites the whole draft has the name the
+/// TUI gives that change, `revert` the name of Revert to saved. A command
+/// that adds or removes a section, or changes more than a few lines, is
+/// named by its own words, and no step is named for a blank line or a
+/// comment.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` says what it took back in the TUI's words.
+#[test]
+fn undo_names_the_step_of_a_command_that_rewrites_the_draft() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo-names");
+    f.desk();
+    let said = |args: &[&str]| {
+        ok(&f, args);
+        ok(&f, &["undo"]).out
+    };
+    ok(&f, &["set", "font-size", "14"]);
+    assert_eq!(
+        said(&["revert"]),
+        format!(
+            "{}\n",
+            dw::undid_command(vtium_config_core::versions::words::REVERT)
+        )
+    );
+    assert_eq!(
+        said(&["new"]),
+        format!("{}\n", dw::undid_command(fw::NEW_FROM_DEFAULTS))
+    );
+    assert_eq!(
+        said(&["look", "add", "a"]),
+        format!("{}\n", dw::undid_command(&dw::command_change("look add a")))
+    );
+    assert!(f.draft().starts_with("font-size=14\n"), "{}", f.draft());
+}
+
+/// A dry run installs nothing, so it keeps the undo steps: `--dry-run
+/// --install` and `restore N --apply --dry-run` leave the step before them
+/// for `undo` to take back.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every change to the draft is a step that `vtium-config undo` takes back.
+#[test]
+fn a_dry_run_of_an_install_keeps_the_undo_steps() {
+    let f = fixture("undo-dry-run");
+    installed_14(&f);
+    let steps = f.path("home/config/vtium/drafts/desk.undo");
+    for dry_run in [
+        &["set", "font-size", "16", "--dry-run", "--install"][..],
+        &["restore", "1", "--apply", "--dry-run"],
+    ] {
+        ok(&f, &["set", "font-size", "15"]);
+        let set = f.draft();
+        ok(&f, dry_run);
+        assert!(steps.exists(), "{dry_run:?} keeps the steps");
+        assert_eq!(f.draft(), set, "{dry_run:?} writes nothing");
+        ok(&f, &["undo"]);
+        assert!(f.draft().starts_with("font-size=14\n"), "{dry_run:?}");
+    }
+}
+
+/// A draft changed outside vtium-config, as in an editor, no longer holds
+/// what its last undo step left, so `undo` takes nothing back, says why,
+/// keeps the draft as it is and exits 1. The next change starts new
+/// steps.
+#[test]
+fn undo_keeps_a_draft_changed_outside_vtium_config() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo-outside");
+    f.desk();
+    ok(&f, &["set", "font-size", "14"]);
+    let by_hand = format!("{}# an edit by hand\n", f.draft());
+    std::fs::write(f.path("home/config/vtium/drafts/desk.conf"), &by_hand).expect("an edit");
+    let undo = f.run(&["undo"]);
+    assert_eq!(undo.status, 1, "{}{}", undo.out, undo.err);
+    assert!(undo.err.contains(dw::STEPS_UNMATCHED), "{}", undo.err);
+    assert_eq!(f.draft(), by_hand);
+    ok(&f, &["set", "font-size", "16"]);
+    ok(&f, &["undo"]);
+    assert_eq!(f.draft(), by_hand);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
 }

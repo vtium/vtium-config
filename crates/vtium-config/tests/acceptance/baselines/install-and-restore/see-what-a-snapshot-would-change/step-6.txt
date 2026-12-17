@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+────────────────────────────────────────────────────────────────────────────────
+ Snapshot of YYYY-MM-DD hh:mm                 ✓ Changes only    Whole file      
+                                                                                
+ @@ settings                                                                    
+     1  version = 1                                                             
+   2 -font-name = mono                                                          
+   2 +font-name = vtium-builtin                                                 
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+────────────────────────────────────────────────────────────────────────────────
+ [w] Whole file  [Esc] Back  [Ctrl+S] Save                        [Ctrl+C] Quit 

@@ -570,6 +570,27 @@ fn a_tab_in_a_case_fails() {
     assert!(e.contains("tab"), "{e}");
 }
 
+/// An edit as text takes the indented lines below its step as the text
+/// the person leaves in the editor, and one with none fails at its line.
+#[test]
+fn an_edit_as_text_holds_the_indented_text_below_it() {
+    let text = case(
+        "When\n1. Go to the Looks tab.\n2. Press e to edit as text.\n    version = 1\nnote The editor saves the file.\n",
+    );
+    let c = Case::parse("looks/a-thing", &text).expect("the case");
+    let e = entries(&c);
+    assert!(
+        matches!(e[1], Entry::Step { number: 2, step: Step::EditAsText { key, text }, .. } if key == "e" && text == "version = 1\n"),
+        "{e:?}"
+    );
+    let bare = case("When\n1. Go to the Looks tab.\n2. Press e to edit as text.\n");
+    let why = Case::parse("looks/a-thing", &bare).expect_err("an edit as text with no text");
+    assert!(
+        why.starts_with("looks/a-thing:16: an edit as text holds the text"),
+        "{why}"
+    );
+}
+
 /// An edit in another editor takes the indented lines below its step as
 /// vtium.conf's new text, as a `file` line takes its own; a line after
 /// them ends the text, and an edit with none fails at its step's line.

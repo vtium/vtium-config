@@ -6,8 +6,9 @@
 //! installed file again, through the loop, and opens [`review`] as a
 //! sheet over the tab: Save's review of what saving changes against the
 //! installed file, with the problems the check reports. Ctrl+S again, or
-//! Enter, saves, and asks first whether to save anyway where the check
-//! refuses the file. Where the installed file changed on disk while the
+//! Enter, saves, and where the check refuses the file asks first the one
+//! question, "Save anyway, with 2 problems?", with `[p] Problems` and
+//! `[e] Edit as text`. Where the installed file changed on disk while the
 //! person worked, Save asks nothing about it: the review counts against
 //! the file on disk, and the save installs what vtium-config shows in its
 //! place. History keeps the file the save replaces. Where the file on
@@ -96,6 +97,30 @@ use crate::sheets::{Act, Sheet};
 /// The row a yes to Save anyway's question hands back: save the file the
 /// check refuses.
 pub const ANYWAY: &str = "y.question.save-anyway";
+
+/// The node of Save anyway's question, which Save and Edit as text ask
+/// where the check finds problems.
+pub const QUESTION: &str = "any.question.anyway";
+
+/// The row of `[p] Problems` on Save anyway's question: the Problems list
+/// opens under the question.
+pub const PROBLEMS: &str = "p.question.anyway";
+
+/// The row of `[e] Edit as text` on Save anyway's question: the person's
+/// editor runs on vtium.conf, and the check runs again when it exits.
+pub const EDIT: &str = "e.question.anyway";
+
+/// The row of `[Esc] Back` on Save anyway's question: nothing is saved.
+pub const BACK: &str = "esc.question.anyway";
+
+/// The node of the Problems list that `[p]` opens under Save anyway's
+/// question: the Problems screen's keys, with Esc going back to the
+/// question.
+pub const PROBLEMS_UNDER: &str = "any.problems.anyway";
+
+/// The row of `[Esc] Back` on the Problems list under Save anyway's
+/// question: the question is asked again.
+pub const PROBLEMS_BACK: &str = "esc.layer.problems.anyway";
 
 /// The row of `[f]` on the review, which goes to a font set that names a
 /// font this machine lacks.
@@ -840,10 +865,40 @@ fn save(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
     if !r.refused() {
         return install(shared, nav, Accepts::Nothing, After::Caller);
     }
-    let question = words::anyway_question(r);
+    let n = r.refusing().len();
     s.show_refused();
-    nav.ask(question, Action::of(ANYWAY));
+    ask_anyway(nav, n);
     Vec::new()
+}
+
+/// Asks the one question over `n` problems, "Save anyway, with 2
+/// problems?", with `[p] Problems`, `[e] Edit as text`, `[y]` and
+/// `[Esc] Back`: Save's review asks it, and so does Edit as text when the
+/// check finds problems in what the editor left. A yes saves anyway.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
+///   every check asks one question, with its count and its four choices.
+pub(crate) fn ask_anyway(nav: &mut Nav, n: usize) {
+    use vtium_config_core::anyway::{Verb, question};
+    nav.ask_on(QUESTION, question(Verb::Save, n.max(1)), Action::of(ANYWAY));
+}
+
+/// The editor that `[e]` on Save anyway's question ran left no problem:
+/// the save goes on. Save's review, where it is open, shows the document
+/// as the editor left it, and the save installs that text with nothing to
+/// accept.
+pub(crate) fn go_on(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
+    if let Some(s) = top(nav)
+        && matches!(s.screen, Screen::Review(_))
+    {
+        s.screen = Screen::Review(review::Review::of(shared));
+        s.reviewed = Some(vtium_config_core::store::hash(
+            shared.document().text().as_bytes(),
+        ));
+        s.top = 0;
+    }
+    install(shared, nav, Accepts::Nothing, After::Caller)
 }
 
 /// The privileged step, with `accepts` what the person said yes to and

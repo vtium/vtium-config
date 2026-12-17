@@ -197,6 +197,20 @@ pub(super) fn apply(
     let manifest = read_at(&draft, MANIFEST, MANIFEST_MAX, &owners)?;
     let manifest = String::from_utf8(manifest).map_err(|_| words::manifest_not_utf8(MANIFEST))?;
     let entries = entries(&manifest)?;
+    // a live trial installs nothing under /etc, so a preview whose draft
+    // installs a font set, a color scheme or a font waits for Save
+    let session = entries.iter().find_map(|e| match e {
+        Entry::Preview(session) => Some(session.clone()),
+        _ => None,
+    });
+    let preview = session.is_some();
+    if preview
+        && entries.iter().any(
+            |e| matches!(e, Entry::Write { name, .. } if name != "vtium.conf" && name != BATCH),
+        )
+    {
+        return Err(words::PREVIEW_NEEDS_SAVE.to_owned());
+    }
     // from step 2's look at the installed files to the end of step 6, no
     // other apply runs: its install would be written over once a trial is
     // kept, and its trial would stage over this one's candidate
@@ -240,7 +254,7 @@ pub(super) fn apply(
     // and whether or not the bundle holds vtium.conf
     let frits_dir = if entries.iter().any(|e| match e {
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
-        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview => false,
+        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview(_) => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -255,7 +269,7 @@ pub(super) fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => {
             schemes::draft_name(name).is_some()
         }
-        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview => false,
+        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview(_) => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets)?)?)
@@ -273,7 +287,7 @@ pub(super) fn apply(
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
             Entry::Remove { name, was } => (name, Some(was.clone())),
-            Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview => {
+            Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview(_) => {
                 continue;
             }
         };
@@ -470,9 +484,8 @@ pub(super) fn apply(
         || !scheme_removals.is_empty();
     // the trial: an install that writes vtium.conf or the batch file is
     // tried on a running vtium before anything under /etc/vtium changes.
-    // A preview is such a trial that always goes back, and needs a vtium
-    // to show it
-    let preview = entries.contains(&Entry::Preview);
+    // A preview is such a trial, which only the session that asked can
+    // keep, and needs a vtium to show it
     let mut trial = if conf.is_some() || batch.is_some() {
         stage_trial(
             &entries,
@@ -489,6 +502,13 @@ pub(super) fn apply(
     };
     if preview && trial.is_none() {
         return Err(words::PREVIEW_NO_CONSOLE.to_owned());
+    }
+    // a preview writes nothing: where k kept it, vtium runs the candidate
+    // for the session that asked until that session ends
+    if let (Some(session), Some(mut running)) = (session, trial.take_if(|_| preview)) {
+        let kept = running.preview(session, out).map(|()| true);
+        running.end();
+        return kept;
     }
     // the files the draft adds, which nothing running names, go in before
     // the trial, since the candidate may name them; the others wait for k
@@ -524,26 +544,13 @@ pub(super) fn apply(
     for frit in &early_frits {
         write_one(frit, frits_dir.as_ref(), &mut failed, out);
     }
-    // the files the draft added go when the trial ends without k, when
-    // one of them could not be written, since then nothing is tried, and
-    // after a preview
+    // the files the draft added go when the trial ends without k, and when
+    // one of them could not be written, since then nothing is tried
     let added = Added {
         fonts: &early_fonts,
         schemes: &early_schemes,
         frits: &early_frits,
     };
-    // a preview writes nothing more: vtium always goes back, and the files
-    // the draft added are taken back, whatever key was pressed
-    if preview && let Some(mut running) = trial.take() {
-        let kept = if failed {
-            Ok(false)
-        } else {
-            running.preview(out).map(|()| true)
-        };
-        running.end();
-        added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
-        return kept;
-    }
     if let Some(mut running) = trial.take() {
         if failed {
             running.end();

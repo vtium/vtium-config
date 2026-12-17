@@ -38,6 +38,7 @@ use vtium_config_macro::{Macro, parse};
 
 use crate::ui::shared::Finding;
 
+pub mod command;
 pub mod words;
 
 /// Each kind of problem the Problems screen shows, and the screens that show

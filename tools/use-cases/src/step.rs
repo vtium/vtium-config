@@ -50,6 +50,13 @@ pub enum Step {
     ///
     /// [`Case::parse`]: crate::Case::parse
     Edit(String),
+    /// `Press e to edit as text.`: the key that runs the person's editor
+    /// on vtium.conf from vtium-config, with the label the screen offers
+    /// it with, and the text the person leaves in the editor, from the
+    /// indented lines below the step, which [`Case::parse`] gives it.
+    ///
+    /// [`Case::parse`]: crate::Case::parse
+    EditAsText { key: String, text: String },
     /// `Play the macro refuse-builtin.`: the macro of that name, played
     /// line by line through the player as the plan's other macro lines
     /// are. The name is a file's name without `.vtmacro`, in lowercase
@@ -125,6 +132,12 @@ impl Step {
                 return Err(format!(
                     "{key:?} is not one key: Press KEY, then to or for and the label"
                 ));
+            }
+            if rest.ends_with(" to edit as text") {
+                return Ok(Step::EditAsText {
+                    key: key.to_owned(),
+                    text: String::new(),
+                });
             }
             return Ok(Step::Press {
                 key: key.to_owned(),

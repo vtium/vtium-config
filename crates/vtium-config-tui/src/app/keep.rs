@@ -40,6 +40,20 @@ pub struct AfterSave {
 }
 
 impl App {
+    /// Quits by q, or File › Quit, once nothing waits or the question is
+    /// answered: the draft's undo steps end with the run, so neither a
+    /// later run nor `vtium-config undo` takes them back. Ctrl+C and the
+    /// signals quit another way, and the draft keeps its steps with its
+    /// changes.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): the draft keeps its undo steps beside it.
+    /// - The UI spec's rules on every screen, rule 10: Ctrl+C keeps every change in the draft.
+    pub(super) fn quit_by_q(&mut self) -> Vec<Effect> {
+        self.shared.documents.end_steps();
+        self.quit(0)
+    }
+
     /// `q`, or File › Quit: quits at once where nothing waits to be saved,
     /// and otherwise asks first. The question counts the changes not
     /// saved, and the view names each of them on its own line.
@@ -49,7 +63,7 @@ impl App {
         // waits
         let scratch = self.macro_mode == Some(vtium_config_widgets::frame::Mode::ScratchCopy);
         if n == 0 || scratch {
-            return self.quit(0);
+            return self.quit_by_q();
         }
         self.nav.ask_on(
             QUIT_QUESTION,
@@ -104,7 +118,7 @@ impl App {
         if made.is_err() {
             return Vec::new();
         }
-        self.quit(0)
+        self.quit_by_q()
     }
 
     /// `[s]` on the quit question: Save's review, and the quit once the
@@ -157,7 +171,7 @@ impl App {
         // nothing left unsaved: Save found the installed file already the
         // draft's
         if a.saved || self.shared.document().count() == 0 {
-            return self.quit(0);
+            return self.quit_by_q();
         }
         Vec::new()
     }

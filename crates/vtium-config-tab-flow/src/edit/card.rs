@@ -718,11 +718,16 @@ impl FlowTab {
         let name = changed.name.clone().unwrap_or_else(|| own.clone());
         let line_label = label(model, line);
         let edits = plan::plan_with_rename(&model.flow, &doc, &own, &name);
+        let said = if *line == Line::Name {
+            words::renamed(&own, &name)
+        } else {
+            words::card_set(&line_label, &shown_value, &name)
+        };
         match super::changed(
             shared,
             words::setting(&line_label, &shown_value, &own),
             edits,
-            words::card_set(&line_label, &shown_value, &name),
+            said,
         ) {
             Ok(out) => {
                 if *line == Line::Name {

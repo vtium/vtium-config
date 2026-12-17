@@ -141,7 +141,7 @@ other any.filter	Esc	other looks(^Font)
 other any.filter	Esc	other settings.section(Font)	
 other any.filter	F1	other any.about	
 other any.filter	F10	other any.menu.file(item 0)	
-other any.filter	F2	other looks(^Font)	
+other any.filter	F2	other looks.font-set-name(^Font)	
 other any.filter	F5	other any.filter	fonts
 other any.filter	Home	other effects(=Show:)	
 other any.filter	Home	other looks(^Font)	
@@ -276,7 +276,7 @@ other any.filter(undo)	Esc	other looks(^Font; undo)
 other any.filter(undo)	Esc	other settings.section(Font; undo)	
 other any.filter(undo)	F1	other any.about(undo)	
 other any.filter(undo)	F10	other any.menu.file(item 0; undo)	
-other any.filter(undo)	F2	other looks(^Font; undo)	
+other any.filter(undo)	F2	other looks.font-set-name(^Font; undo)	
 other any.filter(undo)	F5	other any.filter(undo)	fonts
 other any.filter(undo)	Home	other effects(=Show:; undo)	
 other any.filter(undo)	Home	other looks(^Font; undo)	
@@ -347,6 +347,7 @@ other any.filter(undo) +unsaved	Esc	other looks(^Font; undo) +unsaved
 other any.filter(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
 other any.filter(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.filter(undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other any.filter(undo) +unsaved	F2	other looks.font-set-name(^Font; undo) +unsaved	
 other any.filter(undo) +unsaved	F5	other any.filter(undo) +unsaved	fonts
 other any.filter(undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	PgDn	other effects(=Show:; undo) +unsaved	
@@ -7777,7 +7778,7 @@ other looks(Looks)	Enter	other looks.look(big)
 other looks(Looks)	Esc	other looks(^Font)	
 other looks(Looks)	F1	other any.about	
 other looks(Looks)	F10	other any.menu.file(item 0)	
-other looks(Looks)	F2	other looks(^Font)	
+other looks(Looks)	F2	other looks.font-set-name(^Font)	
 other looks(Looks)	Home	other looks(^Font)	
 other looks(Looks)	PgDn	other looks(^Color)	
 other looks(Looks)	PgUp	other looks(^Font)	
@@ -7822,7 +7823,7 @@ other looks(Looks) +unsaved	Enter	other looks.look(big) +unsaved
 other looks(Looks) +unsaved	Esc	other looks(^Font) +unsaved	
 other looks(Looks) +unsaved	F1	other any.about +unsaved	
 other looks(Looks) +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other looks(Looks) +unsaved	F2	other looks(^Font) +unsaved	
+other looks(Looks) +unsaved	F2	other looks.font-set-name(^Font) +unsaved	
 other looks(Looks) +unsaved	Home	other looks(^Font) +unsaved	
 other looks(Looks) +unsaved	PgDn	other looks(^Color) +unsaved	
 other looks(Looks) +unsaved	PgUp	other looks(^Font) +unsaved	
@@ -7867,7 +7868,7 @@ other looks(Looks; undo)	Enter	other looks.look(big; undo)
 other looks(Looks; undo)	Esc	other looks(^Font; undo)	
 other looks(Looks; undo)	F1	other any.about(undo)	
 other looks(Looks; undo)	F10	other any.menu.file(item 0; undo)	
-other looks(Looks; undo)	F2	other looks(^Font; undo)	
+other looks(Looks; undo)	F2	other looks.font-set-name(^Font; undo)	
 other looks(Looks; undo)	Home	other looks(^Font; undo)	
 other looks(Looks; undo)	PgDn	other looks(^Color; undo)	
 other looks(Looks; undo)	PgUp	other looks(^Font; undo)	
@@ -7913,7 +7914,7 @@ other looks(Looks; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved
 other looks(Looks; undo) +unsaved	Esc	other looks(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks(Looks; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other looks(Looks; undo) +unsaved	F2	other looks(^Font; undo) +unsaved	
+other looks(Looks; undo) +unsaved	F2	other looks.font-set-name(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	Home	other looks(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	PgDn	other looks(^Color; undo) +unsaved	
 other looks(Looks; undo) +unsaved	PgUp	other looks(^Font; undo) +unsaved	
@@ -8145,6 +8146,7 @@ other looks(^Font) +unsaved	End	other looks-resources(Pointer) +unsaved
 other looks(^Font) +unsaved	Enter	other looks.look(big) +unsaved	
 other looks(^Font) +unsaved	F1	other any.about +unsaved	
 other looks(^Font) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other looks(^Font) +unsaved	F2	other looks.font-set-name(^Font) +unsaved	
 other looks(^Font) +unsaved	Home	other looks(Looks) +unsaved	
 other looks(^Font) +unsaved	PgDn	other looks(^Color) +unsaved	
 other looks(^Font) +unsaved	Shift-Tab	other effects(=Show:) +unsaved	
@@ -8219,6 +8221,7 @@ other looks(^Font; undo) +unsaved	End	other looks-resources(Pointer; undo) +unsa
 other looks(^Font; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	
 other looks(^Font; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks(^Font; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other looks(^Font; undo) +unsaved	F2	other looks.font-set-name(^Font; undo) +unsaved	
 other looks(^Font; undo) +unsaved	Home	other looks(Looks; undo) +unsaved	
 other looks(^Font; undo) +unsaved	PgDn	other looks(^Color; undo) +unsaved	
 other looks(^Font; undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	

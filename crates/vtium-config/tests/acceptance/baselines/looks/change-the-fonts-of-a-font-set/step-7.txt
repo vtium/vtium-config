@@ -22,4 +22,4 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [Ctrl+S] Save  [.] More                   [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More    [q] Quit 

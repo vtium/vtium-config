@@ -22,4 +22,4 @@
    base16-dark            │ └─────────────────────────────────────────────────┘
    base16-light           │ Save applies a new size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

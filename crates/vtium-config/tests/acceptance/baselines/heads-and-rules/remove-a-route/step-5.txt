@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 4 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the 
                  active terminal                                                

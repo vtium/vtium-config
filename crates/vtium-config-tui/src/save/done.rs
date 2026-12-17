@@ -327,6 +327,8 @@ fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
         | Answer::NoCandidate
         | Answer::CandidateInvalid
         | Answer::NoSupervisor
+        | Answer::NoSession
+        | Answer::ClosesPolicy
         | Answer::Reverted
         | Answer::TimedOut
         | Answer::NotApplied(Reason::Other(_))

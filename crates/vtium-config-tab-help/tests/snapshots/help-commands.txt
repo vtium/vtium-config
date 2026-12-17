@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 1 to 24 of 48  [PgUp] [PgDn]                                 
+ Help                │ Commands  lines 1 to 24 of 50  [PgUp] [PgDn]                                 
                      │                                                                              
   Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config  
   Effects            │ COMMAND.                                                                     
@@ -14,6 +14,8 @@
   Commands           │   set            change a setting in the draft                               
   About              │   revert         discard changes to the draft                                
                      │   new            reset the draft to the default configuration                
+                     │   undo           take back the last change to the draft                      
+                     │   redo           make again the change that undo took back                   
                      │   edit           edit the draft in your editor                               
                      │   update         merge changes from the installed vtium.conf into the draft  
                      │ Display groups, rules and looks:                                             
@@ -25,8 +27,6 @@
                      │ Drafts and snapshots:                                                        
                      │   draft          list, create, switch between, rename, or delete drafts      
                      │   history        list snapshots of vtium.conf from previous installations    
-                     │   restore        copy a snapshot into the draft and optionally install it    
-                     │                  with --apply                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -47,6 +47,8 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .......................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
 ....................................................................................................
@@ -54,8 +56,6 @@
 ....................................................................................................
 ....................................................................................................
 .......................bbbbbbbbbbbbbbbbbbbbb........................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 1 to 19 of 64  [PgUp] [PgDn]                
+ Help             │ Commands  lines 1 to 19 of 66  [PgUp] [PgDn]                
                   │                                                             
   Fonts           │ Each command works from a shell, in a terminal of any size, 
   Effects         │ as vtium-config COMMAND.                                    
@@ -80,10 +80,10 @@
                   │   revert         discard changes to the draft               
                   │   new            reset the draft to the default             
                   │                  configuration                              
+                  │   undo           take back the last change to the draft     
+                  │   redo           make again the change that undo took back  
                   │   edit           edit the draft in your editor              
                   │   update         merge changes from the installed           
-                  │                  vtium.conf into the draft                  
-                  │ Display groups, rules and looks:                            
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -109,13 +109,13 @@
 ................................................................................
 ................................................................................
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............................
+................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 1 to 24 of 48  [PgUp] [PgDn]                                 
+ Help                │ Commands  lines 1 to 24 of 50  [PgUp] [PgDn]                                 
                      │                                                                              
   Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config  
   Effects            │ COMMAND.                                                                     
@@ -128,6 +128,8 @@
   Commands           │   set            change a setting in the draft                               
   About              │   revert         discard changes to the draft                                
                      │   new            reset the draft to the default configuration                
+                     │   undo           take back the last change to the draft                      
+                     │   redo           make again the change that undo took back                   
                      │   edit           edit the draft in your editor                               
                      │   update         merge changes from the installed vtium.conf into the draft  
                      │ Display groups, rules and looks:                                             
@@ -139,8 +141,6 @@
                      │ Drafts and snapshots:                                                        
                      │   draft          list, create, switch between, rename, or delete drafts      
                      │   history        list snapshots of vtium.conf from previous installations    
-                     │   restore        copy a snapshot into the draft and optionally install it    
-                     │                  with --apply                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -161,6 +161,8 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .......................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
 ....................................................................................................
@@ -171,13 +173,11 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 1 to 19 of 64  [PgUp] [PgDn]                
+ Help             │ Commands  lines 1 to 19 of 66  [PgUp] [PgDn]                
                   │                                                             
   Fonts           │ Each command works from a shell, in a terminal of any size, 
   Effects         │ as vtium-config COMMAND.                                    
@@ -194,10 +194,10 @@
                   │   revert         discard changes to the draft               
                   │   new            reset the draft to the default             
                   │                  configuration                              
+                  │   undo           take back the last change to the draft     
+                  │   redo           make again the change that undo took back  
                   │   edit           edit the draft in your editor              
                   │   update         merge changes from the installed           
-                  │                  vtium.conf into the draft                  
-                  │ Display groups, rules and looks:                            
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -223,6 +223,6 @@
 ................................................................................
 ................................................................................
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............................
+................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr

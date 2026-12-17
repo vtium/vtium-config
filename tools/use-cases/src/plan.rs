@@ -129,6 +129,10 @@ pub enum Action {
     /// with `text`, while vtium-config holds what it shows. On a real
     /// machine root owns the file, so the editor runs as root.
     Edit { path: String, text: String },
+    /// The text the person leaves in their editor when the next key runs
+    /// it from vtium-config on vtium.conf: the runner has the editor save
+    /// the file it is given with `text`, as a person edits it and quits.
+    Editor { text: String },
     /// A wait until the console shows the trial of the new configuration
     /// that a Save or an Install in the step before started: vtium has
     /// drawn the trial's countdown, and the screen vtium-config drew says
@@ -333,7 +337,8 @@ impl Plan {
     /// Writes the plan into the folder `dir`: `plan.tsv`, the machine's
     /// files under `machine/` at their full paths, the draft's text in
     /// `draft` when the case gives one, and the new text of each edit in
-    /// another editor in `edits/N`, N being its step's number.
+    /// another editor, or of each edit as text, in `edits/N`, N being its
+    /// step's number.
     pub fn write(&self, dir: &Path) -> Result<(), String> {
         let fail = |what: &Path, e: std::io::Error| format!("{}: {e}", what.display());
         let mut rows: Vec<Vec<String>> = Vec::new();
@@ -382,6 +387,7 @@ impl Plan {
                     Action::Grid { cols, rows } => row(&["grid", &n, &format!("{cols}x{rows}")]),
                     // the text, which spans lines, goes in a file of its own
                     Action::Edit { path, .. } => row(&["edit", &n, path]),
+                    Action::Editor { .. } => row(&["editor", &n]),
                     Action::Trial => row(&["trial", &n]),
                     Action::Console(key) => row(&["console", &n, key]),
                 }
@@ -432,7 +438,7 @@ impl Plan {
         }
         for step in &self.steps {
             for action in &step.actions {
-                if let Action::Edit { text, .. } = action {
+                if let Action::Edit { text, .. } | Action::Editor { text } = action {
                     std::fs::create_dir_all(&edits).map_err(|e| fail(&edits, e))?;
                     let to = edits.join(step.number.to_string());
                     std::fs::write(&to, text).map_err(|e| fail(&to, e))?;
@@ -552,6 +558,23 @@ fn actions(step: &Step, root: &Root, macros: &[(String, String)]) -> Result<Vec<
             path: root.resolve("etc/vtium.conf"),
             text: root.substitute(text),
         }],
+        // the label check, then the editor's text, then the key that runs
+        // the editor
+        Step::EditAsText { key, text } => {
+            let key = key.replace('-', "+");
+            let shown = "Edit as text".to_owned();
+            label(&format!("[{key}] {shown}"))?;
+            vec![
+                Action::Offered {
+                    key: key.clone(),
+                    label: shown,
+                },
+                Action::Editor {
+                    text: root.substitute(text),
+                },
+                line(press(&key)?),
+            ]
+        }
         Step::Play(name) => {
             let (_, text) = macros.iter().find(|(n, _)| n == name).ok_or_else(|| {
                 format!("the macro {name} was not read: a case reads its macros from a checkout")

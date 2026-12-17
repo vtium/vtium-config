@@ -6,7 +6,7 @@ The scenario tests use the tool as a library. Tier 3 runs it as the program `use
 
 ## How a case reads
 
-A case is a text file of lines. A line that starts with `#` is a comment for whoever writes the case, and a blank line says nothing. A line indented by four spaces belongs to the `file`, `frit` or `draft` line above it, or to the step `Edit vtium.conf in another editor.` above it. A tab anywhere fails the case, because the plan separates its fields with tabs.
+A case is a text file of lines. A line that starts with `#` is a comment for whoever writes the case, and a blank line says nothing. A line indented by four spaces belongs to the `file`, `frit` or `draft` line above it, or to the step `Edit vtium.conf in another editor.` or `Press e to edit as text.` above it. A tab anywhere fails the case, because the plan separates its fields with tabs.
 
 A case reads in three parts, in the structure of Gherkin's Given, When and Then, though the file is not Gherkin. Each part begins with a line that holds only its heading:
 
@@ -88,6 +88,7 @@ A step is a sentence that ends with a period. A label, a value or a text may sta
 | `Restart vtium.` | a restart of vtium, which then reads the installed files again |
 | `A program asks for a grid of 100x40.` | a program's request for a grid of that many columns and rows, XTWINOPS 8 (`CSI 8 ; 40 ; 100 t`), written on the console's terminal |
 | `Edit vtium.conf in another editor.` | the installed vtium.conf saved with the text of the indented lines below the step, as root saves it, while vtium-config holds what it shows |
+| `Press e to edit as text.` | a check that the screen offers `[e] Edit as text`, then the text of the indented lines below the step for the person's editor, then `e`, which runs the editor; the editor saves the file it is given with that text and exits |
 | `Play the macro refuse-builtin.` | the macro's own lines, each step of it that acts, in order |
 
 `Play the macro NAME.` plays a macro file by its name, so that a macro that a fix, a help page or a demonstration plays is tested as it stands. The name is the file's name without `.vtmacro`, in lowercase letters, digits and hyphens. It finds `NAME.vtmacro` in one of two folders: `crates/vtium-config-core/src/fixes/`, the fixes vtium-config offers for a problem, and `crates/vtium-config/tests/scenarios/macros/`, the scenario tests' macros. A name that neither folder holds, or that both hold, fails the case at the step's line. The player's own test macros, the macro format's fuzz seeds, the review book's chapters and the how-to guide's tapes test the player, the format or a page, and no case plays them. The plan writes the macro's steps as macro lines, as the macro format writes them, so tier 3's guest plays them from the plan and reads no macro file. A runner plays live from its first line, so the plan leaves out the macro's own `Set Live`. A fix whose text holds a placeholder, such as `{look}`, fails the plan: vtium-config fills a placeholder from the problem the fix answers, and no case plays such a fix yet. The macro format's one check is `Expect At`, and a played macro's `Expect At` lines reach the plan as the macro holds them, as points the player waits for.
@@ -113,6 +114,7 @@ A task done at the shell starts at the shell. A case whose first step runs a com
 | `check console fell-back yes`, `check console fell-back no` | The console draws the built-in font in place of the set it was asked for, or it does not. |
 | `check console cell WxH`, `check console grid COLSxROWS` | The console's character cell in pixels, and its grid. |
 | `check console palette NAME` | The console's sixteen colors are those of the palette NAME, or `custom`. |
+| `check console runs NAME` | The configuration the console runs declares the display group NAME, as after the live trial of a route that `k` kept. The stand-in runner reads the vtium.conf its console last ran, and tier 3's runner the display groups vtium has logged a line for since it started. |
 | `check console received "TEXT"`, `check console never-received "TEXT"` | The bytes vtium-config sent the console hold the text, or do not, with `\e` read as ESC. Only the stand-in runner can read them. |
 | `check field "LABEL" shows "VALUE"` | The line labelled LABEL shows VALUE, as the player finds the field on the latest screen and writes it to the fields file beside the step file. The value must be VALUE whole. The player writes it without the marks the screen draws beside it, such as the `◂ ▸` of a highlighted line, or the `_` drawn for the cursor after a text being typed. A line being typed shows only the text typed, and `""` before any is. A label the screen lacks fails, naming the label and the labels the screen has. |
 | `check changes wait to be saved`, `check no change waits to be saved` | The open document holds changes not saved, or holds none, as the top row's count of them says. The count lies outside the viewer, so a field check cannot read it. The runner reads the latest screen's first row, whose right end shows the document's facts in the first form that fits the row. The mode of the run, `LIVE`, comes first. When changes wait, the count follows: `● 3 not saved`, or `3 not saved` without ●, or `● 3` with ● in place of its words, or `●` alone where the count cannot be opened. Any problems come last, `2 problems` or the number alone. Where even the numbers do not fit, the mode goes. A row whose end is in no such form fails either check, so a count that moves fails rather than reads as none. `tests/top-rows` holds each form as vtium-config's frame draws it, and the tests of both runners read those rows. |
@@ -134,7 +136,7 @@ The tool judges the checks of the files, the ones that read `draft`, `installed`
 - `plan.tsv`, one record a line, with its fields separated by tabs;
 - `machine/`, each of the machine's files at its full path under this folder, so `machine/etc/vtium/vtium.conf` is `/etc/vtium/vtium.conf`;
 - `draft`, the draft's text, when the case gives one;
-- `edits/N`, the new text of the file that step N edits in another editor.
+- `edits/N`, the new text of the file that step N edits in another editor, or the text the person leaves in the editor that step N runs.
 
 The records of `plan.tsv` come in this order:
 
@@ -154,6 +156,7 @@ The records of `plan.tsv` come in this order:
 | `macro`, `command`, `restart` | the step's number, and the macro line or the command |
 | `grid` | the step's number, and the grid a program asks for as `COLSxROWS` |
 | `edit` | the step's number, and the full path of the file another editor saves, whose new text is the file `edits/N` beside `plan.tsv` |
+| `editor` | the step's number: the person's editor, which the step's key runs next, saves the file it is given with the text of the file `edits/N` beside `plan.tsv` |
 | `trial`, `console` | the step's number, and for `console` the key pressed on the console, as the case names it |
 | `look-for` | the step's number, and what a person should see |
 

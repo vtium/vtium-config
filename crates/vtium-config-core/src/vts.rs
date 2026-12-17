@@ -647,6 +647,8 @@ fn needs_restart(reload: Option<&Reload>) -> bool {
             | Answer::NoCandidate
             | Answer::CandidateInvalid
             | Answer::NoSupervisor
+            | Answer::NoSession
+            | Answer::ClosesPolicy
             | Answer::Reverted
             | Answer::TimedOut
             | Answer::Other(_) => false,
@@ -943,6 +945,19 @@ pub fn shown(argv: &[OsString]) -> String {
         .map(|a| a.to_string_lossy().into_owned())
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Whether a command may ask the person a question: its standard input
+/// and its standard output are both a terminal. Each command that asks
+/// tests this one thing, so a command whose output goes to a file, or
+/// whose input comes from a pipe, never writes a question nobody sees or
+/// reads an answer nobody typed.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: a command on a terminal asks the one question, and with no terminal asks nothing.
+pub fn at_terminal() -> bool {
+    use std::io::IsTerminal;
+    std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
 }
 
 /// Asks `question` on standard input, the terminal: writes it to `out`

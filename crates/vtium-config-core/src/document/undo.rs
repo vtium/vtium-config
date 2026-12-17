@@ -5,17 +5,19 @@
 //! Ctrl+Y its after. A new change after an undo drops the steps the undo
 //! took back, as a word processor drops them.
 //!
-//! The history lives only while vtium-config runs. The draft keeps the
-//! document across a run that Ctrl+C or a signal stopped, but the command
-//! line may edit the same draft between two runs, and a history kept
-//! across a run could then undo onto text it never recorded. A document
-//! that opens with changes not saved names each of them as Save's review
+//! The draft keeps its history beside it ([`super::steps`]), written as
+//! the draft is written, so the TUI and the commands take back and make
+//! again the same steps. A history whose draft no longer holds what its
+//! last step left, because the draft changed outside vtium-config, is not
+//! replayed ([`History::matches`]). A document that opens with changes not
+//! saved and no history that matches names each of them as Save's review
 //! counts it, so the top row counts them and the question before quitting
 //! names them, and no step of the history holds them.
 //!
 //! References:
-//! - ADR-1403 D11, "Undo and redo": one change is one step, redo, undo past a Save, and the history lasting while vtium-config runs.
+//! - ADR-1403 D11, "Undo and redo": one change is one step, redo, and undo past a Save.
 //! - ADR-1206 D3, "The undo history lives in `shared`": what a step keeps.
+//! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` and `redo` read the steps the draft keeps beside it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -144,6 +146,70 @@ impl History {
     /// How many steps are made, which undo can take back.
     pub fn made(&self) -> usize {
         self.made
+    }
+
+    /// What the document holds where the history stands: the content the
+    /// last step made left, or with every step taken back, what the first
+    /// one found; `None` for a history of no step.
+    pub fn current(&self) -> Option<&Content> {
+        match self.made.checked_sub(1) {
+            Some(last) => self.steps.get(last).map(|s| &s.after),
+            None => self.steps.first().map(|s| &s.before),
+        }
+    }
+
+    /// Whether `draft`, what the draft holds now, is where the history
+    /// stands ([`Content::holds_same`]), so its steps can be taken back and
+    /// made again. A history of no step matches any draft.
+    pub fn matches(&self, draft: &Content) -> bool {
+        self.current().is_none_or(|c| c.holds_same(draft))
+    }
+
+    /// Forgets one step: the oldest made, or with every step taken back,
+    /// the last that redo would make. A step that lies between the saved
+    /// document and the open one still counts as a change not saved, by
+    /// its name; `false` for a history of no step.
+    pub(super) fn forget_oldest(&mut self) -> bool {
+        if self.made == 0 {
+            let Some(step) = self.steps.pop() else {
+                return false;
+            };
+            if self.fork > self.steps.len() {
+                self.fork = self.steps.len();
+                self.lost.push(super::words::taken_back(&step.name));
+            }
+            return true;
+        }
+        let step = self.steps.remove(0);
+        self.made = self.made.saturating_sub(1);
+        match self.fork.checked_sub(1) {
+            Some(fork) => self.fork = fork,
+            None => self.lost.push(step.name),
+        }
+        true
+    }
+
+    /// The history's parts as the steps file writes them: the steps, how
+    /// many are made, where the saved document stands, and the changes not
+    /// saved that no step holds.
+    pub(super) fn parts(&self) -> (&[Step], usize, usize, &[String]) {
+        (&self.steps, self.made, self.fork, &self.lost)
+    }
+
+    /// The history of those parts, as the steps file reads them back;
+    /// `None` where a count lies past the steps.
+    pub(super) fn of_parts(
+        steps: Vec<Step>,
+        made: usize,
+        fork: usize,
+        lost: Vec<String>,
+    ) -> Option<History> {
+        (made <= steps.len() && fork <= steps.len()).then_some(History {
+            steps,
+            made,
+            fork,
+            lost,
+        })
     }
 
     /// Changes what every step keeps before and after it with `f`.

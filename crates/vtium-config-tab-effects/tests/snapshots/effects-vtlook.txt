@@ -68,7 +68,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  vtlooks                        │ frame → spatial: none → turn → tint → screen  
   No filter  built in           │                                               
   amber      preset             │ tint       color 255,176,0 · amount 1 ·       
-  crt        preset             │ floor 0                                       
+  crt        preset             │            floor 0                            
   green      preset, hidden     │                                               
   green      admin's, error     │ ┌ amber, on the sample screen ──────────────┐ 
   sepia      admin's            │ │                                           │ 
@@ -184,9 +184,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   look-000   preset, hidden     │                                               
   look-001   preset             │ gamma      gamma 1.2                          
   look-002   preset             │ tint       color 255,176,0 · amount 1 ·       
-  look-003   preset             │ floor 0                                       
+  look-003   preset             │            floor 0                            
   look-004   preset, no shader… │ scanlines  no shader file · period 3 ·        
-  look-005   preset             │ strength 0.3                                  
+  look-005   preset             │            strength 0.3                       
   look-006   preset             │                                               
   look-007   preset             │ ┌ look-004, on the sample screen ───────────┐ 
   look-008   preset             │ │                                           │ 

@@ -1,5 +1,4 @@
 # The snapshots of this crate's screens that the maintainer has not approved: NAME and why. A listed snapshot is compared, and a difference is reported and fails no run. The row goes when the maintainer approves the snapshot on the picture sheet, and from then on a difference fails.
-changes-edit-again	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 live-actions-menu	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 live-use	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
 player-live	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
@@ -31,3 +30,4 @@ history-none	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 history-revert	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 player-failure	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 live-kept	unapproved since 2026-12-17: card 6, Use in the TUI: written for the line that names a look kept in vtium's banner, and it waits for the maintainer's review
+changes-save-anyway	unapproved since 2026-12-17: card 21 moves it: Save's question is the one question with [p] Problems and [e] Edit as text, which waits for the maintainer's review

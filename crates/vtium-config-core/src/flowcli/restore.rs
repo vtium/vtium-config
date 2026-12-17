@@ -17,7 +17,7 @@
 //! - ADR-1406 D9: restore takes the same step as Save, so each running
 //!   vtium reloads the restored file and the sessions keep running.
 
-use super::{Args, Command, at_terminal, number, words};
+use super::{Args, Command, number, words};
 use crate::drafts::{From, Over, Verdict};
 use crate::effect::{Offer, Parts};
 use crate::outcome::Fail;
@@ -83,7 +83,24 @@ impl Command<'_, '_> {
             .unwrap_or_default();
         let (name, text) = self.session.current()?;
         match (args.has("--apply"), args.has("--dry-run")) {
-            (false, dry_run) => self.write(&name, &text, &restored, dry_run, false),
+            (false, true) => self.write(&name, &text, &restored, true, false),
+            // Use this snapshot's change, so the step has the TUI's name
+            (false, false) => {
+                let version = crate::document::Version {
+                    draft: file.draft.clone(),
+                    number: file.number,
+                    when: file.when,
+                    text: restored,
+                };
+                let wrote = words::wrote(self.session.store.draft_path(&name)?.display());
+                let document = crate::document::OnDisk::open(self.session)?;
+                self.change_on(&args, document, None, |_, _| {
+                    Ok(Some(crate::document::Made {
+                        change: crate::versions::history::use_version(&version),
+                        said: wrote,
+                    }))
+                })
+            }
             (true, true) => self.apply_dry_run(&name, &restored, DryRun::Restore),
             (true, false) => {
                 // the draft is written whatever the check says, as every
@@ -111,7 +128,7 @@ impl Command<'_, '_> {
     /// and no `yes` it refuses before it says anything else, exit 1. With
     /// `dry_run` it shows the same and makes no draft and installs nothing.
     fn restore_default(&mut self, yes: bool, dry_run: bool) -> Result<(), Fail> {
-        let terminal = at_terminal();
+        let terminal = crate::vts::at_terminal();
         if !dry_run && !yes && !terminal {
             return Err(Fail::Check(words::DEFAULT_NEEDS_YES.to_owned()));
         }
@@ -182,7 +199,7 @@ impl Command<'_, '_> {
     /// its vtium.conf, takes effect, in the words of Save's review, with
     /// the start and restart offered as `install` offers them here.
     fn takes_effect(&mut self, name: &str, text: &str) -> Result<(), Fail> {
-        let offer = if at_terminal() {
+        let offer = if crate::vts::at_terminal() {
             Offer::AfterInstalling
         } else {
             Offer::PrintsCommands

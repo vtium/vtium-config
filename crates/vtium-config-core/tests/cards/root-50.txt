@@ -18,6 +18,10 @@ change:
   revert         discard changes to the draft
   new            reset the draft to the default
                  configuration
+  undo           take back the last change to the
+                 draft
+  redo           make again the change that undo
+                 took back
   edit           edit the draft in your editor
   update         merge changes from the installed
                  vtium.conf into the draft

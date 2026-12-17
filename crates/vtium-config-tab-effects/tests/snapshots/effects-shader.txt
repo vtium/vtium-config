@@ -65,8 +65,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–15 of 27 │ Shader scanlines.vtshader                     
                                 │                                               
- vtlooks                        │ file                                          
-  No filter  built in           │ /usr/share/vtium/shaders/scanlines.vtshader   
+ vtlooks                        │ file     /usr/share/vtium/shaders/scanlines.  
+  No filter  built in           │          vtshader                             
   amber      preset             │ state    ● active · trusted                   
   crt        preset             │ used by  no look                              
   green      preset, hidden     │ dialect  vtium's own format                   

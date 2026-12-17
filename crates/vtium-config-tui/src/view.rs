@@ -349,9 +349,9 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     }
     if nav
         .question()
-        .is_some_and(|q| q.node == crate::app::keep::QUIT_QUESTION)
+        .is_some_and(|q| q.node == crate::app::keep::QUIT_QUESTION || q.then.is(crate::revert::YES))
     {
-        quit_changes(app, buf, regions.viewer, color);
+        unsaved_changes(app, buf, regions.viewer, color);
     }
     if let Some(menu) = &shown.menu {
         menu.layout.draw(buf, color);
@@ -362,19 +362,22 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     }
 }
 
-/// The changes not saved that the question before quitting names, each on
-/// its own line, in a box across the foot of the viewer, above the
-/// question on the message row. A name wider than the box wraps inside
-/// it. Where the viewer has no room for every line, the last row counts
-/// the changes it leaves out, which Save's review lists.
+/// The changes not saved that the question before quitting, and Revert to
+/// saved's question, name, each on its own line, in a box across the foot
+/// of the viewer, above the question on the message row. A name wider
+/// than the box wraps inside it. Where the viewer has no room for every
+/// line, the last row counts the changes it leaves out, which Save's
+/// review lists.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
 ///   question names each change on its own line.
+/// - The UI spec's Installing page, "How do I drop my changes and keep
+///   working?": Revert to saved names each change it drops.
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 15
 ///   and 17: a line wraps inside its column, and a box covers each row
 ///   it sits on from edge to edge.
-fn quit_changes(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
+fn unsaved_changes(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
     let shared = app.shared();
     let mut names = shared.documents.history().unsaved();
     if names.is_empty() {
@@ -424,9 +427,14 @@ pub(crate) fn search_shown(app: &App) -> Option<&search::Search> {
 }
 
 /// The message on the viewer's last row: the question while one is open,
-/// or the message line's.
+/// or Save anyway's question while the Problems list its `[p]` opened is
+/// on top, or the message line's.
 fn message(app: &App) -> Option<Message> {
-    if let Some(q) = app.nav().question() {
+    let under = match app.nav().sheets().last() {
+        Some(crate::sheets::Sheet::Problems(p)) => p.back(),
+        _ => None,
+    };
+    if let Some(q) = app.nav().question().or(under) {
         return Some(Message {
             text: q.text.clone(),
             role: Role::Heading,

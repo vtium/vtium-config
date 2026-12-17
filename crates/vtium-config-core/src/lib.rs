@@ -42,6 +42,7 @@
 //! split at its root, so `vtium_config::drafts` and the rest keep their
 //! paths. The modules for the rebuilt TUI are this crate's alone.
 
+pub mod anyway;
 pub mod apply;
 pub mod banner;
 pub mod batch;

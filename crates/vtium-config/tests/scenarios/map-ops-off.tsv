@@ -141,7 +141,7 @@ ops-off any.filter	Esc	ops-off looks(^Font)
 ops-off any.filter	Esc	ops-off settings.section(Font)	
 ops-off any.filter	F1	ops-off any.about	
 ops-off any.filter	F10	ops-off any.menu.file(item 0)	
-ops-off any.filter	F2	ops-off looks(^Font)	
+ops-off any.filter	F2	ops-off looks.font-set-name(^Font)	
 ops-off any.filter	F5	ops-off any.filter	fonts
 ops-off any.filter	Home	ops-off effects(=Show:)	
 ops-off any.filter	Home	ops-off looks(^Font)	
@@ -276,7 +276,7 @@ ops-off any.filter(undo)	Esc	ops-off looks(^Font; undo)
 ops-off any.filter(undo)	Esc	ops-off settings.section(Font; undo)	
 ops-off any.filter(undo)	F1	ops-off any.about(undo)	
 ops-off any.filter(undo)	F10	ops-off any.menu.file(item 0; undo)	
-ops-off any.filter(undo)	F2	ops-off looks(^Font; undo)	
+ops-off any.filter(undo)	F2	ops-off looks.font-set-name(^Font; undo)	
 ops-off any.filter(undo)	F5	ops-off any.filter(undo)	fonts
 ops-off any.filter(undo)	Home	ops-off effects(=Show:; undo)	
 ops-off any.filter(undo)	Home	ops-off looks(^Font; undo)	
@@ -347,6 +347,7 @@ ops-off any.filter(undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved
 ops-off any.filter(undo) +unsaved	Esc	ops-off settings.section(Font; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off any.filter(undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off any.filter(undo) +unsaved	F2	ops-off looks.font-set-name(^Font; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	F5	ops-off any.filter(undo) +unsaved	fonts
 ops-off any.filter(undo) +unsaved	Home	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	PgDn	ops-off effects(=Show:; undo) +unsaved	
@@ -7808,7 +7809,7 @@ ops-off looks(Looks)	Enter	ops-off looks.look(big)
 ops-off looks(Looks)	Esc	ops-off looks(^Font)	
 ops-off looks(Looks)	F1	ops-off any.about	
 ops-off looks(Looks)	F10	ops-off any.menu.file(item 0)	
-ops-off looks(Looks)	F2	ops-off looks(^Font)	
+ops-off looks(Looks)	F2	ops-off looks.font-set-name(^Font)	
 ops-off looks(Looks)	Home	ops-off looks(^Font)	
 ops-off looks(Looks)	PgDn	ops-off looks(^Color)	
 ops-off looks(Looks)	PgUp	ops-off looks(^Font)	
@@ -7853,7 +7854,7 @@ ops-off looks(Looks) +unsaved	Enter	ops-off looks.look(big) +unsaved
 ops-off looks(Looks) +unsaved	Esc	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks(Looks) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
-ops-off looks(Looks) +unsaved	F2	ops-off looks(^Font) +unsaved	
+ops-off looks(Looks) +unsaved	F2	ops-off looks.font-set-name(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	Home	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	PgDn	ops-off looks(^Color) +unsaved	
 ops-off looks(Looks) +unsaved	PgUp	ops-off looks(^Font) +unsaved	
@@ -7898,7 +7899,7 @@ ops-off looks(Looks; undo)	Enter	ops-off looks.look(big; undo)
 ops-off looks(Looks; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	F1	ops-off any.about(undo)	
 ops-off looks(Looks; undo)	F10	ops-off any.menu.file(item 0; undo)	
-ops-off looks(Looks; undo)	F2	ops-off looks(^Font; undo)	
+ops-off looks(Looks; undo)	F2	ops-off looks.font-set-name(^Font; undo)	
 ops-off looks(Looks; undo)	Home	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	PgDn	ops-off looks(^Color; undo)	
 ops-off looks(Looks; undo)	PgUp	ops-off looks(^Font; undo)	
@@ -7944,7 +7945,7 @@ ops-off looks(Looks; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved
 ops-off looks(Looks; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
-ops-off looks(Looks; undo) +unsaved	F2	ops-off looks(^Font; undo) +unsaved	
+ops-off looks(Looks; undo) +unsaved	F2	ops-off looks.font-set-name(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	Home	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	PgDn	ops-off looks(^Color; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	PgUp	ops-off looks(^Font; undo) +unsaved	
@@ -8177,6 +8178,7 @@ ops-off looks(^Font) +unsaved	End	ops-off looks-resources(Pointer) +unsaved
 ops-off looks(^Font) +unsaved	Enter	ops-off looks.look(big) +unsaved	
 ops-off looks(^Font) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks(^Font) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off looks(^Font) +unsaved	F2	ops-off looks.font-set-name(^Font) +unsaved	
 ops-off looks(^Font) +unsaved	Home	ops-off looks(Looks) +unsaved	
 ops-off looks(^Font) +unsaved	PgDn	ops-off looks(^Color) +unsaved	
 ops-off looks(^Font) +unsaved	Shift-Tab	ops-off effects(=Show:) +unsaved	
@@ -8252,6 +8254,7 @@ ops-off looks(^Font; undo) +unsaved	End	ops-off looks-resources(Pointer; undo) +
 ops-off looks(^Font; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks(^Font; undo) +unsaved	F2	ops-off looks.font-set-name(^Font; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	Home	ops-off looks(Looks; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	PgDn	ops-off looks(^Color; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	Shift-Tab	ops-off effects(=Show:; undo) +unsaved	

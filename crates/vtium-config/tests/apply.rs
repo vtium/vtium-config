@@ -5,6 +5,8 @@
 
 #[path = "common/home.rs"]
 mod home;
+#[path = "common/pty.rs"]
+mod pty;
 
 use std::ffi::OsString;
 use std::os::unix::fs::PermissionsExt;
@@ -82,14 +84,22 @@ impl Fixture {
         self.apply_with(draft, &[])
     }
 
-    /// `apply` with `env` set in its environment.
-    fn apply_with(&self, draft: &Path, env: &[(&str, &Path)]) -> (i32, String, String) {
-        let out = home::command(env!("CARGO_BIN_EXE_vtium-config"))
-            .args(self.targets.options())
+    /// The command `vtium-config apply DIR` with the fixture's path
+    /// options, and `env` set in its environment.
+    fn apply_command(&self, draft: &Path, env: &[(&str, &Path)]) -> std::process::Command {
+        let mut c = home::command(env!("CARGO_BIN_EXE_vtium-config"));
+        c.args(self.targets.options())
             .arg("apply")
             .arg(draft)
             .env("XDG_RUNTIME_DIR", self.root.join("run"))
-            .envs(env.iter().copied())
+            .envs(env.iter().copied());
+        c
+    }
+
+    /// `apply` with `env` set in its environment.
+    fn apply_with(&self, draft: &Path, env: &[(&str, &Path)]) -> (i32, String, String) {
+        let out = self
+            .apply_command(draft, env)
             .output()
             .expect("the binary runs");
         (
@@ -313,6 +323,38 @@ fn a_bundle_that_accepts_every_problem_installs_a_file_the_check_refuses() {
         std::fs::read_to_string(f.targets.configdir.join("vtium.conf.bak")).expect("the old file"),
         "font-size=10\n"
     );
+}
+
+// The UI spec's every screen rule 19, and docs/configure.md's promise
+// that a sudo rule may allow exactly `apply DIR`: apply asks nothing, even
+// at a terminal, and runs no editor, since it runs as root. It refuses a
+// bundle the check refuses, and names `vtium-config install`, which asks
+// the question as the person who runs it.
+#[test]
+fn apply_at_a_terminal_asks_nothing_and_runs_no_editor() {
+    let f = fixture("at-a-terminal", Some("font-size=10\n"));
+    let draft = f.draft(&f.conf_plan("font-size=lots\n"));
+    let ran_editor = f.root.join("the editor ran");
+    let editor = f.root.join("editor");
+    std::fs::write(
+        &editor,
+        format!(
+            "#!/bin/sh\ntouch '{}'\necho font-size=11 > \"$1\"\n",
+            ran_editor.display()
+        ),
+    )
+    .expect("the editor");
+    std::fs::set_permissions(&editor, std::fs::Permissions::from_mode(0o755))
+        .expect("the editor's mode");
+    let c = f.apply_command(&draft, &[("VISUAL", &editor), ("EDITOR", &editor)]);
+    let ran = pty::run(c, "e\ny\n", pty::Stdout::Terminal);
+    let said = &ran.terminal;
+    assert_eq!(ran.status, 1, "{said}");
+    assert!(!said.contains("[y/N/p/e]"), "{said}");
+    assert!(!ran_editor.exists(), "{said}");
+    assert_eq!(f.conf(), "font-size=10\n");
+    assert!(said.contains(aw::REFUSED_DRAFT_LIST), "{said}");
+    assert!(said.contains(aw::INSTALL_ANYWAY_ASKS), "{said}");
 }
 
 // ADR-1403 D3: the check reads both parts of the draft's vtium.conf, so

@@ -281,8 +281,9 @@ impl Effects {
     /// The picture's frame in the side pane, under its lines, where the
     /// highlighted item has a picture and the pane has the rows for it: a
     /// vtlook, a color map, or the filter line's plain sample screen. The
-    /// row under the frame stays free for the line that says what the
-    /// picture shows, such as the filters it leaves out where no GPU works.
+    /// rows under the frame stay free for the line that says what the
+    /// picture shows, such as the filters it leaves out where no GPU works,
+    /// wrapped inside the pane.
     fn picture_frame(&self, shared: &Shared) -> Option<Rect> {
         if self.open != Open::Nothing {
             return None;
@@ -299,10 +300,11 @@ impl Effects {
         let used =
             u16::try_from(self.side(shared, usize::from(side.width)).len()).unwrap_or(u16::MAX);
         let top = if used == 0 { 0 } else { used.saturating_add(1) };
+        let under = u16::try_from(caption(shared, side.width).len().max(1)).unwrap_or(u16::MAX);
         let rows = side
             .height
             .saturating_sub(top)
-            .saturating_sub(1)
+            .saturating_sub(under)
             .min(PICTURE_ROWS);
         (rows >= PICTURE_MIN)
             .then(|| Rect::new(side.x, side.y.saturating_add(top), side.width, rows))
@@ -360,6 +362,18 @@ impl Effects {
         let lines = chain::lines(shared, Some(item), usize::MAX);
         Some(chain::plain(&lines))
     }
+}
+
+/// The line under the picture, wrapped to `width` cells: what the
+/// picture shows, or why none shows; none where the preview says nothing.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 16: a message never ends in an
+///   ellipsis, and wraps where it does not fit on one line.
+fn caption(shared: &Shared, width: u16) -> Vec<String> {
+    shared.pictures.line.as_ref().map_or_else(Vec::new, |c| {
+        vtium_config_widgets::canvas::wrap(&c.line, usize::from(width), usize::MAX)
+    })
 }
 
 /// The font the preview draws the sample screen in: the font of the
@@ -500,14 +514,13 @@ impl Tab<Shared, Action, Command> for Effects {
                 .title(format!(" {title} "))
                 .border_style(Role::Row.style(color).cell())
                 .render(rect, buf);
-            // the line beside the picture, on the row under its frame
-            let under = rect.bottom();
-            if let (Some(caption), true) = (&shared.pictures.line, under < panes.side.bottom()) {
-                let text =
-                    vtium_config_widgets::canvas::fit(&caption.line, usize::from(rect.width));
+            // the line beside the picture, on the rows under its frame,
+            // wrapped so it ends with its last word
+            let rows = (rect.bottom()..panes.side.bottom()).zip(caption(shared, rect.width));
+            for (y, text) in rows {
                 buf.set_stringn(
                     rect.x,
-                    under,
+                    y,
                     text,
                     usize::from(rect.width),
                     Role::Dim.style(color).cell(),

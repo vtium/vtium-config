@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾             3 fonts · 2 active │ wide                        
+ ▾ Bitmap                 3 fonts · 2 active      │                             
+   ▾ BDF and PCF fonts    2 fonts · 1 active      │ kind     Bitmap             
+     ▸ mono               ● active · top level · …│ class    BDF and PCF fonts  
+     ▸ wide               ○ turned off on purpose…│ files    1 file             
+   ▸ Built into vtium     1 font · 1 active       │ state    ○ turned off on    
+  ─────────────────────────────────────────────── │          purpose            
+ ▸ Active fonts           2 fonts                 │ trust    trusted            
+                                                  │ used by  no look            
+                                                  │                             
+                                                  │ [Space] Activate 1 font     
+                                                  │                             
+                                                  │ This terminal shows no      
+┌ sample characters ────────────────────────────┐ │ pictures: 10×20 px          
+│                                               │ │ character cells, 64×24      
+│                                               │ │ characters; the font can    
+│                                               │ │ show 37 of the 51           
+│                                               │ │ characters.                 
+│                                               │ │                             
+│                                               │ │                             
+└───────────────────────────────────────────────┘ │                             
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 

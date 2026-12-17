@@ -176,6 +176,17 @@ pub const DRAFT_FORMS: &str =
 /// `history`'s usage error.
 pub const HISTORY_TAKES: &str = "history takes no arguments";
 
+/// `undo`'s usage error.
+pub const UNDO_TAKES: &str = "undo takes no arguments";
+
+/// `redo`'s usage error.
+pub const REDO_TAKES: &str = "redo takes no arguments";
+
+/// The undo step of `new`, which starts the draft again from vtium's
+/// defaults, named as File › New… names that starting point. `undo` says
+/// it when it takes the step back.
+pub const NEW_FROM_DEFAULTS: &str = "New from vtium's defaults";
+
 /// `restore`'s usage error.
 pub const RESTORE_TAKES: &str = "restore takes at most one number";
 
@@ -418,7 +429,3 @@ pub fn no_earlier_file(n: usize) -> String {
 pub fn editor_failed(editor: &str) -> String {
     format!("the editor {editor} failed, so the draft is unchanged")
 }
-
-/// `edit`'s question after a check that finds problems; the answer is
-/// typed after it on the same line.
-pub const EDIT_AGAIN: &str = "The check found problems. Edit again? [y/N]";

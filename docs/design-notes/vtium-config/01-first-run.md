@@ -154,8 +154,8 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be previe…
-  mine.cube  your own           │
+  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be
+  mine.cube  your own           │ previewed here.
  Shaders                        │
   curvature.v… ● active         │
   glow.vtshad… ● active         │
@@ -206,7 +206,7 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
    loose                          │ └─────────────────────────────────────────────────────────────┘
    broken                         │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*

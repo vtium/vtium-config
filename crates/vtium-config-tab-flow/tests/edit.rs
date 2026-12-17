@@ -1068,6 +1068,51 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(said(&out).0, words::PREVIEW_NOT_HERE);
 }
 
+/// A live trial installs nothing, and the console draws only installed
+/// font sets and color schemes. So `p` on a route whose draft adds a font
+/// set or a color scheme the system lacks offers Save first, in the words
+/// `route use` says, and asks the loop for no preview.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: the Flow tab's live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
+#[test]
+fn p_on_a_route_whose_draft_adds_a_font_set_or_a_scheme_offers_save_first() {
+    use vtium_config_core::document::{Change as DocChange, Edit, FontSetEdit, SchemeEdit};
+    let edits = [
+        (
+            Edit::FontSet {
+                frit: "draftset".to_owned(),
+                edit: FontSetEdit::Keep("source=builtin:unifont\n".to_owned()),
+            },
+            route::words::trial_after_save_font_set("draftset"),
+        ),
+        (
+            Edit::Scheme {
+                scheme: "mine".to_owned(),
+                edit: SchemeEdit::Keep("background = #102030\nforeground = #f0f0f0\n".to_owned()),
+            },
+            route::words::trial_after_save_scheme("mine"),
+        ),
+    ];
+    for (edit, offer) in edits {
+        let mut shared = start();
+        shared.console.live = Live::On;
+        let done = shared.change(DocChange::new("drafted", Edit::All(vec![edit])));
+        assert!(done.is_ok(), "{done:?}");
+        let mut t = tab_at(&shared, 100, 30);
+        build_added(&mut shared, &mut t);
+        let out = press(&shared, &mut t, "p.view.flow");
+        assert!(
+            !out.iter()
+                .any(|c| matches!(c, Command::Effect(Effect::Preview { .. }))),
+            "{out:?}"
+        );
+        assert_eq!(said(&out), (offer.line, offer.more));
+        assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+        assert!(!t.state().new.is_empty(), "the route stays in NEW ROUTE");
+    }
+}
+
 #[test]
 fn a_revised_path_writes_what_today_s_flow_tab_writes() {
     let mut shared = start();
@@ -1151,6 +1196,8 @@ fn a_name_typed_on_a_terminal_s_card_replaces_its_name_whole() {
     assert_eq!(t.node(), "flow.card.typing");
     type_text(&shared, &mut t, "work");
     let out = press(&shared, &mut t, "enter.typing");
+    // the message line says what changed: the old name and the new one
+    assert_eq!(said(&out).0, edit_words::renamed("desk", "work"));
     assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
     assert_eq!(shared.document().text(), KEPT_RENAMED);
 }

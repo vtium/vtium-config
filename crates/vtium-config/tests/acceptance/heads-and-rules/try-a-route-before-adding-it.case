@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I try a route before I add it?
-intro A live trial shows a route on the running console before you add it. A route reaches other display groups, so vtium-config asks for root through sudo, as Save does. vtium then shows its banner on the route's displays, with a countdown, and k on a keyboard there keeps the route. The route stays in the draft as a change that is not saved, and the console runs its earlier configuration again.
+intro A live trial shows a route on the running console before you add it. A route reaches other display groups, so vtium-config asks for root through sudo, as Save does. vtium then shows its banner on the route's displays, with a countdown, and k on a keyboard there keeps the route. The route stays in the running session until you log out of the VT, and vtium-config counts it as a change that is not saved. When you quit without saving, the console keeps running the route, and the next login starts from the installed configuration.
 intro On the command line, `vtium-config route use` runs the same live trial.
 see heads-and-rules/show-a-terminal-on-a-display
 
@@ -30,10 +30,10 @@ When
 Then
 at the live trial from the command line
 check command exited 0
-check said shows "The live trial ended with [k]. The draft has the route as an unsaved change."
-check said shows "vtium-config keeps the route among your unsaved changes."
-check said shows "runs its earlier configuration again."
-check said lacks "runs the route"
+check said shows "The live trial ended with [k]. The route runs until you log out, and the draft has it as an unsaved change."
+check said shows "VT 5 runs the route until you log out."
+check said lacks "runs its earlier configuration again."
+check console runs display-group-1
 check draft display HDMI-A-1 reaches display-group-1
 check draft input Left keyboard reaches display-group-1
 check installed lacks "display-group-1"
@@ -49,7 +49,19 @@ When
 Then
 at the live trial
 check changes wait to be saved
-check screen shows "The live trial ended with [k]. The draft has the route as an unsaved change."
+check screen shows "The live trial ended with [k]. The route runs until you log out, and the draft has it as an unsaved change."
 check draft display DP-1 reaches display-group-2
 check draft input Right keyboard reaches display-group-2
 look-for vtium's banner across the top of DP-1, which counts down until k keeps the route.
+
+When
+10. Press q to quit.
+11. Press q to quit and discard.
+Then
+at the end
+check exited 0
+check draft lacks "display-group-2"
+check installed lacks "display-group-2"
+# Leaving gives nothing back: the console keeps running the route the
+# person kept until they log out of the VT.
+check console runs display-group-2

@@ -36,7 +36,7 @@
 mod command;
 mod installed;
 mod lists;
-mod needed;
+pub(crate) mod needed;
 mod resource;
 pub mod shipped;
 mod uses;

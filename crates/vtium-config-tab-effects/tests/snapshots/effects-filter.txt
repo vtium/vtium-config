@@ -7,9 +7,9 @@
   crt        preset             │ drawn on the CPU path and the GPU path                            
   green      preset, hidden     │                                                                   
   green      admin's, error     │ period     3        integer, 2 to 8: Rows from one dark line to   
-  sepia      admin's            │ the next.                                                         
+  sepia      admin's            │                     the next.                                     
  Color maps                     │ strength   0.3      number, 0 to 1: How much each line darkens:   
-  sepia.cube ● active           │ 0 leaves it, 1 makes it black.                                    
+  sepia.cube ● active           │                     0 leaves it, 1 makes it black.                
   warm.cube  ○ not active       │                                                                   
   loose.cube not active · trust │ in vtlooks crt                                                    
   mine.cube  your own           │                                                                   
@@ -70,14 +70,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   warm.cube  ○ not active       │ drawn on the CPU path and the GPU path        
   loose.cube not active · trust │                                               
   mine.cube  your own           │ period     3        integer, 2 to 8: Rows     
- Shaders                        │ from one dark line to the next.               
-  curvature.v… ● active         │ strength   0.3      number, 0 to 1: How much  
-  glow.vtshad… ● active         │ each line darkens: 0 leaves it, 1 makes it    
-  mask.vtshad… ● active         │ black.                                        
-  scanlines.v… ● active         │                                               
-  sharpen.vts… ● active         │ in vtlooks crt                                
+ Shaders                        │                     from one dark line to     
+  curvature.v… ● active         │                     the next.                 
+  glow.vtshad… ● active         │ strength   0.3      number, 0 to 1: How much  
+  mask.vtshad… ● active         │                     each line darkens: 0      
+  scanlines.v… ● active         │                     leaves it, 1 makes it     
+  sharpen.vts… ● active         │                     black.                    
  Filters                        │                                               
-  gamma       color: CPU+GPU    │                                               
+  gamma       color: CPU+GPU    │ in vtlooks crt                                
   contrast    color: CPU+GPU    │                                               
   tint        color: CPU+GPU    │                                               
   color-blind color: CPU+GPU    │                                               
@@ -121,7 +121,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   map-38.cube ○ not active      │ left out: no shader file                                          
   map-39.cube ● active          │                                                                   
  Shaders                        │ period     3        integer, 2 to 8: rows from one line to the    
-  shader-00.v… ○ not active     │ next                                                              
+  shader-00.v… ○ not active     │                     next                                          
   shader-01.v… ○ not active     │ strength   0.3      number, 0 to 1: how much each line darkens    
   shader-02.v… ○ not active     │                                                                   
   shader-03.g… ○ not active     │ in vtlooks look-004, look-009, look-014, look-019, look-024,      
@@ -184,20 +184,20 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   shader-03.g… ○ not active     │ left out: no shader file                      
   shader-04.v… ○ not active     │                                               
   shader-05.v… ○ not active     │ period     3        integer, 2 to 8: rows     
-  shader-06.v… ○ not active     │ from one line to the next                     
-  shader-07.g… ○ not active     │ strength   0.3      number, 0 to 1: how much  
-  shader-08.v… ○ not active     │ each line darkens                             
-  shader-09.v… ○ not active     │                                               
-  shader-10.v… ○ not active     │ in vtlooks look-004, look-009, look-014,      
-  shader-11.g… ○ not active     │ look-019, look-024, look-029, look-034,       
- Filters                        │ look-039, look-044, look-049, look-054,       
-  gamma       color: CPU+GPU    │ look-059, look-064, look-069, look-074,       
-  contrast    color: CPU+GPU    │ look-079, look-084, look-089, look-094,       
-  tint        color: CPU+GPU    │ look-099, admin-004, admin-009, admin-014,    
-  color-blind color: CPU+GPU    │ admin-019, admin-024, admin-029, admin-034,   
-  cube        color: CPU+GPU    │ admin-039, admin-044, admin-049, admin-054,   
-  levels      color: CPU+GPU    │ admin-059, admin-064, admin-069, admin-074,   
-  scanlines   spatial: no file  │ admin-079, admin-084, admin-089, admin-094,   
+  shader-06.v… ○ not active     │                     from one line to the      
+  shader-07.g… ○ not active     │                     next                      
+  shader-08.v… ○ not active     │ strength   0.3      number, 0 to 1: how much  
+  shader-09.v… ○ not active     │                     each line darkens         
+  shader-10.v… ○ not active     │                                               
+  shader-11.g… ○ not active     │ in vtlooks look-004, look-009, look-014,      
+ Filters                        │ look-019, look-024, look-029, look-034,       
+  gamma       color: CPU+GPU    │ look-039, look-044, look-049, look-054,       
+  contrast    color: CPU+GPU    │ look-059, look-064, look-069, look-074,       
+  tint        color: CPU+GPU    │ look-079, look-084, look-089, look-094,       
+  color-blind color: CPU+GPU    │ look-099, admin-004, admin-009, admin-014,    
+  cube        color: CPU+GPU    │ admin-019, admin-024, admin-029, admin-034,   
+  levels      color: CPU+GPU    │ admin-039, admin-044, admin-049, admin-054,   
+  scanlines   spatial: no file  │ admin-059, admin-064, admin-069, admin-074,   
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
