@@ -33,7 +33,6 @@ note vtium-config gives the route's display group a default name, display-group-
 7. Press a.
 Then
 at the two routes
-check screen shows "policy open"
 check draft display HDMI-A-1 reaches display-group-1
 check draft input Left keyboard reaches display-group-1
 check draft display DP-1 reaches display-group-2
@@ -46,6 +45,7 @@ note The policies open in a list box under CONFIGURATION's heading. The policy s
 9. Choose closed.
 Then
 at the policy
+check changes wait to be saved
 check screen shows "policy closed"
 check draft input Visitor keyboard reaches ignored
 

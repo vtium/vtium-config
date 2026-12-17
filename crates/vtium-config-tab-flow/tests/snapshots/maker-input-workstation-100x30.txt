@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › Input                                                                                       
+ Flow › Add input                                                                                   
                                                                                                     
  ADD AN INPUT Which input devices should this route include?                                        
    ○ No input                 display only, no keyboard or mouse                                    

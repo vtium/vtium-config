@@ -1,4 +1,4 @@
-== map machine, 100×30: flow.maker (keys: Alt-O e Esc Enter)
+== map machine, 100×30: flow.maker (keys: e Esc Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                                     
@@ -60,7 +60,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
-== map machine, 80×25: flow.maker (keys: Alt-O e Esc Enter)
+== map machine, 80×25: flow.maker (keys: e Esc Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                 
@@ -112,7 +112,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
-== large machine, 100×30: flow.maker (keys: Alt-O e Esc Enter)
+== large machine, 100×30: flow.maker (keys: e Esc Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                                     
@@ -174,7 +174,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
-== large machine, 80×25: flow.maker (keys: Alt-O e Esc Enter)
+== large machine, 80×25: flow.maker (keys: e Esc Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                 

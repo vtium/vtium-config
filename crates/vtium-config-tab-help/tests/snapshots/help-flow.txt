@@ -1,18 +1,20 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 47  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 55  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS                             
   Effects            │                                                                              
   Looks              │   [Space]       Picks the highlighted part into NEW ROUTE, or takes it out.  
-  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
-  Settings           │                 a template's part maker, or the list of other inputs.        
-  Help               │   [a]           Adds the route in NEW ROUTE to the configuration.            
-  Menus and Save     │                 Add a route.                                                 
-  Mouse              │                 On the command line: vtium-config route add                  
-  Commands           │   [e]           Takes the highlighted route out of the configuration into    
-  About              │                 NEW ROUTE, to change it. On a box that is not a route, says  
+  Flow               │                 On a display that vtium cannot identify, asks whether to     
+  Settings           │                 pick All displays in its place, and [y] picks All displays.  
+  Help               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
+  Menus and Save     │                 a template's part maker, or the list of other inputs.        
+  Mouse              │   [a]           Adds the route in NEW ROUTE to the configuration.            
+  Commands           │                 Add a route.                                                 
+  About              │                 On the command line: vtium-config route add                  
+                     │   [e]           Takes the highlighted route out of the configuration into    
+                     │                 NEW ROUTE, to change it. On a box that is not a route, says  
                      │                 how to choose a route.                                       
                      │                 Change the parts of a route.                                 
                      │                 On the command line: vtium-config route set                  
@@ -25,8 +27,6 @@
                      │   [Right]       Moves to the next box, continuing on the next line.          
                      │   [Home]        Goes to the first box.                                       
                      │   [End]         Goes to the last box.                                        
-                     │   [PgUp]        Scrolls up by a window.                                      
-                     │   [PgDn]        Scrolls down by a window.                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -37,7 +37,9 @@
 ....................................................................................................
 ....................................................................................................
 .........................bbbbbbb....................................................................
-.rrrrrrrrrrrrrrrrrrrr....bbbbbbb....................................................................
+.rrrrrrrrrrrrrrrrrrrr...............................................................................
+....................................................................................................
+.........................bbbbbbb....................................................................
 ....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
@@ -56,34 +58,32 @@
 .........................bbbbbbb....................................................................
 .........................bbbbbb.....................................................................
 .........................bbbbb......................................................................
-.........................bbbbbb.....................................................................
-.........................bbbbbb.....................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 62  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 72  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS            
   Effects         │                                                             
   Looks           │   [Space]       Picks the highlighted part into NEW ROUTE,  
-  Flow            │                 or takes it out.                            
-  Settings        │   [Enter]       Opens the highlighted box: a part's detail, 
-  Help            │                 a route's card, a template's part maker, or 
-  Menus and Save  │                 the list of other inputs.                   
-  Mouse           │   [a]           Adds the route in NEW ROUTE to the          
-  Commands        │                 configuration.                              
-  About           │                 Add a route.                                
+  Flow            │                 or takes it out. On a display that vtium    
+  Settings        │                 cannot identify, asks whether to pick All   
+  Help            │                 displays in its place, and [y] picks All    
+  Menus and Save  │                 displays.                                   
+  Mouse           │   [Enter]       Opens the highlighted box: a part's detail, 
+  Commands        │                 a route's card, a template's part maker, or 
+  About           │                 the list of other inputs.                   
+                  │   [a]           Adds the route in NEW ROUTE to the          
+                  │                 configuration.                              
+                  │                 Add a route.                                
                   │                 On the command line: vtium-config route add 
                   │   [e]           Takes the highlighted route out of the      
                   │                 configuration into NEW ROUTE, to change it. 
                   │                 On a box that is not a route, says how to   
                   │                 choose a route.                             
                   │                 Change the parts of a route.                
-                  │                 On the command line: vtium-config route set 
-                  │   [Esc]         Clears NEW ROUTE. If NEW ROUTE holds a      
-                  │                 route that you took out to revise, the      
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -95,6 +95,9 @@
 ................................................................................
 ......................bbbbbbb...................................................
 .rrrrrrrrrrrrrrrrr..............................................................
+................................................................................
+................................................................................
+................................................................................
 ......................bbbbbbb...................................................
 ................................................................................
 ................................................................................
@@ -106,27 +109,26 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
-......................bbbbb.....................................................
 ................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 47  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 55  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS                             
   Effects            │                                                                              
   Looks              │   [Space]       Picks the highlighted part into NEW ROUTE, or takes it out.  
-  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
-  Settings           │                 a template's part maker, or the list of other inputs.        
-  Help               │   [a]           Adds the route in NEW ROUTE to the configuration.            
-  Menus and Save     │                 Add a route.                                                 
-  Mouse              │                 On the command line: vtium-config route add                  
-  Commands           │   [e]           Takes the highlighted route out of the configuration into    
-  About              │                 NEW ROUTE, to change it. On a box that is not a route, says  
+  Flow               │                 On a display that vtium cannot identify, asks whether to     
+  Settings           │                 pick All displays in its place, and [y] picks All displays.  
+  Help               │   [Enter]       Opens the highlighted box: a part's detail, a route's card,  
+  Menus and Save     │                 a template's part maker, or the list of other inputs.        
+  Mouse              │   [a]           Adds the route in NEW ROUTE to the configuration.            
+  Commands           │                 Add a route.                                                 
+  About              │                 On the command line: vtium-config route add                  
+                     │   [e]           Takes the highlighted route out of the configuration into    
+                     │                 NEW ROUTE, to change it. On a box that is not a route, says  
                      │                 how to choose a route.                                       
                      │                 Change the parts of a route.                                 
                      │                 On the command line: vtium-config route set                  
@@ -139,8 +141,6 @@
                      │   [Right]       Moves to the next box, continuing on the next line.          
                      │   [Home]        Goes to the first box.                                       
                      │   [End]         Goes to the last box.                                        
-                     │   [PgUp]        Scrolls up by a window.                                      
-                     │   [PgDn]        Scrolls down by a window.                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -151,7 +151,9 @@
 ....................................................................................................
 ....................................................................................................
 .........................bbbbbbb....................................................................
-.rrrrrrrrrrrrrrrrrrrr....bbbbbbb....................................................................
+.rrrrrrrrrrrrrrrrrrrr...............................................................................
+....................................................................................................
+.........................bbbbbbb....................................................................
 ....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
@@ -170,34 +172,32 @@
 .........................bbbbbbb....................................................................
 .........................bbbbbb.....................................................................
 .........................bbbbb......................................................................
-.........................bbbbbb.....................................................................
-.........................bbbbbb.....................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 62  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 72  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS            
   Effects         │                                                             
   Looks           │   [Space]       Picks the highlighted part into NEW ROUTE,  
-  Flow            │                 or takes it out.                            
-  Settings        │   [Enter]       Opens the highlighted box: a part's detail, 
-  Help            │                 a route's card, a template's part maker, or 
-  Menus and Save  │                 the list of other inputs.                   
-  Mouse           │   [a]           Adds the route in NEW ROUTE to the          
-  Commands        │                 configuration.                              
-  About           │                 Add a route.                                
+  Flow            │                 or takes it out. On a display that vtium    
+  Settings        │                 cannot identify, asks whether to pick All   
+  Help            │                 displays in its place, and [y] picks All    
+  Menus and Save  │                 displays.                                   
+  Mouse           │   [Enter]       Opens the highlighted box: a part's detail, 
+  Commands        │                 a route's card, a template's part maker, or 
+  About           │                 the list of other inputs.                   
+                  │   [a]           Adds the route in NEW ROUTE to the          
+                  │                 configuration.                              
+                  │                 Add a route.                                
                   │                 On the command line: vtium-config route add 
                   │   [e]           Takes the highlighted route out of the      
                   │                 configuration into NEW ROUTE, to change it. 
                   │                 On a box that is not a route, says how to   
                   │                 choose a route.                             
                   │                 Change the parts of a route.                
-                  │                 On the command line: vtium-config route set 
-                  │   [Esc]         Clears NEW ROUTE. If NEW ROUTE holds a      
-                  │                 route that you took out to revise, the      
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -209,6 +209,9 @@
 ................................................................................
 ......................bbbbbbb...................................................
 .rrrrrrrrrrrrrrrrr..............................................................
+................................................................................
+................................................................................
+................................................................................
 ......................bbbbbbb...................................................
 ................................................................................
 ................................................................................
@@ -220,9 +223,6 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
-......................bbbbb.....................................................
 ................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
