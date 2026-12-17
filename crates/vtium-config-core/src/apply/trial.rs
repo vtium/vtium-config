@@ -46,10 +46,10 @@
 //! socket runs. Each line has a sentence beside it for the person.
 //!
 //! A preview of a path runs on the same staged candidate, with `preview`
-//! in place of `trial` ([`Trial::preview`]): vtium gives no first answer,
-//! always goes back, and answers `ok` where `k` was pressed. `apply` then
-//! writes nothing more, and prints `preview wait N` and the preview's end
-//! ([`super::preview`]).
+//! in place of `trial` ([`Trial::preview`]), naming the session that asked:
+//! vtium gives no first answer, and answers `ok` where `k` was pressed and
+//! kept the candidate for that session. `apply` then writes nothing more,
+//! and prints `preview wait N` and the preview's end ([`super::preview`]).
 //!
 //! References:
 //! - ADR-1401 D12, its note of 2026-12-03: the trial, the VT it runs on, `kept` and `installed`, the files the draft adds, and the installs that run it.
@@ -393,7 +393,7 @@ impl Listen {
     fn send(&self, request: Request) -> bool {
         rustix::net::send(
             &self.conn,
-            request.word().as_bytes(),
+            request.to_string().as_bytes(),
             rustix::net::SendFlags::NOSIGNAL,
         )
         .is_ok()
@@ -668,19 +668,26 @@ impl Trial {
         }
     }
 
-    /// Runs a preview of the staged candidate, saying on `out` what
-    /// happens: sends `preview`, says which VT to switch to while that VT
-    /// is not on screen, and waits for vtium's answer, which comes once
-    /// its 10 s end or a key is pressed. vtium always goes back. `Ok` where
-    /// `k` was pressed, which vtium answers `ok`; otherwise why the path is
-    /// not kept. Ctrl-C, or a signal that ends `apply`, closes the
-    /// connection, which sends vtium back.
+    /// Runs a preview of the staged candidate for `session`, the session
+    /// that asked, saying on `out` what happens: sends `preview` with the
+    /// session, says which VT to switch to while that VT is not on screen,
+    /// and waits for vtium's answer, which comes once its 10 s end or a key
+    /// is pressed. `Ok` where `k` was pressed, which vtium answers `ok`:
+    /// vtium then runs the candidate for that session until it ends.
+    /// Otherwise vtium went back, and this says why the path is not kept.
+    /// Ctrl-C, or a signal that ends `apply`, closes the connection, which
+    /// sends vtium back unless `k` came first.
     ///
     /// References:
-    /// - ADR-1401 D12, "A preview is a trial that always goes back": `k` answers `ok`, and any other key or the end of the count `error reverted`.
-    pub(super) fn preview(&mut self, out: &mut dyn Write) -> Result<(), String> {
+    /// - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a confirmed route lasts as long as a confirmed look.
+    /// - ADR-1401 D12, its dated note of 2026-12-16: the preview's `k` keeps the change as rules 4 and 5 say.
+    pub(super) fn preview(
+        &mut self,
+        session: Option<vtium_settings::control::Session>,
+        out: &mut dyn Write,
+    ) -> Result<(), String> {
         let vt = self.vt;
-        if !self.listen.send(Request::Preview) {
+        if !self.listen.send(Request::Preview(session)) {
             return Err(self.preview_ended(out, "closed", words::preview_closed(vt)));
         }
         line(out, &format!("{PREVIEW_LINE} wait {vt}")); // not on screen: a line of apply's output that vtium-config reads back

@@ -6,15 +6,20 @@
 //! configuration with the path applied, with the manifest line `preview`
 //! last. `apply` checks it as it checks any draft, stages its vtium.conf
 //! and batch file as a trial's candidate, puts the files it adds in place,
-//! and sends `preview` in place of `trial`. vtium applies the candidate,
-//! counts down 10 s, and always goes back. `apply` writes nothing under
-//! `/etc`, takes back the files it added, and prints `preview wait N`,
+//! and sends `preview` in place of `trial`, with the session vtium-config
+//! runs in, which the manifest's `preview` line names. vtium applies the
+//! candidate and counts down 10 s. `k` keeps it running for that session
+//! until the person logs out, and any other key goes back. `apply` writes
+//! nothing under `/etc`. It leaves the files it added in place where `k`
+//! kept the candidate, which draws them, and takes them back otherwise. It
+//! prints `preview wait N`,
 //! then one of `preview kept N`, `preview reverted N`, `preview closed N`,
 //! `preview stopped N`, `preview older N`, `preview refused N ANSWER`, or
 //! `preview none` where no vtium with a control socket runs.
 //!
 //! References:
-//! - ADR-1401 D12, "A preview is a trial that always goes back": vtium-config stages the draft with the path applied, sends `preview`, and keeps the path only on `ok`.
+//! - ADR-1401 D12, "A preview is a trial that always goes back", and its dated note of 2026-12-16: vtium-config stages the draft with the path applied, sends `preview`, and keeps the path only on `ok`.
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a confirmed route lasts as long as a confirmed look.
 //! - ADR-1403 D7, "A complete path can be previewed first": `k` on the console keeps the path, as `a` would add it.
 
 use std::ffi::OsString;

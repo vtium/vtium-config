@@ -957,8 +957,10 @@ impl Command<'_, '_> {
     /// References:
     /// - The UI spec's rules on every screen, rule 4: a route reaches other
     ///   display groups, so its trial goes through sudo.
+    /// - The UI spec's rules on every screen, rule 4: a route the person
+    ///   keeps with `k` runs in their session until they log out.
     /// - The UI spec's rules on every screen, rule 5: the client makes the
-    ///   change, and vtium's preview always goes back (ADR-1401 D12).
+    ///   change in the draft.
     fn route_use(
         &mut self,
         name: &str,

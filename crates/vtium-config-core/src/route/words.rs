@@ -302,9 +302,9 @@ pub fn path_removed(head: &str, lost: &str) -> String {
 // of the Flow tab after `p` and from `route use`
 
 /// What `p` and `route use` say once `k` on the console ended the live
-/// trial: vtium went back, and vtium-config added the route to the draft.
-pub const TRIAL_KEPT: &str =
-    "The live trial ended with [k]. The draft has the route as an unsaved change.";
+/// trial: the route runs in the person's session until they log out, and
+/// vtium-config added the route to the draft.
+pub const TRIAL_KEPT: &str = "The live trial ended with [k]. The route runs until you log out, and the draft has it as an unsaved change.";
 
 /// What `p` and `route use` say once the live trial ended without `k`.
 pub const TRIAL_NOT_KEPT: &str =

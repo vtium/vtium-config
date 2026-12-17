@@ -303,6 +303,7 @@ impl Machine {
             ("TMPDIR", self.dir.join("tmp").into()),
             ("XDG_RUNTIME_DIR", self.dir.join("xdg-run").into()),
             ("VTIUM_HEAD", self.head.clone().into()),
+            ("VTIUM_CONSOLE", CONSOLE.to_string().into()),
             ("TERM", "xterm-256color".into()),
             ("LANG", "C.UTF-8".into()),
         ]
@@ -957,6 +958,10 @@ impl Drop for Tui {
 /// in tier 3's guest.
 const VT: u16 = 5;
 
+/// The id of the stand-in console's one console, which vtium gives the
+/// session as `VTIUM_CONSOLE`.
+const CONSOLE: u64 = 1;
+
 /// How long the stand-in console's trial waits for a key once its
 /// countdown shows, as vtium counts it.
 const TRIAL_COUNT: Duration = Duration::from_secs(10);
@@ -997,15 +1002,20 @@ type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
 ///   with the candidate kept; any other key goes back and answers `error
 ///   reverted`. A connection that closes goes back. A trial with no key
 ///   for 10 s goes back and answers `error timed-out`.
-/// - `preview`, the live trial of a route, takes the candidate as `trial`
-///   does and shows the same countdown, and answers once, at its end. `k`
-///   answers `ok`, and the console goes back. Any other key and the end of
-///   the count answer `error reverted`.
+/// - `preview HEAD CONSOLE`, the live trial of a route, names the session
+///   that asked, which must be the console's own, or it answers `error
+///   no-session`. It takes the candidate as `trial` does and shows the
+///   same countdown, and answers once, at its end. `k` answers `ok`, and
+///   the console goes on running the candidate, as the session that asked
+///   keeps it. Any other key and the end of the count answer `error
+///   reverted`.
 /// - `reload` answers `ok`.
 /// - The console reloads the candidate once its countdown shows, the
 ///   installed vtium.conf again once a trial goes back, and the installed
 ///   vtium.conf at `reload`, so a key that a reload applies at once takes
-///   effect then (`Console::reload`).
+///   effect then (`Console::reload`). The console has no logout, and lays
+///   no kept candidate over a reload, so no case reloads after a kept
+///   preview.
 ///
 /// The console serves one connection at a time, which is enough for
 /// vtium-config, which sends the trial and then each reload in turn.
@@ -1018,6 +1028,8 @@ type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
 ///   change.
 /// - ADR-1516 D9: the stand-in console refuses what the real console
 ///   refuses.
+/// - The UI spec's rules on every screen, rule 4: a confirmed route lasts
+///   as long as a confirmed look.
 struct Control {
     trying: Shared,
     stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
@@ -1026,9 +1038,16 @@ struct Control {
 
 impl Control {
     /// The control socket of the stand-in console on the VT whose run
-    /// directory is `vt_dir`, the installed vtium.conf being `installed`,
-    /// which reloads the console through `reload`.
-    fn open(vt_dir: &Path, installed: &Path, reload: Reloader, runs: RunsCheck) -> Control {
+    /// directory is `vt_dir`, whose console runs the head `head`, the
+    /// installed vtium.conf being `installed`, which reloads the console
+    /// through `reload`.
+    fn open(
+        vt_dir: &Path,
+        head: &str,
+        installed: &Path,
+        reload: Reloader,
+        runs: RunsCheck,
+    ) -> Control {
         use rustix::net::{
             AddressFamily, SocketAddrUnix, SocketFlags, SocketType, bind, listen, socket_with,
             sockopt,
@@ -1063,8 +1082,10 @@ impl Control {
         let (shared, ended) = (trying.clone(), stop.clone());
         let staged = vt_dir.join("trial");
         let installed = installed.to_owned();
+        let head = head.to_owned();
         let thread = std::thread::spawn(move || {
             let files = Confs {
+                head: &head,
                 staged: &staged,
                 installed: &installed,
                 reload: &reload,
@@ -1143,6 +1164,7 @@ fn heard(conn: &impl AsFd, stop: &std::sync::atomic::AtomicBool) -> Option<Strin
 /// `trial/` folder, where vtium-config stages a candidate, and the
 /// installed vtium.conf.
 struct Confs<'a> {
+    head: &'a str,
     staged: &'a Path,
     installed: &'a Path,
     reload: &'a Reloader,
@@ -1166,6 +1188,17 @@ fn serve(
     let log = |line: String| lock.lock().expect("the trial").log.push(line);
     let Some(request) = heard(conn, stop) else {
         return;
+    };
+    // a preview names the session that asked
+    let ours = format!("preview {} {CONSOLE}", files.head);
+    let request = match request.as_str() {
+        r if r == ours => "preview".to_owned(),
+        r if r.starts_with("preview") => {
+            log(format!("{r}: no session of the console asked"));
+            say("error no-session");
+            return;
+        }
+        _ => request,
     };
     match request.as_str() {
         "reload" => {
@@ -1209,11 +1242,11 @@ fn serve(
                 };
                 if let Some(key) = key {
                     if preview && (key == "k" || key == "K") {
-                        // a preview always goes back
+                        // the session that asked keeps the candidate
                         say("ok");
                         break (
-                            false,
-                            format!("{key} answered the preview, which went back"),
+                            true,
+                            format!("{key} kept the preview for the session that asked"),
                         );
                     }
                     if key == "k" || key == "K" {
@@ -1837,6 +1870,7 @@ fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
     let pty = Pty::open(&m.etc, &plan.head, plan.terminal);
     let control = Control::open(
         &m.vt_dir(),
+        &plan.head,
         &m.etc.join("vtium.conf"),
         pty.reloader(),
         pty.runs_check(),

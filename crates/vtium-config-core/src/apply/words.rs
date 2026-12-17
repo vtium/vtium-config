@@ -508,11 +508,11 @@ pub fn preview_switch(vt: u16) -> String {
 }
 
 /// What `apply` says when `k` was pressed during the live trial on VT
-/// `vt`: vtium went back, and vtium-config keeps the route among the
-/// unsaved changes.
+/// `vt`: the route runs in the person's session on VT `vt` until they log
+/// out, and vtium-config keeps the route among the unsaved changes.
 pub fn preview_kept(vt: u16) -> String {
     format!(
-        "vtium-config keeps the route among your unsaved changes. You pressed k during the live trial on VT {vt}. VT {vt} runs its earlier configuration again."
+        "vtium-config keeps the route among your unsaved changes. You pressed k during the live trial on VT {vt}, so VT {vt} runs the route until you log out."
     )
 }
 

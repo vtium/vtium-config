@@ -9,6 +9,8 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+use vtium_settings::control::Session;
+
 use crate::draft::{Accepts, After, Plan};
 use crate::frit::valid_name;
 use crate::schemes::install as schemes;
@@ -57,14 +59,29 @@ pub(super) enum Entry {
     /// the install runs when a vtium runs there ([`super::trial`]).
     TrialVt(u16),
     /// The draft is a preview of a path: `apply` tries it on a running
-    /// vtium, which always goes back, and writes nothing under `/etc`
-    /// ([`super::preview`]).
-    Preview,
+    /// vtium for the session that asked, which `k` keeps it for, and
+    /// writes nothing under `/etc` ([`super::preview`]). `None` where the
+    /// line names no session.
+    Preview(Option<Session>),
 }
 
 /// The manifest line's word that makes a draft a preview of a path, which
-/// `apply` asks a running vtium to try for 10 s and never installs.
+/// `apply` asks a running vtium to try for 10 s and never installs,
+/// followed by the session that asked, its display group and its console.
 const PREVIEW: &str = "preview";
+
+/// The manifest line that makes a draft a preview of a path for the
+/// session vtium gave `head`, `VTIUM_HEAD`, and `console`,
+/// `VTIUM_CONSOLE`: `preview` alone where they name no session.
+pub(super) fn preview_line(head: Option<&str>, console: Option<&str>) -> String {
+    let session = head
+        .zip(console)
+        .and_then(|(h, c)| Session::parse(&format!("{h} {c}")));
+    match session {
+        Some(s) => format!("{PREVIEW}\t{}\t{}\n", s.head, s.console),
+        None => format!("{PREVIEW}\n"),
+    }
+}
 
 /// The manifest line's word that names the VT of the console the person
 /// saved from, followed by that VT, as `tty3`.
@@ -169,7 +186,8 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
 
 /// Writes `plan` as a new draft under `root` that asks for a preview of
 /// the configuration it holds, and returns the draft's directory: the
-/// draft [`write_draft`] writes, with the manifest line `preview` last.
+/// draft [`write_draft`] writes, with the manifest line `preview` last,
+/// which names the session vtium-config runs in.
 ///
 /// References:
 /// - ADR-1401 D12, "A preview is a trial that always goes back": the draft with the path applied, staged as a trial's candidate.
@@ -248,8 +266,9 @@ fn write_draft_as(
         }
     }
     if preview {
-        manifest.push_str(PREVIEW);
-        manifest.push('\n');
+        let head = std::env::var("VTIUM_HEAD").ok();
+        let console = std::env::var("VTIUM_CONSOLE").ok();
+        manifest.push_str(&preview_line(head.as_deref(), console.as_deref()));
     }
     std::fs::write(dir.join(MANIFEST), manifest)?;
     Ok(dir)
@@ -295,7 +314,11 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
             },
-            [PREVIEW] => Entry::Preview,
+            [PREVIEW] => Entry::Preview(None),
+            [PREVIEW, head, console] => Entry::Preview(Some(
+                Session::parse(&format!("{head} {console}"))
+                    .ok_or_else(|| words::bad_manifest_line(MANIFEST, n))?,
+            )),
             [TRIAL_VT, tty] => Entry::TrialVt(
                 super::trial::vt_of(tty).ok_or_else(|| words::bad_manifest_line(MANIFEST, n))?,
             ),
