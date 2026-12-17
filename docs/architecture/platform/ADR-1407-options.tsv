@@ -34,6 +34,28 @@ display-group.set	--dry-run	-	-	-	preview changes without saving
 display-group.set	--install	-	-	-	install the draft after the change
 display-group.rm	--dry-run	-	-	-	preview changes without saving
 display-group.rm	--install	-	-	-	install the draft after the change
+route.add	--display	NAME	text	-	pick the display NAME, by its connector or its label. Repeat for each display
+route.add	--input	NAME	text	-	pick the input device NAME, by its name or its label. Repeat for each input device
+route.add	--name	NAME	new-name	-	name the route's display group NAME in place of its default name
+route.add	--look	L	look	-	make the route's display group use the look L
+route.add	--dry-run	-	-	-	preview changes without saving
+route.add	--install	-	-	-	install the draft after the change
+route.set	--display	NAME	text	-	pick the display NAME, by its connector or its label. Repeat for each display
+route.set	--input	NAME	text	-	pick the input device NAME, by its name or its label. Repeat for each input device
+route.set	--name	NEW	new-name	-	rename the display group to NEW, with its rules
+route.set	--look	L	look	-	make the route's display group use the look L
+route.set	--dry-run	-	-	-	preview changes without saving
+route.set	--install	-	-	-	install the draft after the change
+route.use	--display	NAME	text	-	pick the display NAME, by its connector or its label. Repeat for each display
+route.use	--input	NAME	text	-	pick the input device NAME, by its name or its label. Repeat for each input device
+route.use	--name	NAME	new-name	-	name the route's display group NAME in place of its default name
+route.use	--look	L	look	-	make the route's display group use the look L
+route.rm	--dry-run	-	-	-	preview changes without saving
+route.rm	--install	-	-	-	install the draft after the change
+label	--display	-	-	-	PART names a display
+label	--input	-	-	-	PART names an input device
+label	--dry-run	-	-	-	preview changes without saving
+label	--install	-	-	-	install the draft after the change
 look.add	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
 look.add	--size	PT	number	-	set font-size in points (0 selects a size automatically for each display)
 look.add	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it

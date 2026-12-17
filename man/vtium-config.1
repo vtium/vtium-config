@@ -443,6 +443,180 @@ vtium\-config display\-group active desk
 .RE
 .PP
 See also: display-group set
+.SS route
+\fBvtium\-config\fR \fBroute\fR \fICOMMAND\fR [\fIARG\fR]...
+.PP
+Add, change, remove or try a route.
+.PP
+A route joins input devices, a display group and displays, as the Flow tab draws it. route makes the display group and its rules in one change, as the Flow tab's keys do, and says what the Flow tab says. A part is a display, by its connector such as HDMI-A-1, or an input device, by its name, or either one by its label. A match as a rule writes it, such as class:keyboard, names a part too.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config route set display\-group\-1 \-\-input 'USB Keyboard'
+.fi
+.RE
+.PP
+See also: flow, display-group, rule, label
+.SS "route add"
+\fBvtium\-config\fR \fBroute\fR \fBadd\fR [\fB\-\-display\fR \fINAME\fR] [\fB\-\-input\fR \fINAME\fR] [\fB\-\-name\fR \fINAME\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Add a route.
+.PP
+Adds a route of the parts that \-\-display and \-\-input name: a [display-group NAME] section, and a rule for each part that sends the part to that display group. Without \-\-name, the display group takes the next default name, such as display-group-1. route add refuses a route that the Flow tab's [a] refuses, in the same words.
+.TP
+\fB\-\-display\fR \fINAME\fR
+pick the display NAME, by its connector or its label. Repeat for each display
+.TP
+\fB\-\-input\fR \fINAME\fR
+pick the input device NAME, by its name or its label. Repeat for each input device
+.TP
+\fB\-\-name\fR \fINAME\fR
+name the route's display group NAME in place of its default name
+.TP
+\fB\-\-look\fR \fIL\fR
+make the route's display group use the look L
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config route add \-\-display HDMI\-A\-1 \-\-input 'USB Keyboard'
+.fi
+.RE
+.PP
+See also: route use, route set
+.SS "route set"
+\fBvtium\-config\fR \fBroute\fR \fBset\fR \fINAME\fR [\fB\-\-display\fR \fINAME\fR] [\fB\-\-input\fR \fINAME\fR] [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Change the parts of a route.
+.PP
+Changes the route of the display group NAME. The displays that \-\-display names take the place of the route's displays, and the input devices that \-\-input names take the place of its input devices. The parts of a kind that no option names stay. \-\-name renames the display group and its rules, and \-\-look sets its look.
+.TP
+\fINAME\fR
+the name of the route's display group
+.TP
+\fB\-\-display\fR \fINAME\fR
+pick the display NAME, by its connector or its label. Repeat for each display
+.TP
+\fB\-\-input\fR \fINAME\fR
+pick the input device NAME, by its name or its label. Repeat for each input device
+.TP
+\fB\-\-name\fR \fINEW\fR
+rename the display group to NEW, with its rules
+.TP
+\fB\-\-look\fR \fIL\fR
+make the route's display group use the look L
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config route set display\-group\-1 \-\-display DP\-1
+.fi
+.RE
+.PP
+See also: route add, display-group set
+.SS "route rm"
+\fBvtium\-config\fR \fBroute\fR \fBrm\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Remove a route.
+.PP
+Removes the route of the display group NAME: the [display-group NAME] section and every rule that sends a part to it. route rm names the displays and input devices that then lose their terminal.
+.TP
+\fINAME\fR
+the name of the route's display group
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config route rm display\-group\-1
+.fi
+.RE
+.PP
+See also: route add, rule rm
+.SS "route use"
+\fBvtium\-config\fR \fBroute\fR \fBuse\fR [\fB\-\-display\fR \fINAME\fR] [\fB\-\-input\fR \fINAME\fR] [\fB\-\-name\fR \fINAME\fR] [\fB\-\-look\fR \fIL\fR]
+.PP
+Try a route on the console, then add it.
+.PP
+Asks vtium, through sudo, to try the configuration with the route on the console. A route reaches other display groups, so its trial needs root, as an install does. vtium shows its banner on the route's displays, with a countdown. k pressed there keeps the route in the running session, and route use then adds the route to the draft, as route add does. Any other key, or the end of the countdown, puts the session back, and route use writes nothing.
+.TP
+\fB\-\-display\fR \fINAME\fR
+pick the display NAME, by its connector or its label. Repeat for each display
+.TP
+\fB\-\-input\fR \fINAME\fR
+pick the input device NAME, by its name or its label. Repeat for each input device
+.TP
+\fB\-\-name\fR \fINAME\fR
+name the route's display group NAME in place of its default name
+.TP
+\fB\-\-look\fR \fIL\fR
+make the route's display group use the look L
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config route use \-\-display HDMI\-A\-1 \-\-input 'USB Keyboard'
+.fi
+.RE
+.PP
+See also: route add, install
+.SS label
+\fBvtium\-config\fR \fBlabel\fR \fIPART\fR \fILABEL\fR [\fB\-\-display\fR] [\fB\-\-input\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Give a display or an input device a label.
+.PP
+Gives the part PART the label LABEL, which the Flow tab shows in place of the part's connector or name. The label goes into the draft's [labels] section, and an empty LABEL removes it. Where a display and an input device have the same name, \-\-display or \-\-input says which one PART is.
+.TP
+\fIPART\fR
+the display's connector, the input device's name, or the part's label
+.TP
+\fILABEL\fR
+the label in quotes, or '' to remove the part's label
+.TP
+\fB\-\-display\fR
+PART names a display
+.TP
+\fB\-\-input\fR
+PART names an input device
+.TP
+\fB\-\-dry\-run\fR
+preview changes without saving
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config label HDMI\-A\-1 'Left screen'
+.fi
+.RE
+.PP
+See also: flow, route
 .SS look
 \fBvtium\-config\fR \fBlook\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
