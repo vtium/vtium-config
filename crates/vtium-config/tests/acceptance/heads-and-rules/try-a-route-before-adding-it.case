@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I try a route before I add it?
-intro A live trial shows a route on the running console before you add it. A route reaches other display groups, so vtium-config asks for root through sudo, as Save does. vtium then shows its banner on the route's displays, with a countdown, and k on a keyboard there keeps the route. The route stays in the running session, and vtium-config counts it as a change that is not saved.
+intro A live trial shows a route on the running console before you add it. A route reaches other display groups, so vtium-config asks for root through sudo, as Save does. vtium then shows its banner on the route's displays, with a countdown, and k on a keyboard there keeps the route. The route stays in the draft as a change that is not saved, and the console runs its earlier configuration again.
 intro On the command line, `vtium-config route use` runs the same live trial.
 see heads-and-rules/show-a-terminal-on-a-display
 
@@ -31,9 +31,11 @@ Then
 at the live trial from the command line
 check command exited 0
 check said shows "vtium-config keeps the route among your unsaved changes."
-check said lacks "runs its earlier configuration again"
+check said shows "runs its earlier configuration again."
+check said lacks "runs the route"
 check draft display HDMI-A-1 reaches display-group-1
 check draft input Left keyboard reaches display-group-1
+check installed lacks "display-group-1"
 
 When
 3. Run `vtium-config install`.
@@ -55,7 +57,6 @@ When
 Then
 at the live trial
 check changes wait to be saved
-check screen lacks "runs its earlier configuration again"
 check draft display DP-1 reaches display-group-2
 check draft input Right keyboard reaches display-group-2
 look-for vtium's banner across the top of DP-1, which counts down until k keeps the route.
