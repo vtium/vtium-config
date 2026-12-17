@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 25 to 48 of 49  [PgUp] [PgDn]                                
+ Help                │ Commands  lines 25 to 48 of 48  [PgUp] [PgDn]                                
                      │                                                                              
   Fonts              │   library        keep looks, display groups and rules outside any draft      
   Effects            │ Fonts and resources:                                                         
@@ -21,12 +21,12 @@
                      │   active         list the resources vtium may use, with the draft's changes  
                      │   preview        show a preview of each font, as an image if this terminal   
                      │                  supports images                                             
-                     │   use-frit       switch this vtium console to a font set or built-in font    
                      │ More:                                                                        
                      │   tui            open the full-screen tool                                   
                      │   report         collect diagnostic information for a bug report             
                      │   completion     print a shell completion script for vtium-config            
                      │                                                                              
+                     │ Help on one command: vtium-config COMMAND help.                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -52,8 +52,8 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
 .......................bbbbb........................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 25 to 43 of 66  [PgUp] [PgDn]               
+ Help             │ Commands  lines 25 to 43 of 64  [PgUp] [PgDn]               
                   │                                                             
   Fonts           │ Drafts and snapshots:                                       
   Effects         │   draft          list, create, switch between, rename, or   
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 25 to 48 of 49  [PgUp] [PgDn]                                
+ Help                │ Commands  lines 25 to 48 of 48  [PgUp] [PgDn]                                
                      │                                                                              
   Fonts              │   library        keep looks, display groups and rules outside any draft      
   Effects            │ Fonts and resources:                                                         
@@ -135,12 +135,12 @@
                      │   active         list the resources vtium may use, with the draft's changes  
                      │   preview        show a preview of each font, as an image if this terminal   
                      │                  supports images                                             
-                     │   use-frit       switch this vtium console to a font set or built-in font    
                      │ More:                                                                        
                      │   tui            open the full-screen tool                                   
                      │   report         collect diagnostic information for a bug report             
                      │   completion     print a shell completion script for vtium-config            
                      │                                                                              
+                     │ Help on one command: vtium-config COMMAND help.                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -166,8 +166,8 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
 .......................bbbbb........................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 25 to 43 of 66  [PgUp] [PgDn]               
+ Help             │ Commands  lines 25 to 43 of 64  [PgUp] [PgDn]               
                   │                                                             
   Fonts           │ Drafts and snapshots:                                       
   Effects         │   draft          list, create, switch between, rename, or   

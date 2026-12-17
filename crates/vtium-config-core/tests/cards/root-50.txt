@@ -30,7 +30,7 @@ Display groups, rules and looks:
                  route
   label          give a display or an input device
                  a label
-  look           add, change or delete a look
+  look           add, change, delete or use a look
 Drafts and snapshots:
   draft          list, create, switch between,
                  rename, or delete drafts
@@ -67,8 +67,6 @@ Fonts and resources:
   preview        show a preview of each font, as
                  an image if this terminal
                  supports images
-  use-frit       switch this vtium console to a
-                 font set or built-in font
 More:
   tui            open the full-screen tool
   report         collect diagnostic information
