@@ -470,7 +470,7 @@ fn the_form_names_the_set_new_font_set_and_offers_a_rename_for_a_name_another_se
     let mut tab = form_open(&shared);
     assert_eq!(
         tab.form().map(|f| f.frit.name()),
-        Some(forms::words::NEW_FONT_SET_NAME.to_owned())
+        Some(vtium_config_core::words::NEW_FONT_SET_NAME.to_owned())
     );
     keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
     to_field(&mut tab, &shared, Field::Name);
@@ -516,7 +516,7 @@ fn esc_leaves_the_form_and_makes_nothing() {
         assert_eq!(
             tab.form().map(|f| f.frit.clone()),
             Some(new_frit::NewFrit {
-                name: forms::words::NEW_FONT_SET_NAME.to_owned(),
+                name: vtium_config_core::words::NEW_FONT_SET_NAME.to_owned(),
                 ..new_frit::NewFrit::default()
             })
         );

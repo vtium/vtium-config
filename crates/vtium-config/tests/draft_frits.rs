@@ -1108,3 +1108,28 @@ fn an_install_whose_runtime_folder_others_can_write_is_refused() {
             .contains("font-size=14")
     );
 }
+
+/// `new-frit` without `--name` names the font set as New in the Looks
+/// tab names it: the first of `new-font-set`, `new-font-set-2` and on
+/// that no font set has, whether the set is installed, in a category
+/// folder of the catalog or only in the draft.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: New gives what it makes a default name.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the command write the same draft.
+#[test]
+fn new_frit_without_a_name_takes_new_s_default_name() {
+    let f = fixture("default-name");
+    std::fs::write(f.path("etc/fonts/new-font-set.vtfrit"), OLD).expect("a frit");
+    std::fs::create_dir_all(f.path("etc/fonts/console")).expect("a category folder");
+    std::fs::write(f.path("etc/fonts/console/new-font-set-2.vtfrit"), OLD)
+        .expect("a set of the catalog");
+    f.desk();
+    f.ok(&["new-frit", "builtin:unifont"]);
+    assert_eq!(f.held("desk"), ["new-font-set-3.vtfrit"]);
+    f.ok(&["new-frit", "builtin:unscii-8"]);
+    assert_eq!(
+        f.held("desk"),
+        ["new-font-set-3.vtfrit", "new-font-set-4.vtfrit"]
+    );
+}

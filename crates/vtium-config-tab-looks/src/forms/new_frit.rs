@@ -626,7 +626,9 @@ impl Form {
     /// `new-font-set`, `new-font-set-2` and on.
     pub fn new(shared: &Shared) -> Form {
         let frit = NewFrit {
-            name: super::set_name::free(shared, words::NEW_FONT_SET_NAME),
+            name: vtium_config_core::names::new_font_set(|n| {
+                super::set_name::taken(shared, n).is_some()
+            }),
             ..NewFrit::default()
         };
         Form {
