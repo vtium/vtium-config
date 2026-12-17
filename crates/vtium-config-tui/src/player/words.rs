@@ -15,9 +15,6 @@
 use std::fmt::Display;
 use std::path::Path;
 
-/// A live run with changes not saved.
-pub const LIVE_UNSAVED: &str = "vtium-config: the configuration has changes that are not saved: save or revert them before a live run.";
-
 /// A live run with no log to write each real command to.
 pub const NO_LOG: &str =
     "vtium-config: a live run has no log to write its commands to, so it does not run.";
