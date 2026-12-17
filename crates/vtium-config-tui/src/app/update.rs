@@ -509,25 +509,41 @@ impl App {
             Step::Tab(action) if matches!(route(action.row), Route::InstallFont(_)) => {
                 self.shell(action)
             }
-            Step::Tab(action) => {
-                let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
-                    return Vec::new();
-                };
-                let commands = tab.update(&self.shared, action);
-                // a pick that shows another list, as another group in the
-                // Effects tab, leaves the search nothing to filter, so it
-                // closes, and the tab lists every item of the new list
-                let list = tab.searchable().map(|l| l.count());
-                if let (Some(search), Some(count)) = (self.nav.search(), list)
-                    && search.count() != count
-                {
-                    self.nav.close_search();
-                }
-                self.apply(commands)
-            }
+            Step::Tab(action) => self.tab_acts(action),
             Step::Shell(action) => self.shell(action),
             Step::Sheet(act) => self.sheet(act),
         }
+    }
+
+    /// Hands `action`, from a key, a click or a menu, to the open tab, and
+    /// gives the effects of what it returns. Where the tab says that the
+    /// action acted on the highlighted line of its list (`Tab::act`), a
+    /// search's filter kept over the list closes, and the tab lists every
+    /// item again with the highlight still on that line.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a search's filter closes once the person acts on a line it found.
+    fn tab_acts(&mut self, action: Action) -> Vec<Effect> {
+        let kept = self.nav.search().is_some_and(|s| !s.typing());
+        let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
+            return Vec::new();
+        };
+        let acted = tab.act(&self.shared, action);
+        // a pick that shows another list, as another group in the
+        // Effects tab, leaves the search nothing to filter, so it
+        // closes, and the tab lists every item of the new list
+        let list = tab.searchable().map(|l| l.count());
+        if let (Some(search), Some(count)) = (self.nav.search(), list)
+            && search.count() != count
+        {
+            self.nav.close_search();
+        }
+        let out = self.apply(acted.commands);
+        if kept && acted.on_line && self.nav.search().is_some_and(|s| !s.typing()) {
+            self.nav.close_search();
+        }
+        out
     }
 
     /// The shell's own handler of an action.

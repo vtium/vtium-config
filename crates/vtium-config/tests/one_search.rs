@@ -148,7 +148,7 @@ struct Bench {
 
 impl Bench {
     fn new(shared: Shared, (cols, rows): (u16, u16)) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs);
+        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
         let size = Size::grid(cols, rows);
         let mut bench = Bench {
             app: App::new(tabs, shared, size, true),

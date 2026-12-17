@@ -21,7 +21,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
-use vtium_config_core::flow::{Device, Flow, Kind};
+use vtium_config_core::flow::{Flow, Kind};
 use vtium_config_widgets::canvas::{cells, fit, wrap};
 use vtium_config_widgets::roles::Role;
 use vtium_settings::looks::{BUILTIN_LOOKS, BuiltinLook};
@@ -30,8 +30,9 @@ use crate::inputs::{Sort, sort};
 use crate::page::Model;
 use crate::page::draw::Sheet;
 use crate::page::layout::{Obj, Slot};
-use crate::paths::{self, ANY_KEYBOARD, ANY_POINTER, Doc, Own, Piece};
+use crate::paths::{self, Doc, Own, Piece};
 use crate::words;
+pub use vtium_config_core::route::devices::matches;
 
 /// The four stages of a path, each with its template, in the order PARTS
 /// shows their groups.
@@ -109,47 +110,6 @@ pub fn title_of(flow: &Flow, own: &Own, piece: &Piece) -> String {
             own(Kind::Input, s).unwrap_or_else(|| paths::title(flow, Kind::Input, s).0)
         }
         _ => special_title(piece),
-    }
-}
-
-/// Whether the device `dev` holds every token of the match `sel`, as far
-/// as vtium-config can tell from the keys it lists: a path takes the paths
-/// below it, a name and a connector are globs, and a udev property, which
-/// the list of keys does not carry, is taken to hold.
-pub fn matches(dev: &Device, sel: &str) -> bool {
-    sel.split_whitespace().all(|t| {
-        if t == "*" {
-            return true;
-        }
-        if t == ANY_POINTER {
-            return sort(dev) == Sort::Pointer;
-        }
-        if t == ANY_KEYBOARD {
-            return dev
-                .keys
-                .iter()
-                .any(|k| k == "class:keyboard" || k == "class:key");
-        }
-        if let Some(pattern) = t.strip_prefix("name:") {
-            return glob(pattern, &dev.name);
-        }
-        if t.starts_with("udev:") {
-            return true;
-        }
-        dev.keys
-            .iter()
-            .any(|k| (t.starts_with("path:") && k.starts_with(t)) || glob(t, k))
-    })
-}
-
-/// Whether `text` matches the glob `pattern`, as vtium matches a rule's
-/// name or connector. A pattern with no `*` or `?` matches only itself, so
-/// the comparison that most parts need skips the glob's work.
-fn glob(pattern: &str, text: &str) -> bool {
-    if pattern.contains(['*', '?']) {
-        vtium_settings::glob(pattern, text)
-    } else {
-        pattern == text
     }
 }
 

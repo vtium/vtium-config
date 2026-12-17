@@ -53,27 +53,13 @@ pub fn ask_root(
 ) -> Result<Previewing, String> {
     let program = vtium_config_core::places::this_program()
         .unwrap_or_else(|| std::path::PathBuf::from("vtium-config"));
-    // as root, `apply DIR` runs as a child all the same, with no sudo, so
-    // the TUI goes on drawing while it waits, and keeps its signals
-    if rustix::process::geteuid().is_root() {
-        let draft = preview::write_root(session, name, text)?;
-        let argv = draft.argv(&program);
-        before(&vtium_config_core::vts::shown(&argv))?;
-        return match run(&argv) {
-            Ok((_, said)) => ended(&said),
-            Err(e) => Err(e.to_string()),
-        };
-    }
-    let targets = session.paths.targets();
-    let draft = preview::write(session, name, text)?;
-    let route = vtium_config_core::apply::route(&targets, &session.paths.sudo);
-    let mut argv = vtium_config_core::apply::save_argv(&route, &program, &targets, &draft);
-    let quiet = sudo == Sudo::Quiet && argv.first() == Some(&session.paths.sudo);
+    let mut ask = preview::ask(session, name, text, &program)?;
+    let quiet = sudo == Sudo::Quiet && ask.sudo;
     if quiet {
-        argv.insert(1, OsString::from("-n"));
+        ask.argv.insert(1, OsString::from("-n"));
     }
-    before(&vtium_config_core::vts::shown(&argv))?;
-    match run(&argv) {
+    before(&vtium_config_core::vts::shown(&ask.argv))?;
+    match run(&ask.argv) {
         Ok((false, said)) if quiet && wants_password(&said) => Ok(Previewing::Password),
         Ok((_, said)) => ended(&said),
         Err(e) => Err(e.to_string()),

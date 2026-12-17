@@ -34,6 +34,28 @@ display-group.set	--dry-run	-	-	-	preview changes without saving
 display-group.set	--install	-	-	-	install the draft after the change
 display-group.rm	--dry-run	-	-	-	preview changes without saving
 display-group.rm	--install	-	-	-	install the draft after the change
+route.add	--display	NAME	text	-	pick the display NAME, by its connector or its label. Repeat for each display
+route.add	--input	NAME	text	-	pick the input device NAME, by its name or its label. Repeat for each input device
+route.add	--name	NAME	new-name	-	name the route's display group NAME in place of its default name
+route.add	--look	L	look	-	make the route's display group use the look L
+route.add	--dry-run	-	-	-	preview changes without saving
+route.add	--install	-	-	-	install the draft after the change
+route.set	--display	NAME	text	-	pick the display NAME, by its connector or its label. Repeat for each display
+route.set	--input	NAME	text	-	pick the input device NAME, by its name or its label. Repeat for each input device
+route.set	--name	NEW	new-name	-	rename the display group to NEW, with its rules
+route.set	--look	L	look	-	make the route's display group use the look L
+route.set	--dry-run	-	-	-	preview changes without saving
+route.set	--install	-	-	-	install the draft after the change
+route.use	--display	NAME	text	-	pick the display NAME, by its connector or its label. Repeat for each display
+route.use	--input	NAME	text	-	pick the input device NAME, by its name or its label. Repeat for each input device
+route.use	--name	NAME	new-name	-	name the route's display group NAME in place of its default name
+route.use	--look	L	look	-	make the route's display group use the look L
+route.rm	--dry-run	-	-	-	preview changes without saving
+route.rm	--install	-	-	-	install the draft after the change
+label	--display	-	-	-	PART names a display
+label	--input	-	-	-	PART names an input device
+label	--dry-run	-	-	-	preview changes without saving
+label	--install	-	-	-	install the draft after the change
 look.add	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
 look.add	--size	PT	number	-	set font-size in points (0 selects a size automatically for each display)
 look.add	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it
@@ -79,6 +101,8 @@ look.set	--partial-row	P	text	-	set partial-row, what the pixel lines above the 
 look.set	--vtlook	NAME	text	-	set vtlook, the file of frame filters the look applies, such as amber
 look.set	--dry-run	-	-	-	preview changes without saving
 look.set	--install	-	-	-	install the draft after the change
+look.copy	--dry-run	-	-	-	preview changes without saving
+look.copy	--install	-	-	-	install the draft after the change
 look.rm	--force	-	-	-	switch affected display groups to the default look before deleting this look
 look.rm	--dry-run	-	-	-	preview changes without saving
 look.rm	--install	-	-	-	install the draft after the change
@@ -91,12 +115,22 @@ edit	--install	-	-	-	install the draft after the edit, when the check exits 0 or
 fonts	--files	-	-	own	list the font files found on this machine
 fonts	--install-system	FILE	file	own	install a personal font file system-wide
 fonts	--replace	-	-	--install-system	overwrite a different file with the same name without confirmation
-new-frit	--name	NAME	new-name	-	set the font set name (defaults to the name of the first font)
+new-frit	--name	NAME	new-name	-	set the font set name (defaults to new-font-set)
 new-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 new-frit	--size	POINTS	number	-	set the font set's size, in points
 new-frit	--layer	NAME	text	-	add layer NAME, such as nerd-symbols or noto-emoji. Repeat for each layer
 new-frit	--from	FILE	file	own	add the font set in FILE to your draft
 new-frit	--template	-	-	own	print an editable font set for use with new-frit --from
+edit-frit	--text	FONT	file	-	set the text font
+edit-frit	--bold	FONT	file	-	set the text font's bold face
+edit-frit	--italic	FONT	file	-	set the text font's italic face
+edit-frit	--bold-italic	FONT	file	-	set the text font's bold italic face
+edit-frit	--script	FONT	file	-	use FONT for the scripts, in place of the set's script fonts. Repeat for each font
+edit-frit	--symbols	FONT	file	-	set the font for symbols and icons
+edit-frit	--emoji	FONT	file	-	set the font for emoji
+edit-frit	--fallback	FONT	file	-	set the font for the characters that no other font of the set has
+edit-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
+edit-frit	--size	POINTS	number	-	set the font set's size, in points
 tui	--macro	FILE	file	own	run the keystrokes and checks in FILE on a temporary copy in the full-screen tool
 tui	--macro-debug	DIR	dir	--macro	save the screen after each step in the new folder DIR
 tui	--live	-	-	--macro	run FILE against the actual configuration and execute its commands

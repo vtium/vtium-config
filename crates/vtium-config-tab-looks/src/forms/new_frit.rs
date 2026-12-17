@@ -22,6 +22,13 @@
 //! scripts take any number of fonts, and Enter on a script already
 //! picked takes it out.
 //!
+//! The font set has a name from the moment the form opens: the first free
+//! one of `new-font-set`, `new-font-set-2` and on. Enter on the name lets
+//! the person type another, which replaces it whole, and Enter with
+//! nothing typed keeps it. A name some font set has already is refused
+//! there and on the last row, and the name line opens again with the name
+//! offered, so the next name typed replaces it.
+//!
 //! The last row checks the font set as the console reads it, then puts it
 //! into the document as one change, which Undo takes back and Save
 //! installs. Esc leaves the form, and nothing is made. Once the form holds
@@ -45,6 +52,7 @@
 //! - ADR-1403 D11, "The list box": a role's list opens under its line, and the search shows where its choices are many.
 //! - ADR-1403 D11, its note of 2026-11-29: Edit opens this form on a font set, and a proportional text font is said so.
 //! - ADR-1405 D5: Esc on the form asks before it throws away a change.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: the form fills a default name, which typing replaces whole, and a name another font set has is said and offered for a rename.
 
 use std::borrow::Cow;
 use std::path::Path;
@@ -53,8 +61,11 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
-use vtium_config_core::fontset::{self, SetRole};
-use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Request, Shared};
+use vtium_config_core::fontset::{self, SetRole, change::Sets};
+use vtium_config_core::names::Typed;
+use vtium_config_core::ui::{
+    Action, Carries, Change as UiChange, Command, Message, Request, Shared,
+};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract::Row;
 use vtium_config_widgets::list_box::{self, ListBox, Outcome};
@@ -64,9 +75,9 @@ use vtium_config_widgets::tab::Choices;
 use vtium_font_helper::describe::Face;
 
 use super::{click, pressed, say, verb, words};
+use crate::Looks;
 use crate::draw::put;
 use crate::list;
-use crate::{Looks, card};
 
 /// The form's node.
 const NODE: &str = "looks.new-frit";
@@ -210,17 +221,9 @@ pub struct NewFrit {
 }
 
 impl NewFrit {
-    /// The font set's name: the name typed, else one made from the text
-    /// font.
+    /// The font set's name.
     pub fn name(&self) -> String {
-        if self.name.trim().is_empty() {
-            self.text
-                .as_ref()
-                .map(|t| vtium_config_core::commands::name_from(&t.base))
-                .unwrap_or_default()
-        } else {
-            self.name.trim().to_owned()
-        }
+        self.name.trim().to_owned()
     }
 
     /// The font set's text, from its picks, in the order of the roles.
@@ -268,7 +271,6 @@ impl NewFrit {
             Field::Symbols => one(&self.symbols),
             Field::Emoji => one(&self.emoji),
             Field::Fallback => one(&self.fallback),
-            Field::Name if self.name.trim().is_empty() => words::name_from(&self.name()),
             Field::Name => self.name.clone(),
         }
     }
@@ -434,16 +436,6 @@ pub(crate) fn face_name(face: &Face) -> String {
     canvas::printable(&name)
 }
 
-/// A family's name with only its letters and digits, in lowercase, so
-/// that `Cullet Mono` and `CulletMono` are one family.
-pub(crate) fn squashed(family: &str) -> String {
-    family
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .map(|c| c.to_ascii_lowercase())
-        .collect()
-}
-
 /// Whether a face can fill `field`'s role: any upright face for the
 /// text, monospaced or proportional, a face that covers a script beyond
 /// Latin, Greek and Cyrillic for the scripts, a Nerd Fonts or Powerline
@@ -457,22 +449,10 @@ fn fits(face: &Face, field: Field) -> bool {
 }
 
 /// The active font files vtium can use, each with the faces the font
-/// helper described and the `source=` spelling that names the file.
+/// helper described and the `source=` spelling that names the file, as
+/// `vtium-config edit-frit` takes them too.
 pub(crate) fn active_fonts(shared: &Shared) -> Vec<(&Path, &[Face], String)> {
-    shared
-        .found
-        .fonts
-        .files()
-        .iter()
-        .filter(|f| {
-            let r = &f.resource;
-            !r.own && !r.hidden && r.trust.is_ok() && card::active(shared, r)
-        })
-        .filter_map(|f| {
-            let spelling = vtium_config_core::discover::source_of(f.path())?;
-            Some((f.path(), f.faces(), spelling))
-        })
-        .collect()
+    fontset::active_fonts(&shared.found.fonts, &shared.document().content().active)
 }
 
 /// The text font's pick for the file `spelling` names, whose face is
@@ -481,7 +461,7 @@ pub(crate) fn active_fonts(shared: &Shared) -> Vec<(&Path, &[Face], String)> {
 pub fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str) -> Pick {
     let mut lines = vec![format!("source={spelling}")];
     let mut styles = Vec::new();
-    let family = squashed(&face.family);
+    let family = fontset::squashed(&face.family);
     for (_, faces, other) in fonts {
         let Some(f) = faces.first() else { continue };
         let style = match fontset::styled(f) {
@@ -490,7 +470,7 @@ pub fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str
             (false, true) => "italic",
             (false, false) => continue,
         };
-        if squashed(&f.family) == family && other != spelling {
+        if fontset::squashed(&f.family) == family && other != spelling {
             lines.push(format!("source={other}"));
             lines.push(format!("style={style}"));
             styles.push(style);
@@ -513,7 +493,7 @@ fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
         .waiting()
         .filter(|f| {
             let r = &f.resource;
-            !r.own && !r.hidden && r.trust.is_ok() && card::active(shared, r)
+            !r.own && !r.hidden && r.trust.is_ok() && r.active(&shared.document().content().active)
         })
         .filter_map(|f| Some((f.path(), vtium_config_core::discover::source_of(f.path())?)))
         .collect()
@@ -591,7 +571,7 @@ pub enum FormOpen {
     /// The highlighted role's choices, in the list box under its line.
     List { list: Box<ListBox>, field: Field },
     /// The name, or a font typed after Other… for a role.
-    Typing { field: Field, text: String },
+    Typing { field: Field, text: Typed },
 }
 
 /// The new font set's form: the font set being made, the highlighted row,
@@ -622,6 +602,20 @@ impl Default for Form {
 }
 
 impl Form {
+    /// The form for a new font set, named the first free one of
+    /// `new-font-set`, `new-font-set-2` and on.
+    pub fn new(shared: &Shared) -> Form {
+        let frit = NewFrit {
+            name: Sets::of(shared).new_name(),
+            ..NewFrit::default()
+        };
+        Form {
+            frit: frit.clone(),
+            opened: frit,
+            ..Form::default()
+        }
+    }
+
     /// Whether the form holds changes: what it holds differs from what it
     /// held when it opened.
     pub fn changed(&self) -> bool {
@@ -691,7 +685,7 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
         return Vec::new();
     };
     match &form.open {
-        FormOpen::Typing { .. } => typing(form, action),
+        FormOpen::Typing { .. } => typing(form, shared, action),
         FormOpen::List { .. } => list_keys(form, shared, action, area),
         FormOpen::Nothing => rows_keys(tab, shared, action, area),
     }
@@ -759,7 +753,7 @@ fn enter(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         Some(Field::Name) => {
             form.open = FormOpen::Typing {
                 field: Field::Name,
-                text: form.frit.name.clone(),
+                text: Typed::offer(form.frit.name.clone()),
             };
             say(words::TYPE_NAME)
         }
@@ -794,7 +788,7 @@ fn list_keys(form: &mut Form, shared: &Shared, action: &Action, area: Rect) -> V
         Outcome::Kept(Value::Other) => {
             form.open = FormOpen::Typing {
                 field,
-                text: String::new(),
+                text: Typed::default(),
             };
             return say(words::TYPE_FONT);
         }
@@ -812,34 +806,46 @@ fn list_keys(form: &mut Form, shared: &Shared, action: &Action, area: Rect) -> V
 
 /// The keys of a value being typed: a character or Backspace edits it,
 /// Enter keeps it and moves to the next row, and Esc drops it. On the
-/// name the value is the name; on a role it is a font, which fills the
-/// role unless it is empty.
-fn typing(form: &mut Form, action: &Action) -> Vec<Command> {
+/// name the value is the name, which opens on the name the font set has:
+/// the first character typed replaces that name whole, Enter with
+/// nothing typed keeps it, and a name [`Sets::refusal`] refuses, as the
+/// last row, Copy and Rename refuse it, stays typed and offered again
+/// while the message line says why. On a role the value is a font, which
+/// fills the role unless it is empty.
+fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
+    let editing = form.editing.is_some();
     let FormOpen::Typing { field, text } = &mut form.open else {
         return Vec::new();
     };
     match action.row {
         "enter.typing.new-frit" | "enter.typing" => {
-            let (field, text) = (*field, std::mem::take(text));
-            match field {
-                Field::Name => form.frit.name = text,
-                _ if text.trim().is_empty() => {}
-                _ => {
-                    let spelling = vtium_config_core::commands::source_spelling(text.trim());
-                    form.frit
-                        .put(field, Some(Pick::source(text.trim(), &spelling)));
+            let typed = text.text().trim().to_owned();
+            match *field {
+                Field::Name if typed.is_empty() => {}
+                Field::Name => {
+                    if let Some(why) = (!editing)
+                        .then(|| Sets::of(shared).refusal(&typed))
+                        .flatten()
+                    {
+                        text.offer_again();
+                        return say(why);
+                    }
+                    form.frit.name = typed;
+                }
+                _ if typed.is_empty() => {}
+                f => {
+                    let spelling = vtium_config_core::commands::source_spelling(&typed);
+                    form.frit.put(f, Some(Pick::source(&typed, &spelling)));
                 }
             }
             form.open = FormOpen::Nothing;
             form.row = form.row.saturating_add(1).min(ROWS.saturating_sub(1));
         }
         "esc.typing" => form.open = FormOpen::Nothing,
-        "backspace.typing" => {
-            text.pop();
-        }
+        "backspace.typing" => text.erase(),
         "char.typing" | "q.typing" => {
             if let Some(ch) = pressed(action).and_then(|k| k.typed()) {
-                text.push(ch);
+                text.put(ch);
             }
         }
         _ => {}
@@ -847,74 +853,75 @@ fn typing(form: &mut Form, action: &Action) -> Vec<Command> {
     Vec::new()
 }
 
-/// Why the form cannot add `frit` as the font set `name`, `None` where it
-/// can: it has no text font, its name is not one a font set can have, the
-/// installed file of that name is not text, or the console would not read
-/// it.
-fn refusal(shared: &Shared, form: &Form, name: &str, text: &str) -> Option<String> {
-    let frit = &form.frit;
-    if frit.text.is_none() {
-        return Some(words::NEEDS_TEXT.to_owned());
-    }
-    if !vtium_font_helper::frit::valid_name(name)
-        || vtium_font_helper::frit::RESERVED.contains(&name)
-    {
-        return Some(words::BAD_NAME.to_owned());
-    }
-    if form.editing.is_none()
-        && let Some(why) = super::set_name::taken(shared, name)
-    {
-        return Some(why);
-    }
-    if shared
-        .document()
-        .installed()
-        .frits
-        .get(name)
-        .is_some_and(|b| std::str::from_utf8(b).is_err())
-    {
-        return Some(words::replaces_binary(name));
-    }
-    let file = Path::new(name).with_extension("vtfrit");
-    vtium_font_helper::frit::Frit::parse(text.as_bytes(), &file, name)
-        .err()
-        .map(|e| words::does_not_read(&e.why))
-}
-
 /// The add row: the font set put into the document as one change, the
 /// form closed and the font set highlighted in the list; or why not, on
-/// the message line. An edited set replaces the old one under its name,
-/// unless the form holds no change: then the form closes and writes
-/// nothing, because the form's text of the set drops the set's comments
-/// and puts its sources in the order of the roles.
+/// the message line. A set needs a text font. A new set whose name
+/// [`Sets::refusal`] refuses, such as one some font set has already,
+/// opens the name line with the name offered, so the person types
+/// another. An edited set replaces the old one under its
+/// name through the code `vtium-config edit-frit` runs, which says the
+/// same sentence, unless the form holds no change: then the form closes
+/// and writes nothing, because the form's text of the set drops the
+/// set's comments and puts its sources in the order of the roles.
 fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let Some(form) = tab.form.as_ref() else {
         return Vec::new();
     };
     if let (Some(name), false) = (&form.editing, form.changed()) {
-        let line = words::set_unchanged(name);
+        let line = fontset::words::unchanged(name);
         tab.form = None;
         return say(line);
     }
+    if form.frit.text.is_none() {
+        return say(words::NEEDS_TEXT);
+    }
     let name = form.editing.clone().unwrap_or_else(|| form.frit.name());
     let text = form.frit.text();
-    if let Some(why) = refusal(shared, form, &name, &text) {
-        return say(why);
-    }
-    let step = match &form.editing {
-        Some(_) => words::edited(&name),
-        None => words::added(&name),
+    let sets = Sets::of(shared);
+    let made = match &form.editing {
+        Some(_) => match sets.edit(&name, &text) {
+            Ok(made) => made,
+            Err(why) => return say(why),
+        },
+        None => {
+            if let Some(why) = sets.refusal(&name) {
+                if let Some(form) = tab.form.as_mut() {
+                    form.row = Field::Name.row();
+                    form.open = FormOpen::Typing {
+                        field: Field::Name,
+                        text: Typed::offer(name),
+                    };
+                }
+                return say(why);
+            }
+            if let Some(why) = sets.unreadable(&name, &text) {
+                return say(why);
+            }
+            let change = Change::new(
+                words::added(&name),
+                Edit::FontSet {
+                    frit: name.clone(),
+                    edit: FontSetEdit::Keep(text),
+                },
+            );
+            tab.form = None;
+            tab.highlight.set(place_after_add(shared, &name));
+            tab.placed = Some(false);
+            return vec![Command::Change(UiChange::Document(change))];
+        }
     };
     tab.form = None;
     tab.highlight.set(place_after_add(shared, &name));
     tab.placed = Some(false);
-    vec![Command::Change(UiChange::Document(Change::new(
-        step,
-        Edit::FontSet {
-            frit: name,
-            edit: FontSetEdit::Keep(text),
-        },
-    )))]
+    // the message goes before the change, so a change the document
+    // refuses replaces it with the reason
+    vec![
+        Command::Change(UiChange::Say(Message {
+            line: made.said,
+            more: None,
+        })),
+        Command::Change(UiChange::Document(made.change)),
+    ]
 }
 
 /// The place in the list the font set `name` takes once the document
@@ -1079,6 +1086,7 @@ fn draw_row(
     let mut cursor = None;
     let value = match &form.open {
         FormOpen::Typing { text, .. } if i == form.row => {
+            let text = text.text();
             let at = x
                 .saturating_add(u16::try_from(LABEL).unwrap_or(0))
                 .saturating_add(u16::try_from(canvas::cells(text)).unwrap_or(0));
@@ -1086,7 +1094,7 @@ fn draw_row(
                 at.min(rect.right().saturating_sub(1)),
                 rect.y,
             ));
-            text.clone()
+            text.to_owned()
         }
         _ => form.frit.shown(field),
     };

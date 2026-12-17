@@ -255,6 +255,15 @@ pub fn nowhere_to_choose(label: &str) -> String {
     )
 }
 
+/// Why `Choose … For` failed: the viewer shows no line that begins with
+/// `field`, and moving the highlight to each end of the viewer's list did
+/// not bring one into sight.
+pub fn nowhere_to_set(field: &str) -> String {
+    format!(
+        "no line of the viewer begins with {field:?}, with the highlight moved to either end of the list."
+    )
+}
+
 /// Why `Click` or `Choose` failed: `n` keys moved the highlight through
 /// the viewer's list without reaching either end of it, and no line or
 /// box brought into sight on the way began with `label`.
@@ -293,15 +302,28 @@ pub fn erase_never_empty(n: usize) -> String {
 }
 
 /// Why `Click` failed: the place `place` shows `label` twice, at the
-/// cells `at`, each a row and a column.
-pub fn twice(place: &str, label: &str, at: &[(u16, u16)]) -> String {
-    let at: Vec<String> = at
-        .iter()
-        .map(|(row, column)| format!("row {row} column {column}"))
-        .collect();
-    let at = at.join(" and at ");
-    format!("{place} shows {label:?} twice, at {at}.")
+/// two places `at`, each as [`cell`] or [`in_groups`] names it.
+pub fn twice(place: &str, label: &str, at: &[String]) -> String {
+    let at = at.join(" and ");
+    format!("{place} shows {label:?} twice, {at}.")
 }
+
+/// A cell of the screen where [`twice`] found the label: its row and its
+/// column.
+pub fn cell(row: u16, column: u16) -> String {
+    format!("at row {row} column {column}")
+}
+
+/// The groups over a line where [`twice`] found the label in a closed
+/// group: each group's name, outermost first.
+pub fn in_groups(groups: &[&str]) -> String {
+    let groups = groups.join(" › ");
+    format!("in {groups}")
+}
+
+/// Where a step looks for a line inside closed groups: the open tab's
+/// list, with the groups that hold the line.
+pub const LIST: &str = "the tab's list";
 
 /// Where `Click` looks first: the open menu.
 pub const OPEN_MENU: &str = "the open menu";

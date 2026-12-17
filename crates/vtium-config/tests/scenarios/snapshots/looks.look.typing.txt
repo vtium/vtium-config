@@ -1,19 +1,19 @@
-== map machine, 100×30: looks.look.typing (keys: 3 c)
+== map machine, 100×30: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big-copy                                                                                           
+ new-look                                                                                           
    Used by        no display group                                                                  
-   Name           big-copy                                                                          
-   Font set       proof                                                                             
-   Size           11 pt                                                                             
+   Name           new-look                                                                          
+   Font set       none, from vtium.conf                                                             
+   Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
    Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
  Save applies a new size to the consoles at once.                                                   
-   Fonts          ○ not all active                                                                  
+   Fonts          ● all active                                                                      
  Fonts by role                                                                                      
-   Text           JetBrains Mono                             ✗ missing  [Enter] Details             
+   This font set lists no font files that vtium-config can check.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- New look big-copy, a copy of big. Type the look's name, then press [Enter].                        
+ New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -60,22 +60,22 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== map machine, 80×25: looks.look.typing (keys: 3 c)
+== map machine, 80×25: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big-copy                                                                       
+ new-look                                                                       
    Used by        no display group                                              
-   Name           big-copy                                                      
-   Font set       proof                                                         
-   Size           11 pt                                                         
+   Name           new-look                                                      
+   Font set       none, from vtium.conf                                         
+   Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
    Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
  Save applies a new size to the consoles at once.                               
-   Fonts          ○ not all active                                              
+   Fonts          ● all active                                                  
  Fonts by role                                                                  
-   Text           JetBrains Mono         ✗ missing  [Enter] Details             
+   This font set lists no font files that vtium-config can check.               
                                                                                 
                                                                                 
                                                                                 
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- New look big-copy, a copy of big. Type the look's name, then press [Enter].    
+ New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
@@ -112,22 +112,22 @@
 ................................................................................
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
-== large machine, 100×30: looks.look.typing (keys: 3 c)
+== large machine, 100×30: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0-copy                                                                                         
+ new-look                                                                                           
    Used by        no display group                                                                  
-   Name           card0-copy                                                                        
-   Font set       proof                                                                             
-   Size           11 pt                                                                             
+   Name           new-look                                                                          
+   Font set       none, from vtium.conf                                                             
+   Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
    Effects        No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
    Smallest cell  any                                                                               
  Save applies a new size to the consoles at once.                                                   
-   Fonts          ○ not all active                                                                  
+   Fonts          ● all active                                                                      
  Fonts by role                                                                                      
-   Text           proof                                      ✗ missing  [Enter] Details             
+   This font set lists no font files that vtium-config can check.                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -140,13 +140,13 @@
                                                                                                     
                                                                                                     
                                                                                                     
- New look card0-copy, a copy of card0. Type the look's name, then press [Enter].                    
+ New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbb.........................................................................................
+.bbbbbbbb...........................................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
@@ -174,22 +174,22 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== large machine, 80×25: looks.look.typing (keys: 3 c)
+== large machine, 80×25: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0-copy                                                                     
+ new-look                                                                       
    Used by        no display group                                              
-   Name           card0-copy                                                    
-   Font set       proof                                                         
-   Size           11 pt                                                         
+   Name           new-look                                                      
+   Font set       none, from vtium.conf                                         
+   Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
    Effects        No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
    Smallest cell  any                                                           
  Save applies a new size to the consoles at once.                               
-   Fonts          ○ not all active                                              
+   Fonts          ● all active                                                  
  Fonts by role                                                                  
-   Text           proof                  ✗ missing  [Enter] Details             
+   This font set lists no font files that vtium-config can check.               
                                                                                 
                                                                                 
                                                                                 
@@ -197,13 +197,13 @@
                                                                                 
                                                                                 
                                                                                 
- New look card0-copy, a copy of card0. Type the look's name, then press [Enter].
+ New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-.bbbbbbbbbb.....................................................................
+.bbbbbbbb.......................................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................

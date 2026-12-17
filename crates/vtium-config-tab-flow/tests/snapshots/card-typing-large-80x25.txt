@@ -3,7 +3,7 @@
  Flow › gpu0                                                                    
                                                                                 
  DISPLAY GROUP gpu0 · every VT                                                  
-   Name                           gpu0x_                                        
+   Name                           x_                                            
    Look                           card0                                         
    VTs                            every VT                                      
    Consoles                       1                                             

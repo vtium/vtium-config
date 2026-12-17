@@ -93,6 +93,27 @@ pub fn saves_from(node: &str) -> bool {
     place && !own && !node.starts_with("any.save") && !TAKES_EVERY_KEY.contains(&node)
 }
 
+/// Whether Ctrl+R on the node `node` opens History, the row
+/// `ctrl-r.view` of ADR-1403's key table:
+/// every tab, level and sheet where Ctrl+S opens Save's review, and the
+/// places with a row of their own for Ctrl+S too, since none has a row
+/// for Ctrl+R. A question, a menu, a value being typed, the screen below
+/// the minimum size, Save's own screens, the levels that take every key
+/// and History's own sheets do not: a snapshot's sheet and its view of
+/// the changes are History already, and a second History over them would
+/// stack a second snapshot's sheet over the first.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 1: History has a key that works from every screen.
+pub fn history_from(node: &str) -> bool {
+    let place = matches!(kind(node), Kind::View | Kind::Layer) || node == "any.find";
+    place
+        && !node.starts_with("any.save")
+        && !node.starts_with("any.history")
+        && !TAKES_EVERY_KEY.contains(&node)
+}
+
 /// The levels that take every key themselves: Use's countdown, and the
 /// person's editor while it runs.
 const TAKES_EVERY_KEY: [&str; 2] = ["any.use", "any.editor"];

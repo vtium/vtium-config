@@ -25,7 +25,7 @@ fn root() -> Root {
 #[test]
 fn every_case_reads_and_has_a_plan() {
     let cases = read_all(&cases_dir(), &repo()).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(cases.len(), 33, "the cases are 33 files today");
+    assert_eq!(cases.len(), 40, "the cases are 40 files today");
     let folders: std::collections::BTreeSet<&str> = cases
         .iter()
         .filter_map(|c| c.name.split('/').next())
@@ -115,7 +115,6 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
         [
             "Click \"Looks\"",
             "Choose \"New\"",
-            "Erase",
             "Type \"big\"",
             "Enter",
             "Choose \"mono\" For \"Font set\"",
@@ -139,14 +138,14 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             .collect()
     };
     assert_eq!(
-        after(11),
+        after(10),
         [
             "exited 0",
             "installed head console font-name mono",
             "installed head console font-size 24"
         ]
     );
-    assert_eq!(after(12), ["console draws mono", "console cell 16x32"]);
+    assert_eq!(after(11), ["console draws mono", "console cell 16x32"]);
 }
 
 /// Every case reads in three parts, each under its heading: Given, then
@@ -166,7 +165,7 @@ fn every_case_reads_in_three_parts() {
             files.push(file.expect("a case").path());
         }
     }
-    assert_eq!(files.len(), 33, "the cases are 33 files today");
+    assert_eq!(files.len(), 40, "the cases are 40 files today");
     for path in &files {
         let text = std::fs::read_to_string(path).expect("the case");
         let headings: Vec<&str> = text

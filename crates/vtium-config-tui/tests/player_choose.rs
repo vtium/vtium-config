@@ -728,13 +728,13 @@ fn choose_for_fails_on_a_value_the_field_does_not_offer() {
             vtium_config_tui::player::words::no_such_choice("huge", "Font set")
         )
     );
-    // a field no line begins with
+    // a field no line begins with, from either end of the card
     let (first, _) = fails("Alt+L\nChoose \"big\"\nChoose \"8 pt\" For \"Height\"\n");
     assert_eq!(
         first,
         format!(
             "t.vtmacro:3: Choose \"8 pt\" For \"Height\": {}",
-            vtium_config_tui::player::words::no_line_begins("Height")
+            vtium_config_tui::player::words::nowhere_to_set("Height")
         )
     );
 }

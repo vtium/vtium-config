@@ -1,0 +1,285 @@
+//! The looks of a vtium.conf as the Looks tab lists them, and the copy of
+//! a look, which `c` on the Looks tab and `vtium-config look copy` make
+//! through the same code and say the same words of.
+//!
+//! The looks are vtium's three built-in looks, `default`, `vt-console`
+//! and `builtin`, then the `[look NAME]` sections of the configuration. A
+//! section with a built-in look's name adjusts that look, and is no look
+//! of its own.
+//!
+//! A copy is a look of the person's own with every key the look sets.
+//! A copy of a built-in look draws as the built-in look does: it names
+//! the built-in look's first font, `terminus` for `vt-console` and the
+//! built-in font for `builtin`, and a copy of `default` leaves its font
+//! set to vtium.conf, as `default` does. The copy's name is one that no
+//! look has, and vtium-config offers the first free one of `NAME-copy`,
+//! `NAME-copy-2` and on.
+//!
+//! References:
+//! - ADR-1403 D4: a look is a `[look NAME]` section, which a terminal names with `look =`.
+//! - ADR-1204 D16, "The names are protected": the built-in looks listed first, a section of their name adjusting them, and a copy of a built-in look as a look of the person's own.
+//! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every action has a command, and both run the same code.
+
+pub mod words;
+
+use vtium_settings::looks::{BuiltinLook, TextFont};
+
+use crate::document::{Change, ConfEdit, Edit, Made};
+
+/// One look: a built-in look, with the keys of the section that adjusts
+/// it where the configuration has one, or a look of the configuration.
+/// Each key is `None` where the look leaves the key to vtium.conf's top
+/// level, or for a built-in look to what vtium compiles in.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Look {
+    pub name: String,
+    /// The built-in look of this name, `None` for a look the person wrote.
+    pub builtin: Option<BuiltinLook>,
+    /// Whether the configuration has a `[look NAME]` section for the look:
+    /// for a built-in look, whether a section adjusts it.
+    pub section: bool,
+    pub font_set: Option<String>,
+    pub size: Option<String>,
+    pub palette: Option<String>,
+    pub vtlook: Option<String>,
+    /// The look's own `pointer-theme`: the SVG file or cursor theme folder
+    /// whose pictures its pointer takes.
+    pub pointer: Option<String>,
+    /// The look's own `min-cell`: the smallest character cell its font may
+    /// draw in, `any` where it is `None`.
+    pub min_cell: Option<String>,
+    /// Every key of the key table that the look's section sets, with its
+    /// value, in the order the file first sets each, the last value of a
+    /// key set twice; none for a built-in look that no section adjusts.
+    pub keys: Vec<(&'static str, String)>,
+}
+
+/// The looks of vtium.conf's text `text`: the built-in looks in their
+/// order, each with the keys of the section that adjusts it, then the
+/// configuration's other looks in the file's order. A text whose sections
+/// do not read has the built-in looks alone.
+pub fn looks(text: &str) -> Vec<Look> {
+    let written: Vec<Look> = vtium_settings::sections(text.as_bytes())
+        .map(|reading| reading.parsed.config.looks)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|l| {
+            let value = |key: &str| {
+                l.settings
+                    .iter()
+                    .rev()
+                    .find(|s| s.key.name == key)
+                    .map(|s| s.value.clone())
+            };
+            let mut keys: Vec<(&'static str, String)> = Vec::new();
+            for s in &l.settings {
+                match keys.iter_mut().find(|(k, _)| *k == s.key.name) {
+                    Some((_, v)) => v.clone_from(&s.value),
+                    None => keys.push((s.key.name, s.value.clone())),
+                }
+            }
+            Look {
+                builtin: BuiltinLook::named(&l.name),
+                section: true,
+                font_set: value("font-name"),
+                size: value("font-size"),
+                palette: value("palette"),
+                vtlook: l.vtlook.clone(),
+                pointer: value("pointer-theme"),
+                min_cell: value(vtium_settings::keys::MIN_CELL.name),
+                keys,
+                name: l.name,
+            }
+        })
+        .collect();
+    let built_in = BuiltinLook::ALL.into_iter().map(|b| {
+        written
+            .iter()
+            .find(|l| l.builtin == Some(b))
+            .cloned()
+            .unwrap_or_else(|| Look {
+                name: b.name().to_owned(),
+                builtin: Some(b),
+                ..Look::default()
+            })
+    });
+    let own: Vec<Look> = written
+        .iter()
+        .filter(|l| l.builtin.is_none())
+        .cloned()
+        .collect();
+    built_in.chain(own).collect()
+}
+
+/// The built-in look named `name`, `None` for a look the person wrote.
+pub fn builtin(name: &str) -> Option<BuiltinLook> {
+    BuiltinLook::named(name)
+}
+
+/// The look named `name` in `text`.
+pub fn look(text: &str, name: &str) -> Option<Look> {
+    looks(text).into_iter().find(|l| l.name == name)
+}
+
+/// The name a look names the text font `font` by as its font set: the
+/// catalog font set of the same name, or the built-in font's own name.
+pub fn font_name(font: TextFont) -> String {
+    match font {
+        TextFont::Builtin => vtium_font_helper::frit::RESERVED
+            .first()
+            .map_or_else(|| font.name().to_owned(), |n| (*n).to_owned()),
+        font => font.name().to_owned(),
+    }
+}
+
+/// The first font vtium compiles in for the built-in look `look`, as a
+/// look names it.
+pub fn first_font(look: BuiltinLook) -> Option<String> {
+    look.chain(false).first().map(|l| font_name(l.font))
+}
+
+/// The name vtium-config offers for a copy of the look `from`: the first
+/// of `from-copy`, `from-copy-2` and on that no look of `text` has.
+pub fn copy_name(text: &str, from: &str) -> String {
+    free(text, &crate::names::copy_of(from))
+}
+
+/// The first of `base`, `base-2` and on that no look of `text` has.
+pub fn free(text: &str, base: &str) -> String {
+    let taken: Vec<String> = looks(text).into_iter().map(|l| l.name).collect();
+    std::iter::once(base.to_owned())
+        .chain((2..).map(|n| format!("{base}-{n}")))
+        .find(|n| !taken.contains(n))
+        .unwrap_or_default()
+}
+
+/// Why a new look of `text` cannot take the name `name`, `None` where it
+/// can: a built-in look has the name, since a section of that name would
+/// adjust the built-in look, or a look of `text` has it.
+pub fn taken(text: &str, name: &str) -> Option<String> {
+    if builtin(name).is_some() {
+        return Some(words::name_is_built_in(name));
+    }
+    looks(text)
+        .iter()
+        .any(|l| l.name == name)
+        .then(|| words::look_taken(name))
+}
+
+/// The font set a copy of the built-in look `look` names: its first
+/// font's, which a look a person writes names as a font set, or none for
+/// `default`, which takes vtium.conf's.
+fn copied_font(look: BuiltinLook) -> Option<String> {
+    match look {
+        BuiltinLook::Default => None,
+        b => first_font(b),
+    }
+}
+
+/// The copy of the look `from` of `text` as the look `name`, with every
+/// key `from` sets, as one change; or why not: `text` has no look
+/// `from`, the name is one a look cannot take, or the copy does not go
+/// into `text`.
+pub fn copy(text: &str, from: &str, name: &str) -> Result<Made, String> {
+    let look = look(text, from).ok_or_else(|| words::no_such_look(from))?;
+    if let Some(why) = taken(text, name) {
+        return Err(why);
+    }
+    let mut keys = look.keys.clone();
+    let font = vtium_settings::keys::FONT_NAME.name;
+    if let (false, Some(first)) = (
+        keys.iter().any(|(k, _)| *k == font),
+        look.builtin.and_then(copied_font),
+    ) {
+        keys.push((font, first));
+    }
+    let edits = vec![ConfEdit::LookAdd {
+        name: name.to_owned(),
+        keys,
+        vtlook: look.vtlook.clone(),
+    }];
+    crate::document::conf::apply_all(text, &edits).map_err(|f| f.text().to_owned())?;
+    Ok(Made {
+        change: Change::new(words::look_copied(from, name), Edit::Conf(edits)),
+        said: words::copied(from, name),
+    })
+}
+
+#[cfg(test)]
+#[expect(
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "a test fails by panicking"
+)]
+mod tests {
+    use super::*;
+
+    const TEXT: &str = "version = 1\nfont-name = vtium-builtin\n[look big]\nfont-name = mono\nfont-size = 24\npalette = nord\n";
+
+    #[test]
+    fn a_copy_takes_every_key_the_look_sets() {
+        let made = copy(TEXT, "big", "large").unwrap();
+        let Edit::Conf(edits) = &made.change.edit else {
+            panic!("{:?}", made.change.edit);
+        };
+        let text = crate::document::conf::apply_all(TEXT, edits).unwrap();
+        let large = look(&text, "large").unwrap();
+        assert_eq!(large.font_set.as_deref(), Some("mono"));
+        assert_eq!(large.size.as_deref(), Some("24"));
+        assert_eq!(large.palette.as_deref(), Some("nord"));
+        assert_eq!(made.said, words::copied("big", "large"));
+    }
+
+    #[test]
+    fn a_copy_takes_the_keys_beyond_the_font_size_and_colors_too() {
+        let text = "version = 1\n[look big]\nfont-name = mono\ncell = 8x16\nfont-engine = psf\nsmooth-scroll = on\nlogin-image = /a.png\nvtlook = soft\n";
+        let made = copy(text, "big", "large").unwrap();
+        let Edit::Conf(edits) = &made.change.edit else {
+            panic!("{:?}", made.change.edit);
+        };
+        let after = crate::document::conf::apply_all(text, edits).unwrap();
+        let large = look(&after, "large").unwrap();
+        let mut keys = large.keys.clone();
+        let mut want = look(text, "big").unwrap().keys;
+        keys.sort_unstable();
+        want.sort_unstable();
+        assert_eq!(keys, want);
+        assert_eq!(large.vtlook.as_deref(), Some("soft"));
+        for key in ["cell", "font-engine", "smooth-scroll", "login-image"] {
+            assert!(large.keys.iter().any(|(k, _)| *k == key), "{key}: {after}");
+        }
+    }
+
+    #[test]
+    fn a_copy_of_a_built_in_look_names_its_first_font() {
+        let made = copy(TEXT, "vt-console", "mine").unwrap();
+        assert!(matches!(&made.change.edit, Edit::Conf(e)
+            if matches!(e.first(), Some(ConfEdit::LookAdd { keys, .. }) if keys == &[("font-name", "terminus".to_owned())])));
+        let made = copy(TEXT, "default", "plain").unwrap();
+        assert!(matches!(&made.change.edit, Edit::Conf(e)
+            if matches!(e.first(), Some(ConfEdit::LookAdd { keys, .. }) if keys.is_empty())));
+    }
+
+    #[test]
+    fn a_copy_refuses_a_name_another_look_has_or_a_built_in_look_s_name() {
+        assert_eq!(
+            copy(TEXT, "default", "big").unwrap_err(),
+            words::look_taken("big")
+        );
+        assert_eq!(
+            copy(TEXT, "big", "builtin").unwrap_err(),
+            words::name_is_built_in("builtin")
+        );
+        assert_eq!(
+            copy(TEXT, "huge", "x").unwrap_err(),
+            words::no_such_look("huge")
+        );
+    }
+
+    #[test]
+    fn the_name_offered_is_one_no_look_has() {
+        let text = format!("{TEXT}[look big-copy]\n");
+        assert_eq!(copy_name(&text, "big"), "big-copy-2");
+        assert_eq!(copy_name(TEXT, "big"), "big-copy");
+    }
+}

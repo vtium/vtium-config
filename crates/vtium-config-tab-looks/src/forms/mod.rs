@@ -1,5 +1,6 @@
 //! The forms and questions of the Looks tab's second half: `n` makes a
-//! look and `c` copies one ([`new_look`]), or `n` opens the form for a
+//! look ([`new_look`]) and `c` lets the person name its copy
+//! ([`set_name`]), or `n` opens the form for a
 //! new font set ([`new_frit`]), and `r` marks a font set for removal or
 //! asks before it deletes a look of the person's own ([`remove`]). Space on an active color scheme file or
 //! pointer theme that a look uses asks before it deactivates it
@@ -71,11 +72,11 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
     let out = match (action.row, tab.highlighted(shared)?) {
         ("n.view.looks", Item::Look(_)) => new_look::make(tab, shared),
         ("n.view.looks", Item::FontSet(_)) => {
-            tab.form = Some(new_frit::Form::default());
+            tab.form = Some(new_frit::Form::new(shared));
             Vec::new()
         }
         ("r.view.looks", Item::Look(name)) => remove::ask_delete(shared, &name, at),
-        (set_name::COPY, Item::Look(name)) => new_look::copy(tab, shared, &name),
+        (set_name::COPY, Item::Look(name)) => set_name::copy_look(tab, shared, &name),
         ("r.view.looks", Item::FontSet(name)) => remove::font_set(shared, &name),
         (row, Item::FontSet(name)) if set_name::ROWS.contains(&row) => {
             set_name::act(tab, shared, action, &name)?

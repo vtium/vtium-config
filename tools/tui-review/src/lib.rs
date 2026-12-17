@@ -76,7 +76,7 @@ pub fn play(play: &Play, shared: Shared, book: &mut Book) -> Result<Played, Stri
     options.debug = Some(Debug::create(play.out)?);
     options.out = Some(Box::new(std::io::stdout()));
     let mut player = Player::new(&parsed, options).map_err(|r| r.why)?;
-    let tabs = vtium_config::start::tabs(false, vtium_config::start::Start::Tabs);
+    let tabs = vtium_config::start::tabs(false, vtium_config::start::Start::Tabs, &shared);
     let mut headless;
     let mut vtium;
     let port: &mut dyn Port = match play.console {

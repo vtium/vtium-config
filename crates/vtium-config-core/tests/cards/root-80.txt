@@ -16,6 +16,8 @@ Your draft, the copy of vtium.conf that commands change:
 Display groups, rules and looks:
   rule           add, change, move or delete a rule
   display-group  add, change or delete a display group
+  route          add, change, remove or try a route
+  label          give a display or an input device a label
   look           add, change or delete a look
 Drafts and snapshots:
   draft          list, create, switch between, rename, or delete drafts
@@ -29,6 +31,9 @@ Fonts and resources:
   check          check a font set (NAME.vtfrit) or a vtium.conf
   new-frit       create a font set in your draft from the specified fonts
   remove-frit    remove a font set from your draft
+  copy-frit      copy a font set in your draft
+  rename-frit    rename a font set of your own in your draft
+  edit-frit      change the fonts of a font set of your own in your draft
   activate       activate a font, color scheme, color map, shader, or pointer
                  theme
   deactivate     deactivate a resource, so that vtium does not use it

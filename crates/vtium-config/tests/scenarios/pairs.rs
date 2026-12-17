@@ -185,16 +185,16 @@ const PAIRS: &[Pair] = &[
             Act("Enter"),
             Act("Type \"outline:{font}\""),
             Act("Enter"),
-            Shows("pairmono-regular-ttf, made from the text font"),
+            // the set has its default name from the moment the form opens
+            Shows("Name new-font-set"),
             Act("Click \"Add this font set\""),
             Act("Enter"),
             // the list marks the new set in a column of its own, on the
-            // set's own line, which cuts the name to the list's column,
-            // and the card beside it names the set whole
-            Shows("Font set pairmono-regular-ttf"),
-            Shows("pairmono-regu… new, not saved"),
+            // set's own line, and the card beside it names the set
+            Shows("Font set new-font-set"),
+            Shows("new-font-set new, not saved"),
         ],
-        words: &["new-frit", "outline:{font}"],
+        words: &["new-frit", "outline:{font}", "--name", "new-font-set"],
     },
     Pair {
         row: "r.view.looks",
@@ -224,6 +224,22 @@ const PAIRS: &[Pair] = &[
             ShowsWords(|_| vtium_config_tab_looks::forms::words::removal_marked("a-pair")),
         ],
         words: &["remove-frit", "a-pair"],
+    },
+    // Delete on the Flow tab removes the console's route, its display
+    // group and its rules, as route rm does
+    Pair {
+        row: "delete.view.flow",
+        command: "route.rm",
+        seed: &[],
+        tape: &[
+            Act("Alt+O"),
+            Act("Expect At flow"),
+            Act("Click \"console\""),
+            Act("Delete"),
+            Shows("Remove console?"),
+            Act("y"),
+        ],
+        words: &["route", "rm", "console"],
     },
     Pair {
         row: "ctrl-s.view",
@@ -522,8 +538,29 @@ const REFUSED: &[Pair] = &[Pair {
 const SAVE_OVER_DISK: &str = "Save installs what vtium-config shows over a file changed on disk, and no screen offers Update or Revert";
 
 /// The links whose key and command change nothing, each with the reason,
-/// so the store holds nothing to compare.
+/// so the store holds nothing to compare, and the links that this test
+/// cannot play, each with the reason and where they are checked instead.
 const APART: &[(&str, &str, &str)] = &[
+    (
+        "a.view.flow",
+        "route.add",
+        "the pairs' machine has no display or input device for PARTS to offer; route add's test in tests/flow.rs checks the command's change and words",
+    ),
+    (
+        "e.view.flow",
+        "route.set",
+        "the pairs' machine has no display or input device for PARTS to offer; heads-and-rules/change-the-parts-of-a-route runs the key and the command on one machine",
+    ),
+    (
+        "enter.layer.flow-detail",
+        "label",
+        "the pairs' machine has no display or input device to label; heads-and-rules/label-a-keyboard runs the key and the command on one machine",
+    ),
+    (
+        "p.view.flow",
+        "route.use",
+        "the live trial of a route runs on a console through sudo, which the pairs' machine lacks; heads-and-rules/try-a-route-before-adding-it runs the key and the command on the stand-in console",
+    ),
     ("u.layer.save-changed", "update", SAVE_OVER_DISK),
     ("r.layer.save-changed", "revert", SAVE_OVER_DISK),
     (

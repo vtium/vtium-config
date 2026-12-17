@@ -925,6 +925,10 @@ type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
 ///   reverted`. `revert` goes back and answers `ok`, and so does a
 ///   connection that closes. A trial with no key for 30 s goes back and
 ///   answers `error reverted`.
+/// - `preview`, the live trial of a route, takes the candidate as `trial`
+///   does and shows the same countdown, and answers once, at its end. `k`
+///   answers `ok`, and the console goes back. Any other key, `revert` and
+///   the end of the count answer `error reverted`.
 /// - `reload` answers `ok`, and `revert` with no trial `error no-trial`.
 /// - The console reloads the candidate once its countdown shows, the
 ///   installed vtium.conf again once a trial goes back, and the installed
@@ -1092,9 +1096,10 @@ fn serve(
             say("ok");
         }
         "revert" => say("error no-trial"),
-        "trial" => {
+        kind @ ("trial" | "preview") => {
+            let preview = kind == "preview";
             if !staged.join(CONF_STAGED).is_file() {
-                log("trial: no candidate staged".to_owned());
+                log(format!("{kind}: no candidate staged"));
                 say("error no-candidate");
                 return;
             }
@@ -1102,12 +1107,16 @@ fn serve(
                 let mut t = lock.lock().expect("the trial");
                 t.shown = true;
                 t.key = None;
-                t.log
-                    .push("trial: the countdown of the new configuration shows".to_owned());
+                t.log.push(format!(
+                    "{kind}: the countdown of the new configuration shows"
+                ));
             }
-            // the candidate runs while its countdown shows
+            // the candidate runs while its countdown shows, and a preview
+            // answers once, at its end
             (files.reload)(&staged.join(CONF_STAGED));
-            say("ok");
+            if !preview {
+                say("ok");
+            }
             let start = now();
             let (kept, ended) = loop {
                 let key = {
@@ -1116,6 +1125,14 @@ fn serve(
                     t.key.take()
                 };
                 if let Some(key) = key {
+                    if preview && (key == "k" || key == "K") {
+                        // a preview always goes back
+                        say("ok");
+                        break (
+                            false,
+                            format!("{key} answered the preview, which went back"),
+                        );
+                    }
                     if key == "k" || key == "K" {
                         say("kept");
                         let after = heard(conn, stop);
@@ -1144,7 +1161,7 @@ fn serve(
                     }
                     Ok(_) => match heard(conn, stop).as_deref() {
                         Some("revert") => {
-                            say("ok");
+                            say(if preview { "error reverted" } else { "ok" });
                             break (false, "revert went back".to_owned());
                         }
                         other => {
@@ -1168,7 +1185,7 @@ fn serve(
             let mut t = lock.lock().expect("the trial");
             t.shown = false;
             t.key = None;
-            t.log.push(format!("trial: {ended}"));
+            t.log.push(format!("{kind}: {ended}"));
         }
         other => {
             log(format!(
@@ -1177,6 +1194,33 @@ fn serve(
             say("error unknown-request");
         }
     }
+}
+
+/// The words of `command` as the person's shell splits them: at blanks,
+/// apart from those inside double or single quotes, which go. So a case's
+/// command names a part such as `"Left keyboard"` as the person types it,
+/// and tier 3's runner, which hands the command to bash, reads it the same.
+fn shell_words(command: &str) -> Result<Vec<String>, String> {
+    let mut words = Vec::new();
+    let mut word: Option<String> = None;
+    let mut quote = None;
+    for c in command.chars() {
+        match (quote, c) {
+            (Some(q), c) if c == q => quote = None,
+            (Some(_), c) => word.get_or_insert_with(String::new).push(c),
+            (None, '"' | '\'') => {
+                quote = Some(c);
+                word.get_or_insert_with(String::new);
+            }
+            (None, c) if c.is_whitespace() => words.extend(word.take()),
+            (None, c) => word.get_or_insert_with(String::new).push(c),
+        }
+    }
+    if quote.is_some() {
+        return Err(format!("`{command}` leaves a quote open"));
+    }
+    words.extend(word);
+    Ok(words)
 }
 
 /// The candidate's vtium.conf in the VT's `trial/` folder.
@@ -1270,11 +1314,13 @@ impl Run<'_> {
                         "the command `{command}` comes while vtium-config still runs; a case quits it first"
                     ));
                 }
-                let mut words = command.split_whitespace();
-                if words.next() != Some("vtium-config") {
+                let words = shell_words(command)?;
+                let Some(("vtium-config", words)) =
+                    words.split_first().map(|(w, rest)| (w.as_str(), rest))
+                else {
                     return Err(format!("`{command}` is not a command of vtium-config"));
-                }
-                let words: Vec<&str> = words.collect();
+                };
+                let words: Vec<&str> = words.iter().map(String::as_str).collect();
                 let out = self
                     .m
                     .binary(&words)
@@ -1338,7 +1384,8 @@ impl Run<'_> {
             }
             Action::Command(command) => {
                 self.leave();
-                let words: Vec<&str> = command.split_whitespace().skip(1).collect();
+                let words = shell_words(command)?;
+                let words: Vec<&str> = words.iter().skip(1).map(String::as_str).collect();
                 let child = self
                     .m
                     .binary(&words)

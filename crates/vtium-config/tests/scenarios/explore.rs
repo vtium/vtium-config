@@ -48,6 +48,7 @@ pub const ALPHABET: &[(&str, Press)] = &[
     ("Ctrl-U", Press::Key(Key::ctrl('u'))),
     ("Ctrl-F", Press::Key(Key::ctrl('f'))),
     ("Ctrl-S", Press::Key(Key::ctrl('s'))),
+    ("Ctrl-R", Press::Key(Key::ctrl('r'))),
     ("Ctrl-Z", Press::Key(Key::ctrl('z'))),
     ("Ctrl-Y", Press::Key(Key::ctrl('y'))),
     ("Alt-F", Press::Key(Key::alt('f'))),

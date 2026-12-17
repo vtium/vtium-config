@@ -1236,6 +1236,11 @@ pub fn draft_under(dir: impl Display, e: impl Display) -> String {
     format!("the draft under {dir}: {e}")
 }
 
+/// The name a new font set has from the moment New makes it, in the
+/// Looks tab or with `new-frit` without `--name`, and the base of the
+/// next free name after it.
+pub const NEW_FONT_SET_NAME: &str = "new-font-set";
+
 /// What the Fonts tab's facts and detail say of a proportional font, and
 /// the form for a font set when one fills its text role: the console
 /// draws such a font in its grid, so the text looks uneven.

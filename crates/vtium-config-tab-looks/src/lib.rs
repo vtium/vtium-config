@@ -68,13 +68,14 @@ use std::cell::{Cell, RefCell};
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::Fix;
+use vtium_config_core::names::Typed;
 use vtium_config_core::preview::{Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::Choices as _;
-use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
 
 use card::Line;
 use list::Item;
@@ -103,8 +104,8 @@ const NODE_SEARCH: &str = "any.search.list";
 pub enum CardOpen {
     /// Nothing: Up and Down move between the lines and the fonts.
     Nothing,
-    /// The look's name, being typed.
-    Typing(String),
+    /// The look's name, being typed, which opens on the name offered.
+    Typing(Typed),
     /// The look's smallest character cell, its `min-cell`, being typed.
     Cell(String),
     /// A line's choices, in the list box under the line.
@@ -251,10 +252,11 @@ impl Looks {
         self.form.as_ref()
     }
 
-    /// Opens the new font set's form, empty, as `n` on a font set does:
-    /// `vtium config new-frit` with nothing after it opens the TUI here.
-    pub fn open_new_frit(&mut self) {
-        self.form = Some(forms::new_frit::Form::default());
+    /// Opens the new font set's form, with no font and its default name,
+    /// as `n` on a font set does: `vtium config new-frit` with nothing
+    /// after it opens the TUI here.
+    pub fn open_new_frit(&mut self, shared: &Shared) {
+        self.form = Some(forms::new_frit::Form::new(shared));
     }
 
     /// A font set's name being typed, if it is.
@@ -433,17 +435,22 @@ impl Tab<Shared, Action, Command> for Looks {
         }
     }
 
+    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        self.act(shared, action).commands
+    }
+
     /// Find's Enter goes to its item before anything open sees it; then a
     /// form or a question acts where it owns the action, and the list's
-    /// own keys act on the rest.
-    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+    /// own keys act on the rest, the only ones that act on a line of the
+    /// list.
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
         self.start(shared);
         let out = if let Some(at) = act::found(&action) {
             act::go_to(self, shared, at);
-            Vec::new()
+            Acted::elsewhere(Vec::new())
         } else {
             match forms::update(self, shared, &action) {
-                Some(out) => out,
+                Some(out) => Acted::elsewhere(out),
                 None => act::update(self, shared, action),
             }
         };

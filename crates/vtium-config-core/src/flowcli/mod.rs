@@ -1,6 +1,7 @@
 //! The flow's commands (ADR-1403 D8): `flow`, `diff`, `install`,
-//! `set`, `get`, `revert`, `new`, `rule`, `display-group`, `look`, `draft`,
-//! `history`, `restore`, `library` and `edit`. Each that changes the
+//! `set`, `get`, `revert`, `new`, `rule`, `display-group`, `route`,
+//! `label`, `look`, `draft`, `history`, `restore`, `library`, `edit`,
+//! `copy-frit`, `rename-frit` and `edit-frit`. Each that changes the
 //! configuration reads the draft and the devices afresh, makes its change
 //! through [`crate::ops`], writes the draft whatever the check says, and
 //! prints what `vtium check-config` finds in it; `--dry-run` prints the
@@ -29,6 +30,7 @@ use crate::flowmodel::{self, Present};
 use crate::ops::{self, RuleChange, To};
 use crate::outcome::Fail;
 use crate::places::Paths;
+use crate::route;
 use crate::store::{Store, valid_name};
 
 /// Where the devices present are read: sysfs and udev's database, and
@@ -44,6 +46,9 @@ pub struct Devices {
 struct Args {
     words: Vec<String>,
     options: BTreeMap<String, Option<String>>,
+    /// Every value of each valued option, in the order given, for an
+    /// option that may come more than once, such as `--display`.
+    all: BTreeMap<String, Vec<String>>,
 }
 
 impl Args {
@@ -51,6 +56,7 @@ impl Args {
         let mut out = Args {
             words: Vec::new(),
             options: BTreeMap::new(),
+            all: BTreeMap::new(),
         };
         let mut it = words.iter();
         while let Some(w) = it.next() {
@@ -59,6 +65,7 @@ impl Args {
                     .next()
                     .ok_or_else(|| Fail::Usage(words::needs_a_value(w)))?;
                 out.options.insert(w.clone(), Some(v.clone()));
+                out.all.entry(w.clone()).or_default().push(v.clone());
             } else if switches.contains(&w.as_str()) {
                 out.options.insert(w.clone(), None);
             } else if w.starts_with("--") {
@@ -77,6 +84,11 @@ impl Args {
     fn value(&self, name: &str) -> Option<&str> {
         self.options.get(name).and_then(|v| v.as_deref())
     }
+
+    /// Every value given to the option `name`, in order.
+    fn values(&self, name: &str) -> &[String] {
+        self.all.get(name).map_or(&[], Vec::as_slice)
+    }
 }
 
 /// A rule's number as a command takes it.
@@ -86,6 +98,24 @@ fn number(word: &str) -> Result<usize, Fail> {
         .filter(|n| *n > 0)
         .ok_or_else(|| Fail::Usage(words::not_a_rule_number(word)))
 }
+
+/// `edit-frit`'s option for each role of a font set, in the order of
+/// the font set form's rows: the text font and its styled faces, the
+/// scripts, the symbols and icons, the emoji and the fallback.
+const EDIT_FRIT_ROLES: [(&str, crate::fontset::roles::Place); 8] = {
+    use crate::fontset::SetRole;
+    use crate::fontset::roles::{Place, Style};
+    [
+        ("--text", Place::Role(SetRole::Text)),
+        ("--bold", Place::Styled(Style::Bold)),
+        ("--italic", Place::Styled(Style::Italic)),
+        ("--bold-italic", Place::Styled(Style::BoldItalic)),
+        ("--script", Place::Role(SetRole::Scripts)),
+        ("--symbols", Place::Role(SetRole::Symbols)),
+        ("--emoji", Place::Role(SetRole::Emoji)),
+        ("--fallback", Place::Role(SetRole::Fallback)),
+    ]
+};
 
 /// The options every command that changes the configuration takes.
 const CHANGE: [&str; 2] = ["--dry-run", "--install"];
@@ -236,12 +266,15 @@ impl Command<'_, '_> {
             "revert" | "new" => self.reset(command, words),
             "rule" => self.rule(words),
             DISPLAY_GROUP => self.head(words),
+            "route" => self.route(words),
+            "label" => self.label(words),
             "look" => self.look(words),
             "draft" => self.draft(words),
             "history" => self.history(words),
             "restore" => self.restore(words),
             "library" => self.library(words),
             "edit" => self.edit(words),
+            "copy-frit" | "rename-frit" | "edit-frit" => self.frit(command, words),
             other => Err(Fail::Usage(crate::help::words::not_a_command(
                 other,
                 crate::complete::NAMES[0],
@@ -764,7 +797,232 @@ impl Command<'_, '_> {
         }
     }
 
-    /// `look add`, `look set` and `look rm`.
+    /// The draft's flow, read with the devices present, and its routes.
+    fn routes(&self, text: &str) -> (crate::flow::Flow, route::paths::Doc) {
+        let flow = flowmodel::build(text, &self.present(), None);
+        let doc = route::paths::read(&flow);
+        (flow, doc)
+    }
+
+    /// `route add`, `route set`, `route rm` and `route use`: each makes
+    /// its change through [`crate::route`], the code the Flow tab's `a`,
+    /// `e`, Delete and `p` run, and says what the Flow tab says.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9
+    ///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): every
+    ///   action has a command, and both run the same code.
+    fn route(&mut self, words: &[String]) -> Result<(), Fail> {
+        const PARTS: [&str; 4] = ["--display", "--input", "--name", "--look"];
+        let (sub, rest) = words
+            .split_first()
+            .ok_or_else(|| Fail::Usage(words::ROUTE_TAKES.to_owned()))?;
+        let (name, text) = self.session.current()?;
+        let (flow, doc) = self.routes(&text);
+        match sub.as_str() {
+            sub @ ("add" | "use") => {
+                let changes: &[&str] = if sub == "add" { &CHANGE } else { &[] };
+                let args = Args::parse(rest, changes, &PARTS)?;
+                if !args.words.is_empty() {
+                    return Err(Fail::Usage(words::route_parts_take(sub)));
+                }
+                let new = route::paths::Path {
+                    name: args.value("--name").map(str::to_owned),
+                    look: args.value("--look").map(str::to_owned),
+                    ..route::paths::Path::default()
+                };
+                let new = route::pick(
+                    &flow,
+                    &doc,
+                    new,
+                    args.values("--display"),
+                    args.values("--input"),
+                )
+                .map_err(Fail::Usage)?;
+                let added = route::add(&flow, &doc, &new, None).map_err(Fail::Check)?;
+                if sub == "use" {
+                    return self.route_use(&name, &text, (&doc, &new), &added);
+                }
+                self.route_write(&args, &name, &text, &added.edits, &added.said)
+            }
+            "set" => {
+                let args = Args::parse(rest, &CHANGE, &PARTS)?;
+                let [group] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::ROUTE_SET_TAKES.to_owned()));
+                };
+                if PARTS.iter().all(|o| !args.has(o)) {
+                    return Err(Fail::Usage(words::ROUTE_SET_NEEDS.to_owned()));
+                }
+                let revising = route::plan::Revising::Path(group.clone());
+                let (rest, mut new) = route::plan::revise(&doc, &revising)
+                    .ok_or_else(|| Fail::Usage(route::words::no_route(group)))?;
+                // the parts an option names take the place of the route's
+                // parts of that kind, and the others stay
+                if args.has("--display") {
+                    new.displays.clear();
+                }
+                if args.has("--input") {
+                    new.inputs.clear();
+                }
+                if let Some(n) = args.value("--name") {
+                    new.name = Some(n.to_owned());
+                }
+                if let Some(l) = args.value("--look") {
+                    new.look = Some(l.to_owned());
+                }
+                let new = route::pick(
+                    &flow,
+                    &rest,
+                    new,
+                    args.values("--display"),
+                    args.values("--input"),
+                )
+                .map_err(Fail::Usage)?;
+                let added = route::add(&flow, &rest, &new, Some(&revising)).map_err(Fail::Check)?;
+                self.route_write(&args, &name, &text, &added.edits, &added.said)
+            }
+            "rm" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [group] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::ROUTE_RM_TAKES.to_owned()));
+                };
+                let removal = route::remove(&flow, &doc, group)
+                    .ok_or_else(|| Fail::Usage(route::words::no_route(group)))?;
+                let said = route::words::path_removed(group, &removal.lost);
+                self.route_write(&args, &name, &text, &removal.edits, &said)
+            }
+            other => Err(Fail::Usage(words::route_not(other))),
+        }
+    }
+
+    /// Writes the draft `name`, which was `text`, with `edits` made, as
+    /// every changing command writes it, and says `said` first, the
+    /// Flow tab's sentence for the change, unless the command only shows
+    /// the change.
+    fn route_write(
+        &mut self,
+        args: &Args,
+        name: &str,
+        text: &str,
+        edits: &[crate::document::ConfEdit],
+        said: &str,
+    ) -> Result<(), Fail> {
+        let new = crate::document::conf::apply_all(text, edits)
+            .map_err(|f| Fail::Check(f.text().to_owned()))?;
+        if !args.has("--dry-run") {
+            self.say(said);
+        }
+        self.write(
+            name,
+            text,
+            &new,
+            args.has("--dry-run"),
+            args.has("--install"),
+        )
+    }
+
+    /// `route use`: asks root, through sudo, to try the draft `name`, which
+    /// is `text`, with the route `added` on the running vtium, as `p` on
+    /// the Flow tab asks, and shows each line `apply` prints. `tried` is
+    /// the draft's routes before the trial and the route `new` that
+    /// `added` adds. When `k` keeps the route on the console, reads the
+    /// draft again, since the person may have changed it while the trial
+    /// ran, and writes it with the route added, as `route add` writes it
+    /// ([`route::add_after_trial`]). Where the route's own sections
+    /// changed meanwhile, says so, writes nothing and exits 1. A route the
+    /// draft holds already is not tried, and a trial that ends without
+    /// `k` writes nothing and exits 1.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 4: a route reaches other
+    ///   display groups, so its trial goes through sudo.
+    /// - The UI spec's rules on every screen, rule 5: the client makes the
+    ///   change, and vtium's preview always goes back (ADR-1401 D12).
+    fn route_use(
+        &mut self,
+        name: &str,
+        text: &str,
+        (before, new): (&route::paths::Doc, &route::paths::Path),
+        added: &route::Addition,
+    ) -> Result<(), Fail> {
+        if added.added.is_none() {
+            return Err(Fail::Check(added.said.clone()));
+        }
+        let tried = crate::document::conf::apply_all(text, &added.edits)
+            .map_err(|f| Fail::Check(f.text().to_owned()))?;
+        let program = crate::places::this_program()
+            .unwrap_or_else(|| std::path::PathBuf::from(crate::complete::NAMES[0]));
+        let ask = crate::apply::preview::ask(self.session, name, &tried, &program)
+            .map_err(Fail::Check)?;
+        let ran = live::installing(self.out, |run, out| {
+            let ran = run(&ask.argv);
+            if let Ok((_, said)) = &ran {
+                let _ = write!(out, "{said}");
+            }
+            ran
+        });
+        let said = ran
+            .map_err(|e| Fail::Privilege(format!("{} {e}", route::words::TRIAL_NOT_RUN)))?
+            .1;
+        match crate::apply::preview::Previewed::read(&said) {
+            Some(end) if end.kept() => {
+                // the draft as it is now, with what the person changed
+                // while the trial ran
+                let now = self.session.store.read_draft(name)?.unwrap_or_default();
+                let (flow, doc) = self.routes(&now);
+                let again =
+                    route::add_after_trial(before, &flow, &doc, new, added).map_err(Fail::Check)?;
+                let kept = crate::document::conf::apply_all(&now, &again.edits)
+                    .map_err(|f| Fail::Check(f.text().to_owned()))?;
+                self.say(route::words::TRIAL_KEPT);
+                self.write(name, &now, &kept, false, false)
+            }
+            // apply printed how the trial ended above
+            Some(_) => Err(Fail::Check(route::words::TRIAL_NOT_KEPT.to_owned())),
+            None => Err(Fail::Privilege(format!(
+                "{} {}",
+                route::words::TRIAL_NOT_RUN,
+                said.trim_end()
+            ))),
+        }
+    }
+
+    /// `label [--display | --input] PART LABEL`: gives the part a label,
+    /// or takes its label away when LABEL is empty, through the code that
+    /// Enter on a part's Label on the Flow tab runs.
+    fn label(&mut self, words: &[String]) -> Result<(), Fail> {
+        let args = Args::parse(
+            words,
+            &[&CHANGE[..], &["--display", "--input"]].concat(),
+            &[],
+        )?;
+        let [part, label] = args.words.as_slice() else {
+            return Err(Fail::Usage(words::LABEL_TAKES.to_owned()));
+        };
+        let kinds: &[crate::flow::Kind] = match (args.has("--display"), args.has("--input")) {
+            (true, true) => return Err(Fail::Usage(words::LABEL_ONE_KIND.to_owned())),
+            (true, false) => &[crate::flow::Kind::Display],
+            (false, true) => &[crate::flow::Kind::Input],
+            (false, false) => &[crate::flow::Kind::Display, crate::flow::Kind::Input],
+        };
+        let (name, text) = self.session.current()?;
+        let (flow, doc) = self.routes(&text);
+        let found: Vec<(crate::flow::Kind, String)> = kinds
+            .iter()
+            .filter_map(|k| route::find(&flow, &doc, *k, part).map(|sel| (*k, sel)))
+            .collect();
+        let (kind, sel) = match found.as_slice() {
+            [one] => one.clone(),
+            [] => return Err(Fail::Usage(route::words::no_part(part))),
+            _ => return Err(Fail::Usage(route::words::part_twice(part))),
+        };
+        let (edits, said) = route::label(&flow, &doc, kind, &sel, label).map_err(Fail::Usage)?;
+        self.route_write(&args, &name, &text, &edits, &said)
+    }
+
+    /// `look add`, `look set`, `look copy` and `look rm`. `look copy`
+    /// makes the copy through [`crate::look::copy`], the code `c` on the
+    /// Looks tab runs.
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -808,6 +1066,15 @@ impl Command<'_, '_> {
                     }
                 })
             }
+            "copy" => {
+                let args = Args::parse(rest, &CHANGE, &[])?;
+                let [from, name] = args.words.as_slice() else {
+                    return Err(Fail::Usage(words::LOOK_COPY_TAKES.to_owned()));
+                };
+                self.document_change(&args, |document, _| {
+                    crate::look::copy(document.text(), from, name).map(Some)
+                })
+            }
             "rm" => {
                 let args = Args::parse(rest, &[&CHANGE[..], &["--force"]].concat(), &[])?;
                 let [name] = args.words.as_slice() else {
@@ -818,6 +1085,234 @@ impl Command<'_, '_> {
             }
             other => Err(Fail::Usage(words::look_not(other))),
         }
+    }
+
+    /// `copy-frit NAME NEW`, `rename-frit NAME NEW` and `edit-frit NAME
+    /// [--text FONT] [--bold FONT] [--italic FONT] [--bold-italic FONT]
+    /// [--script FONT]... [--symbols FONT] [--emoji FONT] [--fallback FONT]
+    /// [--cell WxH] [--size POINTS]`: each makes its change through
+    /// [`crate::fontset::change`], the code the Looks tab's `c`, F2 and
+    /// the font set form's last row run, and says what the Looks tab
+    /// says. `edit-frit` changes the font of each role it names and the
+    /// set's cell and size, and keeps every other line of the set as it
+    /// is ([`crate::fontset::roles`]). Each font is an active one, as the
+    /// form offers only active fonts, and an empty FONT leaves its role
+    /// empty. An edit that changes nothing says the set is unchanged, as
+    /// the form does, and writes nothing.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9
+    ///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): every
+    ///   action has a command, and both run the same code.
+    fn frit(&mut self, command: &str, words: &[String]) -> Result<(), Fail> {
+        if command == "edit-frit" {
+            return self.edit_frit(words);
+        }
+        let args = Args::parse(words, &[], &[])?;
+        let [from, to] = args.words.as_slice() else {
+            return Err(Fail::Usage(
+                if command == "copy-frit" {
+                    words::COPY_FRIT_TAKES
+                } else {
+                    words::RENAME_FRIT_TAKES
+                }
+                .to_owned(),
+            ));
+        };
+        self.document_change(&args, |document, frits| {
+            let sets = crate::fontset::change::Sets::new(document, frits);
+            if command == "copy-frit" {
+                sets.copy(from, to).map(Some)
+            } else {
+                sets.rename(from, to)
+            }
+        })
+    }
+
+    /// `edit-frit NAME` with an option for each role it changes; see
+    /// `frit`. The fonts the draft makes active are read from the
+    /// font folders, and the font helper describes them and the files the
+    /// set names, so a family finds its file and each of the set's
+    /// sources its role, as the form finds them.
+    fn edit_frit(&mut self, words: &[String]) -> Result<(), Fail> {
+        use crate::fontset::roles::{self, Place, RoleFonts};
+        let valued: Vec<&str> = EDIT_FRIT_ROLES
+            .iter()
+            .map(|(o, _)| *o)
+            .chain(["--cell", "--size"])
+            .collect();
+        let args = Args::parse(words, &[], &valued)?;
+        let [name] = args.words.as_slice() else {
+            return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
+        };
+        let named: Vec<(Place, Vec<&str>)> = EDIT_FRIT_ROLES
+            .iter()
+            .filter(|(option, _)| args.has(option))
+            .map(|(option, place)| {
+                let given: Vec<&str> = match place {
+                    Place::Role(crate::fontset::SetRole::Scripts) => {
+                        args.values(option).iter().map(String::as_str).collect()
+                    }
+                    _ => args.value(option).into_iter().collect(),
+                };
+                (
+                    *place,
+                    given.into_iter().filter(|f| !f.is_empty()).collect(),
+                )
+            })
+            .collect();
+        let lines: Vec<(&'static str, String)> = [("cell", "--cell"), ("size", "--size")]
+            .into_iter()
+            .filter_map(|(key, option)| Some((key, args.value(option)?.to_owned())))
+            .collect();
+        if named.is_empty() && lines.is_empty() {
+            return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
+        }
+        let text = Place::Role(crate::fontset::SetRole::Text);
+        if named.iter().any(|(p, f)| *p == text && f.is_empty()) {
+            return Err(Fail::Usage(crate::fontset::words::NEEDS_TEXT.to_owned()));
+        }
+        let document = crate::document::OnDisk::open(self.session)?;
+        let fonts = self.described_fonts(&document, name);
+        let active = crate::fontset::active_fonts(&fonts, &document.content().active);
+        let mut role_fonts = RoleFonts {
+            roles: Vec::new(),
+            lines,
+        };
+        for (place, given) in named {
+            let spellings = given
+                .into_iter()
+                .map(|f| roles::spelling(f, place, &active, &fonts.built_in))
+                .collect::<Result<Vec<String>, String>>()
+                .map_err(Fail::Usage)?;
+            role_fonts.roles.push((place, spellings));
+        }
+        let unchanged = crate::fontset::words::unchanged(name);
+        self.change_on(&args, document, Some(unchanged), |document, frits| {
+            crate::fontset::change::Sets::new(document, frits).edit_roles(
+                name,
+                &role_fonts,
+                |spelling| crate::fontset::face_of(&fonts, spelling),
+            )
+        })
+    }
+
+    /// The font files the font folders hold, with the faces the font helper
+    /// described for the files that `document`'s draft makes active and
+    /// for those the font set `set` names by their paths. A file the font
+    /// helper gives no answer for has no face.
+    fn described_fonts(
+        &self,
+        document: &crate::document::Document,
+        set: &str,
+    ) -> crate::found::Fonts {
+        let paths = self.session.paths;
+        let targets = paths.targets();
+        let places = crate::found::Places::system(
+            Some(document.text()),
+            crate::batch::rule_user(&targets, &paths.sudo),
+            &targets,
+        );
+        let mut fonts = crate::found::font_files(&places);
+        let named: Vec<PathBuf> =
+            crate::fontset::change::Sets::new(document, paths.frits.as_deref().ok())
+                .text(set)
+                .and_then(|b| std::str::from_utf8(b).ok())
+                .map(|text| {
+                    crate::fontset::parts(text)
+                        .blocks
+                        .into_iter()
+                        .filter_map(|b| match b {
+                            crate::fontset::Block::Source { spelling, .. } => {
+                                let (kind, path) = spelling.split_once(':')?;
+                                matches!(kind, "file" | "bdf" | "hex" | "outline")
+                                    .then(|| PathBuf::from(path))
+                            }
+                            crate::fontset::Block::Layer(_) => None,
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+        let mut ask: Vec<PathBuf> =
+            crate::fontset::active_fonts(&fonts, &document.content().active)
+                .into_iter()
+                .map(|(p, _, _)| p.to_path_buf())
+                .collect();
+        for path in named {
+            if !ask.contains(&path) && fonts.file(&path).is_some() {
+                ask.push(path);
+            }
+        }
+        if !ask.is_empty() {
+            let answers = crate::discover::describe(&paths.helper, &ask);
+            fonts.describe(
+                ask.into_iter()
+                    .zip(answers)
+                    .filter(|(_, d)| !matches!(d, crate::discover::Described::Unknown(_)))
+                    .collect(),
+            );
+        }
+        fonts
+    }
+
+    /// Makes the change `make` gives on the current draft, opened as the
+    /// TUI opens it, through the one change function that writes the
+    /// draft for the TUI, so the command and the TUI write the same
+    /// draft. Says the sentence `make` gives with the change, then what
+    /// the check finds, as every changing command does. With `--dry-run`
+    /// it prints the difference to vtium.conf and the check's verdict and
+    /// writes nothing; with `--install` it installs the draft. A change
+    /// `make` refuses exits 1 with its reason, and one that changes
+    /// nothing says that the draft is unchanged.
+    fn document_change(
+        &mut self,
+        args: &Args,
+        make: impl FnOnce(
+            &crate::document::Document,
+            Option<&Path>,
+        ) -> Result<Option<crate::document::Made>, String>,
+    ) -> Result<(), Fail> {
+        let document = crate::document::OnDisk::open(self.session)?;
+        self.change_on(args, document, None, make)
+    }
+
+    /// What `document_change` does, on `document`, the current draft opened
+    /// as the TUI opens it. Where `make` gives no change, it says
+    /// `unchanged` where one is given, else that the draft is unchanged.
+    fn change_on(
+        &mut self,
+        args: &Args,
+        document: crate::document::Document,
+        unchanged: Option<String>,
+        make: impl FnOnce(
+            &crate::document::Document,
+            Option<&Path>,
+        ) -> Result<Option<crate::document::Made>, String>,
+    ) -> Result<(), Fail> {
+        use crate::document::{Documents, Done, OnDisk};
+        let session = self.session;
+        let name = document.name().to_owned();
+        let old = document.text().to_owned();
+        let frits = session.paths.frits.as_deref().ok();
+        let Some(made) = make(&document, frits).map_err(Fail::Check)? else {
+            self.say(&unchanged.unwrap_or_else(|| words::unchanged(&name)));
+            return Ok(());
+        };
+        if args.has("--dry-run") {
+            let after = document
+                .content()
+                .edited(&made.change.edit, document.installed())
+                .map_err(Fail::Check)?;
+            return self.write(&name, &old, &after.text, true, false);
+        }
+        let desk = OnDisk::new(session.store.clone(), session.installed_path());
+        let mut documents = Documents::new(document, Box::new(desk));
+        match documents.change(made.change).map_err(Fail::Check)? {
+            Done::Same => self.say(&words::unchanged(&name)),
+            Done::Made => self.say(&made.said),
+        }
+        let new = documents.document().text().to_owned();
+        self.after_write(&name, &new, args.has("--install"))
     }
 
     /// Refuses the `--frit` of `args` for the look `look` where it names no

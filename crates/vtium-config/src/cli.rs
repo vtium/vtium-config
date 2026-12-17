@@ -771,6 +771,27 @@ mod tests {
             "display-group.active",
         ),
         (
+            "route add [--display NAME]... [--input NAME]... [--name NAME] [--look L]",
+            "route add --display HDMI-A-1 --input kbd --name side --look L",
+            "route.add",
+        ),
+        (
+            "route set NAME [--display NAME]... [--input NAME]... [--name NEW] [--look L]",
+            "route set side --display DP-1",
+            "route.set",
+        ),
+        ("route rm NAME", "route rm side", "route.rm"),
+        (
+            "route use [--display NAME]... [--input NAME]...",
+            "route use --display HDMI-A-1 --input kbd",
+            "route.use",
+        ),
+        (
+            "label [--display | --input] PART LABEL",
+            "label --display HDMI-A-1 Left",
+            "label",
+        ),
+        (
             "look add NAME [--frit F] [--size PT] [--cell WxH]",
             "look add big --frit F --size 12 --cell 8x16",
             "look.add",
@@ -779,6 +800,11 @@ mod tests {
             "look set NAME [--name NEW] [--frit F] [--size PT] [--cell WxH] [--engine E] [--hinting H] [--line-spacing PCT] [--ligatures L] [--display-depth D] [--display-dpi DPI] [--login-image FILE] [--login-image-fit FIT] [--login-image-rows N] [--login-image-position P] [--login-image-scale PCT] [--palette NAME] [--pointer-theme PATH] [--smooth-scroll S] [--partial-row P] [--vtlook NAME]",
             "look set big --name b --size 14 --palette P --vtlook V",
             "look.set",
+        ),
+        (
+            "look copy NAME NEW [--dry-run] [--install]",
+            "look copy big large --dry-run",
+            "look.copy",
         ),
         ("look rm NAME [--force]", "look rm big --force", "look.rm"),
         ("draft list", "draft list", "draft.list"),
@@ -881,6 +907,13 @@ mod tests {
             "tui",
         ),
         ("remove-frit NAME", "remove-frit F", "remove-frit"),
+        ("copy-frit NAME NEW", "copy-frit F G", "copy-frit"),
+        ("rename-frit NAME NEW", "rename-frit F G", "rename-frit"),
+        (
+            "edit-frit NAME [--text FONT] [--bold FONT] [--italic FONT] [--bold-italic FONT] [--script FONT]... [--symbols FONT] [--emoji FONT] [--fallback FONT] [--cell WxH] [--size POINTS]",
+            "edit-frit F --text a.ttf --bold b.ttf --italic c.ttf --bold-italic d.ttf --script e.ttf --script f.ttf --symbols g.ttf --emoji h.ttf --fallback i.ttf --cell 8x16 --size 12",
+            "edit-frit",
+        ),
         (
             "activate PATH... [--dry-run] [--install]",
             "activate a.ttf b.ttf --dry-run --install",

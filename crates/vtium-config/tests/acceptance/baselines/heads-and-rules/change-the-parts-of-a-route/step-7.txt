@@ -1,0 +1,40 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 2 not saved
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal     
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS                     
+ ┌──────────────────┐         ┌──────────────────────────────┐                                      
+ │ eDP-1            │────────►│ console                      │                                      
+ │ by its connector │         │ default look · VT 5          │                                      
+ └──────────────────┘         └──────────────────────────────┘                                      
+                                                                                                    
+ ┌──────────────────┐         ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓           ┌────────────────────────┐ 
+ │ DP-1             │━┳━━━━━━▶┃ display-group-1              ┃◀━━━━━━━━━━│ USB Keyboard (by id)   │ 
+ │ RIGHT0001 · by … │ ┃       ┃ default look · every VT      ┃           │ id 046d:c31c           │ 
+ └──────────────────┘ ┃       ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛           └────────────────────────┘ 
+ ┌──────────────────┐ ┃                                                                             
+ │ HDMI-A-1         │━┛                                                                             
+ │ LEFT0001 · by E… │                                                                               
+ └──────────────────┘                                                                               
+ Every connected device is in a route.                                                              
+ vtium-config cannot watch for new devices. Press [d] to read devices again.                        
+ ────────────────────────────────────────────────────────────────────────────────────────────────── 
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
+ ║ Choose… [Enter] ║          ║ new: display-group-2         ║           ║ Choose… [Enter] ║        
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
+                                                                                                    
+ ────────────────────────────────────────────────────────────────────────────────────────────────── 
+ PARTS                                                                                              
+ DISPLAYS                                                                                           
+ ╔══════════════════════╗  ┌────────────────────────────────┐  ┌────────────────────────────────┐   
+ ║ Display              ║  │ HDMI-A-1                       │  │ DP-1                           │   
+ ║ Add display… [Enter] ║  │ in display group display-grou… │  │ in display group display-grou… │   
+ ╚══════════════════════╝  └────────────────────────────────┘  └────────────────────────────────┘   
+ ┌──────────────────────────┐                                                                       
+ │ eDP-1                    │                                                                       
+ │ in display group console │                                                                       
+ └──────────────────────────┘                                                                       
+ Added the route of the display group display-group-1.                                              
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 

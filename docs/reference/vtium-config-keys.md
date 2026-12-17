@@ -189,6 +189,7 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 | e | revise | Takes the highlighted route out of the configuration into NEW ROUTE, to change it. On a box that is not a route, says how to choose a route. |
 | Esc | clear | Clears NEW ROUTE. If NEW ROUTE holds a route that you took out to revise, the route leaves the configuration. While NEW ROUTE is empty, says that there is nothing to clear. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Tab | next tab | Moves to the next tab. |
@@ -211,6 +212,7 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 | PgDn | scroll | Scrolls down by a window. |
 | d | read devices again | Reads the connected displays and input devices again. |
 | p | live trial | Runs a live trial of the complete route in NEW ROUTE on the console for 10 seconds. Then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal, says that a live trial needs a vtium console. |
+| Delete | remove route | Asks whether to remove the route of the highlighted display group, and names the displays and input devices that then lose their terminal. [y] removes the display group and its rules, as one change. On a box that is not a route, says how to choose a route. |
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |
 | Wheel up | - | Moves to the box above, as [Up] does. |
@@ -597,6 +599,7 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
 | w | text area size set by programs | While the draft leaves allow-window-ops off, asks whether to turn it on. The Settings tab calls allow-window-ops Text area size set by programs. The key lets programs resize the console's grid. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns allow-window-ops on, [w] asks nothing and says so. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | - | Unavailable here. |
@@ -649,6 +652,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | r | Remove | On a color scheme of your own, asks once whether to remove the scheme, and names the looks that use it. [y] removes the scheme as one change. Each line of vtium.conf that named the scheme then goes back to vtium.conf's scheme. On a scheme that the configuration removes at the next save, takes the mark back. On a built-in or shipped scheme, says why the scheme cannot be removed. On a pointer theme, does nothing. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | - | Unavailable here. |
@@ -1069,6 +1073,7 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | Right | open | Opens the highlighted bitmap or outline, class, family or Active fonts, and on an open one moves to its first row. |
 | Left | close | Closes the highlighted bitmap or outline, class, family or Active fonts, where that group is open. Otherwise closes the group that holds the highlighted row, and moves to that group. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | a | Add to set | On an active family or style, asks which font set to add the font to: one that exists or a new one. Then asks which role the font fills, from the roles that the font fits and always the text font. Then opens that font set's form in the Looks tab at that role, with the font chosen. vtium-config copies a font set that ships with vtium first. On bitmap or outline, a class or Active fonts itself, says that [a] acts on a family or a style. On a font that is not active, says to activate the font first. Shows on the bar only where [a] adds a font. |
@@ -1203,6 +1208,7 @@ The Effects tab: a line of filters, then one list in four groups, with a preview
 | Enter | open | On the filter line, shows the filters as a list. On a vtlook, a color map or a shader, opens its detail. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | - | Unavailable here. |
@@ -1301,6 +1307,7 @@ The Settings view: the sections of vtium.conf's keys, as the shared list, then b
 | Enter | open | Opens the highlighted section, with its keys in titled groups. On Changed settings, opens the changed keys under their sections' titles, and does nothing while no setting has changed. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | - | Unavailable here. |
@@ -1433,6 +1440,7 @@ The Help view: the Help and About pages.
 | Down | scroll | Moves to the topic below. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | - | Unavailable here. |
@@ -1852,7 +1860,7 @@ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click on Show changes | Show changes | Opens Changes not saved: each line the configuration changes from /etc/vtium/vtium.conf, with its line number. [w] there shows the whole file. |
 | Click on Revert to saved… | Revert to saved… | Asks first, and counts what is lost. Then throws away the changes since the last save, as one step that [Ctrl+Z] takes back. |
@@ -1882,7 +1890,7 @@ Open's submenu: the configurations, the open one marked, and Manage configuratio
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens the draft you chose as the configuration, and keeps the one that was open. On Manage configurations…, opens the sheet that renames and deletes them. |
@@ -1907,7 +1915,7 @@ History's submenu: the versions installed before, newest first.
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens a sheet for the snapshot that you chose, with View changes and Use this snapshot. |
@@ -1932,7 +1940,7 @@ The Actions menu: Read devices again and Install as a system font, each greyed o
 |---|---|---|
 | Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
-| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Esc | Close | Closes the menu, and the submenu open beside it, such as History's list. |
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Chooses the highlighted item. |

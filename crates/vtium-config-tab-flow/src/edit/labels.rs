@@ -12,6 +12,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_widgets::roles::Role;
 
@@ -70,24 +71,18 @@ impl FlowTab {
                 vec![Command::Change(Change::Quiet)]
             }
             Typed::Keep => {
-                let label = typed.trim();
-                if label.starts_with('#') {
-                    return say(words::LABEL_HASH);
-                }
                 let Some((kind, sel)) = detail_target(obj) else {
                     self.level = back;
                     return Vec::new();
                 };
-                let mut doc = model.full.clone();
-                plan::set_label(&mut doc, kind, sel, label);
-                let edits = plan::plan(&model.flow, &doc);
-                let said = if label.is_empty() {
-                    words::LABEL_REMOVED.to_owned()
-                } else {
-                    words::label_set(label)
+                let (edits, said) = match route::label(&model.flow, &model.full, kind, sel, &typed)
+                {
+                    Ok(labelled) => labelled,
+                    Err(why) => return say(why),
                 };
                 let part = paths::title(&model.flow, kind, sel).0;
-                match super::changed(shared, words::labelling(&part, label), edits, said) {
+                let name = words::labelling(&part, typed.trim());
+                match super::changed(shared, name, edits, said) {
                     Ok(out) => {
                         self.level = back;
                         out

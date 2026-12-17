@@ -21,6 +21,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command};
 use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::list_box::Outcome;
@@ -125,8 +126,8 @@ pub fn choices(stage: Stage, looks: &[String]) -> Vec<Choice> {
     };
     match stage {
         Stage::Display => std::iter::once(one(
-            w::ANY_DISPLAY,
-            w::EVERY_DISPLAY,
+            route::words::ANY_DISPLAY,
+            route::words::EVERY_DISPLAY,
             Make::Part(Piece::Display("*".to_owned())),
         ))
         .chain(filters(true))
@@ -134,12 +135,20 @@ pub fn choices(stage: Stage, looks: &[String]) -> Vec<Choice> {
         Stage::Input => [
             one(w::NO_INPUT, w::NO_INPUT_DETAIL, Make::Part(Piece::NoInput)),
             one(
-                w::ANY_KEYBOARD_TITLE,
-                w::EVERY_KEYBOARD,
+                route::words::ANY_KEYBOARD_TITLE,
+                route::words::EVERY_KEYBOARD,
                 input(ANY_KEYBOARD),
             ),
-            one(w::ANY_POINTER_TITLE, w::EVERY_POINTER, input(ANY_POINTER)),
-            one(w::ANY_INPUT_TITLE, w::EVERY_INPUT, input("*")),
+            one(
+                route::words::ANY_POINTER_TITLE,
+                route::words::EVERY_POINTER,
+                input(ANY_POINTER),
+            ),
+            one(
+                route::words::ANY_INPUT_TITLE,
+                route::words::EVERY_INPUT,
+                input("*"),
+            ),
         ]
         .into_iter()
         .chain(filters(false))

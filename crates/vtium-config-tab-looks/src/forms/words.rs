@@ -12,6 +12,12 @@
 //!   are named inside its text, with a comment that says what it is for
 //!   and where it shows.
 
+// A font set's copy, rename and edit say what the commands of the same
+// actions say, so their words live beside the code in vtium-config-core.
+pub use vtium_config_core::fontset::words::{
+    BAD_NAME, cannot_edit_removed_set, cannot_rename_shipped_set, does_not_read, edited,
+    no_such_set, replaces_binary, set_copied, set_renamed, set_taken,
+};
 /// The name a new look takes before the person types one, and the base of
 /// the next free name after it.
 pub const NEW_LOOK_NAME: &str = "new-look";
@@ -23,7 +29,7 @@ pub fn look_made(name: &str) -> String {
 
 /// What the message line says once `n` has made a look.
 pub fn type_look_name(name: &str) -> String {
-    format!("New look {name}. Type the look's name, then press [Enter].")
+    format!("New look {name}. Type a name in its place, or press [Enter] to keep it.")
 }
 
 /// The question before `r` deletes the look `name`, which names the
@@ -54,18 +60,6 @@ pub fn throw_away(editing: Option<&str>) -> String {
 /// `r` on the built-in look `name`, which vtium-config never deletes.
 pub fn cannot_delete_built_in(name: &str) -> String {
     format!("You cannot delete {name}, which is built into vtium. [c] copies it.")
-}
-
-/// The name of the change that copies the look `from` into the look
-/// `name`.
-pub fn look_copied(from: &str, name: &str) -> String {
-    format!("copy the look {from} into {name}")
-}
-
-/// What the message line says once `c` has copied the look `from` into
-/// the look `name`.
-pub fn type_copy_name(from: &str, name: &str) -> String {
-    format!("New look {name}, a copy of {from}. Type the look's name, then press [Enter].")
 }
 
 /// The name of the change that deletes a look.
@@ -193,15 +187,6 @@ pub const BOX_FONT: &str = "the text font's own lines";
 /// Where box drawing comes from with `glyph-source-box=auto`.
 pub const BOX_AUTO: &str = "the text font's own lines, and vtium's where the font lacks one";
 
-/// The name row while the person has typed no name.
-pub fn name_from(made: &str) -> String {
-    if made.is_empty() {
-        "made from the text font".to_owned()
-    } else {
-        format!("{made}, made from the text font")
-    }
-}
-
 /// The text font's pick, with the bold and italic faces it brings, as
 /// `Mono with bold, italic`.
 pub fn with_styles(face: &str, styles: &[&str]) -> String {
@@ -217,8 +202,7 @@ pub fn with_styles(face: &str, styles: &[&str]) -> String {
 pub const TYPE_FONT: &str = "Type a family, such as JetBrains Mono, or the spelling of a font set file, such as kbd:ter-v16n.";
 
 /// What the message line says while the name is typed.
-pub const TYPE_NAME: &str =
-    "Type the font set's name: up to 64 letters, digits, '.', '_', '+' or '-'.";
+pub const TYPE_NAME: &str = "Type a name in its place, or press [Enter] to keep it: up to 64 letters, digits, '.', '_', '+' or '-'.";
 
 /// The action bar's label for Enter on the name, which Enter lets the
 /// person type.
@@ -227,22 +211,6 @@ pub const ENTER_ON_NAME: &str = "Type name";
 /// Why the form cannot add the font set.
 pub const NEEDS_TEXT: &str =
     "A font set needs a text font. [Enter] on Text font lists the choices.";
-
-/// Why the form cannot add a font set whose typed name vtium does not
-/// take.
-pub const BAD_NAME: &str = "A font set's name has 1 to 64 letters, digits, '.', '_', '+' or '-', and differs from each built-in font's name.";
-
-/// Why the form cannot add a font set over an installed one of the same
-/// name whose file is not text.
-pub fn replaces_binary(name: &str) -> String {
-    format!("A new font set cannot replace {name}.vtfrit: the installed file is not text.")
-}
-
-/// Why the form cannot add a font set its picks make that vtium does not
-/// read.
-pub fn does_not_read(why: &str) -> String {
-    format!("vtium cannot read this font set: {why}")
-}
 
 /// The comment on the first line of the font set the form writes.
 pub fn made_by_form(name: &str) -> String {
@@ -277,12 +245,6 @@ pub const THIS_CHOICE: &str = "The highlighted choice:";
 /// The name a new color scheme is offered before the person types one,
 /// and the base of the next free name after it.
 pub const NEW_SCHEME_NAME: &str = "new-scheme";
-
-/// The name a copy of the scheme, the font set or the look `from` is
-/// offered, and the base of the next free name after it.
-pub fn copy_name(from: &str) -> String {
-    format!("{from}-copy")
-}
 
 /// The comment on the first line of a scheme New or Copy writes.
 pub fn made_from(name: &str, from: &str) -> String {
@@ -475,17 +437,6 @@ pub const KEEP_EDIT: &str = "Keep the changes";
 pub const NAME_ON_EDIT: &str =
     "The form keeps the font set's name. [F2] in the list renames the font set.";
 
-/// What the message line says when the form on a font set of your own
-/// closes on its last row with nothing changed, which writes nothing.
-pub fn set_unchanged(name: &str) -> String {
-    format!("Font set {name} is unchanged. No files written.")
-}
-
-/// The name of the change that writes an edited font set.
-pub fn edited(name: &str) -> String {
-    format!("edit the font set {name}")
-}
-
 /// The note beside a proportional font in the text font's list: its file,
 /// and that its text looks uneven.
 pub fn proportional_note(file: &str) -> String {
@@ -496,12 +447,6 @@ pub fn proportional_note(file: &str) -> String {
 /// set names.
 pub fn layer_shown(layer: &str) -> String {
     format!("the layer {layer}")
-}
-
-/// Why the font set `name` cannot be copied, edited or handed a font:
-/// the document has no text of that name.
-pub fn no_such_set(name: &str) -> String {
-    format!("You cannot change {name}: vtium-config cannot read the font set.")
 }
 
 /// What the message line says when Edit, or a font added from the Fonts
@@ -522,31 +467,6 @@ pub const NOT_OFFERED: &str = "The form does not offer that font for this role. 
 /// form keeps.
 pub const FORM_HOLDS_CHANGES: &str =
     "The font set form holds changes. Press [Esc] to drop the changes, then add the font again.";
-
-/// Why a typed name cannot name a font set the configuration adds.
-pub fn set_taken(name: &str) -> String {
-    format!("A font set named {name} exists already. Type another name.")
-}
-
-/// Why a font set that the next save removes cannot be edited.
-pub fn cannot_edit_removed_set(name: &str) -> String {
-    format!("You cannot edit {name}: Save removes the font set. [r] cancels the removal.")
-}
-
-/// Why a font set that ships with vtium cannot be renamed.
-pub fn cannot_rename_shipped_set(name: &str) -> String {
-    format!("You cannot rename {name}, which ships with vtium. [c] copies it.")
-}
-
-/// The name of the change that copies a font set.
-pub fn set_copied(from: &str, name: &str) -> String {
-    format!("copy the font set {from} as {name}")
-}
-
-/// The name of the change that renames a font set.
-pub fn set_renamed(old: &str, new: &str) -> String {
-    format!("rename the font set {old} to {new}")
-}
 
 /// The naming pane's label of the font set a copy is made from.
 pub const SET_FROM_LABEL: &str = "Copies";

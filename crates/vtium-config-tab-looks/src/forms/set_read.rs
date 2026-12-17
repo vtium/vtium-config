@@ -3,14 +3,11 @@
 //! put into a role of a set.
 //!
 //! A font set's text names no role, so the roles follow from its sources
-//! in order and from what each font is. The first source with no style
-//! is the text font, and each styled source after it is one of the text
-//! font's bold and italic faces. Every other source takes the role its
-//! face fits, as the font helper described it: the emoji, the symbols and
-//! icons, a script, or else the fallback. A layer takes the role its
-//! `role=` line names. A source whose role the form already holds once,
-//! such as a second fallback, stays in the set after the roles' lines, so
-//! a set read and written again keeps every source.
+//! in order and from what each font is, as
+//! [`vtium_config_core::fontset::roles`] reads them for the form and for
+//! `vtium-config edit-frit` alike. A source whose role the form already
+//! holds once, such as a second fallback, stays in the set after the
+//! roles' lines, so a set read and written again keeps every source.
 //!
 //! References:
 //! - ADR-1205 D6: the roles and their order, and, in its note of 2026-11-29, a role read from each source's face.
@@ -18,40 +15,14 @@
 
 use std::path::Path;
 
+use vtium_config_core::fontset::roles::{self, Place};
 use vtium_config_core::fontset::{self, Block, SetRole, ToFontSet};
 use vtium_config_core::ui::{Command, Shared};
 use vtium_font_helper::describe::Face;
 
 use super::new_frit::{self, Field, Form, FormOpen, NewFrit, Pick};
-use super::{say, set_name, words};
+use super::{say, words};
 use crate::{Looks, Open, sizes};
-
-/// The face of a source, as the font helper described the font its
-/// spelling names: a file by its path, or a family's upright face.
-fn face_of<'a>(shared: &'a Shared, spelling: &str) -> Option<&'a Face> {
-    let (kind, rest) = spelling.split_once(':')?;
-    let fonts = &shared.found.fonts;
-    match kind {
-        "font" => {
-            let want = new_frit::squashed(rest);
-            let faces = fonts
-                .files()
-                .iter()
-                .flat_map(|f| f.faces())
-                .filter(|face| new_frit::squashed(&face.family) == want);
-            let mut first = None;
-            for face in faces {
-                if fontset::styled(face) == (false, false) {
-                    return Some(face);
-                }
-                first = first.or(Some(face));
-            }
-            first
-        }
-        "file" | "bdf" | "hex" | "outline" => fonts.file(Path::new(rest))?.faces().first(),
-        _ => None,
-    }
-}
 
 /// How the form shows a source: the face's name where the font helper
 /// described it, else what the source names after its kind.
@@ -92,51 +63,48 @@ pub fn read(shared: &Shared, name: &str) -> Option<NewFrit> {
         }
     }
     let layers = fontset::layer_roles(shared);
+    let fonts = &shared.found.fonts;
+    let face_of = |spelling: &str| fontset::face_of(fonts, spelling);
+    let places = roles::places(
+        &parts.blocks,
+        |spelling| fontset::role_of(face_of(spelling)),
+        |layer| {
+            layers
+                .iter()
+                .find(|(n, _)| n == layer)
+                .map_or(SetRole::Fallback, |(_, r)| *r)
+        },
+    );
     let mut styles: Vec<&'static str> = Vec::new();
-    for block in parts.blocks {
-        match block {
+    for (block, place) in parts.blocks.into_iter().zip(places) {
+        let pick = match block {
             Block::Source {
-                spelling,
-                styled,
-                lines,
+                spelling, lines, ..
             } => {
-                let face = face_of(shared, &spelling);
-                if styled {
-                    match frit.text.as_mut() {
-                        Some(text) => {
-                            styles.push(style_of(&lines));
-                            text.lines.extend(lines);
-                        }
-                        None => frit.extra.extend(lines),
-                    }
-                    continue;
-                }
-                let pick = Pick {
+                let face = face_of(&spelling);
+                Pick {
                     shown: shown(face, &spelling),
                     base: shown(face, &spelling),
                     lines,
                     proportional: face.is_some_and(fontset::proportional),
-                };
-                let role = if frit.text.is_none() {
-                    SetRole::Text
-                } else {
-                    fontset::role_of(face)
-                };
-                place(&mut frit, role, pick);
+                }
             }
-            Block::Layer(layer) => {
-                let role = layers
-                    .iter()
-                    .find(|(n, _)| *n == layer)
-                    .map_or(SetRole::Fallback, |(_, r)| *r);
-                let pick = Pick {
-                    shown: words::layer_shown(&layer),
-                    base: layer.clone(),
-                    lines: vec![format!("layer={layer}")],
-                    proportional: false,
-                };
-                place(&mut frit, role, pick);
+            Block::Layer(layer) => Pick {
+                shown: words::layer_shown(&layer),
+                base: layer.clone(),
+                lines: vec![format!("layer={layer}")],
+                proportional: false,
+            },
+        };
+        match place {
+            Place::Role(role) => place_in(&mut frit, role, pick),
+            Place::Styled(style) => {
+                styles.push(style.name());
+                if let Some(text) = frit.text.as_mut() {
+                    text.lines.extend(pick.lines);
+                }
             }
+            Place::Extra => frit.extra.extend(pick.lines),
         }
     }
     if let Some(text) = frit.text.as_mut() {
@@ -145,38 +113,15 @@ pub fn read(shared: &Shared, name: &str) -> Option<NewFrit> {
     Some(frit)
 }
 
-/// The style a styled source's `style=` line gives it, as the form names
-/// it beside the text font.
-fn style_of(lines: &[String]) -> &'static str {
-    let value = lines
-        .iter()
-        .find_map(|l| l.strip_prefix("style="))
-        .unwrap_or_default();
-    match value {
-        "bold" => "bold",
-        "italic" => "italic",
-        _ => "bold-italic",
-    }
-}
-
-/// Puts `pick` into the role `role` of `frit`: the scripts take any
-/// number, and a role that holds one already leaves `pick` among the
-/// sources no role holds, in its place in the order.
-fn place(frit: &mut NewFrit, role: SetRole, pick: Pick) {
-    let slot = match role {
-        SetRole::Scripts => {
-            frit.scripts.push(pick);
-            return;
-        }
-        SetRole::Text => &mut frit.text,
-        SetRole::Symbols => &mut frit.symbols,
-        SetRole::Emoji => &mut frit.emoji,
-        SetRole::Fallback => &mut frit.fallback,
-    };
-    if slot.is_none() {
-        *slot = Some(pick);
-    } else {
-        frit.extra.extend(pick.lines);
+/// Puts `pick` into the role `role` of `frit`, which [`roles::places`]
+/// found empty: the scripts take any number.
+fn place_in(frit: &mut NewFrit, role: SetRole, pick: Pick) {
+    match role {
+        SetRole::Scripts => frit.scripts.push(pick),
+        SetRole::Text => frit.text = Some(pick),
+        SetRole::Symbols => frit.symbols = Some(pick),
+        SetRole::Emoji => frit.emoji = Some(pick),
+        SetRole::Fallback => frit.fallback = Some(pick),
     }
 }
 
@@ -210,7 +155,7 @@ pub fn form_on(shared: &Shared, name: &str) -> Option<Form> {
     let lacks = vtium_config_core::fontuse::lacks::of_set(shared, name);
     let row = naming(&frit, &lacks).map_or(0, Field::row);
     let editing = if fontset::ships(shared, name) {
-        frit.name = set_name::free(shared, &words::copy_name(name));
+        frit.name = vtium_config_core::fontset::change::Sets::of(shared).copy_name(name);
         None
     } else {
         Some(name.to_owned())
@@ -261,7 +206,7 @@ pub fn take(tab: &mut Looks, shared: &Shared, to: &ToFontSet) -> Vec<Command> {
             return say(words::FORM_HOLDS_CHANGES);
         }
         open => match &to.set {
-            None => (Form::default(), Vec::new()),
+            None => (Form::new(shared), Vec::new()),
             Some(name) => match form_on(shared, name) {
                 Some(form) if form.editing.is_none() => (form, say(words::edit_copies_set(name))),
                 Some(form) => (form, Vec::new()),

@@ -25,6 +25,7 @@ use common::*;
 use ratatui_core::style::Modifier;
 use vtium_config_core::apply::preview::Previewed;
 use vtium_config_core::fixture;
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Carries, Change, Command, Effect, Live, Request, Shared};
 use vtium_config_tab_flow::edit::words as edit_words;
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
@@ -400,7 +401,7 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
             );
             for must in [
                 edit_words::maker_heading(Stage::Display).0,
-                words::ANY_DISPLAY,
+                route::words::ANY_DISPLAY,
                 edit_words::OR_CHOOSE_BY,
                 edit_words::GRAPHICS_CARD,
             ] {
@@ -483,7 +484,7 @@ fn the_filter_picker_opens_as_the_list_box_over_the_maker() {
         for must in [
             edit_words::maker_heading(Stage::Input).0,
             words::NO_INPUT,
-            words::ANY_KEYBOARD_TITLE,
+            route::words::ANY_KEYBOARD_TITLE,
         ] {
             assert!(text.contains(must), "{cols}x{rows}: {must}\n{text}");
         }
@@ -755,7 +756,7 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
         for (cols, rows) in SIZES {
             let text = shot(&shared, &mut t, &format!("label-set-{name}"), cols, rows);
             assert!(
-                text.contains(&edit_words::label_set("Big screen")),
+                text.contains(&route::words::label_set("Big screen")),
                 "{text}"
             );
         }
@@ -768,6 +769,20 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
         let out = press(&shared, &mut t, "enter.typing");
         assert_eq!(apply(&mut shared, &out), 0);
         assert_eq!(t.node(), "flow.detail.typing");
+        // a control character never reaches the label, so a new line
+        // writes no section of its own
+        for _ in 0..2 {
+            press(&shared, &mut t, "backspace.typing");
+        }
+        type_text(&shared, &mut t, "Left\n[display-group x]\r\u{7f}");
+        let out = press(&shared, &mut t, "enter.typing");
+        apply(&mut shared, &out);
+        let text = shared.document().text().to_owned();
+        assert!(
+            !text.lines().any(|l| l.starts_with("[display-group x]"))
+                && !text.contains(['\r', '\u{7f}']),
+            "{name}: {text}"
+        );
     }
 }
 
@@ -941,6 +956,40 @@ fn said(commands: &[Command]) -> (String, Option<String>) {
         .expect("a message")
 }
 
+/// Delete asks once, and its yes names the route by its display group, so
+/// a change made while the question waits never removes another route. A
+/// yes for a route that is gone by then says so and changes nothing.
+#[test]
+fn delete_s_yes_removes_the_route_it_named() {
+    let mut shared = machine("workstation", ADDED, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    let ask = |shared: &Shared, t: &mut FlowTab, name: &str| -> Action {
+        let _ = screen(shared, t, 100, 30, true);
+        assert!(go_to(shared, t, name, "CONFIGURATION"), "{name}");
+        let out = press(shared, t, "delete.view.flow");
+        match out.as_slice() {
+            [Command::Request(Request::Ask { then, .. })] => then.clone(),
+            _ => panic!("{name}: {out:?}"),
+        }
+    };
+    let panel = ask(&shared, &mut t, "panel");
+    let desk = ask(&shared, &mut t, "desk");
+    let out = t.update(&shared, desk);
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    // the routes after desk moved up, and the yes still names panel
+    let out = t.update(&shared, panel.clone());
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    let text = shared.document().text().to_owned();
+    assert!(
+        !text.contains("[display-group panel]") && text.contains("[display-group display-group-1]"),
+        "{text}"
+    );
+    let out = t.update(&shared, panel);
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(said(&out).0, route::words::no_route("panel"));
+    assert_eq!(shared.document().text(), text);
+}
+
 /// On a vtium console, NEW PATH's status names `p` once the path is
 /// complete, and `p` asks the loop to preview the configuration with the
 /// path added, as `a` would write it, and changes nothing yet. The path
@@ -959,7 +1008,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     shared.console.live = Live::On;
     let mut t = tab_at(&shared, 100, 30);
     build_added(&mut shared, &mut t);
-    let status = words::with_preview(words::PATH_COMPLETE);
+    let status = words::with_preview(route::words::PATH_COMPLETE);
     let shown = text_of(&screen(&shared, &t, 100, 30, false));
     assert!(shown.contains(&status), "{shown}");
     let out = press(&shared, &mut t, "p.view.flow");
@@ -981,7 +1030,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(
         said(&out),
         (
-            edit_words::PREVIEW_NOT_KEPT.to_owned(),
+            route::words::TRIAL_NOT_KEPT.to_owned(),
             Some(reverted.sentence())
         )
     );
@@ -992,7 +1041,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
     assert_eq!(
         said(&out),
-        (edit_words::PREVIEW_NOT_RUN.to_owned(), Some(why))
+        (route::words::TRIAL_NOT_RUN.to_owned(), Some(why))
     );
     assert!(!t.state().new.is_empty());
     assert_eq!(shared.document().text(), START);
@@ -1004,10 +1053,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert!(t.state().new.is_empty());
     assert_eq!(
         said(&out),
-        (
-            edit_words::preview_kept(&edit_words::path_added("display-group-1")),
-            Some(kept.sentence())
-        )
+        (route::words::TRIAL_KEPT.to_owned(), Some(kept.sentence()))
     );
     // in another terminal, `p` asks for no preview
     let mut shared = start();
@@ -1016,7 +1062,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     build_added(&mut shared, &mut t);
     let shown = text_of(&screen(&shared, &t, 100, 30, false));
     assert!(!shown.contains(&status), "{shown}");
-    assert!(shown.contains(words::PATH_COMPLETE), "{shown}");
+    assert!(shown.contains(route::words::PATH_COMPLETE), "{shown}");
     let out = press(&shared, &mut t, "p.view.flow");
     assert_eq!(out.len(), 1, "{out:?}");
     assert_eq!(said(&out).0, words::PREVIEW_NOT_HERE);
@@ -1083,6 +1129,31 @@ const KEPT: &str = "version = 1\n[display-group desk]\nvt = 1\nsmooth-scroll = o
 /// [`KEPT`] with `desk` renamed `work`: the section's heading and the
 /// rule that sends to it change, and nothing else.
 const KEPT_RENAMED: &str = "version = 1\n[display-group work]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> work\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+
+/// The name line opens on the terminal's name, and the first character
+/// typed replaces it whole, so no step erases it. A name another terminal
+/// has is refused, and the line stays open with it offered, so the next
+/// name typed replaces it too (every screen rule 8).
+#[test]
+fn a_name_typed_on_a_terminal_s_card_replaces_its_name_whole() {
+    let mut shared = machine("workstation", KEPT, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    assert!(go_to(&shared, &mut t, "desk", "CONFIGURATION"));
+    keys(
+        &mut shared,
+        &mut t,
+        &["enter.view.flow", "enter.layer.flow-card"],
+    );
+    assert_eq!(t.node(), "flow.card.typing");
+    type_text(&shared, &mut t, "panel");
+    let out = press(&shared, &mut t, "enter.typing");
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(t.node(), "flow.card.typing");
+    type_text(&shared, &mut t, "work");
+    let out = press(&shared, &mut t, "enter.typing");
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    assert_eq!(shared.document().text(), KEPT_RENAMED);
+}
 
 #[test]
 fn renaming_a_terminal_keeps_its_head_s_other_keys_and_comments() {

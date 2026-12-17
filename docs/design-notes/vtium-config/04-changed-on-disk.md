@@ -111,10 +111,10 @@ The undo history survives the save, so File's first step still names the merge: 
 │ Problems                             Alt+P   │
 │ Edit as text…                                │
 ├──────────────────────────────────────────────┤
-│ Revert to saved… · nothing to drop           │┌──────────────────────┐
-│ History                                    › ││ 2026-11-28 10:20     │
-├──────────────────────────────────────────────┤│ 2026-11-28 09:40     │
-│ Quit                                     q   │└──────────────────────┘
+│ Revert to saved… · nothing to drop           │┌─────────────────────────────────────────┐
+│ History                             Ctrl+R › ││ The newest snapshot  2026-11-28 10:20   │
+├──────────────────────────────────────────────┤│ 2026-11-28 09:40                        │
+│ Quit                                     q   │└─────────────────────────────────────────┘
 └──────────────────────────────────────────────┘
    solarized                      │ │red green yellow magenta cyan white                          │
    solarized-black                │ │grey red green yellow magenta cyan white                     │

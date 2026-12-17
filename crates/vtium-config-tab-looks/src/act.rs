@@ -3,22 +3,27 @@
 //! Space, a card's moves, steps, list boxes, typed name and Activate, a
 //! detail's scroll, the clicks on each, and Find's request to highlight
 //! an item. The navigation module hands the tab an action by its row of
-//! the key table, so each arm here answers rows of the tab's nodes. The
-//! shell keeps the `?` search's row and its keys.
+//! the key table, so each arm here answers rows of the tab's nodes, and
+//! says whether the action acted on the highlighted line of the list:
+//! Enter, Space, `u` and a click on the highlighted row do. The shell keeps the `?` search's row and its
+//! keys.
 //!
 //! References:
 //! - ADR-1206 D2: update hands the open tab an action from the key table, and the tab returns commands.
 //! - ADR-1403 D11, "The list box", "Search, on ?" and "Fonts the configuration uses but has not activated".
 //! - ADR-1201 D4: `u` uses a look on the live console, and `w` lets programs resize the grid after a question.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a search's filter closes once the person acts on a line it found.
 
 use ratatui_core::layout::Position;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
+use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{
     Action, Carries, Change as UiChange, Command, Message, Request, Shared,
 };
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
 use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
+use vtium_config_widgets::tab::Acted;
 
 use crate::card::{self, Line};
 use crate::draw::Panes;
@@ -35,17 +40,18 @@ const WINDOW_OPS: &str = "window-ops.view.looks";
 /// What `WINDOW_OPS` carries when the person answered yes.
 const ANSWERED_YES: usize = 1;
 
-/// Acts on `action` and returns the commands it makes.
-pub fn update(tab: &mut Looks, shared: &Shared, action: Action) -> Vec<Command> {
+/// Acts on `action` and returns the commands it makes, and whether it
+/// acted on the highlighted line of the list.
+pub fn update(tab: &mut Looks, shared: &Shared, action: Action) -> Acted<Command> {
     if action.is(WINDOW_OPS) && action.carries == Carries::Item(ANSWERED_YES) {
-        return window_ops_on();
+        return Acted::elsewhere(window_ops_on());
     }
     let out = match &tab.open {
         Open::Nothing => browse(tab, shared, &action),
-        Open::Card(_) => card_action(tab, shared, &action),
+        Open::Card(_) => Acted::elsewhere(card_action(tab, shared, &action)),
         Open::Detail { .. } => {
             detail(tab, shared, &action);
-            Vec::new()
+            Acted::elsewhere(Vec::new())
         }
     };
     tab.offset = view::settled_offset(tab, shared, tab.seen.get());
@@ -123,8 +129,10 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// The keys of the list with nothing open over it.
-fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
+/// The keys and clicks of the list with nothing open over it. Enter,
+/// Space, `u` and a click on the highlighted row act on the highlighted
+/// line; the moves, `p`, `w` and a first click act on none.
+fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
         return clicked_list(tab, shared, at);
     }
@@ -136,18 +144,20 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
         ("end", ..) => step(tab, shared, FAR),
         ("pgup", ..) => step(tab, shared, -page(tab)),
         ("pgdn", ..) => step(tab, shared, page(tab)),
-        ("enter", ..) => return open(tab, item),
-        (_, "space.view.resources", Some(i)) => return resources::space(shared, i),
-        (_, "u.view.looks", Some(i)) => return use_look(i),
+        ("enter", ..) => return Acted::on_line(open(tab, item)),
+        (_, "space.view.resources", Some(i)) => {
+            return Acted::on_line(resources::space(shared, i));
+        }
+        (_, "u.view.looks", Some(i)) => return Acted::on_line(use_look(i)),
         (_, "p.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
             tab.picture = !tab.picture;
         }
         (_, WINDOW_OPS, Some(Item::Look(_) | Item::FontSet(_))) => {
-            return window_ops(shared);
+            return Acted::elsewhere(window_ops(shared));
         }
         _ => {}
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// The rows a page holds in the list.
@@ -190,14 +200,14 @@ fn open(tab: &mut Looks, item: Option<Item>) -> Vec<Command> {
 }
 
 /// A click on an item's row: the first highlights it, and a click on the
-/// highlighted row opens it, as Enter does.
-fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Vec<Command> {
+/// highlighted row opens it, as Enter does, which acts on the line.
+fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Acted<Command> {
     let places = tab.places(shared);
     let Some(&(_, i)) = places.items.iter().find(|(r, _)| r.contains(at)) else {
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     };
     if i == tab.highlight.get() {
-        return open(tab, tab.highlighted(shared));
+        return Acted::on_line(open(tab, tab.highlighted(shared)));
     }
     tab.highlight.set(i);
     if let Some(filter) = tab.filter.as_mut() {
@@ -207,7 +217,7 @@ fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Vec<Command> 
             filter.step(by);
         }
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// The item Find's Enter goes to, where `action` is Find's Enter.
@@ -378,7 +388,7 @@ fn enter_card(tab: &mut Looks, shared: &Shared, look: &list::Look) -> Vec<Comman
         Some(Line::Name) if look.builtin.is_some() => {
             return say(words::cannot_rename_built_in(&look.name));
         }
-        Some(Line::Name) => c.open = CardOpen::Typing(look.name.clone()),
+        Some(Line::Name) => c.open = CardOpen::Typing(Typed::offer(look.name.clone())),
         Some(Line::MinCell) => {
             let now = look.min_cell.as_deref().unwrap_or(words::CELL_ANY);
             c.open = CardOpen::Cell(now.to_owned());
@@ -451,37 +461,48 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
     }
 }
 
-/// The keys of the look's name being typed: a character or Backspace
-/// edits it, Enter renames the look as one change, and Esc keeps the name
-/// it had. A name the document refuses stays typed, and the message line
-/// says why.
+/// The keys of the look's name being typed, which opens on the name the
+/// look has: the first character typed replaces that name whole,
+/// Backspace edits it, Enter renames the look as one change, and Esc
+/// keeps the name it had. Enter with nothing typed keeps the name too. A
+/// name the document refuses, such as one another look has, stays typed
+/// and offered again, and the message line says why.
 fn typing(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
-    let CardOpen::Typing(text) = &mut c.open else {
+    let CardOpen::Typing(typed) = &mut c.open else {
         return Vec::new();
     };
     match action.row {
-        "enter.typing" => match card::rename(shared, &c.name, text) {
-            Ok(out) => {
-                c.name = text.trim().to_owned();
-                c.open = CardOpen::Nothing;
-                out
+        "enter.typing" => {
+            let new = match typed.text().trim() {
+                "" => c.name.clone(),
+                t => t.to_owned(),
+            };
+            match card::rename(shared, &c.name, &new) {
+                Ok(out) => {
+                    c.name = new;
+                    c.open = CardOpen::Nothing;
+                    out
+                }
+                Err(why) => {
+                    typed.offer_again();
+                    say(why)
+                }
             }
-            Err(why) => say(why),
-        },
+        }
         "esc.typing" => {
             c.open = CardOpen::Nothing;
             Vec::new()
         }
         "backspace.typing" => {
-            text.pop();
+            typed.erase();
             Vec::new()
         }
         "char.typing" | "q.typing" => {
             if let Some(ch) = pressed(action).and_then(|k| k.typed()) {
-                text.push(ch);
+                typed.put(ch);
             }
             Vec::new()
         }

@@ -437,10 +437,13 @@ pub fn cannot_rename_built_in(name: &str) -> String {
     format!("You cannot rename {name}, which is built into vtium. [c] copies it.")
 }
 
-/// Why a look cannot take the name `name`, which a built-in look has.
-pub fn name_is_built_in(name: &str) -> String {
-    format!("{name} is the name of a look built into vtium. Type another name.")
+/// Why the look `own` cannot take the name `name`, which another look
+/// has.
+pub fn another_look_has(name: &str, own: &str) -> String {
+    format!("Another look is named {name}. Type another name, or press [Esc] to keep {own}.")
 }
+
+pub use vtium_config_core::look::words::name_is_built_in;
 
 /// A pointer theme's folder, activated with every file in it.
 pub const WHOLE_FOLDER: &str =

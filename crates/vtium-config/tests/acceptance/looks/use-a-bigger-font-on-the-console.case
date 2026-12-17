@@ -22,18 +22,17 @@ frit mono
 When
 1. Go to the Looks tab.
 2. Choose New.
-3. Erase the name.
-4. Type big.
-5. Press Enter.
-6. Set Font set to mono.
-7. Set Size to 24 pt.
+3. Type big.
+4. Press Enter.
+5. Set Font set to mono.
+6. Set Size to 24 pt.
 Then
 at the look's font set and size
 check field "Font set" shows "mono"
 check field "Size" shows "24 pt"
 
 When
-8. Press q to quit.
+7. Press q to quit.
 Then
 at the quit question
 check screen shows "make the look"
@@ -41,9 +40,9 @@ check screen shows "font-name = mono in big"
 check screen shows "font-size = 24 in big"
 
 When
-9. Press s to save now.
-10. Press Ctrl-S to save.
-11. Press k on the console to keep the new configuration.
+8. Press s to save now.
+9. Press Ctrl-S to save.
+10. Press k on the console to keep the new configuration.
 note vtium-config quits once the save has gone through.
 Then
 at the end of vtium-config
@@ -52,7 +51,7 @@ check installed head console font-name mono
 check installed head console font-size 24
 
 When
-12. Restart vtium.
+11. Restart vtium.
 Then
 at the restart
 check console draws mono

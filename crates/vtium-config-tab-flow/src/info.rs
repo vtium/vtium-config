@@ -11,6 +11,7 @@
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::flow::{Flow, Kind};
+use vtium_config_core::route;
 use vtium_config_widgets::canvas::fit;
 use vtium_config_widgets::roles::Role;
 
@@ -39,7 +40,11 @@ pub fn goes(doc: &Doc, obj: &Obj) -> String {
     match obj {
         Obj::Doc(name, _) => {
             let vts = doc.path(name).map(paths::Path::vts).unwrap_or_default();
-            format!("{}, {}", words::in_terminal(name), words::vt_words(&vts))
+            format!(
+                "{}, {}",
+                route::words::in_terminal(name),
+                words::vt_words(&vts)
+            )
         }
         Obj::Nothing(Slot::Display(_)) => words::TURNED_OFF.to_owned(),
         Obj::Nothing(_) => words::SET_ASIDE.to_owned(),

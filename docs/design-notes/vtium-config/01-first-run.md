@@ -269,7 +269,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 │ Edit as text…                                │
 ├──────────────────────────────────────────────┤
 │ Revert to saved… · nothing to drop           │
-│ History                                    › │
+│ History                             Ctrl+R › │
 ├──────────────────────────────────────────────┤
 │ Quit                                     q   │
 └──────────────────────────────────────────────┘

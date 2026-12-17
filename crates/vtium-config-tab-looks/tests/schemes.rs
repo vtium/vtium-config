@@ -92,6 +92,14 @@ fn retype(tab: &mut Looks, shared: &Shared, name: &str) {
     type_in(tab, shared, "char.typing", name);
 }
 
+/// The text of the scheme's name being typed, `None` when no name is.
+fn typed(tab: &Looks) -> Option<String> {
+    match tab.scheme_form()? {
+        forms::scheme::Form::Naming { text, .. } => Some(text.text().to_owned()),
+        forms::scheme::Form::Editing(_) => None,
+    }
+}
+
 /// The highlighted scheme's name.
 fn highlighted(tab: &Looks, shared: &Shared) -> Option<String> {
     match tab.highlighted(shared) {
@@ -244,6 +252,10 @@ fn new_copy_and_rename_refuse_a_bad_or_taken_name_with_the_reason() {
                     "{machine} {row} {name} made a change"
                 );
                 assert_eq!(tab.node(), "looks.scheme-name", "the name stays typed");
+                // the refused name is offered again, so the next
+                // character typed replaces it whole
+                type_in(&mut tab, &shared, "char.typing", "x");
+                assert_eq!(typed(&tab), Some("x".to_owned()), "{machine} {row} {name}");
             }
         }
     }

@@ -41,7 +41,7 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("33 plans"), "{}", text(&out));
+    assert!(text(&out).contains("40 plans"), "{}", text(&out));
     // a played macro reaches tier 3's guest as the plan's macro lines, so
     // the guest reads no macro file of its own
     let played = std::fs::read_to_string(
@@ -57,12 +57,9 @@ fn plan_writes_a_plan_for_every_case() {
         [
             "macro\t1\tAlt+N",
             "macro\t1\tExpect At fonts",
-            "macro\t1\tType \"?\"",
-            "macro\t1\tType \"vtium-builtin\"",
-            "macro\t1\tEnter",
             "macro\t1\tClick \"vtium-builtin\"",
             "macro\t1\tSpace",
-            "macro\t1\tExpect At any.filter",
+            "macro\t1\tExpect At fonts",
         ],
         "{played}"
     );
@@ -140,7 +137,7 @@ fn judge_judges_the_file_checks_after_a_step() {
         "--case",
         "looks/create-a-new-look",
         "--step",
-        "8",
+        "7",
         "--files",
         path(&dir),
     ]);
@@ -148,20 +145,20 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:32 at the new look: draft look Monoid-Nerd font-name mono"
+            "ok looks/create-a-new-look:31 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:34 at the new look: installed lacks \"Monoid-Nerd\""
+            "ok looks/create-a-new-look:33 at the new look: installed lacks \"Monoid-Nerd\""
         ),
         "{said}"
     );
     // a check of the screen is the runner's to read
     assert!(
         said.contains(
-            "runner looks/create-a-new-look:31 at the new look: screen shows \"Monoid-Nerd\""
+            "runner looks/create-a-new-look:30 at the new look: screen shows \"Monoid-Nerd\""
         ),
         "{said}"
     );
@@ -172,7 +169,7 @@ fn judge_judges_the_file_checks_after_a_step() {
         "--case",
         "looks/create-a-new-look",
         "--step",
-        "8",
+        "7",
         "--files",
         path(&dir),
     ]);
@@ -180,7 +177,7 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "FAIL looks/create-a-new-look:32 at the new look: draft look Monoid-Nerd font-name mono"
+            "FAIL looks/create-a-new-look:31 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
@@ -218,7 +215,7 @@ fn judge_places_the_devices_it_is_given() {
     let out = run(&args);
     assert!(out.status.success(), "{}", text(&out));
     assert!(
-        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:35 at the new path: draft input USB Keyboard reaches display-group-1"),
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:32 at the new path: draft input USB Keyboard reaches display-group-1"),
         "{}",
         text(&out)
     );
@@ -349,7 +346,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     assert!(out.status.success(), "{}", text(&out));
     assert!(
         text(&out).contains(&format!(
-            "ok {case}:35 at the new path: draft input AT Translated Set 2 keyboard reaches display-group-1"
+            "ok {case}:32 at the new path: draft input AT Translated Set 2 keyboard reaches display-group-1"
         )),
         "{}",
         text(&out)

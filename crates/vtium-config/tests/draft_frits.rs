@@ -1108,3 +1108,135 @@ fn an_install_whose_runtime_folder_others_can_write_is_refused() {
             .contains("font-size=14")
     );
 }
+
+/// `new-frit` without `--name` names the font set as New in the Looks
+/// tab names it: the first of `new-font-set`, `new-font-set-2` and on
+/// that no font set has, whether the set is installed, in a category
+/// folder of the catalog or only in the draft.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: New gives what it makes a default name.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the command write the same draft.
+#[test]
+fn new_frit_without_a_name_takes_new_s_default_name() {
+    let f = fixture("default-name");
+    std::fs::write(f.path("etc/fonts/new-font-set.vtfrit"), OLD).expect("a frit");
+    std::fs::create_dir_all(f.path("etc/fonts/console")).expect("a category folder");
+    std::fs::write(f.path("etc/fonts/console/new-font-set-2.vtfrit"), OLD)
+        .expect("a set of the catalog");
+    f.desk();
+    f.ok(&["new-frit", "builtin:unifont"]);
+    assert_eq!(f.held("desk"), ["new-font-set-3.vtfrit"]);
+    f.ok(&["new-frit", "builtin:unscii-8"]);
+    assert_eq!(
+        f.held("desk"),
+        ["new-font-set-3.vtfrit", "new-font-set-4.vtfrit"]
+    );
+}
+
+/// `copy-frit`, `rename-frit` and `edit-frit` write the draft's font set
+/// folder as the Looks tab's `c`, F2 and the font set form's last row
+/// write it, and say the Looks tab's sentence; `look copy` copies a look
+/// with every key it sets, as `c` on a look does. A name a font set has
+/// already, and a look that does not exist, are refused, exit 1, and the
+/// draft stays as it was. `edit-frit` changes the role it names, says the
+/// set is unchanged when it has those fonts already, and refuses a font
+/// that is not active, exit 2.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9
+///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): the command
+///   runs the TUI's code, writes the same draft and says the same words.
+#[test]
+fn copy_rename_and_edit_of_a_font_set_and_a_look_s_copy_say_the_looks_tab_s_words() {
+    use vtium_config_core::fontset::words as sw;
+    use vtium_config_core::look::words as lw;
+    let f = fixture("looks-tab");
+    f.desk();
+    let copied = f.ok(&["copy-frit", "kept", "mine"]);
+    assert!(
+        copied
+            .out
+            .starts_with(&format!("{}\n", sw::copied("kept", "mine"))),
+        "{}",
+        copied.out
+    );
+    let mine = std::fs::read_to_string(f.folder("desk").join("mine.vtfrit")).expect("the copy");
+    assert_eq!(mine, "name=mine\nsource=builtin:unscii-8\n");
+    let taken = f.run(&["copy-frit", "kept", "old"]);
+    assert_eq!(
+        (taken.status, taken.err.lines().next()),
+        (
+            1,
+            Some(format!("vtium-config: {}", sw::set_taken("old")).as_str())
+        )
+    );
+    f.ok(&["set", "font-name", "mine"]);
+    let renamed = f.ok(&["rename-frit", "mine", "ours"]);
+    assert!(
+        renamed
+            .out
+            .starts_with(&format!("{}\n", sw::renamed("mine", "ours"))),
+        "{}",
+        renamed.out
+    );
+    assert_eq!(f.held("desk"), ["ours.vtfrit"]);
+    let draft =
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft");
+    assert!(draft.contains("font-name=ours\n"), "{draft}");
+    let edit = [
+        "edit-frit",
+        "ours",
+        "--text",
+        "vtium-builtin",
+        "--size",
+        "14",
+    ];
+    let edited = f.ok(&edit);
+    assert!(
+        edited
+            .out
+            .starts_with(&format!("{}\n", sw::changed("ours"))),
+        "{}",
+        edited.out
+    );
+    let ours = std::fs::read_to_string(f.folder("desk").join("ours.vtfrit")).expect("the set");
+    assert_eq!(ours, "name=ours\nsize=14\nsource=builtin:vtium-builtin\n");
+    // the same fonts again change nothing, as the form's last row with no
+    // change says
+    let again = f.ok(&edit);
+    assert_eq!(again.out, format!("{}\n", sw::unchanged("ours")));
+    // a font that is not active is refused, as `look add --frit` refuses a
+    // font set the console cannot load
+    let off = f.run(&["edit-frit", "ours", "--fallback", "/nowhere/off.bdf"]);
+    assert_eq!(
+        (off.status, off.err.lines().next()),
+        (
+            2,
+            Some(format!("vtium-config: {}", sw::not_active("/nowhere/off.bdf")).as_str())
+        )
+    );
+    assert_eq!(
+        std::fs::read_to_string(f.folder("desk").join("ours.vtfrit")).expect("the set"),
+        ours,
+        "a refusal writes nothing"
+    );
+    f.ok(&["look", "add", "big", "--size", "24"]);
+    let look = f.ok(&["look", "copy", "big", "large"]);
+    assert!(
+        look.out
+            .starts_with(&format!("{}\n", lw::copied("big", "large"))),
+        "{}",
+        look.out
+    );
+    let draft =
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft");
+    assert!(draft.contains("[look large]\nfont-size = 24\n"), "{draft}");
+    let missing = f.run(&["look", "copy", "huge", "x"]);
+    assert_eq!(missing.status, 1, "{}", missing.err);
+    assert_eq!(
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft"),
+        draft,
+        "a refusal writes nothing"
+    );
+}

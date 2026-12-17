@@ -21,11 +21,18 @@ pub mod labels;
 pub mod makers;
 pub mod new_path;
 pub mod pickers;
-pub mod plan;
 pub mod words;
+
+pub use vtium_config_core::route::plan;
+
+/// The row of Delete on the Flow page, whose action, carrying the route's
+/// place among CONFIGURATION's routes, is also the yes to the question of
+/// removing it.
+pub const REMOVE: &str = "delete.view.flow";
 
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::document::{self, ConfEdit, Edit};
+use vtium_config_core::names::Typed as Name;
 use vtium_config_core::ui::{Action, Carries, Change, Command, Shared};
 use vtium_config_widgets::input::{Button, Key};
 use vtium_config_widgets::keys;
@@ -148,6 +155,31 @@ pub fn typing(text: &mut String, action: &Action, max: usize) -> Typed {
         "char.typing" | "q.typing" => match &action.carries {
             Carries::Key(Key::Char(c)) if !c.is_control() && text.chars().count() < max => {
                 text.push(*c);
+                Typed::Edited
+            }
+            _ => Typed::Ignored,
+        },
+        _ => Typed::Ignored,
+    }
+}
+
+/// Acts on `action` for the name `name` being typed, which holds at most
+/// `max` characters, as [`typing`] acts on a value: the first character
+/// typed replaces the name the line opened on whole, and Backspace edits
+/// it.
+pub fn naming(name: &mut Name, action: &Action, max: usize) -> Typed {
+    match action.row {
+        "enter.typing" => Typed::Keep,
+        "esc.typing" => Typed::Cancel,
+        "backspace.typing" => {
+            name.erase();
+            Typed::Edited
+        }
+        "char.typing" | "q.typing" => match &action.carries {
+            Carries::Key(Key::Char(c))
+                if !c.is_control() && (name.offered() || name.text().chars().count() < max) =>
+            {
+                name.put(*c);
                 Typed::Edited
             }
             _ => Typed::Ignored,

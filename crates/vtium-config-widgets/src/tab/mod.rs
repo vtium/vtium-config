@@ -98,6 +98,21 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// commands it returns.
     fn update(&mut self, shared: &S, action: A) -> Vec<C>;
 
+    /// Acts on `action` as [`Tab::update`] does, and says whether the
+    /// action acted on the highlighted line of the tab's list, as Enter
+    /// and Space do, rather than only moving the highlight, changing what
+    /// the tab shows, such as `p`'s picture, or doing nothing. The shell
+    /// calls this in place of `update`, and closes a kept `?` filter once
+    /// the tab acted on a line it found. A tab with no search answers that
+    /// it acted on no line.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a search's filter closes once the person acts on a line it found.
+    fn act(&mut self, shared: &S, action: A) -> Acted<C> {
+        Acted::elsewhere(self.update(shared, action))
+    }
+
     /// The rows a key line and F1's list of keys show on the tab's node,
     /// in order of priority, from the compiled tables.
     fn key_line(&self) -> Vec<&'static Row> {
@@ -174,6 +189,26 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// where it is.
     fn show(&mut self, _shared: &S, _name: &str) {}
 
+    /// The groups over each line named `name`, where a closed group
+    /// holds one of them: for each such line, every group over it from
+    /// the list's first level in, by the names their own lines show, and
+    /// whether each is closed, such as the Fonts tab's `Bitmap`, open,
+    /// and its class `Built into vtium`, closed, over the font
+    /// `vtium-builtin`. Two lines in the same groups count once. A step
+    /// that reaches the line by its name goes to the outermost group and
+    /// down from each group to the next under it, opening each closed
+    /// one on its way with Right, as a person opens a group to reach what
+    /// is inside it. Two answers name two lines in different groups, and
+    /// the step cannot tell which one it names. A tab with no such line,
+    /// a line in no closed group, or no groups at all answers none.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13:
+    ///   a line inside a closed group opens the group.
+    fn closed_over(&self, _shared: &S, _name: &str) -> Vec<Vec<Group>> {
+        Vec::new()
+    }
+
     /// What the tab previews on `shared` and where: a font or an effect
     /// as the shared state's [`Previews::Preview`] names it. A tab that
     /// previews nothing, or nothing now, answers `None`.
@@ -238,6 +273,45 @@ pub struct Reading {
     pub lists: Vec<Rect>,
     /// The first cell of each label whose field shows an empty value.
     pub empty: Vec<Position>,
+}
+
+/// What a tab did with an action, as [`Tab::act`] answers: the commands
+/// its update returns, and whether it acted on the highlighted line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Acted<C> {
+    pub commands: Vec<C>,
+    /// Whether the action acted on the highlighted line of the list.
+    pub on_line: bool,
+}
+
+impl<C> Acted<C> {
+    /// An action that acted on the highlighted line, with its commands.
+    pub fn on_line(commands: Vec<C>) -> Acted<C> {
+        Acted {
+            commands,
+            on_line: true,
+        }
+    }
+
+    /// An action that acted on no line: one that moved the highlight,
+    /// changed what the tab shows, acted on the tab as a whole, or did
+    /// nothing, with its commands.
+    pub fn elsewhere(commands: Vec<C>) -> Acted<C> {
+        Acted {
+            commands,
+            on_line: false,
+        }
+    }
+}
+
+/// A group of a tab's list over a line, as [`Tab::closed_over`] names it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Group {
+    /// The name the group's own line shows, such as `Symbols and glyphs`.
+    pub name: String,
+    /// Whether the group is closed, so the lines under it show only once
+    /// it opens.
+    pub closed: bool,
 }
 
 /// An item a tab adds to the Actions menu.

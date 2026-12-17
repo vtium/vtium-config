@@ -167,12 +167,12 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
     else {
         panic!("not a new font set: {change:?}");
     };
-    assert_eq!(frit, "cullet-mono");
+    assert_eq!(frit, "new-font-set");
     let lines: Vec<&str> = text.lines().filter(|l| !l.starts_with('#')).collect();
     assert_eq!(
         lines,
         [
-            "name=cullet-mono",
+            "name=new-font-set",
             "source=outline:/usr/share/vtium/fonts/cullet-mono.otf",
             "source=outline:/usr/share/fonts/TTF/DejaVuSansMono.ttf",
             "source=outline:/usr/share/vtium/fonts/cullet-mono.otf",
@@ -187,11 +187,11 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
             .content()
             .font_sets
             .kept
-            .contains_key("cullet-mono")
+            .contains_key("new-font-set")
     );
     assert_eq!(
         tab.highlighted(&shared),
-        Some(Item::FontSet("cullet-mono".to_owned()))
+        Some(Item::FontSet("new-font-set".to_owned()))
     );
 }
 
@@ -450,10 +450,86 @@ fn the_form_refuses_a_font_set_without_a_text_font_or_with_a_bad_name() {
     to_field(&mut tab, &shared, Field::Name);
     act(&mut tab, &shared, "enter.layer.new-frit");
     type_in(&mut tab, &shared, "char.typing", "vtium-builtin");
-    act(&mut tab, &shared, "enter.typing.new-frit");
-    let made = act(&mut tab, &shared, "enter.layer.new-frit");
-    assert!(said(&made).iter().any(|l| l.contains("name")), "{made:?}");
+    // the Name line refuses the name before the last row sees it
+    let made = act(&mut tab, &shared, "enter.typing.new-frit");
+    assert_eq!(said(&made), [forms::words::BAD_NAME]);
+    assert_eq!(tab.node(), "looks.new-frit.typing");
     assert!(tab.form().is_some());
+}
+
+/// The form opens with a default name, which a name typed on the Name
+/// line replaces whole. A name another font set has is refused there and
+/// on the last row, and the Name line opens again with it offered, so the
+/// next name typed replaces it (every screen rule 8).
+#[test]
+fn the_form_names_the_set_new_font_set_and_offers_a_rename_for_a_name_another_set_has() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let other = list::font_sets(&shared)
+        .into_iter()
+        .next()
+        .unwrap_or_default();
+    let mut tab = form_open(&shared);
+    assert_eq!(
+        tab.form().map(|f| f.frit.name()),
+        Some(vtium_config_core::words::NEW_FONT_SET_NAME.to_owned())
+    );
+    keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
+    to_field(&mut tab, &shared, Field::Name);
+    act(&mut tab, &shared, "enter.layer.new-frit");
+    type_in(&mut tab, &shared, "char.typing", &other);
+    let made = act(&mut tab, &shared, "enter.typing.new-frit");
+    assert_eq!(said(&made), [forms::words::set_taken(&other)]);
+    assert_eq!(tab.node(), "looks.new-frit.typing");
+    type_in(&mut tab, &shared, "char.typing", "mine");
+    act(&mut tab, &shared, "enter.typing.new-frit");
+    assert_eq!(tab.form().map(|f| f.frit.name()), Some("mine".to_owned()));
+    // a name kept before another set took it is refused on the last row
+    let set = Edit::FontSet {
+        frit: "mine".to_owned(),
+        edit: FontSetEdit::Keep("name=mine\nsource=builtin:vtium-builtin\n".to_owned()),
+    };
+    apply(
+        &mut shared,
+        &[Command::Change(UiChange::Document(Change::new(
+            "add mine", set,
+        )))],
+    );
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    assert_eq!(said(&made), [forms::words::set_taken("mine")]);
+    assert_eq!(tab.node(), "looks.new-frit.typing");
+    assert_eq!(tab.form().map(|f| f.field()), Some(Some(Field::Name)));
+}
+
+/// The Name line refuses each name the last row would refuse for its
+/// name, as Copy and Rename refuse it: one a font set cannot have, a
+/// built-in font's, and one another font set has. The line stays open
+/// with the name offered again, so the next character typed replaces it
+/// whole (every screen rule 8).
+#[test]
+fn the_name_line_refuses_a_name_no_font_set_can_have_and_offers_it_again() {
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = form_open(&shared);
+    keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
+    to_field(&mut tab, &shared, Field::Name);
+    for name in ["my set", vtium_font_helper::frit::RESERVED[0]] {
+        act(&mut tab, &shared, "enter.layer.new-frit");
+        type_in(&mut tab, &shared, "char.typing", name);
+        let made = act(&mut tab, &shared, "enter.typing.new-frit");
+        assert_eq!(said(&made), [forms::words::BAD_NAME], "{name}");
+        assert_eq!(tab.node(), "looks.new-frit.typing", "{name}");
+        type_in(&mut tab, &shared, "char.typing", "x");
+        assert_eq!(typed(&tab), Some("x".to_owned()), "{name}");
+        act(&mut tab, &shared, "esc.typing");
+    }
+}
+
+/// The text on the form's line being typed, `None` when no line is.
+fn typed(tab: &Looks) -> Option<String> {
+    match &tab.form()?.open {
+        new_frit::FormOpen::Typing { text, .. } => Some(text.text().to_owned()),
+        _ => None,
+    }
 }
 
 #[test]
@@ -471,7 +547,10 @@ fn esc_leaves_the_form_and_makes_nothing() {
         act(&mut tab, &shared, "n.view.looks");
         assert_eq!(
             tab.form().map(|f| f.frit.clone()),
-            Some(new_frit::NewFrit::default())
+            Some(new_frit::NewFrit {
+                name: vtium_config_core::words::NEW_FONT_SET_NAME.to_owned(),
+                ..new_frit::NewFrit::default()
+            })
         );
     }
 }
@@ -541,7 +620,7 @@ fn n_makes_a_look_as_one_change_and_types_its_name() {
         let change = one_change(&made);
         assert!(
             matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-            [ConfEdit::LookAdd { name, frit: None, size: None, vtlook: None }] if name == "new-look")),
+            [ConfEdit::LookAdd { name, keys, vtlook: None }] if name == "new-look" && keys.is_empty())),
             "{machine}: {change:?}"
         );
         assert_eq!(said(&made).len(), 1, "{machine}: {made:?}");

@@ -147,7 +147,7 @@ fn new_path_s_card_lists_its_displays_and_inputs_one_to_a_line_and_shows_its_vts
         assert_eq!(sim.app.node(), "flow.card.list", "{cols}×{rows}");
         let list = list_rows(&sim, card_words::VTS).join("\n");
         for vt in [
-            flow_words::EVERY_VT.to_owned(),
+            vtium_config_core::route::words::EVERY_VT.to_owned(),
             flow_words::vt_words(&[1]),
             flow_words::vt_words(&[2]),
         ] {

@@ -1,6 +1,6 @@
 kind i-want-to
 title I want to see whether an install replaced a vtium.conf that I can put back.
-intro File › History lists the vtium.conf files that installs replaced. On a machine whose first install wrote vtium.conf, no install has replaced one yet, and History says so.
+intro History lists the vtium.conf files that installs replaced. On a machine whose first install wrote vtium.conf, no install has replaced one yet, and History says so.
 see install-and-restore/put-back-the-vtium-conf-from-before-an-install
 
 Given
@@ -18,12 +18,16 @@ draft
 When
 1. Run `vtium-config install`.
 2. Press k on the console to keep the new configuration.
-3. Press Alt-F.
-4. Choose History.
+3. Press Ctrl-R.
+note Ctrl-R opens History from every screen, and File's menu shows the key beside History.
 Then
 at the list
 check screen lacks "has not installed anything yet"
 check screen shows "No earlier snapshot"
 
 When
-5. Press Esc.
+4. Press Esc.
+note Esc closes History, and File's menu with it.
+Then
+at the tab
+check screen lacks "Revert to saved"

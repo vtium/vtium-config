@@ -116,8 +116,7 @@ fn a_look_default_section_adjusts_the_built_in_look() {
         "look default",
         Edit::Conf(vec![ConfEdit::LookAdd {
             name: "default".to_owned(),
-            frit: None,
-            size: Some("9".to_owned()),
+            keys: vec![("font-size", "9".to_owned())],
             vtlook: None,
         }]),
     );
@@ -161,15 +160,25 @@ fn copy_makes_a_look_of_your_own_from_a_built_in_look() {
     for (machine, build) in machines() {
         let mut shared = build();
         let mut tab = on_look(&shared, "vt-console");
-        let made = act(&mut tab, &shared, "c.view.looks");
+        // c offers the copy's name, and Enter makes the copy
+        let offered = act(&mut tab, &shared, "c.view.looks");
+        assert!(!acts(&offered), "{machine}: {offered:?}");
+        let made = act(&mut tab, &shared, "enter.typing");
         let change = one_change(&made);
         assert!(
             matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-            [ConfEdit::LookAdd { name, frit: Some(f), size: None, vtlook: None }]
-                if name == "vt-console-copy" && f == "terminus")),
+            [ConfEdit::LookAdd { name, keys, vtlook: None }]
+                if name == "vt-console-copy" && keys == &[("font-name", "terminus".to_owned())])),
             "{machine}: {change:?}"
         );
-        assert_eq!(tab.node(), "looks.look.typing", "{machine}");
+        assert_eq!(
+            said(&made),
+            [vtium_config_core::look::words::copied(
+                "vt-console",
+                "vt-console-copy"
+            )]
+        );
+        assert_eq!(tab.node(), "looks.look", "{machine}");
         apply(&mut shared, &made);
         let copy = list::look(shared.document().text(), "vt-console-copy");
         assert!(
@@ -177,10 +186,10 @@ fn copy_makes_a_look_of_your_own_from_a_built_in_look() {
             "{machine}: {copy:?}"
         );
         // a second copy takes the next free name
-        act(&mut tab, &shared, "esc.typing");
         act(&mut tab, &shared, "esc.layer.look");
         go_to(&mut tab, &shared, |i| *i == Item::Look("vt-console".into()));
-        let made = act(&mut tab, &shared, "c.view.looks");
+        act(&mut tab, &shared, "c.view.looks");
+        let made = act(&mut tab, &shared, "enter.typing");
         assert!(
             matches!(&one_change(&made).edit, Edit::Conf(e) if matches!(e.as_slice(),
             [ConfEdit::LookAdd { name, .. }] if name == "vt-console-copy-2")),
@@ -189,11 +198,41 @@ fn copy_makes_a_look_of_your_own_from_a_built_in_look() {
     }
 }
 
+/// The copy of a look takes the name the person types, as one change
+/// made on Enter, and a name another look has is refused with the name
+/// still typed (the UI spec's Looks page, "How do I copy a look?").
+#[test]
+fn a_look_s_copy_is_made_on_enter_under_the_name_typed_as_one_change() {
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = on_look(&shared, "big");
+    act(&mut tab, &shared, "c.view.looks");
+    type_in(&mut tab, &shared, "char.typing", "big");
+    let refused = act(&mut tab, &shared, "enter.typing");
+    assert!(!acts(&refused), "{refused:?}");
+    assert_eq!(
+        said(&refused),
+        [vtium_config_core::look::words::look_taken("big")]
+    );
+    type_in(&mut tab, &shared, "char.typing", "huge");
+    let made = act(&mut tab, &shared, "enter.typing");
+    let change = one_change(&made);
+    assert!(
+        matches!(&change.edit, Edit::Conf(e) if matches!(e.first(),
+            Some(ConfEdit::LookAdd { name, .. }) if name == "huge")),
+        "{change:?}"
+    );
+    assert_eq!(
+        said(&made),
+        [vtium_config_core::look::words::copied("big", "huge")]
+    );
+}
+
 #[test]
 fn copy_of_a_look_keeps_its_own_keys() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let mut tab = on_look(&shared, "big");
-    let made = act(&mut tab, &shared, "c.view.looks");
+    act(&mut tab, &shared, "c.view.looks");
+    let made = act(&mut tab, &shared, "enter.typing");
     apply(&mut shared, &made);
     let copy = list::look(shared.document().text(), "big-copy").unwrap_or_default();
     let big = list::look(shared.document().text(), "big").unwrap_or_default();
@@ -213,9 +252,9 @@ fn a_key_set_on_a_built_in_look_writes_the_section_that_adjusts_it() {
     let change = one_change(&made);
     assert!(
         matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-        [ConfEdit::LookAdd { name, frit: None, size: None, vtlook: None },
+        [ConfEdit::LookAdd { name, keys, vtlook: None },
          ConfEdit::LookKey { name: n2, key: "font-size", value: Some(_) }]
-            if name == "builtin" && n2 == "builtin")),
+            if name == "builtin" && n2 == "builtin" && keys.is_empty())),
         "{change:?}"
     );
     apply(&mut shared, &made);

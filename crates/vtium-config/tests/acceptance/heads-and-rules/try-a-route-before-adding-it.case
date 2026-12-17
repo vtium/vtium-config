@@ -1,0 +1,55 @@
+kind how-do-i
+title How do I try a route before I add it?
+intro A live trial shows a route on the running console before you add it. A route reaches other display groups, so vtium-config asks for root through sudo, as Save does. vtium then shows its banner on the route's displays, with a countdown, and k on a keyboard there keeps the route. The route stays in the draft as a change that is not saved, and the console runs its earlier configuration again.
+intro On the command line, `vtium-config route use` runs the same live trial.
+see heads-and-rules/show-a-terminal-on-a-display
+
+Given
+# the Flow tab lists the inputs below the displays, so the terminal is
+# tall enough to show both
+terminal 100x50
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/eDP-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+device display HDMI-A-1 GSM:0x5b88:LEFT0001
+device display DP-1 DEL:0xa0c1:RIGHT0001
+device display eDP-1 BOE:0x0a1c:PANEL0001
+device keyboard 046d:c31c Left keyboard
+device keyboard 04d9:0169 Right keyboard
+
+When
+1. Run `vtium-config route use --display HDMI-A-1 --input "Left keyboard"`.
+2. Press k on the console to keep the route.
+Then
+at the live trial from the command line
+check command exited 0
+check said shows "The live trial ended with [k]. The draft has the route as an unsaved change."
+check said shows "vtium-config keeps the route among your unsaved changes."
+check said shows "runs its earlier configuration again."
+check said lacks "runs the route"
+check draft display HDMI-A-1 reaches display-group-1
+check draft input Left keyboard reaches display-group-1
+check installed lacks "display-group-1"
+
+When
+3. Go to the Flow tab.
+4. Highlight DP-1.
+5. Press Space to pick.
+6. Highlight Right keyboard.
+7. Press Space to pick.
+8. Press p.
+9. Press k on the console to keep the route.
+Then
+at the live trial
+check changes wait to be saved
+check screen shows "The live trial ended with [k]. The draft has the route as an unsaved change."
+check draft display DP-1 reaches display-group-2
+check draft input Right keyboard reaches display-group-2
+look-for vtium's banner across the top of DP-1, which counts down until k keeps the route.

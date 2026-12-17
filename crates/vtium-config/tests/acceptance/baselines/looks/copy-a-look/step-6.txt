@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 6 not saved
+────────────────────────────────────────────────────────────────────────────────
+ huge                                                                           
+   Used by        no display group                                              
+   Name           huge                                                          
+   Font set       mono                                                          
+   Size           24 pt                                                         
+   Color scheme   legacy, from vtium.conf                                       
+   Effects        No filter                                                     
+   Pointer theme  vtium's own pictures, from vtium.conf                         
+   Smallest cell  any                                                           
+ mono at 24 pt: 8×16 px character cells, 80×30 characters.                      
+   Fonts          ● all active                                                  
+ Fonts by role                                                                  
+   Text           <temporary folder>…    ● active                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+ The look huge is a copy of big.                                                
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back, keep changes  [Ctrl+S] Save  [.] More     [q] Quit 

@@ -87,7 +87,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
 
 use list::{Groups, Item, Line};
 
@@ -520,10 +520,14 @@ impl Tab<Shared, Action, Command> for Effects {
         }
     }
 
+    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        self.act(shared, action).commands
+    }
+
     /// Acts on `action`. The names the search matches are read before
     /// and after it, so a pick of another group lists that group's items
     /// at once, for the shell to see that its search no longer fits.
-    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
         self.refresh(shared);
         let out = act::update(self, shared, action);
         self.refresh(shared);

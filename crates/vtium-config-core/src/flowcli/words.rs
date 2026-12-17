@@ -65,7 +65,7 @@ pub const HEAD_ACTIVE_NOT_YET: &str =
     "display-group active does not work yet: vtium has no way to receive the request";
 
 /// `look`'s usage error with no subcommand.
-pub const LOOK_TAKES: &str = "look takes add, set or rm";
+pub const LOOK_TAKES: &str = "look takes add, set, copy or rm";
 
 /// `look add`'s usage error.
 pub const LOOK_ADD_TAKES: &str = "look add requires NAME";
@@ -95,6 +95,18 @@ pub fn no_such_font(look: &str, font: &str, folder: Option<impl Display>, kbd: &
 
 /// `look rm`'s usage error.
 pub const LOOK_RM_TAKES: &str = "look rm requires NAME";
+
+/// `look copy`'s usage error.
+pub const LOOK_COPY_TAKES: &str = "look copy requires NAME and NEW";
+
+/// `copy-frit`'s usage error.
+pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
+
+/// `rename-frit`'s usage error.
+pub const RENAME_FRIT_TAKES: &str = "rename-frit requires NAME and NEW";
+
+/// `edit-frit`'s usage error.
+pub const EDIT_FRIT_TAKES: &str = "edit-frit requires NAME and at least one of --text, --bold, --italic, --bold-italic, --script, --symbols, --emoji, --fallback, --cell or --size";
 
 /// `draft`'s usage error with no subcommand.
 pub const DRAFT_TAKES: &str = "draft takes list, new, switch or rm";
@@ -256,6 +268,35 @@ pub fn rule_not(sub: &str) -> String {
     format!("rule takes add, set, move or rm, not {sub}")
 }
 
+/// `route`'s usage error with no subcommand.
+pub const ROUTE_TAKES: &str = "route takes add, set, rm or use";
+
+/// `route`'s usage error for a subcommand it does not take.
+pub fn route_not(sub: &str) -> String {
+    format!("route takes add, set, rm or use, not {sub}")
+}
+
+/// `route add`'s and `route use`'s usage error.
+pub fn route_parts_take(sub: &str) -> String {
+    format!("route {sub} takes no word of its own. Name the parts with --display and --input")
+}
+
+/// `route set`'s usage error.
+pub const ROUTE_SET_TAKES: &str = "route set requires NAME, the name of the route's display group";
+
+/// `route set`'s usage error when it names nothing to change.
+pub const ROUTE_SET_NEEDS: &str =
+    "route set requires at least one of --display, --input, --name and --look";
+
+/// `route rm`'s usage error.
+pub const ROUTE_RM_TAKES: &str = "route rm requires NAME, the name of the route's display group";
+
+/// `label`'s usage error.
+pub const LABEL_TAKES: &str = "label requires PART and LABEL. An empty LABEL removes the label";
+
+/// `label`'s usage error when it names both kinds of part.
+pub const LABEL_ONE_KIND: &str = "label takes --display or --input, not both";
+
 /// `display-group set`'s usage error for a `--switch-on-enter` value it
 /// does not take.
 pub fn yes_or_no(value: &str) -> String {
@@ -290,7 +331,7 @@ pub fn old_command(old: &str, new: &str) -> String {
 
 /// `look`'s usage error for a subcommand it does not take.
 pub fn look_not(sub: &str) -> String {
-    format!("look takes add, set or rm, not {sub}")
+    format!("look takes add, set, copy or rm, not {sub}")
 }
 
 /// Why `draft new` refuses `name` as a draft's name.

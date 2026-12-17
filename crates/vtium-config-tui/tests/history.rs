@@ -232,6 +232,28 @@ fn use_this_version_loads_it_as_one_change_and_ctrl_z_brings_the_document_back()
     }
 }
 
+/// Ctrl+R on History's own sheets opens no second History: the snapshot's
+/// sheet and its view of the changes stay as they are, so choosing a
+/// snapshot never stacks a second sheet over the first.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 1: History has a key that works from every screen.
+#[test]
+fn ctrl_r_on_history_s_own_sheets_opens_no_second_history() {
+    let mut app = app_in(Machine::Map, (100, 30), true);
+    pick(&mut app, 0);
+    let sheets = app.nav().sheets().len();
+    keys(&mut app, &["Ctrl-R"]);
+    assert_eq!(app.node(), "any.history.version");
+    assert!(app.nav().menu().is_none(), "no menu over the sheet");
+    keys(&mut app, &["Enter"]);
+    assert_eq!(app.nav().sheets().len(), sheets, "no second sheet");
+    keys(&mut app, &["v", "Ctrl-R"]);
+    assert_eq!(app.node(), "any.history.view");
+    assert!(app.nav().menu().is_none(), "no menu over the view");
+}
+
 #[test]
 fn view_changes_shows_the_version_read_only_and_esc_goes_back_to_its_sheet() {
     for machine in Machine::BOTH {

@@ -267,7 +267,7 @@ fn copy_types_a_free_name_and_enter_makes_the_copy_as_one_change() {
     assert_eq!(said(&made), [words::type_copy("proof")]);
     screen(&tab, &shared, 100, 30, true);
     assert_eq!(tab.node(), set_name::NODE);
-    assert_eq!(tab.naming().map(|n| n.text.as_str()), Some("proof-copy"));
+    assert_eq!(tab.naming().map(|n| n.text.text()), Some("proof-copy"));
     // a taken name is refused and stays typed
     for _ in 0.."proof-copy".len() {
         act(&mut tab, &shared, "backspace.typing");
@@ -293,13 +293,41 @@ fn copy_types_a_free_name_and_enter_makes_the_copy_as_one_change() {
     );
 }
 
+/// Copy and Rename refuse a name a font set cannot have and a name
+/// another font set has, and offer the refused name again, so the next
+/// character typed replaces it whole (every screen rule 8).
+#[test]
+fn a_refused_copy_or_rename_name_is_offered_again_for_the_next_character_to_replace() {
+    let shared = fixture::padnoir::shared();
+    for row in [set_name::COPY, set_name::RENAME] {
+        for (name, why) in [
+            ("tiny5", words::set_taken("tiny5")),
+            ("my set", words::BAD_NAME.to_owned()),
+        ] {
+            let mut tab = on_set(&shared, "proof");
+            act(&mut tab, &shared, row);
+            type_in(&mut tab, &shared, "char.typing", name);
+            let made = act(&mut tab, &shared, "enter.typing");
+            assert_eq!(said(&made), [why], "{row} {name}");
+            assert_eq!(tab.node(), set_name::NODE, "{row} {name}");
+            type_in(&mut tab, &shared, "char.typing", "x");
+            assert_eq!(
+                tab.naming().map(|n| n.text.text()),
+                Some("x"),
+                "{row} {name}"
+            );
+        }
+    }
+}
+
 #[test]
 fn rename_moves_the_looks_that_name_the_set_in_one_change() {
     let mut shared = fixture::padnoir::shared();
     let mut tab = on_set(&shared, "proof");
     let made = act(&mut tab, &shared, set_name::RENAME);
     assert_eq!(said(&made), [words::type_rename("proof")]);
-    type_in(&mut tab, &shared, "char.typing", "ed");
+    // the name typed replaces the set's own name whole
+    type_in(&mut tab, &shared, "char.typing", "proofed");
     let made = act(&mut tab, &shared, "enter.typing");
     assert_eq!(
         one_change(&made).name,
@@ -509,7 +537,11 @@ fn keeping_an_unchanged_set_writes_nothing() {
     assert_eq!(tab.form().and_then(|f| f.editing.as_deref()), Some("tiny5"));
     act(&mut tab, &shared, "end.layer.new-frit");
     let made = act(&mut tab, &shared, "enter.layer.new-frit");
-    assert_eq!(said(&made), [words::set_unchanged("tiny5")], "{made:?}");
+    assert_eq!(
+        said(&made),
+        [fontset::words::unchanged("tiny5")],
+        "{made:?}"
+    );
     assert!(
         !made
             .iter()

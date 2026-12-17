@@ -43,8 +43,9 @@ const STYLES: [(&str, &str); 2] = [
     ("Bold", "/usr/share/fonts/urw-base35/NimbusRoman-Bold.otf"),
 ];
 
-/// The font set the form names after the text font.
-const SET: &str = "nimbus-roman";
+/// The font set the form makes, under the default name it gives a new
+/// set from the moment it opens.
+const SET: &str = "new-font-set";
 
 /// A trusted font file the scan found at `path` in the system's folders.
 fn file(path: &str) -> FontFile {
@@ -142,7 +143,7 @@ struct Bench {
 
 impl Bench {
     fn new(shared: Shared) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs);
+        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
         let size = Size::grid(100, 30);
         let mut bench = Bench {
             app: App::new(tabs, shared, size, true),

@@ -104,15 +104,132 @@ fn f10_view_opens_the_menu_bar_on_file_and_f10_layer_menu_closes_it() {
     assert_eq!(app.node(), "fonts");
 }
 
+/// Esc on a list that a menu opened closes the menu with it, so nothing
+/// stays open after the step that needed it; Left closes the list alone.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
 #[test]
-fn esc_layer_menu_closes_the_submenu_first_then_the_menu() {
+fn esc_layer_menu_closes_the_submenu_and_the_menu_together() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
+    for sub in ["o", "h"] {
+        keys(&mut app, &["Alt-F", sub]);
+        assert!(app.node().starts_with("any.menu.file."), "{}", app.node());
+        press(&mut app, Key::ESCAPE);
+        assert_eq!(app.node(), "fonts", "Esc on the list of {sub}");
+    }
     keys(&mut app, &["Alt-F", "o"]);
-    assert_eq!(app.node(), "any.menu.file.open");
-    press(&mut app, Key::ESCAPE);
+    press(&mut app, plain(Code::Left));
     assert_eq!(app.node(), "any.menu.file");
-    press(&mut app, Key::ESCAPE);
-    assert_eq!(app.node(), "fonts");
+}
+
+/// A key that acts on a line the search found closes the search, so the
+/// tab lists every item again; the Fonts tab's own test keeps the
+/// highlight on that line once the search closes. A key that only moves
+/// keeps the filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_key_that_acts_on_a_line_the_search_found_closes_the_search() {
+    let (mut app, fonts, _) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('?'));
+    for c in "Unifont".chars() {
+        press(&mut app, Key::char(c));
+    }
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "any.filter");
+    press(&mut app, plain(Code::Down));
+    assert_eq!(app.node(), "any.filter", "a move keeps the filter");
+    press(&mut app, Key::char(' '));
+    assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
+    assert_eq!(app.node(), "fonts", "Space closes the filter");
+    assert!(app.nav().search().is_none());
+}
+
+/// Only a key that the tab says acted on the highlighted line closes the
+/// kept filter: Enter, and a letter that acts there. A key that changes
+/// only what the tab shows, as `p` does, and a letter the tab ignores
+/// keep the filter, although each reaches the tab.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn only_a_key_that_acts_on_the_line_closes_the_kept_filter() {
+    for (key, row, closes) in [
+        (plain(Code::Enter), "enter.view.fonts", true),
+        (Key::char('n'), "n.view.fonts", true),
+        (Key::char('p'), "p.view.fonts", false),
+        (Key::char('r'), "r.view.fonts", false),
+    ] {
+        let (mut app, fonts, _) = common::app(Machine::Map, MAP);
+        press(&mut app, Key::char('?'));
+        for c in "Unifont".chars() {
+            press(&mut app, Key::char(c));
+        }
+        press(&mut app, plain(Code::Enter));
+        assert_eq!(app.node(), "any.filter");
+        press(&mut app, key);
+        assert_eq!(last(&fonts).map(|a| a.row), Some(row));
+        assert_eq!(app.nav().search().is_none(), closes, "{row}");
+    }
+}
+
+/// A click on a line the search found: the first highlights the line and
+/// keeps the kept filter, and a click on the highlighted line acts on it,
+/// as Enter does, and closes the filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_click_that_acts_on_the_line_closes_the_kept_filter_and_a_first_click_keeps_it() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('?'));
+    for c in "Mono".chars() {
+        press(&mut app, Key::char(c));
+    }
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "any.filter");
+    let (x, y) = locate(&app, "Cullet Mono");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.filter", "the first click highlights");
+    assert!(app.nav().search().is_some());
+    click(&mut app, x, y);
+    assert!(app.nav().search().is_none(), "the second click acts");
+}
+
+/// Ctrl+R opens History from a tab, a level and a sheet, with the newest
+/// snapshot highlighted, and File's menu shows the key beside History.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 1.
+#[test]
+fn ctrl_r_view_opens_history_from_every_screen() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    for (before, at) in [
+        (&[][..], "fonts"),
+        (&["Enter"][..], "fonts.font"),
+        (&["Esc", "Alt-P"][..], "any.problems"),
+    ] {
+        keys(&mut app, before);
+        assert_eq!(app.node(), at);
+        press(&mut app, Key::ctrl('r'));
+        assert_eq!(app.node(), "any.menu.file.history", "Ctrl+R on {at}");
+        let screen = text(&app);
+        assert!(
+            screen.contains("History") && screen.contains("Ctrl+R ›"),
+            "{screen}"
+        );
+        let sub = app.nav().menu().and_then(|m| m.sub);
+        assert_eq!(
+            sub.and_then(|s| s.highlight),
+            Some(0),
+            "the newest snapshot"
+        );
+        press(&mut app, Key::ESCAPE);
+        assert_eq!(app.node(), at, "Esc goes back to {at}");
+    }
 }
 
 #[test]
@@ -222,8 +339,10 @@ fn enter_layer_menu_history_opens_the_sheet_of_the_version_chosen() {
         keys(&mut app, &["Alt-F", "h"]);
         assert_eq!(app.node(), "any.menu.file.history");
         let screen = text(&app);
-        // each entry is a time on the hour, and none is greyed
-        assert!(screen.contains("│ 2026-"), "{screen}");
+        // the first entry names the newest snapshot, with its time on the
+        // hour beside it, and none is greyed
+        let newest = format!("│ {}  2026-", vtium_config_tui::history::words::NEWEST);
+        assert!(screen.contains(&newest), "{screen}");
         assert!(!screen.contains(":00 · not built"), "{screen}");
         press(&mut app, plain(Code::Enter));
         assert_eq!(app.node(), "any.history.version", "{}", machine.name());
