@@ -3,7 +3,8 @@
 //! another to put into a font set, whether a font set ships with vtium,
 //! and a font set's text read into the lines of its sources, its layers
 //! and the set as a whole, so that a form can show an existing set and
-//! write it back.
+//! write it back. [`change`] copies, renames and edits a font set, for
+//! the Looks tab and the commands alike.
 //!
 //! A font set's text names no role. The roles follow from the order of
 //! its sources and from what each font is: the text font comes first,
@@ -16,6 +17,9 @@
 //! - ADR-1205 D6: the roles and their order, and, in its note of 2026-11-29, a proportional face in the text role.
 //! - ADR-1204 D9: the sets vtium ships sit in the category folders of the font sets' directory.
 //! - ADR-1403 D11, its note of 2026-11-29: Edit, Copy and Rename on a font set, and the Fonts tab's Add to a font set.
+
+pub mod change;
+pub mod words;
 
 use std::path::{Path, PathBuf};
 
@@ -130,7 +134,7 @@ pub fn frits_dir(shared: &Shared) -> Option<&Path> {
 /// References:
 /// - ADR-1204 D9: the category folders, and a name unique across them.
 pub fn ships(shared: &Shared, name: &str) -> bool {
-    frits_dir(shared).is_some_and(|dir| crate::switch::category_file(dir, name).is_some())
+    change::Sets::of(shared).ships(name)
 }
 
 /// The role each layer of the font sets' directory fills, by its name,

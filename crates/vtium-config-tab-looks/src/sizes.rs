@@ -61,13 +61,7 @@ pub fn dpi(shared: &Shared) -> u32 {
 /// own where it adds or changes the set, else the installed set unless
 /// the document removes it.
 pub fn font_set_text<'a>(shared: &'a Shared, name: &str) -> Option<&'a [u8]> {
-    let document = shared.document();
-    let sets = &document.content().font_sets;
-    match sets.kept.get(name) {
-        Some(text) => Some(text.as_bytes()),
-        None if sets.removed.contains(name) => None,
-        None => document.installed().frits.get(name).map(Vec::as_slice),
-    }
+    vtium_config_core::fontset::change::Sets::of(shared).text(name)
 }
 
 /// The font set `name` read as the console reads it, without its layers;

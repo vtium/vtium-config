@@ -130,7 +130,10 @@ fn naming(tab: &mut Looks, shared: &Shared, act: Naming) -> Vec<Command> {
             } else {
                 words::type_copy(&name)
             };
-            (schemes::free(shared, &words::copy_name(&name)), line)
+            (
+                schemes::free(shared, &vtium_config_core::names::copy_of(&name)),
+                line,
+            )
         }
         Naming::Rename { old } => (old.clone(), words::type_rename(old)),
     };

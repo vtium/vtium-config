@@ -65,7 +65,7 @@ pub const HEAD_ACTIVE_NOT_YET: &str =
     "display-group active does not work yet: vtium has no way to receive the request";
 
 /// `look`'s usage error with no subcommand.
-pub const LOOK_TAKES: &str = "look takes add, set or rm";
+pub const LOOK_TAKES: &str = "look takes add, set, copy or rm";
 
 /// `look add`'s usage error.
 pub const LOOK_ADD_TAKES: &str = "look add requires NAME";
@@ -95,6 +95,18 @@ pub fn no_such_font(look: &str, font: &str, folder: Option<impl Display>, kbd: &
 
 /// `look rm`'s usage error.
 pub const LOOK_RM_TAKES: &str = "look rm requires NAME";
+
+/// `look copy`'s usage error.
+pub const LOOK_COPY_TAKES: &str = "look copy requires NAME and NEW";
+
+/// `copy-frit`'s usage error.
+pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
+
+/// `rename-frit`'s usage error.
+pub const RENAME_FRIT_TAKES: &str = "rename-frit requires NAME and NEW";
+
+/// `edit-frit`'s usage error.
+pub const EDIT_FRIT_TAKES: &str = "edit-frit requires NAME and a FONT, --layer, --cell or --size";
 
 /// `draft`'s usage error with no subcommand.
 pub const DRAFT_TAKES: &str = "draft takes list, new, switch or rm";
@@ -319,7 +331,7 @@ pub fn old_command(old: &str, new: &str) -> String {
 
 /// `look`'s usage error for a subcommand it does not take.
 pub fn look_not(sub: &str) -> String {
-    format!("look takes add, set or rm, not {sub}")
+    format!("look takes add, set, copy or rm, not {sub}")
 }
 
 /// Why `draft new` refuses `name` as a draft's name.

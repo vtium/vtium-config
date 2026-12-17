@@ -182,6 +182,18 @@ impl Change {
     }
 }
 
+/// A change an action makes, with the sentence said of it once it is
+/// made: the TUI puts it on the message line, and the command that runs
+/// the same action prints it.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): the TUI and the command write the same draft and say the same words.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Made {
+    pub change: Change,
+    pub said: String,
+}
+
 /// What saving the document changes, as Save's review lists it: the lines
 /// of vtium.conf that differ from the installed file, then the font sets,
 /// the color schemes and the active resources the document changes.

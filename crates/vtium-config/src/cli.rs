@@ -801,6 +801,11 @@ mod tests {
             "look set big --name b --size 14 --palette P --vtlook V",
             "look.set",
         ),
+        (
+            "look copy NAME NEW [--dry-run] [--install]",
+            "look copy big large --dry-run",
+            "look.copy",
+        ),
         ("look rm NAME [--force]", "look rm big --force", "look.rm"),
         ("draft list", "draft list", "draft.list"),
         (
@@ -902,6 +907,13 @@ mod tests {
             "tui",
         ),
         ("remove-frit NAME", "remove-frit F", "remove-frit"),
+        ("copy-frit NAME NEW", "copy-frit F G", "copy-frit"),
+        ("rename-frit NAME NEW", "rename-frit F G", "rename-frit"),
+        (
+            "edit-frit NAME [FONT...] [--layer NAME]... [--cell WxH] [--size POINTS]",
+            "edit-frit F a.ttf --layer L --cell 8x16 --size 12",
+            "edit-frit",
+        ),
         (
             "activate PATH... [--dry-run] [--install]",
             "activate a.ttf b.ttf --dry-run --install",

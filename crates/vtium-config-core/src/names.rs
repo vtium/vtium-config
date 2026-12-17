@@ -83,6 +83,12 @@ impl Typed {
     }
 }
 
+/// The name a copy of `from` starts from, before a number makes it one
+/// that nothing of its kind has: `from-copy`.
+pub fn copy_of(from: &str) -> String {
+    format!("{from}-copy")
+}
+
 /// Whether a look of vtium.conf's `text` other than `own` is named
 /// `name`.
 pub fn another_look_has(text: &str, own: &str, name: &str) -> bool {

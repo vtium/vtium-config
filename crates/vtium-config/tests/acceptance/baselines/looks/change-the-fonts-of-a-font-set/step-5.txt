@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────
+ Edit the font set mine                                                         
+ Used by 1 look: big.                                                           
+   Text font          tall                                                      
+   Box drawing        vtium's own lines, unless the text font has them all      
+   Scripts            none                                                      
+   Symbols and icons  none                                                      
+   Emoji              none                                                      
+   Fallback           mono                                                      
+   Name               mine                                                      
+   Keep the changes                                                             
+                                                                                
+ Fonts in lower rows add the characters that the rows above lack.               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Back  [Enter] Choose  [Ctrl+S] Save  [.] More                   [q] Quit 
