@@ -576,10 +576,15 @@ fn saved(
                 .filter(|(_, copy)| active.get(copy) == Some(Change::Activate))
                 .count();
             let installed = fonts > 0;
-            // History keeps a file only where the save replaced one: a
-            // save with nothing changed writes the same vtium.conf again
-            let was = shared.document().installed().text.as_deref();
-            let replaced = was.is_some() && was != saved.installed.text.as_deref();
+            // History keeps a file only where the save replaced one, an
+            // installed vtium.conf other than the one it wrote: a save
+            // with nothing changed writes the same vtium.conf again
+            let replaced = shared
+                .document()
+                .installed()
+                .text
+                .as_deref()
+                .is_some_and(|was| was != shared.document().text());
             shared.documents.saved(saved.installed.clone());
             if installed {
                 shared.found.again();
