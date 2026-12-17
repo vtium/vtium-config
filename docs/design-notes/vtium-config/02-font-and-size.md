@@ -227,7 +227,7 @@ Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
+ [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
@@ -338,7 +338,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
+ [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*
