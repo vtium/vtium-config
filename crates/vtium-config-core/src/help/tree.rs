@@ -33,7 +33,7 @@ pub fn runs(id: &str) -> Option<Command> {
         }
         "route.add" | "route.set" | "route.rm" | "route.use" => Command::Route,
         "label" => Command::Label,
-        "look.add" | "look.set" | "look.rm" => Command::Look,
+        "look.add" | "look.set" | "look.copy" | "look.rm" => Command::Look,
         "draft.list" | "draft.new" | "draft.switch" | "draft.rename" | "draft.rm" => Command::Draft,
         "history" => Command::History,
         "restore" => Command::Restore,
@@ -53,6 +53,9 @@ pub fn runs(id: &str) -> Option<Command> {
         "new-frit" => Command::NewFrit,
         "tui" => Command::Tui,
         "remove-frit" => Command::RemoveFrit,
+        "copy-frit" => Command::CopyFrit,
+        "rename-frit" => Command::RenameFrit,
+        "edit-frit" => Command::EditFrit,
         "activate" => Command::Activate,
         "deactivate" => Command::Deactivate,
         "active" => Command::Active,

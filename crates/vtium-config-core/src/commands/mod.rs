@@ -814,6 +814,75 @@ pub fn layered_frit(
     text
 }
 
+/// The font set `name`'s text `old` with other fonts, layers, cell or
+/// size, as `edit-frit` gives them: the fonts `fonts`, each a family or a
+/// source as `new-frit` takes them, in place of its sources, in order;
+/// `layers`, in the order a set holds them ([`layer_order`]), in place
+/// of its layers; and `cell` and `size` in place of its `cell=` and
+/// `size=` lines. Each other line of the set stays, and so does what
+/// `edit-frit` leaves out: with no font, the sources, and with no layer,
+/// the layers.
+pub fn edited_frit(
+    name: &str,
+    old: &str,
+    fonts: &[String],
+    layers: Option<&[String]>,
+    cell: Option<&str>,
+    size: Option<&str>,
+) -> String {
+    use crate::fontset::{Block, parts};
+    let old = parts(old);
+    let mut text = format!("name={name}\n"); // not on screen: the first line of a font set file
+    let set = |key: &str| format!("{key}=");
+    for line in &old.set_lines {
+        let replaced = (cell.is_some() && line.starts_with(&set("cell")))
+            || (size.is_some() && line.starts_with(&set("size")));
+        if !replaced {
+            text.push_str(&format!("{line}\n"));
+        }
+    }
+    for (key, value) in [("cell", cell), ("size", size)] {
+        if let Some(value) = value {
+            text.push_str(&format!("{key}={value}\n"));
+        }
+    }
+    let sources: Vec<String> = if fonts.is_empty() {
+        old.blocks
+            .iter()
+            .filter_map(|b| match b {
+                Block::Source { lines, .. } => Some(lines.join("\n")),
+                Block::Layer(_) => None,
+            })
+            .collect()
+    } else {
+        fonts
+            .iter()
+            .map(|f| format!("source={}", source_spelling(f)))
+            .collect()
+    };
+    let kept_layers: Vec<String> = match layers {
+        Some(layers) => layers.to_vec(),
+        None => old
+            .blocks
+            .iter()
+            .filter_map(|b| match b {
+                Block::Layer(n) => Some(n.clone()),
+                Block::Source { .. } => None,
+            })
+            .collect(),
+    };
+    for source in sources {
+        text.push_str(&format!("{source}\n"));
+    }
+    for layer in kept_layers {
+        text.push_str(&format!("layer={layer}\n"));
+    }
+    if let Some(boxes) = &old.boxes {
+        text.push_str(&format!("glyph-source-box={boxes}\n"));
+    }
+    text
+}
+
 /// The layers `names` in the order a set holds them: script layers, then
 /// the symbols layer, then the emoji layer, then the fallback layer, each
 /// role's layers in the order they were named. Each layer is read from
@@ -1210,6 +1279,21 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // edit-frit's fonts take the place of the set's sources, and the
+    // set's other lines and layers stay; with no font, the sources stay.
+    #[test]
+    fn an_edited_frit_takes_the_fonts_given_and_keeps_the_rest() {
+        let old = "# mine\nname=mine\nsize=12\nlicense=OFL-1.1\nsource=font:A\nurl=https://a\nlayer=unifont\nglyph-source-box=font\n";
+        assert_eq!(
+            edited_frit("mine", old, &["kbd:ter-v16n".to_owned()], None, None, None),
+            "name=mine\nsize=12\nlicense=OFL-1.1\nsource=kbd:ter-v16n\nlayer=unifont\nglyph-source-box=font\n"
+        );
+        assert_eq!(
+            edited_frit("mine", old, &[], Some(&[]), None, Some("14")),
+            "name=mine\nlicense=OFL-1.1\nsize=14\nsource=font:A\nurl=https://a\nglyph-source-box=font\n"
+        );
+    }
 
     // `vtium config set palette` takes a built-in palette's name or a
     // file's name, and refuses a value that breaks the name rule.
