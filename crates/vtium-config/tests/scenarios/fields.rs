@@ -30,8 +30,11 @@
 //! - The UI spec's every-screen.md, rule 14: a field is a label and its
 //!   value, and the field read takes only fields.
 
+use vtium_config_tab_effects::words as effects;
 use vtium_config_tab_flow::edit::words as card;
+use vtium_config_tab_flow::parts::Stage;
 use vtium_config_tab_flow::words as flow;
+use vtium_config_tab_fonts::words as fonts;
 use vtium_config_tab_looks::schemes::words as schemes;
 use vtium_config_tab_looks::words as looks;
 use vtium_config_tui::player::label::{self, Screen};
@@ -251,17 +254,21 @@ fn a_title_and_a_list_on_the_screens_beside_the_cards_are_no_fields() {
         // the list of other inputs, and a part maker's choices
         (
             "Alt+O\nEnd\nClick \"1 other input\"\nEnter\n",
-            &["OTHER INPUTS", "Power Button"],
+            &[flow::OTHERS_TITLE, "Power Button"],
         ),
         (
             "Alt+O\nEnd\nClick \"1 other input\"\nUp\nEnter\n",
-            &["ADD AN INPUT", "No input", "OR CHOOSE BY"],
+            &[
+                card::maker_heading(Stage::Input).0,
+                flow::NO_INPUT,
+                card::OR_CHOOSE_BY,
+            ],
         ),
         // the Effects facts beside the list, and a vtlook's and a color
         // map's detail
-        ("Alt+E\nDown\n", &["No filter"]),
-        ("Alt+E\nDown\nEnter\n", &["vtlook"]),
-        ("Alt+E\nChoose \"sepia.cube\"\n", &["Color map"]),
+        ("Alt+E\nDown\n", &[effects::NO_FILTER]),
+        ("Alt+E\nDown\nEnter\n", &[effects::VTLOOK]),
+        ("Alt+E\nChoose \"sepia.cube\"\n", &[effects::COLOR_MAP]),
         // a font file's detail
         (
             "Alt+N\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\nEnter\n",
@@ -297,21 +304,16 @@ fn each_label_of_the_facts_beside_a_list_stands_two_spaces_from_its_value() {
             "Alt+N\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\n",
             size,
         );
-        reads(&screen, vtium_config_tab_fonts::words::USED_BY, "no look");
+        reads(&screen, fonts::USED_BY, &fonts::users(&[], usize::MAX));
         assert!(
-            label::field(&screen, vtium_config_tab_fonts::words::DUPLICATE)
-                .is_ok_and(|v| v.starts_with("a package")),
+            label::field(&screen, fonts::DUPLICATE).is_ok_and(|v| v.starts_with("a package")),
             "{:?}",
             label::fields(&screen)
         );
         // a shader's facts beside the Effects list
         let screen = played("Alt+E\nClick \"glow.vtshad…\"\n", size);
-        reads(&screen, vtium_config_tab_effects::words::USED_BY, "no look");
-        reads(&screen, vtium_config_tab_effects::words::LICENSE, "MIT");
-        reads(
-            &screen,
-            vtium_config_tab_effects::words::DIALECT,
-            "vtium's own format",
-        );
+        reads(&screen, effects::USED_BY, effects::NO_LOOK);
+        reads(&screen, effects::LICENSE, "MIT");
+        reads(&screen, effects::DIALECT, "vtium's own format");
     }
 }
