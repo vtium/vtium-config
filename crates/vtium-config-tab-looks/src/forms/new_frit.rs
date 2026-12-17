@@ -830,8 +830,9 @@ fn list_keys(form: &mut Form, shared: &Shared, action: &Action, area: Rect) -> V
 /// Enter keeps it and moves to the next row, and Esc drops it. On the
 /// name the value is the name, which opens on the name the font set has:
 /// the first character typed replaces that name whole, Enter with
-/// nothing typed keeps it, and a name some font set has already stays
-/// typed and offered again while the message line says why. On a role
+/// nothing typed keeps it, and a name the last row would refuse for its
+/// name, as Copy and Rename refuse it, stays typed and offered again
+/// while the message line says why. On a role
 /// the value is a font, which fills the role unless it is empty.
 fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
     let editing = form.editing.is_some();
@@ -845,7 +846,7 @@ fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
                 Field::Name if typed.is_empty() => {}
                 Field::Name => {
                     if let Some(why) = (!editing)
-                        .then(|| super::set_name::taken(shared, &typed))
+                        .then(|| super::set_name::refusal(shared, &typed))
                         .flatten()
                     {
                         text.offer_again();

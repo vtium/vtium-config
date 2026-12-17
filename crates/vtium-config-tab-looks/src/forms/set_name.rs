@@ -171,9 +171,9 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
     Vec::new()
 }
 
-/// Why the typed name `name` cannot name the copy or the renamed set,
-/// `None` where it can.
-fn refusal(shared: &Shared, name: &str) -> Option<String> {
+/// Why the typed name `name` cannot name the copy, the renamed set or a
+/// new font set, `None` where it can.
+pub(super) fn refusal(shared: &Shared, name: &str) -> Option<String> {
     if !vtium_font_helper::frit::valid_name(name)
         || vtium_font_helper::frit::RESERVED.contains(&name)
     {
