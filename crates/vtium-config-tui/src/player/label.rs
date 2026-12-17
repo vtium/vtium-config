@@ -720,7 +720,7 @@ impl Screen {
         lines.dedup();
         let mut out = Vec::new();
         for (y, x, end) in lines {
-            if self.listed(x, y) || self.chosen_line(x, y) {
+            if self.listed(x, y, &boxes) || self.chosen_line(x, y) {
                 continue;
             }
             let typed = self.typed_on(y, x, end);
@@ -759,12 +759,12 @@ impl Screen {
     }
 
     /// Whether the column `x` of the row `y` lies in a list the open tab
-    /// names, where no line is a field.
-    fn listed(&self, x: u16, y: u16) -> bool {
-        self.reading
-            .lists
-            .iter()
-            .any(|r| r.contains(Position::new(x, y)))
+    /// names, where no line is a field. A box drawn there, such as a sheet
+    /// the shell opens over the tab, holds lines of its own.
+    fn listed(&self, x: u16, y: u16, boxes: &[Drawn]) -> bool {
+        let at = Position::new(x, y);
+        self.reading.lists.iter().any(|r| r.contains(at))
+            && !boxes.iter().any(|b| b.area.contains(at))
     }
 
     /// Whether the line whose words start at the column `x` of the row

@@ -4,8 +4,11 @@
 //! plain lines, Font set shows its choices marked ● and ○, which Right and
 //! Left move, and a box under them begins with Preview and holds a line
 //! Join of its own. The highlighted line draws the arrows `◂ ▸` at its
-//! right, as the real card does. Each test plays at 100×30 and at the
-//! 80×25 minimum.
+//! right, as the real card does. Under the box, the card shows a Label
+//! with an empty value, which the tab names, and two choices marked ● and
+//! ○ before their words, as a part's detail lists them. The list names
+//! the look and its state in a column of its own, and the tab names the
+//! list. Each test plays at 100×30 and at the 80×25 minimum.
 //!
 //! References:
 //! - ADR-1518 D2, "One field": the line found by its label inside the
@@ -14,6 +17,8 @@
 //! - ADR-1518 D3: the screen of step 0, `step-0000.txt`, once the TUI
 //!   first rests.
 //! - ADR-1518 D4: the fields file beside each step file, written first.
+//! - The UI spec's every-screen.md, rule 14: the field read takes only
+//!   fields, and an empty value shows as empty.
 
 #![expect(clippy::expect_used, reason = "a test fails by panicking")]
 
@@ -21,7 +26,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::style::{Modifier, Style};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::ui::{Action, Command, Request, Shared};
@@ -32,7 +37,7 @@ use vtium_config_tui::player::debug::Debug;
 use vtium_config_tui::player::label::{self, Screen};
 use vtium_config_tui::player::{Options, Outcome, Pace, Player, words};
 use vtium_config_tui::port::{Next, Source};
-use vtium_config_widgets::tab::Tab;
+use vtium_config_widgets::tab::{Reading, Tab};
 
 use common::{Machine, SIZES};
 
@@ -72,7 +77,7 @@ impl Tab<Shared, Action, Command> for Looks {
 
     fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         let Some((at, font_set)) = self.card else {
-            row(frame, area, 0, "  console", true);
+            row(frame, area, 0, "  console      built in", true);
             return;
         };
         let choices: Vec<String> = FONT_SETS
@@ -117,6 +122,34 @@ impl Tab<Shared, Action, Command> for Looks {
             false,
         );
         row(frame, area, 7, &format!("  └{edge}┘"), false);
+        row(frame, area, 8, "  Label", false);
+        row(
+            frame,
+            area,
+            9,
+            "  ○ every display   connected now or later",
+            false,
+        );
+        row(
+            frame,
+            area,
+            10,
+            "  ● HDMI-A-1        by its connector",
+            false,
+        );
+    }
+
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        match self.card {
+            None => Reading {
+                lists: vec![area],
+                ..Reading::default()
+            },
+            Some(_) => Reading {
+                empty: vec![Position::new(area.x + 2, area.y + 8)],
+                ..Reading::default()
+            },
+        }
     }
 
     fn update(&mut self, _shared: &Shared, action: Action) -> Vec<Command> {
@@ -370,5 +403,46 @@ fn the_new_sheet_s_name_being_typed_reads_without_the_cursor() {
             "{:?}",
             label::fields(&screen)
         );
+    }
+}
+
+#[test]
+fn a_value_the_tab_names_empty_reads_as_empty() {
+    for size in SIZES {
+        let app = play(SET_UNIFONT, size, None);
+        let screen = Screen::of(&app);
+        assert_eq!(label::field(&screen, "Label").as_deref(), Ok(""));
+        assert!(
+            label::fields(&screen).contains(&("Label".to_owned(), String::new())),
+            "{:?}",
+            label::fields(&screen)
+        );
+    }
+}
+
+#[test]
+fn a_choice_marked_before_its_words_is_no_field() {
+    for size in SIZES {
+        let app = play(SET_UNIFONT, size, None);
+        let screen = Screen::of(&app);
+        for name in ["every display", "HDMI-A-1"] {
+            assert_eq!(
+                label::field(&screen, name),
+                Err(words::no_field(name)),
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_line_of_a_list_the_tab_names_is_no_field() {
+    for size in SIZES {
+        let screen = Screen::of(&play("", size, None));
+        assert_eq!(
+            label::field(&screen, "console"),
+            Err(words::no_field("console"))
+        );
+        assert_eq!(label::fields(&screen), Vec::new());
     }
 }
