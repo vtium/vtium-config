@@ -54,7 +54,7 @@ fn covering(more: &[&'static str]) -> Shared {
 /// A Fonts tab drawn at `w`×`h` on `shared`, with DejaVu Sans Mono
 /// highlighted, and the screen's rows.
 fn on_dejavu(shared: &Shared, w: u16, h: u16) -> (Fonts, Vec<String>) {
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, shared, w, h, true);
     let Some(at) = tab
         .find_items(shared)

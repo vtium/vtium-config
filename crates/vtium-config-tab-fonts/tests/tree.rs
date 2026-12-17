@@ -116,7 +116,7 @@ fn closed_over_names_the_nodes_over_a_font_outermost_first() {
         closed,
     };
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let bitmap = group(Kind::Bitmap.name(), false);
     let outline = group(Kind::Outline.name(), false);
@@ -145,7 +145,7 @@ fn closed_over_names_the_nodes_over_a_font_outermost_first() {
 #[test]
 fn the_tree_opens_bitmap_and_outline_and_keeps_each_class_closed() {
     let shared = families();
-    let tab = Fonts::new(true);
+    let tab = Fonts::by_file_type(true);
     let rows = list_rows(&tab, &shared, 100, 30);
     for want in [
         " ▾ Bitmap",
@@ -174,7 +174,7 @@ fn the_tree_opens_bitmap_and_outline_and_keeps_each_class_closed() {
 #[test]
 fn enter_and_right_open_a_node_and_left_and_esc_close_the_one_the_row_is_in() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     let fam = tab.sel();
     // the family is closed: Right opens it and stays on it
@@ -234,7 +234,7 @@ fn enter_and_right_open_a_node_and_left_and_esc_close_the_one_the_row_is_in() {
 #[test]
 fn a_family_s_row_shows_its_styles_its_files_and_its_mark() {
     let mut shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     let row = |tab: &Fonts, shared: &Shared| {
         list_rows(tab, shared, 100, 30)
@@ -272,7 +272,7 @@ fn a_family_s_row_shows_its_styles_its_files_and_its_mark() {
 #[test]
 fn space_on_a_family_activates_every_trusted_file_as_one_change_and_then_deactivates_them() {
     let mut shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     assert!(offers_space(&tab, &shared));
     let made = act(&mut tab, &shared, "space.view.fonts");
@@ -328,7 +328,7 @@ fn space_on_a_family_activates_every_trusted_file_as_one_change_and_then_deactiv
 #[test]
 fn space_on_a_partly_active_family_activates_the_rest() {
     let mut shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "LiberationMono-Italic.ttf");
     let made = act(&mut tab, &shared, "space.view.fonts");
     // a style is one file, one change
@@ -361,7 +361,7 @@ fn space_on_a_partly_active_family_activates_the_rest() {
 #[test]
 fn space_on_a_family_leaves_its_files_that_fail_trust_and_says_so() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "NotoSerif-Regular.ttf");
     let made = act(&mut tab, &shared, "space.view.fonts");
     let line = said(&made).unwrap_or_default();
@@ -391,7 +391,7 @@ fn space_on_a_family_leaves_its_files_that_fail_trust_and_says_so() {
 #[test]
 fn space_does_nothing_on_bitmap_outline_or_a_class_and_the_bar_does_not_offer_it() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     // the class over the family, then the first level over the class
     for _ in 0..2 {
@@ -414,7 +414,7 @@ fn space_does_nothing_on_bitmap_outline_or_a_class_and_the_bar_does_not_offer_it
 #[test]
 fn the_search_shows_each_match_with_the_nodes_over_it_open() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let mut search = open_search(&mut tab, &shared);
     search_type(&mut tab, &shared, &mut search, "liberation");
@@ -451,7 +451,7 @@ fn the_search_shows_each_match_with_the_nodes_over_it_open() {
 #[test]
 fn the_search_opens_every_family_it_matches_and_not_only_the_highlighted_one_s() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let mut search = open_search(&mut tab, &shared);
     search_type(&mut tab, &shared, &mut search, "mono");
@@ -479,12 +479,12 @@ fn the_families_screen_at_both_sizes() {
             go_to(tab, shared, "NotoSerif-Bold.ttf");
         };
         let mut shared = families();
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         build(&mut tab, &mut shared);
         let with = screen(&tab, &shared, w, h, true);
         check_rows(&with, w, h);
         let mut mono_shared = families();
-        let mut mono = Fonts::new(false);
+        let mut mono = Fonts::by_file_type(false);
         build(&mut mono, &mut mono_shared);
         let without = screen(&mono, &mono_shared, w, h, false);
         check_without_color(&with, &without, true);
@@ -501,7 +501,7 @@ fn the_families_screen_at_both_sizes() {
 #[test]
 fn the_large_machine_opens_filters_and_changes_its_tree_without_laying_it_out_again() {
     let mut shared = vtium_config_core::fixture::large::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let scans = found::scans();
     let layouts = tree::layouts();
@@ -570,7 +570,7 @@ fn space_and_enter_act_on_the_highlighted_line_and_p_and_other_keys_do_not() {
         ("n.view.fonts", false),
         ("down.view", false),
     ] {
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         screen(&tab, &shared, 100, 30, true);
         go_to(&mut tab, &shared, "LiberationMono-Regular.ttf");
         let acted = tab.act(&shared, Action::of(row));

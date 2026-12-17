@@ -93,7 +93,7 @@ fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change
             for row in n.rows() {
                 let mut shared = build();
                 every_state(&mut shared);
-                let mut tab = Fonts::new(true);
+                let mut tab = Fonts::by_file_type(true);
                 screen(&tab, &shared, 100, 30, true);
                 // open the level the node is
                 match node {
@@ -132,7 +132,7 @@ fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change
 fn space_activates_a_font_that_is_not_active_as_one_change() {
     let mut shared = map();
     every_state(&mut shared);
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "ter-u16n.otb");
     let made = act(&mut tab, &shared, "space.view.fonts");
     assert_eq!(
@@ -154,7 +154,7 @@ fn space_activates_a_font_that_is_not_active_as_one_change() {
 fn space_on_a_font_turned_off_on_purpose_turns_it_on_and_on_an_active_one_asks_first() {
     let mut shared = map();
     every_state(&mut shared);
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     // the document deactivates DejaVu, so Space takes the document's own
     // change back, to what the batch file holds
     go_to(&mut tab, &shared, "DejaVuSansMono.ttf");
@@ -191,7 +191,7 @@ fn space_on_a_font_turned_off_on_purpose_turns_it_on_and_on_an_active_one_asks_f
 fn space_says_why_it_cannot_change_a_font_that_fails_trust_or_one_not_installed() {
     let mut shared = map();
     every_state(&mut shared);
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     for (name, word) in [
         (
             "NotoColorEmoji.ttf",
@@ -209,7 +209,7 @@ fn space_says_why_it_cannot_change_a_font_that_fails_trust_or_one_not_installed(
         assert!(line.contains(word), "{name}: {line}");
     }
     let mut shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let made = act(&mut tab, &shared, "space.view.fonts");
     assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_FILTER));
@@ -254,7 +254,7 @@ fn installs(commands: &[Command]) -> Option<Vec<PathBuf>> {
 #[test]
 fn space_installs_a_style_of_your_own_or_every_file_of_a_family_and_never_a_class() {
     let shared = two_of_mine();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "Mine-Regular.ttf");
     let made = act(&mut tab, &shared, "space.view.fonts");
     assert!(edits(&made).is_empty(), "{made:?}");
@@ -289,7 +289,7 @@ fn a_font_of_your_own_the_document_installs_shows_as_its_copy_will() {
         path: PathBuf::from(OWN_TARGET),
         change: Some(Batch::Activate),
     };
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     // installed and activated in one step, the font comes back active
     let made = shared.change(vtium_config_core::document::Change::new(
         "install and activate",
@@ -332,7 +332,7 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
     for (machine, build) in machines() {
         let mut shared = build();
         every_state(&mut shared);
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         screen(&tab, &shared, 100, 30, true);
         let made = act(&mut tab, &shared, "shift-a.view.fonts");
         let changes = edits(&made);
@@ -378,7 +378,7 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
 fn enter_on_the_configuration_s_row_does_what_a_does() {
     let mut shared = map();
     every_state(&mut shared);
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     act(&mut tab, &shared, "down.view");
     assert_eq!(tab.sel(), Sel::Activate);
@@ -391,7 +391,7 @@ fn enter_on_the_configuration_s_row_does_what_a_does() {
 #[test]
 fn the_bar_counts_activate_needed_fonts_while_a_font_waits_and_drops_it_otherwise() {
     let mut shared = map();
-    let tab = Fonts::new(true);
+    let tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let labels = |tab: &Fonts, shared: &Shared| -> Vec<String> {
         bar(tab, shared)
@@ -454,7 +454,7 @@ fn the_bar_counts_activate_needed_fonts_while_a_font_waits_and_drops_it_otherwis
 fn the_bar_shows_search_and_activate_needed_together_at_100_by_30_and_more_holds_open() {
     for (machine, build) in machines() {
         let mut shared = build();
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         every_state(&mut shared);
         screen(&tab, &shared, 100, 30, true);
         // the configuration's own row, as the book's laptop shows it
@@ -487,7 +487,7 @@ fn the_bar_shows_search_and_activate_needed_together_at_100_by_30_and_more_holds
 #[test]
 fn space_s_button_says_deactivate_on_an_active_font_file_and_why_on_a_built_in_font() {
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     let space = |tab: &Fonts, shared: &Shared| {
         tab.bar_labels(shared)
             .into_iter()
@@ -518,7 +518,7 @@ fn space_s_button_says_deactivate_on_an_active_font_file_and_why_on_a_built_in_f
 #[test]
 fn space_on_the_built_in_font_says_it_cannot_be_turned_off_and_the_bar_offers_it() {
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "vtium-builtin");
     for (w, h) in [(100, 30), (80, 25)] {
         let rows = rows_of(&screen(&tab, &shared, w, h, false));
@@ -572,7 +572,7 @@ fn row_of(tab: &Fonts, shared: &Shared, name: &str) -> String {
 #[test]
 fn the_line_of_a_font_the_console_draws_says_so() {
     let mut shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     shared.console.shown_font = None;
     go_to(&mut tab, &shared, "vtium-builtin");
     let row = row_of(&tab, &shared, "vtium-builtin");
@@ -630,7 +630,7 @@ fn the_line_of_a_font_the_console_draws_says_so() {
 fn t_sends_no_font_to_the_console() {
     let mut shared = map();
     every_state(&mut shared);
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "cullet-mono.otf");
     let fonts = vtium_config_widgets::contract::node("fonts").expect("the fonts node");
     assert!(fonts.rows().all(|r| r.key != "t"), "no row takes t");
@@ -640,7 +640,7 @@ fn t_sends_no_font_to_the_console() {
 #[test]
 fn p_switches_the_picture_or_says_this_terminal_shows_none() {
     let mut shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "DejaVuSansMono.ttf");
     assert!(!tab.picture());
     assert!(act(&mut tab, &shared, "p.view.fonts").is_empty());
@@ -689,7 +689,7 @@ fn p_switches_the_picture_or_says_this_terminal_shows_none() {
 #[test]
 fn a_filter_from_the_list_box_keeps_the_fonts_that_pass_it() {
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     act(&mut tab, &shared, "enter.view.fonts");
     assert_eq!(tab.node(), "fonts.filter");
@@ -715,7 +715,7 @@ fn a_filter_from_the_list_box_keeps_the_fonts_that_pass_it() {
 #[test]
 fn the_search_matches_a_font_s_family_and_its_file_name() {
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let Some(s) = tab.searchable() else {
         panic!("the tab offers no search");
@@ -754,7 +754,7 @@ fn the_search_matches_a_font_s_family_and_its_file_name() {
 #[test]
 fn a_kept_filter_moves_the_highlight_among_the_matches_and_resumes_on_it() {
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let mut search = open_search(&mut tab, &shared);
     search_type(&mut tab, &shared, &mut search, "mono");
@@ -787,7 +787,7 @@ fn a_kept_filter_moves_the_highlight_among_the_matches_and_resumes_on_it() {
 #[test]
 fn a_font_s_detail_scrolls_and_enter_installs_only_a_font_of_your_own() {
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "Mine-Regular.ttf");
     assert_eq!(
         tab.system_font(&shared),
@@ -813,7 +813,10 @@ fn a_font_s_detail_scrolls_and_enter_installs_only_a_font_of_your_own() {
     act(&mut tab, &shared, "enter.view.fonts");
     assert!(!tab.bar(&shared).iter().any(|r| r.id == "enter.layer.font"));
     let made = act(&mut tab, &shared, "enter.layer.font");
-    assert_eq!(said(&made).as_deref(), Some(words::SYSTEM_FONT_NOT_YOURS));
+    assert_eq!(
+        said(&made).as_deref(),
+        Some(vtium_config_core::fontpick::words::SYSTEM_FONT_NOT_YOURS)
+    );
     // a detail taller than the viewer scrolls, and stops at its last row
     screen(&tab, &shared, 80, 25, true);
     for _ in 0..40 {
@@ -830,7 +833,7 @@ fn a_font_s_detail_scrolls_and_enter_installs_only_a_font_of_your_own() {
 #[test]
 fn clicks_land_on_the_places_the_tab_returns() {
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     // Find opens the nodes over the font, so its row shows
     go_to(&mut tab, &shared, "ter-u16n.otb");
     act(&mut tab, &shared, "home.view");
@@ -859,7 +862,9 @@ fn clicks_land_on_the_places_the_tab_returns() {
     let Some(boxed) = tab.places(&shared).filters else {
         panic!("no list box");
     };
-    let Some(&(row, _)) = boxed.rows.get(3) else {
+    // the fifth choice, after Fonts for text, File types,
+    // Bitmap and Outline
+    let Some(&(row, _)) = boxed.rows.get(4) else {
         panic!("{boxed:?}");
     };
     // the first click highlights the choice, and a click on the
@@ -887,7 +892,7 @@ fn clicks_land_on_the_places_the_tab_returns() {
 fn f1_opens_the_facts_the_pane_cut_and_find_lists_every_font() {
     for (machine, build) in machines() {
         let shared = build();
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         screen(&tab, &shared, 80, 25, true);
         let items = tab.find_items(&shared);
         assert_eq!(items.len(), tab.known(&shared).items.len(), "{machine}");
@@ -919,7 +924,7 @@ fn the_tab_draws_only_into_the_viewer_it_is_given() {
     for (machine, build) in machines() {
         let mut shared = build();
         every_state(&mut shared);
-        let tab = Fonts::new(true);
+        let tab = Fonts::by_file_type(true);
         let area = Rect::new(3, 2, 90, 24);
         let Ok(mut terminal) = Terminal::new(TestBackend::new(100, 30));
         let drawn = terminal.draw(|f| {
@@ -949,7 +954,7 @@ fn a_filter_or_a_search_on_3000_fonts_reads_no_folder_and_builds_nothing_again()
         shared.found.fonts.files().len(),
         vtium_config_core::fixture::found::LARGE_FONTS
     );
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let scans = found::scans();
     let builds = states::builds();
@@ -985,7 +990,7 @@ fn a_filter_or_a_search_on_3000_fonts_reads_no_folder_and_builds_nothing_again()
 #[test]
 fn a_change_to_the_document_builds_the_states_again_once() {
     let mut shared = map();
-    let tab = Fonts::new(true);
+    let tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let builds = states::builds();
     every_state(&mut shared);
@@ -997,7 +1002,7 @@ fn a_change_to_the_document_builds_the_states_again_once() {
 #[test]
 fn a_change_to_a_font_no_look_uses_shows_on_its_row() {
     let mut shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     // nothing activates ter-u16n.otb, and no look uses it
     go_to(&mut tab, &shared, "ter-u16n.otb");
     let made = act(&mut tab, &shared, "space.view.fonts");
@@ -1056,7 +1061,7 @@ fn a_click_acts_on_the_line_only_where_the_line_is_highlighted() {
             .on_line
     };
     let shared = map();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "ter-u16n.otb");
     act(&mut tab, &shared, "home.view");
     screen(&tab, &shared, 100, 30, true);

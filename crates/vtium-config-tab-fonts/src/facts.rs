@@ -71,14 +71,22 @@ fn state_fact(state: &State) -> FactLine {
     line
 }
 
-/// The facts of `sel`, where Space does `space`.
+/// The facts of `sel`, where Space does `space`, among the fonts for text
+/// where `text` says so.
 pub fn lines(
     known: &Known,
     shared: &Shared,
     sel: Sel,
     space: &Space,
     width: usize,
+    text: bool,
 ) -> Vec<FactLine> {
+    if text
+        && let Sel::Node(id) = sel
+        && let Some(row) = known.text_row(id)
+    {
+        return text_family(known, shared, row, space);
+    }
     match sel {
         Sel::Filter => {
             let fonts = &shared.found.fonts;
@@ -107,6 +115,54 @@ pub fn lines(
         Sel::Item(item) => font(known, shared, item, width, false),
         Sel::Active(item) => font(known, shared, item, width, true),
     }
+}
+
+/// The facts of a family among the fonts for text, enough to decide what
+/// to do with it: its styles, its state in one word, the looks that use
+/// it, and what Space does. Its card and the tree by file type give the
+/// rest.
+fn text_family(
+    known: &Known,
+    shared: &Shared,
+    row: &crate::text::TextRow,
+    space: &Space,
+) -> Vec<FactLine> {
+    let mut out: Vec<FactLine> = vec![vec![(row.family.name.clone(), Role::Heading)], Vec::new()];
+    if let Some(n) = known.node(row.entry)
+        && !n.styles.is_empty()
+    {
+        out.push(fact(words::STYLES, n.styles.join(", ")));
+    }
+    out.push(vec![
+        (
+            format!("{:<width$}", words::STATE, width = words::LABEL),
+            Role::Dim,
+        ),
+        (
+            row.state.word().to_owned(),
+            crate::card::state_role(row.state),
+        ),
+    ]);
+    let mut users = Vec::new();
+    for &at in &row.items {
+        if let Some(&item) = known.items.get(at) {
+            for u in known.users(shared, item) {
+                if !users.contains(u) {
+                    users.push(u.clone());
+                }
+            }
+        }
+    }
+    out.push(fact(words::USED_BY, words::users(&users, 3)));
+    let hint = match space {
+        Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
+        Space::Install { paths, .. } => words::install_hint(paths.len()),
+        Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
+    };
+    out.push(Vec::new());
+    out.push(vec![(hint, Role::Dim)]);
+    out.push(vec![(words::CARD_HINT.to_owned(), Role::Dim)]);
+    out
 }
 
 /// The facts of the node at the entry `e`: a family's, or a group's.

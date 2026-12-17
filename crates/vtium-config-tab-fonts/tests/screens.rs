@@ -77,11 +77,11 @@ fn check_screen(
     for (machine, build) in machines() {
         for (w, h) in SIZES {
             let mut shared = build();
-            let mut tab = Fonts::new(true);
+            let mut tab = Fonts::by_file_type(true);
             set(&mut tab, &mut shared, w, h);
             let with = screen(&tab, &shared, w, h, true);
             check_rows(&with, w, h);
-            let mut mono = Fonts::new(false);
+            let mut mono = Fonts::by_file_type(false);
             let mut mono_shared = build();
             set(&mut mono, &mut mono_shared, w, h);
             let without = screen(&mono, &mono_shared, w, h, false);
@@ -107,7 +107,7 @@ fn the_list_shows_the_highlighted_font_s_facts_beside_it() {
     check_screen(
         "fonts-list",
         &[
-            "Show: All fonts ▾",
+            "Show: File types ▾",
             "▾ Monospace",
             "▾ DejaVu Sans Mono",
             "DejaVuSansMono.ttf",
@@ -303,7 +303,7 @@ fn a_font_no_file_is_installed_for_is_listed_as_missing() {
 fn without_color_each_of_the_five_states_is_its_word() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     every_state(&mut shared);
-    let mut tab = Fonts::new(false);
+    let mut tab = Fonts::by_file_type(false);
     let rows = walk_all(&mut tab, &shared, 100, 30);
     let not_active = State::NotActive.words();
     for word in [

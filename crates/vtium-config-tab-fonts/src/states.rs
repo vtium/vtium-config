@@ -82,6 +82,9 @@ pub struct Known {
     /// How many fonts are under each entry of the tree, and how many of
     /// them are active.
     pub counts_of: Vec<(usize, usize)>,
+    /// The fonts for text, one row for each family, the list the tab
+    /// opens on.
+    pub text: Vec<crate::text::TextRow>,
 }
 
 thread_local! {
@@ -161,10 +164,12 @@ impl Known {
             fields,
             sources,
             counts_of: Vec::new(),
+            text: Vec::new(),
             layout,
             tree,
         };
         known.counts_of = known.count_nodes();
+        known.text = crate::text::rows(&known, shared);
         known
     }
 
@@ -217,6 +222,17 @@ impl Known {
     /// The entry of the node named `id`.
     pub fn node_entry(&self, id: NodeId) -> Option<usize> {
         self.tree.nodes.get(&id).copied()
+    }
+
+    /// The row among the fonts for text of the family node named `id`.
+    pub fn text_row(&self, id: NodeId) -> Option<&crate::text::TextRow> {
+        let e = self.node_entry(id)?;
+        self.text.iter().find(|r| r.entry == e)
+    }
+
+    /// The row among the fonts for text that holds the font at `at`.
+    pub fn text_row_of(&self, at: usize) -> Option<&crate::text::TextRow> {
+        self.text.iter().find(|r| r.items.contains(&at))
     }
 
     /// The entry of `item`: its place in the tree above the divider.

@@ -21,6 +21,7 @@
 use std::fmt::Display;
 
 use vtium_config_core::discover::Place;
+use vtium_config_core::fontpick::FontState;
 use vtium_config_core::fontuse::{State, User};
 use vtium_config_core::found::fonts::Filter;
 use vtium_config_widgets::roles::Role;
@@ -38,13 +39,19 @@ pub const ALWAYS: (&str, Role) = ("● always active", Role::Active);
 /// the list in place of its other mark.
 pub const CONSOLE_DRAWS: (&str, Role) = ("● the console draws it", Role::Active);
 
-/// The name of the filter that keeps every font, which [`filter_name`]
+/// The name of the filter that keeps every font, as a tree by file type,
+/// which [`filter_name`] gives.
+const ALL_FONTS: &str = "File types";
+
+/// The name of the filter the tab opens on, the fonts that can fill a
+/// look's text role, one line for each family, which [`filter_name`]
 /// gives.
-const ALL_FONTS: &str = "All fonts";
+const TEXT_FONTS: &str = "Fonts for text";
 
 /// The filter's name, as the filter line and the list of filters show it.
 pub fn filter_name(filter: Filter) -> String {
     match filter {
+        Filter::Text => TEXT_FONTS.to_owned(),
         Filter::All => ALL_FONTS.to_owned(),
         Filter::Bitmap => "Bitmap fonts".to_owned(),
         Filter::Outline => "Outline fonts".to_owned(),
@@ -662,16 +669,6 @@ pub fn deactivate_question(name: &str, users: &str) -> String {
     )
 }
 
-/// Enter in the detail of a font that is a system font already.
-pub const SYSTEM_FONT_NOT_YOURS: &str =
-    "This font is a system font already. vtium-config installs only your own fonts.";
-
-/// While vtium-config checks the fonts before their install.
-pub const CHECKING_FONT: &str = "vtium-config checks the fonts before the install…";
-
-/// Why the tab has no font of your own to install now.
-pub const NO_OWN_FONT: &str = "Highlight a font in Your own fonts to install it as a system font.";
-
 /// A font of your own, under its state line in the facts and the detail.
 pub const OWN_STATE: &str = "This font is in your own folder. vtium uses the font only after you install it as a system font.";
 
@@ -837,3 +834,63 @@ pub fn ask_role(set: &str) -> String {
 /// Add to a font set's note on a font set that ships with vtium.
 pub const SHIPS_COPIED: &str =
     "This font set ships with vtium. The form makes your own copy of the font set.";
+
+/// The filter line's count among the fonts for text: how many families
+/// the list shows and how many of them are ready.
+pub fn text_count(shown: usize, ready: usize) -> String {
+    let shown = fonts(shown);
+    format!("{shown} · {ready} ready")
+}
+
+/// The width of the label column of a font's card.
+pub const CARD_LABEL: usize = 9;
+
+/// The label of a font's card before the styles the family has.
+pub const CARD_STYLES: &str = "Styles";
+
+/// The label of a font's card before its state.
+pub const CARD_STATE: &str = "State";
+
+/// The label of a font's card before the looks that use the font.
+pub const CARD_USED_BY: &str = "Used by";
+
+/// A font's card, where no look uses the font.
+pub const NO_LOOK_USES: &str = "No look uses it.";
+
+/// A font's state in one sentence, as its card says it: the state's word
+/// first, then what it means and what a pick of the font does.
+pub fn state_sentence(state: FontState) -> &'static str {
+    match state {
+        FontState::Ready => "Ready: installed for everyone and active.",
+        FontState::NotActive => {
+            "Not active: installed for everyone, and vtium does not draw it yet. A pick activates it."
+        }
+        FontState::InHome => {
+            "In your home folder: vtium draws only fonts that root installed. A pick offers to install it for everyone when you save."
+        }
+        FontState::TurnedOff => {
+            "Turned off: root or this draft turned it off on purpose, and a pick leaves it off."
+        }
+        FontState::NotTrusted => {
+            "Not trusted: a file of it fails the trust rule, so vtium does not draw it."
+        }
+        FontState::NotInstalled => "Not installed: no file of it is on this machine.",
+    }
+}
+
+/// A look in the list under a font's card that the console draws.
+pub fn this_console(look: &str) -> String {
+    format!("{look}  this console")
+}
+
+/// `u` on a font's card when the configuration has no look to give the
+/// font.
+pub const NO_LOOK_TO_USE: &str = "This configuration has no look to use the font in.";
+
+/// `u` on a font's card before vtium-config has read the active fonts.
+pub const FONTS_NOT_READ: &str =
+    "vtium-config is still reading the active fonts. Try again in a moment.";
+
+/// The last line of a family's facts among the fonts for text: Enter
+/// opens the font's card.
+pub const CARD_HINT: &str = "[Enter] Open its card";

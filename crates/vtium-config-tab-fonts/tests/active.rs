@@ -134,7 +134,7 @@ fn said(commands: &[Command]) -> Option<String> {
 #[test]
 fn active_fonts_lists_every_active_font_with_where_its_activation_comes_from() {
     let shared = fixture::padnoir::shared();
-    let tab = Fonts::new(true);
+    let tab = Fonts::by_file_type(true);
     let mut want: Vec<(String, Source)> = shared
         .found
         .fonts
@@ -157,7 +157,7 @@ fn active_fonts_lists_every_active_font_with_where_its_activation_comes_from() {
     // every active font, and on the large machine too
     for (machine, build) in machines() {
         let shared = build();
-        let tab = Fonts::new(true);
+        let tab = Fonts::by_file_type(true);
         let n = active_count(&tab, &shared);
         assert!(n > 2, "{machine}: {n} active fonts");
         assert_eq!(listed(&tab, &shared).len(), n, "{machine}");
@@ -167,7 +167,7 @@ fn active_fonts_lists_every_active_font_with_where_its_activation_comes_from() {
 #[test]
 fn active_fonts_stands_below_a_divider_closed_and_each_row_names_its_source() {
     let shared = fixture::padnoir::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     act(&mut tab, &shared, "end.view");
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
@@ -186,7 +186,7 @@ fn active_fonts_stands_below_a_divider_closed_and_each_row_names_its_source() {
     act(&mut tab, &shared, "down.view");
     assert!(is_active_node(&tab, &shared));
     // opened, with its families opened, each row names its source
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     to_active(
         &mut tab,
         &shared,
@@ -205,7 +205,7 @@ fn active_fonts_stands_below_a_divider_closed_and_each_row_names_its_source() {
 #[test]
 fn a_font_the_draft_activates_joins_at_once_and_space_there_deactivates_it_as_one_change() {
     let mut shared = fixture::padnoir::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     let terminus = item_of(&shared, TERMINUS);
     let has = |tab: &Fonts, shared: &Shared| {
         listed(tab, shared)
@@ -248,7 +248,7 @@ fn a_font_the_draft_activates_joins_at_once_and_space_there_deactivates_it_as_on
 #[test]
 fn space_does_nothing_on_active_fonts_itself_and_on_a_built_in_font_says_it_cannot_be_turned_off() {
     let shared = fixture::padnoir::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     act(&mut tab, &shared, "end.view");
     assert!(is_active_node(&tab, &shared));
@@ -269,7 +269,7 @@ fn space_does_nothing_on_active_fonts_itself_and_on_a_built_in_font_says_it_cann
 #[test]
 fn a_package_s_font_says_where_its_list_is_turned_off() {
     let shared = fixture::padnoir::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     let cullet = item_of(&shared, "/usr/share/vtium/fonts/cullet-mono.otf");
     to_active(&mut tab, &shared, cullet);
     screen(&tab, &shared, 100, 30, true);
@@ -315,7 +315,7 @@ fn a_font_of_your_own_the_draft_installs_shows_under_its_system_copy_s_path() {
         ]),
     ));
     assert!(made.is_ok(), "{made:?}");
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     assert!(
         listed(&tab, &shared)
             .iter()
@@ -335,14 +335,14 @@ fn active_fonts_at_both_sizes_with_and_without_color() {
     let mut text = String::new();
     for (machine, build) in machines() {
         let shared = build();
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         open_active(&mut tab, &shared);
         act(&mut tab, &shared, "down.view");
         act(&mut tab, &shared, "down.view");
         for (w, h) in SIZES {
             let with = screen(&tab, &shared, w, h, true);
             check_rows(&with, w, h);
-            let mut plain = Fonts::new(false);
+            let mut plain = Fonts::by_file_type(false);
             open_active(&mut plain, &shared);
             act(&mut plain, &shared, "down.view");
             act(&mut plain, &shared, "down.view");
@@ -358,7 +358,7 @@ fn active_fonts_at_both_sizes_with_and_without_color() {
 #[test]
 fn the_large_machine_s_active_fonts_open_and_move_without_laying_out_the_tree_again() {
     let shared = fixture::large::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 80, 25, true);
     let (layouts, builds) = (tree::layouts(), states::builds());
     open_active(&mut tab, &shared);
@@ -392,7 +392,7 @@ fn the_search_shows_a_match_once_unless_the_person_opened_active_fonts() {
             .count()
     };
     // Active fonts closed: the match shows at its place in the tree
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let mut search = open_search(&mut tab, &shared);
     search_type(&mut tab, &shared, &mut search, "dejavu");
@@ -403,7 +403,7 @@ fn the_search_shows_a_match_once_unless_the_person_opened_active_fonts() {
         rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n")
     );
     // opened, it shows under Active fonts too, with its family open
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     open_active(&mut tab, &shared);
     let mut search = open_search(&mut tab, &shared);
     search_type(&mut tab, &shared, &mut search, "dejavu");
@@ -413,7 +413,7 @@ fn the_search_shows_a_match_once_unless_the_person_opened_active_fonts() {
 #[test]
 fn a_font_of_your_own_the_draft_activates_through_its_system_copy_says_not_saved() {
     let (mut shared, own, copy) = common::with_system_copy("active-own-copy");
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let file = |path: &PathBuf| {
         let i = shared.found.fonts.position(path);
