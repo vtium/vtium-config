@@ -1538,7 +1538,7 @@ fn use_waits_for_the_console_s_answer() {
             keys(app, &["Alt-L"]);
             common::use_look(app);
         },
-        &[live_words::asking("").trim_end_matches('…')],
+        &[live_words::asking("").trim_end_matches('.')],
     );
 }
 
