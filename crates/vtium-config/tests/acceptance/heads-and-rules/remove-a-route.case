@@ -5,7 +5,9 @@ intro On the command line, `vtium-config route rm` removes a route in the same w
 see heads-and-rules/show-a-terminal-on-a-display
 
 Given
-terminal 80x25
+# the question names the parts on the message row, which does not wrap
+# a question yet, so the terminal is wide enough for the parts' names of
+# both runners
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
