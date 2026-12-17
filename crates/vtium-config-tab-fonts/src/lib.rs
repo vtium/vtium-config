@@ -587,16 +587,14 @@ impl Tab<Shared, Action, Command> for Fonts {
             .border_style(Role::Row.style(color).cell())
             .render(panes.rule, buf);
         let space = act::space_on(self, shared, &known);
-        let lines = match &self.open {
-            Open::Adding(adding) => add::lines(adding, usize::from(panes.facts.width)),
-            _ => facts::lines(
-                &known,
-                shared,
-                pane.sel,
-                &space,
-                usize::from(panes.facts.width),
-            ),
-        };
+        let width = usize::from(panes.facts.width);
+        let lines = facts::wrapped(
+            match &self.open {
+                Open::Adding(adding) => add::lines(adding, width),
+                _ => facts::lines(&known, shared, pane.sel, &space, width),
+            },
+            width,
+        );
         facts::draw(&lines, buf, panes.facts, color);
         if let Some(caption) = &shared.pictures.line {
             let marks = shared.pictures.marks();
@@ -730,8 +728,8 @@ impl Tab<Shared, Action, Command> for Fonts {
     }
 
     /// F1's text: the highlighted row's facts uncut, then the full text
-    /// of the line beside the preview, where the pane cut a fact or the
-    /// line has more than it shows. Nothing in a detail, which scrolls,
+    /// of the line beside the preview, where a fact is wider than the
+    /// pane, which wraps it, or the line has more than it shows. Nothing in a detail, which scrolls,
     /// and cuts its lines only under the question before a font of your
     /// own is installed, where F1 does nothing; nor in the list box.
     fn full_text(&self, shared: &Shared) -> Option<String> {

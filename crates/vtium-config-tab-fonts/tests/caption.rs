@@ -172,7 +172,14 @@ fn the_sample_characters_card_says_what_grey_and_a_box_mean() {
                 let text = words(&text);
                 assert!(text.starts_with(&words(&line)), "{what}: {text}");
                 if graphics {
-                    assert_eq!(text, words(&format!("{line} {DETAIL_MARKS}")), "{what}");
+                    // the marks follow as far as the pane's rows reach: at
+                    // 80×25 the facts, wrapped in the pane, leave too few
+                    let whole = words(&format!("{line} {DETAIL_MARKS}"));
+                    if w >= 100 {
+                        assert_eq!(text, whole, "{what}");
+                    } else {
+                        assert!(whole.starts_with(&text), "{what}: {text}");
+                    }
                 } else {
                     assert!(!text.contains("grey"), "{what}: {text}");
                 }
