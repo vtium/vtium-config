@@ -289,6 +289,10 @@ pub struct Problems {
     at: Option<usize>,
     /// Whether the check has judged the document as it stands.
     checked: bool,
+    /// Save anyway's question, where its `[p]` opened the list under it:
+    /// the message row shows it while the list is open, and Esc asks it
+    /// again.
+    back: Option<crate::nav::Question>,
 }
 
 /// One line of the screen: its text, its role, the problem it belongs to,
@@ -323,7 +327,22 @@ impl Problems {
             problems,
             at,
             checked: true,
+            back: None,
         }
+    }
+
+    /// The list opened from Save anyway's question `question`, which stays
+    /// on the message row and which Esc asks again.
+    pub fn under(self, question: crate::nav::Question) -> Problems {
+        Problems {
+            back: Some(question),
+            ..self
+        }
+    }
+
+    /// The question the list was opened under, where `[p]` opened it.
+    pub fn back(&self) -> Option<&crate::nav::Question> {
+        self.back.as_ref()
     }
 
     /// The screen of the problems `shared` holds for the open document,
@@ -349,7 +368,10 @@ impl Problems {
     /// Acts on `key`, which chose the row `id` of `any.problems`.
     pub fn key(&mut self, key: &Key, id: &str) -> Act {
         match id {
-            "esc.layer.problems" => Act::Close,
+            "esc.layer.problems" => match &self.back {
+                Some(question) => Act::Again(question.clone()),
+                None => Act::Close,
+            },
             "move.layer.problems" => {
                 let last = isize::try_from(self.problems.len()).unwrap_or(isize::MAX);
                 self.step(match key.code {

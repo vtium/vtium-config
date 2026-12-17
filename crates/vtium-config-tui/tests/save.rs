@@ -878,11 +878,12 @@ fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway(
             let before = app.shared().document().clone();
             // Ctrl+S asks, and saves nothing yet
             assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
-            assert_eq!(app.node(), "any.question.confirm", "{what}");
+            assert_eq!(app.node(), vtium_config_tui::save::QUESTION, "{what}");
             let screen = text(&app);
             let choices = vtium_config_tui::save::words::choices(1, false, true);
             for words in [
-                "Save anyway, with 1 problem? vtium may fall back to its defaults.",
+                vtium_config_core::anyway::question(vtium_config_core::anyway::Verb::Save, 1)
+                    .as_str(),
                 choices[2].as_str(),
                 choices.last().map_or("", |l| l.trim()),
             ] {
@@ -959,7 +960,7 @@ fn the_question_scrolls_the_refused_problems_and_what_saving_anyway_means_into_v
     for words in [
         "1 problem to fix: vtium check-config refuses the file as it is.",
         choices.last().map_or("", |l| l.trim()),
-        "Save anyway, with 1 problem? vtium may fall back to its defaults.",
+        vtium_config_core::anyway::question(vtium_config_core::anyway::Verb::Save, 1).as_str(),
     ] {
         assert!(screen.contains(words), "{words}\n{screen}");
     }
@@ -987,12 +988,11 @@ fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
     let read = installed(&app);
     open(&mut app, read);
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
-    assert_eq!(app.node(), "any.question.confirm");
+    assert_eq!(app.node(), vtium_config_tui::save::QUESTION);
     let screen = text(&app);
-    let review = Review::of(app.shared());
     let choices = vtium_config_tui::save::words::choices(1, true, false);
     for words in [
-        vtium_config_tui::save::words::anyway_question(&review),
+        vtium_config_core::anyway::question(vtium_config_core::anyway::Verb::Save, 1),
         choices
             .get(3)
             .map_or(String::new(), |l| l.trim().to_owned()),

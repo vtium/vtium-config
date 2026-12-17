@@ -119,6 +119,12 @@ pub enum Route {
     Find,
     /// Alt+P, or a click on the problems count: the Problems list.
     Problems,
+    /// `[p]` on Save anyway's question: the Problems list under the
+    /// question, which Esc there asks again.
+    AnywayProblems,
+    /// `[e]` on Save anyway's question: the loop runs the person's editor,
+    /// and its return asks the question again or goes on with the save.
+    AnywayEdit,
     /// `[f] Fix` on a screen that shows a problem: the fix the open tab
     /// answers for it plays.
     Fix,
@@ -134,8 +140,8 @@ pub enum Route {
     /// File › Show changes, or a click on the count not saved; carrying a
     /// line of vtium.conf, the whole file at it.
     Changes,
-    /// File › Edit as text…, `e` in Show changes, or a yes to edit again:
-    /// the loop runs the person's editor.
+    /// File › Edit as text… or `e` in Show changes: the loop runs the
+    /// person's editor.
     Edit,
     /// File › Revert to saved…: asks first.
     Revert,
@@ -183,7 +189,9 @@ pub fn route(id: &str) -> Route {
         crate::history::PICK => Route::Version,
         crate::history::VIEW => Route::ViewVersion,
         crate::history::USE => Route::UseVersion,
-        "e.layer.changes" | crate::editor::AGAIN => Route::Edit,
+        "e.layer.changes" => Route::Edit,
+        save::PROBLEMS => Route::AnywayProblems,
+        save::EDIT => Route::AnywayEdit,
         "enter.layer.menu.open" => Route::Open,
         "alt-p.view" => Route::Problems,
         _ if vtium_config_widgets::tab::FIX_ROWS.contains(&id) => Route::Fix,
@@ -401,10 +409,7 @@ impl App {
                 self.shared.message = Some(said);
                 Vec::new()
             }
-            Event::Edited(done) => {
-                self.edited(done);
-                Vec::new()
-            }
+            Event::Edited(done) => self.edited(done),
             Event::Checked { document, found } => {
                 if let Ok((checked, shown)) = found
                     && &document == self.shared.document()
@@ -623,11 +628,21 @@ impl App {
                 Vec::new()
             }
             Route::Edit => {
-                let document = self.shared.document();
-                vec![Effect::Editor {
-                    name: document.name().to_owned(),
-                    text: document.text().to_owned(),
-                }]
+                self.anyway = None;
+                self.editor()
+            }
+            Route::AnywayProblems => {
+                let list = sheets::Problems::of(&self.shared);
+                let list = match self.nav.take_parked() {
+                    Some(question) => list.under(question),
+                    None => list,
+                };
+                self.nav.open_sheet(Sheet::Problems(list));
+                Vec::new()
+            }
+            Route::AnywayEdit => {
+                self.anyway = self.nav.take_parked();
+                self.editor()
             }
             Route::Revert => {
                 match crate::revert::ask(self.shared.document()) {
@@ -1003,6 +1018,11 @@ impl App {
                 self.nav.ask(question, then);
                 Vec::new()
             }
+            Act::Again(question) => {
+                self.nav.close_sheet();
+                self.nav.ask_again(question);
+                Vec::new()
+            }
             Act::Shell(action) => self.shell(action),
             Act::Fix(fix) => self.fix(fix),
             Act::Open(name) => {
@@ -1070,23 +1090,48 @@ impl App {
         self.nav.open_sheet(Sheet::Changes(changes));
     }
 
+    /// The effect that runs the person's editor on the open document.
+    fn editor(&self) -> Vec<Effect> {
+        let document = self.shared.document();
+        vec![Effect::Editor {
+            name: document.name().to_owned(),
+            text: document.text().to_owned(),
+        }]
+    }
+
     /// The editor exited: the text goes into the document as one change,
-    /// and a failed check asks whether to edit again.
-    fn edited(&mut self, done: Result<crate::editor::Edited, String>) {
+    /// and where the check found problems, Save anyway's question asks
+    /// with their count. Where `[e]` on that question ran the editor, the
+    /// save goes on once no problem is left, and the question asks again
+    /// where the editor changed nothing.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
+    ///   the check on the editor's exit asks again with the new count, or
+    ///   goes on when no problem is left.
+    fn edited(&mut self, done: Result<crate::editor::Edited, String>) -> Vec<Effect> {
+        let asked = self.anyway.take();
         match crate::editor::back(self.shared.document(), done) {
-            crate::editor::Back::Say(said) => self.shared.say(said),
+            crate::editor::Back::Say(said) => {
+                self.shared.say(said);
+                if let Some(question) = asked {
+                    self.nav.ask_again(question);
+                }
+                Vec::new()
+            }
             crate::editor::Back::Change {
                 change,
                 said,
-                again,
+                problems,
             } => {
                 self.document_change(change, said);
-                if let Some(question) = again {
-                    self.nav.ask_on(
-                        crate::editor::QUESTION,
-                        question,
-                        Action::of(crate::editor::AGAIN),
-                    );
+                if problems > 0 {
+                    save::ask_anyway(&mut self.nav, problems);
+                    Vec::new()
+                } else if asked.is_some() {
+                    save::go_on(&mut self.shared, &mut self.nav)
+                } else {
+                    Vec::new()
                 }
             }
         }

@@ -80,6 +80,9 @@ pub enum Act {
     },
     /// Asks `question`; a yes hands `then` to whoever acts on its row.
     Ask { question: String, then: Action },
+    /// The sheet closes, and the question it was opened under is asked
+    /// again, as Esc on the Problems list that Save anyway's `[p]` opened.
+    Again(crate::nav::Question),
     /// The shell acts on this row, as File › Show changes for a line of
     /// vtium.conf.
     Shell(Action),
