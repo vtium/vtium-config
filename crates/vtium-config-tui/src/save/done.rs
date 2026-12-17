@@ -158,7 +158,7 @@ impl Done {
         };
         let trial = !matches!(
             outcome.trial,
-            None | Some(Trial::Kept(_) | Trial::Nothing | Trial::Older(_))
+            None | Some(Trial::Kept(_) | Trial::Runs(_) | Trial::Nothing | Trial::Older(_))
         );
         let reloads = outcome.reloaded.values().any(|reload| match reload {
             Reload::Answered(Answer::Ok(waits)) => {
@@ -323,9 +323,9 @@ fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
         // Answers about a trial, which a reload never gets, are shown as
         // vtium sent them.
         Answer::Kept
+        | Answer::Runs
         | Answer::NoCandidate
         | Answer::CandidateInvalid
-        | Answer::NoTrial
         | Answer::NoSupervisor
         | Answer::Reverted
         | Answer::TimedOut

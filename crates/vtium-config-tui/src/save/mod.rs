@@ -19,8 +19,8 @@
 //! vtium so that the new file applies now ([`restart`]), and the answer
 //! goes into the install bundle. Where a vtium with a control socket
 //! runs, `apply` tries the install there before it writes, and the screen
-//! says meanwhile which VT to switch to and the seconds left to press `k`
-//! there ([`trial`]). A save with nothing more to say closes its sheet,
+//! says meanwhile which VT to switch to and that `k` there keeps the new
+//! configuration, while vtium's banner counts down ([`trial`]). A save with nothing more to say closes its sheet,
 //! and the tab's message row says that the configuration is saved.
 //! Otherwise it ends on the screen that says what it did ([`done`]), with
 //! `[o]` for everything it printed. After a trial that went back, nothing
@@ -132,9 +132,6 @@ pub enum Came {
     /// While the privileged step runs, `apply` said the trial went on to
     /// this step.
     Trial(vtium_config_core::vts::Trial),
-    /// While the trial's VT shows it, this many seconds are left to press
-    /// `k` there.
-    Left(u64),
 }
 
 /// The trial screen's node of the interface tree, whose keys the loop
@@ -488,15 +485,6 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool
             return saved(done, shared, nav, scratch);
         }
         Came::Trial(trial) => tried(trial, nav),
-        Came::Left(left) => {
-            if let Some(Save {
-                screen: Screen::Trial(t),
-                ..
-            }) = top(nav)
-            {
-                t.count(left);
-            }
-        }
     }
     Vec::new()
 }

@@ -316,14 +316,15 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
 mod tests {
     use super::*;
 
-    // No client asks root for the grant of a trial: Use asks vtium through
-    // the terminal, with no sudo. So `apply` takes no grant line, and a
-    // draft that holds one is refused as a manifest it cannot read.
+    // A line of a form the manifest does not take is refused as a manifest
+    // `apply` cannot read, as are the `grant` lines that an earlier
+    // vtium-config wrote: Use asks vtium through the terminal, with no
+    // sudo, and root writes nothing for it.
     //
     // References:
     // - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use needs no sudo.
     #[test]
-    fn a_grant_line_is_no_line_of_the_manifest() {
+    fn a_line_of_no_form_the_manifest_takes_is_refused() {
         for line in [
             "grant\ttrial\ttty3\tproof",
             "grant\tpath\t/usr/share/fonts/a.ttf",
