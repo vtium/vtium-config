@@ -208,17 +208,18 @@ fn draw_box(doc: &mut Grid, b: &Boxed, highlighted: bool, color: bool) {
     );
 }
 
-/// A box's detail in `room` cells: whole where it fits, else its first
-/// clause, before its comma, so a description such as "every display,
-/// connected now or later" ends with a whole word (every-screen.md rule
-/// 16), else cut with `…` as a name is.
+/// A box's detail in `room` cells: whole where it fits; for All displays
+/// and All keyboards, whose detail says "every display, connected now or
+/// later", the first clause, "every display", which still says all of it
+/// (every-screen.md rule 16); else cut with `…` as a name is.
 fn box_detail(detail: &str, room: usize) -> String {
     let cells = vtium_config_widgets::canvas::cells;
     if cells(detail) <= room {
         return detail.to_owned();
     }
+    let every = [words::EVERY_DISPLAY, words::EVERY_KEYBOARD].contains(&detail);
     match detail.split_once(", ") {
-        Some((first, _)) if cells(first) <= room => first.to_owned(),
+        Some((first, _)) if every && cells(first) <= room => first.to_owned(),
         _ => fit(detail, room),
     }
 }
