@@ -16,7 +16,7 @@
    Press [e] to edit this route.                                                
                                                                                 
  WHAT THIS DISPLAY GROUP DRAWS                                                  
-   Font set proof  →  look big  →  All displays                                 
+   proof → big → All displays                                                   
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 
                                                                                 

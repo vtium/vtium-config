@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · CPU+GPU   in vtlooks crt                                            
+ Filter mask · spatial filter · CPU+GPU · in vtlooks crt                                            
                                                                                                     
    Layer     spatial: runs before the turn. CPU path: only scanlines and mask.                      
    Does      Multiplies the picture by a CRT phosphor pattern.                                      
@@ -63,7 +63,7 @@ bbbbbbbbbbbb....................................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · CPU+GPU   in vtlooks crt                        
+ Filter mask · spatial filter · CPU+GPU · in vtlooks crt                        
                                                                                 
    Layer     spatial: runs before the turn. CPU path: only scanlines and mask.  
    Does      Multiplies the picture by a CRT phosphor pattern.                  
@@ -115,7 +115,7 @@ bbbbbbbbbbbb....................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · no shader file   in no vtlook                                       
+ Filter mask · spatial filter · no shader file · in no vtlook                                       
                                                                                                     
    Layer     spatial: runs before the turn. CPU path: only scanlines and mask.                      
    Does      Multiplies the picture by a CRT's phosphor pattern.                                    
@@ -177,7 +177,7 @@ bbbbbbbbbbbb....................................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · no shader file   in no vtlook                   
+ Filter mask · spatial filter · no shader file · in no vtlook                   
                                                                                 
    Layer     spatial: runs before the turn. CPU path: only scanlines and mask.  
    Does      Multiplies the picture by a CRT's phosphor pattern.                

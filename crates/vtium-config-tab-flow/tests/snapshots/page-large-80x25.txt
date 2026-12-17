@@ -1,6 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: keyboards that the rules don't identify go to th… 
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the 
+                 active terminal                                                
  DISPLAYS               DISPLAY GROUPS                           INPUTS         
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐         ┌────────────┐ 
  ┃ DP-1         ┃━┯━━━━►│ gpu0                         │◄─┬──────│ Keyboard … │ 
@@ -13,8 +14,7 @@
  ┌──────────────┐ │                                       │      ┌────────────┐ 
  │ DP-3         │─┤                                       ├──────│ Keyboard … │ 
  │ by its conn… │ │                                       │      │ USB 3.5    │ 
- └──────────────┘ │                                       │      └────────────┘ 
-                  ↓ DP…                                   ↓ Mou…                
+ └──────────────┘ ↓ DP…                                   ↓ Mou… └────────────┘ 
  ↓ 10 more routes ───────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    

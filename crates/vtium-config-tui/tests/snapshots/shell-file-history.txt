@@ -2,8 +2,8 @@
  File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 1 not saved
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
 │ New…                             │                                                                
-│ Open                           › │lar.otf                                                         
-├──────────────────────────────────┤gular.ttf                                                       
+│ Open                           › │                                                                
+├──────────────────────────────────┤                                                                
 │ Undo · nothing to undo  Ctrl+Z   │                                                                
 │ Redo · nothing to redo  Ctrl+Y   │                                                                
 ├──────────────────────────────────┤                                                                
@@ -64,8 +64,8 @@ rXrrrrrr.B..........rrrXrrr.B...................................................
  File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
 ┌──────────────────────────────────┐────────────────────────────────────────────
 │ New…                             │                                            
-│ Open                           › │lar.otf                                     
-├──────────────────────────────────┤gular.ttf                                   
+│ Open                           › │                                            
+├──────────────────────────────────┤                                            
 │ Undo · nothing to undo  Ctrl+Z   │                                            
 │ Redo · nothing to redo  Ctrl+Y   │                                            
 ├──────────────────────────────────┤                                            

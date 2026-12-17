@@ -82,10 +82,11 @@ fn a_font_set_only_the_draft_adds_is_marked_new_not_saved_in_the_list() {
             *i == Item::FontSet("draftset".into())
         });
         let rows = drawn(&tab, &shared);
-        let marked = format!("draftset · {}", words::NEW_NOT_SAVED);
+        // the set's name, and its state in a column of its own
         assert!(
-            rows.iter().any(|r| r.contains(&marked)),
-            "{machine}: {marked:?} in\n{}",
+            common::listed(&rows.join("\n"), "draftset", words::NEW_NOT_SAVED),
+            "{machine}: draftset, {:?} in\n{}",
+            words::NEW_NOT_SAVED,
             rows.join("\n")
         );
         assert!(

@@ -430,11 +430,12 @@ fn a_look_whose_fonts_are_not_all_active_says_so_and_activates_them_as_one_chang
         all.contains(vtium_config_core::fontuse::words::NOT_ALL_ACTIVE),
         "{all}"
     );
-    // the list's row keeps the mark of the font that cannot be activated
+    // the list's row keeps the mark of the font that cannot be activated,
+    // in a column of its own beside the look's name
     act(&mut tab, &shared, "esc.layer.look");
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(
-        all.contains(&format!("{look} · 1 font not active")),
+        common::listed(&all, &look, &words::fonts_not_active(1)),
         "{all}"
     );
 }

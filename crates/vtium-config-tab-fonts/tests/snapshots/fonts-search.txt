@@ -3,17 +3,17 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾ · matching mono               2 of 6 fonts │ Cullet Mono Regular                 
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Outline                        2 fonts · 2 active          │ file    cullet-mono.otf             
-   ▾ Monospace                    2 fonts · 2 active          │ folder  /usr/share/vtium/fonts      
-     ▾ Cullet Mono                ● active · Regular · 1 file │ kind    outline, monospaced, box d… 
-       Regular  cullet-mono.otf   ● active                    │ covers  Latin, Greek, Cyrillic      
-     ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ sizes   any                         
-       Regular  DejaVuSansMono.t… ● active                    │ state   ● active                    
- ▾ Not installed                  named by a font set         │ trust   trusted                     
-   JetBrains Mono                 ✗ missing · big             │ set by  the vtium-fonts package ac… 
-  ─────────────────────────────────────────────────────────── │ used by no look                     
- ▸ Active fonts                   2 fonts                     │                                     
-                                                              │                                     
+ ▾ Outline                        2 fonts · 2 active          │ file     cullet-mono.otf            
+   ▾ Monospace                    2 fonts · 2 active          │ folder   /usr/share/vtium/fonts     
+     ▾ Cullet Mono                ● active · Regular · 1 file │ kind     outline, monospaced, box   
+       Regular  cullet-mono.otf   ● active                    │          drawing, Nerd Fonts        
+     ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ covers   Latin, Greek, Cyrillic     
+       Regular  DejaVuSansMono.t… ● active                    │ sizes    any                        
+ ▾ Not installed                  named by a font set         │ state    ● active                   
+   JetBrains Mono                 ✗ missing · big             │ trust    trusted                    
+  ─────────────────────────────────────────────────────────── │ set by   the vtium-fonts package    
+ ▸ Active fonts                   2 fonts                     │          activates this resource.   
+                                                              │ used by  no look                    
                                                               │                                     
                                                               │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
@@ -65,21 +65,21 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾ · matching mono   2 of 6 fonts │ Cullet Mono Regular         
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Outline                2 fonts · 2 active      │ file    cullet-mono.otf     
-   ▾ Monospace            2 fonts · 2 active      │ folder  /usr/share/vtium/f… 
-     ▾ Cullet Mono        ● active · Regular · 1 …│ kind    outline, monospace… 
-       Regular  cullet-m… ● active                │ covers  Latin, Greek, Cyri… 
-     ▾ DejaVu Sans Mono   ● active · Regular · 1 …│ sizes   any                 
-       Regular  DejaVuSa… ● active                │ state   ● active            
- ▾ Not installed          named by a font set     │ trust   trusted             
-   JetBrains Mono         ✗ missing · big         │ set by  the vtium-fonts pa… 
-  ─────────────────────────────────────────────── │ used by no look             
- ▸ Active fonts           2 fonts                 │                             
-┌ sample characters ────────────────────────────┐ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
+ ▾ Outline                2 fonts · 2 active      │ file     cullet-mono.otf    
+   ▾ Monospace            2 fonts · 2 active      │ folder   /usr/share/vtium/… 
+     ▾ Cullet Mono        ● active · Regular · 1 …│ kind     outline,           
+       Regular  cullet-m… ● active                │          monospaced, box    
+     ▾ DejaVu Sans Mono   ● active · Regular · 1 …│          drawing, Nerd      
+       Regular  DejaVuSa… ● active                │          Fonts              
+ ▾ Not installed          named by a font set     │ covers   Latin, Greek,      
+   JetBrains Mono         ✗ missing · big         │          Cyrillic           
+  ─────────────────────────────────────────────── │ sizes    any                
+ ▸ Active fonts           2 fonts                 │ state    ● active           
+┌ sample characters ────────────────────────────┐ │ trust    trusted            
+│                                               │ │ set by   the vtium-fonts    
+│                                               │ │          package activates  
+│                                               │ │          this resource.     
+│                                               │ │ used by  no look            
 │                                               │ │                             
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             

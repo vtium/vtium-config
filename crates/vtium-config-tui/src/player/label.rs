@@ -26,9 +26,19 @@
 //! highlight decides, since the pane beside a list often names the
 //! highlighted item at its top.
 //!
-//! [`field`] reads the value a line of the viewer shows by its label,
-//! with the same finder, and [`fields`] lists every field of the viewer,
-//! which debug mode writes beside each step's screen.
+//! [`fields`] lists every field of the viewer, which debug mode writes
+//! beside each step's screen, and [`field`] reads the value of one of
+//! them by its label. A field is a label and its value in columns of
+//! their own: the label, then a gap of two spaces or more, then the
+//! value, or a line of choices marked ● and ○. A line of a list names
+//! one thing and its state in the same columns, so the open tab names
+//! the parts of the viewer where it draws a list, and the read takes no
+//! line there, even inside a box the tab draws round the list. A heading,
+//! a title, a hint or a chain runs its words one space apart, so the read
+//! takes none of them. A menu open over the viewer is no part of it, so
+//! the read takes no line under the menu. A field whose value is
+//! empty shows its label alone, and the open tab names where it draws
+//! one (`Tab::reading`).
 //!
 //! The finder reads the places from the App's own layout, the one the
 //! view draws and update reads clicks from, and reads the viewer's lines
@@ -44,6 +54,8 @@
 //!   through the finder that `Click` uses.
 //! - ADR-1518 D2, "One field", and D4: a field read by its label, inside
 //!   the viewer only, from the screen as the view draws it.
+//! - The UI spec's every-screen.md, rule 14: a field is a label and its
+//!   value, and the field read takes only fields.
 
 use ratatui_core::backend::TestBackend;
 use ratatui_core::layout::{Position, Rect};
@@ -51,6 +63,7 @@ use ratatui_core::style::Modifier;
 use ratatui_core::terminal::Terminal;
 use vtium_config_macro::{Character, Key as MacroKey, KeyPress, Mods};
 use vtium_config_widgets::menu::Pick;
+use vtium_config_widgets::tab::Reading;
 
 use super::encode::press_of_bar;
 use super::words;
@@ -73,6 +86,13 @@ pub struct Screen {
     /// Where the view puts the console's cursor, if it shows one: after
     /// the text being typed, or on the `_` the view draws there.
     cursor: Option<Position>,
+    /// What the open tab tells the field read: where it draws a list, and
+    /// where a field shows an empty value.
+    reading: Reading,
+    /// The boxes of the File or the Actions menu open over the viewer,
+    /// and of its submenu, from the App's layout. A menu drops from the
+    /// top row, so its top corner sits on the rule above the viewer.
+    menus: Vec<Rect>,
 }
 
 impl Screen {
@@ -111,10 +131,20 @@ impl Screen {
                     .collect()
             })
             .collect();
+        let reading = view::tab_area(app)
+            .zip(app.tabs().get(app.nav().tab()))
+            .map(|(area, tab)| tab.reading(app.shared(), area))
+            .unwrap_or_default();
+        let menus = view::layout(app)
+            .menu
+            .map(|m| m.layout.places().boxes.clone())
+            .unwrap_or_default();
         Screen {
             cells,
             viewer,
             cursor,
+            reading,
+            menus,
         }
     }
 
@@ -170,23 +200,39 @@ impl Screen {
     /// the parts of the viewer between the pane lines the view draws, or
     /// the whole viewer where it draws none. A pane line is a column of
     /// `│` from the viewer's first row down to its last row but one, as
-    /// the two-pane views draw it: the Settings tab's ends above the
-    /// line under the panes, the others run to the viewer's foot. A box
-    /// drawn over the viewer, such as an open list box, may cover part
-    /// of it, and the column inside a box is no pane line.
+    /// the two-pane views draw it, or down to the rows under the panes
+    /// where no `│` stands at all: the Settings tab's ends above its foot,
+    /// whose line wraps onto one row or more, the others run to the
+    /// viewer's foot. A box drawn over the viewer, such as an open list
+    /// box or a menu, may cover part of it, and the column inside a box is
+    /// no pane line.
     fn panes(&self) -> Vec<(u16, u16)> {
         let v = self.viewer;
         let boxes = self.boxes();
         let rows = v.y..v.bottom().saturating_sub(1);
-        let boxed = |x: u16, y: u16| boxes.iter().any(|b| b.area.contains(Position::new(x, y)));
+        let boxed = |x: u16, y: u16| {
+            let at = Position::new(x, y);
+            boxes.iter().any(|b| b.area.contains(at)) || self.under_menu(at)
+        };
         let drawn = |x: u16, y: u16| {
             self.row_from(y, x, 1)
                 .first()
                 .is_some_and(|(_, s)| *s == "│")
         };
+        // a row under the panes, which no column's `│` crosses
+        let under = |y: u16| {
+            self.row_from(y, v.x, v.width)
+                .iter()
+                .all(|(_, s)| *s != "│")
+        };
         let line = |x: u16| {
-            rows.clone().all(|y| drawn(x, y) || boxed(x, y))
-                && rows.clone().any(|y| drawn(x, y) && !boxed(x, y))
+            let end = rows
+                .clone()
+                .find(|&y| !(drawn(x, y) || boxed(x, y)))
+                .unwrap_or(rows.end);
+            end > v.y
+                && (end..rows.end).all(under)
+                && (v.y..end).any(|y| drawn(x, y) && !boxed(x, y))
         };
         let mut out = Vec::new();
         let mut from = v.x;
@@ -231,7 +277,7 @@ impl Screen {
     /// grid, holds a later label after each label and value: its words
     /// after a gap of two spaces each hold a letter or a digit, and a
     /// value follows them. A line inside a box is the box's, and has no
-    /// label of its own.
+    /// label of its own, and a line under an open menu is the menu's.
     fn starts(&self) -> Vec<Start> {
         let v = self.viewer;
         let boxes = self.boxes();
@@ -243,7 +289,8 @@ impl Screen {
                 let Some(x) = text_start(&line) else {
                     continue;
                 };
-                if boxes.iter().any(|b| b.area.contains(Position::new(x, y))) {
+                let at = Position::new(x, y);
+                if boxes.iter().any(|b| b.area.contains(at)) || self.under_menu(at) {
                     continue;
                 }
                 let end = px.saturating_add(pw);
@@ -389,7 +436,9 @@ impl Screen {
     }
 
     /// The boxes drawn in the viewer: a corner, the top border to the
-    /// other corner, and the rows down to the bottom corner.
+    /// other corner, and the rows down to the bottom corner. An open
+    /// menu's box is no box of the viewer, a submenu's included, whose
+    /// corner sits inside it.
     fn boxes(&self) -> Vec<Drawn> {
         let v = self.viewer;
         let mut out = Vec::new();
@@ -400,6 +449,9 @@ impl Screen {
                     "┏" => true,
                     _ => continue,
                 };
+                if self.under_menu(Position::new(x, y)) {
+                    continue;
+                }
                 let right = self
                     .row_from(y, x.saturating_add(1), v.right().saturating_sub(x))
                     .into_iter()
@@ -436,6 +488,12 @@ impl Screen {
             .find(|(_, s)| !s.trim().is_empty())
             .map_or(x, |(i, _)| *i);
         (start, line.into_iter().map(|(_, s)| s).collect())
+    }
+
+    /// Whether the cell `at` lies under an open menu, which is no part of
+    /// the viewer: the read takes no field there and the finder no line.
+    fn under_menu(&self, at: Position) -> bool {
+        self.menus.iter().any(|r| r.contains(at))
     }
 }
 
@@ -631,62 +689,156 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
     look(app, screen, label, Among::Everything)?.ok_or_else(|| words::no_label(label))
 }
 
-/// The value that the line of the viewer labelled `label` shows: on a
-/// line of choices, the one marked ●, and on any other line the text
-/// after the label, up to a gap of two spaces or a drawn line, such as
-/// the side of a box beside it. Either is read without the marks the view
-/// draws beside a value (`bare`). A line being typed reads as the text
-/// typed, up to the console's cursor, so it is empty before any is. The
-/// line is found as `Choose … For` finds its field, among the lines and
-/// boxes of the viewer in each of its panes, and a line inside a box is
-/// the box's, which reads by its first line. A row that shows fields
-/// side by side holds one for each label (`Screen::starts`). `Err` names
-/// the label where the viewer shows none, and both lines where it shows
-/// two.
+/// The value of the field labelled `label` among the viewer's fields
+/// ([`fields`]): on a line of choices, the one marked ●, and on any other
+/// line the text after the label, up to a gap of two spaces or a drawn
+/// line, such as the side of a box beside it. Either is read without the
+/// marks the view draws beside a value (`bare`). A line being typed reads
+/// as the text typed, up to the console's cursor, so it is empty before
+/// any is. A field the open tab says is empty is a field even with no
+/// value after its label, and its value is still what the screen shows
+/// there, so a word drawn in place of a value reads as that word. Where
+/// two fields have the label in two panes, the pane that holds the
+/// highlight decides. `Err` names the label where the viewer shows no
+/// such field, and both lines where it shows two.
 pub fn field(screen: &Screen, label: &str) -> Result<String, String> {
-    let mut hits = viewer_hits(screen, label);
-    hits.extend(
-        screen
-            .starts()
-            .into_iter()
-            .filter(|s| !s.first && begins(&screen.field_text(s.y, s.x, s.end), label))
-            .map(|s| Found {
-                place: Place::Line { row: s.y },
-                cell: (s.x, s.y),
-            }),
-    );
+    pick(screen, &screen.shown(), label)
+}
+
+/// The value of the field labelled `label` among `shown`, as [`field`]
+/// reads it.
+fn pick(screen: &Screen, shown: &[Shown], label: &str) -> Result<String, String> {
+    let hits = shown
+        .iter()
+        .filter(|f| f.label == label)
+        .map(|f| Found {
+            place: Place::Line { row: f.y },
+            cell: (f.x, f.y),
+        })
+        .collect();
     let hits = in_lit_pane(screen, hits);
     let found = one(hits, label, words::VIEWER)?.ok_or_else(|| words::no_field(label))?;
-    let (y, x, end) = match found.place {
-        Place::Box { row } => {
-            let area = screen
-                .boxes()
+    Ok(shown
+        .iter()
+        .find(|f| (f.x, f.y) == found.cell)
+        .map(|f| f.value.clone())
+        .unwrap_or_default())
+}
+
+/// A field the viewer shows: the row and the column where its label
+/// starts, its label and its value.
+struct Shown {
+    y: u16,
+    x: u16,
+    label: String,
+    value: String,
+}
+
+impl Screen {
+    /// Every field of the viewer, in the order of its rows and, on a
+    /// row, of its columns. A line, or a box's first line, is a field
+    /// where its words, after its marks, run up to two spaces, or up to a
+    /// choice marked ● or ○, and a value follows; so is each later label
+    /// of a row that shows fields side by side (`Screen::starts`). The
+    /// line being typed is a field with nothing typed as well, and so is
+    /// a label that the open tab says shows an empty value. A line that
+    /// starts in a list the open tab names, or that is itself a choice
+    /// marked ● or ○, is no field.
+    fn shown(&self) -> Vec<Shown> {
+        let boxes = self.boxes();
+        let mut lines: Vec<(u16, u16, u16)> = boxes
+            .iter()
+            .map(|b| {
+                (
+                    b.area.y.saturating_add(1),
+                    self.box_label(b).0,
+                    b.area.right().saturating_sub(1),
+                )
+            })
+            .collect();
+        lines.extend(self.starts().into_iter().map(|s| (s.y, s.x, s.end)));
+        lines.sort_unstable();
+        lines.dedup();
+        let mut out = Vec::new();
+        for (y, x, end) in lines {
+            if self.listed(x, y, &boxes) || self.chosen_line(x, y) {
+                continue;
+            }
+            let typed = self.typed_on(y, x, end);
+            let empty = self.reading.empty.contains(&Position::new(x, y));
+            let text: String = self
+                .row_from(y, x, end.saturating_sub(x))
                 .into_iter()
-                .find(|b| b.area.y == row)
-                .map_or(Rect::default(), |b| b.area);
-            (
-                row.saturating_add(1),
-                area.x.saturating_add(1),
-                area.right().saturating_sub(1),
-            )
+                .map(|(_, s)| s)
+                .collect();
+            let label = if empty {
+                let text = text.split(drawn_line).next().unwrap_or_default();
+                Some(
+                    text.split("  ")
+                        .next()
+                        .unwrap_or_default()
+                        .trim()
+                        .to_owned(),
+                )
+                .filter(|l| !l.is_empty())
+            } else {
+                label_of(&text, typed)
+            };
+            let Some(label) = label else {
+                continue;
+            };
+            let value = self.value_at(y, x, end, &label);
+            if typed || empty || !value.is_empty() {
+                out.push(Shown { y, x, label, value });
+            }
         }
-        _ => {
-            let (px, pw) = screen.pane_of(found.cell.0);
-            (found.cell.1, found.cell.0, px.saturating_add(pw))
-        }
-    };
-    if let Some(choices) = screen.choices_in(y, x, end.saturating_sub(x)) {
-        return Ok(choices
-            .into_iter()
-            .find(|c| c.chosen)
-            .map(|c| c.text)
-            .unwrap_or_default());
+        out
     }
-    let text = screen.field_text(y, x, end);
-    let rest = after(&gapped(&text), label).unwrap_or_default();
-    let rest = rest.split(drawn_line).next().unwrap_or_default();
-    let rest = rest.trim_start_matches(|c: char| c == ':' || c == GAP || c.is_whitespace());
-    Ok(bare(rest.split(GAP).next().unwrap_or_default()))
+
+    /// Whether the column `x` of the row `y` lies in a list the open tab
+    /// names, where no line is a field. A box drawn over a list, such as a
+    /// sheet the shell opens over the tab, holds lines of its own, but a
+    /// list the tab draws inside a box, such as the colors of a color
+    /// scheme's preview, is still a list.
+    fn listed(&self, x: u16, y: u16, boxes: &[Drawn]) -> bool {
+        let at = Position::new(x, y);
+        self.reading.lists.iter().any(|r| {
+            r.contains(at)
+                && boxes
+                    .iter()
+                    .filter(|b| b.area.contains(at))
+                    .all(|b| b.area.intersection(*r) == *r)
+        })
+    }
+
+    /// Whether the line whose words start at the column `x` of the row
+    /// `y` is a choice of a list, marked ● or ○ before its words, as the
+    /// choices a display part's card lists under its heading.
+    fn chosen_line(&self, x: u16, y: u16) -> bool {
+        let (px, _) = self.pane_of(x);
+        self.row_from(y, px, x.saturating_sub(px))
+            .into_iter()
+            .rev()
+            .find(|(_, s)| !s.trim().is_empty())
+            .is_some_and(|(_, s)| marked(s))
+    }
+
+    /// The value of the field whose label `label` starts at the column
+    /// `x` of the row `y`, in a pane or a box that ends at `end`.
+    fn value_at(&self, y: u16, x: u16, end: u16, label: &str) -> String {
+        if let Some(choices) = self.choices_in(y, x, end.saturating_sub(x)) {
+            return choices
+                .into_iter()
+                .find(|c| c.chosen)
+                .map(|c| c.text)
+                .unwrap_or_default();
+        }
+        let text = self.field_text(y, x, end);
+        let rest = after(&gapped(&text), label).unwrap_or_default();
+        let rest = rest.split(drawn_line).next().unwrap_or_default();
+        let rest = rest.trim_start_matches(|c: char| c == ':' || c == GAP || c.is_whitespace());
+        bare(rest.split(GAP).next().unwrap_or_default())
+    }
 }
 
 /// What stands for a gap of two spaces or more in a line that [`gapped`]
@@ -758,45 +910,17 @@ fn bare(text: &str) -> String {
 
 /// Each field the viewer shows, in the order of its rows and, on a row,
 /// of its columns, with its label and the value [`field`] reads for that
-/// label. A line or a box's first line is a field where its words, after
-/// its marks, run up to two spaces, or up to a choice marked ● or ○, and
-/// a value follows, and so is each later label of a row that shows
-/// fields side by side (`Screen::starts`). The line the console's
-/// cursor stands on, the line being typed, is a field with nothing typed
-/// as well, and its value is then empty. A label that two lines begin
-/// with reads as no field, as [`field`] reads it.
+/// label. A label that two fields show reads as no field, as [`field`]
+/// reads it, unless the pane that holds the highlight decides.
 pub fn fields(screen: &Screen) -> Vec<(String, String)> {
-    let boxes = screen.boxes();
-    let mut lines: Vec<(u16, u16, u16)> = boxes
-        .iter()
-        .map(|b| {
-            (
-                b.area.y.saturating_add(1),
-                screen.box_label(b).0,
-                b.area.right().saturating_sub(1),
-            )
-        })
-        .collect();
-    lines.extend(screen.starts().into_iter().map(|s| (s.y, s.x, s.end)));
-    lines.sort_unstable();
+    let shown = screen.shown();
     let mut out: Vec<(String, String)> = Vec::new();
-    for (y, x, end) in lines {
-        let typed = screen.typed_on(y, x, end);
-        let text: String = screen
-            .row_from(y, x, end.saturating_sub(x))
-            .into_iter()
-            .map(|(_, s)| s)
-            .collect();
-        let Some(label) = label_of(&text, typed) else {
-            continue;
-        };
-        if out.iter().any(|(l, _)| *l == label) {
+    for f in &shown {
+        if out.iter().any(|(l, _)| *l == f.label) {
             continue;
         }
-        if let Ok(value) = field(screen, &label)
-            && (typed || !value.is_empty())
-        {
-            out.push((label, value));
+        if let Ok(value) = pick(screen, &shown, &f.label) {
+            out.push((f.label.clone(), value));
         }
     }
     out

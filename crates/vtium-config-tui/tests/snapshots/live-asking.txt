@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- vtium-config asks the console to use big (proof)…                                                  
+ vtium-config asks the console to use big (proof).                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Go back                                                          [Ctrl+C] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- vtium-config asks the console to use big (proof)…                              
+ vtium-config asks the console to use big (proof).                              
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Go back                                      [Ctrl+C] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- vtium-config asks the console to use card0 (proof)…                                                
+ vtium-config asks the console to use card0 (proof).                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Go back                                                          [Ctrl+C] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- vtium-config asks the console to use card0 (proof)…                            
+ vtium-config asks the console to use card0 (proof).                            
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Go back                                      [Ctrl+C] Quit 
 -- attributes without color --

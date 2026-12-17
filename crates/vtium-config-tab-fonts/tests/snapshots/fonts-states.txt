@@ -3,13 +3,13 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         6 fonts · 2 active │ Terminus                            
  ○ not all active · Activate needed fonts (1)                 │                                     
- ▾ Bitmap                         2 fonts · 1 active          │ kind    Bitmap                      
-   ▾ OpenType bitmaps             1 font · 0 active           │ class   OpenType bitmaps            
-     ▸ Terminus                   ○ not active · big · Regula…│ styles  Regular                     
-   ▸ Built into vtium             1 font · 1 active           │ files   1 file                      
- ▾ Outline                        4 fonts · 1 active          │ state   ○ not active                
-   ▾ Monospace                    2 fonts · 1 active          │ trust   trusted                     
-     ▸ Cullet Mono                ● active · Regular · 1 file │ used by big                         
+ ▾ Bitmap                         2 fonts · 1 active          │ kind     Bitmap                     
+   ▾ OpenType bitmaps             1 font · 0 active           │ class    OpenType bitmaps           
+     ▸ Terminus                   ○ not active · big · Regula…│ styles   Regular                    
+   ▸ Built into vtium             1 font · 1 active           │ files    1 file                     
+ ▾ Outline                        4 fonts · 1 active          │ state    ○ not active               
+   ▾ Monospace                    2 fonts · 1 active          │ trust    trusted                    
+     ▸ Cullet Mono                ● active · Regular · 1 file │ used by  big                        
      ▸ DejaVu Sans Mono           ○ turned off on purpose · b…│                                     
    ▾ Sans serif                   1 font · 0 active           │ [Space] Activate 1 font             
      ▸ Mine                       not usable yet · big · Regu…│                                     
@@ -65,13 +65,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             6 fonts · 2 active │ Terminus                    
  ○ not all active · Activate needed fonts (1)     │                             
- ▾ Bitmap                 2 fonts · 1 active      │ kind    Bitmap              
-   ▾ OpenType bitmaps     1 font · 0 active       │ class   OpenType bitmaps    
-     ▸ Terminus           ○ not active · big · Re…│ styles  Regular             
-   ▸ Built into vtium     1 font · 1 active       │ files   1 file              
- ▾ Outline                4 fonts · 1 active      │ state   ○ not active        
-   ▾ Monospace            2 fonts · 1 active      │ trust   trusted             
-     ▸ Cullet Mono        ● active · Regular · 1 …│ used by big                 
+ ▾ Bitmap                 2 fonts · 1 active      │ kind     Bitmap             
+   ▾ OpenType bitmaps     1 font · 0 active       │ class    OpenType bitmaps   
+     ▸ Terminus           ○ not active · big · Re…│ styles   Regular            
+   ▸ Built into vtium     1 font · 1 active       │ files    1 file             
+ ▾ Outline                4 fonts · 1 active      │ state    ○ not active       
+   ▾ Monospace            2 fonts · 1 active      │ trust    trusted            
+     ▸ Cullet Mono        ● active · Regular · 1 …│ used by  big                
      ▸ DejaVu Sans Mono   ○ turned off on purpose…│                             
    ▾ Sans serif           1 font · 0 active       │ [Space] Activate 1 font     
      ▸ Mine               not usable yet · big · …│                             
@@ -117,16 +117,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                    3001 fonts · 900 active │ Family 0005                         
  ○ not all active · Activate needed fonts (1)                 │                                     
-     ▸ Family 2932                not usable yet · Regular · …│ kind    Outline                     
-     ▸ Family 2936                ● active · Regular · 1 file │ class   Sans serif                  
-     ▸ Family 2944                ● active · Regular · 1 file │ styles  Regular                     
-     ▸ Family 2948                ● active · Regular · 1 file │ files   1 file                      
-     ▸ Family 2956                ● active · Regular · 1 file │ state   ○ not active                
-     ▸ Family 2968                ● active · Regular · 1 file │ trust   trusted                     
-     ▸ Family 2972                not usable yet · Regular · …│ used by card0, card1, card2 and 7 … 
-     ▸ Family 2984                ● active · Regular · 1 file │                                     
-     ▸ Family 2992                not usable yet · Regular · …│ [Space] Activate 1 font             
-     ▸ Family 2996                ● active · Regular · 1 file │                                     
+     ▸ Family 2932                not usable yet · Regular · …│ kind     Outline                    
+     ▸ Family 2936                ● active · Regular · 1 file │ class    Sans serif                 
+     ▸ Family 2944                ● active · Regular · 1 file │ styles   Regular                    
+     ▸ Family 2948                ● active · Regular · 1 file │ files    1 file                     
+     ▸ Family 2956                ● active · Regular · 1 file │ state    ○ not active               
+     ▸ Family 2968                ● active · Regular · 1 file │ trust    trusted                    
+     ▸ Family 2972                not usable yet · Regular · …│ used by  card0, card1, card2 and 7  
+     ▸ Family 2984                ● active · Regular · 1 file │          more                       
+     ▸ Family 2992                not usable yet · Regular · …│                                     
+     ▸ Family 2996                ● active · Regular · 1 file │ [Space] Activate 1 font             
    ▾ Sans serif                   1000 fonts · 200 active     │                                     
      ▸ Family 0001                ● active · Regular · 1 file │                                     
      ▸ Family 0005                ○ not active · card0 · Regu…│                                     
@@ -179,16 +179,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾        3001 fonts · 900 active │ Family 0005                 
  ○ not all active · Activate needed fonts (1)     │                             
-     ▸ Family 2948        ● active · Regular · 1 …│ kind    Outline             
-     ▸ Family 2956        ● active · Regular · 1 …│ class   Sans serif          
-     ▸ Family 2968        ● active · Regular · 1 …│ styles  Regular             
-     ▸ Family 2972        not usable yet · Regula…│ files   1 file              
-     ▸ Family 2984        ● active · Regular · 1 …│ state   ○ not active        
-     ▸ Family 2992        not usable yet · Regula…│ trust   trusted             
-     ▸ Family 2996        ● active · Regular · 1 …│ used by card0, card1, card… 
-   ▾ Sans serif           1000 fonts · 200 active │                             
-     ▸ Family 0001        ● active · Regular · 1 …│ [Space] Activate 1 font     
-     ▸ Family 0005        ○ not active · card0 · …│                             
+     ▸ Family 2948        ● active · Regular · 1 …│ kind     Outline            
+     ▸ Family 2956        ● active · Regular · 1 …│ class    Sans serif         
+     ▸ Family 2968        ● active · Regular · 1 …│ styles   Regular            
+     ▸ Family 2972        not usable yet · Regula…│ files    1 file             
+     ▸ Family 2984        ● active · Regular · 1 …│ state    ○ not active       
+     ▸ Family 2992        not usable yet · Regula…│ trust    trusted            
+     ▸ Family 2996        ● active · Regular · 1 …│ used by  card0, card1,      
+   ▾ Sans serif           1000 fonts · 200 active │          card2 and 7 more   
+     ▸ Family 0001        ● active · Regular · 1 …│                             
+     ▸ Family 0005        ○ not active · card0 · …│ [Space] Activate 1 font     
      ▸ Family 0007        ○ not active · Regular …│                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             

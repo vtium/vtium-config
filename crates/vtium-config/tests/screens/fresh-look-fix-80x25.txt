@@ -1,21 +1,21 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- my-look                               The display group console uses this look
-
+ my-look
+   Used by        console
    Name           my-look
    Font set       jetbrains-mono                                          ◂ ▸
    Size           automatic, from vtium.conf
    Color scheme   legacy, from vtium.conf
-   vtlook         No filter
+   Effects        No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
  Save applies a new size to the consoles at once.
-
- Fonts by role                                3 fonts not active · [A] Activate
-   Text           JetBrains Mono                   ○ not active  [A] activates…
-   Nerd-symbols   Symbols Nerd Font Mono           ✗ missing  [Enter] Details
-   Noto-emoji     Noto Color Emoji                 ○ not active  [A] activates…
-   Unifont        /usr/share/vtium/fonts/unifont_… ● active
+   Fonts          3 fonts not active · [A] Activate
+ Fonts by role
+   Text           JetBrains Mono         ○ not active  [A] activates the font
+   Nerd-symbols   Symbols Nerd Font Mono ✗ missing  [Enter] Details
+   Noto-emoji     Noto Color Emoji       ○ not active  [A] activates the font
+   Unifont        /usr/share/vtium/font… ● active
 
 
 

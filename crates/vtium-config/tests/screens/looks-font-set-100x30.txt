@@ -1,7 +1,8 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Font set proof                                                                         used by big
+ Font set proof
 
+   Used by   big
    The console reads this font set without errors.
 
    Fonts by role
@@ -10,7 +11,6 @@
    What the font set still misses
      Text: JetBrains Mono is ✗ missing: the font is not installed. To resolve the problem, make the
      font files available on this machine. Install the package ttf-jetbrains-mono.
-
 
 
 

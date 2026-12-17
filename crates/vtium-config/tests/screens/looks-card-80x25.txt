@@ -1,18 +1,18 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- big                                      The display group desk uses this look
-
+ big
+   Used by        desk
    Name           big
    Font set       proof
    Size           11 pt
    Color scheme   legacy, from vtium.conf
-   vtlook         No filter
+   Effects        No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
  Save applies a new size to the consoles at once.
-
- Fonts by role                                                 ○ not all active
-   Text           JetBrains Mono                   ✗ missing  [Enter] Details
+   Fonts          ○ not all active
+ Fonts by role
+   Text           JetBrains Mono         ✗ missing  [Enter] Details
 
 
 

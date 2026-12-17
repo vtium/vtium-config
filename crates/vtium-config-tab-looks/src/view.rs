@@ -32,10 +32,12 @@ use crate::{Card, CardOpen, Looks, Open, Places, words};
 /// The columns of a card line's label.
 const LABEL: usize = 15;
 
-/// The card's first row of lines, below its title and a blank row.
+/// The card's first row of lines, below its title and the line that
+/// names the display groups that use the look.
 const LINES_AT: u16 = 2;
 
-/// The card's row of "Fonts by role", below the lines and the caption.
+/// The card's row of "Fonts by role", below the lines, the caption and
+/// the line that says whether the look's fonts are active.
 const ROLES_AT: u16 = 11;
 
 /// Draws the tab's screen in `area`.
@@ -302,7 +304,20 @@ const SWATCH_CELLS: usize = 15;
 
 /// The highlighted look's card beside the list.
 fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rect, color: bool) {
-    title(buf, r, &look.name, &users_line(shared, &look.name), color);
+    title(buf, r, &look.name, "", color);
+    let users = format!(
+        "{:<LABEL$}{}",
+        words::USED_BY,
+        users_line(shared, &look.name)
+    );
+    put(
+        buf,
+        r.x,
+        r.y.saturating_add(1),
+        &users,
+        Role::Row.style(color).cell(),
+        r,
+    );
     let mut y = r.y.saturating_add(LINES_AT);
     for line in Line::ALL.iter().skip(1) {
         let text = format!(
@@ -336,7 +351,7 @@ fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rec
 /// The facts of a font set, a color scheme or a pointer theme beside the
 /// list: its title and the first of its detail's rows.
 fn side_facts(d: &Detail, buf: &mut Buffer, r: Rect, color: bool) {
-    title(buf, r, &d.title, &d.right, color);
+    title(buf, r, &d.title, "", color);
     let mut y = r.y.saturating_add(LINES_AT);
     let facts: Vec<DetailRow> = d
         .rows
@@ -367,17 +382,31 @@ fn is_heading(row: &DetailRow) -> bool {
         && parts.first().is_some_and(|(_, role)| *role == Role::Heading))
 }
 
-/// A title in its role, and `right` at the right of its row.
+/// A title in its role, and `right`, such as a scheme's mark, after it
+/// with a dot between, so the title reads as one line and never as a
+/// label and its value.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 14: a card's title is not a
+///   field, and none sits where a label would.
 pub(crate) fn title(buf: &mut Buffer, r: Rect, text: &str, right: &str, color: bool) {
     let x = put(buf, r.x, r.y, text, Role::Heading.style(color).cell(), r);
-    let cells = u16::try_from(canvas::cells(right)).unwrap_or(u16::MAX);
-    let at = r.right().saturating_sub(cells).max(x.saturating_add(2));
-    put(buf, at, r.y, right, Role::Dim.style(color).cell(), r);
+    if !right.is_empty() {
+        put(
+            buf,
+            x,
+            r.y,
+            &format!(" · {right}"),
+            Role::Dim.style(color).cell(),
+            r,
+        );
+    }
 }
 
-/// Which terminals draw the look `name`, as the card's title says it.
+/// The display groups that draw the look `name`, as the line Used by
+/// names them.
 fn users_line(shared: &Shared, name: &str) -> String {
-    words::drawn_by(&list::users(shared.document().text(), name))
+    words::display_groups(&list::users(shared.document().text(), name))
 }
 
 /// One of a detail's rows at `x`, `y`.
@@ -429,7 +458,7 @@ pub(crate) fn detail_row(row: &DetailRow, buf: &mut Buffer, x: u16, y: u16, r: R
 /// A detail over the viewer: its title, then its rows from `top`.
 fn detail_screen(d: &Detail, top: usize, buf: &mut Buffer, area: Rect, color: bool) {
     let r = inset(area);
-    title(buf, r, &d.title, &d.right, color);
+    title(buf, r, &d.title, "", color);
     let mut y = r.y.saturating_add(LINES_AT);
     for row in detail_rows(d, area).iter().skip(top) {
         if y >= r.bottom() {
@@ -438,6 +467,20 @@ fn detail_screen(d: &Detail, top: usize, buf: &mut Buffer, area: Rect, color: bo
         detail_row(row, buf, r.x.saturating_add(2), y, r, color);
         y = y.saturating_add(1);
     }
+}
+
+/// Where the detail `d`, scrolled to `top`, draws a row of a scheme's
+/// colors in `area`: one rect for each such row in sight. Each row lists
+/// colors side by side, and none is a field.
+pub(crate) fn detail_swatches(d: &Detail, top: usize, area: Rect) -> Vec<Rect> {
+    let r = inset(area);
+    let x = r.x.saturating_add(2);
+    let first = r.y.saturating_add(LINES_AT);
+    (first..r.bottom())
+        .zip(detail_rows(d, area).iter().skip(top))
+        .filter(|(_, row)| matches!(row, DetailRow::Swatches(_)))
+        .map(|(y, _)| Rect::new(x, y, r.right().saturating_sub(x), 1))
+        .collect()
 }
 
 /// The rows a detail shows over `area`, each wrapped to its width
@@ -587,7 +630,20 @@ fn card_screen(
         );
         return None;
     };
-    title(buf, r, &look.name, &users_line(shared, &look.name), color);
+    title(buf, r, &look.name, "", color);
+    let users = format!(
+        "  {:<LABEL$}{}",
+        words::USED_BY,
+        users_line(shared, &look.name)
+    );
+    put(
+        buf,
+        r.x,
+        r.y.saturating_add(1),
+        &users,
+        Role::Row.style(color).cell(),
+        r,
+    );
     let used = shared.fonts.used();
     let roles = missing::roles(used, &look.name);
     let rows = card_rows(area, roles.len());
@@ -643,7 +699,7 @@ fn card_screen(
         r,
     );
     let heading_y = r.y.saturating_add(ROLES_AT);
-    let x = put(
+    put(
         buf,
         r.x,
         heading_y,
@@ -651,6 +707,8 @@ fn card_screen(
         Role::Heading.style(color).cell(),
         r,
     );
+    // whether the look's fonts are active, as a line of its own above
+    // the heading, as the card beside the list says it
     let counts = missing::counts(used, &look.name);
     let right = if counts.not_active > 0 {
         words::activate_line(counts.not_active)
@@ -659,14 +717,28 @@ fn card_screen(
     } else {
         vtium_config_core::fontuse::NOT_ALL_ACTIVE.0.to_owned()
     };
-    let cells = u16::try_from(canvas::cells(&right)).unwrap_or(0);
-    let at = r.right().saturating_sub(cells).max(x.saturating_add(2));
     let role = if counts.all_active() {
         Role::Active
     } else {
         Role::Warning
     };
-    put(buf, at, heading_y, &right, role.style(color).cell(), r);
+    let label = format!("  {:<LABEL$}", words::LINE_FONTS);
+    let at = put(
+        buf,
+        r.x,
+        heading_y.saturating_sub(1),
+        &label,
+        Role::Row.style(color).cell(),
+        r,
+    );
+    put(
+        buf,
+        at,
+        heading_y.saturating_sub(1),
+        &right,
+        role.style(color).cell(),
+        r,
+    );
     if roles.is_empty() {
         let text = match card::font_set(shared, &look) {
             Some(f) if vtium_font_helper::frit::RESERVED.contains(&f.as_str()) => {
@@ -686,12 +758,18 @@ fn card_screen(
     cursor
 }
 
+/// The cells a role row keeps after its font for the mark and the hint,
+/// as in "○ not active  [A] activates the font", the widest of them, so
+/// the hint ends with its last word (every-screen.md rule 16) and the font,
+/// a name, is what shortens.
+const ROLE_TAIL: usize = 38;
+
 /// One row of "Fonts by role": the role, the font, its mark, and what a
 /// key does about it.
 fn role_row(role: &RoleRow, lit: bool, buf: &mut Buffer, rect: Rect, color: bool) {
     let base = if lit { Role::RowHighlight } else { Role::Row };
     let font_w = usize::from(rect.width)
-        .saturating_sub(LABEL + 2 + 28)
+        .saturating_sub(LABEL + 2 + ROLE_TAIL)
         .clamp(10, 47);
     let font = canvas::fit(&role.font, font_w.saturating_sub(1));
     let mut parts = vec![(format!("  {:<LABEL$}{font:<font_w$}", role.role), base)];

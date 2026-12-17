@@ -208,11 +208,12 @@ impl Pane<'_> {
             Some(n) => words::matching_count(n, total),
             None => words::settings_count(total),
         };
-        let count_x = rect
-            .right()
-            .saturating_sub(u16::try_from(canvas::cells(&count)).unwrap_or(0));
-        let title_cells = usize::from(count_x.saturating_sub(rect.x)).saturating_sub(2);
-        put(
+        // the pane's title, then its count after a dot, so the title reads
+        // as one line and never as a label and its value
+        let count = format!(" · {count}");
+        let title_cells =
+            usize::from(rect.width).saturating_sub(canvas::cells(&count).saturating_add(1));
+        let x = put(
             buf,
             rect.x,
             rect.y,
@@ -220,7 +221,7 @@ impl Pane<'_> {
             heading,
             rect,
         );
-        put(buf, count_x, rect.y, &count, dim, rect);
+        put(buf, x, rect.y, &count, dim, rect);
         if self.lines.is_empty() {
             let empty = match (self.changed, self.matching) {
                 (Some(_), None) => words::NO_CHANGE,

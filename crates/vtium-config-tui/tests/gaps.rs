@@ -220,7 +220,7 @@ fn leaving_while_the_switch_back_is_in_flight_sends_it_once() {
         "the switch back is in flight, so leaving sends nothing more"
     );
     assert!(reply(&mut app, Reply::Font(START.into())).is_empty());
-    assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(0)]);
+    assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(130)]);
 }
 
 /// The built-in font's character cell at 16 pixels.

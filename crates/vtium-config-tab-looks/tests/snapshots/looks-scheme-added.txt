@@ -2,15 +2,15 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Color scheme new-scheme                                         
-   default · built in             │                                                                 
-   vt-console · built in          │ new, not saved                                                  
-   builtin · built in             │ File      /etc/vtium/palettes/new-scheme.palette                
-   big · 1 font missing           │ State     ● active                                              
+   default               built in │                                                                 
+   vt-console            built in │ new, not saved                                                  
+   builtin               built in │ File      /etc/vtium/palettes/new-scheme.palette                
+   big             1 font missing │ State     ● active                                              
  Font sets                        │ Used by   no look                                               
    broken                         │                                                                 
    latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof · 1 font missing         │                                                                 
+   proof           1 font missing │                                                                 
    tiny5                          │ ┌ new-scheme's colors ────────────────────────────────────────┐ 
  Color schemes                    │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00   3 ██ #cdcd00  │ 
    legacy                         │ │  4 ██ #0000ee   5 ██ #cd00cd   6 ██ #00cdcd   7 ██ #e5e5e5  │ 
@@ -26,7 +26,7 @@
    dusk                           │ │                                                             │ 
    loose                          │ │                                                             │ 
    broken                         │ └─────────────────────────────────────────────────────────────┘ 
-   new-scheme · new, not saved    │                                                                 
+   new-scheme      new, not saved │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -67,7 +67,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    broken                 │                                                     
    latin1                 │ new, not saved                                      
    minspec-16             │ File      /etc/vtium/palettes/new-scheme.palette    
-   proof · 1 font missing │ State     ● active                                  
+   proof   1 font missing │ State     ● active                                  
    tiny5                  │ Used by   no look                                   
  Color schemes            │                                                     
    legacy                 │                                                     
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    dusk                   │ │                                                 │ 
    loose                  │ │  ~/notes $ ls -l todo.txt error done            │ 
    broken                 │ └─────────────────────────────────────────────────┘ 
-   new-scheme · new, not… │                                                     
+   new-scheme  new, not … │                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    own-27                         │ │                                                             │ 
    own-28                         │ │                                                             │ 
    own-29                         │ └─────────────────────────────────────────────────────────────┘ 
-   new-scheme · new, not saved    │                                                                 
+   new-scheme      new, not saved │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    own-27                 │ │                                                 │ 
    own-28                 │ │  ~/notes $ ls -l todo.txt error done            │ 
    own-29                 │ └─────────────────────────────────────────────────┘ 
-   new-scheme · new, not… │                                                     
+   new-scheme  new, not … │                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --

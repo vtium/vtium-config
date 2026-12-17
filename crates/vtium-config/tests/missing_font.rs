@@ -202,8 +202,12 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         // the Looks tab marks the look and the set
         let screen = bench.screen();
         let fonts = vtium_config_tab_looks::words::fonts_missing(1);
+        // the look's name, and its state in a column of its own
         assert!(
-            screen.contains(&format!("{LOOK} · {fonts}")),
+            screen.lines().any(|l| {
+                let list = l.split('│').next().unwrap_or_default().trim();
+                list.starts_with(&format!("{LOOK}  ")) && list.ends_with(&fonts)
+            }),
             "{at}:\n{screen}"
         );
 

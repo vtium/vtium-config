@@ -100,6 +100,7 @@ The use-case reader's tests fail on a baseline that no case's check names, and o
 - `every_file_and_actions_item_is_routed` checks that every item of File and Actions, over every tab, reaches an action, and none is greyed out as not built yet.
 - `the_searchable_tabs_and_the_tree_s_search_fields_agree` checks ADR-1206 D9 in both directions: a node with search fields belongs to a `Searchable` tab, and a `Searchable` tab searches a node with fields.
 - `the_interface_tree_and_the_key_table_name_each_other` checks that the two tables and the overlay hold together, and that the explorer's alphabet holds every key a supported row of the key table names.
+- `fields.rs` checks the player's field read on the six tabs, at 100×30 and at 80×25. A field is a label and its value in columns of their own, and the read takes nothing else. A line of a list, a heading, a card's title and a chain such as `proof → big → All displays` read as no field, and so do the lines of a menu open over the viewer. Each tab names the parts of its screen where it draws a list, a list inside a preview's box included, and the line where a field may show an empty value, because the screen alone cannot tell those apart. The UI spec's rule 14 on [every screen](../../../../docs/design-notes/vtium-config/ui-spec/every-screen.md) sets this.
 
 ## The screens
 

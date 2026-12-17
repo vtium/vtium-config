@@ -2,10 +2,11 @@
 ────────────────────────────────────────────────────────────────────────────────
  Flow › DP-1                                                                    
                                                                                 
- DISPLAY PART  DP-1                                                             
-   Label     Big screen_                [Enter] Accept   Leave blank to remove  
-                                                                                
- CHOOSE WHICH DISPLAYS THIS PART MATCHES  from the widest to the narrowest; [E… 
+ DISPLAY PART DP-1                                                              
+   Label     Big screen_                Leave blank to remove                   
+             shown on the display when you identify the displays                
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest;      
+                                         [Enter] picks one                      
    ○ All displays   every display, connected now or later                       
    ○ DP-1           by its connector                                            
    ○ DP-2           by its connector                                            
@@ -20,6 +21,5 @@
    ○ DP-3           by its connector                                            
    ○ DP-4           by its connector                                            
    ○ DP-1           by its connector                                            
-   ○ DP-2           by its connector                                            
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 

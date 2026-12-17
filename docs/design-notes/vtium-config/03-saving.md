@@ -48,22 +48,22 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                             │rds that the rules don't identify go to the active terminal
-│ Open                           › │Y GROUPS                             INPUTS
-├──────────────────────────────────┤─────────────────────────┐           ┌────────────────────────┐
-│ Undo · nothing to undo  Ctrl+Z   │ole                      │◄─┬────────│ AT Translated Set 2 k… │
-│ Redo · nothing to redo  Ctrl+Y   │ My-Look · every VT      │  ┆        │ id 0001:0001           │
-├──────────────────────────────────┤─────────────────────────┘  ┆        └────────────────────────┘
-│ Save…                   Ctrl+S   │                            └┄┄┄┄┄┄┄┄roaming inputs
+│ New…                             │
+│ Open                           › │
+├──────────────────────────────────┤
+│ Undo · nothing to undo  Ctrl+Z   │
+│ Redo · nothing to redo  Ctrl+Y   │
+├──────────────────────────────────┤
+│ Save…                   Ctrl+S   │
 │ Show changes                     │
-│ Problems                 Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
-│ Edit as text…                    │ve terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
-├──────────────────────────────────┤terminal on screen       ┆           │ mice, touchpads, trac… │
-│ Revert to saved…                 │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
-│ History                        › │route yet.
-├──────────────────────────────────┤───────────────────────────────────────────────────────────────
-│ Quit                         q   │nd a display. Press [a] to add the route.
-└──────────────────────────────────┘═════════════════════════╗           ╔═════════════════╗
+│ Problems                 Alt+P   │
+│ Edit as text…                    │
+├──────────────────────────────────┤
+│ Revert to saved…                 │
+│ History                        › │
+├──────────────────────────────────┤
+│ Quit                         q   │
+└──────────────────────────────────┘
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
@@ -286,22 +286,22 @@ With nothing changed since the save, File's items that act on changes are greyed
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │ rules don't identify go to the active terminal
-│ Open                                       › │                         INPUTS
-├──────────────────────────────────────────────┤─────────────┐           ┌────────────────────────┐
-│ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ AT Translated Set 2 k… │
-│ Redo · nothing to redo              Ctrl+Y   │very VT      │  ┆        │ id 0001:0001           │
-├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
-│ Save…                               Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
+│ New…                                         │
+│ Open                                       › │
+├──────────────────────────────────────────────┤
+│ Undo · nothing to undo              Ctrl+Z   │
+│ Redo · nothing to redo              Ctrl+Y   │
+├──────────────────────────────────────────────┤
+│ Save…                               Ctrl+S   │
 │ Show changes · none                          │
-│ Problems                             Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
-│ Edit as text…                                │             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
-├──────────────────────────────────────────────┤screen       ┆           │ mice, touchpads, trac… │
-│ Revert to saved… · nothing to drop           │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+│ Problems                             Alt+P   │
+│ Edit as text…                                │
+├──────────────────────────────────────────────┤
+│ Revert to saved… · nothing to drop           │
 │ History                                    › │
-├──────────────────────────────────────────────┤───────────────────────────────────────────────────
-│ Quit                                     q   │. Press [a] to add the route.
-└──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
+├──────────────────────────────────────────────┤
+│ Quit                                     q   │
+└──────────────────────────────────────────────┘
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝

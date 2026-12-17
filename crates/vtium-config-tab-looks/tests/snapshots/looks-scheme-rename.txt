@@ -2,15 +2,15 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Rename dusk                                                     
-   default · built in             │                                                                 
-   vt-console · built in          │ Name         dusk                                               
-   builtin · built in             │ Used by      vtium.conf                                         
-   big · 1 font missing           │                                                                 
+   default               built in │                                                                 
+   vt-console            built in │ Name         dusk                                               
+   builtin               built in │ Used by      vtium.conf                                         
+   big             1 font missing │                                                                 
  Font sets                        │                                                                 
    broken                         │ [Enter] keeps the name as one change. [Esc] cancels.            
    latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof · 1 font missing         │                                                                 
+   proof           1 font missing │                                                                 
    tiny5                          │ ┌ dusk's colors ──────────────────────────────────────────────┐ 
  Color schemes                    │ │  0 ██ #182028   1 ██ #dc5028   2 ██ #303840   3 ██ #3c444c  │ 
    legacy                         │ │  4 ██ #485058   5 ██ #545c64   6 ██ #606870   7 ██ #6c747c  │ 
@@ -63,14 +63,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
-   vt-console · built in  │ Rename dusk                                         
-   builtin · built in     │                                                     
-   big · 1 font missing   │ Name         dusk                                   
+   vt-console    built in │ Rename dusk                                         
+   builtin       built in │                                                     
+   big     1 font missing │ Name         dusk                                   
  Font sets                │ Used by      vtium.conf                             
    broken                 │                                                     
    latin1                 │                                                     
-   minspec-16             │ [Enter] keeps the name as one change. [Esc] cancel… 
-   proof · 1 font missing │                                                     
+   minspec-16             │ [Enter] keeps the name as one change. [Esc]         
+   proof   1 font missing │ cancels.                                            
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │ ┌ dusk's colors ──────────────────────────────────┐ 
@@ -183,8 +183,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    scheme-10              │ Used by      vtium.conf                             
    scheme-11              │                                                     
    scheme-13              │                                                     
-   scheme-14              │ [Enter] keeps the name as one change. [Esc] cancel… 
-   scheme-15              │                                                     
+   scheme-14              │ [Enter] keeps the name as one change. [Esc]         
+   scheme-15              │ cancels.                                            
    scheme-16              │                                                     
    scheme-17              │                                                     
    scheme-19              │ ┌ scheme-00's colors ─────────────────────────────┐ 

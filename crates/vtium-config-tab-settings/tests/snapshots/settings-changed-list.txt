@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -25,8 +25,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea… 
+  This list shows each setting whose value changed since vtium-config loaded the configuration.     
+  Each row gives the section, the old value and the new value.                                      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -81,9 +81,9 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-                          │                                                     
-  This list shows each setting whose value changed since vtium-config loaded t… 
+  This list shows each setting whose value changed since vtium-config loaded    
+  the configuration. Each row gives the section, the old value and the new      
+  value.                                                                        
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -139,8 +139,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea… 
+  This list shows each setting whose value changed since vtium-config loaded the configuration.     
+  Each row gives the section, the old value and the new value.                                      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -195,9 +195,9 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-                          │                                                     
-  This list shows each setting whose value changed since vtium-config loaded t… 
+  This list shows each setting whose value changed since vtium-config loaded    
+  the configuration. Each row gives the section, the old value and the new      
+  value.                                                                        
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --

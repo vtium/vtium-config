@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Mouse 42                                                                                    
                                                                                                     
- INPUT  Mouse 42   USB 6.3                                                                          
+ INPUT Mouse 42 · USB 6.3                                                                           
    Matched by      path:pci-0000:40:00.0-usb-0:6.3                                                  
    Where it goes   in display group gpu2, every VT                                                  
                                                                                                     

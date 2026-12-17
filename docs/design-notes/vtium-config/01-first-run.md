@@ -179,14 +179,14 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                The display group console uses this look
-   default · built in             │
-   vt-console · built in          │ Font set       cullet-mono
-   builtin · built in             │ Size           10 pt
-   My-Look · 1 font missing, 2 n… │ Color scheme   vga
- Font sets                        │ vtlook         No filter
+ Looks                            │ My-Look
+   default               built in │ Used by        console
+   vt-console            built in │ Font set       cullet-mono
+   builtin               built in │ Size           10 pt
+   My-Look  1 font missing, 2 no… │ Color scheme   vga
+ Font sets                        │ Effects        No filter
    broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   cullet-mono · 1 font missing   │ Smallest cell  any
+   cullet-mono     1 font missing │ Smallest cell  any
    latin1                         │ Fonts          ○ 1 font missing, 2 not active
    minspec-16                     │                [Enter] says which and why
    proof                          │ ┌ drawn in the console's current font ────────────────────────┐
@@ -216,7 +216,7 @@ Alt+S opens Settings, with the sections at the left and the keys of the highligh
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings
+ Settings                            │ Fonts and text · 24 settings
                                      │
    Fonts and text                24  │ Font
    Colors                        22  │   font-name              unset                   default
@@ -240,8 +240,8 @@ Alt+S opens Settings, with the sections at the left and the keys of the highligh
                                      │   missing                box                     default
                                      │ Blinking
                                      │   blink                  on                      default
-                                     │   blink-text             partial                 default
-  The console's font and its size, who draws box-drawing and block characters, how blinking text l…
+  The console's font and its size, who draws box-drawing and block characters, how blinking text
+  looks, and which way text runs.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit
 ```
@@ -257,22 +257,22 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │ rules don't identify go to the active terminal
-│ Open                                       › │                         INPUTS
-├──────────────────────────────────────────────┤─────────────┐           ┌────────────────────────┐
-│ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ AT Translated Set 2 k… │
-│ Redo · nothing to redo              Ctrl+Y   │very VT      │  ┆        │ id 0001:0001           │
-├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
-│ Save…                               Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
+│ New…                                         │
+│ Open                                       › │
+├──────────────────────────────────────────────┤
+│ Undo · nothing to undo              Ctrl+Z   │
+│ Redo · nothing to redo              Ctrl+Y   │
+├──────────────────────────────────────────────┤
+│ Save…                               Ctrl+S   │
 │ Show changes · none                          │
-│ Problems                             Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
-│ Edit as text…                                │             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
-├──────────────────────────────────────────────┤screen       ┆           │ mice, touchpads, trac… │
-│ Revert to saved… · nothing to drop           │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+│ Problems                             Alt+P   │
+│ Edit as text…                                │
+├──────────────────────────────────────────────┤
+│ Revert to saved… · nothing to drop           │
 │ History                                    › │
-├──────────────────────────────────────────────┤───────────────────────────────────────────────────
-│ Quit                                     q   │. Press [a] to add the route.
-└──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
+├──────────────────────────────────────────────┤
+│ Quit                                     q   │
+└──────────────────────────────────────────────┘
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
@@ -294,9 +294,9 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────┌───────────────────────────────────────────────────────┐───────────────────────────────────
- Show: A│ Read devices again                                    │ fonts found
- ○ not a│ Install as a system font… · on a font of your own     │
- ▾ Bitma└───────────────────────────────────────────────────────┘ filter other than All fonts
+        │ Read devices again                                    │
+        │ Install as a system font… · on a font of your own     │
+        └───────────────────────────────────────────────────────┘
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
    ▸ Built into vtium             1 font · 1 active           │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │

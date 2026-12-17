@@ -380,12 +380,13 @@ impl Save {
         let lines = self.lines();
         // the done screen's message lines run as long as the path they
         // name, so they wrap between words to show all of it; what the
-        // save printed stays one line to a line; the trial's sentences
-        // wrap as they do
+        // save printed stays one line to a line; the trial's and the
+        // restart question's sentences wrap as they do, so each ends with
+        // its last word (every-screen.md rule 16)
         let lines = match self.screen {
             Screen::Done(_) => wrapped_above_output(lines, width),
-            Screen::Trial(_) => wrapped(lines, width),
-            _ => lines,
+            Screen::Trial(_) | Screen::Restart(_) => wrapped(lines, width),
+            Screen::Review(_) => lines,
         };
         let top = self.top.min(lines.len().saturating_sub(1));
         for (y, (text, role)) in lines
@@ -688,30 +689,56 @@ fn review_again(changed: Changed, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
 }
 
 /// The draft as a command left it, read again into the open document as
-/// one change. `Err` where the draft cannot be read, or the change cannot
-/// be made; the message row then says why.
+/// one change. `Err` where the draft is gone or cannot be read, or the
+/// change cannot be made; the message row then says why.
 fn draft_again(shared: &mut Shared) -> Result<(), ()> {
+    match take_draft(shared)? {
+        Draft::Gone => {
+            let name = shared.document().name().to_owned();
+            shared.say(words::draft_gone(&name));
+            Err(())
+        }
+        Draft::Same | Draft::Taken => Ok(()),
+    }
+}
+
+/// What reading the open document's draft again found.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Draft {
+    /// The draft holds the document's text.
+    Same,
+    /// The draft is gone.
+    Gone,
+    /// A command changed the draft's text, which came into the document
+    /// as one change.
+    Taken,
+}
+
+/// Reads the open document's draft again: where a command changed its
+/// text since the document last wrote it, the text comes into the
+/// document as one change, which Ctrl+Z takes back. Save's review and
+/// Quit and discard read it so that neither acts on a document that
+/// leaves out a command's change. `Err` where the draft cannot be read,
+/// or the change cannot be made; the message row then says why.
+pub(crate) fn take_draft(shared: &mut Shared) -> Result<Draft, ()> {
     let name = shared.document().name().to_owned();
     let text = match shared.documents.desk().read(&name) {
         Ok(Some(content)) => content.text,
-        Ok(None) => {
-            shared.say(words::draft_gone(&name));
-            return Err(());
-        }
+        Ok(None) => return Ok(Draft::Gone),
         Err(why) => {
             shared.say(why);
             return Err(());
         }
     };
     if text == shared.document().text() {
-        return Ok(());
+        return Ok(Draft::Same);
     }
     shared
         .change(document::Change::new(
             words::DRAFT_READ,
             document::Edit::Text(text),
         ))
-        .map(|_| ())
+        .map(|_| Draft::Taken)
         .map_err(|_| ())
 }
 

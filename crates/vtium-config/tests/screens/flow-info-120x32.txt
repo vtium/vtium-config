@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › All displays
 
- DISPLAY  All displays   every display, connected now or later
+ DISPLAY All displays · every display, connected now or later
    Matched by      *
    Where it goes   in display group desk, every VT
 

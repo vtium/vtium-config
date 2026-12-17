@@ -37,9 +37,17 @@ When
 10. Press Space to pick.
 11. Press a to add route.
 12. Press q to quit.
-note vtium-config says that changes are not saved, and that the draft keeps them.
-13. Press q to quit.
-14. Run `vtium-config set policy closed`.
+Then
+at the quit question
+check screen shows "the new route of the display group display-group-1"
+check screen shows "the new route of the display group display-group-2"
+
+When
+13. Press s to save now.
+14. Press Ctrl-S to save.
+15. Press k on the console to keep the new configuration.
+note vtium-config quits once the save has gone through.
+16. Run `vtium-config set policy closed`.
 Then
 at the policy
 check said lacks "no setting"

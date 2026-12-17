@@ -506,23 +506,31 @@ fn to_looks(c: &mut Console) {
 /// Waits until the card beside the Looks tab's list names the look `look`
 /// at its top, which says the highlight is on it.
 fn highlighted(c: &Console, look: &str) {
-    let card = format!("│ {look} ");
-    c.until(&format!("highlighted {look}"), |s| s.screen.contains(&card));
+    let card = format!("│ {look}");
+    c.until(&format!("highlighted {look}"), |s| {
+        s.screen
+            .lines()
+            .any(|l| l.trim_end().ends_with(&card) || l.contains(&format!("{card} ")))
+    });
 }
 
 /// Enter on Use's question keeps the look and opens Save's review, and
 /// Esc leaves the review without saving, so the console goes back with a
 /// plain switch; then `q` asks, since the look's change waits in the
-/// draft, and `q` again quits.
+/// draft, and `q` again, Quit and discard, drops it and quits.
 fn keep_then_leave_save(c: &mut Console) {
     c.key(b"\r");
     c.until("Save's review", |s| s.screen.contains("[w] Whole file"));
     c.key(b"\x1b");
     c.until("went back", |s| s.font == "unifont");
     c.key(b"q");
-    c.until("asked before quitting", |s| {
-        s.screen.contains("[s] Save, then quit")
-    });
+    let save_now = format!(
+        "[s] {}",
+        vtium_config_widgets::contract::row("s.question.quit")
+            .expect("the row")
+            .label
+    );
+    c.until("asked before quitting", |s| s.screen.contains(&save_now));
     c.key(b"q");
 }
 
@@ -826,7 +834,7 @@ fn ctrl_c_gives_the_start_font_back() {
     c.until("drew unscii-8", |s| s.font == "unscii-8");
     // Ctrl-C quits without asking
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
@@ -1131,7 +1139,11 @@ fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsSt
 /// keeps the name, and Esc closes its card.
 fn new_look(c: &mut Console) {
     c.key(b"n");
-    c.until("typed the name", |s| s.screen.contains(" new-look "));
+    c.until("typed the name", |s| {
+        s.screen
+            .lines()
+            .any(|l| l.split_whitespace().last() == Some("new-look"))
+    });
     c.key(b"\r");
     c.until("the card", |s| s.screen.contains("[Esc] Back"));
     c.key(b"\x1b");
@@ -1202,7 +1214,7 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
     });
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     // the look written, the old file kept, and sudo never asked
     let saved = std::fs::read_to_string(root.join("vtium.conf")).expect("vtium.conf");
@@ -1330,7 +1342,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     c.key(b"\r");
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     // sudo's own -n, since the TUI holds the terminal, then the command a
     // sudo rule names whole
@@ -1408,7 +1420,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     save(&mut c);
     c.until("failed", |s| s.screen.contains(" Nothing saved: "));
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("the stand-in ran");
     let argv: Vec<&str> = argv.lines().collect();
@@ -1521,7 +1533,7 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
     c.key(b"\r");
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     let written = String::from_utf8_lossy(&c.written()).into_owned();
     assert_eq!(
@@ -1580,7 +1592,7 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
     c.key(b"\r");
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     assert_eq!(
         std::fs::read_to_string(root.join("sudo.pw")).expect("sudo read it"),
@@ -1643,7 +1655,7 @@ fn aside_for_the_password_only_the_trial_s_words_show() {
     c.until("saved", |s| s.screen.contains(&saved));
     c.key(b"\r");
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     let written = String::from_utf8_lossy(&c.written()).into_owned();
     assert!(written.contains("Switch to VT 3 to try"), "{written}");

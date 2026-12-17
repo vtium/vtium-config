@@ -1,7 +1,7 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- big                                      The display group desk uses this look
-
+ big
+   Used by        desk
    Name           big
    Font set       proof
                  ┌───────────────────────────┐
@@ -11,8 +11,8 @@
                  │ ○ tiny5                   │
                  │ ○ vtium-builtin, built in │
                  └───────────────────────────┘
- Fonts by role                                                 ○ not all active
-   Text           JetBrains Mono                   ✗ missing  [Enter] Details
+ Fonts by role
+   Text           JetBrains Mono         ✗ missing  [Enter] Details
 
 
 

@@ -367,13 +367,19 @@ fn pane(tab: &Looks, naming: &Naming, shared: &Shared, buf: &mut Buffer, area: R
         }
     };
     put(buf, r.x, name_y.saturating_add(1), &second, plain, r);
-    put(
-        buf,
-        r.x,
-        name_y.saturating_add(4),
-        words::NAMING_KEYS,
-        Role::Dim.style(color).cell(),
-        r,
-    );
+    // the keys' line wraps in the form's column, so it ends with its last
+    // word (every-screen.md rule 16)
+    let keys =
+        vtium_config_widgets::canvas::wrap(words::NAMING_KEYS, usize::from(r.width), usize::MAX);
+    for (dy, line) in (4u16..).zip(keys) {
+        put(
+            buf,
+            r.x,
+            name_y.saturating_add(dy),
+            &line,
+            Role::Dim.style(color).cell(),
+            r,
+        );
+    }
     Position::new(at, name_y)
 }

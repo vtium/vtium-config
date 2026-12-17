@@ -65,7 +65,8 @@
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies in full now?                     │
-│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old … │
+│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old   │
+│  to reload.                                                                  │
 │                                                                              │
 │  [y] Yes: start vtium on VT 12, and restart it on VTs 2 to 6.                │
 │      Sessions stay open. Each screen loses its scrollback.                   │
@@ -75,7 +76,6 @@
 │  Either way, vtium-config enables vtium on VT 12 for the display group side. │
 │                                                                              │
 │  sudo asks for your password once, after you answer.                         │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -179,7 +179,8 @@
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies in full now?                     │
-│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old … │
+│  Only a restart applies the new file on VTs 2 to 6. vtium there is too old   │
+│  to reload.                                                                  │
 │                                                                              │
 │  [y] Yes: start vtium on VT 12, and restart it on VTs 2 to 6.                │
 │      Sessions stay open. Each screen loses its scrollback.                   │
@@ -189,7 +190,6 @@
 │  Either way, vtium-config enables vtium on VT 12 for the display group side. │
 │                                                                              │
 │  sudo asks for your password once, after you answer.                         │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │

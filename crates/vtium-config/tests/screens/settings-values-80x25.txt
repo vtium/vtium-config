@@ -1,25 +1,25 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings
+ Settings                 │ Fonts and text · 24 settings
                           │
-   Fonts and text     24  │   glyph-source-octants   unset              default
-   Colors             22  │   glyph-source-legacy    unset              default
-   Keyboard and mouse 18  │ Missing characters
-   Key bindings       18  │   missing                box                default
-   Session and termi… 10  │ Blinking
-   Consoles and the …  4  │   blink                  on                 default
-   On-screen display… 10  │   blink-text             partial            default
-   Displays           17  │   blink-decorations      off                default
-   Power and blanking  5  │ Font switching by programs
-   Images             12  │   allow-font-ops         on                 default
-   Running vtium       5  │ Text area size set by programs
-   ────────────────────── │   allow-window-ops       off                default
-   Changed settings    0  │ The display handed to a graphical program
+   Fonts and text     24  │   glyph-source-legacy    unset              default
+   Colors             22  │ Missing characters
+   Keyboard and mouse 18  │   missing                box                default
+   Key bindings       18  │ Blinking
+   Session and termi… 10  │   blink                  on                 default
+   Consoles and the …  4  │   blink-text             partial            default
+   On-screen display… 10  │   blink-decorations      off                default
+   Displays           17  │ Font switching by programs
+   Power and blanking  5  │   allow-font-ops         on                 default
+   Images             12  │ Text area size set by programs
+   Running vtium       5  │   allow-window-ops       off                default
+   ────────────────────── │ The display handed to a graphical program
                                                    ┌────────────────────┐
                                                    │ ● double (default) │
                                                    │ ○ single           │
                                                    └────────────────────┘
                           │   cluster-width          double             default
-  cluster-width: how many character cells a syllable takes in Tamil, Devanagar…
+  cluster-width: how many character cells a syllable takes in Tamil, Devanagari
+  and other scripts of South and Southeast Asia.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save   [q] Quit

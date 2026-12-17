@@ -182,7 +182,7 @@ pub fn screen_searching(
     let row = tab.search().or(shell);
     let options = Options {
         search_rows: u16::from(row.is_some()),
-        message: false,
+        message: 0,
     };
     let frame = FrameLayout::new(area, options, &top, &bar);
     let Ok(mut terminal) = Terminal::new(TestBackend::new(w, h));
@@ -417,4 +417,20 @@ pub fn as_shell(shared: &mut Shared, commands: &[Command]) {
             _ => {}
         }
     }
+}
+
+/// Whether a line of the list in `drawn`, the screen's rows joined, names
+/// `name` and shows `state` in its own column at the line's right, before
+/// the line that sets the list apart from the card beside it. A state too
+/// wide for the list shows cut short with `…`.
+#[allow(dead_code)]
+pub fn listed(drawn: &str, name: &str, state: &str) -> bool {
+    drawn.lines().any(|l| {
+        let list = l.split('│').next().unwrap_or_default().trim();
+        let Some(rest) = list.strip_prefix(&format!("{name}  ")) else {
+            return false;
+        };
+        let shown = rest.trim();
+        !shown.is_empty() && state.starts_with(shown.trim_end_matches('…'))
+    })
 }

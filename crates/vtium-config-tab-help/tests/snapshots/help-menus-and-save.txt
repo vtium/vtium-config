@@ -19,9 +19,9 @@
                      │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
                      │                 there is nothing to undo.                                    
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
-                     │                 first: [s] saves them and then quits, [q] quits and the      
-                     │                 draft keeps them, and [Esc] stays. With nothing unsaved, it  
-                     │                 quits at once.                                               
+                     │                 first: [s] saves them and then quits, [q] drops them and     
+                     │                 quits, and [Esc] goes back. With nothing unsaved, it quits   
+                     │                 at once.                                                     
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
                      │   [2]           Opens the Effects tab.                                       
@@ -133,9 +133,9 @@
                      │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
                      │                 there is nothing to undo.                                    
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
-                     │                 first: [s] saves them and then quits, [q] quits and the      
-                     │                 draft keeps them, and [Esc] stays. With nothing unsaved, it  
-                     │                 quits at once.                                               
+                     │                 first: [s] saves them and then quits, [q] drops them and     
+                     │                 quits, and [Esc] goes back. With nothing unsaved, it quits   
+                     │                 at once.                                                     
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
                      │   [2]           Opens the Effects tab.                                       

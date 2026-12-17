@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -25,8 +25,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font, … 
+  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font,   
+  or vtium itself.                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -82,8 +82,8 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-  glyph-source: who draws the characters of six ranges, such as box drawing an… 
+  glyph-source: who draws the characters of six ranges, such as box drawing and 
+  blocks: the font, or vtium itself.                                            
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -139,8 +139,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font, … 
+  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font,   
+  or vtium itself.                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -196,8 +196,8 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-  glyph-source: who draws the characters of six ranges, such as box drawing an… 
+  glyph-source: who draws the characters of six ranges, such as box drawing and 
+  blocks: the font, or vtium itself.                                            
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --

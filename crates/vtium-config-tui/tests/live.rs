@@ -444,7 +444,7 @@ fn replies_reach_their_askers_in_order() {
     assert_eq!(app.shared().console.shown_font.as_deref(), Some("proof"));
     assert!(reply(&mut app, Reply::Font(START.into())).is_empty());
     assert_eq!(app.shared().console.shown_font.as_deref(), Some(START));
-    assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(0)]);
+    assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(130)]);
 }
 
 #[test]
@@ -943,7 +943,7 @@ fn leaving_waits_at_most_a_second_for_a_console_that_does_not_answer() {
     used(&mut app);
     took(&mut app, "proof");
     press(&mut app, Key::ctrl('c'));
-    assert_eq!(app.event(Event::Timeout), [Effect::Exit(0)]);
+    assert_eq!(app.event(Event::Timeout), [Effect::Exit(130)]);
     // a signal while it waits leaves at once; the look whose question
     // still counts down goes back with its size
     let mut app = live(Machine::Map, MAP);
@@ -958,7 +958,7 @@ fn leaving_waits_at_most_a_second_for_a_console_that_does_not_answer() {
 #[test]
 fn leaving_with_the_start_font_shown_sends_nothing() {
     let mut app = live(Machine::Map, MAP);
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
     // a look put back and answered leaves nothing to give back
     let mut app = live(Machine::Map, MAP);
     used(&mut app);
@@ -966,7 +966,7 @@ fn leaving_with_the_start_font_shown_sends_nothing() {
     keys(&mut app, &["Esc"]);
     reply(&mut app, Reply::Font(START.into()));
     reply(&mut app, Reply::Attributes);
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
 }
 
 // Where the console cannot take a look, Use says why and offers nothing
@@ -1538,7 +1538,7 @@ fn use_waits_for_the_console_s_answer() {
             keys(app, &["Alt-L"]);
             common::use_look(app);
         },
-        &[live_words::asking("").trim_end_matches('…')],
+        &[live_words::asking("").trim_end_matches('.')],
     );
 }
 

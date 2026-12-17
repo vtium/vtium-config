@@ -8,7 +8,7 @@
  └──────────────────┘ │       └──────────────────────────────┘           └────────────────────────┘ 
  ┌──────────────────┐ │                                                                             
  │ All displays     │─┘                                                                             
- │ every display, … │                                                                               
+ │ every display    │                                                                               
  └──────────────────┘                                                                               
  Every connected device is in a route.                                                              
  vtium-config cannot watch for new devices. Press [d] to read devices again.                        

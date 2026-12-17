@@ -44,7 +44,7 @@ use vtium_config_widgets::canvas::{Row, span};
 use vtium_config_widgets::color::Style;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
-    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
+    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow, message_rows,
 };
 use vtium_config_widgets::menu::{self, MenuLayout, Open as Drawn, Opens, Pull};
 use vtium_config_widgets::roles::Role;
@@ -130,7 +130,7 @@ fn layout_at(app: &App, size: Size) -> Layout {
     let find_rows = nav.sheets().last().map_or(0, |s| s.search_rows());
     let options = Options {
         search_rows: find_rows.max(u16::from(search_shown(app).is_some())),
-        message: shared.message.is_some() || nav.question().is_some() || app.live().using.is_some(),
+        message: message(app).map_or(0, |m| message_rows(&m.text, area.width)),
     };
     let bar = sheet_with_save(app, bar_node, bar, |b| {
         FrameLayout::new(area, options, &top, b)
@@ -294,6 +294,29 @@ fn rows(buf: &Buffer) -> Vec<Row> {
         .collect()
 }
 
+/// The sheet open over the viewer, such as the question before a system
+/// font is installed, if one is, with the part of the viewer it leaves
+/// the open tab and the area it takes.
+fn live_sheet(app: &App, viewer: Rect) -> Option<(crate::live::sheet::Open, Rect, Rect)> {
+    let tab = app.tabs().get(app.nav().tab());
+    crate::live::sheet::open(app, viewer).map(|open| {
+        let taken = tab.and_then(|t| t.rows_taken(app.shared(), viewer));
+        let (viewer, area) = open.place(viewer, taken);
+        (open, viewer, area)
+    })
+}
+
+/// The area the open tab draws in at `app`'s size: the viewer, or the
+/// part of it that a sheet open over the viewer leaves. `None` where the
+/// screen is too small to draw the tab.
+pub fn tab_area(app: &App) -> Option<Rect> {
+    if app.size().too_small() {
+        return None;
+    }
+    let viewer = layout(app).frame.regions().viewer;
+    Some(live_sheet(app, viewer).map_or(viewer, |s| s.1))
+}
+
 /// Draws the screen for `app` on a screen of `size` into `frame`.
 fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if size.too_small() {
@@ -304,11 +327,7 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     let regions = *shown.frame.regions();
     let nav = app.nav();
     let tab = app.tabs().get(nav.tab());
-    let sheet = crate::live::sheet::open(app, regions.viewer).map(|open| {
-        let taken = tab.and_then(|t| t.rows_taken(app.shared(), regions.viewer));
-        let (viewer, area) = open.place(regions.viewer, taken);
-        (open, viewer, area)
-    });
+    let sheet = live_sheet(app, regions.viewer);
     if let Some(tab) = tab {
         let viewer = sheet.as_ref().map_or(regions.viewer, |s| s.1);
         tab.draw(app.shared(), frame, viewer);
@@ -328,12 +347,70 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     for sheet in nav.sheets() {
         cursor = sheet.draw(buf, &sheet.place(&regions), color).or(cursor);
     }
+    if nav
+        .question()
+        .is_some_and(|q| q.node == crate::app::keep::QUIT_QUESTION)
+    {
+        quit_changes(app, buf, regions.viewer, color);
+    }
     if let Some(menu) = &shown.menu {
         menu.layout.draw(buf, color);
     }
     // the console's cursor on the `_` of a name being typed in a sheet
     if let Some(at) = cursor {
         frame.set_cursor_position(at);
+    }
+}
+
+/// The changes not saved that the question before quitting names, each on
+/// its own line, in a box across the foot of the viewer, above the
+/// question on the message row. A name wider than the box wraps inside
+/// it. Where the viewer has no room for every line, the last row counts
+/// the changes it leaves out, which Save's review lists.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
+///   question names each change on its own line.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 15
+///   and 17: a line wraps inside its column, and a box covers each row
+///   it sits on from edge to edge.
+fn quit_changes(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
+    let shared = app.shared();
+    let mut names = shared.documents.history().unsaved();
+    if names.is_empty() {
+        names = shared.document().changes_named();
+    }
+    let room = usize::from(viewer.width.saturating_sub(4)).max(1);
+    let wrapped: Vec<Vec<String>> = names
+        .iter()
+        .map(|n| vtium_config_widgets::canvas::wrap(n, room, usize::MAX))
+        .collect();
+    let rows = usize::from(viewer.height.saturating_sub(2));
+    let mut lines: Vec<String> = Vec::new();
+    for (i, name) in wrapped.iter().enumerate() {
+        let left = names.len().saturating_sub(i);
+        // the last row counts what does not fit, where any is left
+        let spare = if left > 1 { 1 } else { 0 };
+        if lines.len().saturating_add(name.len()).saturating_add(spare) > rows {
+            lines.push(words::more_changes(left));
+            break;
+        }
+        lines.extend(name.iter().cloned());
+    }
+    let height = u16::try_from(lines.len().saturating_add(2))
+        .unwrap_or(u16::MAX)
+        .min(viewer.height);
+    let area = Rect::new(
+        viewer.x,
+        viewer.bottom().saturating_sub(height),
+        viewer.width,
+        height,
+    );
+    let frame = menu::sheet::layout(area, words::QUIT_CHANGES, false);
+    frame.draw(buf, color);
+    let inner = frame.inner();
+    for (y, line) in (0..inner.height).zip(&lines) {
+        crate::sheets::put(buf, inner, 0, y, line, Role::Row, color);
     }
 }
 

@@ -30,4 +30,6 @@ When
 Then
 at the terminal's card
 check screen lacks "does not read a look's vtlook file yet"
+check screen shows "WHAT THIS DISPLAY GROUP DRAWS"
+check screen shows "vtium-builtin → warm → Virtual-1"
 check screen shows "Effects: the vtlook amber. The Effects tab shows its filters."

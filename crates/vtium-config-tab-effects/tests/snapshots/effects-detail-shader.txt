@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Shader mask.vtshader   used by no look                                                             
+ Shader mask.vtshader · used by no look                                                             
                                                                                                     
    File      /usr/share/vtium/shaders/mask.vtshader                                                 
    State     ● active · trusted                                                                     
@@ -63,7 +63,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Shader mask.vtshader   used by no look                                         
+ Shader mask.vtshader · used by no look                                         
                                                                                 
    File      /usr/share/vtium/shaders/mask.vtshader                             
    State     ● active · trusted                                                 
@@ -115,7 +115,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Shader shader-00.vtshader   used by no look                                                        
+ Shader shader-00.vtshader · used by no look                                                        
                                                                                                     
    File      /usr/share/vtium/shaders/shader-00.vtshader                                            
    State     ○ not active · trusted                                                                 
@@ -177,7 +177,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Shader shader-00.vtshader   used by no look                                    
+ Shader shader-00.vtshader · used by no look                                    
                                                                                 
    File      /usr/share/vtium/shaders/shader-00.vtshader                        
    State     ○ not active · trusted                                             

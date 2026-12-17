@@ -1,5 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
+ 2 displays are in no route yet.                                                
  ────────────────────────────────────────────────────────────────────────────── 
  NEW ROUTE    This route is complete. Press [a] to add it.                      
  ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐       ┏┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┓         ╔═════════╗    
@@ -16,10 +17,9 @@
  ╚════════════════════════════════════╝  └────────────────────────────────────┘ 
  ┌────────────────────────────────────┐  ┌────────────────────────────────────┐ 
  │ HDMI-A-2                           │  │ ✓ All displays                     │ 
- │ in no route · SMALL00001           │  │ every display, connected now or l… │ 
+ │ in no route · SMALL00001           │  │ every display                      │ 
  └────────────────────────────────────┘  └────────────────────────────────────┘ 
                                                                                 
- DISPLAY GROUPS                                                                 
  Change desk's route in NEW ROUTE. Press [a] to add it back.                    
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

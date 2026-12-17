@@ -48,7 +48,7 @@ pub mod words;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::flow::Kind;
 use vtium_config_core::ui::{
@@ -56,7 +56,7 @@ use vtium_config_core::ui::{
 };
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::input::{Button, Key};
-use vtium_config_widgets::tab::{FindItem, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Tab};
 use vtium_settings::looks::BuiltinLook;
 
 use crate::page::layout::{Layout, Obj, Slot};
@@ -389,6 +389,45 @@ impl Tab<Shared, Action, Command> for FlowTab {
         contract::buttons(self.node())
     }
 
+    /// The page is a diagram of routes, with no field. A part maker lists
+    /// its choices, and the list of other inputs names each input and the
+    /// rule that catches it. A part's detail shows its Label empty while
+    /// the part has no label.
+    fn reading(&self, shared: &Shared, area: Rect) -> Reading {
+        match &self.level {
+            Level::Page => Reading {
+                lists: vec![area],
+                ..Reading::default()
+            },
+            Level::Maker(_) => Reading {
+                lists: vec![edit::makers::list_area(area)],
+                ..Reading::default()
+            },
+            Level::Others => Reading {
+                lists: vec![inputs::others_area(area)],
+                ..Reading::default()
+            },
+            Level::Detail { obj, .. } => {
+                let model = self.model(shared);
+                let unlabelled = parts::detail_target(obj)
+                    .is_some_and(|(kind, sel)| model.doc.label(kind, sel).is_none());
+                Reading {
+                    empty: unlabelled
+                        .then(|| {
+                            Position::new(
+                                area.x.saturating_add(parts::LABEL_AT),
+                                area.y.saturating_add(parts::LABEL_ROW),
+                            )
+                        })
+                        .into_iter()
+                        .collect(),
+                    ..Reading::default()
+                }
+            }
+            _ => Reading::default(),
+        }
+    }
+
     fn full_text(&self, shared: &Shared) -> Option<String> {
         let model = self.model(shared);
         match &self.level {
@@ -697,8 +736,11 @@ impl FlowTab {
         action: &Action,
     ) -> Vec<Command> {
         let count = parts::choices(&model.flow, obj).len();
-        let rows = usize::from(self.viewer.get().height);
-        let page = rows.saturating_sub(parts::CHOICES_TOP).max(1);
+        let viewer = self.viewer.get();
+        let top = parts::detail_target(obj).map_or(0, |(kind, _)| {
+            parts::choices_top(kind, usize::from(viewer.width))
+        });
+        let page = usize::from(viewer.height).saturating_sub(top).max(1);
         let to = match action.row {
             "esc.layer" | "esc.layer.flow-detail" => return self.close_level(),
             "down.layer.flow-detail" | "down.layer.flow-choices" | "wheel-down.layer" => {

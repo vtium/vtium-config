@@ -363,8 +363,18 @@ pub struct Pane<'a> {
     pub marks: &'a dyn Fn(&str) -> Option<String>,
 }
 
+/// The cells a name in the list keeps beside its state, at the least,
+/// where the name is that long.
+const MIN_NAME: usize = 10;
+
 impl Pane<'_> {
     /// Draws the pane into `area`, and returns where each item's row went.
+    /// Each item's line names it, and its state, such as `built in`,
+    /// stands in a column of its own at the line's right.
+    ///
+    /// References:
+    /// - The UI spec's every-screen.md, rule 14: a list's line names one
+    ///   thing, and its state stands in a column of its own.
     pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) -> Vec<(Rect, usize)> {
         let mut places = Vec::new();
         let width = usize::from(area.width);
@@ -393,7 +403,7 @@ impl Pane<'_> {
                     let line = Rect::new(area.x, y, area.width, 1);
                     let style = role.style(color).cell();
                     put(buf, area.x, y, &" ".repeat(width), style, line);
-                    let mut text = item.name(self.shared);
+                    let name = item.name(self.shared);
                     let mark = match item {
                         Item::Look(name) => (self.marks)(name),
                         Item::FontSet(name) => font_set_mark(
@@ -404,11 +414,19 @@ impl Pane<'_> {
                         Item::Scheme(s) => crate::schemes::mark(self.shared, s).map(str::to_owned),
                         _ => None,
                     };
-                    if let Some(mark) = mark {
-                        text = format!("{text} · {mark}");
-                    }
-                    let shown = canvas::fit(&text, width.saturating_sub(4));
+                    // the name, and its state in a column of its own at
+                    // the line's right
+                    let room = width.saturating_sub(4);
+                    let keep = canvas::cells(&name).min(MIN_NAME);
+                    let mark = mark.map(|m| canvas::fit(&m, room.saturating_sub(keep + 2)));
+                    let marked = mark.as_deref().map_or(0, |m| canvas::cells(m) + 2);
+                    let shown = canvas::fit(&name, room.saturating_sub(marked));
                     put(buf, area.x.saturating_add(3), y, &shown, style, line);
+                    if let Some(mark) = mark {
+                        let cells = u16::try_from(canvas::cells(&mark)).unwrap_or(u16::MAX);
+                        let at = area.right().saturating_sub(1).saturating_sub(cells);
+                        put(buf, at, y, &mark, style, line);
+                    }
                     places.push((line, i));
                 }
             }

@@ -140,7 +140,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
             let name = f.resource.name();
             match f.faces().first() {
                 Some(face) => {
-                    let mut t = format!("{name}  {}", words::face_name(&face.family, &face.style));
+                    let mut t = format!("{name} · {}", words::face_name(&face.family, &face.style));
                     if let Some(v) = &face.version {
                         t.push_str(&words::version(v));
                     }

@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–20 of 33 │ rolling  admin's · used by no look                                
+ Show: All ▾         1–20 of 33 │ rolling · admin's · used by no look                               
                                 │                                                                   
  vtlooks                        │ frame → roll → turn → tint → screen                               
   No filter  built in           │                                                                   
@@ -63,17 +63,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–16 of 33 │ rolling  admin's · used by no look            
+ Show: All ▾         1–16 of 33 │ rolling · admin's · used by no look           
                                 │                                               
  vtlooks                        │ frame → roll → turn → tint → screen           
   No filter  built in           │                                               
   amber      preset             │ roll       animated · speed 60                
-  crt        preset             │ tint       color 255,176,0 · amount 1 · floo… 
-  green      preset, hidden     │ animated: redraws the screen at each refresh… 
-  green      admin's, error     │                                               
-  sepia      admin's            │ ┌ rolling, first frame, on the sample screen┐ 
-  rolling    admin's, animated  │ │                                           │ 
-  trails     admin's, animated  │ │                                           │ 
+  crt        preset             │ tint       color 255,176,0 · amount 1 ·       
+  green      preset, hidden     │ floor 0                                       
+  green      admin's, error     │ animated: redraws the screen at each refresh  
+  sepia      admin's            │ while shown                                   
+  rolling    admin's, animated  │                                               
+  trails     admin's, animated  │ ┌ rolling, first frame, on the sample screen┐ 
  Color maps                     │ │                                           │ 
   sepia.cube ● active           │ │                                           │ 
   warm.cube  ○ not active       │ │                                           │ 
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     179–202 of 280 │ rolling  admin's · used by no look                                
+ Show: All ▾     179–202 of 280 │ rolling · admin's · used by no look                               
                                 │                                                                   
   admin-077  admin's            │ frame → roll → turn → tint → screen                               
   admin-078  admin's            │                                                                   
@@ -177,17 +177,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     184–202 of 280 │ rolling  admin's · used by no look            
+ Show: All ▾     184–202 of 280 │ rolling · admin's · used by no look           
                                 │                                               
   admin-082  admin's            │ frame → roll → turn → tint → screen           
   admin-083  admin's            │                                               
   admin-084  admin's, no shade… │ roll       animated · speed 60                
-  admin-085  admin's            │ tint       color 255,176,0 · amount 1 · floo… 
-  admin-086  admin's            │ animated: redraws the screen at each refresh… 
-  admin-087  admin's            │                                               
-  admin-088  admin's            │ ┌ rolling, first frame, on the sample screen┐ 
-  admin-089  admin's, no shade… │ │                                           │ 
-  look-090   admin's            │ │                                           │ 
+  admin-085  admin's            │ tint       color 255,176,0 · amount 1 ·       
+  admin-086  admin's            │ floor 0                                       
+  admin-087  admin's            │ animated: redraws the screen at each refresh  
+  admin-088  admin's            │ while shown                                   
+  admin-089  admin's, no shade… │                                               
+  look-090   admin's            │ ┌ rolling, first frame, on the sample screen┐ 
   admin-091  admin's            │ │                                           │ 
   admin-092  admin's            │ │                                           │ 
   admin-093  admin's            │ │                                           │ 

@@ -75,7 +75,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
 use vtium_settings::keys::{Key, Kind};
 
 use keys::Line;
@@ -135,6 +135,8 @@ pub struct Settings {
     /// The viewer the tab was last drawn in, which a click and a page's
     /// step are read against, so they act on what the person saw.
     seen: Cell<Rect>,
+    /// The rows the foot's line took, wrapped, when the tab last drew.
+    foot_rows: Cell<u16>,
     /// The search's highlight when the tab was last handed it, so the
     /// tab knows which way Up or Down in the search row moved it.
     search_at: Option<usize>,
@@ -181,6 +183,7 @@ impl Settings {
             open: Open::Nothing,
             filter: None,
             seen: Cell::new(Rect::default()),
+            foot_rows: Cell::new(1),
             search_at: None,
             changed: RefCell::new(Changed::default()),
         }
@@ -334,7 +337,7 @@ impl Settings {
         changed: &'a [usize],
         problems: &'a [Problem],
     ) -> keys::Pane<'a> {
-        let rows = keys::rows(Panes::of(self.seen.get()).right);
+        let rows = keys::rows(self.panes().right);
         keys::Pane {
             table: &self.table,
             document: shared.document(),
@@ -354,7 +357,7 @@ impl Settings {
 
     /// The first section the left pane shows, so the highlighted one does.
     fn left_settled(&self, shown: &[Option<Shown>]) -> usize {
-        let rows = sections::rows(Panes::of(self.seen.get()).left).max(1);
+        let rows = sections::rows(self.panes().left).max(1);
         let at = shown
             .iter()
             .position(|s| s.is_some_and(|s| s.section == self.section))
@@ -374,14 +377,14 @@ impl Settings {
         let shown = self.left_rows();
         self.left_offset = self.left_settled(&shown);
         let lines = self.lines();
-        let rows = keys::rows(Panes::of(self.seen.get()).right);
+        let rows = keys::rows(self.panes().right);
         self.right_offset = keys::settled(&lines, self.lit_key(), self.right_offset, rows);
     }
 
     /// The list box's place under the highlighted key's line, in the
     /// viewer last drawn.
     fn list_rect(&self, shared: &Shared, values: &Values) -> Rect {
-        let panes = Panes::of(self.seen.get());
+        let panes = self.panes();
         let lines = self.lines();
         let changed = self.changed_keys();
         let pane = self.right_pane(shared, &lines, &changed, &[]);
@@ -405,7 +408,7 @@ impl Settings {
     /// drawn.
     pub fn places(&self, shared: &Shared) -> Places {
         self.refresh(shared.document());
-        let panes = Panes::of(self.seen.get());
+        let panes = self.panes();
         let shown = self.left_rows();
         let offset = self.left_settled(&shown);
         let sections = shown
@@ -475,9 +478,14 @@ impl Settings {
         }
     }
 
+    /// The panes of the viewer last drawn, with the foot it drew.
+    fn panes(&self) -> Panes {
+        Panes::with_foot(self.seen.get(), self.foot_rows.get())
+    }
+
     /// The cells the foot's line has, in the viewer last drawn.
     fn foot_cells(&self) -> usize {
-        usize::from(Panes::of(self.seen.get()).foot.width).saturating_sub(3)
+        usize::from(self.panes().foot.width).saturating_sub(3)
     }
 }
 
@@ -512,10 +520,24 @@ impl Tab<Shared, Action, Command> for Settings {
         }
     }
 
+    /// The list of sections at the left holds no field. The keys beside
+    /// it do.
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        Reading {
+            lists: vec![Panes::with_foot(area, self.foot_rows.get()).left],
+            ..Reading::default()
+        }
+    }
+
     fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         self.seen.set(area);
         self.refresh(shared.document());
-        let panes = Panes::of(area);
+        // the foot's line wrapped, whose rows the panes above give up
+        let problems = problems::of(shared);
+        let foot = canvas::wrap(&self.foot(&problems), self.foot_cells(), usize::MAX);
+        self.foot_rows
+            .set(u16::try_from(foot.len()).unwrap_or(u16::MAX).max(1));
+        let panes = self.panes();
         let color = self.color;
         let buf = frame.buffer_mut();
         let shown = self.left_rows();
@@ -539,19 +561,19 @@ impl Tab<Shared, Action, Command> for Settings {
             .render(panes.rule, buf);
         let lines = self.lines();
         let changed = self.changed_keys();
-        let problems = problems::of(shared);
         let cursor =
             self.right_pane(shared, &lines, &changed, &problems)
                 .draw(buf, panes.right, color);
-        let foot = canvas::fit(&self.foot(&problems), self.foot_cells());
-        sections::put(
-            buf,
-            panes.foot.x.saturating_add(2),
-            panes.foot.y,
-            &foot,
-            Role::Dim.style(color).cell(),
-            panes.foot,
-        );
+        for (y, line) in (panes.foot.y..panes.foot.bottom()).zip(&foot) {
+            sections::put(
+                buf,
+                panes.foot.x.saturating_add(2),
+                y,
+                line,
+                Role::Dim.style(color).cell(),
+                panes.foot,
+            );
+        }
         if let Open::Values { list, values } = &self.open {
             let rect = self.list_rect(shared, values);
             list.draw(values, buf, rect, color);

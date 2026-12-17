@@ -1,6 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help         padnoir
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: keyboards that the rules don't identify go to th… 
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the 
+                 active terminal                                                
  DISPLAYS               DISPLAY GROUPS                           INPUTS         
  vtium's built-in default: all displays and input devices go to the console.    
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐                        
@@ -14,7 +15,6 @@
  go to the active       └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆      └────────────┘ 
  terminal.                                                ┆      ┌────────────┐ 
                                                           └┄┄┄┄┄┄│ All mice … │ 
-                                                                 │ mice, tou… │ 
  ↓ 1 more route ─────────────────────────────────────────────────────────────── 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    

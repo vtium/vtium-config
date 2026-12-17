@@ -31,7 +31,7 @@ When
 9. Press Esc.
 Then
 at the look is made
-check screen shows "No display shows this look"
+check field "Used by" shows "no display group"
 check draft lacks "look = big"
 
 When

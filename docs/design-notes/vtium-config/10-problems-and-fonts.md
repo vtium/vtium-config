@@ -108,22 +108,22 @@ A problem also offers its fix where it shows on its own screen: on a look's card
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                   The display group console uses this look
-
+ My-Look
+   Used by        console
    Name           My-Look
    Font set       cullet-mono
    Size           12 pt
    Color scheme   vga
-   vtlook         No filter
+   Effects        No filter
    Pointer theme  vtium's own pictures, from vtium.conf
    Smallest cell  any
  Save applies a new size to the consoles at once.
-
- Fonts by role                                                     1 font not active · [A] Activate
-   Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
+   Fonts          1 font not active · [A] Activate
+ Fonts by role
+   Text           Cullet Mono                                ● active
+   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
+   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
 
 
 

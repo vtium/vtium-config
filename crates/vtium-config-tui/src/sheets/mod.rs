@@ -145,11 +145,10 @@ impl Sheet {
         let Some(line) = placed.line_at(at) else {
             return Act::Stay;
         };
-        let rows = usize::from(placed.inner.height);
         match self {
             Sheet::Find(f) => f.click(line),
             Sheet::Problems(p) => p.click(line, placed.inner),
-            Sheet::Manage(m) => m.click(line, rows),
+            Sheet::Manage(m) => m.click(line, placed.inner),
             Sheet::Changes(c) => c.click(at, placed.inner),
             Sheet::Version(v) => v.click(line),
             Sheet::About(_) | Sheet::New(_) | Sheet::Save(_) => Act::Stay,

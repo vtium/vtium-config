@@ -113,7 +113,7 @@ fn the_list_shows_the_highlighted_font_s_facts_beside_it() {
             "DejaVuSansMono.ttf",
             "● active",
             "DejaVu Sans Mono Regular",
-            "folder  /usr/share",
+            "folder   /usr/share",
             "[Space] Deactivate",
         ],
         true,
@@ -245,7 +245,7 @@ fn a_font_s_detail_names_the_check_it_fails() {
     check_screen(
         "fonts-detail",
         &[
-            "NotoColorEmoji.ttf  Noto Color Emoji Regular, version 2.37",
+            "NotoColorEmoji.ttf · Noto Color Emoji Regular, version 2.37",
             "Trust       fails:",
             "Duplicate",
             "The trust rule:",
@@ -264,7 +264,7 @@ fn a_font_of_your_own_says_why_vtium_cannot_use_it_yet() {
     check_screen(
         "fonts-own",
         &[
-            "Mine-Regular.ttf  Mine Regular",
+            "Mine-Regular.ttf · Mine Regular",
             vtium_config_core::fontuse::words::NOT_USABLE_YET,
             "in your own folder",
             vtium_config_core::words::YOUR_FOLDER,
@@ -286,7 +286,7 @@ fn a_font_no_file_is_installed_for_is_listed_as_missing() {
             words::NOT_INSTALLED,
             "JetBrains Mono",
             "✗ missing",
-            "named   font:JetBrains Mono",
+            "named    font:JetBrains",
             vtium_config_core::batch::words::NOT_INSTALLED,
             "resolve",
             "ttf-jetbrains-mono",

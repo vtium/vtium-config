@@ -1,21 +1,21 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │rds that the rules don't identify go to th…
-│ Open                           › │PS                           INPUTS
-├──────────────────────────────────┤───────────────────┐
-│ Undo · nothing to undo  Ctrl+Z   │                   │◄┄┄┄┄┄┄┄┄roaming inputs
-│ Redo · nothing to redo  Ctrl+Y   │ every VT          │
-├──────────────────────────────────┤───────────────────┘
+│ New…                             │
+│ Open                           › │
+├──────────────────────────────────┤
+│ Undo · nothing to undo  Ctrl+Z   │
+│ Redo · nothing to redo  Ctrl+Y   │
+├──────────────────────────────────┤
 │ Save…                   Ctrl+S   │
-│ Show changes                     │───────────────────┐         ┌────────────┐
-│ Problems                 Alt+P   │                   │◄─┬──────│ pci-0:3.3  │
-│ Edit as text…                    │ok · every VT      │  ┆      │ not conne… │
-├──────────────────────────────────┤───────────────────┘  ┆      └────────────┘
-│ Revert to saved…                 │┌──────────────────────┐┄┄┄┄┄roaming inputs
+│ Show changes                     │
+│ Problems                 Alt+P   │
+│ Edit as text…                    │
+├──────────────────────────────────┤
+│ Revert to saved…                 │┌──────────────────────┐
 │ History                        › ││ 2026-11-27 09:00     │
-├──────────────────────────────────┤└──────────────────────┘     ┌────────────┐
-│ Quit                         q   │minal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
-└──────────────────────────────────┘───────────────────────────────────────────
+├──────────────────────────────────┤└──────────────────────┘
+│ Quit                         q   │
+└──────────────────────────────────┘
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
  ║ Display ║            ║ Display group                ║         ║ Input   ║

@@ -78,11 +78,10 @@ impl Row {
     }
 }
 
-/// A detail: its title, what sits at the right of the title, and its rows.
+/// A detail: its title and its rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Detail {
     pub title: String,
-    pub right: String,
     pub rows: Vec<Row>,
 }
 
@@ -90,10 +89,6 @@ impl Detail {
     /// The detail as plain text, which F1 opens.
     pub fn text(&self) -> String {
         let mut out = self.title.clone();
-        if !self.right.is_empty() {
-            out.push_str(" · ");
-            out.push_str(&self.right);
-        }
         out.push_str("\n\n");
         for row in &self.rows {
             out.push_str(row.words().trim_end());
@@ -211,7 +206,15 @@ pub fn set_users(shared: &Shared, name: &str) -> (bool, Vec<String>) {
 /// The detail of the font set `name`.
 fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     let (top, looks) = set_users(shared, name);
-    let mut rows = Vec::new();
+    let users: Vec<Option<String>> = top
+        .then_some(None)
+        .into_iter()
+        .chain(looks.into_iter().map(Some))
+        .collect();
+    let mut rows = vec![Row::fact(
+        words::USED_BY,
+        vec![(words::looks(&users_words(&users)), Role::Row)],
+    )];
     let sets = &shared.document().content().font_sets;
     if sets.removed.contains(name) {
         rows.push(Row::in_role(words::REMOVED_AT_SAVE, Role::Warning));
@@ -258,7 +261,6 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     }
     Detail {
         title: words::font_set_title(name),
-        right: words::used_by(top, &looks),
         rows,
     }
 }
@@ -331,7 +333,6 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
     }
     Some(Detail {
         title: words::scheme_title(&name),
-        right: String::new(),
         rows,
     })
 }
@@ -384,7 +385,6 @@ fn pointer(shared: &Shared, at: usize) -> Option<Detail> {
     }
     Some(Detail {
         title: words::pointer_title(&list::pointer_name(&r.name())),
-        right: String::new(),
         rows,
     })
 }

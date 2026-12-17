@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -25,8 +25,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that b… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that    
+  blinks. When off, the text stays steady and the cursor starts as a steady block.                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -81,9 +81,9 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-                          │                                                     
-  blink: blink text that has SGR 5 every 500 ms, and start each session with a… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a  
+  block cursor that blinks. When off, the text stays steady and the cursor      
+  starts as a steady block.                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -139,8 +139,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that b… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that    
+  blinks. When off, the text stays steady and the cursor starts as a steady block.                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -195,9 +195,9 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-                          │                                                     
-  blink: blink text that has SGR 5 every 500 ms, and start each session with a… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a  
+  block cursor that blinks. When off, the text stays steady and the cursor      
+  starts as a steady block.                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --

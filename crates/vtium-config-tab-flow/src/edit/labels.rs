@@ -21,15 +21,9 @@ use super::{Typed, cursor_at, entry, typing};
 use crate::page::Model;
 use crate::page::draw::Sheet;
 use crate::page::layout::{Obj, Slot};
-use crate::parts::{self, detail_target};
+use crate::parts::{self, LABEL_ROW, LABEL_VALUE_X, detail_target};
 use crate::paths::{self, Piece};
 use crate::{FlowTab, Level, say};
-
-/// The row of the detail's screen that holds the label line.
-const LABEL_ROW: u16 = 3;
-
-/// The cell of the label line where the label starts.
-const LABEL_X: usize = 13;
 
 impl FlowTab {
     /// Enter on the detail's label line: typing starts from the label the
@@ -158,12 +152,17 @@ pub fn draw(
     let row = Rect::new(area.x, area.y.saturating_add(LABEL_ROW), area.width, 1);
     let mut s = Sheet::new(buf, row, color);
     s.highlight(0);
-    s.put(3, 0, crate::words::LABEL_FIELD, Role::RowHighlight);
+    s.put(
+        usize::from(parts::LABEL_AT),
+        0,
+        crate::words::LABEL_FIELD,
+        Role::RowHighlight,
+    );
     let width = usize::from(area.width);
     let room = vtium_settings::LABEL_MAX
         .saturating_add(1)
-        .min(width.saturating_sub(LABEL_X).saturating_sub(1));
-    let x = s.put(LABEL_X, 0, &entry(typed, room), Role::RowHighlight);
+        .min(width.saturating_sub(LABEL_VALUE_X).saturating_sub(1));
+    let x = s.put(LABEL_VALUE_X, 0, &entry(typed, room), Role::RowHighlight);
     let cursor = cursor_at(row, x, 0);
     let hint_x = x.saturating_add(4).max(40.min(width / 2));
     s.put(
