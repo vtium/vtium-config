@@ -22,4 +22,4 @@
                                                                                 
  Save anyway, with 1 problem?                                                   
 ────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save         [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Back  [Ctrl+F] Find  [Ctrl+S] Save          [q] Quit 
