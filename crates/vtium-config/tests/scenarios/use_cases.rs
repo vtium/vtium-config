@@ -2157,8 +2157,8 @@ fn the_stand_in_console_draws_a_bitmap_font_at_the_whole_multiple_its_size_reach
 
 /// The stand-in console takes the trial of a look with font operations
 /// off, as vtium does, and refuses one whose font set it cannot draw from
-/// the installed files, one while another trial runs, and a text that
-/// holds no look.
+/// the installed files, here a font that batch.conf turns off, one while
+/// another trial runs, and a text that holds no look.
 #[test]
 fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_vtium_refuses() {
     use vtium_use_cases::Fact;
@@ -2166,6 +2166,10 @@ fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_
         "look-trial",
         "version = 1\nno-allow-font-ops\n[display-group console]\n",
     );
+    let batch = etc.join("batch.conf");
+    let wide = etc.parent().expect("the root").join("fonts/wide.bdf");
+    let text = std::fs::read_to_string(&batch).expect("batch.conf");
+    std::fs::write(&batch, format!("{text}-{}\n", wide.display())).expect("batch.conf");
     let mut c = Console::start(&etc, "console", (100, 30));
     assert_eq!(
         feed(&mut c, "\x1b]50;trial:?\x1b\\"),
@@ -2194,6 +2198,30 @@ fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_
     feed(&mut c, &look_request("version = 1\n"));
     assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:invalid:"));
     assert_eq!(fact(&mut c, Fact::Draws), "mono", "the kept look stays");
+}
+
+/// The stand-in console's trial of a look draws a font that batch.conf
+/// neither lists nor turns off, as vtium draws a font installed for
+/// everyone that is not active yet, and `k` keeps it.
+///
+/// References:
+/// - The UI spec's fonts and looks page, decision 1 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): Use draws a font that is installed for everyone and trusted but not active yet.
+#[test]
+fn the_stand_in_console_s_trial_draws_a_font_that_is_not_active_yet() {
+    use vtium_use_cases::Fact;
+    let etc = console_machine(
+        "look-trial-not-active",
+        "version = 1\n[display-group console]\n",
+    );
+    let mut c = Console::start(&etc, "console", (100, 30));
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look roomy]\nfont-name = wide\n"),
+    );
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:running:roomy"));
+    assert_eq!(fact(&mut c, Fact::Draws), "wide");
+    c.press("k");
+    assert_eq!(fact(&mut c, Fact::Draws), "wide", "k keeps it");
 }
 
 #[test]
