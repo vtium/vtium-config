@@ -4,9 +4,6 @@ intro Use switches the console to a look at once with OSC 50, which a vtium cons
 see looks/use-a-whole-look-on-the-console
 
 Given
-# the Settings tab lists the 24 settings of Fonts and text, so the
-# terminal is tall enough to show allow-font-ops
-terminal 100x40
 # The console started with allow-font-ops off.
 file etc/vtium.conf
     version = 1

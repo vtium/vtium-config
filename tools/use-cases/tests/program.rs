@@ -57,12 +57,9 @@ fn plan_writes_a_plan_for_every_case() {
         [
             "macro\t1\tAlt+N",
             "macro\t1\tExpect At fonts",
-            "macro\t1\tType \"?\"",
-            "macro\t1\tType \"vtium-builtin\"",
-            "macro\t1\tEnter",
             "macro\t1\tClick \"vtium-builtin\"",
             "macro\t1\tSpace",
-            "macro\t1\tExpect At any.filter",
+            "macro\t1\tExpect At fonts",
         ],
         "{played}"
     );
@@ -218,7 +215,7 @@ fn judge_places_the_devices_it_is_given() {
     let out = run(&args);
     assert!(out.status.success(), "{}", text(&out));
     assert!(
-        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:35 at the new path: draft input USB Keyboard reaches display-group-1"),
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:32 at the new path: draft input USB Keyboard reaches display-group-1"),
         "{}",
         text(&out)
     );
@@ -349,7 +346,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     assert!(out.status.success(), "{}", text(&out));
     assert!(
         text(&out).contains(&format!(
-            "ok {case}:35 at the new path: draft input AT Translated Set 2 keyboard reaches display-group-1"
+            "ok {case}:32 at the new path: draft input AT Translated Set 2 keyboard reaches display-group-1"
         )),
         "{}",
         text(&out)

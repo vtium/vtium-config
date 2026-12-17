@@ -3,9 +3,6 @@ title How do I show a terminal on a display, and type into it from a keyboard?
 intro A route joins a display, a terminal and an input device. vtium writes the route as rules that name the display and the keyboard, and the terminal they reach.
 
 Given
-# the Flow tab lists the inputs below the displays, so the terminal is
-# tall enough to show both
-terminal 100x40
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
