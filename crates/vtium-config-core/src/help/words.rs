@@ -164,6 +164,13 @@ pub const ON_THE_FONTS_TAB: &str = "on the Fonts tab";
 /// Where a key of the Looks tab acts, on a card's In the TUI line.
 pub const ON_THE_LOOKS_TAB: &str = "on the Looks tab";
 
+/// Where a key of the Flow tab acts, on a card's In the TUI line.
+pub const ON_THE_FLOW_TAB: &str = "on the Flow tab";
+
+/// Where a key acts on a display or an input device, on a card's In the
+/// TUI line: the part's detail, which Enter on the part opens.
+pub const IN_A_PART_S_DETAIL: &str = "on a part's Label line on the Flow tab";
+
 /// Where a key acts on a color scheme, a pointer theme or an effect, on a
 /// card's In the TUI line.
 pub const ON_THE_LOOKS_AND_EFFECTS_TABS: &str = "on the Looks and Effects tabs";

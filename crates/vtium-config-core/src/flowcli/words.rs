@@ -256,6 +256,35 @@ pub fn rule_not(sub: &str) -> String {
     format!("rule takes add, set, move or rm, not {sub}")
 }
 
+/// `route`'s usage error with no subcommand.
+pub const ROUTE_TAKES: &str = "route takes add, set, rm or use";
+
+/// `route`'s usage error for a subcommand it does not take.
+pub fn route_not(sub: &str) -> String {
+    format!("route takes add, set, rm or use, not {sub}")
+}
+
+/// `route add`'s and `route use`'s usage error.
+pub fn route_parts_take(sub: &str) -> String {
+    format!("route {sub} takes no word of its own. Name the parts with --display and --input")
+}
+
+/// `route set`'s usage error.
+pub const ROUTE_SET_TAKES: &str = "route set requires NAME, the name of the route's display group";
+
+/// `route set`'s usage error when it names nothing to change.
+pub const ROUTE_SET_NEEDS: &str =
+    "route set requires at least one of --display, --input, --name and --look";
+
+/// `route rm`'s usage error.
+pub const ROUTE_RM_TAKES: &str = "route rm requires NAME, the name of the route's display group";
+
+/// `label`'s usage error.
+pub const LABEL_TAKES: &str = "label requires PART and LABEL. An empty LABEL removes the label";
+
+/// `label`'s usage error when it names both kinds of part.
+pub const LABEL_ONE_KIND: &str = "label takes --display or --input, not both";
+
 /// `display-group set`'s usage error for a `--switch-on-enter` value it
 /// does not take.
 pub fn yes_or_no(value: &str) -> String {
