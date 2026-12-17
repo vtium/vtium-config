@@ -3,105 +3,58 @@
 //!
 //! The request is OSC 50's trial form, which carries the look's section
 //! of the open configuration, written to the terminal vtium-config runs
-//! in, so Use needs no sudo ([`vtium_config_core::using`]). vtium draws
-//! the whole look at once, its font set at its size, its color scheme and
-//! its effect, shows its banner across the top of the display group's
-//! displays, and counts down. `k` on a keyboard of that display group
-//! keeps the look until the person logs out of the VT. Any other key puts
-//! the console back at once, and so does the end of the countdown.
-//! vtium-config draws no countdown and asks no question of its own: while
-//! the trial runs, the message row says that vtium's banner asks.
+//! in, so Use needs no sudo. vtium draws the whole look at once, its font
+//! set at its size, its color scheme and its effect, shows its banner
+//! across the top of the display group's displays, and counts down. `k`
+//! on a keyboard of that display group keeps the look until the person
+//! logs out of the VT. Any other key puts the console back at once, and
+//! so does the end of the countdown. vtium-config draws no countdown and
+//! asks no question of its own: while the trial runs, the message row
+//! says that vtium's banner asks.
 //!
-//! vtium-config makes its change when it asks: the console's display
-//! group gets the look, as one change that is not saved, unless the
-//! display group has the look already. vtium never sends the trial's
-//! outcome unasked, so vtium-config asks with `trial:?` after the request
-//! and again every [`POLL`] while vtium answers that the trial runs
-//! ([`heard`]). Once vtium reports that the person kept the look, the
-//! message row names the change. When vtium reports that the trial went
-//! back, timed out or was refused, vtium-config takes its change back, so
-//! the configuration does not change. A console that names no outcome
-//! runs a vtium older than the request, and Use ends there too. While the
+//! Use runs the code that `vtium-config look use` runs too
+//! ([`vtium_config_core::using`]): [`using::ask`](vtium_config_core::using::ask)
+//! judges the look, makes the request and gives the look to the console's
+//! display group as one change, [`Trying::hear`] reads each answer to the
+//! trial's query, and [`using::end`](vtium_config_core::using::end) takes
+//! the change back unless the person kept the look, and says how the
+//! trial went. vtium never sends the trial's outcome unasked, so
+//! vtium-config asks with `trial:?` after the request and again every
+//! [`POLL`] while vtium answers that the trial runs ([`heard`]). While the
 //! trial runs, vtium reads the keys itself, so a key that still reaches
 //! vtium-config does nothing, apart from Ctrl+C, which stops vtium-config:
 //! the trial goes on in vtium's banner, and the draft keeps the change.
 //!
 //! The Looks tab answers `u` with the look its highlight is on, or the
 //! look whose card is open ([`Change::Use`](vtium_config_core::ui::Change::Use)),
-//! and update hands it here. Three things stop Use. One is a problem of
-//! the configuration, judged as Save judges it ([`guard`]), which the
-//! message line says in that problem's words. Another is a look that
-//! needs a font or a font set that only the changes not saved activate or
-//! hold: the console draws only active resources, so Use says so and
-//! offers Save first. The last is the terminal: one that is not a vtium
-//! console, or a macro that plays on a scratch copy, where the message
-//! line says which look Use would apply. allow-font-ops stops no trial,
-//! because a trial lasts only once a person at the machine keeps it. Use
-//! also needs to know the console's display group ([`console_head`]).
-//! During a live run, the request goes as an effect of its own, which the
-//! loop logs before the bytes go; where the run cannot log it, the bytes
-//! do not go, and [`unlogged`] takes the change back.
+//! and update hands it here. Before the shared code judges the look, the
+//! terminal can stop Use: one that is not a vtium console, or a macro
+//! that plays on a scratch copy, where the message line says which look
+//! Use would apply. allow-font-ops stops no trial, because a trial lasts
+//! only once a person at the machine keeps it. During a live run, the
+//! request goes as an effect of its own, which the loop logs before the
+//! bytes go; where the run cannot log it, the bytes do not go, and
+//! [`unlogged`] takes the change back.
 //!
 //! References:
-//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks through the terminal with no sudo, vtium's banner confirms it, the configuration records the look as one change that is not saved, Use draws only active resources and offers Save first, and allow-font-ops does not stop Use.
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks through the terminal with no sudo, vtium's banner confirms it, and the configuration records the look as one change that is not saved.
 //! - The UI spec's rules on every screen, rule 5: vtium counts the one trial, reports its outcome only when asked, and vtium-config takes its change back when the trial goes back or times out.
+//! - The UI spec's rules on every screen, rule 9: the TUI's `u` and `vtium-config look use` run the same code.
 //! - The UI spec's rules on every screen, rule 10: Ctrl+C stops vtium-config while a trial runs, and the draft keeps the change.
 //! - ADR-1206 D2, "Every batch of queries ends with DA1": DA1's reply settles the trial's query as unanswered, which tells an older console.
 //! - ADR-1208 D5, "A macro plays on a scratch copy by default": Use says the look it would apply, and does not act.
 //! - ADR-1208 D5, "A live run says what it does": Use's request is logged before it goes, and one that cannot be logged does not go.
 
-use std::time::Duration;
-
-use vtium_config_core::document::Done;
 use vtium_config_core::ui::{Asker, Effect, Live, Query, Shared};
+use vtium_config_core::using::{self, Ended, Heard};
 use vtium_term::TrialOutcome;
 
 use super::queue::{self, Batch};
-use super::{State, guard, words};
+use super::{State, words};
 
-/// How long vtium-config waits before it asks vtium again how a trial
-/// that runs goes.
-pub const POLL: Duration = Duration::from_millis(500);
-
-/// How many answers in a row may name another trial than Use's before
-/// vtium-config stops asking: the answers to queries that vtium read
-/// before it took Use's request.
-const STALE_MAX: u8 = 20;
-
-/// A trial of a look that vtium-config asked vtium for, while vtium has
-/// not reported how it went.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Trying {
-    /// The look's name.
-    pub look: String,
-    /// The console's display group, which the change gives the look.
-    pub head: String,
-    /// The configuration's text just after Use's change, `None` where Use
-    /// made no change: taking the change back undoes it while the text is
-    /// still this.
-    pub after: Option<String>,
-    /// Whether vtium has answered for this trial yet: the first answer
-    /// says that it runs or why vtium refused it.
-    pub heard: bool,
-    /// The answers in a row that named another trial.
-    stale: u8,
-}
-
-/// The console's display group in the open document: the one that
-/// `VTIUM_HEAD` names where the document has it, else the document's one
-/// display group where it runs one, `None` where neither says which.
-pub fn console_head(shared: &Shared) -> Option<String> {
-    let heads = vtium_config_core::ops::heads_run(shared.document().text());
-    if let Some(named) = shared.machine.head.as_deref()
-        && heads.iter().any(|h| h.name == named)
-    {
-        return Some(named.to_owned());
-    }
-    match heads.as_slice() {
-        [one] => Some(one.name.clone()),
-        _ => None,
-    }
-}
+// The trial's state, its pace and the console's display group, which
+// vtium-config-core's Use holds, at the paths they had here.
+pub use vtium_config_core::using::{POLL, Trying, console_head};
 
 /// `u` on the look `look`: asks vtium for the trial of the look, gives the
 /// look to the console's display group as one change, and asks how the
@@ -118,50 +71,16 @@ pub fn use_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
         shared.message = Some(words::scratch_use(look));
         return Vec::new();
     }
-    let Some(head) = console_head(shared) else {
-        shared.message = Some(words::no_head());
-        return Vec::new();
-    };
-    let text = shared.document().text();
-    let flow = vtium_config_core::flowmodel::build(text, &shared.present, None);
-    let set = flow
-        .looks
-        .iter()
-        .find(|l| l.name == look)
-        .map(|l| l.frit.clone())
-        .filter(|f| !f.is_empty())
-        .or_else(|| vtium_settings::setting(text, "font-name"))
-        .unwrap_or_default();
-    match guard::judge(shared, look, &set) {
-        guard::Guard::Refused(why) | guard::Guard::SaveFirst(why) => {
+    let request = match using::ask(shared, look) {
+        Ok((trying, request)) => {
+            state.trying = Some(trying);
+            request
+        }
+        Err(why) => {
             shared.message = Some(why);
             return Vec::new();
         }
-        guard::Guard::Go => {}
-    }
-    let request = match vtium_config_core::using::request(text, look) {
-        Ok(bytes) => bytes,
-        Err(why) => {
-            shared.say(why);
-            return Vec::new();
-        }
     };
-    let after = match vtium_config_core::using::change(text, look, &head) {
-        Some(change) => match shared.change(change) {
-            Ok(Done::Made) => Some(shared.document().text().to_owned()),
-            Ok(Done::Same) => None,
-            // the message line says why the document refused it
-            Err(_) => return Vec::new(),
-        },
-        None => None,
-    };
-    state.trying = Some(Trying {
-        look: look.to_owned(),
-        head,
-        after,
-        heard: false,
-        stale: 0,
-    });
     shared.message = Some(words::trying(look));
     let batch = Batch::new(Asker::Switch).write(&request).ask(Query::Trial);
     vec![Effect::Trial {
@@ -182,76 +101,25 @@ pub fn poll(shared: &mut Shared, state: &State) -> Vec<Effect> {
 /// What vtium answered to the trial's query: `ran`, the text after
 /// `trial:`, or `None` where the console left the query unanswered. While
 /// the trial runs, vtium-config asks again after [`POLL`]. Once vtium
-/// reports how it went, Use ends: the message row says so, and a trial
-/// that did not keep the look takes Use's change back. An answer that
-/// names no outcome comes from a vtium older than the request.
+/// reports how it went, Use ends ([`using::end`]).
 pub fn heard(shared: &mut Shared, state: &mut State, ran: Option<&str>) -> Vec<Effect> {
     let Some(t) = state.trying.as_mut() else {
         return Vec::new();
     };
-    let Some((outcome, name)) = ran.and_then(vtium_config_core::using::outcome) else {
-        end(shared, state, None);
-        shared.message = Some(words::older_console());
-        return Vec::new();
+    let ended = match t.hear(ran) {
+        Heard::Again => return vec![Effect::Wait(POLL)],
+        Heard::Ended(ended) => ended,
     };
-    // vtium answers for Use's trial first that it runs or why it refused
-    // it; any other answer, or one that names another look, is one vtium
-    // gave before it took Use's request
-    let first = matches!(
-        outcome,
-        TrialOutcome::Running | TrialOutcome::Inactive | TrialOutcome::Invalid | TrialOutcome::Busy
-    );
-    let ours = name == t.look || (outcome == TrialOutcome::Invalid && name.is_empty());
-    if !ours || (!t.heard && !first) {
-        t.stale = t.stale.saturating_add(1);
-        if t.stale > STALE_MAX {
-            end(shared, state, None);
-            shared.message = Some(words::no_answer());
-            return Vec::new();
-        }
-        return vec![Effect::Wait(POLL)];
+    if let Some(t) = state.trying.take() {
+        using::end(shared, &t, ended);
     }
-    t.heard = true;
-    t.stale = 0;
-    if outcome == TrialOutcome::Running {
-        return vec![Effect::Wait(POLL)];
-    }
-    end(shared, state, Some(outcome));
     // the console now draws the kept look's font, which the screen below
     // the minimum size compares with the start font
-    if outcome == TrialOutcome::Kept && shared.console.live == Live::On {
+    if ended == Ended::Reported(TrialOutcome::Kept) && shared.console.live == Live::On {
         let batch = Batch::new(Asker::Switch).ask(Query::Font);
         return vec![Effect::Write(queue::send(&mut shared.askers, batch))];
     }
     Vec::new()
-}
-
-/// Ends Use with vtium's `outcome`, `None` where vtium reported none: the
-/// message row says how the trial went, and Use's change goes back
-/// unless the person kept the look.
-fn end(shared: &mut Shared, state: &mut State, outcome: Option<TrialOutcome>) {
-    let Some(t) = state.trying.take() else {
-        return;
-    };
-    if outcome != Some(TrialOutcome::Kept) {
-        take_back(shared, &t);
-    }
-    let said = outcome
-        .and_then(|o| vtium_config_core::using::said(o, &t.look, &t.head, t.after.is_some()));
-    if let Some(said) = said {
-        shared.say(said);
-    }
-}
-
-/// Takes Use's change back, where it made one and the configuration
-/// still reads as the change left it.
-fn take_back(shared: &mut Shared, t: &Trying) {
-    if t.after.as_deref() == Some(shared.document().text()) {
-        if let Err(why) = shared.documents.undo() {
-            shared.say(why);
-        }
-        shared.refresh_fonts();
-    }
 }
 
 /// Use's request did not go to the console: a macro's live run could not
@@ -260,7 +128,7 @@ fn take_back(shared: &mut Shared, t: &Trying) {
 /// come.
 pub fn unlogged(shared: &mut Shared, state: &mut State, why: String) {
     if let Some(t) = state.trying.take() {
-        take_back(shared, &t);
+        using::take_back(shared, &t);
     }
     shared.askers.forget(Asker::Switch);
     shared.message = Some(vtium_config_core::ui::Message {

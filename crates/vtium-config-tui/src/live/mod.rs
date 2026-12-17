@@ -19,7 +19,8 @@
 //! refused it, and the font is marked refused. [`using`] asks vtium for
 //! the trial of a look, which vtium's banner confirms, gives the look to
 //! the console's display group as one change, and reads how the trial
-//! went; [`guard`] says which problem of the configuration stops it.
+//! went, through the code that `vtium-config look use` runs too
+//! ([`vtium_config_core::using`]).
 //! [`leave`] waits for the replies still due as the TUI leaves, and gives
 //! the console nothing back. [`machine`] reads the machine for the Actions
 //! menu's items, and [`preview`] runs the Flow tab's preview of a path
@@ -42,7 +43,6 @@
 //! - ADR-1201 D4, "Sizes, live on a vtium console": the text area that
 //!   sizes the grid a size gives on the console.
 
-pub mod guard;
 pub mod helper;
 pub mod leave;
 pub mod machine;
