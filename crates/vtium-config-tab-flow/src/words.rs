@@ -25,6 +25,7 @@
 //!   NEW ROUTE's status, and the part makers' templates.
 
 use crate::parts::Stage;
+use vtium_config_core::route;
 
 /// The tab's name on the top row.
 pub const FLOW: &str = "Flow";
@@ -173,32 +174,6 @@ pub const NO_INPUT_DETAIL: &str = "display only, no keyboard or mouse";
 /// terminal… choice.
 pub const NEW_TERMINAL_DETAIL: &str = "a terminal of its own";
 
-/// The display part that matches every display: its title in a box and
-/// in the display maker.
-pub const ANY_DISPLAY: &str = "All displays";
-/// The second line of All displays, in its box and its maker's choice.
-pub const EVERY_DISPLAY: &str = "every display, connected now or later";
-/// The input part that matches every mouse and touchpad: its title.
-pub const ANY_POINTER_TITLE: &str = "All mice and touchpads";
-/// The second line of All mice and touchpads.
-pub const EVERY_POINTER: &str = "mice, touchpads, trackballs";
-/// The input part that matches every keyboard: its title.
-pub const ANY_KEYBOARD_TITLE: &str = "All keyboards";
-/// The second line of All keyboards.
-pub const EVERY_KEYBOARD: &str = "every keyboard, connected now or later";
-/// The input part that matches every input: its title.
-pub const ANY_INPUT_TITLE: &str = "All input devices";
-/// The second line of All input devices.
-pub const EVERY_INPUT: &str = "keyboards, pointers and every other input";
-/// The second line of an input part that matches a type of input.
-pub const EVERY_OF_TYPE: &str = "every input of that type";
-/// The second line of an input part that matches a port where nothing is
-/// connected now.
-pub const EVERY_INPUT_ON_PORT: &str = "every input on that port";
-/// The second line of a display part that matches by its connector.
-pub const BY_CONNECTOR: &str = "by its connector";
-/// The second line of a part whose device is not connected now.
-pub const NOT_PLUGGED: &str = "not connected";
 /// Where a display of the path to Nowhere goes, on its information
 /// screen and its box.
 pub const TURNED_OFF: &str = "turned off";
@@ -252,14 +227,10 @@ pub fn missing_look(name: &str) -> String {
     format!("{name} (missing)")
 }
 
-/// The VTs of a terminal that runs on every VT, and of a display picked
-/// for every VT.
-pub const EVERY_VT: &str = "every VT";
-
 /// The VTs a terminal runs on: `VT 3`, `VTs 3 and 4`, `every VT`.
 pub fn vt_words(vts: &[u16]) -> String {
     match vts {
-        [] => EVERY_VT.to_owned(),
+        [] => route::words::EVERY_VT.to_owned(),
         [one] => format!("VT {one}"),
         [rest @ .., last] => {
             let rest: Vec<String> = rest.iter().map(u16::to_string).collect();
@@ -267,20 +238,6 @@ pub fn vt_words(vts: &[u16]) -> String {
             format!("VTs {rest} and {last}")
         }
     }
-}
-
-/// A display group as a sentence names it: `the display group desk`.
-pub fn terminal(head: &str) -> String {
-    let group = head;
-    format!("the display group {group}")
-}
-
-/// Where a part is, on a box's second line and on the information
-/// screen: `in display group desk`. The line is a label, so it leaves out
-/// the article and keeps the name inside a narrow box.
-pub fn in_terminal(head: &str) -> String {
-    let group = head;
-    format!("in display group {group}")
 }
 
 /// Where an input in the routes of several display groups is, on its box's
@@ -336,64 +293,6 @@ pub const LID_SWITCH: &str = "lid switch";
 /// The video bus's brightness and display keys, in the box of other
 /// inputs.
 pub const DISPLAY_KEYS: &str = "display keys";
-
-/// An input's port, on its second line: the USB port it is plugged into,
-/// as `USB 3.3`.
-pub fn usb_port(port: &str) -> String {
-    format!("USB {port}")
-}
-
-/// An input's port, on its second line, where it is the keyboard
-/// controller of a laptop.
-pub const BUILT_IN: &str = "built in";
-
-/// The second line of a display part matched by its EDID while the
-/// display is connected: its serial number and how it is matched.
-pub fn by_edid(serial: &str) -> String {
-    format!("{serial} · by EDID")
-}
-
-/// The title of a display part matched by its EDID while no display with
-/// that serial number is connected.
-pub fn display_serial(serial: &str) -> String {
-    format!("display {serial}")
-}
-
-/// The title of an input part that matches a type of input.
-pub fn every_of_type(value: &str) -> String {
-    format!("every {value}")
-}
-
-/// The title of an input part that matches a port of keyboards alone.
-pub fn keyboards_on(port: &str) -> String {
-    format!("keyboards on {port}")
-}
-
-/// The title of an input part that matches a port of inputs.
-pub fn inputs_on(port: &str) -> String {
-    format!("inputs on {port}")
-}
-
-/// The title of an input part matched by its make and model.
-pub fn by_id(name: &str) -> String {
-    format!("{name} (by id)")
-}
-
-/// The second line of an input part matched by its make and model.
-pub fn id_detail(value: &str) -> String {
-    format!("id {value}")
-}
-
-/// The title of an input part matched by its make and model while no such
-/// device is connected.
-pub fn devices_with_id(value: &str) -> String {
-    format!("devices with id {value}")
-}
-
-/// The title of an input part matched by its serial number.
-pub fn by_serial(name: &str) -> String {
-    format!("{name} (by serial)")
-}
 
 /// A device as a sentence names it: `the 8BitDo Keyboard`.
 pub fn the_device(name: &str) -> String {
@@ -495,9 +394,6 @@ pub const IN_ROAMING: &str = "This input roams. Press [e] to revise the roaming 
 /// holds.
 pub const NEW_TERMINAL_SPACE: &str =
     "NEW ROUTE holds the new display group already. Press [Enter] to open its card.";
-/// Why NEW ROUTE refuses a display while it goes to Active terminal.
-pub const ACTIVE_NO_DISPLAY: &str =
-    "Active terminal has no display of its own. Take the displays out first.";
 /// What F1 opens behind [`ACTIVE_NO_DISPLAY`].
 pub const ACTIVE_NO_DISPLAY_MORE: &str = "\u{201c}Active terminal\u{201d} has no display of its own. At each moment, Active terminal is one of the other terminals. Take the displays out of this route.";
 /// Why NEW ROUTE refuses No input while it goes to Active terminal or
@@ -514,20 +410,6 @@ pub const DEFAULT_LOOK_ABOUT: &str =
 /// it.
 pub fn built_in_look_about(name: &str) -> String {
     format!("{name} is a built-in look. A [look {name}] section changes it.")
-}
-
-/// A display picked on a VT where a route holds it already, in a line, and
-/// the full sentence behind it.
-pub fn display_taken(display: &str, head: &str, vt: Option<u16>) -> (String, String) {
-    let on = vt.map_or_else(|| EVERY_VT.to_owned(), |vt| format!("VT {vt}"));
-    let group = terminal(head);
-    let held = in_terminal(head);
-    (
-        format!("{display} is already {held} on {on}: one route for each VT."),
-        format!(
-            "The display {display} is already in {group} on {on}. A display can be in one route for each VT."
-        ),
-    )
 }
 
 /// A display with no key vtium can match it by.
@@ -592,16 +474,17 @@ pub fn picked(
     pointers: bool,
     roams: bool,
 ) -> (String, String) {
+    let pointers_title = route::words::ANY_POINTER_TITLE;
     let what = match (display, pointers, roams) {
         (true, _, _) => {
             let name = title.trim_start_matches("the ");
             format!("Selected display {name}.")
         }
         (false, true, true) => {
-            format!("Picked {title} and {ANY_POINTER_TITLE} as roaming inputs.")
+            format!("Picked {title} and {pointers_title} as roaming inputs.")
         }
         (false, false, true) => format!("Picked {title} as a roaming input."),
-        (false, true, false) => format!("Picked {title}, with {ANY_POINTER_TITLE}."),
+        (false, true, false) => format!("Picked {title}, with {pointers_title}."),
         (false, false, false) => format!("Picked {title}."),
     };
     let (short, long) = match next {
@@ -639,30 +522,6 @@ pub enum Next {
 
 // NEW ROUTE's status, beside its heading.
 
-/// NEW ROUTE's status while it is empty.
-pub const PATH_EMPTY: &str = "Pick an input device and a display. Press [a] to add the route.";
-/// NEW ROUTE's status while it has inputs and no display.
-pub const PATH_NEEDS_DISPLAY: &str = "Add a display to finish this route.";
-/// NEW ROUTE's status once it can be added.
-pub const PATH_COMPLETE: &str = "This route is complete. Press [a] to add it.";
-/// NEW ROUTE's status once it holds displays and a display group and no
-/// input.
-pub const PATH_COMPLETE_DISPLAYS: &str =
-    "Complete, with roaming inputs only. Press [a] to add the route.";
-/// NEW ROUTE's status once it holds No input.
-pub const KIOSK_COMPLETE: &str =
-    "Complete: no input device goes to this terminal. Press [a] to add the route.";
-/// NEW ROUTE's status while it goes to Nowhere and holds nothing else.
-pub const NONE_EMPTY: &str = "Pick the displays to turn off or the input devices to set aside.";
-/// NEW ROUTE's status once its route to Nowhere can be added.
-pub const NONE_COMPLETE: &str =
-    "Complete: displays off, input devices set aside. Press [a] to add the route.";
-/// NEW ROUTE's status once its route to Active terminal can be added.
-pub const ACTIVE_COMPLETE: &str =
-    "Complete: input devices go to the active terminal. Press [a] to add the route.";
-/// NEW ROUTE's status while it goes to Active terminal and holds no input.
-pub const ACTIVE_NEEDS_INPUT: &str = "Pick an input device for the active terminal.";
-
 // `p`, which says what the terminal allows.
 
 /// The message line for `p` in a terminal that is not a vtium console.
@@ -698,7 +557,7 @@ mod tests {
             false,
             true,
         );
-        let taken = display_taken("HDMI-A-1", "console", Some(12));
+        let taken = route::words::display_taken("HDMI-A-1", "console", Some(12));
         for line in [
             NO_PATHS,
             NO_HOTPLUG,
@@ -712,7 +571,7 @@ mod tests {
             IN_DOCUMENT,
             IN_ROAMING,
             NEW_TERMINAL_SPACE,
-            ACTIVE_NO_DISPLAY,
+            route::words::ACTIVE_NO_DISPLAY,
             NO_INPUT_NEEDS_TERMINAL,
             DEFAULT_LOOK_ABOUT,
             ACTIVE_PICKED,

@@ -42,8 +42,9 @@ pub mod info;
 pub mod inputs;
 pub mod page;
 pub mod parts;
-pub mod paths;
 pub mod words;
+
+pub use vtium_config_core::route::paths;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -51,6 +52,7 @@ use std::rc::Rc;
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::flow::Kind;
+use vtium_config_core::route;
 use vtium_config_core::ui::{
     Action, Carries, Change, Command, Effect, Live, Message, Op, Request, Shared,
 };
@@ -767,11 +769,15 @@ impl FlowTab {
         match &obj {
             Obj::Pal(Slot::Template(st)) => say(words::template_space(*st)),
             Obj::New(Slot::Empty(_)) => say(words::EMPTY_SPACE),
-            Obj::Pal(Slot::Display(_)) if new.active => {
-                say_more(words::ACTIVE_NO_DISPLAY, words::ACTIVE_NO_DISPLAY_MORE)
-            }
+            Obj::Pal(Slot::Display(_)) if new.active => say_more(
+                route::words::ACTIVE_NO_DISPLAY,
+                words::ACTIVE_NO_DISPLAY_MORE,
+            ),
             Obj::Pal(Slot::Special(Piece::Active)) if !new.active && !new.displays.is_empty() => {
-                say_more(words::ACTIVE_NO_DISPLAY, words::ACTIVE_NO_DISPLAY_MORE)
+                say_more(
+                    route::words::ACTIVE_NO_DISPLAY,
+                    words::ACTIVE_NO_DISPLAY_MORE,
+                )
             }
             Obj::Pal(Slot::Special(Piece::NoInput)) if new.active || new.none => {
                 say(words::NO_INPUT_NEEDS_TERMINAL)
@@ -810,7 +816,7 @@ impl FlowTab {
                 });
                 if let (Some((h, vt)), false) = (clash, new.has(&Piece::Display(sel.clone()))) {
                     let (title, _) = paths::title(flow, Kind::Display, sel);
-                    let (line, more) = words::display_taken(&title, h, vt);
+                    let (line, more) = route::words::display_taken(&title, h, vt);
                     return say_more(line, more);
                 }
                 self.pick(model, Piece::Display(sel.clone()))

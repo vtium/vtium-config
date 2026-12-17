@@ -26,6 +26,7 @@
 use std::ops::Range;
 
 use vtium_config_core::flow::{Flow, Kind, Special, Target};
+use vtium_config_core::route;
 use vtium_config_widgets::canvas::{fit, width, wrap};
 
 use crate::inputs::{self, Sort};
@@ -287,7 +288,7 @@ pub fn geometry(cols: usize) -> Geometry {
     let room = cols.saturating_sub(2);
     let part = |n: usize| room.saturating_mul(n) / 118;
     let title = |t: &str| width(t).saturating_add(4);
-    let screen_w = part(25).max(title(words::ANY_DISPLAY));
+    let screen_w = part(25).max(title(route::words::ANY_DISPLAY));
     let gap1 = part(11).max(5);
     let term_w = part(28).max(title(words::ACTIVE_TERMINAL)).max(TERM_MIN_W);
     let gap2 = part(14).max(7);
@@ -1002,7 +1003,7 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
 fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, Mood) {
     let (flow, doc) = (ctx.flow, ctx.doc);
     if !part.connected {
-        return (words::NOT_PLUGGED.to_owned(), Mood::Aside);
+        return (route::words::NOT_PLUGGED.to_owned(), Mood::Aside);
     }
     let holding = |sel: &str, kind: Kind| -> Vec<String> {
         doc.paths
@@ -1037,7 +1038,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                     .any(|o| o == sel || dev.is_some_and(|d| parts::matches(d, o)));
             match (held.first(), dev) {
                 _ if first_off => (words::TURNED_OFF.to_owned(), Mood::Aside),
-                (Some(h), _) => (words::in_terminal(h), Mood::Placed),
+                (Some(h), _) => (route::words::in_terminal(h), Mood::Placed),
                 _ if off => (words::TURNED_OFF.to_owned(), Mood::Aside),
                 (None, Some(d)) => {
                     waiting.push(Sort::Screen);
@@ -1055,7 +1056,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
             let Some(d) = device(Kind::Input, sel) else {
                 let held = holding(sel, Kind::Input);
                 let detail = match held.as_slice() {
-                    [one] => words::in_terminal(one),
+                    [one] => route::words::in_terminal(one),
                     [] if doc.roaming.contains(sel) => words::ROAMING_WORD.to_owned(),
                     [] if doc.ignored.contains(sel) => words::SET_ASIDE.to_owned(),
                     [] => paths::title(flow, Kind::Input, sel).1,
@@ -1075,7 +1076,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                     (format!("{} · {port}", words::IN_NO_PATH), Mood::Waiting)
                 }
                 [one] => (
-                    format!("{} · {port}", words::in_terminal(one)),
+                    format!("{} · {port}", route::words::in_terminal(one)),
                     Mood::Placed,
                 ),
                 many => (
@@ -1092,7 +1093,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                 .filter_map(|p| p.name.clone())
                 .collect();
             let detail = match (users.first(), l) {
-                (Some(u), _) => words::in_terminal(u),
+                (Some(u), _) => route::words::in_terminal(u),
                 (None, None) => words::DEFAULT_LOOK_DETAIL.to_owned(),
                 (None, Some(_)) => words::LOOK.to_owned(),
             };
@@ -1196,7 +1197,7 @@ mod tests {
     #[test]
     fn the_columns_keep_their_titles_whole_at_80_columns() {
         let g = geometry(80);
-        assert!(g.screen_w >= width(words::ANY_DISPLAY) + 4);
+        assert!(g.screen_w >= width(route::words::ANY_DISPLAY) + 4);
         assert!(g.term_w >= TERM_MIN_W);
         assert!(g.dev_x + g.dev_w <= 79, "{g:?}");
     }

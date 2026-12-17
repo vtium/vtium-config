@@ -22,6 +22,7 @@ mod common;
 
 use common::*;
 use vtium_config_core::fixture;
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Op, Request, Shared};
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
 use vtium_config_tab_flow::{FlowTab, Level, words};
@@ -53,7 +54,7 @@ fn tab_on(name: &str, shared: &Shared, node: &str) -> FlowTab {
         ("flow", _) => return t,
         ("flow.detail" | "flow.detail.choices", "workstation") => ("DP-8", words::PARTS),
         ("flow.detail" | "flow.detail.choices", _) => ("Keyboard 07", words::PARTS),
-        ("flow.info", "workstation") => (words::ANY_DISPLAY, words::CONFIGURATION),
+        ("flow.info", "workstation") => (route::words::ANY_DISPLAY, words::CONFIGURATION),
         ("flow.info", _) => ("Mouse 42", words::CONFIGURATION),
         ("flow.others", _) => ("1 other input", words::PARTS),
         _ => panic!("no way to {node}"),

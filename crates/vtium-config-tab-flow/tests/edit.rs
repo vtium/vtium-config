@@ -25,6 +25,7 @@ use common::*;
 use ratatui_core::style::Modifier;
 use vtium_config_core::apply::preview::Previewed;
 use vtium_config_core::fixture;
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Carries, Change, Command, Effect, Live, Request, Shared};
 use vtium_config_tab_flow::edit::words as edit_words;
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
@@ -400,7 +401,7 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
             );
             for must in [
                 edit_words::maker_heading(Stage::Display).0,
-                words::ANY_DISPLAY,
+                route::words::ANY_DISPLAY,
                 edit_words::OR_CHOOSE_BY,
                 edit_words::GRAPHICS_CARD,
             ] {
@@ -483,7 +484,7 @@ fn the_filter_picker_opens_as_the_list_box_over_the_maker() {
         for must in [
             edit_words::maker_heading(Stage::Input).0,
             words::NO_INPUT,
-            words::ANY_KEYBOARD_TITLE,
+            route::words::ANY_KEYBOARD_TITLE,
         ] {
             assert!(text.contains(must), "{cols}x{rows}: {must}\n{text}");
         }
@@ -959,7 +960,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     shared.console.live = Live::On;
     let mut t = tab_at(&shared, 100, 30);
     build_added(&mut shared, &mut t);
-    let status = words::with_preview(words::PATH_COMPLETE);
+    let status = words::with_preview(route::words::PATH_COMPLETE);
     let shown = text_of(&screen(&shared, &t, 100, 30, false));
     assert!(shown.contains(&status), "{shown}");
     let out = press(&shared, &mut t, "p.view.flow");
@@ -1016,7 +1017,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     build_added(&mut shared, &mut t);
     let shown = text_of(&screen(&shared, &t, 100, 30, false));
     assert!(!shown.contains(&status), "{shown}");
-    assert!(shown.contains(words::PATH_COMPLETE), "{shown}");
+    assert!(shown.contains(route::words::PATH_COMPLETE), "{shown}");
     let out = press(&shared, &mut t, "p.view.flow");
     assert_eq!(out.len(), 1, "{out:?}");
     assert_eq!(said(&out).0, words::PREVIEW_NOT_HERE);

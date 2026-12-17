@@ -18,6 +18,7 @@
 //!   say.
 //! - ADR-1403 D11, "The action bar": keys written in brackets.
 
+use vtium_config_core::route;
 use vtium_config_widgets::canvas::fit;
 
 use crate::parts::Stage;
@@ -63,39 +64,14 @@ pub fn path_revised(head: &str) -> String {
 
 /// What `a` says once it added the route of `head`.
 pub fn path_added(head: &str) -> String {
-    let group = crate::words::terminal(&quoted(head));
+    let group = route::words::terminal(&quoted(head));
     format!("Added the route of {group}.")
 }
 
 /// What `a` says when the configuration holds the route already.
 pub fn same_path(head: &str) -> String {
-    let group = crate::words::terminal(&quoted(head));
+    let group = route::words::terminal(&quoted(head));
     format!("This route is already assigned to {group}.")
-}
-
-/// Why `a` refuses a route whose parts another route holds with another
-/// look.
-pub fn path_other_look(head: &str) -> String {
-    let group = quoted(head);
-    format!("These parts have another look in {group}. Press [e] to revise.")
-}
-
-/// Why a display in the route to Nowhere cannot join another route.
-pub fn display_off(display: &str) -> String {
-    let display = quoted(display);
-    format!("{display} is off in the route to Nowhere. Revise that route first.")
-}
-
-/// Why a display group cannot take the name `name`, taken by another.
-pub fn name_taken(name: &str) -> String {
-    let name = quoted(name);
-    format!("Display group {name} already exists. Choose another name.")
-}
-
-/// Why no display group can take the name `name`.
-pub fn name_invalid(name: &str) -> String {
-    let name = quoted(name);
-    format!("{name:?} is not a valid name. Use letters, digits, . _ + or -.")
 }
 
 /// What `p` says while the console runs a live trial of NEW ROUTE.
@@ -120,7 +96,7 @@ pub const PREVIEW_NOT_RUN: &str = "No live trial ran. The route stays in NEW ROU
 /// The name of the change that adds the route of `head`, which Undo and
 /// the File menu name.
 pub fn adding(head: &str) -> String {
-    let group = crate::words::terminal(head);
+    let group = route::words::terminal(head);
     format!("the new route of {group}")
 }
 
@@ -197,33 +173,10 @@ pub const SWITCH_EVERY_VT_NEW: &str =
     "This group uses all VTs. Select a VT above to use Switch on Enter.";
 /// Beside Switch on Enter while the display group's VT is past 12.
 pub const SWITCH_PAST_12: &str = "[Enter] can only switch to VTs 1 through 12.";
-/// Why the card refuses an empty login command.
-pub const LOGIN_EMPTY: &str = "The login command is empty. Type the full path of a program.";
-/// Why the card refuses a login command that holds `#`.
-pub const LOGIN_HASH: &str = "The login command holds #. vtium.conf reads # as a comment.";
-
 /// The first choice of the Login line, which leaves the head's `login`
 /// unset, naming the command vtium runs then.
 pub fn login_default(command: &str) -> String {
     format!("Default: {command}")
-}
-
-/// Why the login program `program` cannot run: not a full path.
-pub fn login_not_absolute(program: &str) -> String {
-    let program = quoted(program);
-    format!("The login program {program} is not a full path. Start the path with /.")
-}
-
-/// Why the login program `program` cannot run: it does not exist.
-pub fn login_missing(program: &str) -> String {
-    let program = quoted(program);
-    format!("The login program {program} does not exist on this machine.")
-}
-
-/// Why the login program `program` cannot run: not an executable file.
-pub fn login_not_runnable(program: &str) -> String {
-    let program = quoted(program);
-    format!("The login program {program} is not an executable file.")
 }
 
 /// The Look line of a terminal that names a look the draft does not
@@ -248,7 +201,7 @@ pub fn card_set(line: &str, value: &str, head: &str) -> String {
 
 /// The name of the change a card's line makes.
 pub fn setting(line: &str, value: &str, head: &str) -> String {
-    let group = crate::words::terminal(head);
+    let group = route::words::terminal(head);
     format!("the change of {line} to {value} for {group}")
 }
 
@@ -458,8 +411,8 @@ mod tests {
             LOGIN_ABOUT,
             SWITCH_ABOUT,
             SWITCH_EVERY_VT,
-            LOGIN_EMPTY,
-            LOGIN_HASH,
+            route::words::LOGIN_EMPTY,
+            route::words::LOGIN_HASH,
             NO_VALUES,
             TYPED_EMPTY,
             LABEL_REMOVED,
@@ -473,13 +426,13 @@ mod tests {
             path_revised(long),
             path_added(long),
             same_path(long),
-            path_other_look(long),
-            display_off(long),
-            name_taken(long),
-            name_invalid(long),
-            login_not_absolute(long),
-            login_missing(long),
-            login_not_runnable(long),
+            route::words::path_other_look(long),
+            route::words::display_off(long),
+            route::words::name_taken(long),
+            route::words::name_invalid(long),
+            route::words::login_not_absolute(long),
+            route::words::login_missing(long),
+            route::words::login_not_runnable(long),
             missing_look_about(long),
             card_set(SWITCH, long, long),
             part_made(long),
