@@ -90,12 +90,8 @@ impl Before {
         if before.base.hash.is_none() {
             before.base.clone_from(&after.base);
         }
-        let same = before.text == after.text
-            && before.font_sets == after.font_sets
-            && before.schemes == after.schemes
-            && before.active == after.active;
         let kept = desk.steps(&name).ok().flatten().unwrap_or_default();
-        if same || (!kept.steps().is_empty() && kept.matches(&after)) {
+        if before.holds_same(&after) || (!kept.steps().is_empty() && kept.matches(&after)) {
             return;
         }
         let mut history = if kept.matches(&before) && !kept.steps().is_empty() {

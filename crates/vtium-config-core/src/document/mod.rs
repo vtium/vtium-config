@@ -466,6 +466,18 @@ fn line_names(text: &str, lines: &[crate::draft::Change]) -> Vec<String> {
 }
 
 impl Content {
+    /// Whether this content and `other` hold the same draft: the same
+    /// vtium.conf, font set changes, color scheme changes, changes to the
+    /// active resources and base. The base's text is not compared: the
+    /// store keeps it only while its hash is the base's, and the hash is.
+    pub fn holds_same(&self, other: &Content) -> bool {
+        self.text == other.text
+            && self.font_sets == other.font_sets
+            && self.schemes == other.schemes
+            && self.active == other.active
+            && self.base.hash == other.base.hash
+    }
+
     /// The name of each change from `before` to this content, for a step
     /// that a command made without naming it: each line of vtium.conf that
     /// differs, with its section, then each font set, color scheme and
@@ -664,8 +676,14 @@ pub struct Documents {
     /// replayed, where it kept steps that the draft no longer matches or
     /// that cannot be read. A change made then starts new steps.
     stale: Option<String>,
-    /// The history of each document opened before, by its name.
-    kept: BTreeMap<String, History>,
+    /// What the desk held as the open draft when this run last read or
+    /// wrote it, `None` where it held no draft or could not be read.
+    seen: Option<Content>,
+    /// The history of each document opened before, by its name, with what
+    /// the desk held as its draft when it was last open here, which
+    /// [`Documents::take_up`] reads the draft back against once it opens
+    /// again.
+    kept: BTreeMap<String, (History, Option<Content>)>,
     desk: Box<dyn Desk>,
     /// New each time the open document changes in any way, or another
     /// document opens ([`crate::stamp`]).
@@ -681,6 +699,7 @@ impl Documents {
         Documents {
             history,
             stale,
+            seen: desk.read(open.name()).ok().flatten(),
             open,
             kept: BTreeMap::new(),
             desk,
@@ -696,6 +715,41 @@ impl Documents {
     fn keep_history(&mut self) {
         let _ = self.desk.keep_steps(&self.open.name, Some(&self.history));
         self.stale = None;
+    }
+
+    /// Takes up what another run did to the open draft since this run
+    /// last read or wrote it, before a change, Undo or Redo writes the
+    /// draft: the TUI and a command in another terminal, or two commands,
+    /// write the same draft and the same steps. The desk's draft is read
+    /// back first. Where another run changed it, the steps that run kept
+    /// beside the draft hold its change as their newest step, and this run
+    /// takes them up and opens the draft as that run left it, so an undo
+    /// takes back that change first and nothing is lost. Where the draft
+    /// changed outside vtium-config, so no steps hold the change, it
+    /// returns what the draft holds, and the caller writes nothing that
+    /// would lose it.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9: the TUI takes back a change a command made, and a command one the TUI made.
+    fn take_up(&mut self) -> Option<Content> {
+        let Ok(Some(now)) = self.desk.read(&self.open.name) else {
+            // no draft to lose, or one the write reports on
+            return None;
+        };
+        if self.seen.as_ref().is_some_and(|seen| seen.holds_same(&now)) {
+            return None;
+        }
+        match self.desk.steps(&self.open.name) {
+            Ok(Some(history)) if !history.steps().is_empty() && history.matches(&now) => {
+                self.history = history;
+                self.stale = None;
+                self.open.set(now.clone(), self.history.away());
+                self.seen = Some(now);
+                self.stamp = crate::stamp::next();
+                None
+            }
+            _ => Some(now),
+        }
     }
 
     /// Ends the open draft's undo steps, so neither the TUI nor a command
@@ -737,14 +791,23 @@ impl Documents {
     /// write leaves the document as it was, and the draft on disk always
     /// holds what the screen shows: a desk whose write fails puts the
     /// draft back as it was, or its error says it could not. A change
-    /// that changes nothing writes nothing and is no step.
+    /// that changes nothing writes nothing and is no step. The change is
+    /// made on the draft as another run left it ([`Documents::take_up`]),
+    /// as Undo and Redo are. Where the draft changed outside vtium-config,
+    /// a change that writes what the draft holds now loses nothing, as
+    /// Save's taking in of the draft, and every other change is refused.
     pub fn change(&mut self, change: Change) -> Result<Done, String> {
+        let outside = self.take_up();
         let before = self.open.content.clone();
         let after = before.edited(&change.edit, &self.open.installed)?;
         if after == before {
             return Ok(Done::Same);
         }
+        if outside.is_some_and(|now| !now.holds_same(&after)) {
+            return Err(words::STEPS_UNMATCHED.to_owned());
+        }
         self.desk.write(&self.open.name, &after)?;
+        self.seen = Some(after.clone());
         self.history.record(Step {
             name: change.name,
             before,
@@ -761,11 +824,15 @@ impl Documents {
     /// to undo. Where the desk kept steps that the draft no longer
     /// matches, `Err` says so, and the draft stays as it is.
     pub fn undo(&mut self) -> Result<Option<String>, String> {
+        if self.take_up().is_some() {
+            return Err(words::STEPS_UNMATCHED.to_owned());
+        }
         let Some(step) = self.history.to_undo() else {
             return self.stale.clone().map_or(Ok(None), Err);
         };
         let (name, content) = (step.name.clone(), step.before.clone());
         self.desk.write(&self.open.name, &content)?;
+        self.seen = Some(content.clone());
         self.history.back();
         self.keep_history();
         self.open.set(content, self.history.away());
@@ -777,11 +844,15 @@ impl Documents {
     /// `None` with nothing to redo. Where the desk kept steps that the
     /// draft no longer matches, `Err` says so, as for [`Documents::undo`].
     pub fn redo(&mut self) -> Result<Option<String>, String> {
+        if self.take_up().is_some() {
+            return Err(words::STEPS_UNMATCHED.to_owned());
+        }
         let Some(step) = self.history.to_redo() else {
             return self.stale.clone().map_or(Ok(None), Err);
         };
         let (name, content) = (step.name.clone(), step.after.clone());
         self.desk.write(&self.open.name, &content)?;
+        self.seen = Some(content.clone());
         self.history.forward();
         self.keep_history();
         self.open.set(content, self.history.away());
@@ -811,7 +882,7 @@ impl Documents {
         let base = Base::of(installed.text.as_deref());
         let was = self.open.installed.clone();
         let saved = self.open.content.active.clone();
-        for history in self.kept.values_mut() {
+        for (history, _) in self.kept.values_mut() {
             history.rebase(|content| undo::rebase(content, &saved, &was, &installed));
         }
         let rebase = |content: &mut Content| {
@@ -824,6 +895,7 @@ impl Documents {
         rebase(&mut content);
         self.open.installed = installed;
         self.open.set(content, self.history.away());
+        self.seen = self.desk.read(&self.open.name).ok().flatten();
         self.keep_history();
         self.stamp = crate::stamp::next();
     }
@@ -872,14 +944,19 @@ impl Documents {
     pub fn switch(&mut self, document: Document) -> Result<(), String> {
         self.desk.set_current(document.name())?;
         let old = std::mem::replace(&mut self.open, document);
-        let (history, stale) = match self.kept.remove(&self.open.name) {
-            Some(history) => (history, None),
-            None => kept_history(self.desk.as_ref(), &self.open),
+        let (history, stale, seen) = match self.kept.remove(&self.open.name) {
+            Some((history, seen)) => (history, None, seen),
+            None => {
+                let (history, stale) = kept_history(self.desk.as_ref(), &self.open);
+                let seen = self.desk.read(&self.open.name).ok().flatten();
+                (history, stale, seen)
+            }
         };
         self.open.away = history.away();
         self.stale = stale;
         let old_history = std::mem::replace(&mut self.history, history);
-        self.kept.insert(old.name, old_history);
+        let old_seen = std::mem::replace(&mut self.seen, seen);
+        self.kept.insert(old.name, (old_history, old_seen));
         self.stamp = crate::stamp::next();
         Ok(())
     }

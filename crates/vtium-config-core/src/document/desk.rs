@@ -528,8 +528,8 @@ impl super::Documents {
         }
         if open {
             to.clone_into(&mut self.open.name);
-        } else if let Some(history) = self.kept.remove(from) {
-            self.kept.insert(to.to_owned(), history);
+        } else if let Some(kept) = self.kept.remove(from) {
+            self.kept.insert(to.to_owned(), kept);
         }
         Ok(())
     }
@@ -938,5 +938,64 @@ mod tests {
         fourth.end_steps();
         drop(fourth);
         assert_eq!(open().undo(), Ok(None));
+    }
+
+    /// Two runs open on one draft, as the TUI and a command in another
+    /// terminal are, each read the draft back before they write it. Where
+    /// the other run changed the draft, a run takes up the steps that run
+    /// kept beside it, so its undo takes back the other run's change
+    /// first, and no change or step is lost. Where the draft changed
+    /// outside vtium-config, a run writes nothing.
+    #[test]
+    fn a_run_takes_up_the_steps_another_run_made_on_the_same_draft() {
+        let dir = Scratch::new("document-steps-two-runs");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let open = || {
+            Documents::new(
+                OnDisk::open(&session).unwrap(),
+                Box::new(OnDisk::new(
+                    store.clone(),
+                    paths.configdir.join("vtium.conf"),
+                )),
+            )
+        };
+        let mut tui = open();
+        let name = tui.document().name().to_owned();
+        let mouse = format!("{INSTALLED}mouse\n");
+        let sized = format!("{mouse}font-size = 14\n");
+        tui.change(Change::new("mouse", Edit::Text(mouse.clone())))
+            .unwrap();
+        let mut command = open();
+        command
+            .change(Change::new("font-size", Edit::Text(sized.clone())))
+            .unwrap();
+        // the TUI's undo takes back the command's step, the newest
+        assert_eq!(tui.undo().unwrap().as_deref(), Some("font-size"));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(mouse.clone()));
+        assert_eq!(tui.document().text(), mouse);
+        assert_eq!(tui.undo().unwrap().as_deref(), Some("mouse"));
+        assert_eq!(store.read_draft(&name).unwrap().as_deref(), Some(INSTALLED));
+        // and the command takes up the TUI's undos in turn
+        assert_eq!(command.redo().unwrap().as_deref(), Some("mouse"));
+        assert_eq!(command.redo().unwrap().as_deref(), Some("font-size"));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(sized.clone()));
+        assert_eq!(tui.undo().unwrap().as_deref(), Some("font-size"));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(mouse.clone()));
+        // a draft an editor changed is neither changed nor undone
+        let by_hand = format!("{mouse}# by hand\n");
+        store.write_draft(&name, &by_hand).unwrap();
+        let unmatched = crate::document::words::STEPS_UNMATCHED.to_owned();
+        let edit = Edit::Text(format!("{mouse}cursor-blink = off\n"));
+        assert_eq!(
+            tui.change(Change::new("cursor", edit)),
+            Err(unmatched.clone())
+        );
+        assert_eq!(tui.undo(), Err(unmatched.clone()));
+        assert_eq!(command.redo(), Err(unmatched));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(by_hand));
     }
 }

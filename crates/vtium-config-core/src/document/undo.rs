@@ -159,17 +159,10 @@ impl History {
     }
 
     /// Whether `draft`, what the draft holds now, is where the history
-    /// stands, so its steps can be taken back and made again. A history
-    /// of no step matches any draft. The base's text is not compared: the
-    /// store keeps it only while its hash is the base's, and the hash is.
+    /// stands ([`Content::holds_same`]), so its steps can be taken back and
+    /// made again. A history of no step matches any draft.
     pub fn matches(&self, draft: &Content) -> bool {
-        self.current().is_none_or(|c| {
-            c.text == draft.text
-                && c.font_sets == draft.font_sets
-                && c.schemes == draft.schemes
-                && c.active == draft.active
-                && c.base.hash == draft.base.hash
-        })
+        self.current().is_none_or(|c| c.holds_same(draft))
     }
 
     /// Forgets one step: the oldest made, or with every step taken back,
