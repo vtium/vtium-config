@@ -40,6 +40,7 @@ The maintainer set rules 1 to 8 on 2026-12-16, in seven statements given one aft
 16. **A message never ends in an ellipsis** (steering's call, override). A hint, a message or a description ends with its last word at 80 columns as at 100. When it does not fit on one line, it wraps (rule 15). Only a name in a list may end in "…", where the person can open the line to read it whole.
 17. **A box never narrows to cut what lies beneath it** (steering's call, override). A box drawn over a screen, such as About or a route's notice, covers each line it sits on from edge to edge. No part of a word or a column's label beneath it shows beside the box.
 18. **The top row keeps its counts** (steering's call, override). At 80 columns the top row shortens the draft's name before it drops a word. It always shows each count, such as "1 not saved" and "1 problem".
+19. **Every check asks one question** (the maintainer, 2026-12-17). Wherever vtium-config runs the configuration through the check before it saves or installs it, and the check finds problems, it asks "Save anyway, with 2 problems?", or "Install anyway, with 2 problems?" at an install. The question offers four choices. `[p] Problems` lists each problem in place, with `[f] Fix` where a fix exists. `[e] Edit as text` opens the person's editor on vtium.conf. When the editor exits, vtium-config checks the file again, and asks again with the new count, or goes on when no problem is left. `[y]` saves or installs anyway, and `[Esc] Back` goes back. Save, Edit as text, `vtium-config edit` and the commands that install all ask this question. A command on a terminal asks it as a prompt: `Install anyway, with 2 problems? [y/N/p/e]`. A command with no terminal refuses and names `--force`.
 
 ## Actions without a command
 
@@ -94,6 +95,7 @@ Each rule differs from vtium-config or vtium as built today. The card that build
     - `crates/vtium-config-tab-looks/tests/snapshots/looks-font-set-removed.txt` breaks rule 16. The preview's line ends in "added t…" at 80 columns.
     - `crates/vtium-config/tests/scenarios/snapshots/any.about.txt` breaks rules 17 and 18. The Flow tab's notice box leaves "CONFIG", "DISPLA" and "al" cut beside it, and at 80 columns the top row reads "● · 1 problem" with no count of changes.
     - `crates/vtium-config-tab-help/tests/snapshots/help-commands.txt`, `help-commands-scrolled.txt`, `help-looks.txt` and `help-mouse.txt` break no rule. Their flags show a page that scrolls further, or a paragraph that a shorter text left one line shorter.
+- **Rule 19.** Today Save asks "Save anyway, with N problems? vtium may fall back to its defaults." with only y and Esc, and its review sends the person back with Esc and Alt+P to read the problems (`crates/vtium-config-tui/src/save/words.rs`). Edit as text asks whether to edit again (`any.question.edit-again`), and `vtium-config edit` asks "The check found problems. Edit again? [y/N]". `vtium-config install` refuses and names `--force`.
 
 ## Records the spec overrides
 

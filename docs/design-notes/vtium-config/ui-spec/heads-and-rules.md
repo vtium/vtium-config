@@ -42,7 +42,7 @@ The card for this task rewrites `heads-and-rules/show-a-terminal-on-a-display-th
 
 The person starts on the Flow tab. They pick HDMI-A-1 and Left keyboard, and add a route. vtium-config gives the route's display group a default name, display-group-1, and the person keeps it. They pick DP-1 and Right keyboard, and add a second route, display-group-2.
 
-The Flow tab's CONFIGURATION line shows the policy as open. The person sets the policy to closed on that line, so vtium ignores any keyboard that no rule names. They press Ctrl+S to save. Visitor keyboard then types into neither terminal.
+The Flow tab's CONFIGURATION line shows the policy as open. The person sets the policy to closed on that line, so vtium ignores any keyboard that no rule names. They press Ctrl+S to save. On a vtium that runs as one process, the check finds one problem in two display groups under the closed policy, so Save asks "Save anyway, with 1 problem?" first (every screen rule 19), and the person answers y. Visitor keyboard then types into neither terminal.
 
 The keys that set the policy are for the card to choose.
 
