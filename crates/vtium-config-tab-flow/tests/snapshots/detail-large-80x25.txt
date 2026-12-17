@@ -22,4 +22,4 @@
    ○ Keyboard 10 (by id)   id 046d:c30a                                         
    ○ Keyboard 11 (by id)   id 046d:c30b                                         
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+Z] Undo  [.] More      [q] Quit 
+ [Esc] Back  [Enter] Label  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More     [q] Quit 

@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 4 not saved
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Monoid-Nerd                                                                                        
+   Used by        no display group                                                                  
+   Name           Monoid-Nerd                                                                       
+   Font set       mono                                                                              
+   Size           12 pt                                                                       ◂ ▸   
+   Color scheme   legacy, from vtium.conf                                                           
+   Effects        No filter                                                                         
+   Pointer theme  vtium's own pictures, from vtium.conf                                             
+   Smallest cell  any                                                                               
+ mono at 12 pt: 8×16 px character cells, 80×30 characters.                                          
+   Fonts          ● all active                                                                      
+ Fonts by role                                                                                      
+   Text           <temporary folder>…                        ● active                               
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back  [u] Use  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 

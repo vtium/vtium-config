@@ -192,7 +192,7 @@ Enter goes to the highlighted item, here the key `term` in Settings, as if the p
                                  │
   term: the value of `TERM` that programs on the console see.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [?] Search  [F1] About this key  [Esc] Back, keep changes  [Ctrl+F] Find  [q] Quit
+ [Enter] Change  [?] Search  [F1] About this key  [Esc] Back  [Ctrl+F] Find                [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, and row 9, `term  xterm-vtium  default`.*

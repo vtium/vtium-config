@@ -298,7 +298,7 @@ fn as_root_every_path_and_program_option_is_refused() {
     // the one command sudo runs, and the other commands, pass
     assert_eq!(root_refusal(0, &args(&["apply", "/home/me/d"])), None);
     assert_eq!(
-        root_refusal(0, &args(&["--no-banner", "use-frit", "proof"])),
+        root_refusal(0, &args(&["--no-banner", "look", "use", "big"])),
         None
     );
 }

@@ -1,6 +1,8 @@
-//! The looks of a vtium.conf as the Looks tab lists them, and the copy of
-//! a look, which `c` on the Looks tab and `vtium-config look copy` make
-//! through the same code and say the same words of.
+//! The looks of a vtium.conf as the Looks tab lists them, the copy of a
+//! look, which `c` on the Looks tab and `vtium-config look copy` make
+//! through the same code and say the same words of, and the change to one
+//! key of a look, which a line of the look's card and `vtium-config look
+//! set --unset` make through the same code.
 //!
 //! The looks are vtium's three built-in looks, `default`, `vt-console`
 //! and `builtin`, then the `[look NAME]` sections of the configuration. A
@@ -205,6 +207,53 @@ pub fn copy(text: &str, from: &str, name: &str) -> Result<Made, String> {
     })
 }
 
+/// The change that sets the key `key` of the look `look` to `value`, or
+/// unsets it with `None`, as a line of the look's card makes it: the
+/// line's first choice unsets the key, so the look takes vtium.conf's
+/// value, and `look set --unset` makes the same change. A built-in look
+/// with no section gets the section that adjusts it, with the key, in the
+/// same change. A key unset on such a look gives no change, since nothing
+/// sets it.
+pub fn key_change(look: &Look, key: &'static str, value: Option<String>) -> Option<Change> {
+    let name = &look.name;
+    let mut edits = Vec::new();
+    if !look.section {
+        value.as_ref()?;
+        edits.push(ConfEdit::LookAdd {
+            name: name.clone(),
+            keys: Vec::new(),
+            vtlook: None,
+        });
+    }
+    edits.push(ConfEdit::LookKey {
+        name: name.clone(),
+        key,
+        value: value.clone(),
+    });
+    Some(Change::new(
+        words::change_name(key, value.as_deref(), name),
+        Edit::Conf(edits),
+    ))
+}
+
+/// The text `text` with each key of `keys` of the look `name` unset, each
+/// through [`key_change`], the change of the first choice of the key's
+/// line on the look's card; or why not: `text` has no look `name`, or a
+/// change does not go into `text`. A key the look does not set leaves the
+/// text as it is.
+pub fn unset(text: &str, name: &str, keys: &[&'static str]) -> Result<String, String> {
+    let mut out = text.to_owned();
+    for key in keys {
+        let look = look(&out, name).ok_or_else(|| words::no_such_look(name))?;
+        if let Some(change) = key_change(&look, key, None)
+            && let Edit::Conf(edits) = &change.edit
+        {
+            out = crate::document::conf::apply_all(&out, edits).map_err(|f| f.text().to_owned())?;
+        }
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 #[expect(
     clippy::unwrap_used,
@@ -273,6 +322,33 @@ mod tests {
         assert_eq!(
             copy(TEXT, "huge", "x").unwrap_err(),
             words::no_such_look("huge")
+        );
+    }
+
+    #[test]
+    fn unset_takes_the_key_s_line_out_of_the_look_and_leaves_the_rest() {
+        let text = "version = 1\n[look plain]\npalette = legacy\nvtlook = amber\n[look warm]\nvtlook = green\n";
+        let after = unset(text, "warm", &["vtlook"]).unwrap();
+        assert_eq!(look(&after, "warm").unwrap().vtlook, None);
+        assert_eq!(
+            look(&after, "plain").unwrap().vtlook.as_deref(),
+            Some("amber")
+        );
+        assert!(after.contains("[look warm]"), "{after}");
+        assert_eq!(unset(text, "warm", &["palette"]).unwrap(), text);
+        assert_eq!(
+            unset(text, "huge", &["vtlook"]).unwrap_err(),
+            words::no_such_look("huge")
+        );
+    }
+
+    #[test]
+    fn a_key_unset_on_a_built_in_look_with_no_section_is_no_change() {
+        let default = look(TEXT, "default").unwrap();
+        assert!(key_change(&default, "vtlook", None).is_none());
+        let set = key_change(&default, "vtlook", Some("amber".to_owned())).unwrap();
+        assert!(
+            matches!(&set.edit, Edit::Conf(e) if matches!(e.first(), Some(ConfEdit::LookAdd { .. })))
         );
     }
 

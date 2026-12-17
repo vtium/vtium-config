@@ -99,6 +99,9 @@ const NODE_POINTER: &str = "looks.pointer";
 /// The search row while the person types in a list box's search.
 const NODE_SEARCH: &str = "any.search.list";
 
+/// The list's row of `[n]`, which makes a new look or a new font set.
+const ROW_NEW: &str = "n.view.looks";
+
 /// What a look's card has open over its lines.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CardOpen {
@@ -378,12 +381,21 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 
     /// Enter's label on the new font set's form, where it differs from
-    /// its row's.
-    fn bar_labels(&self, _shared: &Shared) -> Vec<(&'static str, String)> {
-        self.form
-            .as_ref()
-            .map(|f| f.bar_labels())
-            .unwrap_or_default()
+    /// its row's, and `[n] New font set` on a font set in the list, which
+    /// names what `[n]` makes there.
+    ///
+    /// References:
+    /// - The UI spec's gaps.md, looks 9: the bar names what `n` makes.
+    fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
+        if let Some(form) = &self.form {
+            return form.bar_labels();
+        }
+        match (&self.open, self.highlighted(shared)) {
+            (Open::Nothing, Some(Item::FontSet(_))) => {
+                vec![(ROW_NEW, words::NEW_FONT_SET.to_owned())]
+            }
+            _ => Vec::new(),
+        }
     }
 
     fn letter(&self) -> char {

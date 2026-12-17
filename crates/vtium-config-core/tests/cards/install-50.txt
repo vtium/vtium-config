@@ -60,8 +60,6 @@ those commands instead.
 
 Example: vtium-config install
 
-In the TUI: [Ctrl+S] Save, on any tab; [o]
-  Overwrite, in Save's review when vtium.conf
-  changed on disk
+In the TUI: [Ctrl+S] Save, on any tab
 
 See also: diff, update, history, restore

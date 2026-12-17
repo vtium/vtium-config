@@ -69,14 +69,12 @@ flowchart LR
     any_menu_file_manage_typing["any.menu.file.manage.typing"]
     any_history_version["any.history.version"]
     any_history_view["any.history.view"]
-    any_save_settle["any.save.settle"]
     any_menu_file["any.menu.file"]
     any_menu_file_open["any.menu.file.open"]
     any_menu_file_history["any.menu.file.history"]
     any_menu_actions["any.menu.actions"]
     any_problems["any.problems"]
     any_save["any.save"]
-    any_save_changed["any.save.changed"]
     any_save_restart["any.save.restart"]
     any_save_done["any.save.done"]
     any_save_trial["any.save.trial"]
@@ -144,14 +142,12 @@ flowchart LR
     any_menu_file_manage --> any_menu_file_manage_typing
     any_menu_file_history --> any_history_version
     any_history_version --> any_history_view
-    any_save_changed --> any_save_settle
     any --> any_menu_file
     any_menu_file --> any_menu_file_open
     any_menu_file --> any_menu_file_history
     any --> any_menu_actions
     any --> any_problems
     any --> any_save
-    any_save --> any_save_changed
     any_save --> any_save_restart
     any_save --> any_save_done
     any_save --> any_save_trial
@@ -243,9 +239,9 @@ A part's detail on its label line: the part's name and label, with the choices t
 | Key | Shown as | What it does |
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Esc | back, keep changes | Returns to the highlighted part. Press [Ctrl+S] to save your changes. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Esc | back | Returns to the highlighted part. Each change goes into the draft as soon as you make it. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -261,6 +257,14 @@ A part's detail on its label line: the part's name and label, with the choices t
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.detail.typing`
 
@@ -306,8 +310,8 @@ A part's narrowing choices: the narrower parts the part's detail offers to pick 
 | Enter | pick | Picks the part narrowed to the highlighted choice into NEW ROUTE, and closes the detail. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Wheel up | - | Acts as [Up] does in what is open. |
 | Wheel down | - | Acts as [Down] does in what is open. |
@@ -318,6 +322,14 @@ A part's narrowing choices: the narrower parts the part's detail offers to pick 
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.info`
 
@@ -331,8 +343,8 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -344,6 +356,14 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.card`
 
@@ -359,11 +379,11 @@ An added path's terminal card, in CONFIGURATION.
 | Right | choose | Steps the highlighted field to its next choice. |
 | Enter | set | Sets the highlighted field to the choice under the cursor. Where that choice is typed, lets you type a value, such as the new display group's name or a login command. |
 | e | revise this route | Moves this route from the configuration to NEW ROUTE for editing. |
-| Esc | back, keep changes | Returns to the highlighted display group. Press [Ctrl+S] to save your changes. |
+| Esc | back | Returns to the highlighted display group. Each change goes into the draft as soon as you make it. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Enter | - | On the card's look, shows the looks to choose from as a list box under the line: the default look first, then the draft's looks. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
@@ -376,6 +396,14 @@ An added path's terminal card, in CONFIGURATION.
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.card.list`
 
@@ -396,8 +424,8 @@ The list box under a line of the card: the looks, the VTs or the number of conso
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Click | - | Unavailable until you press [Esc] to close the current view. |
 | Wheel up | - | Acts as [Up] does in what is open. |
@@ -408,6 +436,14 @@ The list box under a line of the card: the looks, the VTs or the number of conso
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.card.typing`
 
@@ -446,8 +482,8 @@ NEW ROUTE's terminal card: the new terminal's name, its settings, and the displa
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Enter | - | On the VTs, shows the VTs to choose from as a list box under the line. On a display or an input device, which the card lists one to a line, takes it out of NEW ROUTE. |
 | Enter | - | On the card's look, shows the looks to choose from as a list box under the line: the default look first, then the draft's looks. |
@@ -465,6 +501,14 @@ NEW ROUTE's terminal card: the new terminal's name, its settings, and the displa
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.maker`
 
@@ -478,8 +522,8 @@ A part maker: a template's choices, or an empty place in NEW ROUTE.
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -497,6 +541,14 @@ A part maker: a template's choices, or an empty place in NEW ROUTE.
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.maker.picker`
 
@@ -519,8 +571,8 @@ The filter picker, opened as the list box over the part maker: each value of a m
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
 | Enter | choose | Picks the highlighted value. Each device the value matches shows on a row of its own, indented under the value. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Click | - | Unavailable until you press [Esc] to close the current view. |
 | Wheel up | - | Acts as [Up] does in what is open. |
@@ -530,6 +582,14 @@ The filter picker, opened as the list box over the part maker: each value of a m
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.maker.picker.typing`
 
@@ -568,8 +628,8 @@ The folded list of the inputs that are neither keyboards nor pointers.
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -580,6 +640,14 @@ The folded list of the inputs that are neither keyboards nor pointers.
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `flow.policy`
 
@@ -599,8 +667,8 @@ The list box of the policies under CONFIGURATION's heading: open and closed, eac
 | Esc | back | Closes the list without making a selection. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Click | - | Unavailable until you press [Esc] to close the current view. |
 | Wheel up | - | Acts as [Up] does in what is open. |
@@ -609,6 +677,14 @@ The list box of the policies under CONFIGURATION's heading: open and closed, eac
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks`
 
@@ -732,14 +808,16 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
 | Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. |
-| Esc | back, keep changes | Returns to the list with the look highlighted. Press [Ctrl+S] to save your changes. |
+| Esc | back | Returns to the list with the look highlighted. Each change goes into the draft as soon as you make it. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Plays the fix of the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
 | u | use | Asks vtium to try this look on this console, as [u] in the list does. |
+| n | next | Opens the card of the next look in the list, with the same line highlighted. You go from one look to the next without the list. On the last look, does nothing. |
+| p | previous | Opens the card of the look before this one in the list, with the same line highlighted. On the first look, does nothing. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -753,6 +831,14 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.look.list`
 
@@ -773,8 +859,8 @@ The list box under a line of the look's card: font sets, the sizes the fonts sup
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
@@ -782,6 +868,14 @@ The list box under a line of the look's card: font sets, the sizes the fonts sup
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.look.typing`
 
@@ -819,8 +913,8 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | f | Fix | Plays the fix of the problem that the font set's detail shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is Activate needed fonts on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -830,6 +924,14 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.palette`
 
@@ -843,8 +945,8 @@ A color scheme's detail, read-only: its file, or built in; whether it is active,
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -854,6 +956,14 @@ A color scheme's detail, read-only: its file, or built in; whether it is active,
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.pointer`
 
@@ -867,8 +977,8 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -878,6 +988,14 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.scheme-name`
 
@@ -901,6 +1019,7 @@ A color scheme's name being typed: for a new scheme of your own, for a copy of t
 | Ctrl-Y | - | Unavailable while typing. |
 | F1 | - | Unavailable while typing. |
 | Ctrl-F | - | Unavailable while you type a value, or in Find. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `looks.scheme-edit`
 
@@ -920,8 +1039,8 @@ The editor of a color scheme of your own: its 16 colors in two columns, then the
 | # | type hex | Lets you type the highlighted color as # and six hex digits, such as #1e90ff. [Enter] keeps the color as one change. A text that is not a color stays typed, and the message line says why. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -929,6 +1048,14 @@ The editor of a color scheme of your own: its 16 colors in two columns, then the
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.scheme-edit.list`
 
@@ -949,8 +1076,8 @@ The list box under a color of the color scheme editor: Type a color as #rrggbb�
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
@@ -958,6 +1085,14 @@ The list box under a color of the color scheme editor: Type a color as #rrggbb�
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.scheme-edit.typing`
 
@@ -994,8 +1129,8 @@ The form for a new font set: a field for each role, from the text font to the fa
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Once the form holds a change, asks whether to throw the change away. [y] throws it away and goes back. [Esc] keeps the form with every change. With nothing changed, goes back at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -1011,6 +1146,14 @@ The form for a new font set: a field for each role, from the text font to the fa
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | About font sets | Opens what a font set is and what each role holds. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.new-frit.typing`
 
@@ -1055,8 +1198,8 @@ The list box under a role, with the active fonts that can fill it.
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
@@ -1064,6 +1207,14 @@ The list box under a role, with the active fonts that can fill it.
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `looks.font-set-name`
 
@@ -1087,6 +1238,7 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 | Ctrl-Y | - | Unavailable while typing. |
 | F1 | - | Unavailable while typing. |
 | Ctrl-F | - | Unavailable while you type a value, or in Find. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `fonts`
 
@@ -1163,14 +1315,22 @@ The shared list of the Fonts tab's filters: bitmap or outline, monospaced or not
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `fonts.add-to-set`
 
@@ -1191,8 +1351,8 @@ The question of Add to a font set: a list box of the font sets, New font set fir
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
@@ -1200,6 +1360,14 @@ The question of Add to a font set: a list box of the font sets, New font set fir
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `fonts.font`
 
@@ -1213,8 +1381,8 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -1225,6 +1393,14 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `effects`
 
@@ -1293,14 +1469,22 @@ The shared list of the Effects tab's filters, each of which shows one group of t
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `effects.effect`
 
@@ -1314,8 +1498,8 @@ A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook'
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
@@ -1325,6 +1509,14 @@ A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook'
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `settings`
 
@@ -1387,11 +1579,11 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | f | Fix | Plays the fix of the problem that the highlighted key's row shows. The fix comes from the same fixes table as the Problems screen. The fix goes to the key and says what to do there. Shows only while the key has a value that vtium cannot take. |
 | Ctrl-F, ? | Search | Opens the search row on what is open, which filters its lines as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | F1 | About this key | Opens the highlighted key's whole help, with its default and its value now. |
-| Esc | back, keep changes | Returns to the section list. Press [Ctrl+S] to save your changes. |
+| Esc | back | Returns to the section list. Each change goes into the draft as soon as you make it. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Enter | - | Shows the key's allowed values as a list to pick from, with the highlight on the value the key has now. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
@@ -1404,6 +1596,14 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | PgDn | page down | Moves down by a page. |
 | Click on a row of a list | - | Highlights the key. A click on the highlighted key acts as [Enter] does. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `settings.section.typing`
 
@@ -1448,8 +1648,8 @@ The list box under a key, with its allowed values.
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without making a selection. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
@@ -1457,6 +1657,14 @@ The list box under a key, with its allowed values.
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
 
 ## `help`
 
@@ -1686,6 +1894,7 @@ The help [F1] opens over a screen: the full text of a line the screen cut to one
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.search`
 
@@ -1748,6 +1957,7 @@ A list with a filter kept: the list's own keys act on what matches, and the sear
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.find`
 
@@ -1771,6 +1981,7 @@ Find: the search row with the prompt Find, and the matches from every tab in the
 | F1 | - | Unavailable while typing. |
 | Ctrl-F | - | Unavailable while you type a value, or in Find. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.menu.file.manage`
 
@@ -1795,6 +2006,7 @@ Manage configurations: each configuration with its state, the open one marked, w
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.menu.file.manage.typing`
 
@@ -1836,6 +2048,7 @@ The sheet of a version chosen from History, with View changes and Use this snaps
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.history.view`
 
@@ -1857,27 +2070,7 @@ A version against the configuration, read-only, as Show changes shows it.
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-
-## `any.save.settle`
-
-The lines both you and the change on disk changed, one at a time, each with yours beside the installed file's.
-
-**Open it:** U on the changed-on-disk form, when both changed some of the same lines.
-
-**Leave it:** M or i on the last goes to any.save; Esc cancels the update.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| m | Mine | Keeps your lines here, and goes to the next lines both of you changed. After the last, shows the review with Save. |
-| i | Installed | Keeps the installed file's lines here, and goes to the next. After the last, shows the review with Save. |
-| Esc | Cancel | Cancels the update without changing the configuration. |
-| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
-| Click on a button of the action bar | - | Does what the button's key does. |
-| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
-| Ctrl-Z | - | Unavailable while resolving conflicting edits. |
-| Ctrl-Y | - | Unavailable while resolving conflicting edits. |
-| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.menu.file`
 
@@ -1900,8 +2093,8 @@ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text
 | Enter | Pick | Chooses the highlighted item. |
 | F10 | Menu | Closes the menu bar. |
 | n o u d s c p e r h q | - | Chooses the item whose letter is underlined: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text, Revert to saved, History or Quit. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Ctrl-Z | - | Unavailable while a menu is open. Choose File › Undo. |
@@ -1926,8 +2119,8 @@ Open's submenu: the configurations, the open one marked, and Manage configuratio
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens the draft you chose as the configuration, and keeps the one that was open. On Manage configurations…, opens the sheet that renames and deletes them. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Ctrl-Z | - | Unavailable while a menu is open. Choose File › Undo. |
 | Ctrl-Y | - | Unavailable while a menu is open. Choose File › Redo. |
@@ -1951,8 +2144,8 @@ History's submenu: the versions installed before, newest first.
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens a sheet for the snapshot that you chose, with View changes and Use this snapshot. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Ctrl-Z | - | Unavailable while a menu is open. Choose File › Undo. |
 | Ctrl-Y | - | Unavailable while a menu is open. Choose File › Redo. |
@@ -1978,8 +2171,8 @@ The Actions menu: Read devices again and Install as a system font, each greyed o
 | F10 | Menu | Closes the menu bar. |
 | r i | - | Chooses the item whose letter is underlined: Read devices again or Install as a system font. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Ctrl-Z | - | Unavailable while a menu is open. Choose File › Undo. |
 | Ctrl-Y | - | Unavailable while a menu is open. Choose File › Redo. |
@@ -2003,18 +2196,19 @@ The Problems screen: every problem the check finds, with its place, as its tab a
 | Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
 
 ## `any.save`
 
 Save's review: the lines of vtium.conf that saving changes, the font sets and active fonts it changes, the problems the check reports, and where the change takes effect.
 
-**Open it:** Ctrl-S on a tab, File › Save, or Ctrl-S in any.changes.
+**Open it:** Ctrl-S on a tab, Ctrl-S on a level or a sheet open over it, File › Save, or Ctrl-S in any.changes.
 
 **Leave it:** Ctrl-S or Enter saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.confirm first; where a font set lacks a font, the review lists it first and f goes to looks.new-frit on that font set; Esc goes back without saving.
 
@@ -2027,36 +2221,11 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Ctrl-Z | - | Unavailable during the save review. Press [Esc] to go back, then [Ctrl+Z] to undo. |
 | Ctrl-Y | - | Unavailable during the save review. |
-| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-
-## `any.save.changed`
-
-Save's review when /etc/vtium/vtium.conf changed on disk after the configuration was opened: that change beside yours, with Update, Overwrite and Revert.
-
-**Open it:** Ctrl-S while the installed file is no longer the draft's base, an installed file exists, and the draft's text is neither its base's nor the installed file's.
-
-**Leave it:** U merges and goes to any.save, or to any.save.settle where both changed the same lines; o goes to any.save to save over the change; r asks any.question.confirm; Esc goes back to the tab.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| u | Update | Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, vtium-config lists those lines one by one, for you to settle with [m] or [i]. |
-| o | Overwrite | Saves yours over the change made on disk. History keeps the file that the save replaces as a snapshot. |
-| r | Revert | Asks for confirmation before reloading the file from disk and discarding your changes. |
-| Esc | Cancel | Cancels without making changes. |
-| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
-| Click on a button of the action bar | - | Does what the button's key does. |
-| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
-| Ctrl-Z | - | Unavailable here. Press [Esc] to cancel, then [Ctrl+Z] to undo. |
-| Ctrl-Y | - | Unavailable here. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
@@ -2087,19 +2256,19 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 
 **Open it:** Every save, once its privileged step ends: Ctrl-S or Enter on any.save, or y or n on any.save.restart, and after any.save.trial once its trial ends.
 
-**Leave it:** Enter or Esc goes back to the tab, with the done line on its message row.
+**Leave it:** Enter or Esc goes back to the screen where Save opened, with the done line on its message row.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Enter, Esc | Done | Returns to the tab and shows a summary of saved changes. Press [F1] for the full output. |
+| Enter, Esc | Done | Closes Save's last screen, back where you were, and the message row says what the save did. [o] shows everything the save printed. |
 | o | Output | Shows everything the save printed, or the summary alone again. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
-| Ctrl-Z | - | Unavailable here. Press [Enter] to return to the tab, then [Ctrl+Z] to undo. |
+| Ctrl-Z | - | Unavailable here. Press [Enter] to go back, then [Ctrl+Z] to undo. |
 | Ctrl-Y | - | Unavailable here. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
@@ -2135,8 +2304,8 @@ Show changes: the configuration's changes against /etc/vtium/vtium.conf as hunks
 | Up, Down, PgUp, PgDn, Home, End, j, k, g, G, Ctrl-D, Ctrl-U | move | Scrolls, as the file view's keys do. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| Tab | - | Unavailable until you press [Esc] to close the current view. |
-| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
@@ -2189,3 +2358,4 @@ File › New…: the new configuration's name, and where it starts, from what is
 | Ctrl-Y | - | Unavailable while typing. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 | any other key | - | Unavailable while the sheet is open. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |

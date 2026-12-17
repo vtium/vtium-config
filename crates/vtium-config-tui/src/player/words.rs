@@ -170,8 +170,6 @@ pub fn place(node: &str) -> String {
         "any.history.view" => "the changes of a snapshot",
         "any.problems" => "the Problems screen",
         "any.save" => "Save's review",
-        "any.save.changed" => "Save's review of a change on disk",
-        "any.save.settle" => "Save's screen for the lines that both changes edit",
         "any.save.restart" => "Save's question about a restart",
         "any.save.done" => "Save's last screen",
         "any.save.trial" => "Save's live trial screen",

@@ -1,5 +1,7 @@
 //! The words of a look's copy, which the Looks tab's `c` and
-//! `vtium-config look copy` say alike, and of a name a look cannot take.
+//! `vtium-config look copy` say alike, of a name a look cannot take, and
+//! of a change to a look's key, which a line of the look's card and
+//! `vtium-config look set` make alike.
 
 /// The name of the change that copies the look `from` into the look
 /// `name`, which the quit question and History list.
@@ -26,4 +28,13 @@ pub fn name_is_built_in(name: &str) -> String {
 /// Why a new look cannot take the name `name`, which a look has already.
 pub fn look_taken(name: &str) -> String {
     format!("A look named {name} exists already. Type another name.")
+}
+
+/// The name of the change that sets or unsets a look's key, which the
+/// quit question and History list.
+pub fn change_name(key: &str, value: Option<&str>, look: &str) -> String {
+    match value {
+        Some(v) => format!("{key} = {v} in {look}"),
+        None => format!("{key} from vtium.conf in {look}"),
+    }
 }

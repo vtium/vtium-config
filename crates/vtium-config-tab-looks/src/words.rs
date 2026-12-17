@@ -32,6 +32,9 @@ pub fn group(g: Group) -> &'static str {
 pub const USE_A_LOOK: &str =
     "Use acts only on a look. Highlight a look under Looks, then press [u].";
 
+/// `[n]`'s label on the bar while a font set is highlighted in the list.
+pub const NEW_FONT_SET: &str = "New font set";
+
 /// The pointer theme of vtium's own pictures.
 pub const POINTER_OWN: &str = "vtium's own pictures";
 
@@ -43,11 +46,6 @@ pub const NEW_NOT_SAVED: &str = "new, not saved";
 
 /// A color scheme of the person's own whose colors the document changes.
 pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
-
-/// Where in a palette file the strict reader stops, and why.
-pub fn on_line(line: usize, why: &str) -> String {
-    format!("line {line}: {why}")
-}
 
 /// The label of the card's line that names the look.
 pub const LINE_NAME: &str = "Name";
@@ -196,6 +194,32 @@ pub fn points(n: u32) -> String {
     format!("{n} pt")
 }
 
+/// A size in the size list of a look's card, with the character cell a
+/// bitmap font draws at that size beside it, and the grid that cell gives
+/// on the first display, where one is connected. `size` comes padded, so
+/// the cells of every size stand in one column.
+pub fn size_with_cell(size: &str, cell: (u32, u32), grid: Option<(u32, u32)>) -> String {
+    let (w, h) = cell;
+    match grid {
+        Some((cols, rows)) => {
+            format!("{size}  {w}×{h} px character cells, {cols}×{rows} characters")
+        }
+        None => format!("{size}  {w}×{h} px character cells"),
+    }
+}
+
+/// A size in the size list of a look's card whose character cell is
+/// smaller than the look's smallest cell, its `min-cell` (`min`), so
+/// vtium draws the look's text at that size in the next font of the
+/// look's chain, and the grid is that font's. `size` comes padded, as in
+/// [`size_with_cell`].
+pub fn size_under_min_cell(size: &str, cell: (u32, u32), min: (u32, u32)) -> String {
+    let ((w, h), (min_w, min_h)) = (cell, min);
+    format!(
+        "{size}  {w}×{h} px character cells, smaller than the smallest cell {min_w}×{min_h}, so another font draws this size"
+    )
+}
+
 /// A size of 0, which vtium picks for each display.
 pub const AUTOMATIC: &str = "automatic";
 
@@ -225,13 +249,7 @@ pub fn does_not_read(name: &str) -> String {
     format!("{name}, does not read")
 }
 
-/// The name of the change that sets or unsets a look's key.
-pub fn change_name(key: &str, value: Option<&str>, look: &str) -> String {
-    match value {
-        Some(v) => format!("{key} = {v} in {look}"),
-        None => format!("{key} from vtium.conf in {look}"),
-    }
-}
+pub use vtium_config_core::look::words::change_name;
 
 /// The name of the change that renames a look.
 pub fn renamed(old: &str, new: &str) -> String {

@@ -85,7 +85,11 @@ impl RefState {
             }
             Expect::Quits { .. } => next.left = true,
             Expect::LeavesQuestion => next.node = next.under.pop()?,
-            Expect::LeavesUse | Expect::QuitsOrAsks | Expect::OneOf(_) => return None,
+            // the level the tab kept open, which the reference does not
+            // follow
+            Expect::LeavesUse | Expect::QuitsOrAsks | Expect::OneOf(_) | Expect::OnTab(_) => {
+                return None;
+            }
         }
         Some(next)
     }

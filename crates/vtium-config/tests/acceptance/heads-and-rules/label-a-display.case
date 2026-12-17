@@ -34,8 +34,6 @@ at the label
 check screen lacks "wrote it to the draft"
 check screen shows "The label is now “Left screen”."
 check field "Label" shows "Left screen"
-
-When
-6. Press Esc.
-Then
+check screen shows "[Esc] Back"
+check screen lacks "keep changes"
 check draft has "Left screen"

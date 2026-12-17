@@ -369,12 +369,55 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
         }
         "shift-a.layer.look" => return missing::activate(shared.fonts.used(), &look.name),
         "u.layer.look" => return use_look(&Item::Look(look.name.clone())),
+        NEXT_LOOK => next_look(tab, shared, 1),
+        PREVIOUS_LOOK => next_look(tab, shared, -1),
         row if verb(action) == "enter" || row.starts_with("list.") => {
             return enter_card(tab, shared, look);
         }
         _ => {}
     }
     Vec::new()
+}
+
+/// The row of the card's key that opens the next look's card.
+const NEXT_LOOK: &str = "next.layer.look";
+
+/// The row of the card's key that opens the card of the look before.
+const PREVIOUS_LOOK: &str = "previous.layer.look";
+
+/// `n` and `p` on a card: the card of the look `by` places after this
+/// one among the looks of the list, built-in looks included, with the
+/// same row highlighted where the other look's card has it, so a person
+/// sets one line on each look in turn without the list. The list's
+/// highlight follows, so Esc goes back to the look the card shows. Past
+/// either end of the looks, the card stays.
+///
+/// References:
+/// - The UI spec's gaps.md, looks 3: a look's card offers keys for the next and previous look.
+fn next_look(tab: &mut Looks, shared: &Shared, by: isize) {
+    let Open::Card(c) = &mut tab.open else {
+        return;
+    };
+    let items = list::items(shared);
+    let looks: Vec<(usize, &String)> = items
+        .iter()
+        .enumerate()
+        .filter_map(|(at, i)| match i {
+            Item::Look(name) => Some((at, name)),
+            _ => None,
+        })
+        .collect();
+    let Some(here) = looks.iter().position(|(_, name)| **name == c.name) else {
+        return;
+    };
+    let Some(&(at, name)) = here.checked_add_signed(by).and_then(|i| looks.get(i)) else {
+        return;
+    };
+    let roles = missing::roles(shared.fonts.used(), name).len();
+    let last = Line::ALL.len().saturating_add(roles).saturating_sub(1);
+    c.name = name.clone();
+    c.row = c.row.min(last);
+    tab.highlight.set(at);
 }
 
 /// Enter on the card's highlighted row: a line's list box, or the name

@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I change the font set of a look?
-intro A look's card lists its font set, size and color scheme. You change one on the card, and Esc keeps the change for Save.
+intro A look's card lists its font set, size and color scheme. You change one on the card, and vtium-config keeps the change as soon as you make it. The change waits for Save, so you can stay on the card or go to any other screen.
 see looks/make-a-look-and-use-it-on-the-console
 
 Given
@@ -25,11 +25,8 @@ When
 2. Choose plain.
 3. Set Font set to mono.
 Then
-at the card, before Esc
-check screen shows "[Esc] Back, keep changes"
-
-When
-4. Press Esc.
-Then
-at the card left
+at plain's card
+check screen shows "[Esc] Back"
+check screen lacks "keep changes"
+check changes wait to be saved
 check draft look plain font-name mono

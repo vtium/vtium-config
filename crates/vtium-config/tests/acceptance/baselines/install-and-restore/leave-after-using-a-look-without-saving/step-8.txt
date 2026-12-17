@@ -1,19 +1,19 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 4 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ big                                                 
-   default       built in │ Used by        console                              
-   vt-console    built in │ Font set       mono                                 
-   builtin       built in │ Size           automatic, from vtium.conf           
-   big                    │ Color scheme   legacy, from vtium.conf              
- Font sets                │ Effects        No filter                            
-   mono                   │ Pointer theme  vtium's own pictures, from vtium.co… 
- Color schemes            │ Smallest cell  any                                  
-   legacy                 │ Fonts          ● all active                         
-   vga                    │                                                     
-   nord                   │ ┌ drawn in the console's current font ────────────┐ 
-   solarized              │ │user@desk:~/notes$ ls -l                         │ 
-   solarized-black        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │ 
-   solarized-white        │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│ 
+ big                                                                            
+   Used by        console                                                       
+   Name           big                                                           
+   Font set       mono                                                    ◂ ▸   
+   Size           automatic, from vtium.conf                                    
+   Color scheme   legacy, from vtium.conf                                       
+   Effects        No filter                                                     
+   Pointer theme  vtium's own pictures, from vtium.conf                         
+   Smallest cell  any                                                           
+ Save applies a new size to the consoles at once.                               
+   Fonts          ● all active                                                  
+ Fonts by role                                                                  
+   Text           <temporary folder>…    ● active                               
+                                                                                
 ┌ Not saved ───────────────────────────────────────────────────────────────────┐
 │ make the look new-look                                                       │
 │ look new-look renamed big                                                    │

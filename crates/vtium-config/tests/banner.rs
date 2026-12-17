@@ -299,7 +299,6 @@ fn help_for_each_command_prints_its_own_text() {
         "tui",
         "remove-frit",
         "preview",
-        "use-frit",
         "apply",
     ] {
         let (_, stdout, status) = run(&["--help", command], false);

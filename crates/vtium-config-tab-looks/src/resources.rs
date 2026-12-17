@@ -98,10 +98,7 @@ impl Detail {
     }
 }
 
-/// `#rrggbb`.
-pub fn hex(c: Rgb) -> String {
-    format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)
-}
+pub use vtium_config_core::schemes::change::hex;
 
 /// The detail of `item`, where it is a font set, a color scheme or a
 /// pointer theme.

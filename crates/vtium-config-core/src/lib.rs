@@ -20,7 +20,7 @@
 //! devices present, and [`flowcli`] holds the flow's commands. [`commands`]
 //! holds the other commands, [`discover`] finds the fonts on this machine,
 //! [`specimen`] starts the font helper for a frit's specimen, [`switch`]
-//! switches the running console among the frits, [`report`] writes
+//! finds the font sets as the console finds them, [`report`] writes
 //! `report`'s document, [`help`] holds the `--help` text, [`complete`]
 //! the shell completion and its scripts, and [`banner`] draws the art
 //! that `--help about` opens with.
@@ -35,7 +35,8 @@
 //! configuration uses, and the document's versions; [`fontset`] is what
 //! the Looks and Fonts tabs share about a font set's roles, with the copy,
 //! rename and edit of a font set, [`look`] the looks and a look's copy,
-//! and [`names`] a name being typed and the check of a look's name.
+//! [`using`] Use of a look, which the TUI's `u` and `look use` share, and
+//! [`names`] a name being typed and the check of a look's name.
 //!
 //! vtium-config re-exports each module that its own code used before the
 //! split at its root, so `vtium_config::drafts` and the rest keep their

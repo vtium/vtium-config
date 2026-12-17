@@ -122,7 +122,8 @@ fn a_look_s_name_comes_from_the_current_draft() {
         offered("draft new --from ", &s),
         ["installed", "empty", "desk", "spare"]
     );
-    assert_eq!(offered("use-frit ", &s), ["mono-set"]);
+    assert_eq!(offered("look use ", &s), ["alpha-look", "beta-look"]);
+    assert_eq!(offered("edit-frit ", &s), ["mono-set"]);
     assert_eq!(offered("completion ", &s), ["zsh", "bash", "fish"]);
     assert_eq!(
         offered("display-group set main --isolated ", &s),

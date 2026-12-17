@@ -13,6 +13,9 @@
 //!   the tab before, in the order the digits' rows give, and a digit or a
 //!   tab's Alt letter goes to the tab its row names. The keys that move
 //!   stay in the tab.
+//! - On a card, form or list open over a tab, a tab's Alt letter goes to
+//!   that tab too, which shows what was open over it when the person left
+//!   it.
 //! - On a tab, Alt-F and F10 open the File menu, Alt-A the Actions menu,
 //!   Alt-P the Problems list, Ctrl-S Save's review, F1 the help, and `?`
 //!   the search row where the node's `search` column names fields. Ctrl-F
@@ -50,6 +53,8 @@
 //!   Ctrl+S opens Save's review from any screen, at any time.
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
 //!   Ctrl+C and SIGINT stop vtium-config alike.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11:
+//!   a tab's key works from a card or a form.
 //! - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
 //!   putting back 1: History has a key that works from every screen.
 
@@ -67,9 +72,13 @@ const SIGINT_STATUS: u8 = 130;
 pub enum Expect {
     /// The TUI is in this node after the key.
     At(String),
-    /// The TUI is on this tab with nothing open after the key, in
-    /// whichever of the tab's nodes its highlight calls for.
+    /// The TUI is on this tab after the key, in whichever of the tab's
+    /// nodes its highlight calls for, or at the level the tab kept open
+    /// when the person left it from there.
     InTab(String),
+    /// The TUI is on this tab, as [`Expect::InTab`] says, after a key that
+    /// left a level open in the tab the person was on.
+    OnTab(String),
     /// The TUI leaves, with this exit status where the tables and the UI
     /// spec decide it.
     Quits { status: Option<u8> },
@@ -220,8 +229,11 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     }
     // Ctrl-S opens Save's review from any screen, over a row that leaves
     // the key unavailable there, as on New…'s sheet; a node with a row of
-    // its own for Ctrl-S keeps it
-    let own_ctrl_s = rows.iter().any(|r| r.keys.contains(&"Ctrl-S"));
+    // its own for Ctrl-S keeps it, and the row a level or a sheet lists
+    // for Save's review is not one of its own
+    let own_ctrl_s = rows
+        .iter()
+        .any(|r| r.keys.contains(&"Ctrl-S") && r.id != "ctrl-s.layer");
     // the search's list takes keys as its row is typed, as an entry does
     let anywhere =
         matches!(kind, "view" | "layer") && from != "any.search.list" || from == "any.find";
@@ -252,6 +264,14 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     }
     if matches!(kind, "layer" | "typing") && key == "Esc" && node.supported {
         return esc_target(node).map(Expect::At);
+    }
+    // a tab's Alt letter from a card, form or list open over a tab goes
+    // to that tab, which shows what was open over it when the person
+    // left it
+    if kind == "layer"
+        && let Some(to) = alt_tab(&rows, key)
+    {
+        return Some(Expect::OnTab(to));
     }
     if kind != "view" {
         return None;
@@ -288,17 +308,7 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     if let Some(to) = rows.iter().find_map(|r| goes_to(&r.means)) {
         return order.contains(&to).then_some(Expect::InTab(to));
     }
-    // a tab's Alt letter: the row lists the keys and the tabs in one order
-    if let Some(row) = rows.iter().find(|r| r.means("Opens the tab whose letter")) {
-        let names = row
-            .means
-            .split(": ")
-            .nth(1)
-            .unwrap_or_default()
-            .trim_end_matches('.')
-            .replace(" or ", ", ");
-        let i = row.key.split(", ").position(|k| k == key)?;
-        let to = names.split(", ").nth(i)?.to_lowercase();
+    if let Some(to) = alt_tab(&rows, key) {
         return Some(Expect::InTab(to));
     }
     // the keys that move stay in the tab
@@ -312,6 +322,27 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         return Some(Expect::InTab(tab));
     }
     None
+}
+
+/// The tab that `key`, a tab's Alt letter, opens by the row among `rows`
+/// that means it: the row lists the keys, and its meaning the tabs, in
+/// one order, up to the end of its first sentence.
+fn alt_tab(rows: &[&tables::KeyRow], key: &str) -> Option<String> {
+    let row = rows
+        .iter()
+        .find(|r| r.means("Opens the tab whose letter"))?;
+    let names = row
+        .means
+        .split(": ")
+        .nth(1)
+        .unwrap_or_default()
+        .split(". ")
+        .next()
+        .unwrap_or_default()
+        .trim_end_matches('.')
+        .replace(" or ", ", ");
+    let i = row.key.split(", ").position(|k| k == key)?;
+    names.split(", ").nth(i).map(str::to_lowercase)
 }
 
 /// Where `key` in the node `from` goes while a filter is kept over the
@@ -348,7 +379,11 @@ pub fn under_kept_filter(from: &str, key: &str, want: Expect, kept: bool) -> Exp
 pub fn agrees(want: &Expect, to: &str, exit: Option<u8>) -> Result<(), String> {
     let ok = match want {
         Expect::At(id) => exit.is_none() && to == id,
-        Expect::InTab(tab) => exit.is_none() && kind(to) == "view" && tab_of(to) == *tab,
+        // a tab shows the level it kept open when the person left it
+        Expect::InTab(tab) | Expect::OnTab(tab) => {
+            exit.is_none()
+                && (kind(to) == "view" && tab_of(to) == *tab || to.starts_with(&format!("{tab}.")))
+        }
         Expect::Quits { status } => exit.is_some() && status.is_none_or(|s| exit == Some(s)),
         Expect::LeavesQuestion => exit.is_none() && kind(to) != "question",
         Expect::LeavesUse => exit.is_none() && to != "any.use",

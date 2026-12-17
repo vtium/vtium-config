@@ -22,4 +22,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+S] Save  [.] More      [q] Quit
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save    [q] Quit

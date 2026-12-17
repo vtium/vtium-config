@@ -27,4 +27,4 @@
    ○ Keyboard 16 (by id)   id 046d:c310                                                             
    ○ Keyboard 17 (by id)   id 046d:c311                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More           [q] Quit 
+ [Esc] Back  [Enter] Label  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find         [q] Quit 

@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 2 not saved
+────────────────────────────────────────────────────────────────────────────────
+ plain                                                                          
+   Used by        console                                                       
+   Name           plain                                                         
+   Font set       vtium-builtin, from vtium.conf                                
+   Size           automatic, from vtium.conf                                    
+   Color scheme   legacy                                                        
+   Effects        No filter                                               ◂ ▸   
+   Pointer theme  vtium's own pictures, from vtium.conf                         
+   Smallest cell  any                                                           
+ Save applies a new size to the consoles at once.                               
+   Fonts          ● all active                                                  
+ Fonts by role                                                                  
+   Text  vtium's built-in font vtium-builtin  ● always active                   
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back  [u] Use  [Ctrl+S] Save  [.] More          [q] Quit 

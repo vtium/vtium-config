@@ -275,11 +275,17 @@ impl Nav {
         {
             return step;
         }
-        // the top row's Alt letters act while nothing is open over a tab
-        if kind == Kind::View
+        // the top row's Alt letters act on a tab and on a card, form or
+        // list open over it, and under a kept filter on the tab's list
+        if matches!(kind, Kind::View | Kind::Layer)
             && let Some(letter) = key.alt_letter()
         {
-            return self.alt(letter, node, here);
+            let at = if node == "any.filter" {
+                self.tab_node(here.tabs)
+            } else {
+                node
+            };
+            return self.alt(letter, at, here);
         }
         let row = levels::row_for(node, key).or_else(|| {
             (node == "any.filter").then(|| levels::row_for(self.tab_node(here.tabs), key))?
@@ -356,17 +362,24 @@ impl Nav {
         }
     }
 
-    /// An Alt letter on a tab: File, Actions, the Problems list, or the tab
-    /// whose letter it is, regardless of case.
+    /// An Alt letter on the node `node`, a tab or a level open over one:
+    /// File, Actions, the Problems list, or the tab whose letter it is,
+    /// regardless of case. A level that lists the top row's rows keeps
+    /// its place in its tab, so going back to that tab finds it open.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11:
+    ///   a key on the top row works at once, and a tab's key works from a
+    ///   card or a form.
     fn alt(&mut self, letter: char, node: &'static str, here: &Here<'_>) -> Step {
-        let listed = |id| levels::listed(node, id).is_some();
+        let listed = |name: &str| levels::top_row(node, name);
         match letter {
-            'f' if listed("alt-f.view") => self.open_menu(Which::File, here),
-            'a' if listed("alt-a.view") => self.open_menu(Which::Actions, here),
-            'p' if listed("alt-p.view") => Step::Shell(Action::of("alt-p.view")),
+            'f' if listed("alt-f") => self.open_menu(Which::File, here),
+            'a' if listed("alt-a") => self.open_menu(Which::Actions, here),
+            'p' if listed("alt-p") => Step::Shell(Action::of("alt-p.view")),
             _ => {
                 let to = here.tabs.iter().position(|t| {
-                    t.letter().to_lowercase().eq(std::iter::once(letter)) && listed("alt-tab.view")
+                    t.letter().to_lowercase().eq(std::iter::once(letter)) && listed("alt-tab")
                 });
                 if let Some(i) = to {
                     self.tab = i;
@@ -612,20 +625,23 @@ impl Nav {
                 return Step::Nothing;
             }
         }
-        let listed = |id| levels::listed(node, id).is_some();
+        // the top row's clicks act on a tab and on a level open over it,
+        // and under a kept filter on the tab's list, as its keys do
+        let top = if node == "any.filter" {
+            self.tab_node(here.tabs)
+        } else {
+            node
+        };
+        let listed = |name: &str| levels::top_row(top, name);
         match places.hit(at) {
-            Some(Hit::Menu(name)) if listed("click-menu.view") => {
-                self.open_menu(which_of(name), here)
-            }
-            Some(Hit::Tab(i)) if listed("click-tab.view") && i < here.tabs.len() => {
+            Some(Hit::Menu(name)) if listed("click-menu") => self.open_menu(which_of(name), here),
+            Some(Hit::Tab(i)) if listed("click-tab") && i < here.tabs.len() => {
                 self.tab = i;
                 Step::Nothing
             }
             // a click on the problems count does what Alt+P does
-            Some(Hit::Problems) if listed("click-facts.view") => {
-                Step::Shell(Action::of("alt-p.view"))
-            }
-            Some(Hit::NotSaved) if listed("click-facts.view") => {
+            Some(Hit::Problems) if listed("click-facts") => Step::Shell(Action::of("alt-p.view")),
+            Some(Hit::NotSaved) if listed("click-facts") => {
                 Step::Shell(Action::of("click-facts.view"))
             }
             Some(Hit::More) => self.open_menu(Which::More, here),

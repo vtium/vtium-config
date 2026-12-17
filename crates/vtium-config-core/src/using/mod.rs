@@ -26,6 +26,16 @@
 //! vtium reports that the trial went back, timed out or was refused, the
 //! client takes its change back.
 //!
+//! The TUI's `u` and `vtium-config look use NAME` ([`command`]) run Use
+//! through the same three steps on the shared state. [`ask`] judges
+//! whether the console can draw the look ([`guard`]), makes the request
+//! and the change, and gives the [`Trying`] that stands for the trial.
+//! [`Trying::hear`] reads each answer to the trial's query, and says
+//! whether to ask again after [`POLL`]. [`end`] takes the change back
+//! unless the person kept the look, and puts on the message line what
+//! vtium reported. Each caller writes the bytes to its terminal itself:
+//! the TUI through its loop, the command on its controlling terminal.
+//!
 //! References:
 //! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks through the terminal with OSC 50's trial form and needs no sudo, vtium's banner confirms it, and the configuration gives the look to the console's display group as one change that is not saved.
 //! - The UI spec's rules on every screen, rule 5: vtium reports the outcome only when asked, and the client takes its change back when the trial goes back or times out.
@@ -33,11 +43,16 @@
 //! - ADR-1403 D5: a look's keys sit over the top level's.
 //! - ADR-1204 D16: `vt-console` and `builtin` name a font of their own, which wins over the top level's `font-name`.
 
+pub mod command;
+pub mod guard;
 pub mod words;
+
+use std::time::Duration;
 
 use vtium_term::TrialOutcome;
 
-use crate::document::{Change, ConfEdit, Edit};
+use crate::document::{Change, ConfEdit, Done, Edit};
+use crate::ui::{Message, Shared};
 
 /// What OSC 50's query of a trial asks: `trial:?`.
 pub const QUERY: &[u8] = b"\x1b]50;trial:?\x1b\\";
@@ -183,6 +198,180 @@ pub fn said(outcome: TrialOutcome, look: &str, head: &str, changed: bool) -> Opt
         TrialOutcome::Invalid => words::invalid(look),
         TrialOutcome::Busy => words::busy(),
     })
+}
+
+/// How long a client of Use waits before it asks vtium again how a trial
+/// that runs goes.
+pub const POLL: Duration = Duration::from_millis(500);
+
+/// How many answers in a row may name another trial than Use's before
+/// the client stops asking: the answers to queries that vtium read
+/// before it took Use's request.
+const STALE_MAX: u8 = 20;
+
+/// A trial of a look that vtium-config asked vtium for, while vtium has
+/// not reported how it went.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Trying {
+    /// The look's name.
+    pub look: String,
+    /// The console's display group, which the change gives the look.
+    pub head: String,
+    /// The configuration's text just after Use's change, `None` where Use
+    /// made no change: taking the change back undoes it while the text is
+    /// still this.
+    pub after: Option<String>,
+    /// Whether vtium has answered for this trial yet: the first answer
+    /// says that it runs or why vtium refused it.
+    heard: bool,
+    /// The answers in a row that named another trial.
+    stale: u8,
+}
+
+/// What an answer to the trial's query leaves a client of Use to do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Heard {
+    /// The trial runs, or the answer was for another trial: ask again
+    /// after [`POLL`].
+    Again,
+    /// Use is over, as [`Ended`] says; [`end`] ends it.
+    Ended(Ended),
+}
+
+/// How Use ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ended {
+    /// vtium reported this outcome of the trial.
+    Reported(TrialOutcome),
+    /// The console names no outcome: it runs a vtium older than the
+    /// request.
+    Older,
+    /// The console kept answering for another trial than Use's.
+    NoAnswer,
+}
+
+/// The console's display group in the open document: the one that
+/// `VTIUM_HEAD` names where the document has it, else the document's one
+/// display group where it runs one, `None` where neither says which.
+pub fn console_head(shared: &Shared) -> Option<String> {
+    let heads = crate::ops::heads_run(shared.document().text());
+    if let Some(named) = shared.machine.head.as_deref()
+        && heads.iter().any(|h| h.name == named)
+    {
+        return Some(named.to_owned());
+    }
+    match heads.as_slice() {
+        [one] => Some(one.name.clone()),
+        _ => None,
+    }
+}
+
+/// Use of the look `look` of the open document, on a console that tries
+/// looks: judges whether the console can draw the look as the document
+/// configures it ([`guard`]), gives the look to the console's display
+/// group as one change, and gives the trial and the bytes of the request,
+/// which the caller writes to its terminal and follows with [`QUERY`].
+/// Why not, as the message line says it: the console's display group is
+/// not known, a problem of the configuration or a resource that only Save
+/// installs stops it, or the request or the change is refused.
+pub fn ask(shared: &mut Shared, look: &str) -> Result<(Trying, Vec<u8>), Message> {
+    let said = |line: String| Message { line, more: None };
+    let head = console_head(shared).ok_or_else(words::no_head)?;
+    let text = shared.document().text();
+    let flow = crate::flowmodel::build(text, &shared.present, None);
+    let set = flow
+        .looks
+        .iter()
+        .find(|l| l.name == look)
+        .map(|l| l.frit.clone())
+        .filter(|f| !f.is_empty())
+        .or_else(|| vtium_settings::setting(text, "font-name"))
+        .unwrap_or_default();
+    match guard::judge(shared, look, &set) {
+        guard::Guard::Refused(why) | guard::Guard::SaveFirst(why) => return Err(why),
+        guard::Guard::Go => {}
+    }
+    let request = request(text, look).map_err(said)?;
+    let after = match change(text, look, &head) {
+        Some(change) => match shared.change(change) {
+            Ok(Done::Made) => Some(shared.document().text().to_owned()),
+            Ok(Done::Same) => None,
+            Err(why) => return Err(said(why)),
+        },
+        None => None,
+    };
+    let trying = Trying {
+        look: look.to_owned(),
+        head,
+        after,
+        heard: false,
+        stale: 0,
+    };
+    Ok((trying, request))
+}
+
+impl Trying {
+    /// What vtium answered to the trial's query: `ran`, the text after
+    /// `trial:`, or `None` where the console left the query unanswered.
+    /// vtium answers for Use's trial first that it runs or why it
+    /// refused it; any other answer, or one that names another look, is
+    /// one vtium gave before it took Use's request, and after
+    /// `STALE_MAX` of those in a row Use stops asking. An answer that
+    /// names no outcome comes from a vtium older than the request.
+    pub fn hear(&mut self, ran: Option<&str>) -> Heard {
+        let Some((outcome, name)) = ran.and_then(outcome) else {
+            return Heard::Ended(Ended::Older);
+        };
+        let first = matches!(
+            outcome,
+            TrialOutcome::Running
+                | TrialOutcome::Inactive
+                | TrialOutcome::Invalid
+                | TrialOutcome::Busy
+        );
+        let ours = name == self.look || (outcome == TrialOutcome::Invalid && name.is_empty());
+        if !ours || (!self.heard && !first) {
+            self.stale = self.stale.saturating_add(1);
+            if self.stale > STALE_MAX {
+                return Heard::Ended(Ended::NoAnswer);
+            }
+            return Heard::Again;
+        }
+        self.heard = true;
+        self.stale = 0;
+        if outcome == TrialOutcome::Running {
+            return Heard::Again;
+        }
+        Heard::Ended(Ended::Reported(outcome))
+    }
+}
+
+/// Ends Use of `trying` as `ended` says: the change goes back unless the
+/// person kept the look, and the message line says how the trial went.
+pub fn end(shared: &mut Shared, trying: &Trying, ended: Ended) {
+    if ended != Ended::Reported(TrialOutcome::Kept) {
+        take_back(shared, trying);
+    }
+    let said = match ended {
+        Ended::Reported(o) => said(o, &trying.look, &trying.head, trying.after.is_some())
+            .map(|line| Message { line, more: None }),
+        Ended::Older => Some(words::older_console()),
+        Ended::NoAnswer => Some(words::no_answer()),
+    };
+    if let Some(said) = said {
+        shared.message = Some(said);
+    }
+}
+
+/// Takes Use's change back, where it made one and the configuration
+/// still reads as the change left it.
+pub fn take_back(shared: &mut Shared, trying: &Trying) {
+    if trying.after.as_deref() == Some(shared.document().text()) {
+        if let Err(why) = shared.documents.undo() {
+            shared.say(why);
+        }
+        shared.refresh_fonts();
+    }
 }
 
 #[cfg(test)]
