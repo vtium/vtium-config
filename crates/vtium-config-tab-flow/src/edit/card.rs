@@ -10,7 +10,9 @@
 //! in place, Left and Right step between them, and Enter sets the one
 //! under the cursor. A line with more choices opens the list box under
 //! itself, and a kept pick is one change. Enter on the name, or on the
-//! login's Other…, types a value. Under the lines, the card shows what the
+//! login's Other…, types a value. The name opens on the name the terminal
+//! has, which the first character typed replaces whole, and Enter with
+//! nothing typed keeps it. Under the lines, the card shows what the
 //! highlighted line means, how the rest of the path changes, and what the
 //! terminal draws: its font set, its look and its displays, and its
 //! effects.
@@ -23,12 +25,16 @@
 //!   as one change, and Esc closing it unchanged.
 //! - ADR-1401 D3, "Enter on a head's own keyboard (`switch-on-enter`)":
 //!   when the key has no effect.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: a
+//!   display group keeps its default name or takes the one typed in its
+//!   place, and a name another has is said and offered for a rename.
 
 use std::borrow::Cow;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::flow::Kind;
+use vtium_config_core::names::Typed as Name;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_widgets::canvas::{cells, fit, wrap};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
@@ -37,7 +43,7 @@ use vtium_config_widgets::tab::Choices;
 use vtium_settings::looks::BuiltinLook;
 
 use super::plan;
-use super::{Typed, cursor_at, entry, is_enter, typing, verb, words};
+use super::{Typed, cursor_at, entry, is_enter, naming, typing, verb, words};
 use crate::page::Model;
 use crate::page::colors::marked;
 use crate::page::draw::Sheet;
@@ -90,7 +96,9 @@ pub enum Open {
     Nothing,
     /// The list box of the line's choices.
     List(ListBox),
-    /// A value being typed: the name, or a login command.
+    /// The terminal's name being typed, which opens on the name it has.
+    Naming(Name),
+    /// A login command being typed.
     Typing(String),
 }
 
@@ -125,7 +133,7 @@ impl Card {
         match (&self.open, self.editor()) {
             (Open::List(list), _) if list.filter().is_some_and(|f| f.typing()) => SEARCH_NODE,
             (Open::List(_), _) => LIST_NODE,
-            (Open::Typing(_), _) => "flow.card.typing",
+            (Open::Naming(_) | Open::Typing(_), _) => "flow.card.typing",
             (Open::Nothing, true) => "flow.new-card",
             (Open::Nothing, false) => "flow.card",
         }
@@ -458,6 +466,21 @@ impl FlowTab {
         };
         let area = self.viewer();
         match std::mem::replace(&mut card.open, Open::Nothing) {
+            Open::Naming(mut name) => match naming(&mut name, action, TYPED_MAX) {
+                Typed::Edited | Typed::Ignored => {
+                    card.open = Open::Naming(name);
+                    self.level = Level::Card(Box::new(card));
+                    Vec::new()
+                }
+                Typed::Keep if !name.text().trim().is_empty() => {
+                    let name = name.text().trim().to_owned();
+                    self.card_set(shared, model, card, &path, &line, name)
+                }
+                Typed::Keep | Typed::Cancel => {
+                    self.level = Level::Card(Box::new(card));
+                    vec![Command::Change(Change::Quiet)]
+                }
+            },
             Open::Typing(mut typed) => match typing(&mut typed, action, TYPED_MAX) {
                 Typed::Edited | Typed::Ignored => {
                     card.open = Open::Typing(typed);
@@ -477,8 +500,8 @@ impl FlowTab {
                     }
                 },
                 Typed::Keep => {
-                    let name = typed.trim().to_owned();
-                    self.card_set(shared, model, card, &path, &line, name)
+                    let value = typed.trim().to_owned();
+                    self.card_set(shared, model, card, &path, &line, value)
                 }
             },
             Open::List(mut list) => {
@@ -609,7 +632,7 @@ impl FlowTab {
         let c = choices(model, path, line);
         let out = match line {
             Line::Name => {
-                card.open = Open::Typing(value(path, line));
+                card.open = Open::Naming(Name::offer(value(path, line)));
                 vec![Command::Change(Change::Quiet)]
             }
             Line::Vts if !card.editor() => say(words::VTS_READ_ONLY),
@@ -639,7 +662,8 @@ impl FlowTab {
     /// card's path is; on an added path, as one change to the document,
     /// which [`plan::plan`] makes from the configuration with the path
     /// changed. A name another terminal has, or one no terminal can take,
-    /// is refused in one line, and the entry stays to be fixed.
+    /// is refused in one line, and the name stays typed and offered again,
+    /// so the next name typed replaces it.
     fn card_set(
         &mut self,
         shared: &Shared,
@@ -661,7 +685,7 @@ impl FlowTab {
                 None
             };
             if let Some(why) = why {
-                card.open = Open::Typing(value);
+                card.open = Open::Naming(Name::offer(value));
                 self.level = Level::Card(Box::new(card));
                 return say(why);
             }
@@ -779,7 +803,12 @@ pub fn draw(
             dim,
         );
         match (&card.open, here) {
-            (Open::Typing(t), true) => {
+            (Open::Naming(_) | Open::Typing(_), true) => {
+                let t = match &card.open {
+                    Open::Naming(name) => name.text(),
+                    Open::Typing(t) => t.as_str(),
+                    _ => "",
+                };
                 let x = s.put(VALUE_X, y, &entry(t, value_room), row);
                 cursor = cursor_at(area, x, y);
             }
