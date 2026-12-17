@@ -202,15 +202,19 @@ pub const BUILT_IN_LOOK: &str = "built-in look";
 /// display group box, and of its maker's crumb.
 pub const DISPLAY_GROUP: &str = "Display group";
 
-/// The second line of a template's box in PARTS.
-pub fn template_add(stage: Stage) -> &'static str {
+/// The title of a template's box in PARTS: a name of its own, which no
+/// box of NEW ROUTE has.
+pub fn template_name(stage: Stage) -> &'static str {
     match stage {
-        Stage::Display => "Add display… [Enter]",
-        Stage::Terminal => "Add display group… [Enter]",
-        Stage::Input => "Add input… [Enter]",
-        Stage::Look => "Add look… [Enter]",
+        Stage::Display => "Add display",
+        Stage::Terminal => "Add display group",
+        Stage::Input => "Add input",
+        Stage::Look => "Add look",
     }
 }
+
+/// The second line of a template's box in PARTS.
+pub const TEMPLATE_ADD: &str = EMPTY_PLACE;
 
 /// The second line of NEW ROUTE's empty terminal: the name it will take.
 pub fn new_terminal_named(name: &str) -> String {
@@ -355,12 +359,12 @@ pub const EMPTY_SPACE: &str = "This place in NEW ROUTE is empty. Press [Enter] t
 /// The message line for Space on a template in PARTS.
 pub fn template_space(stage: Stage) -> &'static str {
     match stage {
-        Stage::Display => "The Display template adds displays. Press [Enter] to add one.",
+        Stage::Display => "Add display adds a display to PARTS. Press [Enter] to choose one.",
         Stage::Terminal => {
-            "The Display group template adds display groups. Press [Enter] to add one."
+            "Add display group adds a display group to PARTS. Press [Enter] to choose one."
         }
-        Stage::Input => "The Input template adds input devices. Press [Enter] to add one.",
-        Stage::Look => "The Look template adds looks. Press [Enter] to add one.",
+        Stage::Input => "Add input adds an input device to PARTS. Press [Enter] to choose one.",
+        Stage::Look => "Add look adds a look to PARTS. Press [Enter] to choose one.",
     }
 }
 
