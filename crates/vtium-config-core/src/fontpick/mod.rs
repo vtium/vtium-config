@@ -4,8 +4,8 @@
 //! The person names a font, and vtium-config fills each layer below it in
 //! the person's place, as one change that one undo step takes back:
 //!
-//! - The font set: a set whose text font is the font and whose fonts are
-//!   all installed, or else one made for the font ([`set`]).
+//! - The font set: a set that draws what a set made for the font would
+//!   draw, or else one made for the font ([`set`]).
 //! - The active fonts: the font's Regular, Bold, Italic and Bold Italic,
 //!   as the family has them, and the files of the set's layers, and
 //!   nothing else ([`names::pick_files`]).
@@ -171,32 +171,27 @@ impl Picker<'_> {
             return Err(words::in_home_folder(&family.name));
         }
         let sets = Sets::new(self.document, self.frits);
-        let found = |spelling: &str| self.source_files(spelling).is_some();
-        let mut edits: Vec<Edit> = Vec::new();
+        let regular = picked
+            .first()
+            .ok_or_else(|| words::no_font_named(&family.name))?;
+        let spelling =
+            set::spelling(family, regular).ok_or_else(|| words::no_font_named(&family.name))?;
+        // the set made for the font, with the layers whose fonts are all
+        // installed, which a set that fits draws as well
         let mut draws: Vec<PathBuf> = picked.clone();
-        let set_name = match set::fitting(&sets, family, &found) {
-            Some(name) => {
-                let set_text = sets.text(&name).and_then(|b| std::str::from_utf8(b).ok());
-                for layer in set_text.map(layer_names).unwrap_or_default() {
-                    draws.extend(self.layer_files(&layer).unwrap_or_default());
-                }
-                name
+        let mut layers = Vec::new();
+        for layer in set::layers_for(family) {
+            if let Some(files) = self.layer_files(layer) {
+                draws.extend(files);
+                layers.push(layer);
             }
+        }
+        let name = sets.free(&set::slug(&family.name));
+        let made = set::made_text(&name, family, &spelling, &layers);
+        let mut edits: Vec<Edit> = Vec::new();
+        let set_name = match set::fitting(&sets, family, &made) {
+            Some(name) => name,
             None => {
-                let regular = picked
-                    .first()
-                    .ok_or_else(|| words::no_font_named(&family.name))?;
-                let spelling = set::spelling(family, regular)
-                    .ok_or_else(|| words::no_font_named(&family.name))?;
-                let mut layers = Vec::new();
-                for layer in set::layers_for(family) {
-                    if let Some(files) = self.layer_files(layer) {
-                        draws.extend(files);
-                        layers.push(layer);
-                    }
-                }
-                let name = sets.free(&set::slug(&family.name));
-                let made = set::made_text(&name, family, &spelling, &layers);
                 if let Some(why) = sets.unreadable(&name, &made) {
                     return Err(why);
                 }
@@ -314,16 +309,4 @@ impl Picker<'_> {
         }
         out
     }
-}
-
-/// The layers the font set `text` names, in its order.
-fn layer_names(text: &str) -> Vec<String> {
-    crate::fontset::parts(text)
-        .blocks
-        .into_iter()
-        .filter_map(|b| match b {
-            crate::fontset::Block::Layer(name) => Some(name),
-            crate::fontset::Block::Source { .. } => None,
-        })
-        .collect()
 }

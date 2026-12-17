@@ -1,8 +1,9 @@
-//! The font set a pick gives a look: a set that already holds the font,
-//! or one that vtium-config makes, named for the font.
+//! The font set a pick gives a look: a set that already draws the font as
+//! a set made for it would, or one that vtium-config makes, named for the
+//! font.
 //!
 //! References:
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 3: a pick reuses a set whose text font is the picked font and whose fonts are all installed, a catalog set included, and makes one only when none fits.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 3: a pick reuses a set whose text font is the picked font and whose fonts are all installed, a catalog set included, and makes one only when none fits. A set fits when it draws what a set made for the font would draw: the same sources, the same layers, and no key that changes the drawing which a made set would not write.
 //! - ADR-1204 D6: the layers a set made from one font takes, each where its fonts are installed.
 //! - ADR-1204 D7: a Nerd Fonts build's `check=` line, which tells it from the plain font.
 //! - ADR-1204 D10: a set says where every glyph comes from.
@@ -60,27 +61,70 @@ pub fn names_family(spelling: &str, family: &Family) -> bool {
     }
 }
 
-/// The font set of `sets` that a pick of `family` reuses: one whose text
-/// font, its first source, is the font, and each of whose own sources
-/// `found` finds installed. A set of the person's own comes before one
-/// that ships with vtium, each by name. A set the document removes is
-/// none.
-pub fn fitting(sets: &Sets<'_>, family: &Family, found: &dyn Fn(&str) -> bool) -> Option<String> {
+/// The keys of a font set, or of a source in it, that change nothing it
+/// draws: where the font came from, its license, and the icon that tells
+/// a Nerd Fonts build from the plain font. Every other key, such as
+/// `size=`, `cell=`, `line-spacing=`, `cover=`, `fit=` or `strike=`,
+/// changes what the set draws.
+const NOT_DRAWN: [&str; 5] = ["version", "check", "sha256", "url", "license"];
+
+/// The font set of `sets` that a pick of `family` reuses: one that draws
+/// what `made`, the text of a set made for the font, draws ([`draws_as`]).
+/// A set of the person's own comes before one that ships with vtium, each
+/// by name. A set the document removes is none.
+pub fn fitting(sets: &Sets<'_>, family: &Family, made: &str) -> Option<String> {
     let mut names = sets.names();
     names.sort_by_key(|n| sets.ships(n));
     names.into_iter().find(|name| {
-        if sets.removed(name) {
-            return false;
-        }
-        let Some(text) = sets.text(name).and_then(|b| std::str::from_utf8(b).ok()) else {
-            return false;
-        };
-        let spellings = sources(text);
-        spellings
-            .first()
-            .is_some_and(|first| names_family(first, family))
-            && spellings.iter().all(|s| found(s))
+        !sets.removed(name)
+            && sets
+                .text(name)
+                .and_then(|b| std::str::from_utf8(b).ok())
+                .is_some_and(|text| draws_as(text, made, family))
     })
+}
+
+/// Whether the font set `text` draws what the font set `made` draws,
+/// where `made` is a set made for `family`: the same sources in the same
+/// order, a source of the family standing for another however it names
+/// the family; the same layers in the same places; and the same keys that
+/// change what a set draws, apart from the keys in [`NOT_DRAWN`].
+pub fn draws_as(text: &str, made: &str, family: &Family) -> bool {
+    let drawn = |lines: &[String]| {
+        let mut out: Vec<String> = lines
+            .iter()
+            .filter(|l| {
+                let key = l.split('=').next().unwrap_or_default();
+                key != "source" && !NOT_DRAWN.contains(&key)
+            })
+            .cloned()
+            .collect();
+        out.sort();
+        out
+    };
+    let (a, b) = (parts(text), parts(made));
+    a.boxes == b.boxes
+        && drawn(&a.set_lines) == drawn(&b.set_lines)
+        && a.blocks.len() == b.blocks.len()
+        && a.blocks.iter().zip(&b.blocks).all(|pair| match pair {
+            (Block::Layer(x), Block::Layer(y)) => x == y,
+            (
+                Block::Source {
+                    spelling: x,
+                    lines: xl,
+                    ..
+                },
+                Block::Source {
+                    spelling: y,
+                    lines: yl,
+                    ..
+                },
+            ) => {
+                (x == y || (names_family(x, family) && names_family(y, family)))
+                    && drawn(xl) == drawn(yl)
+            }
+            _ => false,
+        })
 }
 
 /// The name of a set made for the font `name`: its letters and digits in

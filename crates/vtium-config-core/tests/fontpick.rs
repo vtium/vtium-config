@@ -157,6 +157,20 @@ impl Test {
     /// the installed set mine-cascadia, of the person's own, draws
     /// Cascadia Code NF where `fitting` asks for one.
     fn document(&self, fitting: bool) -> Document {
+        let sets: &[(&str, &str)] = if fitting {
+            &[(
+                "mine-cascadia",
+                "name=mine-cascadia\nsource=font:Cascadia Code NF\nlayer=unifont\n",
+            )]
+        } else {
+            &[]
+        };
+        self.document_with(sets)
+    }
+
+    /// The open configuration of [`Test::document`], with the installed
+    /// font sets `sets`, each by its name and its text.
+    fn document_with(&self, sets: &[(&str, &str)]) -> Document {
         let r = self.root.display();
         let text = "version = 1\nfont-name = vtium-builtin\n[look My-Look]\nfont-name = old-set\n[display-group console]\nlook = My-Look\n";
         let mut content = Content {
@@ -174,13 +188,10 @@ impl Test {
         content
             .active
             .set(self.path("fonts/Old.ttf"), Some(Batch::Activate));
-        let mut frits: BTreeMap<String, Vec<u8>> = BTreeMap::new();
-        if fitting {
-            frits.insert(
-                "mine-cascadia".to_owned(),
-                b"name=mine-cascadia\nsource=font:Cascadia Code NF\nlayer=unifont\n".to_vec(),
-            );
-        }
+        let frits: BTreeMap<String, Vec<u8>> = sets
+            .iter()
+            .map(|(name, text)| ((*name).to_owned(), text.as_bytes().to_vec()))
+            .collect();
         Document::new(
             "test",
             content,
@@ -357,6 +368,62 @@ fn a_pick_reuses_a_set_that_holds_the_font() {
             value: Some("mine-cascadia".to_owned()),
         }),
         "{edits:?}"
+    );
+}
+
+// A set that holds the font but draws it otherwise than a set made for
+// it would is not reused: a key that changes the drawing, another
+// source, or other layers. A set that differs only in keys that do not
+// change the drawing, such as its license, is reused.
+#[test]
+fn a_pick_reuses_only_a_set_that_draws_what_a_made_set_draws() {
+    let t = Test::new("fits");
+    let set = |name: &str, more: &str| {
+        format!("name={name}\nlicense=OFL-1.1\nsource=font:Cascadia Code NF\n{more}")
+    };
+    for (name, more) in [
+        ("a-size", "layer=unifont\nsize=18\n"),
+        ("b-spacing", "layer=unifont\nline-spacing=30\n"),
+        ("c-cell", "cell=10x20\nlayer=unifont\n"),
+        ("d-cover", "cover=U+0020-U+007E\nlayer=unifont\n"),
+        ("e-layers", "layer=nerd-symbols\nlayer=unifont\n"),
+        ("f-sources", "layer=unifont\nsource=font:Plain\n"),
+        ("g-no-layer", ""),
+    ] {
+        let document = t.document_with(&[(name, &set(name, more))]);
+        let made = t.with(&document, |p| {
+            p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
+                .unwrap_or_else(|e| panic!("{e}"))
+        });
+        assert!(
+            edits(&made).iter().any(|e| matches!(
+                e,
+                Edit::FontSet { frit, edit: FontSetEdit::Keep(_) } if frit == "cascadia-code-nf"
+            )),
+            "{name} was reused: {:?}",
+            edits(&made)
+        );
+    }
+    let fits = set("fits", "url=https://example.org/\nlayer=unifont\n");
+    let document = t.document_with(&[("fits", &fits)]);
+    let made = t.with(&document, |p| {
+        p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
+            .unwrap_or_else(|e| panic!("{e}"))
+    });
+    assert_eq!(
+        made.change.name,
+        fontpick::words::font_of_look("My-Look", "Cascadia Code NF")
+    );
+    assert!(
+        !edits(&made).iter().any(|e| matches!(
+            e,
+            Edit::FontSet {
+                edit: FontSetEdit::Keep(_),
+                ..
+            }
+        )),
+        "{:?}",
+        edits(&made)
     );
 }
 
