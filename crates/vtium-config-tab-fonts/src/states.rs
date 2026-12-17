@@ -277,6 +277,21 @@ impl Known {
         }
     }
 
+    /// Whether the console draws `item` now: the font built into vtium
+    /// that the console said it draws, or a file of the font set it said
+    /// it draws. A terminal that is not a vtium console names no font, so
+    /// there it draws none of them.
+    pub fn console_draws(&self, shared: &Shared, item: Item) -> bool {
+        let Some(shown) = shared.console.shown_font.as_deref() else {
+            return false;
+        };
+        match item {
+            Item::BuiltIn(name) => name == shown,
+            Item::File(_) => self.users(shared, item).iter().any(|u| u.font_set == shown),
+            Item::Named(_) => false,
+        }
+    }
+
     /// The position of `item` in the list.
     pub fn position(&self, item: Item) -> Option<usize> {
         self.items.iter().position(|i| *i == item)

@@ -34,6 +34,10 @@ pub const FONTS: &str = "Fonts";
 /// The built-in fonts' mark: they need no batch.
 pub const ALWAYS: (&str, Role) = ("● always active", Role::Active);
 
+/// The mark of an active font that the console draws now, on its row of
+/// the list in place of its other mark.
+pub const CONSOLE_DRAWS: (&str, Role) = ("● the console draws it", Role::Active);
+
 /// The name of the filter that keeps every font, which [`filter_name`]
 /// gives.
 const ALL_FONTS: &str = "All fonts";
