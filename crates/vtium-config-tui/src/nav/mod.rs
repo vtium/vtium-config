@@ -625,8 +625,14 @@ impl Nav {
                 return Step::Nothing;
             }
         }
-        // the top row's clicks act on a tab and on a level open over it
-        let listed = |name: &str| levels::top_row(node, name);
+        // the top row's clicks act on a tab and on a level open over it,
+        // and under a kept filter on the tab's list, as its keys do
+        let top = if node == "any.filter" {
+            self.tab_node(here.tabs)
+        } else {
+            node
+        };
+        let listed = |name: &str| levels::top_row(top, name);
         match places.hit(at) {
             Some(Hit::Menu(name)) if listed("click-menu") => self.open_menu(which_of(name), here),
             Some(Hit::Tab(i)) if listed("click-tab") && i < here.tabs.len() => {
