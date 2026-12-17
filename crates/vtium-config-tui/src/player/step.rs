@@ -288,13 +288,17 @@ fn chosen(found: &Found, label: &str) -> Begun {
 }
 
 /// The work that reaches a label the screen does not show. Where
-/// `groups` allows it and the open tab names the groups over a line that
-/// the label names, a closed one among them, the step reaches the line
-/// through them ([`through`]). Where the tab names two such lines, in
-/// different groups, the step cannot tell which one the label names, and
-/// fails. Otherwise the label is scrolled into sight ([`scroll`]).
+/// `groups` allows it, the open tab's own list or its kept filter is in
+/// front, and the tab names the groups over a line that the label names,
+/// a closed one among them, the step reaches the line through them
+/// ([`through`]). Where the tab names two such lines, in different
+/// groups, the step cannot tell which one the label names, and fails.
+/// Otherwise the label is scrolled into sight ([`scroll`]), so a menu, a
+/// sheet or a level open over the list keeps the keys that reach it.
 fn beyond(app: &App, screen: &Screen, label: &str, after: After, groups: bool) -> Begun {
-    let mut lines = if groups && app.nav().menu().is_none() {
+    let node = app.node();
+    let list = levels::kind(node) == Kind::View || node == "any.filter";
+    let mut lines = if groups && list {
         app.tabs()
             .get(app.nav().tab())
             .map(|t| t.closed_over(app.shared(), label))

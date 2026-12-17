@@ -396,3 +396,14 @@ fn a_name_that_lines_in_two_closed_groups_begin_with_fails_as_twice() {
     assert!(report.iter().any(|l| l.contains(&twice)), "{report:?}");
     assert!(opened(&app).is_empty(), "no group opened");
 }
+
+/// Problems' sheet, open over the list, keeps the keys: the step looks
+/// for its line on the sheet alone, and fails with its own label.
+#[test]
+fn a_step_opens_no_group_while_a_sheet_is_in_front_of_the_list() {
+    let (report, app) = fails(both_shown, "Alt+N\nAlt+P\nClick \"Noto Emoji\"\n");
+    let why = words::no_label("Noto Emoji");
+    assert!(report.iter().any(|l| l.ends_with(&why)), "{report:?}");
+    assert_eq!(app.node(), "any.problems");
+    assert!(opened(&app).is_empty(), "no group opened");
+}
