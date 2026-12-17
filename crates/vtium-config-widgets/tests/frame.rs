@@ -173,14 +173,14 @@ fn the_top_row_names_a_saved_document_a_scratch_copy_and_a_live_run() {
     let cases = [
         (saved, 100, "padnoir · 3 problems"),
         (saved, 80, "padnoir · 3 problems"),
-        (saved, 60, ""),
+        (saved, 60, "3"),
         (rehearsal, 100, "padnoir · scratch copy · 3 problems"),
         (scratch, 100, "scratch copy ● 1 not saved · 3 problems"),
-        (scratch, 90, "scratch copy ● · 3 problems"),
-        (scratch, 80, "scratch copy ●"),
+        (scratch, 90, "scratch copy ● 1, 3 problems"),
+        (scratch, 80, "scratch copy ● 1, 3"),
         (live, 100, "LIVE ● 1 not saved · 3 problems"),
         (live, 90, "LIVE 1 not saved, 3 problems"),
-        (live, 80, "LIVE ● · 3 problems"),
+        (live, 80, "LIVE ● 1, 3 problems"),
         (live, 60, ""),
         (clean, 100, "padnoir"),
         (clean, 60, ""),
@@ -253,15 +253,15 @@ fn the_top_row_never_cuts_a_word_of_its_facts() {
                 !(word.is_empty()
                     || words.contains(word)
                     || short(word)
-                    || word.parse::<usize>().is_ok())
+                    || word.trim_end_matches(',').parse::<usize>().is_ok())
             });
             assert_eq!(cut, None, "at {w} columns, {f:?}: {row}");
         }
     }
-    // at the minimum, the large machine keeps its live mark and its count
-    // of problems
+    // at the minimum, the large machine keeps its live mark and both its
+    // counts
     let (row, _) = top_row(&top(large_facts(), 0), 80);
-    assert_eq!(facts_of(&row), "LIVE ● · 57 problems", "{row}");
+    assert_eq!(facts_of(&row), "LIVE ● 1284, 57 problems", "{row}");
 }
 
 #[test]
@@ -315,9 +315,12 @@ fn a_click_on_each_place_of_the_top_row_hits_what_is_drawn_there() {
         );
         let saved = p.not_saved.expect("the count not saved shows");
         let problems = p.problems.expect("the problems count shows");
-        // the count keeps its words, or ● stands alone for it
+        // the count keeps its words, or ● stands before its number
         let count = text(saved);
-        assert!(count == "35 not saved" || count == "●", "at {w}: {count}");
+        assert!(
+            count == "35 not saved" || count == "● 35",
+            "at {w}: {count}"
+        );
         assert_eq!(text(problems), "3 problems");
         assert_eq!(p.hit(Position::new(saved.x, 0)), Some(Hit::NotSaved));
         assert_eq!(
