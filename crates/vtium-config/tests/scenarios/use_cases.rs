@@ -1655,7 +1655,7 @@ impl Run<'_> {
             Check::Console { fact, value } => {
                 let fact = *fact;
                 let got = self.pty.with(move |c| c.fact(fact));
-                if got != *value {
+                if !fact.holds(&got, value) {
                     return Err(format!("the console's {fact:?} is {got}, not {value}"));
                 }
             }

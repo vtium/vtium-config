@@ -100,3 +100,16 @@ fn a_check_with_more_spaces_writes_its_one_form() {
         assert_eq!(check.to_string(), form, "{written:?}");
     }
 }
+
+// `console runs NAME` holds where the console runs a display group of
+// that name among others, and every other fact of the console holds only
+// as its whole value.
+#[test]
+fn a_runs_check_holds_for_any_display_group_the_console_runs() {
+    use vtium_use_cases::Fact;
+    assert!(Fact::Runs.holds("console display-group-1", "display-group-1"));
+    assert!(!Fact::Runs.holds("console display-group-10", "display-group-1"));
+    assert!(!Fact::Runs.holds("", "console"));
+    assert!(Fact::Palette.holds("vga", "vga"));
+    assert!(!Fact::Palette.holds("vga nord", "vga"));
+}
