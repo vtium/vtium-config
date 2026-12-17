@@ -185,11 +185,6 @@ pub fn reply(shared: &mut Shared, state: &mut State, reply: Reply) -> Vec<Effect
         match asker {
             Asker::Start => start_answer(&mut shared.console, state, answer),
             Asker::Switch => out.extend(switch_answer(shared, state, answer)),
-            Asker::Leave => {
-                if let Answer::Reply(Reply::Font(name)) = answer {
-                    shared.console.shown_font = Some(name);
-                }
-            }
             Asker::TextArea => text_area_answer(state, &answer),
             // no part of the TUI asks these yet, so their replies settle
             // the queue and go no further

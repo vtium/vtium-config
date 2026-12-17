@@ -1,7 +1,7 @@
 //! Use of a look: the request that asks vtium for the trial of the look in
 //! the person's own session, the change that gives the look to the
 //! console's display group, and the outcome that vtium reports. The TUI's
-//! `u` and the command line's Use run this code and say these words.
+//! `u` runs this code and says these words.
 //!
 //! The request is OSC 50's trial form, `OSC 50 ; trial:look:TEXT ST`,
 //! written to the terminal vtium-config runs in, as the user who runs it,
@@ -29,7 +29,7 @@
 //! References:
 //! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks through the terminal with OSC 50's trial form and needs no sudo, vtium's banner confirms it, and the configuration gives the look to the console's display group as one change that is not saved.
 //! - The UI spec's rules on every screen, rule 5: vtium reports the outcome only when asked, and the client takes its change back when the trial goes back or times out.
-//! - The UI spec's rules on every screen, rule 9: the TUI and the command line run the same code and say the same words.
+//! - The UI spec's rules on every screen, rule 9: the TUI and the command line run the same code and say the same words, so Use's code and words live in the core.
 //! - ADR-1403 D5: a look's keys sit over the top level's.
 //! - ADR-1204 D16: `vt-console` and `builtin` name a font of their own, which wins over the top level's `font-name`.
 
@@ -168,7 +168,7 @@ pub fn outcome(reply: &str) -> Option<(TrialOutcome, &str)> {
     Some((outcome, name))
 }
 
-/// What the message line, or the command line, says once vtium reported
+/// What the message line says once vtium reported
 /// `outcome` for the trial of the look `look` on the display group
 /// `head`; `changed` where Use's request made a change to the
 /// configuration. `None` while the trial runs.

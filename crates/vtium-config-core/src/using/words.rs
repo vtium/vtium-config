@@ -1,6 +1,6 @@
-//! The words of Use of a look, which the TUI's message line and the
-//! command line say alike: the change that gives the look to the
-//! console's display group, and each outcome that vtium reports.
+//! The words of Use of a look, which the TUI's message line says: the
+//! change that gives the look to the console's display group, and each
+//! outcome that vtium reports.
 
 /// The change that gives the look `look` to the display group `head`, as
 /// the message line says it once the person kept the look, and as Undo

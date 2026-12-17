@@ -137,12 +137,15 @@ pub enum Change {
     Say(super::Message),
     /// Clears the message line.
     Quiet,
-    /// Uses the look of this name on the live console at once, its font
-    /// set at its size, and asks whether to keep it while a countdown
-    /// runs.
+    /// Asks vtium, through the terminal, for the trial of the look of this
+    /// name on the live console: vtium draws the whole look, shows its
+    /// banner and counts down, and `k` in the banner keeps the look for
+    /// the session. The console's display group gets the look as one
+    /// change that is not saved, which goes back when vtium reports that
+    /// the trial went back or timed out.
     ///
     /// References:
-    /// - ADR-1201 D4, its note of 2026-11-29: Use, its countdown, and Keep, which makes the look the configuration's and opens Save.
+    /// - The UI spec's rules on every screen, rules 4 and 5 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks vtium for the trial, vtium's banner confirms it, and the change goes back when the trial does.
     Use(String),
 }
 

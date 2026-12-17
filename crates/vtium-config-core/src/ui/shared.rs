@@ -543,8 +543,6 @@ pub enum Asker {
     /// Use's request for the trial of a look and its queries, or the font
     /// switch that puts the console's font back below the minimum size.
     Switch,
-    /// The switch that gives the start font back as the TUI leaves.
-    Leave,
     /// The question of a vtium console's text area after a resize.
     TextArea,
     /// A tab, by its node's id.
