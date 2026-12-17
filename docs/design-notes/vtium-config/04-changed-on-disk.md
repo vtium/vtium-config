@@ -100,22 +100,22 @@ The undo history survives the save, so File's first step still names the merge: 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │           The display group console uses this look
+│ New…                                         │
 │ Open                                       › │
-├──────────────────────────────────────────────┤   cullet-mono
-│ Undo Overwrite                      Ctrl+Z   │   12 pt
-│ Redo · nothing to redo              Ctrl+Y   │   vga
-├──────────────────────────────────────────────┤   No filter
-│ Save…                               Ctrl+S   │e  vtium's own pictures, from vtium.conf
-│ Show changes · none                          │l  any
-│ Problems                             Alt+P   │   ○ 1 font missing, 2 not active
-│ Edit as text…                                │   [Enter] says which and why
-├──────────────────────────────────────────────┤he console's current font ────────────────────────┐
-│ Revert to saved… · nothing to drop           │┌──────────────────────┐                          │
-│ History                                    › ││ 2026-11-28 10:20     │ 09:12 drafts             │
-├──────────────────────────────────────────────┤│ 2026-11-28 09:40     │ 09:14 plan.txt           │
-│ Quit                                     q   │└──────────────────────┘ 17:40 build.sh           │
-└──────────────────────────────────────────────┘/notes$ colors                                    │
+├──────────────────────────────────────────────┤
+│ Undo Overwrite                      Ctrl+Z   │
+│ Redo · nothing to redo              Ctrl+Y   │
+├──────────────────────────────────────────────┤
+│ Save…                               Ctrl+S   │
+│ Show changes · none                          │
+│ Problems                             Alt+P   │
+│ Edit as text…                                │
+├──────────────────────────────────────────────┤
+│ Revert to saved… · nothing to drop           │┌──────────────────────┐
+│ History                                    › ││ 2026-11-28 10:20     │
+├──────────────────────────────────────────────┤│ 2026-11-28 09:40     │
+│ Quit                                     q   │└──────────────────────┘
+└──────────────────────────────────────────────┘
    solarized                      │ │red green yellow magenta cyan white                          │
    solarized-black                │ │grey red green yellow magenta cyan white                     │
    solarized-white                │ │Bold text and italic text beside plain text.                 │
