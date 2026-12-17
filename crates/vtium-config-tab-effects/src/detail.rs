@@ -392,7 +392,7 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
 /// `line` in lines of `width` cells: whole where it fits, and otherwise
 /// broken between words, each line under the first taking the first
 /// span's indent.
-fn wrap(line: Spans, width: usize) -> Vec<Spans> {
+pub(crate) fn wrap(line: Spans, width: usize) -> Vec<Spans> {
     let total: usize = line.iter().map(|(t, _)| canvas::cells(t)).sum();
     if total <= width || width < 8 {
         return vec![line];
