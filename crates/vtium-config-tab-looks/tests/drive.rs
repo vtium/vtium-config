@@ -859,3 +859,54 @@ fn the_font_set_line_offers_no_font_set_the_document_removes() {
     assert!(texts.iter().any(|t| t == "minspec-16"), "{texts:?}");
     assert!(!texts.iter().any(|t| t == "tiny5"), "{texts:?}");
 }
+
+/// Enter and `u` act on the highlighted look, and the tab says so, so the
+/// shell closes a kept search's filter; a move and `p`'s picture act on
+/// no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn enter_and_u_act_on_the_highlighted_line_and_p_and_a_move_do_not() {
+    let shared = machines()[0].1();
+    for (row, on_line) in [
+        ("enter.view.looks", true),
+        ("u.view.looks", true),
+        ("p.view.looks", false),
+        ("down.view", false),
+    ] {
+        let mut tab = Looks::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        go_to(&mut tab, &shared, a_look);
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
+}
+
+/// A first click on a row only highlights it, and the tab says it acted
+/// on no line; a click on the highlighted row opens it, as Enter does,
+/// and the tab says it acted on the line, so the shell closes a kept
+/// search's filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_click_acts_on_the_line_only_where_the_line_is_highlighted() {
+    use vtium_config_widgets::input::{Button, Key as Input, Mouse};
+    let click_acts = |tab: &mut Looks, shared: &Shared, x: u16, y: u16| {
+        let mouse = Mouse {
+            button: Button::Press(0),
+            col: usize::from(x),
+            row: usize::from(y),
+        };
+        tab.act(shared, Action::key("click-row.view", Input::Mouse(mouse)))
+            .on_line
+    };
+    let shared = machines()[0].1();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let (rect, _) = tab.places(&shared).items[1];
+    assert!(!click_acts(&mut tab, &shared, rect.x + 3, rect.y));
+    assert!(click_acts(&mut tab, &shared, rect.x + 3, rect.y));
+    assert_ne!(tab.node(), "looks");
+}

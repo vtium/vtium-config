@@ -3,7 +3,9 @@
 //! question before one a look uses is deactivated, the list box's keys and
 //! clicks, the detail's scrolling, and Find's request to highlight an
 //! item. The navigation module hands the tab an action by its row of the
-//! key table, so each arm here answers rows of the tab's nodes. The shell
+//! key table, so each arm here answers rows of the tab's nodes, and says
+//! whether the action acted on the highlighted line of the list: Enter,
+//! Space and a click on the highlighted row do. The shell
 //! holds the `?` search and takes the keys of its row, and with a filter
 //! kept the moves here step among the matches of the tab's copy.
 //!
@@ -16,6 +18,8 @@
 //!   a kept filter's matches, and the list box's keys and clicks.
 //! - ADR-1206 D4: Find's Enter is a request to the item's tab to
 //!   highlight it.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
+//!   search's filter closes once the person acts on a line it found.
 
 use ratatui_core::layout::Position;
 use vtium_config_core::batch::Change as BatchChange;
@@ -26,6 +30,7 @@ use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, 
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
 use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
+use vtium_config_widgets::tab::Acted;
 
 use crate::list::{self, Item};
 use crate::{Effects, NODE_GROUPS, Open, Panes, detail, words};
@@ -37,24 +42,25 @@ const FAR: isize = isize::MAX / 2;
 /// the question hands back to the tab with the item it asked about.
 pub const YES: &str = "y.question";
 
-/// Acts on `action` and returns the commands it makes.
-pub fn update(tab: &mut Effects, shared: &Shared, action: Action) -> Vec<Command> {
+/// Acts on `action` and returns the commands it makes, and whether it
+/// acted on the highlighted line of the list.
+pub fn update(tab: &mut Effects, shared: &Shared, action: Action) -> Acted<Command> {
     match (action.row, &action.carries) {
         ("enter.typing.find", Carries::Item(at)) => {
             go_to(tab, *at);
-            return Vec::new();
+            return Acted::elsewhere(Vec::new());
         }
-        (YES, Carries::Item(at)) => return answered(shared, *at),
+        (YES, Carries::Item(at)) => return Acted::elsewhere(answered(shared, *at)),
         _ => {}
     }
     match &tab.open {
         Open::Detail { .. } => {
             detail_keys(tab, shared, &action);
-            Vec::new()
+            Acted::elsewhere(Vec::new())
         }
         Open::Groups(_) => {
             groups(tab, &action);
-            Vec::new()
+            Acted::elsewhere(Vec::new())
         }
         Open::Nothing => browse(tab, shared, &action),
     }
@@ -129,8 +135,10 @@ fn page(tab: &Effects) -> isize {
     isize::try_from(rows.max(1)).unwrap_or(1)
 }
 
-/// The keys of the list.
-fn browse(tab: &mut Effects, shared: &Shared, action: &Action) -> Vec<Command> {
+/// The keys and clicks of the list. Enter, Space and a click on the
+/// highlighted row act on the highlighted line; the moves and a first
+/// click act on none.
+fn browse(tab: &mut Effects, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
         return clicked(tab, shared, at);
     }
@@ -141,11 +149,14 @@ fn browse(tab: &mut Effects, shared: &Shared, action: &Action) -> Vec<Command> {
         "end" => step(tab, shared, FAR),
         "pgup" => step(tab, shared, -page(tab)),
         "pgdn" => step(tab, shared, page(tab)),
-        "enter" => enter(tab, shared),
-        "space" => return space(tab, shared),
+        "enter" => {
+            enter(tab, shared);
+            return Acted::on_line(Vec::new());
+        }
+        "space" => return Acted::on_line(space(tab, shared)),
         _ => {}
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Moves the highlight `by` rows: among the matches where a filter is
@@ -178,27 +189,27 @@ fn enter(tab: &mut Effects, shared: &Shared) {
 
 /// A click on the filter line or an item: the first highlights it, and a
 /// click on what is highlighted acts as Enter does.
-fn clicked(tab: &mut Effects, shared: &Shared, at: Position) -> Vec<Command> {
+fn clicked(tab: &mut Effects, shared: &Shared, at: Position) -> Acted<Command> {
     let places = tab.places(shared);
     if places.filter.contains(at) {
         if tab.highlight.is_none() {
             enter(tab, shared);
-        } else {
-            tab.highlight = None;
+            return Acted::on_line(Vec::new());
         }
-        return Vec::new();
+        tab.highlight = None;
+        return Acted::elsewhere(Vec::new());
     }
     if let Some(&(_, item)) = places.items.iter().find(|(r, _)| r.contains(at)) {
         if tab.highlight == Some(item) {
             enter(tab, shared);
-            return Vec::new();
+            return Acted::on_line(Vec::new());
         }
         tab.highlight = Some(item);
         if let Some(filter) = tab.filter.as_mut() {
             filter.highlight(item);
         }
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Find's Enter on an item, by its place in the list of every group: the

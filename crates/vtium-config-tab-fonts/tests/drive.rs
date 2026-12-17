@@ -916,3 +916,40 @@ fn a_change_to_a_font_no_look_uses_shows_on_its_row() {
         "{row:?}"
     );
 }
+
+/// A first click on a font's row only highlights it, and the tab says it
+/// acted on no line; a click on the highlighted row opens it, as Enter
+/// does, and the tab says it acted on the line, so the shell closes a
+/// kept search's filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_click_acts_on_the_line_only_where_the_line_is_highlighted() {
+    use vtium_config_widgets::input::{Button, Key as Input, Mouse};
+    let click_acts = |tab: &mut Fonts, shared: &Shared, x: u16, y: u16| {
+        let mouse = Mouse {
+            button: Button::Press(0),
+            col: usize::from(x),
+            row: usize::from(y),
+        };
+        tab.act(shared, Action::key("click-row.view", Input::Mouse(mouse)))
+            .on_line
+    };
+    let shared = map();
+    let mut tab = Fonts::new(true);
+    go_to(&mut tab, &shared, "ter-u16n.otb");
+    act(&mut tab, &shared, "home.view");
+    screen(&tab, &shared, 100, 30, true);
+    let places = tab.places(&shared);
+    let Some(&(rect, _)) = places
+        .rows
+        .iter()
+        .find(|(_, s)| *s == Sel::Item(Item::File(1)))
+    else {
+        panic!("no row of ter-u16n.otb in {places:?}");
+    };
+    assert!(!click_acts(&mut tab, &shared, rect.x + 4, rect.y));
+    assert!(click_acts(&mut tab, &shared, rect.x + 4, rect.y));
+    assert_eq!(tab.node(), "fonts.font");
+}

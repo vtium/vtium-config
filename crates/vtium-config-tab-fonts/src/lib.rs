@@ -104,7 +104,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Choices, FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, Choices, FindItem, Group, Reading, Searchable, Tab};
 
 use layout::Panes;
 use list::{ListPane, Opened, Sel};
@@ -625,6 +625,10 @@ impl Tab<Shared, Action, Command> for Fonts {
     }
 
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        act::update(self, shared, action).commands
+    }
+
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
         act::update(self, shared, action)
     }
 
@@ -798,33 +802,53 @@ impl Tab<Shared, Action, Command> for Fonts {
         Some(self)
     }
 
-    /// The closed nodes over the first font whose family or file's name
-    /// is `name`, outermost first: the classes and the family that a step
-    /// opens on its way to the font. A font in no closed node, or no font
-    /// of that name, has none.
-    fn closed_over(&self, shared: &Shared, name: &str) -> Vec<String> {
+    /// The nodes over each font whose family or file's name is `name`,
+    /// outermost first, where a closed node holds one: the bitmap or
+    /// outline node, the class, and for a font named by its file, the
+    /// family. A family's own row names it, so a font named by its family
+    /// is reached on that row, and its family stays as it is. Fonts in the
+    /// same nodes count once, such as a family's styles. A font listed
+    /// under Active fonts counts at its place in the tree above the
+    /// divider alone.
+    fn closed_over(&self, shared: &Shared, name: &str) -> Vec<Vec<Group>> {
         let known = self.known(shared);
-        let Some(at) = known
-            .fields
-            .iter()
-            .position(|[family, file]| family == name || file == name)
-        else {
-            return Vec::new();
-        };
-        let Some(&e) = known.tree.leaf_of.get(at) else {
-            return Vec::new();
-        };
         let opened = self.opened();
-        let mut over: Vec<String> = known
-            .tree
-            .over(&known.layout, e)
-            .into_iter()
-            .filter_map(|p| known.node(p))
-            .filter(|n| !opened.open(n))
-            .map(|n| n.name.clone())
-            .collect();
-        over.reverse();
-        over
+        let mut lines: Vec<Vec<Group>> = Vec::new();
+        for (at, [family, file]) in known.fields.iter().enumerate() {
+            let Some(&leaf) = known.tree.leaf_of.get(at) else {
+                continue;
+            };
+            let line = if family == name {
+                known
+                    .entry(leaf)
+                    .and_then(tree::Entry::parent)
+                    .filter(|&p| known.node(p).is_some_and(|n| n.level == Level::Family))
+                    .unwrap_or(leaf)
+            } else if file == name {
+                leaf
+            } else {
+                continue;
+            };
+            let over: Vec<Group> = known
+                .tree
+                .over(&known.layout, line)
+                .into_iter()
+                .rev()
+                .filter_map(|p| known.node(p))
+                .map(|n| Group {
+                    name: n.name.clone(),
+                    closed: !opened.open(n),
+                })
+                .collect();
+            if !lines.contains(&over) {
+                lines.push(over);
+            }
+        }
+        if lines.iter().flatten().any(|g| g.closed) {
+            lines
+        } else {
+            Vec::new()
+        }
     }
 }
 

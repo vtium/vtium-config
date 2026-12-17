@@ -31,7 +31,7 @@ use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::port::{Port, Wake};
 use vtium_config_widgets::input;
 use vtium_config_widgets::keys::{Button, Code, Key, Mouse};
-use vtium_config_widgets::tab::{MenuItem, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, MenuItem, Searchable, Tab};
 
 /// Every action a stand-in tab was handed, in order.
 pub type Log = Rc<RefCell<Vec<Action>>>;
@@ -84,6 +84,8 @@ pub struct Fonts {
     pub log: Log,
     highlight: usize,
     marks: usize,
+    /// Where the tab was last drawn, for a click on a row.
+    seen: std::cell::Cell<Rect>,
 }
 
 /// The fonts the stand-in Fonts tab lists: each family and its file.
@@ -108,6 +110,7 @@ impl Tab<Shared, Action, Command> for Fonts {
     }
 
     fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
+        self.seen.set(area);
         let buf = frame.buffer_mut();
         for (i, (family, file)) in FONTS.iter().enumerate() {
             let Some(y) = area.y.checked_add(u16::try_from(i).expect("a row")) else {
@@ -152,6 +155,32 @@ impl Tab<Shared, Action, Command> for Fonts {
                 )))]
             }
             _ => Vec::new(),
+        }
+    }
+
+    /// Enter, Space and `n` act on the highlighted font, and so does a
+    /// click on its row; every other key acts on no line, and a click on
+    /// another font's row highlights it.
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
+        let on_line = match &action.carries {
+            Carries::Key(input::Key::Mouse(m)) => {
+                let row = m.row.checked_sub(usize::from(self.seen.get().y));
+                let lit = row == Some(self.highlight);
+                if let Some(row) = row.filter(|&r| r < FONTS.len()) {
+                    self.highlight = row;
+                }
+                lit
+            }
+            _ => matches!(
+                action.row,
+                "enter.view.fonts" | "space.view.fonts" | "n.view.fonts"
+            ),
+        };
+        let commands = self.update(shared, action);
+        if on_line {
+            Acted::on_line(commands)
+        } else {
+            Acted::elsewhere(commands)
         }
     }
 
@@ -258,6 +287,7 @@ pub fn app_on(shared: Shared, (cols, rows): (u16, u16), color: bool) -> (App, Lo
         Box::new(Fonts {
             log: Rc::clone(&fonts_log),
             highlight: 0,
+            seen: std::cell::Cell::new(Rect::default()),
             marks: 0,
         }),
         Box::new(Looks {

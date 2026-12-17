@@ -99,19 +99,43 @@ fn offers_space(tab: &Fonts, shared: &Shared) -> bool {
 }
 
 /// A step that reaches a font by its name opens the closed nodes over it
-/// on its way: the tab names them outermost first, and none once they are
-/// open or for a name no font has.
+/// on its way: the tab names every node over it, outermost first, with
+/// whether each is closed. A family's styles count once, a family's own
+/// row names it, a file's name lies inside its family, and a font in no
+/// closed node or a name no font has gives none.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13.
 #[test]
-fn closed_over_names_the_closed_nodes_over_a_font_outermost_first() {
+fn closed_over_names_the_nodes_over_a_font_outermost_first() {
+    use vtium_config_core::found::families::Kind;
+    use vtium_config_core::found::words::{BUILT_IN, MONOSPACE};
+    use vtium_config_widgets::tab::Group;
+    let group = |name: &str, closed: bool| Group {
+        name: name.to_owned(),
+        closed,
+    };
     let shared = families();
     let mut tab = Fonts::new(true);
     screen(&tab, &shared, 100, 30, true);
+    let bitmap = group(Kind::Bitmap.name(), false);
+    let outline = group(Kind::Outline.name(), false);
     assert_eq!(
         tab.closed_over(&shared, "vtium-builtin"),
-        [vtium_config_core::found::words::BUILT_IN]
+        [vec![bitmap, group(BUILT_IN, true)]]
+    );
+    assert_eq!(
+        tab.closed_over(&shared, "Liberation Mono"),
+        [vec![outline.clone(), group(MONOSPACE, true)]],
+        "the family's four styles count once"
+    );
+    assert_eq!(
+        tab.closed_over(&shared, "LiberationMono-Bold.ttf"),
+        [vec![
+            outline,
+            group(MONOSPACE, true),
+            group("Liberation Mono", true)
+        ]]
     );
     assert!(tab.closed_over(&shared, "no-such-font").is_empty());
     go_to(&mut tab, &shared, "vtium-builtin");
@@ -528,4 +552,28 @@ fn the_large_machine_opens_filters_and_changes_its_tree_without_laying_it_out_ag
     screen(&tab, &shared, 100, 30, true);
     assert_eq!(states::builds(), builds + 1);
     assert_eq!(tree::layouts(), layouts);
+}
+
+/// Space and Enter act on the highlighted font, and the tab says so, so
+/// the shell closes a kept search's filter; a move, `p`'s picture and a
+/// letter the tab leaves alone act on no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn space_and_enter_act_on_the_highlighted_line_and_p_and_other_keys_do_not() {
+    let shared = families();
+    for (row, on_line) in [
+        ("space.view.fonts", true),
+        ("enter.view.fonts", true),
+        ("p.view.fonts", false),
+        ("n.view.fonts", false),
+        ("down.view", false),
+    ] {
+        let mut tab = Fonts::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        go_to(&mut tab, &shared, "LiberationMono-Regular.ttf");
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
 }

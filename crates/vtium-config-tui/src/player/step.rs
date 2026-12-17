@@ -6,8 +6,13 @@
 //! ([`super::label`]) and becomes the keys that reach it. A label the
 //! screen does not show anywhere is reached as a person reaches it. Where
 //! the open tab says that the line lies inside closed groups
-//! (`Tab::closed_over`), each group is clicked and opened with Right,
-//! outermost first, and the label is looked for again. Otherwise it is
+//! (`Tab::closed_over`), the highlight goes to the outermost group over
+//! the line, then moves down from each group to the next one under it,
+//! and Right opens each closed one on its way, until the highlight moves
+//! down onto the line. So a group is looked for only under its own
+//! parent, and a group's name that another group shares cannot mislead
+//! the step. Where the tab names two such lines in different groups, the
+//! step cannot tell which one it names, and fails. Otherwise the label is
 //! brought into sight, where the viewer has a highlighted line or a
 //! highlighted box: PgDn moves the highlight a page at a time through
 //! the list, and once the list ends, PgUp moves it back to the list's
@@ -58,6 +63,7 @@
 use vtium_config_macro::{Character, Expectation, Key as MacroKey, KeyPress, KeyStep, Step};
 use vtium_config_widgets::keys::Event as Input;
 use vtium_config_widgets::menu::Pick;
+use vtium_config_widgets::tab::Group;
 
 use super::label::{self, Among, Choice, Found, Listed, Place, Screen, begins};
 use super::words;
@@ -93,13 +99,17 @@ pub(super) enum Work {
     /// Presses Backspace until a press changes nothing on the screen.
     Erase(Erase),
     /// Looks for a label again once the work before it has run, such as
-    /// a line once the groups that held it are open.
+    /// the outermost group over a line inside closed groups.
     Again(Again),
+    /// Moves the highlight down from a group until it is on a line under
+    /// it that begins with a label.
+    Below(Below),
 }
 
 /// A step that looks for its label again when its turn comes, without
 /// opening groups on its way: the label, and what follows once it is
-/// found.
+/// found. The outermost group over a line inside closed groups is
+/// reached so.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Again {
     label: String,
@@ -278,12 +288,17 @@ fn chosen(found: &Found, label: &str) -> Begun {
 }
 
 /// The work that reaches a label the screen does not show. Where
-/// `groups` allows it and the open tab names closed groups that hold the
-/// label's line, each group is clicked and opened with Right, outermost
-/// first, and the step then looks for the label again with no group
-/// left to open. Otherwise the label is scrolled into sight ([`scroll`]).
+/// `groups` allows it, the open tab's own list or its kept filter is in
+/// front, and the tab names the groups over a line that the label names,
+/// a closed one among them, the step reaches the line through them
+/// ([`through`]). Where the tab names two such lines, in different
+/// groups, the step cannot tell which one the label names, and fails.
+/// Otherwise the label is scrolled into sight ([`scroll`]), so a menu, a
+/// sheet or a level open over the list keeps the keys that reach it.
 fn beyond(app: &App, screen: &Screen, label: &str, after: After, groups: bool) -> Begun {
-    let closed = if groups && app.nav().menu().is_none() {
+    let node = app.node();
+    let list = levels::kind(node) == Kind::View || node == "any.filter";
+    let mut lines = if groups && list {
         app.tabs()
             .get(app.nav().tab())
             .map(|t| t.closed_over(app.shared(), label))
@@ -291,23 +306,98 @@ fn beyond(app: &App, screen: &Screen, label: &str, after: After, groups: bool) -
     } else {
         Vec::new()
     };
-    if closed.is_empty() {
-        return scroll(app, screen, label, after);
+    match lines.len() {
+        0 => scroll(app, screen, label, after),
+        1 => Ok(through(lines.remove(0), label, after)),
+        _ => {
+            let at: Vec<String> = lines
+                .iter()
+                .take(2)
+                .map(|over| {
+                    let names: Vec<&str> = over.iter().map(|g| g.name.as_str()).collect();
+                    words::in_groups(&names)
+                })
+                .collect();
+            Err(words::twice(words::LIST, label, &at))
+        }
     }
-    let right = KeyPress::plain(MacroKey::Right);
+}
+
+/// The work that reaches the line `label` names through the groups `over`
+/// it, outermost first: the highlight goes to the outermost group, which
+/// the list shows at its first level, moves down from each group to the
+/// next one under it, and last moves down to the line. Right opens each
+/// closed group on the way, and leaves the highlight on it.
+fn through(over: Vec<Group>, label: &str, after: After) -> Vec<Work> {
     let mut work = Vec::new();
-    for group in closed {
-        work.push(Work::Again(Again {
-            label: group,
-            after: After::Click,
-        }));
-        work.push(Work::Key(right));
+    for (n, group) in over.into_iter().enumerate() {
+        let closed = group.closed;
+        work.push(if n == 0 {
+            Work::Again(Again {
+                label: group.name,
+                after: After::Click,
+            })
+        } else {
+            Work::Below(Below::new(group.name, None))
+        });
+        if closed {
+            work.push(Work::Key(KeyPress::plain(MacroKey::Right)));
+        }
     }
-    work.push(Work::Again(Again {
-        label: label.to_owned(),
-        after,
-    }));
-    Ok(work)
+    work.push(Work::Below(Below::new(label.to_owned(), Some(after))));
+    work
+}
+
+/// A line under the highlighted group on its way to the highlight: Down
+/// moves the highlight a line at a time, as a person moves down into what
+/// a group holds, until the highlighted line begins with the label. The
+/// first Down leaves the group's own line, so a group whose name begins
+/// with the label is never taken for the line. A highlight that stops
+/// moving before it gets there fails the step.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Below {
+    label: String,
+    /// What follows once the line is reached: `None` for a group on the
+    /// way to a line.
+    after: Option<After>,
+    pressed: usize,
+    /// Where the highlight was before the last key, to see that it moved.
+    last: Option<String>,
+}
+
+impl Below {
+    fn new(label: String, after: Option<After>) -> Below {
+        Below {
+            label,
+            after,
+            pressed: 0,
+            last: None,
+        }
+    }
+
+    /// The next Down toward the line, or the work that follows once the
+    /// highlight is on it.
+    pub(super) fn next(&mut self, app: &App) -> Result<Turn, String> {
+        let screen = Screen::of(app);
+        let Some(at) = screen.highlight() else {
+            return Err(words::no_line_highlighted(&self.label));
+        };
+        let text = screen.viewer_line(at);
+        if self.pressed > 0 && begins(&text, &self.label) {
+            return Ok(match &self.after {
+                None | Some(After::Click) => Turn::Done,
+                Some(After::Choose) => Turn::Then(vec![enter()]),
+                Some(After::Set { value }) => Turn::Then(vec![picking(value, &self.label)]),
+            });
+        }
+        let here = format!("{at}:{text}");
+        if self.last.as_ref() == Some(&here) || self.pressed >= SEEK_MAX {
+            return Err(words::stops_before(&self.label));
+        }
+        self.last = Some(here);
+        self.pressed = self.pressed.saturating_add(1);
+        Ok(Turn::Press(KeyPress::plain(MacroKey::Down)))
+    }
 }
 
 /// The work that looks for a label that the screen does not show: where
@@ -368,14 +458,20 @@ fn line_of(screen: &Screen, field: &str) -> Result<Option<Found>, String> {
 /// with `field`, and then picks `value` among its choices.
 fn set(found: &Found, value: &str, field: &str) -> Begun {
     let mut work = reach(found, field)?;
-    work.push(Work::Choose(Choosing {
+    work.push(picking(value, field));
+    Ok(work)
+}
+
+/// The work that picks `value` among the choices of the highlighted line,
+/// which begins with `field`.
+fn picking(value: &str, field: &str) -> Work {
+    Work::Choose(Choosing {
         value: value.to_owned(),
         field: Some(field.to_owned()),
         stage: Stage::Field,
         pressed: 0,
         last: None,
-    }));
-    Ok(work)
+    })
 }
 
 /// The work of `Erase`. A search row's entry is part of the TUI's state,

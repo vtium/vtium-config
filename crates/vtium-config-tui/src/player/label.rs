@@ -1164,7 +1164,11 @@ pub(super) fn one(mut hits: Vec<Found>, label: &str, place: &str) -> Result<Opti
         0 => Ok(None),
         1 => Ok(hits.pop()),
         _ => {
-            let at: Vec<(u16, u16)> = hits.iter().take(2).map(|f| (f.cell.1, f.cell.0)).collect();
+            let at: Vec<String> = hits
+                .iter()
+                .take(2)
+                .map(|f| words::cell(f.cell.1, f.cell.0))
+                .collect();
             Err(words::twice(place, label, &at))
         }
     }
