@@ -368,9 +368,7 @@ impl Tab<Shared, Action, Command> for Looks {
         match highlighted {
             Some(Item::FontSet(_)) => {}
             Some(Item::Look(_)) => {
-                rows.retain(|r| {
-                    r.id == forms::set_name::COPY || !forms::set_name::ROWS.contains(&r.id)
-                });
+                rows.retain(|r| r.id != forms::set_name::EDIT);
             }
             _ => rows.retain(|r| !forms::set_name::ROWS.contains(&r.id)),
         }
