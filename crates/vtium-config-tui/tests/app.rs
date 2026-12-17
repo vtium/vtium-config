@@ -290,7 +290,8 @@ fn enter_layer_menu_history_opens_the_sheet_of_the_version_chosen() {
         let screen = text(&app);
         // the first entry names the newest snapshot, with its time on the
         // hour beside it, and none is greyed
-        assert!(screen.contains("│ The newest snapshot  2026-"), "{screen}");
+        let newest = format!("│ {}  2026-", vtium_config_tui::history::words::NEWEST);
+        assert!(screen.contains(&newest), "{screen}");
         assert!(!screen.contains(":00 · not built"), "{screen}");
         press(&mut app, plain(Code::Enter));
         assert_eq!(app.node(), "any.history.version", "{}", machine.name());

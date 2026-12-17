@@ -93,11 +93,8 @@ pub fn saves_from(node: &str) -> bool {
     place && !own && !node.starts_with("any.save") && !TAKES_EVERY_KEY.contains(&node)
 }
 
-/// The row whose action opens History: Ctrl+R on a tab, and on every
-/// place [`history_from`] names.
-pub const HISTORY: &str = "ctrl-r.view";
-
-/// Whether Ctrl+R on the node `node` opens History through [`HISTORY`]:
+/// Whether Ctrl+R on the node `node` opens History, the row
+/// `ctrl-r.view` of ADR-1403's key table:
 /// every tab, level and sheet where Ctrl+S opens Save's review, and the
 /// places with a row of their own for Ctrl+S too, since none has a row
 /// for Ctrl+R. A question, a menu, a value being typed, the screen below

@@ -1202,9 +1202,9 @@ mod tests {
 
     #[test]
     fn a_step_names_a_menu_item_with_its_first_letter_in_either_case() {
-        assert!(same("The newest snapshot", "the newest snapshot"));
+        assert!(same("The first item", "the first item"));
         assert!(same("History", "History"));
-        assert!(!same("The newest snapshot", "the Newest snapshot"));
+        assert!(!same("The first item", "the First item"));
         assert!(!same("History", "Histor"));
         assert!(!same("", "a"));
     }

@@ -111,7 +111,7 @@ fn closed_over_names_the_closed_nodes_over_a_font_outermost_first() {
     screen(&tab, &shared, 100, 30, true);
     assert_eq!(
         tab.closed_over(&shared, "vtium-builtin"),
-        ["Built into vtium"]
+        [vtium_config_core::found::words::BUILT_IN]
     );
     assert!(tab.closed_over(&shared, "no-such-font").is_empty());
     go_to(&mut tab, &shared, "vtium-builtin");
