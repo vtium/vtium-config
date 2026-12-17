@@ -834,12 +834,17 @@ fn a_kept_look_s_reload_resets_the_console_s_colors() {
             document.installed(),
             document.content(),
         );
-        app.event(Event::Save(Came::Saved(Ok(Saved {
+        // a save with nothing more to say closes at once, and one that
+        // says more closes on Enter
+        let mut effects = app.event(Event::Save(Came::Saved(Ok(Saved {
             installed,
             said: String::new(),
             step: Step::Done(outcome),
         }))));
-        keys(&mut app, &["Enter"])
+        if app.node() == "any.save.done" {
+            effects.extend(keys(&mut app, &["Enter"]));
+        }
+        effects
     };
     let answered = |answer: Answer| Outcome {
         reloaded: [(1, Reload::Answered(answer))].into_iter().collect(),

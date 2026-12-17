@@ -513,6 +513,15 @@ pub fn trial_not_installed(vt: u16) -> String {
     )
 }
 
+/// Why `apply` installed nothing after k kept the trial on VT `vt`: the
+/// file at `path` changed while the trial ran, so the vtium there went
+/// back, and nothing was written over that change.
+pub fn changed_during_trial(path: impl Display, vt: u16) -> String {
+    format!(
+        "{path} {CHANGED}, during the live trial on VT {vt}. vtium restored the previous configuration on VT {vt}, and vtium-config wrote nothing."
+    )
+}
+
 /// What `apply` says when a file it removes after k kept the trial on VT
 /// `vt` could not be removed, once the new vtium.conf and batch file were
 /// written: the trial stays kept, since `/etc/vtium` holds the new

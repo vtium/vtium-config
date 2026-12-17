@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › DP-8
 
@@ -22,4 +22,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find     [q] Quit
+ [Esc] Back, keep changes  [Enter] Label  [Ctrl+S] Save  [.] More      [q] Quit

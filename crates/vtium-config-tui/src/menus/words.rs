@@ -17,9 +17,6 @@ pub const NOTHING_TO_UNDO: &str = "nothing to undo";
 /// The reason beside Redo with nothing to redo.
 pub const NOTHING_TO_REDO: &str = "nothing to redo";
 
-/// The reason beside Save… with nothing changed since the last save.
-pub const NOTHING_TO_SAVE: &str = "nothing to save";
-
 /// File › Show changes.
 pub const SHOW_CHANGES: &str = "Show changes";
 

@@ -921,6 +921,9 @@ const DPI: f64 = 96.0;
 ///   vtium.conf names.
 /// - A restart reads the installed vtium.conf again through
 ///   vtium-settings' own reading of a head's keys.
+/// - A reload, and the trial of a Save's candidate, set the switches of
+///   font and window operations from the file at once, as the key table
+///   says of `allow-font-ops` and `allow-window-ops`.
 ///
 /// The display is the case's terminal in the cell of the font the
 /// console starts with, so the console's grid at start is the
@@ -1015,21 +1018,42 @@ impl Console {
         self.grid = self.fits();
     }
 
-    /// Reads the installed vtium.conf for the head: its font, size,
-    /// palette and the switches of font and window operations.
-    fn configure(&mut self) {
-        let text = std::fs::read_to_string(self.etc.join("vtium.conf")).unwrap_or_default();
-        let value = |key: &str| head_value(&text, &self.head, key);
+    /// vtium reloads the vtium.conf whose text is `text`: the installed
+    /// file at a reload, or a Save's candidate while its trial runs. The
+    /// key table applies `allow-font-ops` and `allow-window-ops` at a
+    /// reload, so the console takes or refuses the requests as `text`
+    /// says from now on. The font, its size and the palette stay as they
+    /// are until a restart or a program's own request.
+    ///
+    /// References:
+    /// - ADR-1406 D3: a key whose class applies at once reaches every
+    ///   console at a reload.
+    pub fn reload(&mut self, text: &str) {
+        self.log.push("reload".to_owned());
+        self.switches(text);
+    }
+
+    /// Sets the switches of font and window operations as the head reads
+    /// them in the vtium.conf whose text is `text`.
+    fn switches(&mut self, text: &str) {
         // a switch is on as its name alone and off as `no-NAME`: the
         // head's section, else its look's, else the top level's line
         let on = |key: &str, default: bool| {
-            section_value(&text, &self.head, key)
+            section_value(text, &self.head, key)
                 .map(|v| !matches!(v.as_str(), "false" | "off" | "no" | "0"))
-                .or_else(|| vtium_settings::switch(&text, key))
+                .or_else(|| vtium_settings::switch(text, key))
                 .unwrap_or(default)
         };
         self.term.set_font_ops(on("allow-font-ops", true));
         self.term.set_window_ops(on("allow-window-ops", false));
+    }
+
+    /// Reads the installed vtium.conf for the head: its font, size,
+    /// palette and the switches of font and window operations.
+    fn configure(&mut self) {
+        let text = std::fs::read_to_string(self.etc.join("vtium.conf")).unwrap_or_default();
+        self.switches(&text);
+        let value = |key: &str| head_value(&text, &self.head, key);
         self.palette = value("palette").unwrap_or_else(|| "legacy".to_owned());
         self.colors = self.term.palette().clone();
         let font = value("font-name").unwrap_or_else(|| BUILT_IN_FONT.to_owned());

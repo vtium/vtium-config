@@ -21,7 +21,7 @@ use std::path::PathBuf;
 
 use vtium_settings::control::Answer;
 
-use crate::drafts::{Over, Session};
+use crate::drafts::{Over, Session, Unchanged};
 
 use super::trial::PREVIEW_LINE;
 use super::words;
@@ -105,7 +105,14 @@ impl Previewed {
 fn plan(session: &Session<'_>, name: &str, text: &str) -> Result<crate::draft::Plan, String> {
     let mut sink = Vec::new();
     let ready = session
-        .prepare_over(name, text, Over::Overwrite, false, &mut sink)
+        .prepare_over(
+            name,
+            text,
+            Over::Overwrite,
+            Unchanged::Skip,
+            false,
+            &mut sink,
+        )
         .map_err(|f| f.text().to_owned())?;
     ready
         .map(|r| r.plan)

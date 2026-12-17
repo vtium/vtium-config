@@ -1,5 +1,5 @@
 == map machine, 100×30: flow.new-card (keys: Alt-O e Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › NEW ROUTE                                                                                   
                                                                                                     
@@ -28,9 +28,9 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find                                         [q] Quit 
+ [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                          [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B.......................................
+.B.......B.............B...B.......B....rrrXrrB........B............................................
 ....................................................................................................
 ........bbbbbbbbb...................................................................................
 ....................................................................................................
@@ -59,9 +59,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.........................bbbrrrrrr
 == map machine, 80×25: flow.new-card (keys: Alt-O e Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › NEW ROUTE                                                               
                                                                                 
@@ -75,8 +75,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Switch on Enter                off                                           
    Display All displays           connected                                     
                                                                                 
-   Press [Space] in PARTS to add a part or [Enter] here to remove the selected… 
-                                                                                
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected  
+   part.                                                                        
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set proof  →  look big  →  All displays                                 
    Effects: No filter, the built-in vtlook, which changes no color.             
@@ -85,9 +85,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find                     [q] Quit 
+ [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save      [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B....rrrXrrB........B........................
+.B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
 ........bbbbbbbbb...............................................................
 ................................................................................
@@ -111,7 +111,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.....bbbrrrrrr
 == large machine, 100×30: flow.new-card (keys: Alt-O e Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find                                         [q] Quit 
+ [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                          [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,9 +173,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.........................bbbrrrrrr
 == large machine, 80×25: flow.new-card (keys: Alt-O e Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › NEW ROUTE                                                               
                                                                                 
@@ -190,8 +190,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    Display DP-1                   not connected                                 
    Display DP-2                   not connected                                 
                                                                                 
-   Press [Space] in PARTS to add a part or [Enter] here to remove the selected… 
-                                                                                
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected  
+   part.                                                                        
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                     
    Effects: No filter, the built-in vtlook, which changes no color.             
@@ -199,9 +199,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find                     [q] Quit 
+ [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save      [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B....rrrXrrB........B........................
+.B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
 ........bbbbbbbbb...............................................................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.....bbbrrrrrr

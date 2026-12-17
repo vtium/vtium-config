@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › NEW ROUTE                                                               
                                                                                 
@@ -11,8 +11,8 @@
    If its display is unplugged    keep the sessions                             
    Switch on Enter                off                                           
                                                                                 
-   Press [Space] in PARTS to add a part or [Enter] here to remove the selected… 
-                                                                                
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected  
+   part.                                                                        
  WHAT THIS DISPLAY GROUP DRAWS                                                  
    Font set from vtium.conf  →  default look  →  no display                     
    Effects: No filter, the built-in vtlook, which changes no color.             

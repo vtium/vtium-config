@@ -1,11 +1,11 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- S┌ Manage configurations ──────────────────────────────────────────────── × ┐
- ○│ spare          saved                                                     │
- ▾│ workstation_                                                             │
+  ┌ Manage configurations ──────────────────────────────────────────────── × ┐
+  │ spare          saved                                                     │
+  │ workstation_                                                             │
   │                                                                          │
   │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │
- ▾│                                                                          │
+  │                                                                          │
   └──────────────────────────────────────────────────────────────────────────┘
    ▸ Sans serif           1 font · 0 active       │ [Enter] lists the filters
    ▸ Symbols and glyphs   1 font · 0 active       │

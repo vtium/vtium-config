@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Input
 
@@ -22,4 +22,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [F1] Help  [Ctrl+F] Find                  [q] Quit
+ [Esc] Back  [Enter] Choose  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save   [q] Quit

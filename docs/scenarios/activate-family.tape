@@ -11,4 +11,4 @@ Space
 Ctrl+S
 Expect At any.save
 Ctrl+S
-Expect At any.save.done
+Expect At fonts

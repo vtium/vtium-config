@@ -1,12 +1,12 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐
- ○ not │ spare          saved                                                               │
- ▾ Bitm│ workstation    ● 1 not saved      open now                                         │
-   ▸ Op│                                                                                    │
-   ▸ Bu│ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │
- ▾ Outl│                                                                                    │
-   ▸ Mo└────────────────────────────────────────────────────────────────────────────────────┘
+       ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐
+       │ spare          saved                                                               │
+       │ workstation    ● 1 not saved      open now                                         │
+       │                                                                                    │
+       │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │
+       │                                                                                    │
+       └────────────────────────────────────────────────────────────────────────────────────┘
    ▸ Sans serif                   1 font · 0 active           │
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  named by a font set         │

@@ -1,7 +1,5 @@
-//! The words of Save's screens and lines: the review, the screen for a
-//! file changed on disk, settling the lines both sides changed, the
-//! question whether to restart vtium, and the screen that says what the
-//! save did.
+//! The words of Save's screens and lines: the review, the question
+//! whether to restart vtium, and the screen that says what the save did.
 //!
 //! References:
 //! - ADR-1514 D2: each text is a constant, or a function whose arguments
@@ -9,8 +7,6 @@
 //!   and where it shows.
 
 use std::path::Path;
-
-use vtium_config_core::ui::Shared;
 
 use super::shown;
 
@@ -23,19 +19,19 @@ pub fn title(target: &Path) -> String {
 /// Save on a loop with no machine to save on.
 pub const NO_MACHINE: &str = "vtium-config cannot save here: no machine to save on.";
 
-/// Ctrl+S with nothing changed since the last save.
-pub const NOTHING: &str = "Nothing to save.";
+/// The review's line under its count when nothing changed since the
+/// last save, which Save installs all the same.
+pub const SAME_AGAIN: &str = "Nothing changed. Save installs the same configuration again.";
 
-/// The review's line when the installed file changed and no change of
-/// the person's meets it.
-pub const TAKEN: &str = "Your changes now build on the new file on disk. None of your changes touches its changed lines.";
+/// The review's line on a changed key that vtium reads only when it
+/// starts, such as allow-window-ops.
+pub fn at_start(key: &str) -> String {
+    format!("{key} applies when vtium starts again.")
+}
 
 /// The step of the undo history in which Save writes the new spelling of
 /// vtium.conf's old section names and keys, as the message line names it.
 pub const RESPELLED: &str = "the new names of old sections and keys";
-
-/// The message after Revert on the screen for a file changed on disk.
-pub const REVERTED: &str = "Reverted to the file on disk. [Ctrl+Z] brings your changes back.";
 
 /// `n` changes, as the review's title row counts them.
 pub fn changes(n: usize) -> String {
@@ -52,6 +48,39 @@ pub fn saved(n: usize, target: &Path) -> String {
     let target = shown(target);
     let changes = changes(n);
     format!("Saved {target}: {changes}. History keeps the old file. [F1] More")
+}
+
+/// The message row's line when the installed `target` changed on disk
+/// after Save's review showed it, so Save installed nothing, and the
+/// review opens again against the file on disk.
+pub fn changed_on_disk(target: &Path) -> String {
+    let target = shown(target);
+    format!(
+        "Nothing saved: {target} changed after the review. The review now shows what Save installs over it."
+    )
+}
+
+/// The message row's line when a command changed the draft after Save's
+/// review showed it, so Save installed nothing, and the review opens again
+/// with the draft as the command left it.
+pub const DRAFT_CHANGED: &str = "Nothing saved: a command changed the draft after the review. The review now shows what Save installs.";
+
+/// The step of the undo history that brings in the draft as a command
+/// changed it while Save's review was open, as the message line names it.
+pub const DRAFT_READ: &str = "the draft as a command changed it";
+
+/// Why Save cannot open its review again: the draft `name` is gone.
+pub fn draft_gone(name: &str) -> String {
+    format!("Nothing saved: draft {name} is gone.")
+}
+
+/// The done line after a save of `n` changes to `target` that replaced
+/// no file, such as a save with nothing changed, which writes the same
+/// vtium.conf again. F1 opens everything the save printed.
+pub fn saved_same(n: usize, target: &Path) -> String {
+    let target = shown(target);
+    let changes = changes(n);
+    format!("Saved {target}: {changes}. [F1] More")
 }
 
 /// The done line after a save of `n` changes on a macro's scratch
@@ -80,14 +109,6 @@ pub fn saved_unrecorded(n: usize, target: &Path) -> String {
 pub fn not_saved(why: &str) -> String {
     let first = why.lines().next().unwrap_or_default().trim();
     format!("Nothing saved: {first} [F1] More")
-}
-
-/// Revert's question on the screen for a file changed on disk, which
-/// counts what is lost.
-pub fn revert_question(shared: &Shared) -> String {
-    let lost = vtium_config_core::versions::revert::lost(shared.document());
-    let lost = vtium_config_core::versions::words::lost(&lost);
-    format!("Read the file from disk again and drop your changes? {lost}")
 }
 
 /// The review's heading over the `n` problems the check refuses the
@@ -511,66 +532,6 @@ pub const DONE_OUTPUT: &str = "What the save printed:";
 
 /// Why a save that needs sudo's password could not ask for it.
 pub const NO_PASSWORD_TERMINAL: &str = "sudo needs your password. vtium-config has no terminal where sudo can ask for the password. Run vtium config install at a terminal, or as root.";
-
-/// The first line of the screen for a file changed on disk, over the
-/// installed file's own change.
-pub const CHANGED_ON_DISK: &str = "The file changed on disk since you opened it. Its change:";
-
-/// The screen for a file changed on disk, in place of the installed
-/// file's change, where the base's text is lost.
-pub const NO_BASE: &str = "vtium-config cannot show that change. vtium-config does not have the file that your changes started from.";
-
-/// The screen for a file changed on disk: whether the person's changes
-/// touch the lines the installed file's change touched, in `n` places.
-pub fn touch(n: usize) -> String {
-    match n {
-        0 => "Your changes do not touch those lines.".to_owned(),
-        1 => "Your edits conflict with changes on disk in 1 place.".to_owned(),
-        n => format!("Your edits conflict with changes on disk in {n} places."),
-    }
-}
-
-/// The heading over the person's change on the screen for a file
-/// changed on disk.
-pub const YOUR_CHANGE: &str = "Your change:";
-
-/// The choice `[u]` on the screen for a file changed on disk.
-pub const UPDATE_CHOICE: &str =
-    "[u] Update      bring the file's change into yours, then review again";
-
-/// The line in place of `[u]` where Update is greyed out, for the reason
-/// `why`.
-pub fn update_greyed(why: &str) -> String {
-    format!("Update is greyed out: {why}")
-}
-
-/// The choice `[o]` on the screen for a file changed on disk.
-pub const OVERWRITE_CHOICE: &str =
-    "[o] Overwrite   save yours; History keeps the file that they replace";
-
-/// The choice `[r]` on the screen for a file changed on disk.
-pub const REVERT_CHOICE: &str =
-    "[r] Revert      read the file from disk again and drop your changes";
-
-/// The first line of the screen that settles the lines both sides
-/// changed: in how many places, `n`, and how many of them are `settled`.
-pub fn both_changed(n: usize, settled: usize) -> String {
-    match n {
-        1 => format!("Both sides changed the same lines in 1 place: {settled} of 1 settled."),
-        n => format!("Both sides changed the same lines in {n} places: {settled} of {n} settled."),
-    }
-}
-
-/// Where one side's lines are empty on the screen that settles them.
-pub const NO_LINES: &str = "(no lines)";
-
-/// The keys of the screen that settles the lines both sides changed.
-pub const SETTLE_KEYS: &str =
-    "[m] keeps mine and [i] takes the installed lines, one place at a time.";
-
-/// When Save returns on the screen that settles the lines, and how to
-/// leave it.
-pub const SETTLE_SAVE: &str = "Save appears once every place is settled. [Esc] cancels the update.";
 
 /// The review's first line, after the count of changes, where the save
 /// changes no font set, no color scheme and nothing active.

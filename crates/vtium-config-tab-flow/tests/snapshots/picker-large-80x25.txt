@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                 
                                                                                 
@@ -6,9 +6,9 @@
    ○ All displays    every display, connected now or later                      
    OR CHOOSE BY                                                                 
    ○ This display    each display lists what matches it now                     
-   ○ Connector     ┌─────────────────────────────┐ such as HDMI-A-1             
-   ○ Hub port      │ ○ edid:AAA:0x0001:PANEL0001 │DisplayPort hub               
-   ○ Graphics card │     DP-1                    │ card                         
+                   ┌─────────────────────────────┐                              
+                   │ ○ edid:AAA:0x0001:PANEL0001 │                              
+                   │     DP-1                    │                              
                    │ ○ edid:AAA:0x0002:PANEL0002 │                              
                    │     DP-2                    │                              
                    │ ○ edid:AAA:0x0003:PANEL0003 │                              

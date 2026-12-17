@@ -15,12 +15,12 @@
    Images                        12  │   font-line-spacing      unset                   default     
    Running vtium                  5  │ Box drawing and block characters                             
    ───────────────────────────────── │   glyph-source           unset                   default     
-   Changed settings               0  │   glyph-source-box     ┌───────────────────┐     default     
-                                     │   glyph-source-block   │ ● unset (default) │     default     
-                                     │   glyph-source-braille │ ○ font            │     default     
-                                     │   glyph-source-sextants│ ○ sprites         │     default     
-                                     │   glyph-source-octants │ ○ auto            │     default     
-                                     │   glyph-source-legacy  └───────────────────┘     default     
+                                                              ┌───────────────────┐                 
+                                                              │ ● unset (default) │                 
+                                                              │ ○ font            │                 
+                                                              │ ○ sprites         │                 
+                                                              │ ○ auto            │                 
+                                                              └───────────────────┘                 
                                      │ Missing characters                                           
                                      │   missing                box                     default     
                                      │ Blinking                                                     
@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
                           │                                                     
@@ -77,17 +77,17 @@
    Images             12  │   font-line-spacing      unset              default 
    Running vtium       5  │ Box drawing and block characters                    
    ────────────────────── │   glyph-source           unset              default 
-   Changed settings    0  │   glyph-source-box     ┌───────────────────┐default 
-                          │   glyph-source-block   │ ● unset (default) │default 
-                          │   glyph-source-braille │ ○ font            │default 
-                          │   glyph-source-sextants│ ○ sprites         │default 
-                          │   glyph-source-octants │ ○ auto            │default 
-                          │   glyph-source-legacy  └───────────────────┘default 
+                                                   ┌───────────────────┐        
+                                                   │ ● unset (default) │        
+                                                   │ ○ font            │        
+                                                   │ ○ sprites         │        
+                                                   │ ○ auto            │        
+                                                   └───────────────────┘        
   glyph-source: who draws the characters of six ranges, such as box drawing an… 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................
@@ -129,12 +129,12 @@
    Images                        12  │   font-line-spacing      unset                   default     
    Running vtium                  5  │ Box drawing and block characters                             
    ───────────────────────────────── │   glyph-source           unset                   default     
-   Changed settings               0  │   glyph-source-box     ┌───────────────────┐     default     
-                                     │   glyph-source-block   │ ● unset (default) │     default     
-                                     │   glyph-source-braille │ ○ font            │     default     
-                                     │   glyph-source-sextants│ ○ sprites         │     default     
-                                     │   glyph-source-octants │ ○ auto            │     default     
-                                     │   glyph-source-legacy  └───────────────────┘     default     
+                                                              ┌───────────────────┐                 
+                                                              │ ● unset (default) │                 
+                                                              │ ○ font            │                 
+                                                              │ ○ sprites         │                 
+                                                              │ ○ auto            │                 
+                                                              └───────────────────┘                 
                                      │ Missing characters                                           
                                      │   missing                box                     default     
                                      │ Blinking                                                     
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
                           │                                                     
@@ -191,17 +191,17 @@
    Images             12  │   font-line-spacing      unset              default 
    Running vtium       5  │ Box drawing and block characters                    
    ────────────────────── │   glyph-source           unset              default 
-   Changed settings    0  │   glyph-source-box     ┌───────────────────┐default 
-                          │   glyph-source-block   │ ● unset (default) │default 
-                          │   glyph-source-braille │ ○ font            │default 
-                          │   glyph-source-sextants│ ○ sprites         │default 
-                          │   glyph-source-octants │ ○ auto            │default 
-                          │   glyph-source-legacy  └───────────────────┘default 
+                                                   ┌───────────────────┐        
+                                                   │ ● unset (default) │        
+                                                   │ ○ font            │        
+                                                   │ ○ sprites         │        
+                                                   │ ○ auto            │        
+                                                   └───────────────────┘        
   glyph-source: who draws the characters of six ranges, such as box drawing an… 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................

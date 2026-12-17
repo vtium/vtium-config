@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 2 not saved
+────────────────────────────────────────────────────────────────────────────────
+┌ Save to etc/../etc/vtium/vtium.conf ────────────────────────────────────── × ┐
+│  2 changes · fonts unchanged                                                 │
+│                                                                              │
+│  @@ settings                                                                 │
+│      1  version = 1                                                          │
+│      2  font-name = vtium-builtin                                            │
+│      3 -font-size = 30                                                       │
+│  @@ [look plain]                                                             │
+│      3  [look plain]                                                         │
+│      4 -palette = legacy                                                     │
+│      4 +palette = vga                                                        │
+│                                                                              │
+│  No problems with saved configuration.                                       │
+│                                                                              │
+│  Console will not restart. vtium reads only the configuration in /etc/vtium. │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit 

@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I let programs resize the console's grid?
-intro A program resizes the console's grid by asking the console for a grid, which the console grants only while allow-window-ops is on. vtium reads allow-window-ops when it starts, so a console that started with it off keeps it off until vtium starts again, even after you save a change that turns it on.
+intro A program resizes the console's grid by asking the console for a grid, which the console grants only while allow-window-ops is on. Save turns allow-window-ops on at once, so the console grants the next request with no restart.
 see looks/use-a-whole-look-on-the-console
 
 Given
@@ -20,7 +20,6 @@ file etc/vtium.conf
     display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
-# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
 font fonts/mono.bdf 16x32
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
@@ -30,31 +29,24 @@ When
 2. Choose Fonts and text.
 3. Set allow-window-ops to on.
 note allow-window-ops lets programs resize the grid.
-4. Press Esc.
+4. Press Ctrl-S to save.
+Then
+at the review
+check screen shows "+allow-window-ops"
+check screen lacks "allow-window-ops applies when vtium starts again."
+
+When
 5. Press Ctrl-S to save.
-6. Press Ctrl-S to save.
-7. Press k on the console to keep the new configuration.
+6. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed has "allow-window-ops"
+check screen shows "vtium.conf: 1 change."
+check screen lacks "[Enter] Done"
 
 When
-8. Press Enter for done.
-
-9. Go to the Looks tab.
-10. Choose plain.
-11. Set Size to 24 pt.
-note The card says the cell the size gives. The console still runs with allow-window-ops off until vtium starts again, so its grid stays as it was.
+7. A program asks for a grid of 80x24.
+note The console grants the request, since allow-window-ops is on.
 Then
-at the size
-check console grid 100x40
-check screen shows "mono at 24 pt: 16×32 px character cells"
-
-When
-12. Press Esc.
-13. Press q to quit.
-
-14. Restart vtium.
-Then
-at the restart
-check console font mono
+at the program's grid
+check console grid 80x24

@@ -6,7 +6,7 @@ The scenario tests use the tool as a library. Tier 3 runs it as the program `use
 
 ## How a case reads
 
-A case is a text file of lines. A line that starts with `#` is a comment for whoever writes the case, and a blank line says nothing. A line indented by four spaces belongs to the `file`, `frit` or `draft` line above it. A tab anywhere fails the case, because the plan separates its fields with tabs.
+A case is a text file of lines. A line that starts with `#` is a comment for whoever writes the case, and a blank line says nothing. A line indented by four spaces belongs to the `file`, `frit` or `draft` line above it, or to the step `Edit vtium.conf in another editor.` above it. A tab anywhere fails the case, because the plan separates its fields with tabs.
 
 A case reads in three parts, in the structure of Gherkin's Given, When and Then, though the file is not Gherkin. Each part begins with a line that holds only its heading:
 
@@ -85,11 +85,17 @@ A step is a sentence that ends with a period. A label, a value or a text may sta
 | `Wait 5 seconds.` | `Sleep 5s` |
 | ``Run `vtium-config install`.`` | the command, which the session's shell runs as the person |
 | `Restart vtium.` | a restart of vtium, which then reads the installed files again |
+| `A program asks for a grid of 100x40.` | a program's request for a grid of that many columns and rows, XTWINOPS 8 (`CSI 8 ; 40 ; 100 t`), written on the console's terminal |
+| `Edit vtium.conf in another editor.` | the installed vtium.conf saved with the text of the indented lines below the step, as root saves it, while vtium-config holds what it shows |
 | `Play the macro refuse-builtin.` | the macro's own lines, each step of it that acts, in order |
 
 `Play the macro NAME.` plays a macro file by its name, so that a macro that a fix, a help page or a demonstration plays is tested as it stands. The name is the file's name without `.vtmacro`, in lowercase letters, digits and hyphens. It finds `NAME.vtmacro` in one of two folders: `crates/vtium-config-core/src/fixes/`, the fixes vtium-config offers for a problem, and `crates/vtium-config/tests/scenarios/macros/`, the scenario tests' macros. A name that neither folder holds, or that both hold, fails the case at the step's line. The player's own test macros, the macro format's fuzz seeds, the review book's chapters and the how-to guide's tapes test the player, the format or a page, and no case plays them. The plan writes the macro's steps as macro lines, as the macro format writes them, so tier 3's guest plays them from the plan and reads no macro file. A runner plays live from its first line, so the plan leaves out the macro's own `Set Live`. A fix whose text holds a placeholder, such as `{look}`, fails the plan: vtium-config fills a placeholder from the problem the fix answers, and no case plays such a fix yet. The macro format's one check is `Expect At`, and a played macro's `Expect At` lines reach the plan as the macro holds them, as points the player waits for.
 
-A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, `PgDn`, or a chord such as `Ctrl-C`. The macro format's own parser reads each key and label, so a step that a macro cannot play fails the plan with the case's line. A `Press` step with a label first checks that the screen offers the key with that label. The action bar shows a key in brackets and its label with a capital, as in `[Ctrl+S] Save`, so the plan writes the label that way. The runner judges the check, not the macro: it reads the latest screen the player wrote, and presses the key only when that screen's words, read with one space between each, hold the key and its label. Otherwise the step fails, naming the key and the label. Where vtium-config does not run yet, the runner starts it first, so a case may begin with `Press q to quit.` and the runner reads the screen vtium-config opened on. A macro line in a plan acts, and the plan writes no `Expect` step for a sentence of the case. A key the bar keeps behind `[.] More` is pressed with no label, as `Press u.`. A key `on the console` is pressed on the console's keyboard, which vtium reads itself, and the words after `to` say what it does for the person. It answers the trial of the new configuration that a Save or an Install started in the step before (ADR-1401 D12): that step goes on until the key ends the trial, so it has no checks of its own, and a case writes them after the key. A case keeps each Save and Install this way, as a person does, and a trial that no step answers goes back and installs nothing. `Choose`, `Choose … For` and `Erase` are the three macro steps that the player resolves from the TUI's state, and the plan writes them through the macro format's own step type. `Choose` presses a button or a menu item, or opens the line that begins with its label. A list of choices marked ● and ○ is reached through `Set FIELD to VALUE.`, since the marks begin its lines.
+A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, `PgDn`, or a chord such as `Ctrl-C`. The macro format's own parser reads each key and label, so a step that a macro cannot play fails the plan with the case's line. A `Press` step with a label first checks that the screen offers the key with that label. The action bar shows a key in brackets and its label with a capital, as in `[Ctrl+S] Save`, so the plan writes the label that way. The runner judges the check, not the macro: it reads the latest screen the player wrote, and presses the key only when that screen's words, read with one space between each, hold the key and its label. Otherwise the step fails, naming the key and the label. A macro line in a plan acts, and the plan writes no `Expect` step for a sentence of the case. A key the bar keeps behind `[.] More` is pressed with no label, as `Press u.`. A key `on the console` is pressed on the console's keyboard, which vtium reads itself, and the words after `to` say what it does for the person. It answers the trial of the new configuration that a Save or an Install started in the step before (ADR-1401 D12): that step goes on until the key ends the trial, so it has no checks of its own, and a case writes them after the key. A case keeps each Save and Install this way, as a person does, and a trial that no step answers goes back and installs nothing. `Choose`, `Choose … For` and `Erase` are the three macro steps that the player resolves from the TUI's state, and the plan writes them through the macro format's own step type. `Choose` presses a button or a menu item, or opens the line that begins with its label. A list of choices marked ● and ○ is reached through `Set FIELD to VALUE.`, since the marks begin its lines.
+
+### Where a case starts
+
+A task done at the shell starts at the shell. A case whose first step runs a command, restarts vtium, has a program ask for a grid or edits vtium.conf in another editor starts with no vtium-config open, just as a person types the command at the shell's prompt. A case whose first step is in the TUI, such as a `Go to`, a `Press` or a `Choose` step, starts with vtium-config open on its first screen. The runner opens vtium-config after the checks at the start and before the first step, so the first step's label check reads the screen vtium-config opened on. The plan records where the case starts, and both runners read that record, so neither runner decides it for itself. A later step in the TUI opens vtium-config again where it does not run, as a person starts it again after a command. A command comes only once vtium-config has left, so a case quits vtium-config before a step at the shell. A program's request for a grid and an edit in another editor need no quit: each happens beside vtium-config, which goes on running with what it shows.
 
 ### The checks
 
@@ -120,13 +126,14 @@ The tool judges the checks of the files, the ones that read `draft`, `installed`
 
 ## The plan
 
-`Plan::of` turns a case into its plan on a machine whose root lies where a `Root` says. The plan holds the machine's files at their full paths, the fonts written in BDF, the draft, and the devices. It holds the checks at the start and each step in order. A step holds its actions, the checks after it with the name of their point, and what a person should look for. A check after a step with no `at` line belongs to the point `after step N`.
+`Plan::of` turns a case into its plan on a machine whose root lies where a `Root` says. The plan holds the machine's files at their full paths, the fonts written in BDF, the draft, the devices, and where the case starts. It holds the checks at the start and each step in order. A step holds its actions, the checks after it with the name of their point, and what a person should look for. A check after a step with no `at` line belongs to the point `after step N`.
 
 `Plan::write` writes a plan into a folder of its own:
 
 - `plan.tsv`, one record a line, with its fields separated by tabs;
 - `machine/`, each of the machine's files at its full path under this folder, so `machine/etc/vtium/vtium.conf` is `/etc/vtium/vtium.conf`;
-- `draft`, the draft's text, when the case gives one.
+- `draft`, the draft's text, when the case gives one;
+- `edits/N`, the new text of the file that step N edits in another editor.
 
 The records of `plan.tsv` come in this order:
 
@@ -136,6 +143,7 @@ The records of `plan.tsv` come in this order:
 | `case`, `kind`, `title` | the case's name, its kind and its title |
 | `waits-for` | the defect the case waits for, when it waits for one |
 | `terminal`, `head` | the terminal's size as `COLSxROWS`, and the head |
+| `starts` | where the case starts: `tui` when its first step is in the TUI, so vtium-config opens before it, or `shell` |
 | `file` | a file of the machine, by its full path |
 | `device` | a device, in the words of the case's `device` line |
 | `draft` | `from-installed`, or `draft` for the text in the file `draft` |
@@ -143,6 +151,8 @@ The records of `plan.tsv` come in this order:
 | `step` | the step's number, the case's line and the sentence |
 | `offered` | the step's number, the key and the label that the screen must offer before the key is pressed, as the action bar shows them, such as `Ctrl+S` and `Save` |
 | `macro`, `command`, `restart` | the step's number, and the macro line or the command |
+| `grid` | the step's number, and the grid a program asks for as `COLSxROWS` |
+| `edit` | the step's number, and the full path of the file another editor saves, whose new text is the file `edits/N` beside `plan.tsv` |
 | `trial`, `console` | the step's number, and for `console` the key pressed on the console, as the case names it |
 | `look-for` | the step's number, and what a person should see |
 
@@ -181,6 +191,7 @@ References:
 - ADR-1205: a font is activated only from a root-owned folder on a filesystem that stays mounted.
 - ADR-1518 D2: an acceptance test case in three parts, its folder of its own, and no package that carries one.
 - ADR-1518 D3: the runner, not the macro, checks a `Press` step's label, and reads the screen vtium-config opened on before the first step; a step plays a macro by its name.
+- The UI spec's gaps, every screen row 7 (`docs/design-notes/vtium-config/ui-spec/gaps.md`): a task done at the shell starts at the shell.
 - ADR-1518 D2 and D4: a field read by its label from the fields file the player writes, the top row's count of the changes not saved, and a command's exit status.
 - ADR-1518 D2, "The whole screen": the screen against the case's state baseline, judged by the stand-in runner alone, with what changes from run to run masked.
 - ADR-1208 D11: a fix's placeholder, which the problem it answers fills.

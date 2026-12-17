@@ -111,6 +111,12 @@ fn top_row(top: &TopRow<'_>, w: u16) -> (String, FrameLayout) {
     (row.trim_end().to_owned(), frame)
 }
 
+/// The row makes room as the screen narrows, and at 80 columns still
+/// shows both counts, with the menus' ▾ and the ● gone.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 18: the top row keeps its
+///   counts.
 #[test]
 fn the_top_row_shortens_its_facts_as_the_screen_narrows() {
     let t = top(map_facts(), 3);
@@ -125,7 +131,7 @@ fn the_top_row_shortens_its_facts_as_the_screen_narrows() {
         ),
         (
             80,
-            " File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 3 problems",
+            " File  Actions │ Fonts Effects Looks Flow Settings Help 35 not saved, 3 problems",
         ),
         (
             60,
@@ -166,14 +172,14 @@ fn the_top_row_names_a_saved_document_a_scratch_copy_and_a_live_run() {
     };
     let cases = [
         (saved, 100, "padnoir · 3 problems"),
-        (saved, 80, "3 problems"),
+        (saved, 80, "padnoir · 3 problems"),
         (saved, 60, ""),
         (rehearsal, 100, "padnoir · scratch copy · 3 problems"),
         (scratch, 100, "scratch copy ● 1 not saved · 3 problems"),
         (scratch, 90, "scratch copy ● · 3 problems"),
         (scratch, 80, "scratch copy ●"),
         (live, 100, "LIVE ● 1 not saved · 3 problems"),
-        (live, 90, "LIVE ● · 3 problems"),
+        (live, 90, "LIVE 1 not saved, 3 problems"),
         (live, 80, "LIVE ● · 3 problems"),
         (live, 60, ""),
         (clean, 100, "padnoir"),
@@ -224,8 +230,14 @@ fn the_top_row_never_cuts_a_word_of_its_facts() {
     }
     for f in facts {
         let words = [
-            f.name, "●", "·", "LIVE", "scratch", "copy", "not", "saved", "problem", "problems",
+            f.name, "●", "·", "LIVE", "scratch", "copy", "not", "saved", "saved,", "problem",
+            "problems",
         ];
+        // a name shortened to its first characters and `…`
+        let short = |word: &str| {
+            word.strip_suffix('…')
+                .is_some_and(|start| start.chars().count() >= 3 && f.name.starts_with(start))
+        };
         for w in (60..=104).chain([120, 140]) {
             let (row, _) = top_row(&top(f, 0), w);
             // the facts stand after the tabs, which stay whole
@@ -238,7 +250,10 @@ fn the_top_row_never_cuts_a_word_of_its_facts() {
             );
             let facts = facts_of(&row);
             let cut = facts.split(' ').find(|word| {
-                !(word.is_empty() || words.contains(word) || word.parse::<usize>().is_ok())
+                !(word.is_empty()
+                    || words.contains(word)
+                    || short(word)
+                    || word.parse::<usize>().is_ok())
             });
             assert_eq!(cut, None, "at {w} columns, {f:?}: {row}");
         }
@@ -279,8 +294,10 @@ fn a_click_on_each_place_of_the_top_row_hits_what_is_drawn_there() {
                 .take(usize::from(r.width))
                 .collect()
         };
-        assert_eq!(text(p.menus[0]).trim(), "File ▾");
-        assert_eq!(text(p.menus[1]).trim(), "Actions ▾");
+        // at 80 columns the menus give up their ▾ for the counts
+        let mark = if w == 80 { "" } else { " ▾" };
+        assert_eq!(text(p.menus[0]).trim(), format!("File{mark}"));
+        assert_eq!(text(p.menus[1]).trim(), format!("Actions{mark}"));
         for (i, tab) in TABS.iter().enumerate() {
             let r = p.tabs[i];
             assert_eq!(text(r).trim(), tab.name, "at {w}");
@@ -711,8 +728,10 @@ fn the_frame_on_each_tab_at_both_sizes_with_both_fixtures() {
                 for tab in TABS {
                     assert!(first.contains(tab.name), "{what}: {first}");
                 }
+                // where the two counts need the room, the menus give up
+                // their ▾
                 assert!(
-                    first.contains("File ▾") && first.contains("Actions ▾"),
+                    first.contains("File") && first.contains("Actions"),
                     "{what}"
                 );
                 assert!(first.contains("problems"), "{what}: {first}");

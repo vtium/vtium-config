@@ -41,7 +41,7 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("30 plans"), "{}", text(&out));
+    assert!(text(&out).contains("32 plans"), "{}", text(&out));
     // a played macro reaches tier 3's guest as the plan's macro lines, so
     // the guest reads no macro file of its own
     let played = std::fs::read_to_string(
@@ -102,7 +102,7 @@ fn plan_writes_the_cases_it_names_on_the_root_it_is_given() {
     )
     .expect("a plan");
     assert!(
-        tsv.contains("\ncommand\t2\tvtium-config activate /srv/fonts/wide.bdf --dry-run\n"),
+        tsv.contains("\ncommand\t1\tvtium-config activate /srv/fonts/wide.bdf --dry-run\n"),
         "{tsv}"
     );
     assert!(

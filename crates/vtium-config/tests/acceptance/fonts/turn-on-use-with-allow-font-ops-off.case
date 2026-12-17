@@ -46,15 +46,14 @@ When
 4. Go to the Settings tab.
 5. Choose Fonts and text.
 6. Set allow-font-ops to on.
-7. Press Esc.
+7. Press Ctrl-S to save.
 8. Press Ctrl-S to save.
-9. Press Ctrl-S to save.
-10. Press k on the console to keep the new configuration.
+9. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed lacks "no-allow-font-ops"
 
 When
-11. Press q to quit.
-12. Restart vtium.
+10. Press q to quit.
+11. Restart vtium.
 note vtium now answers OSC 50. Start vtium-config again, and u uses a look on the console.

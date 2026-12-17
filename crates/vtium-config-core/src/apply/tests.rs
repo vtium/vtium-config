@@ -582,6 +582,7 @@ fn root_s_change_installs_through_a_draft_of_its_own_and_leaves_nothing_behind()
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
     };
     // a check that fails, the console's or the frit reader's, writes
     // nothing
@@ -1109,6 +1110,7 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
     };
     let vt = 63;
     let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
@@ -1248,6 +1250,7 @@ fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
     };
     let vt = 62;
     let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
@@ -1338,6 +1341,7 @@ fn an_installed_file_vtium_refuses_is_not_staged_for_the_trial() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
     };
     let vt = 61;
     for (mode, staged) in [(0o666, None), (0o644, Some(evil))] {
@@ -1513,6 +1517,7 @@ fn conf_plan(conf: &Path, old: &str, new: &str) -> Plan {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
     }
 }
 
@@ -1694,6 +1699,57 @@ fn the_vt_that_ran_a_kept_trial_reloads_once_it_is_installed() {
             installed.is_some(),
             "{said}"
         );
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}
+
+/// A file changed in another editor while the trial ran is never written
+/// over: once k keeps the trial, apply reads vtium.conf and the batch file
+/// again, and where either is no longer what it found before the trial,
+/// it sends `revert` in place of `installed`, writes nothing, and says
+/// that the file changed during the trial.
+#[test]
+fn a_file_changed_during_the_trial_is_not_written_over() {
+    let base = trusted_base("changed-in-trial");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let batch = targets.configdir.join("batch.conf");
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 55;
+    let batch_plan = Plan {
+        files: vec![crate::draft::FileEdit {
+            path: batch.clone(),
+            old: None,
+            new: String::new(),
+        }],
+        ..Plan::default()
+    };
+    for (plan, edited) in [
+        (conf_plan(&conf, "font-size=12\n", "font-size=13\n"), &conf),
+        (batch_plan, &batch),
+    ] {
+        std::fs::write(&conf, "font-size=12\n").unwrap();
+        let _ = std::fs::remove_file(&batch);
+        let hand = edited.clone();
+        let fake = keeping_console(&run, vt, None, move |_| {
+            // the edit in another editor, during the countdown
+            std::fs::write(&hand, "font-size=99\n").unwrap();
+        });
+        let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+        console_done(&run, vt);
+        let (heard, ()) = fake.join().unwrap();
+        assert_eq!(
+            got,
+            Err(words::changed_during_trial(edited.display(), vt)),
+            "{said}"
+        );
+        assert_eq!(heard.trial, ["trial", "revert"], "{said}");
+        assert_eq!(heard.later, Vec::<String>::new(), "{said}");
+        assert_eq!(std::fs::read_to_string(edited).unwrap(), "font-size=99\n");
+        assert!(said.lines().any(|l| l == "trial reverted 55"), "{said}");
+        let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
+        assert!(!folder.exists(), "{said}");
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
 }

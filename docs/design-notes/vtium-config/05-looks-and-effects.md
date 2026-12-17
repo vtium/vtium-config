@@ -338,16 +338,16 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
    Font set       cullet-mono
    Size           automatic, from vtium.conf
    Color scheme   legacy, from vtium.conf
-   vtlook        ┌───────────────────────────┐
-   Pointer theme │ ● legacy, from vtium.conf │tium.conf
-   Smallest cell │ ○ legacy                  │
- Save applies a n│ ○ vga                     │ce.
+                 ┌───────────────────────────┐
+                 │ ● legacy, from vtium.conf │
+                 │ ○ legacy                  │
+                 │ ○ vga                     │
                  │ ○ nord                    │
- Fonts by role   │ ○ solarized               │                     1 font not active · [A] Activate
-   Text          │ ○ solarized-black         │                   ● active
-   Text          │ ○ solarized-white         │6n.otb             ○ not active  [A] activates the f…
-   Text          │ ○ soft-black              │olorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text          │ ○ base16-dark             │                   ✗ missing  [Enter] Details
+                 │ ○ solarized               │
+                 │ ○ solarized-black         │
+                 │ ○ solarized-white         │
+                 │ ○ soft-black              │
+                 │ ○ base16-dark             │
                  │ ○ base16-light            │
                  │ ○ custom                  │
                  │ ○ paper                   │
@@ -359,7 +359,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  legacy, from vtium.conf`, row 13, `○ nord`.*
@@ -376,13 +376,13 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
    Size           automatic, from vtium.conf
    Color scheme   nord
    vtlook         No filter
-   Pointer theme ┌────────────────────────┐m vtium.conf
-   Smallest cell │ ● No filter            │
- Save applies a n│ ○ amber                │ once.
+                 ┌────────────────────────┐
+                 │ ● No filter            │
+                 │ ○ amber                │
                  │ ○ crt                  │
- Fonts by role   │ ○ green, does not read │                        1 font not active · [A] Activate
-   Text          │ ○ sepia                │                      ● active
-   Text          └────────────────────────┘-u16n.otb             ○ not active  [A] activates the f…
+                 │ ○ green, does not read │
+                 │ ○ sepia                │
+                 └────────────────────────┘
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] Details
 
@@ -396,7 +396,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
@@ -589,7 +589,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit
+ [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
@@ -628,7 +628,7 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit
+ [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*

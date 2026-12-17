@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  The file changed on disk since you opened it. Its change:                   │
+│  2 changes · fonts unchanged                                                 │
+│                                                                              │
 │  @@ settings                                                                 │
 │      1  font-size=12                                                         │
-│      2 +dpms-timeout=300                                                     │
-│      3  version = 1                                                          │
-│  Your changes do not touch those lines.                                      │
-│                                                                              │
-│  Your change:                                                                │
+│      2 -dpms-timeout=300                                                     │
+│      2  version = 1                                                          │
 │  @@ [look big]                                                               │
 │      3  [look big]                                                           │
 │      4  font-name = proof                                                    │
 │      5 +font-size = 11                                                       │
 │                                                                              │
-│    [u] Update      bring the file's change into yours, then review again     │
-│    [o] Overwrite   save yours; History keeps the file that they replace      │
-│    [r] Revert      read the file from disk again and drop your changes       │
+│  No problems with saved configuration.                                       │
+│                                                                              │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
+│  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [u] Update  [o] Overwrite  [r] Revert  [Esc] Cancel  [.] More         [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit

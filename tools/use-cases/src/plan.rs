@@ -1,6 +1,7 @@
 //! A case's plan: the machine's files written out in full, the steps as
 //! macro lines, checks that the screen offers a key with its label, shell
-//! commands and restarts of vtium, the checks at the step each follows,
+//! commands and restarts of vtium, a program's request for a grid, an
+//! edit of vtium.conf in another editor, the checks at the step each follows,
 //! and the points a person must look at. A macro line in a plan acts: the
 //! plan makes no check of the case a macro step, and the runner judges
 //! each check. A played macro's `Expect At` lines pass through as points
@@ -38,9 +39,48 @@ pub struct Plan {
     pub files: Vec<(String, String)>,
     pub draft: Draft,
     pub devices: Vec<Device>,
+    /// Where the case starts: at the shell, or in vtium-config.
+    pub starts: Start,
     /// The checks at the start, before the first step.
     pub start: Vec<PlanCheck>,
     pub steps: Vec<PlanStep>,
+}
+
+/// Where a case starts. A task done at the shell starts there, with no
+/// vtium-config open. A runner opens vtium-config before the first step
+/// only for a case whose first step is in the TUI, so the step plays on
+/// the screen vtium-config opened on. A later step in the TUI opens
+/// vtium-config where it does not run, as the person would start it
+/// again.
+///
+/// References:
+/// - ADR-1518 D3: the runner reads the screen vtium-config opened on
+///   before the first step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Start {
+    /// At the shell: the first step runs a command or restarts vtium.
+    Shell,
+    /// In vtium-config, open on its first screen: the first step presses
+    /// a key or plays a macro line.
+    Tui,
+}
+
+impl Start {
+    /// Where a case whose first step does `first` starts.
+    fn of(first: Option<&Action>) -> Start {
+        match first {
+            Some(Action::Offered { .. } | Action::Macro(_)) => Start::Tui,
+            _ => Start::Shell,
+        }
+    }
+
+    /// The word the plan writes for it: `shell` or `tui`.
+    pub fn word(self) -> &'static str {
+        match self {
+            Start::Shell => "shell",
+            Start::Tui => "tui",
+        }
+    }
 }
 
 /// One step of a plan.
@@ -80,6 +120,15 @@ pub enum Action {
     Command(String),
     /// A restart of vtium, which then reads the installed files again.
     Restart,
+    /// A program on the console asks for a grid of `cols` columns and
+    /// `rows` rows: it writes XTWINOPS 8, `CSI 8 ; ROWS ; COLS t`, on the
+    /// console's terminal, which vtium grants only while
+    /// `allow-window-ops` is on.
+    Grid { cols: u16, rows: u16 },
+    /// Another editor saves the file at `path`, the installed vtium.conf,
+    /// with `text`, while vtium-config holds what it shows. On a real
+    /// machine root owns the file, so the editor runs as root.
+    Edit { path: String, text: String },
     /// A wait until the console shows the trial of the new configuration
     /// that a Save or an Install in the step before started: vtium has
     /// drawn the trial's countdown, and the screen vtium-config drew says
@@ -264,6 +313,7 @@ impl Plan {
                 check: Check::Unchanged,
             });
         }
+        let starts = Start::of(steps.first().and_then(|s| s.actions.first()));
         Ok(Plan {
             case: name.clone(),
             kind: case.kind,
@@ -274,14 +324,16 @@ impl Plan {
             files,
             draft,
             devices: case.devices.clone(),
+            starts,
             start,
             steps,
         })
     }
 
     /// Writes the plan into the folder `dir`: `plan.tsv`, the machine's
-    /// files under `machine/` at their full paths, and the draft's text
-    /// in `draft` when the case gives one.
+    /// files under `machine/` at their full paths, the draft's text in
+    /// `draft` when the case gives one, and the new text of each edit in
+    /// another editor in `edits/N`, N being its step's number.
     pub fn write(&self, dir: &Path) -> Result<(), String> {
         let fail = |what: &Path, e: std::io::Error| format!("{}: {e}", what.display());
         let mut rows: Vec<Vec<String>> = Vec::new();
@@ -298,6 +350,7 @@ impl Plan {
             &format!("{}x{}", self.terminal.0, self.terminal.1),
         ]);
         row(&["head", &self.head]);
+        row(&["starts", self.starts.word()]);
         for (path, _) in &self.files {
             row(&["file", path]);
         }
@@ -326,6 +379,9 @@ impl Plan {
                     Action::Macro(line) => row(&["macro", &n, line]),
                     Action::Command(command) => row(&["command", &n, command]),
                     Action::Restart => row(&["restart", &n]),
+                    Action::Grid { cols, rows } => row(&["grid", &n, &format!("{cols}x{rows}")]),
+                    // the text, which spans lines, goes in a file of its own
+                    Action::Edit { path, .. } => row(&["edit", &n, path]),
                     Action::Trial => row(&["trial", &n]),
                     Action::Console(key) => row(&["console", &n, key]),
                 }
@@ -350,7 +406,8 @@ impl Plan {
         }
         // the plan's own files go, so no file of an earlier plan stays
         let machine = dir.join("machine");
-        for old in [&machine, &dir.join("draft"), &dir.join("plan.tsv")] {
+        let edits = dir.join("edits");
+        for old in [&machine, &edits, &dir.join("draft"), &dir.join("plan.tsv")] {
             let gone = if old.is_dir() {
                 std::fs::remove_dir_all(old)
             } else {
@@ -372,6 +429,15 @@ impl Plan {
         if let Draft::Text(text) = &self.draft {
             let to = dir.join("draft");
             std::fs::write(&to, text).map_err(|e| fail(&to, e))?;
+        }
+        for step in &self.steps {
+            for action in &step.actions {
+                if let Action::Edit { text, .. } = action {
+                    std::fs::create_dir_all(&edits).map_err(|e| fail(&edits, e))?;
+                    let to = edits.join(step.number.to_string());
+                    std::fs::write(&to, text).map_err(|e| fail(&to, e))?;
+                }
+            }
         }
         let to = dir.join("plan.tsv");
         std::fs::write(&to, tsv).map_err(|e| fail(&to, e))
@@ -473,6 +539,14 @@ fn actions(step: &Step, root: &Root, macros: &[(String, String)]) -> Result<Vec<
         Step::Console { key, .. } => vec![Action::Trial, Action::Console(key.clone())],
         Step::Run(command) => vec![Action::Command(root.substitute(command))],
         Step::Restart => vec![Action::Restart],
+        Step::Grid { cols, rows } => vec![Action::Grid {
+            cols: *cols,
+            rows: *rows,
+        }],
+        Step::Edit(text) => vec![Action::Edit {
+            path: root.resolve("etc/vtium.conf"),
+            text: root.substitute(text),
+        }],
         Step::Play(name) => {
             let (_, text) = macros.iter().find(|(n, _)| n == name).ok_or_else(|| {
                 format!("the macro {name} was not read: a case reads its macros from a checkout")

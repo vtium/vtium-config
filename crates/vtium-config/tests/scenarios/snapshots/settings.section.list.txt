@@ -1,5 +1,5 @@
 == map machine, 100×30: settings.section.list (keys: 5 Enter End Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                            │ Fonts and text                                   24 settings 
                                      │                                                              
@@ -21,16 +21,16 @@
                                      │ Text area size set by programs                               
                                      │   allow-window-ops       off                     default     
                                      │ The display handed to a graphical program                    
-                                     │   allow-display-ops    ┌────────────────────┐    default     
-                                     │ Right-to-left text     │ ● double (default) │                
-                                     │   text-direction       │ ○ single           │    default     
-                                     │ Syllables with vowel si└────────────────────┘nts             
+                                                              ┌────────────────────┐                
+                                                              │ ● double (default) │                
+                                                              │ ○ single           │                
+                                                              └────────────────────┘                
                                      │   cluster-width          double                  default     
   cluster-width: how many character cells a syllable takes in Tamil, Devanagari and other scripts … 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB............................................
 ....................................................................................................
 .bbbbbbbb..............................bbbbbbbbbbbbbb...............................................
 ....................................................................................................
@@ -59,9 +59,9 @@
 ......................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbrrrrrr
 == map machine, 80×25: settings.section.list (keys: 5 Enter End Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
                           │                                                     
@@ -78,16 +78,16 @@
    Running vtium       5  │ Text area size set by programs                      
    ────────────────────── │   allow-window-ops       off                default 
    Changed settings    0  │ The display handed to a graphical program           
-                          │   allow-display-ops    ┌────────────────────┐efault 
-                          │ Right-to-left text     │ ● double (default) │       
-                          │   text-direction       │ ○ single           │efault 
-                          │ Syllables with vowel si└────────────────────┘nts    
+                                                   ┌────────────────────┐       
+                                                   │ ● double (default) │       
+                                                   │ ○ single           │       
+                                                   └────────────────────┘       
                           │   cluster-width          double             default 
   cluster-width: how many character cells a syllable takes in Tamil, Devanagar… 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save   [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
+.B.....B...........B...B.......B.......B.rXrrrrrrrrB............................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................
@@ -111,7 +111,7 @@
 ...........................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbrrrrrr
 == large machine, 100×30: settings.section.list (keys: 5 Enter End Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -135,14 +135,14 @@
                                      │ Text area size set by programs                               
                                      │   allow-window-ops       off                     default     
                                      │ The display handed to a graphical program                    
-                                     │   allow-display-ops    ┌────────────────────┐    default     
-                                     │ Right-to-left text     │ ● double (default) │                
-                                     │   text-direction       │ ○ single           │    default     
-                                     │ Syllables with vowel si└────────────────────┘nts             
+                                                              ┌────────────────────┐                
+                                                              │ ● double (default) │                
+                                                              │ ○ single           │                
+                                                              └────────────────────┘                
                                      │   cluster-width          double                  default     
   cluster-width: how many character cells a syllable takes in Tamil, Devanagari and other scripts … 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -173,9 +173,9 @@
 ......................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbrrrrrr
 == large machine, 80×25: settings.section.list (keys: 5 Enter End Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
                           │                                                     
@@ -192,16 +192,16 @@
    Running vtium       5  │ Text area size set by programs                      
    ────────────────────── │   allow-window-ops       off                default 
    Changed settings    0  │ The display handed to a graphical program           
-                          │   allow-display-ops    ┌────────────────────┐efault 
-                          │ Right-to-left text     │ ● double (default) │       
-                          │   text-direction       │ ○ single           │efault 
-                          │ Syllables with vowel si└────────────────────┘nts    
+                                                   ┌────────────────────┐       
+                                                   │ ● double (default) │       
+                                                   │ ○ single           │       
+                                                   └────────────────────┘       
                           │   cluster-width          double             default 
   cluster-width: how many character cells a syllable takes in Tamil, Devanagar… 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save   [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
+.B.....B...........B...B.......B.......B.rXrrrrrrrrB............................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................
@@ -225,4 +225,4 @@
 ...........................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbrrrrrr

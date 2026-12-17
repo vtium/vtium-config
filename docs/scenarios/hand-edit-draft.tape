@@ -1,8 +1,8 @@
 # Change the configuration: "A hand edit while a draft is open". While the
 # draft gives my-look the size 12 pt, someone adds dpms-timeout = 300 to
 # /etc/vtium/vtium.conf with an editor (the test makes that edit before
-# the first step). Save shows the file's change beside the draft's, and
-# [u] Update merges the two before the review.
+# the first step). Save's review counts the draft against the edited file,
+# and Save installs the draft over it, asking nothing about the edit.
 Alt+L
 Enter
 Down 2
@@ -11,8 +11,6 @@ Down 6
 Enter
 Escape
 Ctrl+S
-Expect At any.save.changed
-u
 Expect At any.save
 Ctrl+S
-Expect At any.save.done
+Expect At looks

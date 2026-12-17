@@ -1,16 +1,16 @@
 == map machine, 100×30: looks.look.list (keys: 3 Enter Down Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  big                                                          The display group desk uses this look 
                                                                                                     
    Name           big                                                                               
    Font set       proof                                                                             
-   Size          ┌───────────────────────────┐                                                      
-   Color scheme  │ ○ none, from vtium.conf   │                                                      
-   vtlook        │ ○ minspec-16              │                                                      
-   Pointer theme │ ● proof                   │tium.conf                                             
-   Smallest cell │ ○ tiny5                   │                                                      
- Save applies a n│ ○ vtium-builtin, built in │ce.                                                   
+                 ┌───────────────────────────┐                                                      
+                 │ ○ none, from vtium.conf   │                                                      
+                 │ ○ minspec-16              │                                                      
+                 │ ● proof                   │                                                      
+                 │ ○ tiny5                   │                                                      
+                 │ ○ vtium-builtin, built in │                                                      
                  └───────────────────────────┘                                                      
  Fonts by role                                                                     ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] Details         
@@ -28,9 +28,9 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
+.B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
 .bbb................................................................................................
 ....................................................................................................
@@ -59,20 +59,20 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbrrrrrr
 == map machine, 80×25: looks.look.list (keys: 3 Enter Down Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  big                                      The display group desk uses this look 
                                                                                 
    Name           big                                                           
    Font set       proof                                                         
-   Size          ┌───────────────────────────┐                                  
-   Color scheme  │ ○ none, from vtium.conf   │                                  
-   vtlook        │ ○ minspec-16              │                                  
-   Pointer theme │ ● proof                   │tium.conf                         
-   Smallest cell │ ○ tiny5                   │                                  
- Save applies a n│ ○ vtium-builtin, built in │ce.                               
+                 ┌───────────────────────────┐                                  
+                 │ ○ none, from vtium.conf   │                                  
+                 │ ○ minspec-16              │                                  
+                 │ ● proof                   │                                  
+                 │ ○ tiny5                   │                                  
+                 │ ○ vtium-builtin, built in │                                  
                  └───────────────────────────┘                                  
  Fonts by role                                                 ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] Details   
@@ -85,9 +85,9 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save   [q] Quit 
 -- attributes without color --
-.B.......B.............B...B......rXrrrrr..B..B........B........................
+.B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
 .bbb............................................................................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbrrrrrr
 == large machine, 100×30: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -119,15 +119,15 @@
                                                                                                     
    Name           card0                                                                             
    Font set       proof                                                                             
-   Size          ┌ ↑ 3 more ──────────────────┐                                                     
-   Color scheme  │ ○ set-02                   │                                                     
-   vtlook        │ ○ set-03                   │                                                     
-   Pointer theme │ ○ set-04                   │ium.conf                                             
-   Smallest cell │ ○ set-05                   │                                                     
- Save applies a n│ ○ set-06                   │e.                                                   
+                 ┌ ↑ 3 more ──────────────────┐                                                     
+                 │ ○ set-02                   │                                                     
+                 │ ○ set-03                   │                                                     
+                 │ ○ set-04                   │                                                     
+                 │ ○ set-05                   │                                                     
+                 │ ○ set-06                   │                                                     
                  │ ○ set-07                   │                                                     
- Fonts by role   │ ○ set-08                   │                                    ○ not all active 
-   Text          │ ○ set-09                   │                  ✗ missing  [Enter] Details         
+                 │ ○ set-08                   │                                                     
+                 │ ○ set-09                   │                                                     
                  │ ○ set-10                   │                                                     
                  │ ○ set-11                   │                                                     
                  │ ○ set-12                   │                                                     
@@ -142,7 +142,7 @@
                  │ ● proof, the look's own    │                                                     
                  └────────────[Ctrl+F] Search─┘                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -157,7 +157,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -173,23 +173,23 @@
 ..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbrrrrrr
 == large machine, 80×25: looks.look.list (keys: 3 Enter Down Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  card0                                    The display group gpu0 uses this look 
                                                                                 
    Name           card0                                                         
    Font set       proof                                                         
-   Size          ┌ ↑ 8 more ──────────────────┐                                 
-   Color scheme  │ ○ set-07                   │                                 
-   vtlook        │ ○ set-08                   │                                 
-   Pointer theme │ ○ set-09                   │ium.conf                         
-   Smallest cell │ ○ set-10                   │                                 
- Save applies a n│ ○ set-11                   │e.                               
+                 ┌ ↑ 8 more ──────────────────┐                                 
+                 │ ○ set-07                   │                                 
+                 │ ○ set-08                   │                                 
+                 │ ○ set-09                   │                                 
+                 │ ○ set-10                   │                                 
+                 │ ○ set-11                   │                                 
                  │ ○ set-12                   │                                 
- Fonts by role   │ ○ set-13                   │                ○ not all active 
-   Text          │ ○ set-14                   │    ✗ missing  [Enter] Details   
+                 │ ○ set-13                   │                                 
+                 │ ○ set-14                   │                                 
                  │ ○ set-15                   │                                 
                  │ ○ set-16                   │                                 
                  │ ○ set-17                   │                                 
@@ -199,9 +199,9 @@
                  │ ● proof, the look's own    │                                 
                  └────────────[Ctrl+F] Search─┘                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save   [q] Quit 
 -- attributes without color --
-.B.......B.............B...B......rXrrrrr..B..B........B........................
+.B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
 .bbbbb..........................................................................
 ................................................................................
@@ -214,7 +214,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -225,4 +225,4 @@
 ..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbrrrrrr

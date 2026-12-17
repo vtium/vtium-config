@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
 │ New…                             │ts · 3 active │ 5 fonts found
 │ Open                           › │nts: 1 missing│

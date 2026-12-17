@@ -29,4 +29,4 @@
 
  Picked display-group-1 into NEW ROUTE.
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find                                                             [q] Quit
+ [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                                              [q] Quit

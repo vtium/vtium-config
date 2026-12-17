@@ -50,17 +50,12 @@ note small now leaves its pointer theme to vtium.conf, as big does.
 Then
 at small's theme from vtium.conf
 check screen shows "Pointer theme vtium's own pictures, from vtium.conf"
-
-When
-7. Press Esc.
-Then
-at the card left
 check draft lacks "pointer-theme"
 
 When
+7. Press Ctrl-S to save.
 8. Press Ctrl-S to save.
-9. Press Ctrl-S to save.
-10. Press k on the console to keep the new configuration.
+9. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed lacks "pointer-theme"

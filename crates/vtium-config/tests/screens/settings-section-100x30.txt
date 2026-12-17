@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                            │ Fonts and text                                   24 settings
                                      │
@@ -27,4 +27,4 @@
                                      │   blink-text             partial                 default
   font-name: the console's font.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes            [q] Quit
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Ctrl+S] Save  [.] More             [q] Quit

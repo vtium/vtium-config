@@ -87,7 +87,7 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
 
  Problems that stop Save come first, then warnings. Each group follows the order of the tabs.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                                            [q] Quit
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                             [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font that the configuration uses is not active`.*
@@ -263,7 +263,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 │ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ AT Translated Set 2 k… │
 │ Redo · nothing to redo              Ctrl+Y   │very VT      │  ┆        │ id 0001:0001           │
 ├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
-│ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
+│ Save…                               Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
 │ Show changes · none                          │
 │ Problems                             Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
 │ Edit as text…                                │             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
