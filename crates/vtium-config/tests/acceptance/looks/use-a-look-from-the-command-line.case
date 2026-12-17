@@ -1,0 +1,45 @@
+kind how-do-i
+title How do I use a look from the command line?
+intro At the shell on a vtium console, `vtium-config look use NAME` uses the look NAME on that console, as u does on the Looks tab. vtium's banner then counts down across the top of the display. k in the banner keeps the look until you log out of the VT, and the configuration gives the look to the console's display group, as one change that is not saved.
+intro Any other key in the banner, or the end of the countdown, puts the console back, and the draft does not change. `vtium-config install` saves a look you kept.
+see looks/use-a-whole-look-on-the-console
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Run `vtium-config look use big`.
+2. Press Esc on the console to go back.
+note Esc in vtium's banner puts the console back as it was, and the command says that the draft did not change.
+Then
+at the console put back
+check command exited 1
+check said shows "The console went back. The look of display group console did not change."
+check console draws vtium-builtin
+check draft lacks "look = big"
+
+When
+3. Run `vtium-config look use big`.
+4. Press k on the console to keep the look.
+Then
+at the look is kept
+check command exited 0
+check said shows "The look of display group console changed to big."
+check said shows "The change is not saved yet. vtium-config install saves it."
+check console draws mono
+check draft head console look big
+check installed lacks "look = big"
