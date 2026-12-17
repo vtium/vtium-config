@@ -11,7 +11,16 @@
 )]
 //! vtium-config-tab-fonts: the Fonts tab of vtium-config's TUI.
 //!
-//! The tab lists the fonts found on this system as a tree: bitmap or
+//! The tab opens on the fonts for text ([`text`]): one row for each
+//! family that can fill a look's text role, the monospaced families
+//! first, each with its state in the one word the font picker gives it.
+//! Enter on a family opens its card ([`card`]): its styles, its state in
+//! one sentence, the looks that use it and a sample, with `[u] Use in a
+//! look`, which gives the font to a look through the same pick as
+//! `vtium-config look set --font`.
+//!
+//! The filter's choice File types lists the fonts found on this system as
+//! a tree: bitmap or
 //! outline, then the class, then the family, then the family's styles,
 //! each a file ([`tree`]). The fonts built into vtium sit under bitmap,
 //! and the fonts a font set of the configuration names that no file is
@@ -31,7 +40,8 @@
 //! the trust rule, or a single style, as one change, and asks first when
 //! a look uses a font it would deactivate. On a family or a style of your
 //! own, Space starts the install of its files as system fonts, whose
-//! question offers to activate them too ([`own`]). On bitmap, outline or a class
+//! question offers to activate them too
+//! ([`vtium_config_core::fontpick::own`]). On bitmap, outline or a class
 //! it does nothing, and the action bar does not offer it there. While
 //! the configuration uses fonts that are installed and trusted but not
 //! active, the list's first item and the action bar's `[A] Activate
@@ -48,8 +58,8 @@
 //! found, from the shared state's walk of the fonts in use and its batch,
 //! so a key that moves, opens, filters or searches reads no folder.
 //! [`list`] holds the list,
-//! [`facts`] the facts beside it, [`detail`] a font's detail, [`own`] a
-//! font of your own, [`add`] the question of Add to a font set, which
+//! [`facts`] the facts beside it, [`detail`] a font's detail, [`add`] the
+//! question of Add to a font set, which
 //! hands an active family or style to the Looks tab's form for a font
 //! set, [`layout`] where each part goes, and [`cards`] the sample
 //! region's cards: the sample characters, then a card for each script the
@@ -71,6 +81,7 @@
 //! - ADR-1201 D4: the Fonts tab previews a font as a picture of the
 //!   console.
 //! - ADR-1205 D2: the tree, and Space at a family or a single style.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7 and "The screens": the fonts for text first, the tree by file type as a filter, and a font's card.
 
 pub mod active;
 pub mod add;

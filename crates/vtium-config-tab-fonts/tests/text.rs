@@ -80,7 +80,7 @@ fn the_tab_opens_on_the_fonts_for_text_monospaced_first() {
     let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
     assert!(rows.contains("Show: Fonts for text ▾"), "{rows}");
     assert!(rows.contains("Liberation Mono"), "{rows}");
-    assert!(rows.contains("not active"), "{rows}");
+    assert!(rows.contains(FontState::NotActive.word()), "{rows}");
     assert!(!rows.contains("vtium-builtin"), "{rows}");
     let tree = rows_of(&screen(&Fonts::by_file_type(true), &shared, 100, 30, false)).join("\n");
     assert!(tree.contains("Show: File types ▾"), "{tree}");
