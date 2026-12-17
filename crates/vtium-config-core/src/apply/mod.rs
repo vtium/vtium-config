@@ -99,7 +99,9 @@
 //!
 //! A draft whose manifest asks for root's grant of a live trial holds
 //! nothing else, and `apply` writes only the grant, under `/run/vtium`
-//! ([`write_grant_draft`], [`TrialGrant`]).
+//! ([`TrialGrant`]). vtium-config's Use no longer asks for one, since
+//! vtium's trial of a look draws only active resources; vtium still
+//! reads a grant for the old forms of its trial.
 //!
 //! A draft whose manifest ends with the line `preview` asks for a preview
 //! of a path ([`preview`]): `apply` checks it as in steps 1 to 3, tries it
@@ -140,7 +142,7 @@ use crate::draft::Plan;
 use crate::specimen::Helper;
 
 pub(crate) use check::walk_problem;
-pub use grant::{TrialGrant, grant_now, run_dir, write_grant_draft};
+pub use grant::{TrialGrant, run_dir};
 pub use held::Copy;
 pub use install::naming;
 pub use manifest::{MANIFEST, write_draft, write_preview_draft};

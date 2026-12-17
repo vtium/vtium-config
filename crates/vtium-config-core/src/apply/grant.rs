@@ -1,10 +1,12 @@
-//! Root's grant of a live trial: the draft that asks for it, and the step
-//! of `apply` that checks it and writes it.
+//! Root's grant of a live trial: the step of `apply` that checks a draft
+//! that asks for one and writes it.
 //!
-//! The console tries only the fonts the batch makes active. When Use needs
-//! a font file or a font set that the batch does not make active,
-//! vtium-config asks root for a grant through the step Save uses, `sudo
-//! vtium-config apply DIR`. The draft holds only its `MANIFEST`, whose
+//! The console tries only the fonts the batch makes active, unless root
+//! grants the trial of the old forms of OSC 50's trial. vtium-config's Use
+//! asks for no grant: vtium's trial of a look draws only active resources,
+//! and Use offers Save first where a look needs more. A draft that asks
+//! for a grant goes through `sudo vtium-config apply DIR`, as Save's
+//! does, and holds only its `MANIFEST`, whose
 //! lines are `grant`, `trial`, the console's VT, as `tty3`, and the font
 //! as OSC 50 names it, then a line `grant`, `path` and a font file's path
 //! for each font file the trial may draw beyond the batch.
@@ -34,7 +36,7 @@ use std::path::{Path, PathBuf};
 use rustix::fs::{Mode, OFlags};
 use vtium_settings::grant::{FILE, Grant, PATHS_MAX, valid_font, valid_tty};
 
-use super::manifest::{Entry, MANIFEST, new_dir};
+use super::manifest::Entry;
 use super::{Targets, words};
 
 /// A grant to ask root for: the console's VT, the font the trial tries,
@@ -47,26 +49,6 @@ pub struct TrialGrant {
     pub font: String,
     /// The font files the trial may draw that the batch does not list.
     pub paths: Vec<PathBuf>,
-}
-
-/// The manifest line's words that name the trial a grant is for.
-pub(super) const TRIAL: &str = "grant\ttrial";
-
-/// The manifest line's words that name a font file the grant lets the
-/// trial draw.
-pub(super) const PATH: &str = "grant\tpath";
-
-/// Writes the draft that asks root for `grant` under `root`, and returns
-/// the draft's directory.
-pub fn write_grant_draft(root: &Path, grant: &TrialGrant) -> io::Result<PathBuf> {
-    std::fs::create_dir_all(root)?;
-    let dir = new_dir(root)?;
-    let mut manifest = format!("{TRIAL}\t{}\t{}\n", grant.tty, grant.font);
-    for path in &grant.paths {
-        manifest.push_str(&format!("{PATH}\t{}\n", path.display()));
-    }
-    std::fs::write(dir.join(MANIFEST), manifest)?;
-    Ok(dir)
 }
 
 /// The run directory that holds each VT's for `targets`: for the system's
@@ -120,13 +102,6 @@ pub(super) fn asked(entries: &[Entry]) -> Result<Option<TrialGrant>, String> {
         return Err(words::GRANT_ALONE.to_owned());
     };
     Ok(Some(TrialGrant { tty, font, paths }))
-}
-
-/// Checks `grant` and writes it for `targets` at once, as root, printing
-/// `wrote PATH` to `out`: vtium-config run as root, which needs no sudo.
-/// `Err` says why nothing was written.
-pub fn grant_now(grant: &TrialGrant, targets: &Targets, out: &mut dyn Write) -> Result<(), String> {
-    apply(grant, targets, out)
 }
 
 /// Checks `grant` and writes it for `targets`, printing `wrote PATH` to
@@ -225,6 +200,22 @@ fn write_grant(dir: &Path, euid: u32, grant: &Grant) -> io::Result<PathBuf> {
 #[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
 mod tests {
     use std::os::unix::fs::PermissionsExt;
+
+    use super::super::manifest::{MANIFEST, new_dir};
+
+    /// Writes the draft that asks root for `grant` under `root`, as a
+    /// client that asks for a grant writes it, and returns the draft's
+    /// directory.
+    fn write_grant_draft(root: &Path, grant: &TrialGrant) -> io::Result<PathBuf> {
+        std::fs::create_dir_all(root)?;
+        let dir = new_dir(root)?;
+        let mut manifest = format!("grant\ttrial\t{}\t{}\n", grant.tty, grant.font);
+        for path in &grant.paths {
+            manifest.push_str(&format!("grant\tpath\t{}\n", path.display()));
+        }
+        std::fs::write(dir.join(MANIFEST), manifest)?;
+        Ok(dir)
+    }
 
     use super::*;
 
