@@ -113,7 +113,7 @@ edit	--install	-	-	-	install the draft after the edit, when the check exits 0 or
 fonts	--files	-	-	own	list the font files found on this machine
 fonts	--install-system	FILE	file	own	install a personal font file system-wide
 fonts	--replace	-	-	--install-system	overwrite a different file with the same name without confirmation
-new-frit	--name	NAME	new-name	-	set the font set name (defaults to the name of the first font)
+new-frit	--name	NAME	new-name	-	set the font set name (defaults to new-font-set)
 new-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 new-frit	--size	POINTS	number	-	set the font set's size, in points
 new-frit	--layer	NAME	text	-	add layer NAME, such as nerd-symbols or noto-emoji. Repeat for each layer

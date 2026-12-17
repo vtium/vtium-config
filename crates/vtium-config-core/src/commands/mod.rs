@@ -985,10 +985,13 @@ pub fn new(
             (a.name.clone().unwrap_or(named), text)
         }
         (None, false) => {
-            let name = a
-                .name
-                .clone()
-                .unwrap_or_else(|| a.fonts.first().map(|f| name_from(f)).unwrap_or_default());
+            let name = match a.name.clone() {
+                Some(name) => name,
+                None => match crate::names::new_font_set_in_draft(paths) {
+                    Ok(name) => name,
+                    Err(why) => return failed(err, &why),
+                },
+            };
             let layers = match &paths.frits {
                 _ if a.layers.is_empty() => Ok(Vec::new()),
                 Ok(frits) => layer_order(frits, &a.layers),

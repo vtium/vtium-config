@@ -1352,13 +1352,13 @@ See also: fonts, install
 .PP
 Create a font set in your draft from the specified fonts.
 .PP
-Makes a font set from the fonts, in order: each later font supplies characters that the earlier ones lack. A FONT is a family name, or a source as a font set file writes it (kbd:ter-v16n, builtin:vtium-builtin). \-\-name names the font set; without it, the name comes from the first font. \-\-cell and \-\-size set the character size. Each \-\-layer adds a layer from the layers folder in the font sets' folder, such as nerd-symbols or noto-emoji. The layers follow the fonts in the order of their roles: scripts, then symbols, then emoji, then the fallback. The order that you give the layers in does not change this order. \-\-from takes a font set file that you wrote, and \-\-template prints one to start from. vtium-config checks the font set before it saves anything. The font set then waits in your draft, in ~/.config/vtium/drafts/DRAFT.frits/, and install installs it with the draft. new-frit prints what the check of the draft finds, and how the draft stands.
+Makes a font set from the fonts, in order: each later font supplies characters that the earlier ones lack. A FONT is a family name, or a source as a font set file writes it (kbd:ter-v16n, builtin:vtium-builtin). \-\-name names the font set. Without \-\-name, the font set is named new-font-set, with \-2, \-3 and so on added so that no two font sets have the same name. \-\-cell and \-\-size set the character size. Each \-\-layer adds a layer from the layers folder in the font sets' folder, such as nerd-symbols or noto-emoji. The layers follow the fonts in the order of their roles: scripts, then symbols, then emoji, then the fallback. The order that you give the layers in does not change this order. \-\-from takes a font set file that you wrote, and \-\-template prints one to start from. vtium-config checks the font set before it saves anything. The font set then waits in your draft, in ~/.config/vtium/drafts/DRAFT.frits/, and install installs it with the draft. new-frit prints what the check of the draft finds, and how the draft stands.
 .TP
 [\fIFONT\fR...]
 a font family, such as unifont, or a font source as a font set file writes it, such as kbd:ter-v16n
 .TP
 \fB\-\-name\fR \fINAME\fR
-set the font set name (defaults to the name of the first font)
+set the font set name (defaults to new-font-set)
 .TP
 \fB\-\-cell\fR \fIWxH\fR
 set the font set's character cell, in pixels

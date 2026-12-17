@@ -158,10 +158,6 @@ pub const FIELD_FALLBACK: &str = "Fallback";
 /// The label of the form's row for the font set's name, its last field.
 pub const FIELD_NAME: &str = "Name";
 
-/// The name a new font set has from the moment its form opens, and the
-/// base of the next free name after it.
-pub const NEW_FONT_SET_NAME: &str = "new-font-set";
-
 /// The form's last row, which adds the font set.
 pub const ADD: &str = "Add this font set";
 

@@ -84,11 +84,7 @@ pub fn taken(shared: &Shared, name: &str) -> Option<String> {
 /// `base`, or the first of `base-2`, `base-3` and so on that no font set
 /// has, each short enough to be a font set's name.
 pub fn free(shared: &Shared, base: &str) -> String {
-    let base: String = base.chars().take(56).collect();
-    std::iter::once(base.clone())
-        .chain((2..).map(|n| format!("{base}-{n}")))
-        .find(|n| taken(shared, n).is_none())
-        .unwrap_or(base)
+    vtium_config_core::names::free_font_set(base, |n| taken(shared, n).is_some())
 }
 
 /// Acts on `action` on the highlighted font set `name`, where the action
@@ -175,9 +171,9 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
     Vec::new()
 }
 
-/// Why the typed name `name` cannot name the copy or the renamed set,
-/// `None` where it can.
-fn refusal(shared: &Shared, name: &str) -> Option<String> {
+/// Why the typed name `name` cannot name the copy, the renamed set or a
+/// new font set, `None` where it can.
+pub(super) fn refusal(shared: &Shared, name: &str) -> Option<String> {
     if !vtium_font_helper::frit::valid_name(name)
         || vtium_font_helper::frit::RESERVED.contains(&name)
     {

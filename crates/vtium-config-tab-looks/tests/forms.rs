@@ -450,9 +450,10 @@ fn the_form_refuses_a_font_set_without_a_text_font_or_with_a_bad_name() {
     to_field(&mut tab, &shared, Field::Name);
     act(&mut tab, &shared, "enter.layer.new-frit");
     type_in(&mut tab, &shared, "char.typing", "vtium-builtin");
-    act(&mut tab, &shared, "enter.typing.new-frit");
-    let made = act(&mut tab, &shared, "enter.layer.new-frit");
-    assert!(said(&made).iter().any(|l| l.contains("name")), "{made:?}");
+    // the Name line refuses the name before the last row sees it
+    let made = act(&mut tab, &shared, "enter.typing.new-frit");
+    assert_eq!(said(&made), [forms::words::BAD_NAME]);
+    assert_eq!(tab.node(), "looks.new-frit.typing");
     assert!(tab.form().is_some());
 }
 
@@ -470,7 +471,7 @@ fn the_form_names_the_set_new_font_set_and_offers_a_rename_for_a_name_another_se
     let mut tab = form_open(&shared);
     assert_eq!(
         tab.form().map(|f| f.frit.name()),
-        Some(forms::words::NEW_FONT_SET_NAME.to_owned())
+        Some(vtium_config_core::words::NEW_FONT_SET_NAME.to_owned())
     );
     keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
     to_field(&mut tab, &shared, Field::Name);
@@ -500,6 +501,37 @@ fn the_form_names_the_set_new_font_set_and_offers_a_rename_for_a_name_another_se
     assert_eq!(tab.form().map(|f| f.field()), Some(Some(Field::Name)));
 }
 
+/// The Name line refuses each name the last row would refuse for its
+/// name, as Copy and Rename refuse it: one a font set cannot have, a
+/// built-in font's, and one another font set has. The line stays open
+/// with the name offered again, so the next character typed replaces it
+/// whole (every screen rule 8).
+#[test]
+fn the_name_line_refuses_a_name_no_font_set_can_have_and_offers_it_again() {
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = form_open(&shared);
+    keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
+    to_field(&mut tab, &shared, Field::Name);
+    for name in ["my set", vtium_font_helper::frit::RESERVED[0]] {
+        act(&mut tab, &shared, "enter.layer.new-frit");
+        type_in(&mut tab, &shared, "char.typing", name);
+        let made = act(&mut tab, &shared, "enter.typing.new-frit");
+        assert_eq!(said(&made), [forms::words::BAD_NAME], "{name}");
+        assert_eq!(tab.node(), "looks.new-frit.typing", "{name}");
+        type_in(&mut tab, &shared, "char.typing", "x");
+        assert_eq!(typed(&tab), Some("x".to_owned()), "{name}");
+        act(&mut tab, &shared, "esc.typing");
+    }
+}
+
+/// The text on the form's line being typed, `None` when no line is.
+fn typed(tab: &Looks) -> Option<String> {
+    match &tab.form()?.open {
+        new_frit::FormOpen::Typing { text, .. } => Some(text.text().to_owned()),
+        _ => None,
+    }
+}
+
 #[test]
 fn esc_leaves_the_form_and_makes_nothing() {
     for (machine, build) in machines() {
@@ -516,7 +548,7 @@ fn esc_leaves_the_form_and_makes_nothing() {
         assert_eq!(
             tab.form().map(|f| f.frit.clone()),
             Some(new_frit::NewFrit {
-                name: forms::words::NEW_FONT_SET_NAME.to_owned(),
+                name: vtium_config_core::words::NEW_FONT_SET_NAME.to_owned(),
                 ..new_frit::NewFrit::default()
             })
         );

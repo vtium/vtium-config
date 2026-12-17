@@ -453,7 +453,7 @@ The Looks tab also makes font sets: `n` among the font sets opens the form. A fo
    Symbols and icons  none
    Emoji              none
    Fallback           none
-   Name               made from the text font
+   Name               new-font-set
    Add this font set
 
  vtium tries the fonts in row order; each one supplies what those above lack.
@@ -514,7 +514,7 @@ Enter on a role opens Other… first, then the active fonts that can fill it, th
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
 
-The name is made from the text font unless the person types one. The person only wanted to see the form, so Esc twice leaves it, and no font set is made. On an existing font set, `e` opens this form filled in with the set's roles, and the Fonts tab's `a` opens it at a role with a font already chosen.
+The name is new-font-set, or new-font-set-2 and on when another font set has that name, until the person types another. The first character typed replaces it whole. The person only wanted to see the form, so Esc twice leaves it, and no font set is made. On an existing font set, `e` opens this form filled in with the set's roles, and the Fonts tab's `a` opens it at a role with a font already chosen.
 
 ## Effects
 
