@@ -157,6 +157,16 @@ pub fn use_after_save(name: &str) -> Message {
     }
 }
 
+/// The line when `u` uses a look whose color scheme `name` the document
+/// adds or changes, so the console cannot draw it as the draft has it
+/// until Save installs it.
+pub fn scheme_after_save(name: &str) -> Message {
+    Message {
+        line: format!("[Ctrl+S] Save installs the color scheme {name}. Then [u] uses the look."),
+        more: None,
+    }
+}
+
 /// The line when the check of the configuration finds the problem `text`
 /// in the look `u` would use, with the rest of what the check says,
 /// `more`.

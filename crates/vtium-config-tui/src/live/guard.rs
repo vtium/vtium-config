@@ -10,10 +10,12 @@
 //!
 //! The console's trial draws only resources that are active on it, the
 //! ones the installed batch lists, and reads font sets only from the
-//! installed folder. Activating a font is an install, which needs root. So
-//! a look that needs a font that only the changes not saved activate, or a
-//! font set that only the draft holds, waits for Save: Use says so and
-//! offers Save first ([`Guard::SaveFirst`]). What the console draws now
+//! installed folder, and color schemes only from the installed palette
+//! folder. Activating a font is an install, which needs root. So a look
+//! that needs a font that only the changes not saved activate, a font set
+//! that the draft adds or replaces, or a color scheme that the draft adds
+//! or changes, waits for Save: Use says so and offers Save first
+//! ([`Guard::SaveFirst`]). What the console draws now
 //! refuses nothing: Use of the font set it draws, at the same size or
 //! another, runs as any other.
 //!
@@ -22,6 +24,7 @@
 //! - ADR-1205 D4: a look uses only active fonts, and the console tries only fonts the batch makes active.
 //! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use draws only active resources, and offers Save first for a font that only the changes not saved activate.
 //! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
+//! - ADR-1403 D5: a look's keys sit over the top level's, so a look that sets no `palette` draws the top level's.
 
 use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::fontuse::{Font, State};
@@ -46,16 +49,39 @@ pub enum Guard {
 /// `set`, as the open document configures it.
 pub fn judge(shared: &Shared, look: &str, set: &str) -> Guard {
     let document = shared.document();
-    if document.content().font_sets.kept.contains_key(set)
-        && !document.installed().frits.contains_key(set)
-    {
+    let content = document.content();
+    let installed = document.installed();
+    // a font set or a color scheme the draft adds or changes: the console
+    // draws the installed one, or none, until Save installs the draft's
+    let drafted = |kept: Option<&String>, there: Option<&Vec<u8>>| {
+        kept.is_some_and(|text| there.map(Vec::as_slice) != Some(text.as_bytes()))
+    };
+    if drafted(content.font_sets.kept.get(set), installed.frits.get(set)) {
         return Guard::SaveFirst(words::use_after_save(set));
+    }
+    if let Some(scheme) = palette(document.text(), look)
+        && drafted(
+            content.schemes.kept.get(&scheme),
+            installed.schemes.get(&scheme),
+        )
+    {
+        return Guard::SaveFirst(words::scheme_after_save(&scheme));
     }
     match refused(shared, look, set) {
         Err(why) => Guard::Refused(why),
         Ok(0) => Guard::Go,
         Ok(n) => Guard::SaveFirst(words::save_first(look, n)),
     }
+}
+
+/// The color scheme the look `look` draws in the configuration `text`:
+/// its own `palette`, else the top level's, which a look's keys sit over.
+fn palette(text: &str, look: &str) -> Option<String> {
+    vtium_config_core::look::looks(text)
+        .into_iter()
+        .find(|l| l.name == look)
+        .and_then(|l| l.palette)
+        .or_else(|| vtium_settings::setting(text, "palette"))
 }
 
 /// Why Use cannot draw the look, or how many of its font files only the
