@@ -27,4 +27,4 @@
    broken                         │ └─────────────────────────────────────────────────────────────┘
  Pointer themes                   │ Save applies a new size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
