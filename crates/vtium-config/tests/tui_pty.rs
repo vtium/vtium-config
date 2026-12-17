@@ -513,16 +513,15 @@ fn highlighted(c: &Console, look: &str) {
 /// Enter on Use's question keeps the look and opens Save's review, and
 /// Esc leaves the review without saving, so the console goes back with a
 /// plain switch; then `q` asks, since the look's change waits in the
-/// draft, and `q` again quits.
+/// draft, and `q` again, Quit and discard, drops it and quits.
 fn keep_then_leave_save(c: &mut Console) {
     c.key(b"\r");
     c.until("Save's review", |s| s.screen.contains("[w] Whole file"));
     c.key(b"\x1b");
     c.until("went back", |s| s.font == "unifont");
     c.key(b"q");
-    c.until("asked before quitting", |s| {
-        s.screen.contains("[s] Save, then quit")
-    });
+    let save_now = format!("[s] {}", vtium_config_tui::app::words::SAVE_NOW);
+    c.until("asked before quitting", |s| s.screen.contains(&save_now));
     c.key(b"q");
 }
 
