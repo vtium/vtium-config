@@ -241,14 +241,14 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
 
    Name           My-Look
    Font set       cullet-mono
-   Size          ┌───────────────────────────┐
-   Color scheme  │ ○ none, from vtium.conf   │
-   vtlook        │ ● cullet-mono             │
-   Pointer theme │ ○ minspec-16              │tium.conf
-   Smallest cell │ ○ proof                   │
- Save applies a n│ ○ tiny5                   │ce.
+                 ┌───────────────────────────┐
+                 │ ○ none, from vtium.conf   │
+                 │ ● cullet-mono             │
+                 │ ○ minspec-16              │
+                 │ ○ proof                   │
+                 │ ○ tiny5                   │
                  │ ○ vtium-builtin, built in │
- Fonts by role   └───────────────────────────┘                     1 font not active · [A] Activate
+                 └───────────────────────────┘
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates the f…
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
@@ -279,17 +279,17 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
    Name           My-Look
    Font set       cullet-mono
    Size           10 pt
-   Color scheme  ┌──────────────────────────────┐
-   vtlook        │ ○ automatic, from vtium.conf │
-   Pointer theme │ ○ automatic                  │m.conf
-   Smallest cell │ ○ 6 pt                       │
- Save applies a n│ ○ 7 pt                       │
+                 ┌──────────────────────────────┐
+                 │ ○ automatic, from vtium.conf │
+                 │ ○ automatic                  │
+                 │ ○ 6 pt                       │
+                 │ ○ 7 pt                       │
                  │ ○ 8 pt                       │
- Fonts by role   │ ○ 9 pt                       │                  1 font not active · [A] Activate
-   Text          │ ● 10 pt                      │                ● active
-   Text          │ ○ 11 pt                      │otb             ○ not active  [A] activates the f…
-   Text          │ ○ 12 pt                      │rEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text          │ ○ 13 pt                      │                ✗ missing  [Enter] Details
+                 │ ○ 9 pt                       │
+                 │ ● 10 pt                      │
+                 │ ○ 11 pt                      │
+                 │ ○ 12 pt                      │
+                 │ ○ 13 pt                      │
                  │ ○ 14 pt                      │
                  │ ○ 16 pt                      │
                  │ ○ 18 pt                      │
@@ -346,7 +346,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● · 4 problems`. Each count opens what it counts: a click on "1 not saved" in the full row opens Show changes, and a click on "4 problems" the Problems screen.
 
 ```text
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 4 problems
+ File  Actions │ Fonts Effects Looks Flow Settings Help  1 not saved, 4 problems
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ My-Look    The display group console uses this look
    default · built in     │
