@@ -532,7 +532,7 @@ pub fn trial_kept_not_all_removed(vt: u16) -> String {
     )
 }
 
-// A live trial of a route, which vtium always takes back.
+// A live trial of a route, which vtium keeps on k and takes back otherwise.
 
 /// What `apply` says once it has asked the vtium on VT `vt` for a live
 /// trial of the route, while that VT is not on screen: the live trial's
@@ -544,11 +544,11 @@ pub fn preview_switch(vt: u16) -> String {
 }
 
 /// What `apply` says when `k` was pressed during the live trial on VT
-/// `vt`: vtium went back, and vtium-config keeps the route among the
-/// unsaved changes.
+/// `vt`: vtium keeps the route in the running session, and vtium-config
+/// keeps the route among the unsaved changes.
 pub fn preview_kept(vt: u16) -> String {
     format!(
-        "vtium-config keeps the route among your unsaved changes. You pressed k during the live trial on VT {vt}. VT {vt} runs its earlier configuration again."
+        "vtium-config keeps the route among your unsaved changes. You pressed k during the live trial on VT {vt}. VT {vt} runs the route until vtium reads its configuration again."
     )
 }
 

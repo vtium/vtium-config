@@ -491,8 +491,8 @@ pub(super) fn apply(
         || !scheme_removals.is_empty();
     // the trial: an install that writes vtium.conf or the batch file is
     // tried on a running vtium before anything under /etc/vtium changes.
-    // A preview is such a trial that always goes back, and needs a vtium
-    // to show it
+    // A preview is such a trial, which installs nothing whatever key the
+    // person presses, and needs a vtium to show it
     let preview = entries.contains(&Entry::Preview);
     let mut trial = if conf.is_some() || batch.is_some() {
         stage_trial(
@@ -553,8 +553,9 @@ pub(super) fn apply(
         schemes: &early_schemes,
         frits: &early_frits,
     };
-    // a preview writes nothing more: vtium always goes back, and the files
-    // the draft added are taken back, whatever key was pressed
+    // a preview writes nothing more: vtium keeps the candidate on k and
+    // goes back otherwise, and the files the draft added are taken back,
+    // whatever key was pressed, since nothing under /etc changes
     if preview && let Some(mut running) = trial.take() {
         let kept = if failed {
             Ok(false)

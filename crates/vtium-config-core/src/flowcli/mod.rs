@@ -868,7 +868,7 @@ impl Command<'_, '_> {
                 };
                 let removal = route::remove(&flow, &doc, group)
                     .ok_or_else(|| Fail::Usage(route::words::no_route(group)))?;
-                let said = route::words::path_removed(group, &removal.lost);
+                let said = format!("{} {}", route::words::path_removed(group), removal.lost);
                 self.route_write(&args, &name, &text, &removal.edits, said.trim_end())
             }
             other => Err(Fail::Usage(words::route_not(other))),

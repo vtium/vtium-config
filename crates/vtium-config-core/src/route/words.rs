@@ -279,17 +279,20 @@ pub fn lose_terminal(parts: &[String]) -> String {
 }
 
 /// The question Delete on the Flow tab asks before it removes the route of
-/// `head`, with the sentence of [`lose_terminal`] for its parts.
+/// `head`, which takes the display group out with its rules, with the
+/// sentence of [`lose_terminal`] for its parts. It fits the message row
+/// at 80 columns for the names of most parts.
 pub fn remove_question(head: &str, lost: &str) -> String {
     let group = quoted(head);
-    format!("Remove the route of {group}? {lost}")
+    format!("Remove {group}? {lost}")
 }
 
-/// What Delete on the Flow tab and `route rm` say once they removed the route of `head`,
-/// with the sentence of [`lose_terminal`] for its parts.
-pub fn path_removed(head: &str, lost: &str) -> String {
+/// What Delete on the Flow tab and `route rm` say once they removed the
+/// route of `head`. The sentence of [`lose_terminal`] follows it on the
+/// command line, and behind F1 on the Flow tab.
+pub fn path_removed(head: &str) -> String {
     let group = terminal(&quoted(head));
-    format!("Removed the route of {group}. {lost}")
+    format!("Removed the route of {group}.")
 }
 
 /// Why `route rm`, `route set` and `route use` refuse `head`, which no

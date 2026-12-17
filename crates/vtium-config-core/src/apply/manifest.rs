@@ -62,7 +62,7 @@ pub(super) enum Entry {
     /// the install runs when a vtium runs there ([`super::trial`]).
     TrialVt(u16),
     /// The draft is a preview of a path: `apply` tries it on a running
-    /// vtium, which always goes back, and writes nothing under `/etc`
+    /// vtium, which keeps it only on `k`, and writes nothing under `/etc`
     /// ([`super::preview`]).
     Preview,
 }

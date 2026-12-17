@@ -5,9 +5,10 @@
 //! CONFIGURATION asks once, then removes it.
 //!
 //! The preview hands vtium the configuration with the path added, through
-//! the root step, and vtium always goes back after it. Only `k` pressed on
-//! the console during the preview adds the path, as `a` would; otherwise
-//! the path stays in NEW PATH, so the person can change it.
+//! the root step, as `vtium-config route use` does. Only `k` pressed on
+//! the console during the preview keeps the path in the running session
+//! and adds it, as `a` would; otherwise vtium goes back, and the path
+//! stays in NEW PATH, so the person can change it.
 //!
 //! Revise changes no document. NEW PATH holds the path, and CONFIGURATION
 //! leaves it out while the draft still has it, so `a` on a path that came
@@ -174,13 +175,16 @@ impl FlowTab {
         let Some(removal) = route::remove(&model.flow, &model.doc, &name) else {
             return Vec::new();
         };
-        let said = route::words::path_removed(&name, &removal.lost);
-        match super::changed(shared, words::removing(&name), removal.edits, said) {
-            Ok(out) => {
+        let said = route::words::path_removed(&name);
+        let more = format!("{said} {}", removal.lost);
+        match super::change(shared, words::removing(&name), removal.edits) {
+            Ok(change) => {
                 self.state.at = None;
+                let mut out = vec![change];
+                out.extend(say_more(said, more.trim_end()));
                 out
             }
-            Err(refused) => refused,
+            Err(why) => say(why),
         }
     }
 

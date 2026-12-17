@@ -6,7 +6,8 @@
 //! ([`vtium_config_core::apply::preview::write`]), among the install
 //! bundles, and runs `sudo vtium-config apply DIR` on it, as Save runs it.
 //! Root stages the candidate for a running vtium and sends `preview`;
-//! vtium always goes back, and `apply` prints how the preview ended,
+//! vtium keeps it on `k` and goes back otherwise, and `apply` prints how
+//! the preview ended,
 //! which this step reads back. The loop runs the step with the TUI on
 //! screen, sudo with `-n`, and where sudo needs the password it steps
 //! aside and runs the step again, so sudo asks on the terminal, as Save

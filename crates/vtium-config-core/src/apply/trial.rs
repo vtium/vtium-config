@@ -38,7 +38,8 @@
 //!
 //! A preview of a path runs on the same staged candidate, with `preview`
 //! in place of `trial` ([`Trial::preview`]): vtium gives no first answer,
-//! always goes back, and answers `ok` where `k` was pressed. `apply` then
+//! and answers `ok` and keeps the candidate in the running session where
+//! `k` was pressed, and goes back otherwise. `apply` then
 //! writes nothing more, and prints `preview wait N` and the preview's end
 //! ([`super::preview`]).
 //!
@@ -630,9 +631,9 @@ impl Trial {
     /// Runs a preview of the staged candidate, saying on `out` what
     /// happens: sends `preview`, says which VT to switch to while that VT
     /// is not on screen, and waits for vtium's answer, which comes once
-    /// its 10 s end or a key is pressed. vtium always goes back. `Ok` where
-    /// `k` was pressed, which vtium answers `ok`; otherwise why the path is
-    /// not kept. Ctrl-C, or a signal that ends `apply`, sends `revert`.
+    /// its 10 s end or a key is pressed. `Ok` where `k` was pressed, which
+    /// vtium answers `ok` as it keeps the candidate; otherwise why the
+    /// path is not kept, and vtium went back. Ctrl-C, or a signal that ends `apply`, sends `revert`.
     ///
     /// References:
     /// - ADR-1401 D12, "A preview is a trial that always goes back": `k` answers `ok`, and any other key or the end of the count `error reverted`.

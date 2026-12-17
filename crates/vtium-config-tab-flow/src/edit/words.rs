@@ -64,9 +64,10 @@ pub fn path_revised(head: &str) -> String {
     format!("Change {group}'s route in NEW ROUTE. Press [a] to add it back.")
 }
 
-/// What `p` says while the console runs a live trial of NEW ROUTE.
+/// What `p` says while the console runs a live trial of NEW ROUTE. vtium's
+/// banner counts down there, so this line names no time.
 pub const PREVIEWING: &str =
-    "Live trial on the console: press [k] there within 10 seconds to keep the route.";
+    "The console runs the new configuration with this route. Press [k] there to keep the route.";
 
 /// What the message line says once `k`, pressed on the console during
 /// the live trial, kept the route, `added` being what `a` says once it
