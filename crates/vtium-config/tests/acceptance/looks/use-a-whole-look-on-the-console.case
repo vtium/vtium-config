@@ -1,12 +1,14 @@
 kind how-do-i
 title How do I use a whole look on the console, and keep it only if I like it?
-intro Use applies a look to the console at once, its font set at its size, and asks whether to keep it for 10 seconds. Esc, or the end of the countdown, puts the console back and writes nothing. Enter keeps the look and opens Save's review. The look's color scheme takes effect when vtium starts with the saved look.
+intro Use applies the whole look to the console at once: its font set at its size, and its color scheme. vtium's banner then counts down across the top of the display. k in the banner keeps the look until you log out of the VT, and the configuration gives the look to the console's display group, as one change that is not saved. Any other key in the banner, or the end of the countdown, puts the console back, and the configuration does not change.
 see looks/make-a-look-and-use-it-on-the-console
 
 Given
-# The console lets programs resize its grid.
+# The console lets programs resize its grid, and converts points to
+# pixels at 96 DPI, so 24 pt is 32 pixels on any display.
 file etc/vtium.conf
     version = 1
+    display-dpi = 96
     font-name = vtium-builtin
     allow-window-ops
     [display-group console]
@@ -30,17 +32,23 @@ When
 7. Set Color scheme to vga.
 8. Press Esc.
 9. Press u.
-note The console shows mono at 24 pt, 32 pixels high, and asks whether to keep it.
-Then
-at Use
-check draft has "[look big]"
-check console received "\e]50;trial:24:mono"
-check console draws mono
-check screen shows "Keep this look?"
-
-When
-10. Press Esc.
-note Esc puts the console back as it was and writes nothing.
+10. Press Esc on the console to go back.
+note Esc in vtium's banner puts the console back as it was, and vtium-config takes its change back.
 Then
 at the console put back
 check console draws vtium-builtin
+check console cell 8x16
+check console palette legacy
+check draft lacks "look = big"
+
+When
+11. Press u.
+12. Press k on the console to keep the look.
+note The console draws mono at 24 pt, 32 pixels high, in the color scheme vga.
+Then
+at the look is kept
+check console draws mono
+check console cell 16x32
+check console palette vga
+check draft head console look big
+check installed lacks "big"

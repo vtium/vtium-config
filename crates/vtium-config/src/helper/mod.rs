@@ -145,15 +145,6 @@ impl Machine for Helper {
         self.system.save_watched(name, plan, before, watch)
     }
 
-    fn grant(
-        &mut self,
-        font: &str,
-        paths: &[PathBuf],
-        before: vtium_config_tui::save::privileged::Before<'_>,
-    ) -> Result<vtium_config_tui::live::grant::Granted, String> {
-        self.system.grant(font, paths, before)
-    }
-
     fn preview(
         &mut self,
         name: &str,

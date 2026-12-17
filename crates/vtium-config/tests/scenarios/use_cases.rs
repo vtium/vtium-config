@@ -165,10 +165,41 @@ const SUDO: &str = "#!/bin/sh\necho 'sudo: no root on the stand-in machine' >&2\
 /// The stand-in for `vtium check-config` that the crate's tests share,
 /// which also takes `--with-active PATH`, as vtium-config passes it for
 /// each font file a draft activates. The stand-in names each line that
-/// holds `BAD` as an error, so a case's own files pass its check.
+/// holds `BAD` as an error, so a case's own files pass its check. Here it
+/// also warns of stations, as the check of tier 3's console does
+/// ([`STATIONS`]).
 fn check_config() -> String {
-    checker::CHECKER.to_owned()
+    let fonts = "\ninactive\n";
+    assert!(
+        checker::CHECKER.contains(fonts),
+        "the stand-in checks the fonts"
+    );
+    checker::CHECKER.replacen(fonts, &format!("\n{STATIONS}inactive\nstations\n"), 1)
 }
+
+/// The check of stations in the stand-in console. Tier 3's console runs
+/// as one process, since the use cases judge one console process's state,
+/// so its check warns of a file that sets up stations: two display groups
+/// or more under the closed policy. The warning counts against the file,
+/// with exit status 1, and its words are the real check's.
+///
+/// References:
+/// - ADR-1400 D4, "Stations": check-config warns, with exit status 1, of
+///   stations on a vtium that runs no session process for each console.
+/// - crates/vtium/src/check/conf.rs, `stations`, and
+///   crates/vtium/src/check/words.rs, `stations_share` and
+///   `SESSIONS_NOT_BUILT`: when the check warns, and its words.
+/// - tools/tier3/t3_scenario.py, `TREE_WITHOUT`: tier 3's use cases run a
+///   tree built without session processes.
+const STATIONS: &str = r#"# a file that sets up stations, on a console that runs as one process
+stations() {
+  sed '/^[[:space:]]*\[/,$d' "$file" | grep -qE '^[[:space:]]*policy[[:space:]]*=[[:space:]]*closed[[:space:]]*$' || return 0
+  heads=$(grep -cE '^[[:space:]]*\[(display-group|head)[[:space:]]+[^]]*\]' "$file")
+  [ "$heads" -ge 2 ] || return 0
+  echo "$file: This file sets up stations. Under the closed policy, its $heads display groups let several people use one machine at once, each at their own display and keyboard. One process of this vtium reads the terminal output of every station and holds the terminals of every station. A program that takes control of that process reaches every station. vtium still starts with this file and runs its stations. This vtium runs no separate session process for each console, because this build of vtium leaves out the feature session-processes, which vtium's packages include." >&2
+  failed=1
+}
+"#;
 
 /// The case's machine: the folders that stand for the system's and the
 /// person's, under a folder of the case's own.
@@ -1335,7 +1366,17 @@ impl Run<'_> {
             Action::Grid { cols, rows } => self.grid(*cols, *rows)?,
             Action::Edit { path, text } => self.edit(path, text),
             Action::Trial => self.trial()?,
-            Action::Console(key) => self.control.press(key)?,
+            // a key on the console answers the trial that it shows: the
+            // trial of a look in the terminal, or else the trial of the new
+            // configuration on the control socket
+            Action::Console(key) => {
+                if self.pty.with(Console::trial_runs) {
+                    let key = key.clone();
+                    self.pty.with(move |c| c.press(&key));
+                } else {
+                    self.control.press(key)?;
+                }
+            }
         }
         self.pty.drained();
         Ok(())
@@ -1428,13 +1469,17 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// Waits until the console shows the trial of the new configuration,
-    /// and, while vtium-config runs, its screen says that the console
-    /// runs it, as a person sees both before pressing k.
+    /// Waits until the console shows a trial: the trial of a look that
+    /// Use asked for in the terminal, or the trial of the new
+    /// configuration, whose screen in vtium-config, while it runs, says
+    /// that the console runs it, as a person sees both before pressing k.
     fn trial(&mut self) -> Result<(), String> {
         const SAYS: &str = "runs the new configuration";
         let start = now();
         loop {
+            if self.pty.with(Console::trial_runs) {
+                return Ok(());
+            }
             let screen = self.pty.with(|c| c.text());
             let flat = screen.split_whitespace().collect::<Vec<_>>().join(" ");
             let drawn = !matches!(self.pending, Some(Pending::Line(_))) || flat.contains(SAYS);
@@ -1882,7 +1927,7 @@ fn feed(console: &mut Console, bytes: &str) -> String {
     String::from_utf8_lossy(&replies).into_owned()
 }
 
-fn fact(console: &Console, fact: vtium_use_cases::Fact) -> String {
+fn fact(console: &mut Console, fact: vtium_use_cases::Fact) -> String {
     console.fact(fact)
 }
 
@@ -1902,13 +1947,13 @@ fn the_stand_in_console_takes_font_switches_only_while_allow_font_ops_is_on() {
         "the query goes unanswered"
     );
     feed(&mut c, "\x1b]50;mono\x1b\\");
-    assert_eq!(fact(&c, Fact::Draws), "vtium-builtin");
-    assert_eq!(fact(&c, Fact::Font), "vtium-builtin");
+    assert_eq!(fact(&mut c, Fact::Draws), "vtium-builtin");
+    assert_eq!(fact(&mut c, Fact::Font), "vtium-builtin");
     let etc = console_machine("ops-on", SET);
     let mut c = Console::start(&etc, "console", (100, 30));
     assert!(feed(&mut c, "\x1b]50;?\x1b\\").contains("vtium-builtin"));
     feed(&mut c, "\x1b]50;mono\x1b\\");
-    assert_eq!(fact(&c, Fact::Draws), "mono");
+    assert_eq!(fact(&mut c, Fact::Draws), "mono");
     assert!(feed(&mut c, "\x1b]50;?\x1b\\").contains("mono"));
 }
 
@@ -1918,14 +1963,21 @@ fn the_stand_in_console_draws_the_built_in_font_for_a_set_whose_font_is_not_acti
     let etc = console_machine("inactive", SET);
     let mut c = Console::start(&etc, "console", (100, 30));
     feed(&mut c, "\x1b]50;wide\x1b\\");
-    assert_eq!(fact(&c, Fact::Font), "wide");
-    assert_eq!(fact(&c, Fact::Draws), "vtium-builtin");
-    assert_eq!(fact(&c, Fact::FellBack), "yes");
-    assert_eq!(fact(&c, Fact::Cell), "8x16");
+    assert_eq!(fact(&mut c, Fact::Font), "wide");
+    assert_eq!(fact(&mut c, Fact::Draws), "vtium-builtin");
+    assert_eq!(fact(&mut c, Fact::FellBack), "yes");
+    assert_eq!(fact(&mut c, Fact::Cell), "8x16");
     feed(&mut c, "\x1b]50;gone\x1b\\");
-    assert_eq!(fact(&c, Fact::FellBack), "yes", "a set with no file");
+    assert_eq!(fact(&mut c, Fact::FellBack), "yes", "a set with no file");
     feed(&mut c, "\x1b]50;mono\x1b\\");
-    assert_eq!(fact(&c, Fact::FellBack), "no");
+    assert_eq!(fact(&mut c, Fact::FellBack), "no");
+}
+
+/// OSC 50's request for the trial of the look whose vtium.conf section
+/// is `section`.
+fn look_request(section: &str) -> String {
+    let encoded = vtium_config_core::preview::kitty::base64(section.as_bytes());
+    format!("\x1b]50;trial:look:{encoded}\x1b\\")
 }
 
 #[test]
@@ -1936,19 +1988,71 @@ fn the_stand_in_console_draws_a_bitmap_font_at_the_whole_multiple_its_size_reach
         "version = 1\nfont-name = mono\n[display-group console]\n",
     );
     let mut c = Console::start(&etc, "console", (100, 30));
-    assert_eq!(fact(&c, Fact::Cell), "8x16");
-    assert_eq!(fact(&c, Fact::Grid), "100x30");
+    assert_eq!(fact(&mut c, Fact::Cell), "8x16");
+    assert_eq!(fact(&mut c, Fact::Grid), "100x30");
     // 24 pt is 32 pixels, twice the font's 16
-    feed(&mut c, "\x1b]50;trial:24:mono\x1b\\");
-    assert_eq!(fact(&c, Fact::Cell), "16x32");
-    assert_eq!(fact(&c, Fact::Grid), "50x15");
-    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:24:mono"));
-    // 20 pt is 27 pixels, which holds the font once
-    feed(&mut c, "\x1b]50;trial:20:mono\x1b\\");
-    assert_eq!(fact(&c, Fact::Cell), "8x16");
-    feed(&mut c, "\x1b]50;back:mono\x1b\\");
-    assert_eq!(fact(&c, Fact::Cell), "8x16");
-    assert_eq!(fact(&c, Fact::Grid), "100x30");
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look big]\nfont-name = mono\nfont-size = 24\n"),
+    );
+    assert_eq!(fact(&mut c, Fact::Cell), "16x32");
+    assert_eq!(fact(&mut c, Fact::Grid), "50x15");
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:running:big"));
+    // a key other than k puts the console back
+    c.press("Esc");
+    assert_eq!(fact(&mut c, Fact::Cell), "8x16");
+    assert_eq!(fact(&mut c, Fact::Grid), "100x30");
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:reverted:big"));
+    // 20 pt is 27 pixels, which holds the font once; k keeps it
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look mid]\nfont-name = mono\nfont-size = 20\n"),
+    );
+    c.press("k");
+    assert!(!c.trial_runs());
+    assert_eq!(fact(&mut c, Fact::Cell), "8x16");
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:kept:mid"));
+}
+
+/// The stand-in console takes the trial of a look with font operations
+/// off, as vtium does, and refuses one whose font set it cannot draw from
+/// the installed files, one while another trial runs, and a text that
+/// holds no look.
+#[test]
+fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_vtium_refuses() {
+    use vtium_use_cases::Fact;
+    let etc = console_machine(
+        "look-trial",
+        "version = 1\nno-allow-font-ops\n[display-group console]\n",
+    );
+    let mut c = Console::start(&etc, "console", (100, 30));
+    assert_eq!(
+        feed(&mut c, "\x1b]50;trial:?\x1b\\"),
+        "",
+        "silent before a trial"
+    );
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look roomy]\nfont-name = wide\n"),
+    );
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:inactive:roomy"));
+    assert_eq!(fact(&mut c, Fact::Draws), "vtium-builtin");
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look plain]\nfont-name = mono\npalette = vga\n"),
+    );
+    assert!(c.trial_runs());
+    assert_eq!(fact(&mut c, Fact::Draws), "mono");
+    assert_eq!(fact(&mut c, Fact::Palette), "vga");
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look other]\nfont-name = mono\n"),
+    );
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:busy:other"));
+    c.press("k");
+    feed(&mut c, &look_request("version = 1\n"));
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:invalid:"));
+    assert_eq!(fact(&mut c, Fact::Draws), "mono", "the kept look stays");
 }
 
 #[test]
@@ -1957,7 +2061,11 @@ fn the_stand_in_console_grants_a_grid_only_while_allow_window_ops_is_on() {
     let etc = console_machine("grid", SET);
     let mut c = Console::start(&etc, "console", (100, 30));
     feed(&mut c, "\x1b[8;20;60t");
-    assert_eq!(fact(&c, Fact::Grid), "100x30", "allow-window-ops is off");
+    assert_eq!(
+        fact(&mut c, Fact::Grid),
+        "100x30",
+        "allow-window-ops is off"
+    );
     std::fs::write(
         etc.join("vtium.conf"),
         "version = 1\nallow-window-ops\n[display-group console]\n",
@@ -1965,10 +2073,10 @@ fn the_stand_in_console_grants_a_grid_only_while_allow_window_ops_is_on() {
     .expect("vtium.conf");
     c.restart();
     feed(&mut c, "\x1b[8;20;60t");
-    assert_eq!(fact(&c, Fact::Grid), "60x20");
+    assert_eq!(fact(&mut c, Fact::Grid), "60x20");
     // a grid the display cannot hold gets the largest that fits
     feed(&mut c, "\x1b[8;99;500t");
-    assert_eq!(fact(&c, Fact::Grid), "100x30");
+    assert_eq!(fact(&mut c, Fact::Grid), "100x30");
 }
 
 #[test]
@@ -1980,11 +2088,11 @@ fn the_stand_in_console_follows_osc_4_and_osc_104_and_reads_its_palette_again_at
         "version = 1\n[look warm]\npalette = vga\n[display-group console]\nlook = warm\n",
     );
     let mut c = Console::start(&etc, "console", (100, 30));
-    assert_eq!(fact(&c, Fact::Palette), "vga");
+    assert_eq!(fact(&mut c, Fact::Palette), "vga");
     feed(&mut c, "\x1b]4;1;rgb:12/34/56\x1b\\");
-    assert_eq!(fact(&c, Fact::Palette), "custom");
+    assert_eq!(fact(&mut c, Fact::Palette), "custom");
     feed(&mut c, "\x1b]104\x1b\\");
-    assert_eq!(fact(&c, Fact::Palette), "vga");
+    assert_eq!(fact(&mut c, Fact::Palette), "vga");
     feed(&mut c, "\x1b]4;1;rgb:12/34/56\x1b\\");
     std::fs::write(
         etc.join("vtium.conf"),
@@ -1992,9 +2100,9 @@ fn the_stand_in_console_follows_osc_4_and_osc_104_and_reads_its_palette_again_at
     )
     .expect("vtium.conf");
     c.restart();
-    assert_eq!(fact(&c, Fact::Palette), "nord");
-    assert_eq!(fact(&c, Fact::Draws), "mono");
-    assert_eq!(fact(&c, Fact::Cell), "16x32");
+    assert_eq!(fact(&mut c, Fact::Palette), "nord");
+    assert_eq!(fact(&mut c, Fact::Draws), "mono");
+    assert_eq!(fact(&mut c, Fact::Cell), "16x32");
 }
 
 /// A case of the runner's own, played as the cases under `acceptance/`
@@ -2297,8 +2405,8 @@ fn the_stand_in_console_takes_the_density_display_dpi_states() {
         "dpi",
         "version = 1\nfont-name = mono\nfont-size = 24\ndisplay-dpi = 144\n[display-group console]\n",
     );
-    let c = Console::start(&etc, "console", (100, 30));
-    assert_eq!(fact(&c, Fact::Cell), "24x48");
+    let mut c = Console::start(&etc, "console", (100, 30));
+    assert_eq!(fact(&mut c, Fact::Cell), "24x48");
 }
 
 /// A case of the runner's own that installs the font set mono from the
@@ -2333,6 +2441,54 @@ fn the_stand_in_console_keeps_an_install_only_with_k_on_the_console() {
         "Then\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"restored the previous configuration\"\n",
     )
     .unwrap_or_else(|e| panic!("no key goes back: {e}"));
+}
+
+/// The stand-in console's check warns of stations as the check of tier
+/// 3's console does: two display groups or more under the closed policy
+/// count against the file, and one display group, or the open policy,
+/// does not.
+#[test]
+fn the_stand_in_console_warns_of_stations_as_a_console_of_one_process_does() {
+    let m = Machine::new("console/stations", "console");
+    let check = |name: &str, text: &str| {
+        let file = m.dir.join(format!("files/{name}.conf"));
+        std::fs::write(&file, text).expect("the file");
+        let out = Command::new(&m.console)
+            .arg("check-config")
+            .arg("--configdir")
+            .arg(&m.etc)
+            .arg(&file)
+            .output()
+            .expect("the stand-in runs");
+        (
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr).into_owned(),
+        )
+    };
+    let groups = "[display-group console]\nvt = 5\n[display-group left]\n[display-group right]\n";
+    let (status, said) = check("closed", &format!("version = 1\npolicy=closed\n{groups}"));
+    assert_eq!(status, Some(1), "{said}");
+    assert!(
+        said.contains(
+            "closed.conf: This file sets up stations. Under the closed policy, its 3 display groups"
+        ),
+        "{said}"
+    );
+    for (name, text) in [
+        ("open", format!("version = 1\n{groups}")),
+        ("set-open", format!("version = 1\npolicy = open\n{groups}")),
+        (
+            "one",
+            "version = 1\npolicy = closed\n[display-group console]\n".to_owned(),
+        ),
+        (
+            "in-a-section",
+            format!("version = 1\n{groups}[look policy]\npolicy = closed\n"),
+        ),
+    ] {
+        let (status, said) = check(name, &text);
+        assert_eq!(status, Some(0), "{name}: {said}");
+    }
 }
 
 /// The stand-in console applies allow-window-ops at a reload, as the key

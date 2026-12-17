@@ -573,12 +573,10 @@ fn a_pick_that_changes_the_list_closes_the_search_over_it() {
 /// vtium-config started, after a look was used and kept: in a vtium
 /// console that draws the built-in font, Alt-L, `u` and Enter (Use anyway,
 /// since the look's font set proof names JetBrains Mono, which the machine
-/// lacks; the console takes the look's font), Enter (keeps the look and
-/// opens Save's review), then the
-/// screen shrinks below 80×25 and `u` switches the console back to the
-/// built-in font. A
-/// second `u` has nothing to put back, and the screen says so. Esc on the
-/// review would put the font back itself, since the look is not saved.
+/// lacks), then `k` in vtium's banner keeps the look, so the console draws
+/// the look's font. The screen shrinks below 80×25 and `u` switches the
+/// console back to the built-in font. A second `u` has nothing to put
+/// back, and the screen says so.
 ///
 /// References:
 /// - ADR-1403's key table, `u.too-small`: puts back the font and size the
@@ -589,8 +587,10 @@ fn a_pick_that_changes_the_list_closes_the_search_over_it() {
 fn u_below_the_minimum_puts_back_the_start_font_and_then_says_nothing_is_left() {
     let mut sim = Sim::reach(
         (Term::Vtium, sim::Machine::Map, 100, 30),
-        &["Alt-L", "u", "Enter", "Enter"],
+        &["Alt-L", "u", "Enter"],
     );
+    sim.banner("k");
+    assert!(!sim.app.trying(), "vtium reported the trial kept");
     assert_ne!(sim.console_font, sim::START_FONT, "the look's font is used");
     sim.press(explore::press_of("Shrink"));
     assert_eq!(sim.app.node(), "any.too-small");

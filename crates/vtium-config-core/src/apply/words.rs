@@ -380,48 +380,9 @@ pub fn not_made_here(path: impl Display) -> String {
     format!("{path} is not a folder that this process made")
 }
 
-/// Why `apply` refuses a draft that asks for a live trial's grant and
-/// holds anything else, or asks for more than one trial or more font
-/// files than a grant names.
-pub const GRANT_ALONE: &str = "a draft that asks for a live trial's grant holds only that grant: one live trial, and at most 64 font files.";
-
-/// Why `apply` refuses a grant for `tty`, which names no VT.
-pub fn grant_no_vt(tty: &str) -> String {
-    format!(
-        "{tty} is not the name of a VT, such as tty3. vtium-config can grant a live trial only on a VT."
-    )
-}
-
-/// Why `apply` refuses a grant for the font `font`: it is not the name of
-/// a font set or a plain font file's path, or a font file it names is not
-/// among the files it grants.
-pub fn grant_bad_font(font: &str) -> String {
-    format!(
-        "{font} is not the name of a font set or a font file that the grant names. vtium-config cannot grant a live trial of {font}."
-    )
-}
-
-/// Why `apply` refuses a grant of the font file `path`, which the line
-/// `-{off}` of the batch file turns off.
-pub fn grant_turned_off(path: &str, off: &str) -> String {
-    format!(
-        "The line -{off} of batch.conf turns off {path}. root grants no live trial of that font."
-    )
-}
-
-/// Why `apply` wrote no grant: this build of vtium-config has no folder
-/// of the VTs' run directories, as a test build that names none.
-pub const NO_RUN_DIR: &str = "vtium-config wrote no grant. This build of vtium-config knows no folder for the control socket of vtium.";
-
-/// Why `apply` wrote no grant at `path`, with the error `e`.
-pub fn grant_not_written(path: &str, e: &dyn Display) -> String {
-    format!("{path}: vtium-config could not write the grant of the live trial: {e}")
-}
-
-/// Why `apply` writes no grant into a VT's run directory, and stages no
-/// trial in its `trial/` folder, where another user owns it or others can
-/// write it.
-pub const GRANT_FOLDER_UNSAFE: &str = "a user other than root can write to the folder.";
+/// Why `apply` stages no trial in a VT's `trial/` folder, where another
+/// user owns it or others can write it.
+pub const RUN_FOLDER_UNSAFE: &str = "a user other than root can write to the folder.";
 
 /// Why `apply` staged no configuration to try in the folder `path`, with
 /// the error `e`; nothing was installed.

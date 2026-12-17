@@ -4,6 +4,7 @@ intro A route can hold several displays. Every display in the route shows the sa
 see heads-and-rules/show-a-terminal-on-a-display
 
 Given
+terminal 80x25
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
@@ -21,15 +22,15 @@ device keyboard 046d:c31c USB Keyboard
 
 When
 1. Go to the Flow tab.
-2. Highlight HDMI-A-1.
-3. Press Space to pick.
-4. Highlight DP-1.
-5. Press Space to pick.
-6. Highlight USB Keyboard.
-7. Press Space to pick.
-8. Press a to add route.
+2. Pick HDMI-A-1.
+3. Pick DP-1.
+4. Pick USB Keyboard.
+5. Press a.
 Then
-at the new path
+at the new route
+check changes wait to be saved
 check draft display HDMI-A-1 reaches display-group-1
 check draft display DP-1 reaches display-group-1
 check draft input USB Keyboard reaches display-group-1
+check the screen matches its baseline
+look-for The Flow tab with one display group, display-group-1, drawn to both HDMI-A-1 and DP-1, and USB Keyboard drawn to it.

@@ -560,7 +560,12 @@ pub fn draw(
     let label_w = dx.saturating_sub(8);
     {
         let mut s = Sheet::new(buf, area, color);
-        s.crumb(m.stage.name());
+        // a maker opened from PARTS is the template's, under its name
+        s.crumb(if m.from_new {
+            m.stage.name()
+        } else {
+            crate::words::template_name(m.stage)
+        });
         // the heading and its question, one space apart, as a title
         let (heading, question) = words::maker_heading(m.stage);
         let x = s.put_bold(1, 2, heading, Role::Heading);

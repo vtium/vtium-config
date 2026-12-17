@@ -41,7 +41,7 @@ fn macros(lines: &[&str]) -> Vec<Action> {
 fn each_step_becomes_what_a_person_does() {
     let p = plan(
         "how-do-i",
-        "When\n1. Go to the Looks tab.\n2. Choose New look.\n3. Highlight mono.\n4. Set Font set to mono.\n5. Erase the name.\n6. Type big.\n7. Press y for yes.\n8. Press Esc.\n9. Press Space to pick.\n10. Press Ctrl-C.\n11. Wait 5 seconds.\n12. Run `vtium-config activate ROOT/fonts/wide.bdf`.\n13. Restart vtium.\n14. Type say \"hi\".\n15. Choose \"New look\".\n16. Press PgDn.\n17. Press Ctrl-S to save.\n",
+        "When\n1. Go to the Looks tab.\n2. Choose New look.\n3. Highlight mono.\n4. Set Font set to mono.\n5. Erase the name.\n6. Type big.\n7. Press y for yes.\n8. Press Esc.\n9. Press Space to pick.\n10. Press Ctrl-C.\n11. Wait 5 seconds.\n12. Run `vtium-config activate ROOT/fonts/wide.bdf`.\n13. Restart vtium.\n14. Type say \"hi\".\n15. Choose \"New look\".\n16. Press PgDn.\n17. Press Ctrl-S to save.\n18. Pick HDMI-A-1.\n",
     );
     let actions: Vec<Vec<Action>> = p.steps.iter().map(|s| s.actions.clone()).collect();
     assert_eq!(
@@ -67,10 +67,11 @@ fn each_step_becomes_what_a_person_does() {
             macros(&["Choose \"New look\""]),
             macros(&["PageDown"]),
             offered("Ctrl+S", "Save", "Ctrl+S"),
+            macros(&["Click \"HDMI-A-1\"", "Click Mouse \"HDMI-A-1\""]),
         ]
     );
     let numbers: Vec<usize> = p.steps.iter().map(|s| s.number).collect();
-    assert_eq!(numbers, (1..=17).collect::<Vec<_>>());
+    assert_eq!(numbers, (1..=18).collect::<Vec<_>>());
     assert_eq!(p.steps[0].sentence, "Go to the Looks tab.");
     assert_eq!(p.steps[0].line, 22);
 }

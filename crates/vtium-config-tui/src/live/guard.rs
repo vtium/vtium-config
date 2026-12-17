@@ -8,21 +8,23 @@
 //! leaves Use: the console draws its characters from the font set's next
 //! font, as it does once the configuration is saved.
 //!
-//! The console tries only fonts that are active on it, the ones the
-//! installed batch lists, unless root grants the trial. So a font that only
-//! the draft activates needs root's grant, which Use asks for ([`Guard`]),
-//! and a font set that only the draft holds waits for Save, since the
-//! console reads font sets only from the installed folder. What the console
-//! draws now refuses nothing: Use of the font set it draws, at the same
-//! size or another, runs as any other.
+//! The console's trial draws only resources that are active on it, the
+//! ones the installed batch lists, and reads font sets only from the
+//! installed folder, and color schemes only from the installed palette
+//! folder. Activating a font is an install, which needs root. So a look
+//! that needs a font that only the changes not saved activate, a font set
+//! that the draft adds or replaces, or a color scheme that the draft adds
+//! or changes, waits for Save: Use says so and offers Save first
+//! ([`Guard::SaveFirst`]). What the console draws now
+//! refuses nothing: Use of the font set it draws, at the same size or
+//! another, runs as any other.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration or by the console's own limits.
 //! - ADR-1205 D4: a look uses only active fonts, and the console tries only fonts the batch makes active.
-//! - ADR-1205 D4, its note of 2026-11-30: root grants a trial of a font that only the draft activates.
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use draws only active resources, and offers Save first for a font that only the changes not saved activate.
 //! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
-
-use std::path::PathBuf;
+//! - ADR-1403 D5: a look's keys sit over the top level's, so a look that sets no `palette` draws the top level's.
 
 use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::fontuse::{Font, State};
@@ -35,10 +37,10 @@ use super::words;
 pub enum Guard {
     /// The console can draw the look as it stands.
     Go,
-    /// The console draws the look once root grants the trial of these font
-    /// files, which only the draft activates; a font of the person's own
-    /// by the system copy that stands for it.
-    Grant { paths: Vec<PathBuf> },
+    /// The console draws the look once Save installs what it needs, which
+    /// only the changes not saved activate or hold; the message offers
+    /// Save first.
+    SaveFirst(Message),
     /// Use cannot draw the look, for this reason.
     Refused(Message),
 }
@@ -46,22 +48,46 @@ pub enum Guard {
 /// What the guard says of Use of the look `look`, drawn with the font set
 /// `set`, as the open document configures it.
 pub fn judge(shared: &Shared, look: &str, set: &str) -> Guard {
+    let document = shared.document();
+    let content = document.content();
+    let installed = document.installed();
+    // a font set or a color scheme the draft adds or changes: the console
+    // draws the installed one, or none, until Save installs the draft's
+    let drafted = |kept: Option<&String>, there: Option<&Vec<u8>>| {
+        kept.is_some_and(|text| there.map(Vec::as_slice) != Some(text.as_bytes()))
+    };
+    if drafted(content.font_sets.kept.get(set), installed.frits.get(set)) {
+        return Guard::SaveFirst(words::use_after_save(set));
+    }
+    if let Some(scheme) = palette(document.text(), look)
+        && drafted(
+            content.schemes.kept.get(&scheme),
+            installed.schemes.get(&scheme),
+        )
+    {
+        return Guard::SaveFirst(words::scheme_after_save(&scheme));
+    }
     match refused(shared, look, set) {
         Err(why) => Guard::Refused(why),
-        Ok(paths) if paths.is_empty() => Guard::Go,
-        Ok(paths) => Guard::Grant { paths },
+        Ok(0) => Guard::Go,
+        Ok(n) => Guard::SaveFirst(words::save_first(look, n)),
     }
 }
 
-/// Why Use cannot draw the look, or the font files the console tries
-/// only under root's grant, which only the draft activates.
-fn refused(shared: &Shared, look: &str, set: &str) -> Result<Vec<PathBuf>, Message> {
+/// The color scheme the look `look` draws in the configuration `text`:
+/// its own `palette`, else the top level's, which a look's keys sit over.
+fn palette(text: &str, look: &str) -> Option<String> {
+    vtium_config_core::look::looks(text)
+        .into_iter()
+        .find(|l| l.name == look)
+        .and_then(|l| l.palette)
+        .or_else(|| vtium_settings::setting(text, "palette"))
+}
+
+/// Why Use cannot draw the look, or how many of its font files only the
+/// draft activates, which the console does not draw until Save.
+fn refused(shared: &Shared, look: &str, set: &str) -> Result<usize, Message> {
     let document = shared.document();
-    if document.content().font_sets.kept.contains_key(set)
-        && !document.installed().frits.contains_key(set)
-    {
-        return Err(words::use_after_save(set));
-    }
     let used = shared.fonts.used();
     let text = document.text();
     let lines = section(text, look);
@@ -101,16 +127,15 @@ fn refused(shared: &Shared, look: &str, set: &str) -> Result<Vec<PathBuf>, Messa
     // active only through the draft: the installed batch does not list
     // the file the activation acts on, a font of the person's own by the
     // system copy that stands for it
-    let mut drafted: Vec<PathBuf> = fonts
+    let mut drafted: Vec<&std::path::Path> = fonts
         .iter()
         .filter(|f| f.state == State::Active)
         .filter_map(|f| f.copy.as_deref().or(f.path.as_deref()))
         .filter(|p| !shared.fonts.held(p))
-        .map(std::path::Path::to_path_buf)
         .collect();
     drafted.sort();
     drafted.dedup();
-    Ok(drafted)
+    Ok(drafted.len())
 }
 
 /// The lines of the look `look`'s section in the vtium.conf `text`, from

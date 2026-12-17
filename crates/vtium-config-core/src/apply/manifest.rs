@@ -53,11 +53,6 @@ pub(super) enum Entry {
     Accept(Accepts),
     /// What the person chose for the VTs once the files are written.
     After(After),
-    /// Root's grant of a live trial on the console of the VT `tty` of the
-    /// font `font`, as OSC 50 names it ([`super::grant`]).
-    GrantTrial { tty: String, font: String },
-    /// A font file that the trial of a grant may draw beyond the batch.
-    GrantPath(PathBuf),
     /// The VT of the console the person saved from, where the trial of
     /// the install runs when a vtium runs there ([`super::trial`]).
     TrialVt(u16),
@@ -300,18 +295,6 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
             },
-            ["grant", "trial", tty, font]
-                if vtium_settings::grant::valid_tty(tty)
-                    && vtium_settings::grant::valid_font(font) =>
-            {
-                Entry::GrantTrial {
-                    tty: (*tty).to_owned(),
-                    font: (*font).to_owned(),
-                }
-            }
-            ["grant", "path", path] if vtium_settings::fontpath::plain(path) => {
-                Entry::GrantPath(PathBuf::from(path))
-            }
             [PREVIEW] => Entry::Preview,
             [TRIAL_VT, tty] => Entry::TrialVt(
                 super::trial::vt_of(tty).ok_or_else(|| words::bad_manifest_line(MANIFEST, n))?,
@@ -327,4 +310,29 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
         out.push(entry);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // No client asks root for the grant of a trial: Use asks vtium through
+    // the terminal, with no sudo. So `apply` takes no grant line, and a
+    // draft that holds one is refused as a manifest it cannot read.
+    //
+    // References:
+    // - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use needs no sudo.
+    #[test]
+    fn a_grant_line_is_no_line_of_the_manifest() {
+        for line in [
+            "grant\ttrial\ttty3\tproof",
+            "grant\tpath\t/usr/share/fonts/a.ttf",
+        ] {
+            assert_eq!(
+                entries(&format!("{line}\n")),
+                Err(words::bad_manifest_line(MANIFEST, 1)),
+                "{line}"
+            );
+        }
+    }
 }

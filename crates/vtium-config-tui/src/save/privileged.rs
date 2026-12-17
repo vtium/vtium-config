@@ -156,35 +156,8 @@ pub fn wants_password(said: &str) -> bool {
     })
 }
 
-/// Runs `argv` as a child, with what it prints captured, never shown on
-/// the terminal: whether it succeeded, and what it printed. Where `asks`
-/// holds, its standard input is the terminal's, so sudo can ask there;
-/// otherwise it reads nothing, since the TUI reads the terminal.
-pub(crate) fn run_child(argv: &[OsString], asks: bool) -> std::io::Result<(bool, String)> {
-    if asks {
-        return vtium_config_core::drafts::run_child(argv);
-    }
-    let argv = vtium_config_core::host::argv(argv)?;
-    let Some((program, args)) = argv.split_first() else {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            words::NO_COMMAND,
-        ));
-    };
-    let ran = std::process::Command::new(program)
-        .args(args)
-        .stdin(std::process::Stdio::null())
-        .output()?;
-    let said = format!(
-        "{}{}",
-        String::from_utf8_lossy(&ran.stdout),
-        String::from_utf8_lossy(&ran.stderr)
-    );
-    Ok((ran.status.success(), said))
-}
-
-/// Runs `argv` as a child, as [`run_child`] does, and hands `watch` each
-/// line it prints, on its standard output or its error output, as it
+/// Runs `argv` as a child, with what it prints captured, and hands `watch`
+/// each line it prints, on its standard output or its error output, as it
 /// comes, and `None` after each [`TICK`] with no line. Where `asks` holds,
 /// the lines `apply` prints while its trial runs, between `trial wait N`
 /// and the trial's end, are written to the terminal as well, which the
@@ -571,7 +544,7 @@ mod tests {
     fn a_test_build_s_save_runs_no_host_systemctl() {
         let argv = [OsString::from("/usr/bin/systemctl"), "--version".into()];
         for asks in [false, true] {
-            let ran = run_child(&argv, asks);
+            let ran = run_watched(&argv, asks, &mut |_| Go::On);
             assert_eq!(
                 ran.err().map(|e| e.kind()),
                 Some(std::io::ErrorKind::PermissionDenied),

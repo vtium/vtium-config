@@ -230,7 +230,7 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         // Esc cancels, and nothing is used
         bench.keys("Esc");
         assert_eq!(bench.app.node(), "looks", "{at}:\n{}", bench.screen());
-        assert!(bench.app.live().using.is_none(), "{at}");
+        assert!(!bench.app.trying(), "{at}");
 
         // Enter uses the look anyway: Use goes on as with nothing
         // missing, here to say that this terminal is not a vtium console

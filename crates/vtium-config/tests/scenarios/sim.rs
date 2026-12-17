@@ -184,9 +184,13 @@ pub struct Sim {
     pub bench: Bench,
     /// The font the stand-in console draws.
     pub console_font: String,
-    /// The trial the stand-in console runs for Use, as its `trial:?`
-    /// reports it.
+    /// The last trial of a look the stand-in console ran, as its `trial:?`
+    /// reports it after `trial:`, such as `running:big`.
     pub console_trial: Option<String>,
+    /// The look of the trial that runs, and the font it draws, `None`
+    /// where it names none, until a key in the banner answers the trial
+    /// ([`Sim::banner`]).
+    pub console_look: Option<(String, Option<String>)>,
     /// Mouse reporting as the terminal has it: on from the start, as the
     /// port turns it on, and off once the TUI leaves.
     pub mouse: bool,
@@ -236,6 +240,7 @@ impl Sim {
             },
             console_font: START_FONT.to_owned(),
             console_trial: None,
+            console_look: None,
             mouse: true,
             exited: None,
             scratch_copy: false,
@@ -372,6 +377,28 @@ impl Sim {
         self.answer(out, did);
     }
 
+    /// `key` pressed in the banner of the trial of a look that the
+    /// stand-in console runs: `k` keeps the look, so the console draws its
+    /// font, and any other key puts the console back. Then the wait
+    /// vtium-config asked for ends, so it asks how the trial went. With no
+    /// trial running, the key reaches no banner.
+    pub fn banner(&mut self, key: &str) -> Did {
+        let mut did = Did::default();
+        let Some((look, font)) = self.console_look.take() else {
+            return did;
+        };
+        if key == "k" {
+            self.console_trial = Some(format!("kept:{look}"));
+            if let Some(font) = font {
+                self.console_font = font;
+            }
+        } else {
+            self.console_trial = Some(format!("reverted:{look}"));
+        }
+        self.event(Event::Timeout, &mut did);
+        did
+    }
+
     /// Answers `effects`, and the effects the answers cause, in order, as
     /// the port's loop does.
     fn answer(&mut self, effects: Vec<Effect>, did: &mut Did) {
@@ -409,16 +436,8 @@ impl Sim {
                         fonts: paths.iter().map(|p| ready(p)).collect(),
                     }))
                 }
-                // the simulated machine has no root step, so root grants
-                // no trial
-                Effect::Grant { font, .. } => {
-                    did.effects.push("grant".into());
-                    Event::Granted {
-                        font,
-                        done: Err("no root here".to_owned()),
-                    }
-                }
-                // nor does it run Flow's preview of a path
+                // the simulated machine has no root step, so it runs no
+                // Flow's preview of a path
                 Effect::Preview { .. } => {
                     did.effects.push("preview".into());
                     Event::Previewed(Err("no root here".to_owned()))
@@ -501,8 +520,12 @@ impl Sim {
     /// terminal of the VT100 line does. XTVERSION gets the terminal's name
     /// from a vtium console. A vtium console that switches fonts takes
     /// each OSC 50 switch and answers each OSC 50 query with the font it
-    /// draws, and the trial query with the trial it runs. DA1 gets
-    /// its reply in every terminal.
+    /// draws. A vtium console takes the request for the trial of a look
+    /// whether it switches fonts or not, and answers the trial's query
+    /// with how the last trial went, as `running` until a key in its
+    /// banner answers it ([`Sim::banner`]). Before any trial of a look, a
+    /// console with font operations off leaves that query unanswered. DA1
+    /// gets its reply in every terminal.
     fn terminal(&mut self, bytes: &[u8], did: &mut Did) -> Vec<Reply> {
         let text = String::from_utf8_lossy(bytes);
         if text.contains("\x1b[?1000l") {
@@ -537,16 +560,25 @@ impl Sim {
                     continue;
                 }
                 if name == "trial:?" {
-                    if self.term == Term::Vtium {
+                    let ops_off_heard = self.term == Term::OpsOff && self.console_trial.is_some();
+                    if self.term == Term::Vtium || ops_off_heard {
                         let ran = self.console_trial.clone().unwrap_or_default();
                         replies.push(Reply::Font(format!("trial:{ran}")));
                     }
                     continue;
                 }
+                if let Some(text) = name.strip_prefix("trial:look:") {
+                    did.effects.push("trial".into());
+                    if self.term != Term::Other {
+                        let look = look_of(text);
+                        self.console_trial = look.as_ref().map(|(l, _)| format!("running:{l}"));
+                        self.console_look = look;
+                    }
+                    continue;
+                }
                 did.effects.push("switch".into());
                 if self.term == Term::Vtium {
-                    self.console_font = named(name).to_owned();
-                    self.console_trial = trial_of(name);
+                    self.console_font = name.to_owned();
                 }
             } else if let Some(apc) = rest.strip_prefix("\x1b_") {
                 // a kitty graphics query, which no stand-in answers
@@ -850,28 +882,39 @@ pub fn outcome(after: After) -> Option<Outcome> {
     })
 }
 
-/// The trial an OSC 50 switch's `pt` starts, as the console's
-/// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
-/// where the trial names no size. A plain switch, `keep:` and `back:` end
-/// a trial and start none.
-fn trial_of(pt: &str) -> Option<String> {
-    let (size, name) = pt.strip_prefix("trial:")?.split_once(':')?;
-    let size = if size.is_empty() { "16" } else { size };
-    Some(format!("{size}:{name}"))
+/// The look whose trial the request's base64 `text` asks for, and the
+/// font set its section names, `None` where it names none: the request
+/// carries one `[look NAME]` section of vtium.conf. `None` where the text
+/// holds no look.
+fn look_of(text: &str) -> Option<(String, Option<String>)> {
+    let decoded = String::from_utf8(base64_decode(text)?).ok()?;
+    let config = vtium_settings::sections(decoded.as_bytes())?.parsed.config;
+    let look = config.looks.into_iter().next()?;
+    let font = look
+        .settings
+        .iter()
+        .find(|s| s.key.name == "font-name")
+        .map(|s| s.value.clone());
+    Some((look.name, font))
 }
 
-/// The font an OSC 50 switch's `pt` names, as the console reads it: the
-/// name itself, or the name after one of the trial's forms,
-/// `trial:SIZE:`, `keep:` or `back:`.
-fn named(pt: &str) -> &str {
-    pt.strip_prefix("keep:")
-        .or_else(|| pt.strip_prefix("back:"))
-        .or_else(|| {
-            pt.strip_prefix("trial:")
-                .and_then(|rest| rest.split_once(':'))
-                .map(|(_, name)| name)
-        })
-        .unwrap_or(pt)
+/// The bytes of the base64 `text` (RFC 4648, section 4), `None` where it
+/// is not base64.
+pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut bits = 0u32;
+    let mut held = 0u32;
+    let mut out = Vec::new();
+    for b in text.trim_end_matches('=').bytes() {
+        let v = ALPHABET.iter().position(|&a| a == b)?;
+        bits = (bits << 6) | u32::try_from(v).ok()?;
+        held += 6;
+        if held >= 8 {
+            held -= 8;
+            out.push(u8::try_from((bits >> held) & 0xff).ok()?);
+        }
+    }
+    Some(out)
 }
 
 /// The font set a stand-in [`Console`] draws.
@@ -899,6 +942,33 @@ pub const BUILT_IN_FONT: &str = "vtium-builtin";
 /// states none in `display-dpi`, since its display reports no physical
 /// size: the density vtium assumes then.
 const DPI: f64 = 96.0;
+
+/// How long the countdown of the trial of a look runs on the stand-in
+/// console before it goes back by itself, as vtium's own count.
+pub const COUNT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// When the countdown of a trial of a look starts on the stand-in
+/// console. vtium counts the countdown in time, and a case that lets the
+/// banner run out waits for it as a person does.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the stand-in console counts its trial's countdown in time, as vtium does"
+)]
+fn trial_started() -> std::time::Instant {
+    std::time::Instant::now()
+}
+
+/// The trial of a look on the stand-in console.
+struct LookTrial {
+    look: String,
+    /// When its countdown started.
+    started: std::time::Instant,
+    /// The font, its size in points and the palette the console drew
+    /// before, which going back puts back.
+    before: (String, u32, String),
+    /// Whether `k` kept the look, which then stays until a restart.
+    kept: bool,
+}
 
 /// The stand-in vtium console of the use cases. On the far side of the
 /// pty that vtium-config runs on, it reads every byte the TUI writes
@@ -951,8 +1021,9 @@ pub struct Console {
     points: u32,
     /// The density points convert at: `display-dpi`, else [`DPI`].
     dpi: f64,
-    /// The font and size before a live trial, which `back:` puts back.
-    before_trial: Option<(String, u32)>,
+    /// The trial of a look that runs, until a key or the end of its
+    /// countdown ends it.
+    trial: Option<LookTrial>,
     pub cell: (u32, u32),
     pub grid: (u32, u32),
     /// The palette vtium.conf names for the head.
@@ -986,7 +1057,7 @@ impl Console {
             drawn: Drawn::Set(BUILT_IN_FONT.to_owned()),
             points: 0,
             dpi: DPI,
-            before_trial: None,
+            trial: None,
             cell: (8, 16),
             grid: (u32::from(cols), u32::from(rows)),
             palette: String::new(),
@@ -1011,7 +1082,8 @@ impl Console {
         // the palette goes back to the configured one, as for OSC 104
         let _ = self.term.input(b"\x1b]104\x1b\\");
         let _ = self.term.take_replies();
-        self.before_trial = None;
+        // a restart is a new start, which drops the look a trial kept
+        self.trial = None;
         self.term.clear_font_trial();
         self.log.push("restart".to_owned());
         self.configure();
@@ -1103,6 +1175,7 @@ impl Console {
     /// A NUL is the runner's mark, which the TUI never writes: the
     /// console drops it and counts it in the returned count.
     pub fn read(&mut self, bytes: &[u8]) -> (Vec<u8>, usize) {
+        self.settle();
         let marks = bytes.iter().filter(|&&b| b == 0).count();
         let kept: Vec<u8> = bytes.iter().copied().filter(|&b| b != 0).collect();
         self.received.extend_from_slice(&kept);
@@ -1115,43 +1188,145 @@ impl Console {
             if let Some(request) = self.term.take_grid_request() {
                 self.grid_request(request);
             }
+            if let Some(text) = self.term.take_look_trial() {
+                self.look_trial(&text);
+            }
             rest = &rest[taken..];
         }
         (self.term.take_replies(), marks)
     }
 
     fn font_request(&mut self, request: vtium_term::FontRequest) {
-        use vtium_term::FontTrial;
-        let name = request.name;
-        match request.trial {
-            None | Some(FontTrial::Keep) => {
-                self.before_trial = None;
-                self.switch_to(&name, "a program");
-                self.term.clear_font_trial();
-            }
-            Some(FontTrial::Back) => {
-                if let Some((_, points)) = self.before_trial.take() {
-                    self.points = points;
-                }
-                self.switch_to(&name, "a program, ending its trial");
-                self.term.clear_font_trial();
-            }
-            Some(FontTrial::Start { points }) => {
-                if self.before_trial.is_none() {
-                    self.before_trial = Some((self.asked.clone(), self.points));
-                }
-                if let Some(points) = points {
-                    self.points = points;
-                }
-                self.switch_to(&name, "a program's trial");
-                if matches!(self.drawn, Drawn::Set(_)) {
-                    let _ = self.term.set_font_trial(&name, Some(self.points));
-                } else {
-                    self.term.clear_font_trial();
-                }
-            }
-        }
+        // the forms of the old Try live switch as a plain request does;
+        // vtium-config no longer sends them
+        self.switch_to(&request.name, "a program");
+        self.term.clear_font_trial();
         self.grid = self.fits();
+    }
+
+    /// A program asked for the trial of the look in the vtium.conf `text`.
+    /// The console refuses it while another trial runs, where `text`
+    /// holds no look, and where it cannot draw the look's font set or
+    /// effect from the installed files. Otherwise it draws the look at
+    /// once and the trial runs.
+    fn look_trial(&mut self, text: &str) {
+        use vtium_term::TrialOutcome;
+        let look = vtium_settings::sections(text.as_bytes())
+            .and_then(|r| r.parsed.config.looks.into_iter().next());
+        let Some(look) = look else {
+            self.told(TrialOutcome::Invalid, "", "a text that holds no look");
+            return;
+        };
+        let name = look.name.clone();
+        if self.trial.is_some() {
+            self.told(TrialOutcome::Busy, &name, "another trial runs");
+            return;
+        }
+        let key = |k: &str| {
+            look.settings
+                .iter()
+                .find(|s| s.key.name == k)
+                .map(|s| s.value.clone())
+        };
+        let font = key("font-name");
+        if let Some(font) = &font
+            && let (Drawn::Fallback(why), _) = drawable(&self.etc, font)
+        {
+            self.told(TrialOutcome::Inactive, &name, &why);
+            return;
+        }
+        if let Some(vtlook) = &look.vtlook
+            && !self
+                .etc
+                .join("looks")
+                .join(format!("{vtlook}.vtlook"))
+                .is_file()
+        {
+            self.told(
+                TrialOutcome::Inactive,
+                &name,
+                &format!("no vtlook {vtlook}"),
+            );
+            return;
+        }
+        self.trial = Some(LookTrial {
+            look: name.clone(),
+            started: trial_started(),
+            before: (self.asked.clone(), self.points, self.palette.clone()),
+            kept: false,
+        });
+        if let Some(points) = key("font-size").and_then(|v| v.parse().ok()) {
+            self.points = points;
+        }
+        if let Some(palette) = key("palette") {
+            self.palette = palette;
+        }
+        let font = font.unwrap_or_else(|| self.asked.clone());
+        self.switch_to(&font, "the trial of a look");
+        self.grid = self.fits();
+        self.told(TrialOutcome::Running, &name, "its banner counts down");
+    }
+
+    /// Says how the trial of the look `look` goes, as `trial:?` reports
+    /// it, and logs it with `why`.
+    fn told(&mut self, outcome: vtium_term::TrialOutcome, look: &str, why: &str) {
+        let _ = self.term.set_trial_outcome(outcome, look);
+        self.log.push(format!(
+            "trial of the look {look:?}: {}, {why}",
+            outcome.word()
+        ));
+    }
+
+    /// Whether the trial of a look runs, so a key on the console answers
+    /// it.
+    pub fn trial_runs(&mut self) -> bool {
+        self.settle();
+        self.trial.as_ref().is_some_and(|t| !t.kept)
+    }
+
+    /// `key` pressed on the console's keyboard while the trial of a look
+    /// runs: `k` keeps the look, and any other key puts back what the
+    /// console drew before.
+    pub fn press(&mut self, key: &str) {
+        self.settle();
+        let Some(t) = self.trial.as_mut().filter(|t| !t.kept) else {
+            return;
+        };
+        if key == "k" || key == "K" {
+            t.kept = true;
+            let look = t.look.clone();
+            self.told(vtium_term::TrialOutcome::Kept, &look, "k kept it");
+        } else {
+            self.back(
+                vtium_term::TrialOutcome::Reverted,
+                &format!("{key} went back"),
+            );
+        }
+    }
+
+    /// Ends a trial of a look whose countdown ran out with no key.
+    fn settle(&mut self) {
+        if self
+            .trial
+            .as_ref()
+            .is_some_and(|t| !t.kept && t.started.elapsed() >= COUNT)
+        {
+            self.back(vtium_term::TrialOutcome::TimedOut, "no key came");
+        }
+    }
+
+    /// Puts back what the console drew before the trial of a look, and
+    /// says how the trial went.
+    fn back(&mut self, outcome: vtium_term::TrialOutcome, why: &str) {
+        let Some(t) = self.trial.take() else {
+            return;
+        };
+        let (font, points, palette) = t.before;
+        self.points = points;
+        self.palette = palette;
+        self.switch_to(&font, "the end of the trial of a look");
+        self.grid = self.fits();
+        self.told(outcome, &t.look, why);
     }
 
     fn grid_request(&mut self, request: vtium_term::GridRequest) {
@@ -1172,8 +1347,10 @@ impl Console {
         ));
     }
 
-    /// The fact a `console` check reads, in the check's own words.
-    pub fn fact(&self, fact: vtium_use_cases::Fact) -> String {
+    /// The fact a `console` check reads, in the check's own words, once a
+    /// trial whose countdown ran out has gone back.
+    pub fn fact(&mut self, fact: vtium_use_cases::Fact) -> String {
+        self.settle();
         use vtium_use_cases::Fact;
         match fact {
             Fact::Font => self.asked.clone(),
@@ -1222,7 +1399,7 @@ impl Console {
 
     /// Every fact at once, which a case that changes nothing compares
     /// with the start.
-    pub fn facts(&self) -> String {
+    pub fn facts(&mut self) -> String {
         use vtium_use_cases::Fact;
         [
             Fact::Font,

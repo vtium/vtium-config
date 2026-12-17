@@ -4,6 +4,7 @@ intro A kiosk of two screens is two routes: each joins one display and one keybo
 see heads-and-rules/show-a-terminal-on-a-display
 
 Given
+terminal 80x25
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
@@ -17,39 +18,56 @@ font fonts/mono.bdf 8x16
 device display HDMI-A-1 GSM:0x5b88:LEFT0001
 device display DP-1 DEL:0xa0c1:RIGHT0001
 device display eDP-1 BOE:0x0a1c:PANEL0001
+device keyboard 1a2c:2124 Visitor keyboard
 device keyboard 046d:c31c Left keyboard
 device keyboard 04d9:0169 Right keyboard
-device keyboard 1a2c:2124 Visitor keyboard
 
 When
 1. Go to the Flow tab.
-2. Highlight HDMI-A-1.
-3. Press Space to pick.
-4. Highlight Left keyboard.
-5. Press Space to pick.
-6. Press a to add route.
-7. Highlight DP-1.
-8. Press Space to pick.
-9. Highlight Right keyboard.
-10. Press Space to pick.
-11. Press a to add route.
-12. Press q to quit.
+2. Pick HDMI-A-1.
+3. Pick Left keyboard.
+4. Press a.
+note vtium-config gives the route's display group a default name, display-group-1.
+5. Pick DP-1.
+6. Pick Right keyboard.
+7. Press a.
 Then
-at the quit question
-check screen shows "the new route of the display group display-group-1"
-check screen shows "the new route of the display group display-group-2"
-
-When
-13. Press s to save now.
-14. Press Ctrl-S to save.
-15. Press k on the console to keep the new configuration.
-note vtium-config quits once the save has gone through.
-16. Run `vtium-config set policy closed`.
-Then
-at the policy
-check said lacks "no setting"
+at the two routes
 check draft display HDMI-A-1 reaches display-group-1
 check draft input Left keyboard reaches display-group-1
 check draft display DP-1 reaches display-group-2
 check draft input Right keyboard reaches display-group-2
+check draft input Visitor keyboard reaches roams
+
+When
+8. Press c.
+note The policies open in a list box under CONFIGURATION's heading. The policy says what vtium does with a keyboard that no rule names.
+9. Choose closed.
+Then
+at the policy
+check screen shows "policy closed"
 check draft input Visitor keyboard reaches ignored
+
+When
+10. Press Ctrl-S to save.
+11. Press Ctrl-S to save.
+note Under the closed policy, the display groups are stations. vtium check-config warns when one process of vtium holds the terminals of every station, so vtium-config asks before it saves. vtium's packages build vtium with a session process for each console, and there Save asks nothing.
+Then
+at the question
+check screen shows "This file sets up stations."
+check screen shows "Save anyway, with 1 problem?"
+
+When
+12. Press y for yes.
+13. Press k on the console to keep the new configuration.
+note The new configuration reads Left keyboard and Right keyboard, so k on either keeps it. It ignores Visitor keyboard, whose k keeps nothing.
+Then
+at the save
+check installed display HDMI-A-1 reaches display-group-1
+check installed input Left keyboard reaches display-group-1
+check installed display DP-1 reaches display-group-2
+check installed input Right keyboard reaches display-group-2
+check installed input Visitor keyboard reaches ignored
+check screen shows "policy closed"
+check the screen matches its baseline
+look-for The Flow tab with two routes, display-group-1 from Left keyboard to HDMI-A-1 and display-group-2 from Right keyboard to DP-1, and the CONFIGURATION line reading policy closed.

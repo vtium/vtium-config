@@ -298,12 +298,22 @@ fn the_top_row_says_whether_changes_wait() {
         "mine · LIVE ● 12 not saved · 2 problems",
         "LIVE ● · 1 problem",
         "mine · scratch copy ● 2 not saved",
+        // the forms of crates/vtium-config-widgets/src/frame/top.rs's tests
+        "LIVE 1 not saved, 1 problem",
+        "LIVE ● 1284, 57 problems",
+        "LIVE ● 99999, 9999",
+        "● 99999999, 99999999",
     ] {
         assert_eq!(judge_screen(&wait, &screen(facts), None), Ok(()), "{facts}");
         let e = judge_screen(&none, &screen(facts), None).expect_err(facts);
         assert!(e.starts_with("the top row says that changes wait"), "{e}");
     }
-    for facts in ["mine · LIVE", "LIVE", "mine · LIVE · 2 problems"] {
+    for facts in [
+        "mine · LIVE",
+        "LIVE",
+        "mine · LIVE · 2 problems",
+        "LIVE · 57",
+    ] {
         assert_eq!(judge_screen(&none, &screen(facts), None), Ok(()), "{facts}");
         let e = judge_screen(&wait, &screen(facts), None).expect_err(facts);
         assert!(
@@ -317,6 +327,11 @@ fn the_top_row_says_whether_changes_wait() {
         "● 4 not saved · mine · LIVE",
         "mine · LIVE 4 not saved",
         "mine · LIVE ● 0 not saved",
+        "mine · LIVE ● 3, 1 problem",
+        "LIVE ● 3 · 1 problem",
+        "LIVE ● 3 not saved, 1 problem",
+        "LIVE · 1 problem, 2",
+        "Help 3, 1 problem",
         "mine",
         "",
     ] {
@@ -330,4 +345,157 @@ fn the_top_row_says_whether_changes_wait() {
     }
     let e = judge_screen(&none, "", None).expect_err("no screen");
     assert!(e.contains("does not end with the document's facts"), "{e}");
+}
+
+/// The top row as vtium-config's frame draws it on a screen `cols` wide,
+/// in a macro's live run of the draft mine on the Flow tab, with
+/// `not_saved` changes not saved and `problems` problems.
+fn drawn(cols: u16, not_saved: usize, problems: usize) -> String {
+    use ratatui_core::buffer::Buffer;
+    use ratatui_core::layout::Rect;
+    use vtium_config_widgets::frame::{
+        Bar, Count, Facts, FrameLayout, Mode, Options, TabName, TopRow,
+    };
+    let tabs = [
+        ("Fonts", 'n'),
+        ("Effects", 'e'),
+        ("Looks", 'l'),
+        ("Flow", 'o'),
+        ("Settings", 's'),
+        ("Help", 'h'),
+    ]
+    .map(|(name, letter)| TabName { name, letter });
+    let top = TopRow {
+        tabs: &tabs,
+        open_tab: 3,
+        open_menu: None,
+        facts: Facts {
+            name: "mine",
+            mode: Some(Mode::Live),
+            not_saved: Count::opening(not_saved),
+            problems: Count::opening(problems),
+        },
+    };
+    let area = Rect::new(0, 0, cols, 25);
+    let frame = FrameLayout::new(area, Options::default(), &top, &Bar::default());
+    let mut buf = Buffer::empty(area);
+    frame.draw(&mut buf, None, false);
+    let row: String = (0..cols)
+        .map(|x| buf.cell((x, 0)).map_or("", |c| c.symbol()).to_owned())
+        .collect();
+    row.trim_end().to_owned()
+}
+
+/// The facts at the end of a drawn top row: what follows the last tab.
+fn facts_of(row: &str) -> &str {
+    row.rsplit_once("Help")
+        .map_or(row, |(_, facts)| facts)
+        .trim()
+}
+
+/// The comment at the head of `tests/top-rows`.
+const TOP_ROWS_HEAD: &str = "# Each form of vtium-config's top row as its frame draws it, one row a line\n# after whether changes wait, `wait` or `none`, and a tab. The test\n# the_reader_reads_every_form_of_the_top_row_the_frame_draws in tests/reads.rs\n# writes it with VTIUM_CONFIG_BLESS=1, and tier 3's tests\n# (tools/tier3/test_t3.py) read each row with tier 3's runner.\n";
+
+/// The forms of the facts with changes that wait, which the frame draws
+/// as it makes room (crates/vtium-config-widgets/src/frame/top.rs, `Changes`).
+const FORMS: [&str; 5] = [
+    "● and the count with its words",
+    "the counts with their words and no ●",
+    "● and the number, then the problems with their word",
+    "● and the numbers alone",
+    "the numbers without the mode",
+];
+
+/// The form of `facts`, the end of a drawn top row, among [`FORMS`].
+fn form(facts: &str) -> Option<&'static str> {
+    let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+    let [dot, words, number, numbers, no_mode] = FORMS;
+    if !facts.contains('●') {
+        return facts.contains(" not saved, ").then_some(words);
+    }
+    if facts.contains(" not saved") {
+        return Some(dot);
+    }
+    if !facts.contains("LIVE") {
+        return Some(no_mode);
+    }
+    let (_, last) = facts.rsplit_once(", ")?;
+    Some(if digits(last) { numbers } else { number })
+}
+
+/// The rows of `tests/top-rows`, which tier 3's tests read: each distinct
+/// end of the top row that [`drawn`] gives, after whether changes wait.
+const TOP_ROWS: &str = "tests/top-rows";
+
+/// The reader reads every form of the top row that vtium-config's frame
+/// draws at 80 columns and wider: ● and the count not saved with the
+/// problems after ` · `, the counts with their words and no ●, ● and the
+/// number of changes with the problems' word, ● and the numbers alone,
+/// and the numbers without the mode where even they do not fit. Each row
+/// comes from the frame's own code, and the rows go to `tests/top-rows`
+/// for tier 3's runner, whose tests read the same rows.
+///
+/// References:
+/// - crates/vtium-config-widgets/src/frame/top.rs, `layout` and `facts`:
+///   the forms of the row, widest first.
+/// - The UI spec's every-screen.md, rule 18: at 80 columns the top row
+///   keeps each count.
+#[test]
+fn the_reader_reads_every_form_of_the_top_row_the_frame_draws() {
+    let wait = Check::Waiting(true);
+    let none = Check::Waiting(false);
+    let counts = [
+        (0, 0),
+        (1, 0),
+        (0, 1),
+        (3, 1),
+        (35, 3),
+        (1284, 57),
+        (99_999, 9_999),
+        (99_999_999, 99_999_999),
+        (0, 99_999_999),
+    ];
+    let mut rows: Vec<(bool, String)> = Vec::new();
+    for cols in 80..=130 {
+        for (not_saved, problems) in counts {
+            let row = drawn(cols, not_saved, problems);
+            let screen = format!("{row}\n──────\n");
+            let waits = not_saved > 0;
+            let (holds, fails) = if waits {
+                (&wait, &none)
+            } else {
+                (&none, &wait)
+            };
+            assert_eq!(judge_screen(holds, &screen, None), Ok(()), "{row}");
+            let e = judge_screen(fails, &screen, None).expect_err(&row);
+            assert!(e.starts_with("the top row says that"), "{row}: {e}");
+            if !rows.iter().any(|(_, r)| facts_of(r) == facts_of(&row)) {
+                rows.push((waits, row));
+            }
+        }
+    }
+    let drew: Vec<&str> = rows.iter().filter_map(|(_, r)| form(facts_of(r))).collect();
+    for want in FORMS {
+        assert!(
+            drew.contains(&want),
+            "the frame drew no row of the form {want}: {:#?}",
+            rows.iter().map(|(_, r)| facts_of(r)).collect::<Vec<_>>()
+        );
+    }
+    let text: String = std::iter::once(TOP_ROWS_HEAD.to_owned())
+        .chain(
+            rows.iter()
+                .map(|(waits, row)| format!("{}\t{row}\n", if *waits { "wait" } else { "none" })),
+        )
+        .collect();
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(TOP_ROWS);
+    if std::env::var_os(vtium_use_cases::baselines::BLESS).is_some() {
+        std::fs::write(&path, &text).expect("the top rows");
+    }
+    let kept = std::fs::read_to_string(&path).unwrap_or_default();
+    assert!(
+        kept == text,
+        "{TOP_ROWS} differs from the rows the frame draws; with {}=1 the test writes it again",
+        vtium_use_cases::baselines::BLESS
+    );
 }

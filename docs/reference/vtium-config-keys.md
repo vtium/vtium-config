@@ -22,6 +22,7 @@ flowchart LR
     flow_maker_picker["flow.maker.picker"]
     flow_maker_picker_typing["flow.maker.picker.typing"]
     flow_others["flow.others"]
+    flow_policy["flow.policy"]
     looks["looks"]
     looks_resources["looks-resources"]
     looks_look["looks.look"]
@@ -96,6 +97,7 @@ flowchart LR
     flow_maker --> flow_maker_picker
     flow_maker_picker --> flow_maker_picker_typing
     flow --> flow_others
+    flow --> flow_policy
     tui --> looks
     looks --> looks_resources
     looks --> looks_look
@@ -183,7 +185,7 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | pick | Picks the highlighted part into NEW ROUTE, or takes it out. |
+| Space | pick | Picks the highlighted part into NEW ROUTE, or takes it out. On a display that vtium cannot identify, asks whether to pick All displays in its place, and [y] picks All displays. |
 | Enter | open | Opens the highlighted box: a part's detail, a route's card, a template's part maker, or the list of other inputs. |
 | a | add route | Adds the route in NEW ROUTE to the configuration. |
 | e | revise | Takes the highlighted route out of the configuration into NEW ROUTE, to change it. On a box that is not a route, says how to choose a route. |
@@ -213,8 +215,9 @@ The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 | d | read devices again | Reads the connected displays and input devices again. |
 | p | live trial | Runs a live trial of the complete route in NEW ROUTE on the console for 10 seconds. Then vtium goes back. [k] pressed there keeps the route, as [a] adds it. In another terminal, says that a live trial needs a vtium console. |
 | Delete | remove route | Asks whether to remove the route of the highlighted display group, and names the displays and input devices that then lose their terminal. [y] removes the display group and its rules, as one change. On a box that is not a route, says how to choose a route. |
+| c | policy | Shows the policies in a list box under CONFIGURATION's heading. The policy says what vtium does with an input device that no rule names. [Enter] sets the highlighted policy, as one change. |
 | Click on a tab's name | - | Goes to that tab. |
-| Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |
+| Click on a box | - | Highlights the box. A click on a display or an input device in PARTS also picks it into NEW ROUTE, or takes it out, as [Space] does. A second click on another highlighted box opens it. |
 | Wheel up | - | Moves to the box above, as [Up] does. |
 | Wheel down | - | Moves to the box below, as [Down] does. |
 | Alt-F | File | Opens the File menu for managing configuration files. |
@@ -578,6 +581,35 @@ The folded list of the inputs that are neither keyboards nor pointers.
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
+## `flow.policy`
+
+The list box of the policies under CONFIGURATION's heading: open and closed, each with what vtium does with an input device that no rule names.
+
+**Open it:** C on the Flow page.
+
+**Leave it:** Enter sets the highlighted policy and Esc closes, both to flow.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up | move | Moves to the item above. |
+| Down | move | Moves to the item below. |
+| Home | first | Goes to the first item. |
+| End | last | Goes to the last item. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
+| Esc | back | Closes the list without making a selection. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
+| Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Shift-Tab | - | Unavailable until you press [Esc] to close the current view. |
+| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| Click | - | Unavailable until you press [Esc] to close the current view. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
+| Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
+| Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+
 ## `looks`
 
 The Looks tab: the looks, the font sets, the color schemes and the installed pointer themes, as four groups of one list, with a preview of the highlighted look, font set, color scheme or pointer theme. This node is the list while a look or a font set is highlighted.
@@ -595,7 +627,7 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | c | Copy | On a font set, lets you type the name of a copy. vtium-config offers a name that no font set has. [Enter] makes the copy as one change. On a look, built in or your own, makes a copy of your own as one change, with every key that the look sets. vtium-config offers a name that no look has, and lets you type the copy's name. |
 | F2 | Rename | On a font set of your own, lets you type its new name. [Enter] renames the font set as one change. Each font-name line of vtium.conf that named the old name then names the new one. vtium-config refuses a name that a font set cannot have, or that a font set has already, and gives the reason. On a font set that ships with vtium, says why the font set cannot be renamed. On a look, says that Rename acts on a font set. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
-| u | use | Applies the selected look to this console for 10 seconds. Press [Enter] to keep it and open Save. Press [Esc] or let the timer expire to restore the previous settings without saving. For a font set, color scheme, or pointer theme, a message explains that Use requires a look. |
+| u | use | Asks vtium to try the selected look on this console. vtium draws the whole look at once, and its banner counts down. [k] in the banner keeps the look until you log out. The configuration then gives it to the console's display group, as one change that is not saved. Any other key, or the end of the countdown, puts the console back and takes the change back. A look that needs fonts that only Save installs waits for [Ctrl+S] Save. For a font set, color scheme, or pointer theme, a message explains that Use requires a look. |
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
 | w | text area size set by programs | While the draft leaves allow-window-ops off, asks whether to turn it on. The Settings tab calls allow-window-ops Text area size set by programs. The key lets programs resize the console's grid. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns allow-window-ops on, [w] asks nothing and says so. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
@@ -703,7 +735,7 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | Esc | back, keep changes | Returns to the list with the look highlighted. Press [Ctrl+S] to save your changes. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Plays the fix of the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
-| u | use | Uses this look on this console at once and asks whether to keep it, as [u] in the list does. |
+| u | use | Asks vtium to try this look on this console, as [u] in the list does. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Tab | - | Unavailable until you press [Esc] to close the current view. |
@@ -1066,7 +1098,7 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. On a family or a style of your own, asks whether to install each of its files that is not a system font yet. The install also activates those files, as one change. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. |
+| Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. On a family or a style of your own, asks whether to install each of its files that is not a system font yet. The install also activates those files, as one change. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. On a font built into vtium, changes nothing and says that the font cannot be turned off. The action bar offers [Space] there as Why. |
 | A | Activate needed fonts | Activates, as one change, the fonts that the configuration uses and that are installed and trusted but not active. Undo takes the change back, and Save makes it real. Says what it activated. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class, a family or Active fonts, opens the group to show what is in it. Where the group is open, closes it. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
@@ -1602,22 +1634,21 @@ The question before vtium-config quits with changes that are not saved, which na
 
 ## `any.use`
 
-Use's countdown: a look used on the console, and the question on the message row whether to keep it.
+Use's wait: vtium's banner on the console asks whether to keep the look that Use tries, and vtium-config waits for the outcome.
 
 **Open it:** U on a look in looks or on its card in looks.look.
 
-**Leave it:** Enter keeps the look, makes it the console's terminal's look and opens any.save; Esc, any other key, a click or the countdown's end puts the console back and returns where Use began.
+**Leave it:** Vtium's outcome returns where Use began: k in the banner keeps the look, and any other key there or the countdown's end takes the change back; Ctrl-C quits at once; every other key does nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Enter | keep | Keeps the look for this console, as one change. Save's review then opens at once, so that one Save makes the look saved and in use. If the save fails or you leave Save, the console goes back, and the change stays in the draft. |
-| Esc | go back | Restores the console settings from before Use without changing the draft or vtium.conf. |
-| any other key | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| q | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| Tab | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| Shift-Tab | - | Restores the console settings from before Use without saving, just like [Esc]. |
-| Ctrl-C | quit | Restores the console settings from before Use and quits vtium-config without prompting. The draft retains all changes. |
-| Click or wheel | - | Restores the console settings from before Use without saving, just like [Esc]. |
+| Esc | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| any other key | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| q | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| Tab | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| Shift-Tab | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
+| Ctrl-C | quit | Quits vtium-config at once without prompting. The trial goes on in vtium's banner, and the draft keeps the look's change. |
+| Click or wheel | - | Does nothing. vtium's banner on the console takes the keys while it asks whether to keep the look that Use tries. |
 
 ## `any.too-small`
 

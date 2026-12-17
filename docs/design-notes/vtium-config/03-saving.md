@@ -34,9 +34,9 @@ The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
- ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Choose… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
@@ -71,9 +71,9 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
- ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Choose… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
@@ -268,8 +268,8 @@ Enter goes back to the tab. The top row has lost its ●, and the message row sa
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
  Saved /etc/vtium/vtium.conf: 1 change. History keeps the old file. [F1] More
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
@@ -309,9 +309,9 @@ With nothing changed since the save, File's items that act on changes are greyed
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
- ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Choose… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```

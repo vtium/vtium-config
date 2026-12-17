@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I leave vtium-config after using a look without saving it yet?
-intro Use applies a look to the console, and Enter keeps it and opens Save's review. When you leave the review, the console goes back and the draft keeps the look. When you quit, vtium-config names each change that is not saved and asks what to do with them. Quit and discard drops them, so the draft is the installed file again, and the console keeps its installed settings.
+intro Use applies a look to the console, and k in vtium's banner keeps it. The configuration then gives the look to the console's display group, as one change that is not saved. When you quit, vtium-config names each change that is not saved and asks what to do with them. Quit and discard drops them, so the draft is the installed file again. The console keeps drawing the look until you log out of the VT, and the next login starts with the installed look.
 see install-and-restore/save-on-quit-and-install-from-the-command-line
 
 Given
@@ -26,38 +26,32 @@ When
 5. Set Font set to mono.
 6. Press Esc.
 7. Press u.
+8. Press k on the console to keep the look.
 Then
 at the look in use
 check console draws mono
-check screen shows "Keep this look?"
+check draft head console look big
+check changes wait to be saved
 
 When
-8. Press Enter to keep.
-note Save's review opens, and the terminal console uses big in the draft.
-9. Press Esc.
-note The console goes back, and the draft keeps the look.
-Then
-at the review left
-check console draws vtium-builtin
-
-When
-10. Press q to quit.
+9. Press q to quit.
 Then
 at the quit question
 check screen shows "make the look"
 check screen shows "font-name = mono in big"
-check screen shows "look = big in console"
+check screen shows "The look of display group console changed to big."
 check screen shows "[s] Save now"
 check screen shows "[Esc] Go back"
 check the screen matches its baseline
 look-for The question before quitting, which names each change on its own line.
 
 When
-11. Press q to quit and discard.
+10. Press q to quit and discard.
 Then
 at the end
 check exited 0
 check draft lacks "big"
 check installed lacks "big"
-# The console draws the font it drew before vtium-config started.
-check console draws vtium-builtin
+# Leaving gives nothing back: the console keeps the look the person
+# kept until they log out of the VT.
+check console draws mono

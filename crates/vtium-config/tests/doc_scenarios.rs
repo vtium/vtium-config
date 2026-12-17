@@ -90,10 +90,11 @@ enum Before {
     /// open, adding the line `line` above `version = 1`.
     HandEdit(&'static str),
     /// The macro's keys reach the TUI as a person's do on a vtium console,
-    /// so Use sends the look's font to the stand-in console instead of
-    /// saying what it would apply on a scratch copy. Save still installs
-    /// the document as a scratch copy's Save does.
-    OnTheConsole,
+    /// so Use asks the stand-in console for the trial of the look instead
+    /// of saying what it would apply on a scratch copy. Save still installs
+    /// the document as a scratch copy's Save does. The guide's person
+    /// answers each trial in vtium's banner with these keys, in order.
+    OnTheConsole(&'static [&'static str]),
 }
 
 /// What holds once a step of a scenario has played.
@@ -290,17 +291,13 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
     (
         "use-look",
         Start::Mine,
-        Before::OnTheConsole,
+        Before::OnTheConsole(&["Escape", "k"]),
         &[
-            after(9, "Expect At looks", Then::Shows("my-look")),
-            after(
-                17,
-                "Expect At any.use",
-                Then::Shows("Keep this look? [Enter] Keep [Esc] Go back (10 s)"),
-            ),
-            after(19, "Expect At looks", Then::Shows("again.")),
-            after(23, "Expect At any.save", Then::Shows("+look = new-look")),
-            after(24, "Ctrl+S", Then::Saved),
+            after(10, "Expect At looks", Then::Shows("my-look")),
+            after(18, "Expect At looks", Then::Shows("The console went back.")),
+            after(20, "Expect At looks", Then::Shows("changed to new-look.")),
+            after(22, "Expect At any.save", Then::Shows("+look = new-look")),
+            after(23, "Ctrl+S", Then::Saved),
         ],
     ),
 ];
@@ -439,8 +436,10 @@ fn play(sim: &mut Sim, name: &str, text: &str, before: Before, checks: &[Check])
     player
         .start(&mut sim.app)
         .unwrap_or_else(|r| panic!("{}", r.why));
-    if let Before::OnTheConsole = before {
+    let mut banner: &[&str] = &[];
+    if let Before::OnTheConsole(keys) = before {
         sim.app.set_macro_mode(None);
+        banner = keys;
     }
     let mut screens = String::new();
     let mut failed = Vec::new();
@@ -453,6 +452,15 @@ fn play(sim: &mut Sim, name: &str, text: &str, before: Before, checks: &[Check])
         if let Some(status) = sim.exited {
             let _ = player.left(&sim.app, status);
             break;
+        }
+        // a trial of a look that runs waits for the person's key in
+        // vtium's banner, which the step that pressed u does not end
+        // without
+        if sim.app.trying()
+            && let Some((key, rest)) = banner.split_first()
+        {
+            sim.banner(key);
+            banner = rest;
         }
         let next = player.rested(&sim.app);
         // the steps that passed since the last rest, judged on the TUI as

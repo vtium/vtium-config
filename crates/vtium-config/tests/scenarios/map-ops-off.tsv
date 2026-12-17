@@ -336,7 +336,7 @@ ops-off any.filter(undo) +unsaved	n	ops-off looks.look.typing(new-look; undo) +u
 ops-off any.filter(undo) +unsaved	o	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	r	ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	
-ops-off any.filter(undo) +unsaved	u	ops-off looks(^Font; undo) +unsaved	
+ops-off any.filter(undo) +unsaved	u	ops-off any.use(undo) +unsaved	trial
 ops-off any.filter(undo) +unsaved	w	ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 ops-off any.find	Backspace	ops-off flow(DISPLAYS)	
 ops-off any.find	Ctrl-C	ops-off left	exit 130
@@ -655,11 +655,11 @@ ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off settings(Setti
 ops-off any.menu.actions(item 0; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.actions(item 0; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Down	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off any.use(undo) +unsaved	trial
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off effects(=Show:; undo) +unsaved	devices
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	devices
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off fonts.font +unsaved	change
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off help(Help; undo) +unsaved	devices
-ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off settings(Settings; undo) +unsaved	devices
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
@@ -2623,42 +2623,42 @@ ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	Grow	ops-off any.question.confirm(yes y.question.revert; undo) +unsaved	
 ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo)	change
 ops-off any.question.missing-font(yes enter.question.missing-font)	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font)	Enter	ops-off looks(^Font)	
+ops-off any.question.missing-font(yes enter.question.missing-font)	Enter	ops-off any.use	trial
 ops-off any.question.missing-font(yes enter.question.missing-font)	Esc	ops-off looks(^Font)	
 ops-off any.question.missing-font(yes enter.question.missing-font)	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	
 ops-off any.question.missing-font(yes enter.question.missing-font)	f	ops-off looks.new-frit(Used)	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	ops-off looks.look(big) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Enter	ops-off any.use +unsaved	trial
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Esc	ops-off looks.look(big) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	f	ops-off looks.new-frit(Used) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	ops-off any.too-small	
+ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Enter	ops-off any.use below 80×25	trial
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Esc	ops-off any.too-small	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	Grow	ops-off any.question.missing-font(yes enter.question.missing-font)	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25	f	ops-off any.too-small	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	ops-off any.too-small +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Enter	ops-off any.use below 80×25 +unsaved	trial
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Grow	ops-off any.question.missing-font(yes enter.question.missing-font) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	f	ops-off any.too-small +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Enter	ops-off looks(^Font; undo)	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Enter	ops-off any.use(undo)	trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo)	f	ops-off looks.new-frit(Used; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	ops-off looks(^Font; undo) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Enter	ops-off any.use(undo) +unsaved	change, trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Shrink	ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	f	ops-off looks.new-frit(Used; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	ops-off any.too-small(undo)	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Enter	ops-off any.use(undo) below 80×25	trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Esc	ops-off any.too-small(undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	Grow	ops-off any.question.missing-font(yes enter.question.missing-font; undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	f	ops-off any.too-small(undo)	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
-ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Enter	ops-off any.use(undo) below 80×25 +unsaved	change, trial
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	Grow	ops-off any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	
 ops-off any.question.missing-font(yes enter.question.missing-font; undo) below 80×25 +unsaved	f	ops-off any.too-small(undo) +unsaved	
@@ -2945,6 +2945,22 @@ ops-off any.too-small(undo)	q	ops-off left	exit 0
 ops-off any.too-small(undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.too-small(undo) +unsaved	Grow	ops-off looks.look(big; undo) +unsaved	
 ops-off any.too-small(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	
+ops-off any.use	Ctrl-C	ops-off left	exit 130
+ops-off any.use	Shrink	ops-off any.use below 80×25	
+ops-off any.use +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use +unsaved	Shrink	ops-off any.use below 80×25 +unsaved	
+ops-off any.use below 80×25	Ctrl-C	ops-off left	exit 130
+ops-off any.use below 80×25	Grow	ops-off any.use	
+ops-off any.use below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use below 80×25 +unsaved	Grow	ops-off any.use +unsaved	
+ops-off any.use(undo)	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo)	Shrink	ops-off any.use(undo) below 80×25	
+ops-off any.use(undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo) +unsaved	Shrink	ops-off any.use(undo) below 80×25 +unsaved	
+ops-off any.use(undo) below 80×25	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo) below 80×25	Grow	ops-off any.use(undo)	
+ops-off any.use(undo) below 80×25 +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off any.use(undo) below 80×25 +unsaved	Grow	ops-off any.use(undo) +unsaved	
 ops-off effects(=Show:)	1	ops-off fonts(=Show:)	
 ops-off effects(=Show:)	3	ops-off looks(Looks)	
 ops-off effects(=Show:)	4	ops-off flow(DISPLAYS)	
@@ -3583,19 +3599,27 @@ ops-off flow	Alt-N	ops-off fonts(=Show:)
 ops-off flow	Alt-P	ops-off any.problems	
 ops-off flow	Alt-S	ops-off settings(Settings)	
 ops-off flow	Click File	ops-off any.menu.file(item 0)	
-ops-off flow	Click row	ops-off flow(DISPLAY)	
+ops-off flow	Click row	ops-off flow(NEW)	
 ops-off flow	Click tab	ops-off looks(Looks)	
 ops-off flow	Ctrl-C	ops-off left	exit 130
 ops-off flow	Ctrl-F	ops-off any.find	
 ops-off flow	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
 ops-off flow	Ctrl-S	ops-off any.save	prepare
+ops-off flow	Down	ops-off flow(PARTS)	
+ops-off flow	End	ops-off flow(USB)	
+ops-off flow	Enter	ops-off flow.new-card(NEW)	
+ops-off flow	Esc	ops-off flow(NEW; undo) +unsaved	change
 ops-off flow	F1	ops-off any.about	
 ops-off flow	F10	ops-off any.menu.file(item 0)	
-ops-off flow	PgUp	ops-off flow(PARTS)	
+ops-off flow	Left	ops-off flow(NEW)	
+ops-off flow	Right	ops-off flow(NEW Input)	
 ops-off flow	Shift-Tab	ops-off looks(Looks)	
 ops-off flow	Shrink	ops-off any.too-small	
 ops-off flow	Tab	ops-off settings(Settings)	
+ops-off flow	a	ops-off flow(DISPLAY)	
+ops-off flow	c	ops-off flow.policy(=open:)	
 ops-off flow	d	ops-off flow	devices
+ops-off flow	p	ops-off flow	preview
 ops-off flow	q	ops-off left	exit 0
 ops-off flow +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off flow +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -3622,6 +3646,8 @@ ops-off flow +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsav
 ops-off flow +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off flow +unsaved	Down	ops-off flow(LOOKS) +unsaved	
 ops-off flow +unsaved	Down	ops-off flow(PARTS) +unsaved	
+ops-off flow +unsaved	End	ops-off flow(DISPLAY) +unsaved	
+ops-off flow +unsaved	End	ops-off flow(USB) +unsaved	
 ops-off flow +unsaved	Enter	ops-off flow.new-card(NEW) +unsaved	
 ops-off flow +unsaved	Enter	ops-off flow.others +unsaved	
 ops-off flow +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	change
@@ -3637,6 +3663,7 @@ ops-off flow +unsaved	Shrink	ops-off any.too-small +unsaved
 ops-off flow +unsaved	Tab	ops-off settings(Settings) +unsaved	
 ops-off flow +unsaved	Up	ops-off flow(INPUTS) +unsaved	
 ops-off flow +unsaved	a	ops-off flow(DISPLAY) +unsaved	
+ops-off flow +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow +unsaved	d	ops-off flow +unsaved	devices
 ops-off flow +unsaved	p	ops-off flow +unsaved	preview
 ops-off flow +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
@@ -3664,7 +3691,6 @@ ops-off flow(DISPLAY)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)
 ops-off flow(DISPLAY)	Ctrl-S	ops-off any.save	prepare
 ops-off flow(DISPLAY)	Delete	ops-off any.question.confirm(yes delete.view.flow)	
 ops-off flow(DISPLAY)	Down	ops-off flow	
-ops-off flow(DISPLAY)	End	ops-off flow	
 ops-off flow(DISPLAY)	Enter	ops-off flow.card(DISPLAY)	
 ops-off flow(DISPLAY)	F1	ops-off any.about	
 ops-off flow(DISPLAY)	F10	ops-off any.menu.file(item 0)	
@@ -3674,6 +3700,7 @@ ops-off flow(DISPLAY)	Right	ops-off flow(INPUTS)
 ops-off flow(DISPLAY)	Shift-Tab	ops-off looks(Looks)	
 ops-off flow(DISPLAY)	Shrink	ops-off any.too-small	
 ops-off flow(DISPLAY)	Tab	ops-off settings(Settings)	
+ops-off flow(DISPLAY)	c	ops-off flow.policy(=open:)	
 ops-off flow(DISPLAY)	d	ops-off flow(DISPLAY)	devices
 ops-off flow(DISPLAY)	e	ops-off flow	
 ops-off flow(DISPLAY)	q	ops-off left	exit 0
@@ -3702,7 +3729,6 @@ ops-off flow(DISPLAY) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 
 ops-off flow(DISPLAY) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off flow(DISPLAY) +unsaved	Delete	ops-off any.question.confirm(yes delete.view.flow) +unsaved	
 ops-off flow(DISPLAY) +unsaved	Down	ops-off flow +unsaved	
-ops-off flow(DISPLAY) +unsaved	End	ops-off flow +unsaved	
 ops-off flow(DISPLAY) +unsaved	Enter	ops-off flow.card(DISPLAY) +unsaved	
 ops-off flow(DISPLAY) +unsaved	F1	ops-off any.about +unsaved	
 ops-off flow(DISPLAY) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
@@ -3712,6 +3738,7 @@ ops-off flow(DISPLAY) +unsaved	Right	ops-off flow(INPUTS) +unsaved
 ops-off flow(DISPLAY) +unsaved	Shift-Tab	ops-off looks(Looks) +unsaved	
 ops-off flow(DISPLAY) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off flow(DISPLAY) +unsaved	Tab	ops-off settings(Settings) +unsaved	
+ops-off flow(DISPLAY) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(DISPLAY) +unsaved	d	ops-off flow(DISPLAY) +unsaved	devices
 ops-off flow(DISPLAY) +unsaved	e	ops-off flow +unsaved	
 ops-off flow(DISPLAY) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
@@ -3740,7 +3767,6 @@ ops-off flow(DISPLAY; undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow(DISPLAY; undo)	Ctrl-Z	ops-off flow(DISPLAY) +unsaved	change
 ops-off flow(DISPLAY; undo)	Delete	ops-off any.question.confirm(yes delete.view.flow; undo)	
 ops-off flow(DISPLAY; undo)	Down	ops-off flow(undo)	
-ops-off flow(DISPLAY; undo)	End	ops-off flow(undo)	
 ops-off flow(DISPLAY; undo)	Enter	ops-off flow.card(DISPLAY; undo)	
 ops-off flow(DISPLAY; undo)	F1	ops-off any.about(undo)	
 ops-off flow(DISPLAY; undo)	F10	ops-off any.menu.file(item 0; undo)	
@@ -3750,6 +3776,7 @@ ops-off flow(DISPLAY; undo)	Right	ops-off flow(INPUTS; undo)
 ops-off flow(DISPLAY; undo)	Shift-Tab	ops-off looks(Looks; undo)	
 ops-off flow(DISPLAY; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(DISPLAY; undo)	Tab	ops-off settings(Settings; undo)	
+ops-off flow(DISPLAY; undo)	c	ops-off flow.policy(=open:; undo)	
 ops-off flow(DISPLAY; undo)	d	ops-off flow(DISPLAY; undo)	devices
 ops-off flow(DISPLAY; undo)	e	ops-off flow(undo)	
 ops-off flow(DISPLAY; undo)	q	ops-off left	exit 0
@@ -3786,6 +3813,7 @@ ops-off flow(DISPLAY; undo) +unsaved	Right	ops-off flow(INPUTS; undo) +unsaved
 ops-off flow(DISPLAY; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +unsaved	
 ops-off flow(DISPLAY; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(DISPLAY; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
+ops-off flow(DISPLAY; undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(DISPLAY; undo) +unsaved	d	ops-off flow(DISPLAY; undo) +unsaved	devices
 ops-off flow(DISPLAY; undo) +unsaved	e	ops-off flow(undo) +unsaved	
 ops-off flow(DISPLAY; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -3812,7 +3840,7 @@ ops-off flow(DISPLAYS)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)
 ops-off flow(DISPLAYS)	Ctrl-S	ops-off any.save	prepare
 ops-off flow(DISPLAYS)	Delete	ops-off any.question.confirm(yes delete.view.flow)	
 ops-off flow(DISPLAYS)	Down	ops-off flow(DISPLAY)	
-ops-off flow(DISPLAYS)	End	ops-off flow	
+ops-off flow(DISPLAYS)	End	ops-off flow(DISPLAY)	
 ops-off flow(DISPLAYS)	Enter	ops-off flow.info	
 ops-off flow(DISPLAYS)	F1	ops-off any.about	
 ops-off flow(DISPLAYS)	F10	ops-off any.menu.file(item 0)	
@@ -3820,6 +3848,7 @@ ops-off flow(DISPLAYS)	Right	ops-off flow(DISPLAY)
 ops-off flow(DISPLAYS)	Shift-Tab	ops-off looks(Looks)	
 ops-off flow(DISPLAYS)	Shrink	ops-off any.too-small	
 ops-off flow(DISPLAYS)	Tab	ops-off settings(Settings)	
+ops-off flow(DISPLAYS)	c	ops-off flow.policy(=open:)	
 ops-off flow(DISPLAYS)	d	ops-off flow(DISPLAYS)	devices
 ops-off flow(DISPLAYS)	e	ops-off flow	
 ops-off flow(DISPLAYS)	q	ops-off left	exit 0
@@ -3847,7 +3876,7 @@ ops-off flow(DISPLAYS) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 ›
 ops-off flow(DISPLAYS) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off flow(DISPLAYS) +unsaved	Delete	ops-off any.question.confirm(yes delete.view.flow) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Down	ops-off flow(DISPLAY) +unsaved	
-ops-off flow(DISPLAYS) +unsaved	End	ops-off flow +unsaved	
+ops-off flow(DISPLAYS) +unsaved	End	ops-off flow(DISPLAY) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Enter	ops-off flow.info +unsaved	
 ops-off flow(DISPLAYS) +unsaved	F1	ops-off any.about +unsaved	
 ops-off flow(DISPLAYS) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
@@ -3855,6 +3884,7 @@ ops-off flow(DISPLAYS) +unsaved	Right	ops-off flow(DISPLAY) +unsaved
 ops-off flow(DISPLAYS) +unsaved	Shift-Tab	ops-off looks(Looks) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off flow(DISPLAYS) +unsaved	Tab	ops-off settings(Settings) +unsaved	
+ops-off flow(DISPLAYS) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(DISPLAYS) +unsaved	d	ops-off flow(DISPLAYS) +unsaved	devices
 ops-off flow(DISPLAYS) +unsaved	e	ops-off flow +unsaved	
 ops-off flow(DISPLAYS) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
@@ -3882,7 +3912,7 @@ ops-off flow(DISPLAYS; undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow(DISPLAYS; undo)	Ctrl-Z	ops-off flow(DISPLAYS) +unsaved	change
 ops-off flow(DISPLAYS; undo)	Delete	ops-off any.question.confirm(yes delete.view.flow; undo)	
 ops-off flow(DISPLAYS; undo)	Down	ops-off flow(DISPLAY; undo)	
-ops-off flow(DISPLAYS; undo)	End	ops-off flow(undo)	
+ops-off flow(DISPLAYS; undo)	End	ops-off flow(DISPLAY; undo)	
 ops-off flow(DISPLAYS; undo)	Enter	ops-off flow.info(undo)	
 ops-off flow(DISPLAYS; undo)	F1	ops-off any.about(undo)	
 ops-off flow(DISPLAYS; undo)	F10	ops-off any.menu.file(item 0; undo)	
@@ -3890,6 +3920,7 @@ ops-off flow(DISPLAYS; undo)	Right	ops-off flow(DISPLAY; undo)
 ops-off flow(DISPLAYS; undo)	Shift-Tab	ops-off looks(Looks; undo)	
 ops-off flow(DISPLAYS; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(DISPLAYS; undo)	Tab	ops-off settings(Settings; undo)	
+ops-off flow(DISPLAYS; undo)	c	ops-off flow.policy(=open:; undo)	
 ops-off flow(DISPLAYS; undo)	d	ops-off flow(DISPLAYS; undo)	devices
 ops-off flow(DISPLAYS; undo)	e	ops-off flow(undo)	
 ops-off flow(DISPLAYS; undo)	q	ops-off left	exit 0
@@ -3918,7 +3949,7 @@ ops-off flow(DISPLAYS; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	pre
 ops-off flow(DISPLAYS; undo) +unsaved	Ctrl-Z	ops-off flow(DISPLAYS) +unsaved	change
 ops-off flow(DISPLAYS; undo) +unsaved	Delete	ops-off any.question.confirm(yes delete.view.flow; undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Down	ops-off flow(DISPLAY; undo) +unsaved	
-ops-off flow(DISPLAYS; undo) +unsaved	End	ops-off flow(undo) +unsaved	
+ops-off flow(DISPLAYS; undo) +unsaved	End	ops-off flow(DISPLAY; undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Enter	ops-off flow.info(undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
@@ -3926,6 +3957,7 @@ ops-off flow(DISPLAYS; undo) +unsaved	Right	ops-off flow(DISPLAY; undo) +unsaved
 ops-off flow(DISPLAYS; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
+ops-off flow(DISPLAYS; undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	d	ops-off flow(DISPLAYS; undo) +unsaved	devices
 ops-off flow(DISPLAYS; undo) +unsaved	e	ops-off flow(undo) +unsaved	
 ops-off flow(DISPLAYS; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -3953,7 +3985,7 @@ ops-off flow(INPUTS)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)
 ops-off flow(INPUTS)	Ctrl-S	ops-off any.save	prepare
 ops-off flow(INPUTS)	Delete	ops-off any.question.confirm(yes delete.view.flow)	
 ops-off flow(INPUTS)	Down	ops-off flow	
-ops-off flow(INPUTS)	End	ops-off flow	
+ops-off flow(INPUTS)	End	ops-off flow(DISPLAY)	
 ops-off flow(INPUTS)	Enter	ops-off flow.info	
 ops-off flow(INPUTS)	F1	ops-off any.about	
 ops-off flow(INPUTS)	F10	ops-off any.menu.file(item 0)	
@@ -3965,6 +3997,7 @@ ops-off flow(INPUTS)	Shift-Tab	ops-off looks(Looks)
 ops-off flow(INPUTS)	Shrink	ops-off any.too-small	
 ops-off flow(INPUTS)	Tab	ops-off settings(Settings)	
 ops-off flow(INPUTS)	Up	ops-off flow(DISPLAY)	
+ops-off flow(INPUTS)	c	ops-off flow.policy(=open:)	
 ops-off flow(INPUTS)	d	ops-off flow(INPUTS)	devices
 ops-off flow(INPUTS)	e	ops-off flow	
 ops-off flow(INPUTS)	q	ops-off left	exit 0
@@ -3992,7 +4025,7 @@ ops-off flow(INPUTS) +unsaved	Ctrl-F	ops-off any.find +unsaved
 ops-off flow(INPUTS) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
 ops-off flow(INPUTS) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off flow(INPUTS) +unsaved	Down	ops-off flow +unsaved	
-ops-off flow(INPUTS) +unsaved	End	ops-off flow +unsaved	
+ops-off flow(INPUTS) +unsaved	End	ops-off flow(DISPLAY) +unsaved	
 ops-off flow(INPUTS) +unsaved	Enter	ops-off flow.maker(ADD) +unsaved	
 ops-off flow(INPUTS) +unsaved	F1	ops-off any.about +unsaved	
 ops-off flow(INPUTS) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
@@ -4004,6 +4037,7 @@ ops-off flow(INPUTS) +unsaved	Shift-Tab	ops-off looks(Looks) +unsaved
 ops-off flow(INPUTS) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off flow(INPUTS) +unsaved	Tab	ops-off settings(Settings) +unsaved	
 ops-off flow(INPUTS) +unsaved	Up	ops-off flow(DISPLAY) +unsaved	
+ops-off flow(INPUTS) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(INPUTS) +unsaved	d	ops-off flow(INPUTS) +unsaved	devices
 ops-off flow(INPUTS) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off flow(INPUTS; undo)	.	ops-off any.menu.actions(item 0; undo)	
@@ -4031,7 +4065,7 @@ ops-off flow(INPUTS; undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow(INPUTS; undo)	Ctrl-Z	ops-off flow(INPUTS) +unsaved	change
 ops-off flow(INPUTS; undo)	Delete	ops-off any.question.confirm(yes delete.view.flow; undo)	
 ops-off flow(INPUTS; undo)	Down	ops-off flow(undo)	
-ops-off flow(INPUTS; undo)	End	ops-off flow(undo)	
+ops-off flow(INPUTS; undo)	End	ops-off flow(DISPLAY; undo)	
 ops-off flow(INPUTS; undo)	Enter	ops-off flow.info(undo)	
 ops-off flow(INPUTS; undo)	F1	ops-off any.about(undo)	
 ops-off flow(INPUTS; undo)	F10	ops-off any.menu.file(item 0; undo)	
@@ -4043,6 +4077,7 @@ ops-off flow(INPUTS; undo)	Shift-Tab	ops-off looks(Looks; undo)
 ops-off flow(INPUTS; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(INPUTS; undo)	Tab	ops-off settings(Settings; undo)	
 ops-off flow(INPUTS; undo)	Up	ops-off flow(DISPLAY; undo)	
+ops-off flow(INPUTS; undo)	c	ops-off flow.policy(=open:; undo)	
 ops-off flow(INPUTS; undo)	d	ops-off flow(INPUTS; undo)	devices
 ops-off flow(INPUTS; undo)	e	ops-off flow(undo)	
 ops-off flow(INPUTS; undo)	q	ops-off left	exit 0
@@ -4081,6 +4116,7 @@ ops-off flow(INPUTS; undo) +unsaved	Right	ops-off flow(DISPLAY; undo) +unsaved
 ops-off flow(INPUTS; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
+ops-off flow(INPUTS; undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	d	ops-off flow(INPUTS; undo) +unsaved	devices
 ops-off flow(INPUTS; undo) +unsaved	e	ops-off flow(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -4107,7 +4143,7 @@ ops-off flow(LOOKS) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off flow(LOOKS) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off flow(LOOKS) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
 ops-off flow(LOOKS) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
-ops-off flow(LOOKS) +unsaved	End	ops-off flow +unsaved	
+ops-off flow(LOOKS) +unsaved	End	ops-off flow(DISPLAY) +unsaved	
 ops-off flow(LOOKS) +unsaved	Enter	ops-off flow.maker(ADD) +unsaved	
 ops-off flow(LOOKS) +unsaved	F1	ops-off any.about +unsaved	
 ops-off flow(LOOKS) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
@@ -4119,44 +4155,9 @@ ops-off flow(LOOKS) +unsaved	Shift-Tab	ops-off looks(Looks) +unsaved
 ops-off flow(LOOKS) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off flow(LOOKS) +unsaved	Tab	ops-off settings(Settings) +unsaved	
 ops-off flow(LOOKS) +unsaved	Up	ops-off flow +unsaved	
+ops-off flow(LOOKS) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(LOOKS) +unsaved	d	ops-off flow(LOOKS) +unsaved	devices
 ops-off flow(LOOKS) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
-ops-off flow(NEW Display)	.	ops-off any.menu.actions(item 0)	
-ops-off flow(NEW Display)	1	ops-off fonts(=Show:)	
-ops-off flow(NEW Display)	2	ops-off effects(=Show:)	
-ops-off flow(NEW Display)	3	ops-off looks(Looks)	
-ops-off flow(NEW Display)	5	ops-off settings(Settings)	
-ops-off flow(NEW Display)	6	ops-off help(Help)	
-ops-off flow(NEW Display)	?	ops-off any.find	
-ops-off flow(NEW Display)	Alt-A	ops-off any.menu.actions(item 0)	
-ops-off flow(NEW Display)	Alt-E	ops-off effects(=Show:)	
-ops-off flow(NEW Display)	Alt-F	ops-off any.menu.file(item 0)	
-ops-off flow(NEW Display)	Alt-H	ops-off help(Help)	
-ops-off flow(NEW Display)	Alt-L	ops-off looks(Looks)	
-ops-off flow(NEW Display)	Alt-N	ops-off fonts(=Show:)	
-ops-off flow(NEW Display)	Alt-P	ops-off any.problems	
-ops-off flow(NEW Display)	Alt-S	ops-off settings(Settings)	
-ops-off flow(NEW Display)	Click File	ops-off any.menu.file(item 0)	
-ops-off flow(NEW Display)	Click tab	ops-off looks(Looks)	
-ops-off flow(NEW Display)	Ctrl-C	ops-off left	exit 130
-ops-off flow(NEW Display)	Ctrl-F	ops-off any.find	
-ops-off flow(NEW Display)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
-ops-off flow(NEW Display)	Ctrl-S	ops-off any.save	prepare
-ops-off flow(NEW Display)	Down	ops-off flow(PARTS)	
-ops-off flow(NEW Display)	End	ops-off flow	
-ops-off flow(NEW Display)	Enter	ops-off flow.maker(ADD)	
-ops-off flow(NEW Display)	F1	ops-off any.about	
-ops-off flow(NEW Display)	F10	ops-off any.menu.file(item 0)	
-ops-off flow(NEW Display)	Home	ops-off flow	
-ops-off flow(NEW Display)	Left	ops-off flow(NEW)	
-ops-off flow(NEW Display)	PgDn	ops-off flow	
-ops-off flow(NEW Display)	Right	ops-off flow(NEW Input)	
-ops-off flow(NEW Display)	Shift-Tab	ops-off looks(Looks)	
-ops-off flow(NEW Display)	Shrink	ops-off any.too-small	
-ops-off flow(NEW Display)	Tab	ops-off settings(Settings)	
-ops-off flow(NEW Display)	Up	ops-off flow	
-ops-off flow(NEW Display)	d	ops-off flow(NEW Display)	devices
-ops-off flow(NEW Display)	q	ops-off left	exit 0
 ops-off flow(NEW Display) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off flow(NEW Display) +unsaved	1	ops-off fonts(=Show:) +unsaved	
 ops-off flow(NEW Display) +unsaved	2	ops-off effects(=Show:) +unsaved	
@@ -4182,7 +4183,7 @@ ops-off flow(NEW Display) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 
 ops-off flow(NEW Display) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off flow(NEW Display) +unsaved	Ctrl-Y	ops-off flow(NEW Display; undo) +unsaved	change
 ops-off flow(NEW Display) +unsaved	Down	ops-off flow(PARTS) +unsaved	
-ops-off flow(NEW Display) +unsaved	End	ops-off flow +unsaved	
+ops-off flow(NEW Display) +unsaved	End	ops-off flow(DISPLAY) +unsaved	
 ops-off flow(NEW Display) +unsaved	Enter	ops-off flow.maker(ADD) +unsaved	
 ops-off flow(NEW Display) +unsaved	F1	ops-off any.about +unsaved	
 ops-off flow(NEW Display) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
@@ -4194,45 +4195,9 @@ ops-off flow(NEW Display) +unsaved	Shift-Tab	ops-off looks(Looks) +unsaved
 ops-off flow(NEW Display) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off flow(NEW Display) +unsaved	Tab	ops-off settings(Settings) +unsaved	
 ops-off flow(NEW Display) +unsaved	Up	ops-off flow +unsaved	
+ops-off flow(NEW Display) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(NEW Display) +unsaved	d	ops-off flow(NEW Display) +unsaved	devices
 ops-off flow(NEW Display) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
-ops-off flow(NEW Display; undo)	.	ops-off any.menu.actions(item 0; undo)	
-ops-off flow(NEW Display; undo)	1	ops-off fonts(=Show:; undo)	
-ops-off flow(NEW Display; undo)	2	ops-off effects(=Show:; undo)	
-ops-off flow(NEW Display; undo)	3	ops-off looks(Looks; undo)	
-ops-off flow(NEW Display; undo)	5	ops-off settings(Settings; undo)	
-ops-off flow(NEW Display; undo)	6	ops-off help(Help; undo)	
-ops-off flow(NEW Display; undo)	?	ops-off any.find(undo)	
-ops-off flow(NEW Display; undo)	Alt-A	ops-off any.menu.actions(item 0; undo)	
-ops-off flow(NEW Display; undo)	Alt-E	ops-off effects(=Show:; undo)	
-ops-off flow(NEW Display; undo)	Alt-F	ops-off any.menu.file(item 0; undo)	
-ops-off flow(NEW Display; undo)	Alt-H	ops-off help(Help; undo)	
-ops-off flow(NEW Display; undo)	Alt-L	ops-off looks(Looks; undo)	
-ops-off flow(NEW Display; undo)	Alt-N	ops-off fonts(=Show:; undo)	
-ops-off flow(NEW Display; undo)	Alt-P	ops-off any.problems(undo)	
-ops-off flow(NEW Display; undo)	Alt-S	ops-off settings(Settings; undo)	
-ops-off flow(NEW Display; undo)	Click File	ops-off any.menu.file(item 0; undo)	
-ops-off flow(NEW Display; undo)	Click tab	ops-off looks(Looks; undo)	
-ops-off flow(NEW Display; undo)	Ctrl-C	ops-off left	exit 130
-ops-off flow(NEW Display; undo)	Ctrl-F	ops-off any.find(undo)	
-ops-off flow(NEW Display; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
-ops-off flow(NEW Display; undo)	Ctrl-S	ops-off any.save(undo)	prepare
-ops-off flow(NEW Display; undo)	Ctrl-Z	ops-off flow(NEW Display) +unsaved	change
-ops-off flow(NEW Display; undo)	Down	ops-off flow(PARTS; undo)	
-ops-off flow(NEW Display; undo)	End	ops-off flow(undo)	
-ops-off flow(NEW Display; undo)	Enter	ops-off flow.maker(ADD; undo)	
-ops-off flow(NEW Display; undo)	F1	ops-off any.about(undo)	
-ops-off flow(NEW Display; undo)	F10	ops-off any.menu.file(item 0; undo)	
-ops-off flow(NEW Display; undo)	Home	ops-off flow(undo)	
-ops-off flow(NEW Display; undo)	Left	ops-off flow(NEW; undo)	
-ops-off flow(NEW Display; undo)	PgDn	ops-off flow(undo)	
-ops-off flow(NEW Display; undo)	Right	ops-off flow(NEW Input; undo)	
-ops-off flow(NEW Display; undo)	Shift-Tab	ops-off looks(Looks; undo)	
-ops-off flow(NEW Display; undo)	Shrink	ops-off any.too-small(undo)	
-ops-off flow(NEW Display; undo)	Tab	ops-off settings(Settings; undo)	
-ops-off flow(NEW Display; undo)	Up	ops-off flow(undo)	
-ops-off flow(NEW Display; undo)	d	ops-off flow(NEW Display; undo)	devices
-ops-off flow(NEW Display; undo)	q	ops-off left	exit 0
 ops-off flow(NEW Display; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off flow(NEW Display; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
 ops-off flow(NEW Display; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
@@ -4270,6 +4235,7 @@ ops-off flow(NEW Display; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +u
 ops-off flow(NEW Display; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(NEW Display; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
 ops-off flow(NEW Display; undo) +unsaved	Up	ops-off flow(undo) +unsaved	
+ops-off flow(NEW Display; undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(NEW Display; undo) +unsaved	d	ops-off flow(NEW Display; undo) +unsaved	devices
 ops-off flow(NEW Display; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off flow(NEW Input)	.	ops-off any.menu.actions(item 0)	
@@ -4288,25 +4254,30 @@ ops-off flow(NEW Input)	Alt-N	ops-off fonts(=Show:)
 ops-off flow(NEW Input)	Alt-P	ops-off any.problems	
 ops-off flow(NEW Input)	Alt-S	ops-off settings(Settings)	
 ops-off flow(NEW Input)	Click File	ops-off any.menu.file(item 0)	
+ops-off flow(NEW Input)	Click row	ops-off flow(NEW)	
 ops-off flow(NEW Input)	Click tab	ops-off looks(Looks)	
 ops-off flow(NEW Input)	Ctrl-C	ops-off left	exit 130
 ops-off flow(NEW Input)	Ctrl-F	ops-off any.find	
 ops-off flow(NEW Input)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
 ops-off flow(NEW Input)	Ctrl-S	ops-off any.save	prepare
-ops-off flow(NEW Input)	Down	ops-off flow(PARTS)	
-ops-off flow(NEW Input)	End	ops-off flow	
+ops-off flow(NEW Input)	Down	ops-off flow(DISPLAYS)	
+ops-off flow(NEW Input)	End	ops-off flow(USB)	
 ops-off flow(NEW Input)	Enter	ops-off flow.maker(ADD)	
+ops-off flow(NEW Input)	Esc	ops-off flow(NEW Input; undo) +unsaved	change
 ops-off flow(NEW Input)	F1	ops-off any.about	
 ops-off flow(NEW Input)	F10	ops-off any.menu.file(item 0)	
 ops-off flow(NEW Input)	Home	ops-off flow	
-ops-off flow(NEW Input)	Left	ops-off flow(NEW Display)	
+ops-off flow(NEW Input)	Left	ops-off flow	
 ops-off flow(NEW Input)	PgDn	ops-off flow	
 ops-off flow(NEW Input)	Right	ops-off flow(DISPLAYS)	
 ops-off flow(NEW Input)	Shift-Tab	ops-off looks(Looks)	
 ops-off flow(NEW Input)	Shrink	ops-off any.too-small	
 ops-off flow(NEW Input)	Tab	ops-off settings(Settings)	
 ops-off flow(NEW Input)	Up	ops-off flow	
+ops-off flow(NEW Input)	a	ops-off flow(DISPLAY)	
+ops-off flow(NEW Input)	c	ops-off flow.policy(=open:)	
 ops-off flow(NEW Input)	d	ops-off flow(NEW Input)	devices
+ops-off flow(NEW Input)	p	ops-off flow(NEW Input)	preview
 ops-off flow(NEW Input)	q	ops-off left	exit 0
 ops-off flow(NEW Input) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off flow(NEW Input) +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -4332,7 +4303,7 @@ ops-off flow(NEW Input) +unsaved	Ctrl-F	ops-off any.find +unsaved
 ops-off flow(NEW Input) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
 ops-off flow(NEW Input) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off flow(NEW Input) +unsaved	Down	ops-off flow(DISPLAYS) +unsaved	
-ops-off flow(NEW Input) +unsaved	End	ops-off flow +unsaved	
+ops-off flow(NEW Input) +unsaved	End	ops-off flow(USB) +unsaved	
 ops-off flow(NEW Input) +unsaved	Enter	ops-off flow.maker(ADD) +unsaved	
 ops-off flow(NEW Input) +unsaved	Esc	ops-off flow(NEW Input; undo) +unsaved	change
 ops-off flow(NEW Input) +unsaved	F1	ops-off any.about +unsaved	
@@ -4346,6 +4317,7 @@ ops-off flow(NEW Input) +unsaved	Shrink	ops-off any.too-small +unsaved
 ops-off flow(NEW Input) +unsaved	Tab	ops-off settings(Settings) +unsaved	
 ops-off flow(NEW Input) +unsaved	Up	ops-off flow +unsaved	
 ops-off flow(NEW Input) +unsaved	a	ops-off flow(DISPLAY) +unsaved	
+ops-off flow(NEW Input) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(NEW Input) +unsaved	d	ops-off flow(NEW Input) +unsaved	devices
 ops-off flow(NEW Input) +unsaved	p	ops-off flow(NEW Input) +unsaved	preview
 ops-off flow(NEW Input) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
@@ -4365,26 +4337,31 @@ ops-off flow(NEW Input; undo)	Alt-N	ops-off fonts(=Show:; undo)
 ops-off flow(NEW Input; undo)	Alt-P	ops-off any.problems(undo)	
 ops-off flow(NEW Input; undo)	Alt-S	ops-off settings(Settings; undo)	
 ops-off flow(NEW Input; undo)	Click File	ops-off any.menu.file(item 0; undo)	
+ops-off flow(NEW Input; undo)	Click row	ops-off flow(NEW; undo)	
 ops-off flow(NEW Input; undo)	Click tab	ops-off looks(Looks; undo)	
 ops-off flow(NEW Input; undo)	Ctrl-C	ops-off left	exit 130
 ops-off flow(NEW Input; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off flow(NEW Input; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
 ops-off flow(NEW Input; undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow(NEW Input; undo)	Ctrl-Z	ops-off flow(NEW Input) +unsaved	change
-ops-off flow(NEW Input; undo)	Down	ops-off flow(PARTS; undo)	
-ops-off flow(NEW Input; undo)	End	ops-off flow(undo)	
+ops-off flow(NEW Input; undo)	Down	ops-off flow(DISPLAYS; undo)	
+ops-off flow(NEW Input; undo)	End	ops-off flow(USB; undo)	
 ops-off flow(NEW Input; undo)	Enter	ops-off flow.maker(ADD; undo)	
+ops-off flow(NEW Input; undo)	Esc	ops-off flow(NEW Input; undo) +unsaved	change
 ops-off flow(NEW Input; undo)	F1	ops-off any.about(undo)	
 ops-off flow(NEW Input; undo)	F10	ops-off any.menu.file(item 0; undo)	
 ops-off flow(NEW Input; undo)	Home	ops-off flow(undo)	
-ops-off flow(NEW Input; undo)	Left	ops-off flow(NEW Display; undo)	
+ops-off flow(NEW Input; undo)	Left	ops-off flow(undo)	
 ops-off flow(NEW Input; undo)	PgDn	ops-off flow(undo)	
 ops-off flow(NEW Input; undo)	Right	ops-off flow(DISPLAYS; undo)	
 ops-off flow(NEW Input; undo)	Shift-Tab	ops-off looks(Looks; undo)	
 ops-off flow(NEW Input; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(NEW Input; undo)	Tab	ops-off settings(Settings; undo)	
 ops-off flow(NEW Input; undo)	Up	ops-off flow(undo)	
+ops-off flow(NEW Input; undo)	a	ops-off flow(DISPLAY; undo)	
+ops-off flow(NEW Input; undo)	c	ops-off flow.policy(=open:; undo)	
 ops-off flow(NEW Input; undo)	d	ops-off flow(NEW Input; undo)	devices
+ops-off flow(NEW Input; undo)	p	ops-off flow(NEW Input; undo)	preview
 ops-off flow(NEW Input; undo)	q	ops-off left	exit 0
 ops-off flow(NEW Input; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off flow(NEW Input; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
@@ -4423,6 +4400,7 @@ ops-off flow(NEW Input; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +uns
 ops-off flow(NEW Input; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(NEW Input; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
 ops-off flow(NEW Input; undo) +unsaved	Up	ops-off flow(undo) +unsaved	
+ops-off flow(NEW Input; undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(NEW Input; undo) +unsaved	d	ops-off flow(NEW Input; undo) +unsaved	devices
 ops-off flow(NEW Input; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off flow(NEW)	.	ops-off any.menu.actions(item 0)	
@@ -4441,25 +4419,30 @@ ops-off flow(NEW)	Alt-N	ops-off fonts(=Show:)
 ops-off flow(NEW)	Alt-P	ops-off any.problems	
 ops-off flow(NEW)	Alt-S	ops-off settings(Settings)	
 ops-off flow(NEW)	Click File	ops-off any.menu.file(item 0)	
+ops-off flow(NEW)	Click row	ops-off flow.detail.choices(CHOOSE)	
 ops-off flow(NEW)	Click tab	ops-off looks(Looks)	
 ops-off flow(NEW)	Ctrl-C	ops-off left	exit 130
 ops-off flow(NEW)	Ctrl-F	ops-off any.find	
 ops-off flow(NEW)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
 ops-off flow(NEW)	Ctrl-S	ops-off any.save	prepare
 ops-off flow(NEW)	Down	ops-off flow(DISPLAYS)	
-ops-off flow(NEW)	End	ops-off flow	
-ops-off flow(NEW)	Enter	ops-off flow.maker(ADD)	
+ops-off flow(NEW)	End	ops-off flow(USB)	
+ops-off flow(NEW)	Enter	ops-off flow.detail.choices(CHOOSE)	
+ops-off flow(NEW)	Esc	ops-off flow(NEW; undo) +unsaved	change
 ops-off flow(NEW)	F1	ops-off any.about	
 ops-off flow(NEW)	F10	ops-off any.menu.file(item 0)	
 ops-off flow(NEW)	Home	ops-off flow	
 ops-off flow(NEW)	Left	ops-off flow	
 ops-off flow(NEW)	PgDn	ops-off flow	
-ops-off flow(NEW)	Right	ops-off flow(NEW Display)	
+ops-off flow(NEW)	Right	ops-off flow	
 ops-off flow(NEW)	Shift-Tab	ops-off looks(Looks)	
 ops-off flow(NEW)	Shrink	ops-off any.too-small	
 ops-off flow(NEW)	Tab	ops-off settings(Settings)	
 ops-off flow(NEW)	Up	ops-off flow	
+ops-off flow(NEW)	a	ops-off flow(DISPLAY)	
+ops-off flow(NEW)	c	ops-off flow.policy(=open:)	
 ops-off flow(NEW)	d	ops-off flow(NEW)	devices
+ops-off flow(NEW)	p	ops-off flow(NEW)	preview
 ops-off flow(NEW)	q	ops-off left	exit 0
 ops-off flow(NEW) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off flow(NEW) +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -4485,7 +4468,7 @@ ops-off flow(NEW) +unsaved	Ctrl-F	ops-off any.find +unsaved
 ops-off flow(NEW) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
 ops-off flow(NEW) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off flow(NEW) +unsaved	Down	ops-off flow(DISPLAYS) +unsaved	
-ops-off flow(NEW) +unsaved	End	ops-off flow +unsaved	
+ops-off flow(NEW) +unsaved	End	ops-off flow(USB) +unsaved	
 ops-off flow(NEW) +unsaved	Enter	ops-off flow.detail.choices(CHOOSE) +unsaved	
 ops-off flow(NEW) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	change
 ops-off flow(NEW) +unsaved	F1	ops-off any.about +unsaved	
@@ -4499,6 +4482,7 @@ ops-off flow(NEW) +unsaved	Shrink	ops-off any.too-small +unsaved
 ops-off flow(NEW) +unsaved	Tab	ops-off settings(Settings) +unsaved	
 ops-off flow(NEW) +unsaved	Up	ops-off flow +unsaved	
 ops-off flow(NEW) +unsaved	a	ops-off flow(DISPLAY) +unsaved	
+ops-off flow(NEW) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(NEW) +unsaved	d	ops-off flow(NEW) +unsaved	devices
 ops-off flow(NEW) +unsaved	p	ops-off flow(NEW) +unsaved	preview
 ops-off flow(NEW) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
@@ -4518,6 +4502,7 @@ ops-off flow(NEW; undo)	Alt-N	ops-off fonts(=Show:; undo)
 ops-off flow(NEW; undo)	Alt-P	ops-off any.problems(undo)	
 ops-off flow(NEW; undo)	Alt-S	ops-off settings(Settings; undo)	
 ops-off flow(NEW; undo)	Click File	ops-off any.menu.file(item 0; undo)	
+ops-off flow(NEW; undo)	Click row	ops-off flow.detail.choices(CHOOSE; undo)	
 ops-off flow(NEW; undo)	Click tab	ops-off looks(Looks; undo)	
 ops-off flow(NEW; undo)	Ctrl-C	ops-off left	exit 130
 ops-off flow(NEW; undo)	Ctrl-F	ops-off any.find(undo)	
@@ -4525,19 +4510,23 @@ ops-off flow(NEW; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo
 ops-off flow(NEW; undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow(NEW; undo)	Ctrl-Z	ops-off flow(NEW) +unsaved	change
 ops-off flow(NEW; undo)	Down	ops-off flow(DISPLAYS; undo)	
-ops-off flow(NEW; undo)	End	ops-off flow(undo)	
-ops-off flow(NEW; undo)	Enter	ops-off flow.maker(ADD; undo)	
+ops-off flow(NEW; undo)	End	ops-off flow(USB; undo)	
+ops-off flow(NEW; undo)	Enter	ops-off flow.detail.choices(CHOOSE; undo)	
+ops-off flow(NEW; undo)	Esc	ops-off flow(NEW; undo) +unsaved	change
 ops-off flow(NEW; undo)	F1	ops-off any.about(undo)	
 ops-off flow(NEW; undo)	F10	ops-off any.menu.file(item 0; undo)	
 ops-off flow(NEW; undo)	Home	ops-off flow(undo)	
 ops-off flow(NEW; undo)	Left	ops-off flow(undo)	
 ops-off flow(NEW; undo)	PgDn	ops-off flow(undo)	
-ops-off flow(NEW; undo)	Right	ops-off flow(NEW Display; undo)	
+ops-off flow(NEW; undo)	Right	ops-off flow(undo)	
 ops-off flow(NEW; undo)	Shift-Tab	ops-off looks(Looks; undo)	
 ops-off flow(NEW; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(NEW; undo)	Tab	ops-off settings(Settings; undo)	
 ops-off flow(NEW; undo)	Up	ops-off flow(undo)	
+ops-off flow(NEW; undo)	a	ops-off flow(DISPLAY; undo)	
+ops-off flow(NEW; undo)	c	ops-off flow.policy(=open:; undo)	
 ops-off flow(NEW; undo)	d	ops-off flow(NEW; undo)	devices
+ops-off flow(NEW; undo)	p	ops-off flow(NEW; undo)	preview
 ops-off flow(NEW; undo)	q	ops-off left	exit 0
 ops-off flow(NEW; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off flow(NEW; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
@@ -4576,6 +4565,7 @@ ops-off flow(NEW; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +unsaved
 ops-off flow(NEW; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(NEW; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
 ops-off flow(NEW; undo) +unsaved	Up	ops-off flow(undo) +unsaved	
+ops-off flow(NEW; undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(NEW; undo) +unsaved	d	ops-off flow(NEW; undo) +unsaved	devices
 ops-off flow(NEW; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off flow(PARTS)	.	ops-off any.menu.actions(item 0)	
@@ -4594,25 +4584,30 @@ ops-off flow(PARTS)	Alt-N	ops-off fonts(=Show:)
 ops-off flow(PARTS)	Alt-P	ops-off any.problems	
 ops-off flow(PARTS)	Alt-S	ops-off settings(Settings)	
 ops-off flow(PARTS)	Click File	ops-off any.menu.file(item 0)	
+ops-off flow(PARTS)	Click row	ops-off flow(NEW)	
 ops-off flow(PARTS)	Click tab	ops-off looks(Looks)	
 ops-off flow(PARTS)	Ctrl-C	ops-off left	exit 130
 ops-off flow(PARTS)	Ctrl-F	ops-off any.find	
 ops-off flow(PARTS)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
 ops-off flow(PARTS)	Ctrl-S	ops-off any.save	prepare
-ops-off flow(PARTS)	Down	ops-off flow(DISPLAYS)	
-ops-off flow(PARTS)	End	ops-off flow	
+ops-off flow(PARTS)	End	ops-off flow(USB)	
 ops-off flow(PARTS)	Enter	ops-off flow.detail(DISPLAY)	
+ops-off flow(PARTS)	Esc	ops-off flow(PARTS; undo) +unsaved	change
 ops-off flow(PARTS)	F1	ops-off any.about	
 ops-off flow(PARTS)	F10	ops-off any.menu.file(item 0)	
 ops-off flow(PARTS)	Home	ops-off flow	
+ops-off flow(PARTS)	Left	ops-off flow(DISPLAYS)	
 ops-off flow(PARTS)	PgDn	ops-off flow	
 ops-off flow(PARTS)	PgUp	ops-off flow(NEW Input)	
 ops-off flow(PARTS)	Right	ops-off flow(DISPLAYS)	
 ops-off flow(PARTS)	Shift-Tab	ops-off looks(Looks)	
 ops-off flow(PARTS)	Shrink	ops-off any.too-small	
 ops-off flow(PARTS)	Tab	ops-off settings(Settings)	
-ops-off flow(PARTS)	Up	ops-off flow(NEW Input)	
+ops-off flow(PARTS)	Up	ops-off flow	
+ops-off flow(PARTS)	a	ops-off flow(DISPLAY)	
+ops-off flow(PARTS)	c	ops-off flow.policy(=open:)	
 ops-off flow(PARTS)	d	ops-off flow(PARTS)	devices
+ops-off flow(PARTS)	p	ops-off flow(PARTS)	preview
 ops-off flow(PARTS)	q	ops-off left	exit 0
 ops-off flow(PARTS) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off flow(PARTS) +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -4637,7 +4632,7 @@ ops-off flow(PARTS) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off flow(PARTS) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off flow(PARTS) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
 ops-off flow(PARTS) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
-ops-off flow(PARTS) +unsaved	End	ops-off flow +unsaved	
+ops-off flow(PARTS) +unsaved	End	ops-off flow(USB) +unsaved	
 ops-off flow(PARTS) +unsaved	Enter	ops-off flow.detail(DISPLAY) +unsaved	
 ops-off flow(PARTS) +unsaved	Esc	ops-off flow(PARTS; undo) +unsaved	change
 ops-off flow(PARTS) +unsaved	F1	ops-off any.about +unsaved	
@@ -4652,6 +4647,7 @@ ops-off flow(PARTS) +unsaved	Shrink	ops-off any.too-small +unsaved
 ops-off flow(PARTS) +unsaved	Tab	ops-off settings(Settings) +unsaved	
 ops-off flow(PARTS) +unsaved	Up	ops-off flow +unsaved	
 ops-off flow(PARTS) +unsaved	a	ops-off flow(DISPLAY) +unsaved	
+ops-off flow(PARTS) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
 ops-off flow(PARTS) +unsaved	d	ops-off flow(PARTS) +unsaved	devices
 ops-off flow(PARTS) +unsaved	p	ops-off flow(PARTS) +unsaved	preview
 ops-off flow(PARTS) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
@@ -4671,26 +4667,31 @@ ops-off flow(PARTS; undo)	Alt-N	ops-off fonts(=Show:; undo)
 ops-off flow(PARTS; undo)	Alt-P	ops-off any.problems(undo)	
 ops-off flow(PARTS; undo)	Alt-S	ops-off settings(Settings; undo)	
 ops-off flow(PARTS; undo)	Click File	ops-off any.menu.file(item 0; undo)	
+ops-off flow(PARTS; undo)	Click row	ops-off flow(NEW; undo)	
 ops-off flow(PARTS; undo)	Click tab	ops-off looks(Looks; undo)	
 ops-off flow(PARTS; undo)	Ctrl-C	ops-off left	exit 130
 ops-off flow(PARTS; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off flow(PARTS; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
 ops-off flow(PARTS; undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow(PARTS; undo)	Ctrl-Z	ops-off flow(PARTS) +unsaved	change
-ops-off flow(PARTS; undo)	Down	ops-off flow(DISPLAYS; undo)	
-ops-off flow(PARTS; undo)	End	ops-off flow(undo)	
+ops-off flow(PARTS; undo)	End	ops-off flow(USB; undo)	
 ops-off flow(PARTS; undo)	Enter	ops-off flow.detail(DISPLAY; undo)	
+ops-off flow(PARTS; undo)	Esc	ops-off flow(PARTS; undo) +unsaved	change
 ops-off flow(PARTS; undo)	F1	ops-off any.about(undo)	
 ops-off flow(PARTS; undo)	F10	ops-off any.menu.file(item 0; undo)	
 ops-off flow(PARTS; undo)	Home	ops-off flow(undo)	
+ops-off flow(PARTS; undo)	Left	ops-off flow(DISPLAYS; undo)	
 ops-off flow(PARTS; undo)	PgDn	ops-off flow(undo)	
 ops-off flow(PARTS; undo)	PgUp	ops-off flow(NEW Input; undo)	
 ops-off flow(PARTS; undo)	Right	ops-off flow(DISPLAYS; undo)	
 ops-off flow(PARTS; undo)	Shift-Tab	ops-off looks(Looks; undo)	
 ops-off flow(PARTS; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(PARTS; undo)	Tab	ops-off settings(Settings; undo)	
-ops-off flow(PARTS; undo)	Up	ops-off flow(NEW Input; undo)	
+ops-off flow(PARTS; undo)	Up	ops-off flow(undo)	
+ops-off flow(PARTS; undo)	a	ops-off flow(DISPLAY; undo)	
+ops-off flow(PARTS; undo)	c	ops-off flow.policy(=open:; undo)	
 ops-off flow(PARTS; undo)	d	ops-off flow(PARTS; undo)	devices
+ops-off flow(PARTS; undo)	p	ops-off flow(PARTS; undo)	preview
 ops-off flow(PARTS; undo)	q	ops-off left	exit 0
 ops-off flow(PARTS; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off flow(PARTS; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
@@ -4729,8 +4730,128 @@ ops-off flow(PARTS; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +unsaved
 ops-off flow(PARTS; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(PARTS; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
 ops-off flow(PARTS; undo) +unsaved	Up	ops-off flow(NEW Display; undo) +unsaved	
+ops-off flow(PARTS; undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(PARTS; undo) +unsaved	d	ops-off flow(PARTS; undo) +unsaved	devices
 ops-off flow(PARTS; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off flow(USB)	.	ops-off any.menu.actions(item 0)	
+ops-off flow(USB)	1	ops-off fonts(=Show:)	
+ops-off flow(USB)	2	ops-off effects(=Show:)	
+ops-off flow(USB)	3	ops-off looks(Looks)	
+ops-off flow(USB)	5	ops-off settings(Settings)	
+ops-off flow(USB)	6	ops-off help(Help)	
+ops-off flow(USB)	?	ops-off any.find	
+ops-off flow(USB)	Alt-A	ops-off any.menu.actions(item 0)	
+ops-off flow(USB)	Alt-E	ops-off effects(=Show:)	
+ops-off flow(USB)	Alt-F	ops-off any.menu.file(item 0)	
+ops-off flow(USB)	Alt-H	ops-off help(Help)	
+ops-off flow(USB)	Alt-L	ops-off looks(Looks)	
+ops-off flow(USB)	Alt-N	ops-off fonts(=Show:)	
+ops-off flow(USB)	Alt-P	ops-off any.problems	
+ops-off flow(USB)	Alt-S	ops-off settings(Settings)	
+ops-off flow(USB)	Click File	ops-off any.menu.file(item 0)	
+ops-off flow(USB)	Click button	ops-off flow	
+ops-off flow(USB)	Click row	ops-off flow(DISPLAY)	
+ops-off flow(USB)	Click tab	ops-off looks(Looks)	
+ops-off flow(USB)	Ctrl-C	ops-off left	exit 130
+ops-off flow(USB)	Ctrl-F	ops-off any.find	
+ops-off flow(USB)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
+ops-off flow(USB)	Ctrl-S	ops-off any.save	prepare
+ops-off flow(USB)	Esc	ops-off flow(undo) +unsaved	change
+ops-off flow(USB)	F1	ops-off any.about	
+ops-off flow(USB)	F10	ops-off any.menu.file(item 0)	
+ops-off flow(USB)	Home	ops-off flow	
+ops-off flow(USB)	Left	ops-off flow	
+ops-off flow(USB)	PgUp	ops-off flow(DISPLAYS)	
+ops-off flow(USB)	Shift-Tab	ops-off looks(Looks)	
+ops-off flow(USB)	Shrink	ops-off any.too-small	
+ops-off flow(USB)	Space	ops-off flow	
+ops-off flow(USB)	Tab	ops-off settings(Settings)	
+ops-off flow(USB)	Up	ops-off flow	
+ops-off flow(USB)	a	ops-off flow(DISPLAY)	
+ops-off flow(USB)	c	ops-off flow.policy(=open:)	
+ops-off flow(USB)	d	ops-off flow(USB)	devices
+ops-off flow(USB)	p	ops-off flow(USB)	preview
+ops-off flow(USB)	q	ops-off left	exit 0
+ops-off flow(USB) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off flow(USB) +unsaved	1	ops-off fonts(=Show:) +unsaved	
+ops-off flow(USB) +unsaved	2	ops-off effects(=Show:) +unsaved	
+ops-off flow(USB) +unsaved	3	ops-off looks(Looks) +unsaved	
+ops-off flow(USB) +unsaved	5	ops-off settings(Settings) +unsaved	
+ops-off flow(USB) +unsaved	6	ops-off help(Help) +unsaved	
+ops-off flow(USB) +unsaved	?	ops-off any.find +unsaved	
+ops-off flow(USB) +unsaved	Alt-A	ops-off any.menu.actions(item 0) +unsaved	
+ops-off flow(USB) +unsaved	Alt-E	ops-off effects(=Show:) +unsaved	
+ops-off flow(USB) +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(USB) +unsaved	Alt-H	ops-off help(Help) +unsaved	
+ops-off flow(USB) +unsaved	Alt-L	ops-off looks(Looks) +unsaved	
+ops-off flow(USB) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved	
+ops-off flow(USB) +unsaved	Alt-P	ops-off any.problems +unsaved	
+ops-off flow(USB) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
+ops-off flow(USB) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(USB) +unsaved	Click button	ops-off flow +unsaved	
+ops-off flow(USB) +unsaved	Click facts	ops-off any.changes +unsaved	
+ops-off flow(USB) +unsaved	Click row	ops-off flow(DISPLAY) +unsaved	
+ops-off flow(USB) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
+ops-off flow(USB) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off flow(USB) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off flow(USB) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off flow(USB) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off flow(USB) +unsaved	Esc	ops-off flow(undo) +unsaved	change
+ops-off flow(USB) +unsaved	F1	ops-off any.about +unsaved	
+ops-off flow(USB) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off flow(USB) +unsaved	Home	ops-off flow +unsaved	
+ops-off flow(USB) +unsaved	Left	ops-off flow +unsaved	
+ops-off flow(USB) +unsaved	PgUp	ops-off flow(DISPLAYS) +unsaved	
+ops-off flow(USB) +unsaved	Shift-Tab	ops-off looks(Looks) +unsaved	
+ops-off flow(USB) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off flow(USB) +unsaved	Space	ops-off flow +unsaved	
+ops-off flow(USB) +unsaved	Tab	ops-off settings(Settings) +unsaved	
+ops-off flow(USB) +unsaved	Up	ops-off flow +unsaved	
+ops-off flow(USB) +unsaved	a	ops-off flow(DISPLAY) +unsaved	
+ops-off flow(USB) +unsaved	c	ops-off flow.policy(=open:) +unsaved	
+ops-off flow(USB) +unsaved	d	ops-off flow(USB) +unsaved	devices
+ops-off flow(USB) +unsaved	p	ops-off flow(USB) +unsaved	preview
+ops-off flow(USB) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off flow(USB; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off flow(USB; undo)	1	ops-off fonts(=Show:; undo)	
+ops-off flow(USB; undo)	2	ops-off effects(=Show:; undo)	
+ops-off flow(USB; undo)	3	ops-off looks(Looks; undo)	
+ops-off flow(USB; undo)	5	ops-off settings(Settings; undo)	
+ops-off flow(USB; undo)	6	ops-off help(Help; undo)	
+ops-off flow(USB; undo)	?	ops-off any.find(undo)	
+ops-off flow(USB; undo)	Alt-A	ops-off any.menu.actions(item 0; undo)	
+ops-off flow(USB; undo)	Alt-E	ops-off effects(=Show:; undo)	
+ops-off flow(USB; undo)	Alt-F	ops-off any.menu.file(item 0; undo)	
+ops-off flow(USB; undo)	Alt-H	ops-off help(Help; undo)	
+ops-off flow(USB; undo)	Alt-L	ops-off looks(Looks; undo)	
+ops-off flow(USB; undo)	Alt-N	ops-off fonts(=Show:; undo)	
+ops-off flow(USB; undo)	Alt-P	ops-off any.problems(undo)	
+ops-off flow(USB; undo)	Alt-S	ops-off settings(Settings; undo)	
+ops-off flow(USB; undo)	Click File	ops-off any.menu.file(item 0; undo)	
+ops-off flow(USB; undo)	Click button	ops-off flow(undo)	
+ops-off flow(USB; undo)	Click row	ops-off flow(DISPLAY; undo)	
+ops-off flow(USB; undo)	Click tab	ops-off looks(Looks; undo)	
+ops-off flow(USB; undo)	Ctrl-C	ops-off left	exit 130
+ops-off flow(USB; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off flow(USB; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
+ops-off flow(USB; undo)	Ctrl-S	ops-off any.save(undo)	prepare
+ops-off flow(USB; undo)	Ctrl-Z	ops-off flow(USB) +unsaved	change
+ops-off flow(USB; undo)	Esc	ops-off flow(undo) +unsaved	change
+ops-off flow(USB; undo)	F1	ops-off any.about(undo)	
+ops-off flow(USB; undo)	F10	ops-off any.menu.file(item 0; undo)	
+ops-off flow(USB; undo)	Home	ops-off flow(undo)	
+ops-off flow(USB; undo)	Left	ops-off flow(undo)	
+ops-off flow(USB; undo)	PgUp	ops-off flow(DISPLAYS; undo)	
+ops-off flow(USB; undo)	Shift-Tab	ops-off looks(Looks; undo)	
+ops-off flow(USB; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off flow(USB; undo)	Space	ops-off flow(undo)	
+ops-off flow(USB; undo)	Tab	ops-off settings(Settings; undo)	
+ops-off flow(USB; undo)	Up	ops-off flow(undo)	
+ops-off flow(USB; undo)	a	ops-off flow(DISPLAY; undo)	
+ops-off flow(USB; undo)	c	ops-off flow.policy(=open:; undo)	
+ops-off flow(USB; undo)	d	ops-off flow(USB; undo)	devices
+ops-off flow(USB; undo)	p	ops-off flow(USB; undo)	preview
+ops-off flow(USB; undo)	q	ops-off left	exit 0
 ops-off flow(undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off flow(undo)	1	ops-off fonts(=Show:; undo)	
 ops-off flow(undo)	2	ops-off effects(=Show:; undo)	
@@ -4747,20 +4868,28 @@ ops-off flow(undo)	Alt-N	ops-off fonts(=Show:; undo)
 ops-off flow(undo)	Alt-P	ops-off any.problems(undo)	
 ops-off flow(undo)	Alt-S	ops-off settings(Settings; undo)	
 ops-off flow(undo)	Click File	ops-off any.menu.file(item 0; undo)	
-ops-off flow(undo)	Click row	ops-off flow(DISPLAY; undo)	
+ops-off flow(undo)	Click row	ops-off flow(NEW; undo)	
 ops-off flow(undo)	Click tab	ops-off looks(Looks; undo)	
 ops-off flow(undo)	Ctrl-C	ops-off left	exit 130
 ops-off flow(undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off flow(undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
 ops-off flow(undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow(undo)	Ctrl-Z	ops-off flow +unsaved	change
+ops-off flow(undo)	Down	ops-off flow(PARTS; undo)	
+ops-off flow(undo)	End	ops-off flow(USB; undo)	
+ops-off flow(undo)	Enter	ops-off flow.new-card(NEW; undo)	
+ops-off flow(undo)	Esc	ops-off flow(NEW; undo) +unsaved	change
 ops-off flow(undo)	F1	ops-off any.about(undo)	
 ops-off flow(undo)	F10	ops-off any.menu.file(item 0; undo)	
-ops-off flow(undo)	PgUp	ops-off flow(PARTS; undo)	
+ops-off flow(undo)	Left	ops-off flow(NEW; undo)	
+ops-off flow(undo)	Right	ops-off flow(NEW Input; undo)	
 ops-off flow(undo)	Shift-Tab	ops-off looks(Looks; undo)	
 ops-off flow(undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(undo)	Tab	ops-off settings(Settings; undo)	
+ops-off flow(undo)	a	ops-off flow(DISPLAY; undo)	
+ops-off flow(undo)	c	ops-off flow.policy(=open:; undo)	
 ops-off flow(undo)	d	ops-off flow(undo)	devices
+ops-off flow(undo)	p	ops-off flow(undo)	preview
 ops-off flow(undo)	q	ops-off left	exit 0
 ops-off flow(undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off flow(undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
@@ -4779,19 +4908,20 @@ ops-off flow(undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved
 ops-off flow(undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off flow(undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off flow(undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off flow(undo) +unsaved	Click row	ops-off flow(DISPLAY; undo) +unsaved	
 ops-off flow(undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
 ops-off flow(undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off flow(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off flow(undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
 ops-off flow(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off flow(undo) +unsaved	Ctrl-Z	ops-off flow +unsaved	change
-ops-off flow(undo) +unsaved	Down	ops-off flow(NEW Display; undo) +unsaved	
 ops-off flow(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off flow(undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
-ops-off flow(undo) +unsaved	PgUp	ops-off flow(DISPLAY; undo) +unsaved	
+ops-off flow(undo) +unsaved	PgUp	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off flow(undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +unsaved	
 ops-off flow(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
+ops-off flow(undo) +unsaved	c	ops-off flow.policy(=open:; undo) +unsaved	
 ops-off flow(undo) +unsaved	d	ops-off flow(undo) +unsaved	devices
 ops-off flow(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off flow.card(DISPLAY)	.	ops-off any.menu.actions(item 0)	
@@ -4868,11 +4998,21 @@ ops-off flow.card.typing(DISPLAY; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off flow.card.typing(DISPLAY; undo) +unsaved	Enter	ops-off flow.card(DISPLAY; undo) +unsaved	
 ops-off flow.card.typing(DISPLAY; undo) +unsaved	Esc	ops-off flow.card(DISPLAY; undo) +unsaved	
 ops-off flow.card.typing(DISPLAY; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off flow.card.typing(NEW)	Click button	ops-off flow.new-card(NEW)	
+ops-off flow.card.typing(NEW)	Ctrl-C	ops-off left	exit 130
+ops-off flow.card.typing(NEW)	Enter	ops-off flow.new-card(NEW)	
+ops-off flow.card.typing(NEW)	Esc	ops-off flow.new-card(NEW)	
+ops-off flow.card.typing(NEW)	Shrink	ops-off any.too-small	
 ops-off flow.card.typing(NEW) +unsaved	Click button	ops-off flow.new-card(NEW) +unsaved	
 ops-off flow.card.typing(NEW) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off flow.card.typing(NEW) +unsaved	Enter	ops-off flow.new-card(NEW) +unsaved	
 ops-off flow.card.typing(NEW) +unsaved	Esc	ops-off flow.new-card(NEW) +unsaved	
 ops-off flow.card.typing(NEW) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off flow.card.typing(NEW; undo)	Click button	ops-off flow.new-card(NEW; undo)	
+ops-off flow.card.typing(NEW; undo)	Ctrl-C	ops-off left	exit 130
+ops-off flow.card.typing(NEW; undo)	Enter	ops-off flow.new-card(NEW; undo)	
+ops-off flow.card.typing(NEW; undo)	Esc	ops-off flow.new-card(NEW; undo)	
+ops-off flow.card.typing(NEW; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow.detail(DISPLAY)	.	ops-off any.menu.actions(item 0)	
 ops-off flow.detail(DISPLAY)	?	ops-off any.find	
 ops-off flow.detail(DISPLAY)	Click button	ops-off flow(PARTS)	
@@ -4936,13 +5076,13 @@ ops-off flow.detail(DISPLAY; undo) +unsaved	PgDn	ops-off flow.detail.choices(CHO
 ops-off flow.detail(DISPLAY; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow.detail(DISPLAY; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off flow.detail.choices(CHOOSE)	?	ops-off any.find	
-ops-off flow.detail.choices(CHOOSE)	Click button	ops-off flow(PARTS)	
+ops-off flow.detail.choices(CHOOSE)	Click button	ops-off flow(NEW)	
 ops-off flow.detail.choices(CHOOSE)	Ctrl-C	ops-off left	exit 130
 ops-off flow.detail.choices(CHOOSE)	Ctrl-F	ops-off any.find	
 ops-off flow.detail.choices(CHOOSE)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
 ops-off flow.detail.choices(CHOOSE)	Ctrl-S	ops-off any.save	prepare
-ops-off flow.detail.choices(CHOOSE)	Enter	ops-off flow(PARTS)	
-ops-off flow.detail.choices(CHOOSE)	Esc	ops-off flow(PARTS)	
+ops-off flow.detail.choices(CHOOSE)	Enter	ops-off flow(NEW)	
+ops-off flow.detail.choices(CHOOSE)	Esc	ops-off flow(NEW)	
 ops-off flow.detail.choices(CHOOSE)	F1	ops-off any.about	
 ops-off flow.detail.choices(CHOOSE)	Home	ops-off flow.detail(DISPLAY)	
 ops-off flow.detail.choices(CHOOSE)	PgUp	ops-off flow.detail(DISPLAY)	
@@ -4965,14 +5105,14 @@ ops-off flow.detail.choices(CHOOSE) +unsaved	Up	ops-off flow.detail(DISPLAY) +un
 ops-off flow.detail.choices(CHOOSE) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off flow.detail.choices(CHOOSE; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off flow.detail.choices(CHOOSE; undo)	?	ops-off any.find(undo)	
-ops-off flow.detail.choices(CHOOSE; undo)	Click button	ops-off flow(PARTS; undo)	
+ops-off flow.detail.choices(CHOOSE; undo)	Click button	ops-off flow(NEW; undo)	
 ops-off flow.detail.choices(CHOOSE; undo)	Ctrl-C	ops-off left	exit 130
 ops-off flow.detail.choices(CHOOSE; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off flow.detail.choices(CHOOSE; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
 ops-off flow.detail.choices(CHOOSE; undo)	Ctrl-S	ops-off any.save(undo)	prepare
 ops-off flow.detail.choices(CHOOSE; undo)	Ctrl-Z	ops-off flow.detail.choices(CHOOSE) +unsaved	change
-ops-off flow.detail.choices(CHOOSE; undo)	Enter	ops-off flow(PARTS; undo)	
-ops-off flow.detail.choices(CHOOSE; undo)	Esc	ops-off flow(PARTS; undo)	
+ops-off flow.detail.choices(CHOOSE; undo)	Enter	ops-off flow(NEW; undo)	
+ops-off flow.detail.choices(CHOOSE; undo)	Esc	ops-off flow(NEW; undo)	
 ops-off flow.detail.choices(CHOOSE; undo)	F1	ops-off any.about(undo)	
 ops-off flow.detail.choices(CHOOSE; undo)	Home	ops-off flow.detail(DISPLAY; undo)	
 ops-off flow.detail.choices(CHOOSE; undo)	PgUp	ops-off flow.detail(DISPLAY; undo)	
@@ -5111,6 +5251,17 @@ ops-off flow.maker(ADD; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved
 ops-off flow.maker(ADD; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off flow.maker(ADD; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow.maker(ADD; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off flow.new-card(NEW)	?	ops-off any.find	
+ops-off flow.new-card(NEW)	Click button	ops-off flow	
+ops-off flow.new-card(NEW)	Ctrl-C	ops-off left	exit 130
+ops-off flow.new-card(NEW)	Ctrl-F	ops-off any.find	
+ops-off flow.new-card(NEW)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
+ops-off flow.new-card(NEW)	Ctrl-S	ops-off any.save	prepare
+ops-off flow.new-card(NEW)	Enter	ops-off flow.card.typing(NEW)	
+ops-off flow.new-card(NEW)	Esc	ops-off flow	
+ops-off flow.new-card(NEW)	F1	ops-off any.about	
+ops-off flow.new-card(NEW)	Shrink	ops-off any.too-small	
+ops-off flow.new-card(NEW)	q	ops-off left	exit 0
 ops-off flow.new-card(NEW) +unsaved	?	ops-off any.find +unsaved	
 ops-off flow.new-card(NEW) +unsaved	Click button	ops-off flow +unsaved	
 ops-off flow.new-card(NEW) +unsaved	Ctrl-C	ops-off left	exit 130
@@ -5122,6 +5273,19 @@ ops-off flow.new-card(NEW) +unsaved	Esc	ops-off flow +unsaved
 ops-off flow.new-card(NEW) +unsaved	F1	ops-off any.about +unsaved	
 ops-off flow.new-card(NEW) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off flow.new-card(NEW) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off flow.new-card(NEW; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off flow.new-card(NEW; undo)	?	ops-off any.find(undo)	
+ops-off flow.new-card(NEW; undo)	Click button	ops-off flow(undo)	
+ops-off flow.new-card(NEW; undo)	Ctrl-C	ops-off left	exit 130
+ops-off flow.new-card(NEW; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off flow.new-card(NEW; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
+ops-off flow.new-card(NEW; undo)	Ctrl-S	ops-off any.save(undo)	prepare
+ops-off flow.new-card(NEW; undo)	Ctrl-Z	ops-off flow.new-card(NEW) +unsaved	change
+ops-off flow.new-card(NEW; undo)	Enter	ops-off flow.card.typing(NEW; undo)	
+ops-off flow.new-card(NEW; undo)	Esc	ops-off flow(undo)	
+ops-off flow.new-card(NEW; undo)	F1	ops-off any.about(undo)	
+ops-off flow.new-card(NEW; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off flow.new-card(NEW; undo)	q	ops-off left	exit 0
 ops-off flow.others +unsaved	?	ops-off any.find +unsaved	
 ops-off flow.others +unsaved	Click button	ops-off flow +unsaved	
 ops-off flow.others +unsaved	Ctrl-C	ops-off left	exit 130
@@ -5132,6 +5296,98 @@ ops-off flow.others +unsaved	Esc	ops-off flow +unsaved
 ops-off flow.others +unsaved	F1	ops-off any.about +unsaved	
 ops-off flow.others +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off flow.others +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off flow.policy(=closed:)	Click button	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=closed:)	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=closed:)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
+ops-off flow.policy(=closed:)	Ctrl-S	ops-off any.save	prepare
+ops-off flow.policy(=closed:)	Enter	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=closed:)	Esc	ops-off flow(DISPLAYS)	
+ops-off flow.policy(=closed:)	F1	ops-off any.about	
+ops-off flow.policy(=closed:)	Home	ops-off flow.policy(=open:)	
+ops-off flow.policy(=closed:)	Shrink	ops-off any.too-small	
+ops-off flow.policy(=closed:)	Up	ops-off flow.policy(=open:)	
+ops-off flow.policy(=closed:)	q	ops-off left	exit 0
+ops-off flow.policy(=closed:) +unsaved	Click button	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=closed:) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=closed:) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off flow.policy(=closed:) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off flow.policy(=closed:) +unsaved	Enter	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=closed:) +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
+ops-off flow.policy(=closed:) +unsaved	F1	ops-off any.about +unsaved	
+ops-off flow.policy(=closed:) +unsaved	Home	ops-off flow.policy(=open:) +unsaved	
+ops-off flow.policy(=closed:) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off flow.policy(=closed:) +unsaved	Up	ops-off flow.policy(=open:) +unsaved	
+ops-off flow.policy(=closed:) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off flow.policy(=closed:; undo)	Click button	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=closed:; undo)	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=closed:; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
+ops-off flow.policy(=closed:; undo)	Ctrl-S	ops-off any.save(undo)	prepare
+ops-off flow.policy(=closed:; undo)	Ctrl-Z	ops-off flow.policy(=closed:) +unsaved	change
+ops-off flow.policy(=closed:; undo)	Enter	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=closed:; undo)	Esc	ops-off flow(DISPLAYS; undo)	
+ops-off flow.policy(=closed:; undo)	F1	ops-off any.about(undo)	
+ops-off flow.policy(=closed:; undo)	Home	ops-off flow.policy(=open:; undo)	
+ops-off flow.policy(=closed:; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off flow.policy(=closed:; undo)	Up	ops-off flow.policy(=open:; undo)	
+ops-off flow.policy(=closed:; undo)	q	ops-off left	exit 0
+ops-off flow.policy(=closed:; undo) +unsaved	Click button	ops-off flow(DISPLAY; undo) +unsaved	change
+ops-off flow.policy(=closed:; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=closed:; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off flow.policy(=closed:; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off flow.policy(=closed:; undo) +unsaved	Ctrl-Z	ops-off flow.policy(=closed:) +unsaved	change
+ops-off flow.policy(=closed:; undo) +unsaved	Enter	ops-off flow(DISPLAY; undo) +unsaved	change
+ops-off flow.policy(=closed:; undo) +unsaved	Esc	ops-off flow(DISPLAY; undo) +unsaved	
+ops-off flow.policy(=closed:; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off flow.policy(=closed:; undo) +unsaved	Home	ops-off flow.policy(=open:; undo) +unsaved	
+ops-off flow.policy(=closed:; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off flow.policy(=closed:; undo) +unsaved	Up	ops-off flow.policy(=open:; undo) +unsaved	
+ops-off flow.policy(=closed:; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off flow.policy(=open:)	Click button	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=open:)	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=open:)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
+ops-off flow.policy(=open:)	Ctrl-S	ops-off any.save	prepare
+ops-off flow.policy(=open:)	Down	ops-off flow.policy(=closed:)	
+ops-off flow.policy(=open:)	End	ops-off flow.policy(=closed:)	
+ops-off flow.policy(=open:)	Enter	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=open:)	Esc	ops-off flow(DISPLAYS)	
+ops-off flow.policy(=open:)	F1	ops-off any.about	
+ops-off flow.policy(=open:)	Shrink	ops-off any.too-small	
+ops-off flow.policy(=open:)	q	ops-off left	exit 0
+ops-off flow.policy(=open:) +unsaved	Click button	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=open:) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=open:) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off flow.policy(=open:) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off flow.policy(=open:) +unsaved	Down	ops-off flow.policy(=closed:) +unsaved	
+ops-off flow.policy(=open:) +unsaved	End	ops-off flow.policy(=closed:) +unsaved	
+ops-off flow.policy(=open:) +unsaved	Enter	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=open:) +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
+ops-off flow.policy(=open:) +unsaved	F1	ops-off any.about +unsaved	
+ops-off flow.policy(=open:) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off flow.policy(=open:) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off flow.policy(=open:; undo)	Click button	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=open:; undo)	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=open:; undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
+ops-off flow.policy(=open:; undo)	Ctrl-S	ops-off any.save(undo)	prepare
+ops-off flow.policy(=open:; undo)	Ctrl-Z	ops-off flow.policy(=open:) +unsaved	change
+ops-off flow.policy(=open:; undo)	Down	ops-off flow.policy(=closed:; undo)	
+ops-off flow.policy(=open:; undo)	End	ops-off flow.policy(=closed:; undo)	
+ops-off flow.policy(=open:; undo)	Enter	ops-off flow(DISPLAYS; undo) +unsaved	change
+ops-off flow.policy(=open:; undo)	Esc	ops-off flow(DISPLAYS; undo)	
+ops-off flow.policy(=open:; undo)	F1	ops-off any.about(undo)	
+ops-off flow.policy(=open:; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off flow.policy(=open:; undo)	q	ops-off left	exit 0
+ops-off flow.policy(=open:; undo) +unsaved	Click button	ops-off flow(DISPLAY; undo) +unsaved	change
+ops-off flow.policy(=open:; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off flow.policy(=open:; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off flow.policy(=open:; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off flow.policy(=open:; undo) +unsaved	Ctrl-Z	ops-off flow.policy(=open:) +unsaved	change
+ops-off flow.policy(=open:; undo) +unsaved	Down	ops-off flow.policy(=closed:; undo) +unsaved	
+ops-off flow.policy(=open:; undo) +unsaved	End	ops-off flow.policy(=closed:; undo) +unsaved	
+ops-off flow.policy(=open:; undo) +unsaved	Enter	ops-off flow(DISPLAY; undo) +unsaved	change
+ops-off flow.policy(=open:; undo) +unsaved	Esc	ops-off flow(DISPLAY; undo) +unsaved	
+ops-off flow.policy(=open:; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off flow.policy(=open:; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off flow.policy(=open:; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off fonts(=Active)	.	ops-off any.menu.actions(item 0)	
 ops-off fonts(=Active)	2	ops-off effects(=Show:)	
 ops-off fonts(=Active)	3	ops-off looks(Looks)	
@@ -7445,6 +7701,7 @@ ops-off looks(^Font)	Tab	ops-off flow(DISPLAYS)
 ops-off looks(^Font)	c	ops-off looks.font-set-name(^Font)	
 ops-off looks(^Font)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font)	q	ops-off left	exit 0
+ops-off looks(^Font)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks(^Font)	w	ops-off any.question.confirm(yes window-ops.view.looks)	
 ops-off looks(^Font) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks(^Font) +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -7518,6 +7775,7 @@ ops-off looks(^Font; undo)	Tab	ops-off flow(DISPLAYS; undo)
 ops-off looks(^Font; undo)	c	ops-off looks.font-set-name(^Font; undo)	
 ops-off looks(^Font; undo)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font; undo)	q	ops-off left	exit 0
+ops-off looks(^Font; undo)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks(^Font; undo)	w	ops-off any.question.confirm(yes window-ops.view.looks; undo)	
 ops-off looks(^Font; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
@@ -7557,6 +7815,7 @@ ops-off looks(^Font; undo) +unsaved	c	ops-off looks.font-set-name(^Font; undo) +
 ops-off looks(^Font; undo) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(^Font; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks(^Font; undo) +unsaved	r	ops-off any.question.confirm(yes r.view.looks; undo) +unsaved	
+ops-off looks(^Font; undo) +unsaved	u	ops-off any.use(undo) +unsaved	trial
 ops-off looks(^Font; undo) +unsaved	w	ops-off any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 ops-off looks-resources(Color) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks-resources(Color) +unsaved	1	ops-off fonts(=Show:) +unsaved	
@@ -7954,6 +8213,7 @@ ops-off looks.look(big; undo) +unsaved	Left	ops-off looks.look(big; undo) +unsav
 ops-off looks.look(big; undo) +unsaved	Right	ops-off looks.look(big; undo) +unsaved	change
 ops-off looks.look(big; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(big; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(big; undo) +unsaved	u	ops-off any.use(undo) +unsaved	trial
 ops-off looks.look(builtin)	.	ops-off any.menu.actions(item 0)	
 ops-off looks.look(builtin)	?	ops-off any.find	
 ops-off looks.look(builtin)	Ctrl-C	ops-off left	exit 130
@@ -7964,6 +8224,7 @@ ops-off looks.look(builtin)	Esc	ops-off looks(^Font)
 ops-off looks.look(builtin)	F1	ops-off any.about	
 ops-off looks.look(builtin)	Shrink	ops-off any.too-small	
 ops-off looks.look(builtin)	q	ops-off left	exit 0
+ops-off looks.look(builtin)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(builtin) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks.look(builtin) +unsaved	?	ops-off any.find +unsaved	
 ops-off looks.look(builtin) +unsaved	Ctrl-C	ops-off left	exit 130
@@ -7975,6 +8236,7 @@ ops-off looks.look(builtin) +unsaved	Esc	ops-off looks(^Font) +unsaved
 ops-off looks.look(builtin) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.look(builtin) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.look(builtin) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.look(builtin) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(builtin; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off looks.look(builtin; undo)	?	ops-off any.find(undo)	
 ops-off looks.look(builtin; undo)	Ctrl-C	ops-off left	exit 130
@@ -7986,6 +8248,7 @@ ops-off looks.look(builtin; undo)	Esc	ops-off looks(^Font; undo)
 ops-off looks.look(builtin; undo)	F1	ops-off any.about(undo)	
 ops-off looks.look(builtin; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.look(builtin; undo)	q	ops-off left	exit 0
+ops-off looks.look(builtin; undo)	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(new-look; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	Click button	ops-off looks.look.typing(new-look; undo) +unsaved	
@@ -7999,6 +8262,7 @@ ops-off looks.look(new-look; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsa
 ops-off looks.look(new-look; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(new-look; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(new-look; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks.look(undo) +unsaved	?	ops-off any.find(undo) +unsaved	
 ops-off looks.look(undo) +unsaved	A	ops-off looks(^Font; undo) +unsaved	

@@ -521,10 +521,10 @@ pub enum Query {
     Version,
     /// OSC 50's query, which names the font in use.
     Font,
-    /// OSC 50's `trial:?`, which says whether a vtium console runs the
-    /// trial that carries Use's countdown, of which font and at which
-    /// size. A console that predates the trial's forms leaves it
-    /// unanswered.
+    /// OSC 50's `trial:?`, which says how the last trial of a look that a
+    /// vtium console ran went: running, kept, reverted, timed out, or why
+    /// vtium refused it. A console that predates the trial's forms leaves
+    /// it unanswered.
     Trial,
     /// kitty graphics' query, which says whether the terminal shows
     /// pictures.
@@ -540,11 +540,9 @@ pub enum Query {
 pub enum Asker {
     /// The requests at start, which find out what the terminal is.
     Start,
-    /// A font switch while the TUI runs: Use's, or the one that puts the
-    /// console back.
+    /// Use's request for the trial of a look and its queries, or the font
+    /// switch that puts the console's font back below the minimum size.
     Switch,
-    /// The switch that gives the start font back as the TUI leaves.
-    Leave,
     /// The question of a vtium console's text area after a resize.
     TextArea,
     /// A tab, by its node's id.

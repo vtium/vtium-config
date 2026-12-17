@@ -647,8 +647,9 @@ impl Tab<Shared, Action, Command> for Fonts {
 
     /// Activate needed fonts counts its fonts, under the short name
     /// `Activate needed` so the bar has room, and Space says `Deactivate`
-    /// on a family or a font it deactivates, and `Install` on a family or
-    /// a font of your own, which it installs.
+    /// on a family or a font it deactivates, `Install` on a family or a
+    /// font of your own, which it installs, and that it explains on a font
+    /// built into vtium, which it cannot turn off.
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         let known = self.known(shared);
         let mut labels = vec![(
@@ -660,6 +661,7 @@ impl Tab<Shared, Action, Command> for Fonts {
                 labels.push((ROW_SPACE, words::DEACTIVATE.to_owned()));
             }
             act::Space::Install { .. } => labels.push((ROW_SPACE, words::INSTALL.to_owned())),
+            act::Space::Why(_) => labels.push((ROW_SPACE, words::WHY.to_owned())),
             _ => {}
         }
         labels

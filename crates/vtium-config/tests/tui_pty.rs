@@ -2,7 +2,10 @@
 //! as its controlling terminal, and on the other side the console's own
 //! terminal, vtium-term, answers as a vtium console does: XTVERSION, DA1,
 //! and OSC 50 under `allow-font-ops`, switching to a font it takes and
-//! naming the font it draws in each reply. The test types keys into the
+//! naming the font it draws in each reply. It takes the request for the
+//! trial of a look whether font operations are on or off, draws the
+//! look's font where it takes it, and reports the trial running until
+//! the test presses a key in its banner ([`Console::banner`]). The test types keys into the
 //! pty, records every byte the TUI writes, and reads the terminal's screen
 //! as text. The TUI is the one the binary builds from vtium-config-tui's
 //! shell and the six tab crates; it opens on the Flow tab.
@@ -12,8 +15,8 @@
 //!
 //! References:
 //! - ADR-1201 D8: the binary's own tests on a pty.
-//! - ADR-1201 D4: the requests at start, Use and the font given back on leaving.
-//! - ADR-1201 D4, its note of 2026-11-29: Use on a look, its question, and Enter that keeps the look and opens Save.
+//! - ADR-1201 D4: the requests at start.
+//! - The UI spec's rules on every screen, rules 4, 5 and 10 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks vtium for the trial of a look, vtium's banner confirms it, and leaving gives the console nothing back.
 //! - ADR-1403 D11: the tabs, the Alt letters, Save through its review, and quitting.
 
 #[path = "common/home.rs"]
@@ -34,7 +37,7 @@ use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{LocalModes, Winsize, tcgetattr, tcsetwinsize};
 use vtium_config::words as w;
 use vtium_config_core::ui::Live;
-use vtium_term::{FontTrial, Glyph, Terminal};
+use vtium_term::{FontTrial, Glyph, Terminal, TrialOutcome};
 
 #[path = "common/console.rs"]
 mod console_bin;
@@ -85,6 +88,12 @@ struct Seen {
     resize: Option<(u16, u16)>,
     /// How many resizes the console has taken.
     resized: usize,
+    /// The look whose trial runs, and the font the console drew before
+    /// it, until a key in the banner answers the trial.
+    trial: Option<(String, String)>,
+    /// The key the test pressed in the banner, which the console answers
+    /// the trial with at its next read ([`Console::banner`]).
+    banner: Option<String>,
 }
 
 /// The console on a pty's master.
@@ -185,6 +194,25 @@ impl Console {
                     }
                     // vtium, with or without pictures
                     _ => {
+                        // a key pressed in the banner answers the trial
+                        // that runs: k keeps the look, any other key puts
+                        // back the font from before it
+                        let pressed = {
+                            let mut s = shared.0.lock().expect("the lock");
+                            match (s.banner.is_some(), s.trial.is_some()) {
+                                (true, true) => s.banner.take().zip(s.trial.take()),
+                                _ => None,
+                            }
+                        };
+                        if let Some((key, (look, before))) = pressed {
+                            if key == "k" {
+                                assert!(t.set_trial_outcome(TrialOutcome::Kept, &look));
+                            } else {
+                                assert!(t.set_trial_outcome(TrialOutcome::Reverted, &look));
+                                assert!(t.set_font_name(&before));
+                                font = before;
+                            }
+                        }
                         let mut rest = bytes;
                         while !rest.is_empty() {
                             let taken = t.input(rest);
@@ -204,6 +232,21 @@ impl Console {
                                     _ => t.clear_font_trial(),
                                 }
                             }
+                            // the trial of a look: the console draws the
+                            // look's font where it takes it, and the trial
+                            // runs until a key in the banner answers it
+                            if let Some(text) = t.take_look_trial() {
+                                let (look, wants) = look_of(&text);
+                                let drawn = wants.unwrap_or_else(|| font.clone());
+                                if takes.contains(&drawn.as_str()) {
+                                    assert!(t.set_trial_outcome(TrialOutcome::Running, &look));
+                                    assert!(t.set_font_name(&drawn));
+                                    let before = std::mem::replace(&mut font, drawn);
+                                    shared.0.lock().expect("the lock").trial = Some((look, before));
+                                } else {
+                                    assert!(t.set_trial_outcome(TrialOutcome::Inactive, &look));
+                                }
+                            }
                             rest = &rest[taken..];
                         }
                         replies = t.take_replies();
@@ -217,7 +260,7 @@ impl Console {
                     let sets = String::from_utf8_lossy(bytes)
                         .split("\x1b]50;")
                         .skip(1)
-                        .filter(|r| !r.starts_with('?') && !r.starts_with("trial:?"))
+                        .filter(|r| !r.starts_with('?') && !r.starts_with("trial:"))
                         .count();
                     if sets > 0 {
                         s.switches_per_read.push(sets);
@@ -329,35 +372,56 @@ impl Console {
     }
 
     /// The OSC 50 switches the TUI wrote, the queries of the font and of
-    /// the trial apart.
+    /// the trial and the request for the trial of a look apart.
     fn switches(&self) -> Vec<String> {
         String::from_utf8_lossy(&self.written())
             .split("\x1b]50;")
             .skip(1)
             .map(|s| s.split('\x1b').next().unwrap_or("").to_owned())
-            .filter(|s| s != "?" && s != "trial:?")
+            .filter(|s| s != "?" && !s.starts_with("trial:"))
             .collect()
+    }
+
+    /// Presses `key` in the banner of the trial of a look that runs, once
+    /// the console runs it; the console answers the trial at its next
+    /// read, which vtium-config's next question of the trial brings.
+    fn banner(&self, key: &str) {
+        self.until("ran the trial of a look", |s| s.trial.is_some());
+        self.seen.0.lock().expect("the lock").banner = Some(key.to_owned());
+        self.until("answered the trial", |s| s.trial.is_none());
     }
 }
 
-/// What the message row asks once Use's countdown runs, which starts when
-/// the console's answer shows the look's font runs.
-const COUNTING: &str = "Keep this look?";
+/// The look whose trial the vtium.conf `text` of a request asks for, and
+/// the font set its section names, `None` where it names none.
+fn look_of(text: &str) -> (String, Option<String>) {
+    let look = vtium_settings::sections(text.as_bytes())
+        .and_then(|r| r.parsed.config.looks.into_iter().next())
+        .expect("the request holds a look");
+    let font = look
+        .settings
+        .iter()
+        .find(|s| s.key.name == "font-name")
+        .map(|s| s.value.clone());
+    (look.name, font)
+}
+
+/// What the message row says while vtium's banner asks whether to keep
+/// the look that Use tries.
+const TRYING: &str = "in vtium's banner keeps it.";
 
 /// The kitty graphics query and XTWINOPS 14 of the requests at start.
 const GRAPHICS_QUERY: &str = "\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[14t";
 
 /// Checks that DA1 ends each batch of queries in `written`, and that
 /// `written` holds `batches` OSC 50 queries: each query is followed by
-/// DA1, after Use's switch by the trial's query and then DA1, or
-/// at start by kitty's graphics query, XTWINOPS 14 and then DA1.
+/// DA1, or at start by kitty's graphics query, XTWINOPS 14 and then DA1.
 fn each_batch_ends_with_da1(written: &[u8], batches: usize) {
     let text = String::from_utf8_lossy(written);
     let after: Vec<&str> = text.split("\x1b]50;?\x1b\\").skip(1).collect();
     assert_eq!(after.len(), batches, "{text:?}");
     for rest in after {
         let rest = rest.strip_prefix(GRAPHICS_QUERY).unwrap_or(rest);
-        let rest = rest.strip_prefix("\x1b]50;trial:?\x1b\\").unwrap_or(rest);
         assert!(rest.starts_with("\x1b[c"), "no DA1 after a query: {rest:?}");
     }
 }
@@ -514,15 +578,15 @@ fn highlighted(c: &Console, look: &str) {
     });
 }
 
-/// Enter on Use's question keeps the look and opens Save's review, and
-/// Esc leaves the review without saving, so the console goes back with a
-/// plain switch; then `q` asks, since the look's change waits in the
-/// draft, and `q` again, Quit and discard, drops it and quits.
-fn keep_then_leave_save(c: &mut Console) {
-    c.key(b"\r");
-    c.until("Save's review", |s| s.screen.contains("[w] Whole file"));
-    c.key(b"\x1b");
-    c.until("went back", |s| s.font == "unifont");
+/// `k` in vtium's banner keeps the look, and the message row names the
+/// change; then `q` asks, since the look's change waits in the draft, and
+/// `q` again, Quit and discard, drops it and quits.
+fn keep_then_discard(c: &mut Console) {
+    c.until("said vtium's banner asks", |s| s.screen.contains(TRYING));
+    c.banner("k");
+    c.until("named the change", |s| {
+        s.screen.contains("changed to eight.")
+    });
     c.key(b"q");
     let save_now = format!(
         "[s] {}",
@@ -800,35 +864,41 @@ fn a_start_below_80x25_changes_nothing_and_says_how_to_restore() {
     assert!(cooked(&slave), "the terminal's mode is as it was");
 }
 
+// u asks vtium for the trial of the highlighted look through the
+// terminal, and k in vtium's banner keeps it. Quit and discard drops the
+// look's change, and leaving gives the console nothing back: it still
+// draws the kept look, and vtium-config sent no font switch.
+//
+// References:
+// - The UI spec's rules on every screen, rules 4 and 10: vtium's banner confirms Use, and leaving gives nothing back.
 #[test]
-fn u_uses_the_highlighted_look_and_a_kept_look_that_is_not_saved_goes_back() {
+fn u_asks_vtium_for_the_trial_and_k_in_its_banner_keeps_the_look() {
     let (mut c, child, slave) = started("browse", Kind::Vtium { ops: true }, 80, 25);
     assert_eq!(c.font(), "unifont");
     // the highlight alone sends the console nothing (ADR-1201 D4)
     highlighted(&c, "eight");
     assert_eq!(c.switches(), Vec::<String>::new());
     c.key(b"u");
-    c.until("switched to unscii-8", |s| {
-        String::from_utf8_lossy(&s.written)
-            .contains("\x1b]50;trial:0:unscii-8\x1b\\\x1b]50;?\x1b\\\x1b]50;trial:?\x1b\\\x1b[c")
+    c.until("asked for the trial of eight", |s| {
+        String::from_utf8_lossy(&s.written).contains("\x1b]50;trial:look:")
     });
     c.until("drew unscii-8", |s| s.font == "unscii-8");
-    // the countdown starts once the console's answer shows the look runs
-    c.until("counted down", |s| s.screen.contains(COUNTING));
-    keep_then_leave_save(&mut c);
+    keep_then_discard(&mut c);
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(
-        c.switches(),
-        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
-    );
-    each_batch_ends_with_da1(&c.written(), 3);
-    assert_eq!(c.font(), "unifont");
+    assert_eq!(c.switches(), Vec::<String>::new());
+    each_batch_ends_with_da1(&c.written(), 2);
+    assert_eq!(c.font(), "unscii-8", "the kept look stays");
     assert!(cooked(&slave));
 }
 
+// Ctrl-C and SIGTERM while vtium's banner asks stop vtium-config at once.
+// The trial goes on in the banner, and vtium-config sends no switch.
+//
+// References:
+// - The UI spec's rules on every screen, rule 10: Ctrl+C stops at once, and a trial that runs goes on in vtium's banner.
 #[test]
-fn ctrl_c_gives_the_start_font_back() {
+fn ctrl_c_while_the_banner_asks_stops_and_gives_nothing_back() {
     let (mut c, child, slave) = started("ctrl-c", Kind::Vtium { ops: true }, 80, 25);
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
@@ -836,13 +906,13 @@ fn ctrl_c_gives_the_start_font_back() {
     c.key(b"\x03");
     assert_eq!(status(child), 130);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
-    each_batch_ends_with_da1(&c.written(), 3);
-    assert_eq!(c.font(), "unifont");
+    assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unscii-8");
+    assert!(cooked(&slave));
 }
 
 #[test]
-fn sigterm_from_another_terminal_gives_the_start_font_back() {
+fn sigterm_from_another_terminal_gives_nothing_back() {
     let (mut c, child, slave) = started("sigterm", Kind::Vtium { ops: true }, 80, 25);
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
@@ -850,9 +920,8 @@ fn sigterm_from_another_terminal_gives_the_start_font_back() {
     rustix::process::kill_process(pid, rustix::process::Signal::TERM).expect("kill");
     assert_eq!(status(child), 143);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
-    each_batch_ends_with_da1(&c.written(), 3);
-    assert_eq!(c.font(), "unifont");
+    assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unscii-8");
     assert!(cooked(&slave));
 }
 
@@ -880,19 +949,28 @@ fn a_terminal_that_answers_only_da1_gets_no_osc_50_switch() {
     each_batch_ends_with_da1(&c.written(), 1);
 }
 
+// allow-font-ops off stops no trial: vtium takes the request for the
+// trial of a look with font operations off. A key other than k in the
+// banner puts the console back, and vtium-config takes its change back,
+// so q quits at once.
+//
+// References:
+// - The UI spec's rules on every screen, rule 4: allow-font-ops does not stop Use.
 #[test]
-fn with_font_operations_off_no_osc_50_switch_goes() {
+fn with_font_operations_off_use_still_asks_vtium_for_the_trial() {
     let (mut c, child, slave) = started("ops-off", Kind::Vtium { ops: false }, 80, 25);
     highlighted(&c, "eight");
     c.key(b"u");
-    let off = vtium_config_tui::live::words::off(Live::OpsOff)
-        .expect("off")
-        .line;
-    c.until("said Use is off", |s| s.screen.contains(&off));
+    c.until("said vtium's banner asks", |s| s.screen.contains(TRYING));
+    c.banner("x");
+    c.until("said the console went back", |s| {
+        s.screen.contains("The console went back.")
+    });
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
     assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unifont");
 }
 
 #[test]
@@ -1275,15 +1353,8 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
     highlighted(&c, "eight");
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
-    c.until("counted down", |s| s.screen.contains(COUNTING));
-    // Enter ends the countdown, during which q would only put the font back
-    keep_then_leave_save(&mut c);
+    keep_then_discard(&mut c);
     assert_eq!(status(child), 0);
-    c.drained(&slave);
-    assert_eq!(
-        c.switches(),
-        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
-    );
 }
 
 #[test]
@@ -1948,33 +2019,26 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
     }
 }
 
+// A key typed in the same write as u reaches vtium-config while vtium's
+// banner asks, and does nothing: vtium reads the console's keys itself.
 #[test]
-fn two_keys_at_once_send_one_switch_and_the_next_after_its_reply() {
+fn a_key_typed_with_u_does_nothing_while_the_banner_asks() {
     let (mut c, child, slave) = started("in-flight", Kind::Vtium { ops: true }, 80, 25);
-    // in one write: u to use the look eight, and a key that puts unifont
-    // back, which waits for unscii-8's reply
     c.key(b"ux");
-    c.until("drew unscii-8 and then unifont", |s| {
-        s.font == "unifont"
-            && String::from_utf8_lossy(&s.written)
-                .matches("\x1b]50;back:unifont\x1b\\")
-                .count()
-                == 1
+    c.until("said vtium's banner asks", |s| s.screen.contains(TRYING));
+    c.banner("x");
+    c.until("said the console went back", |s| {
+        s.screen.contains("The console went back.")
     });
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
-    each_batch_ends_with_da1(&c.written(), 3);
-    let per_read = c.seen.0.lock().expect("the lock").switches_per_read.clone();
-    assert!(
-        per_read.iter().all(|&n| n == 1),
-        "one switch at a time: {per_read:?}"
-    );
+    assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unifont");
 }
 
 #[test]
-fn sighup_sigint_and_sigquit_give_the_start_font_back() {
+fn sighup_sigint_and_sigquit_give_nothing_back() {
     use rustix::process::Signal;
     for (signal, n) in [(Signal::HUP, 1), (Signal::INT, 2), (Signal::QUIT, 3)] {
         let (mut c, child, slave) =
@@ -1985,13 +2049,8 @@ fn sighup_sigint_and_sigquit_give_the_start_font_back() {
         rustix::process::kill_process(pid, signal).expect("kill");
         assert_eq!(status(child), 128 + n, "signal {n}");
         c.drained(&slave);
-        assert_eq!(
-            c.switches(),
-            ["trial:0:unscii-8", "back:unifont"],
-            "signal {n}"
-        );
-        each_batch_ends_with_da1(&c.written(), 3);
-        assert_eq!(c.font(), "unifont", "signal {n}");
+        assert_eq!(c.switches(), Vec::<String>::new(), "signal {n}");
+        assert_eq!(c.font(), "unscii-8", "signal {n}");
         assert!(cooked(&slave), "signal {n}");
     }
 }
@@ -2015,8 +2074,9 @@ fn a_terminal_that_closes_ends_the_tui() {
     // the TUI opens on the Flow tab: the Looks tab, then a look
     master.write_all(LOOKS_TAB).expect("Alt-L");
     master.write_all(b"u").expect("Use's key");
-    while !got.windows(17).any(|w| w == b"\x1b]50;trial:0:unsc") {
-        let n = master.read(&mut buf).expect("the switch");
+    let asked = b"\x1b]50;trial:look:";
+    while !got.windows(asked.len()).any(|w| w == asked) {
+        let n = master.read(&mut buf).expect("the request");
         got.extend_from_slice(&buf[..n]);
     }
     drop(master);
@@ -2133,14 +2193,8 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
     // a key reaches the TUI while the helper is silent
     c.key(b"u");
     c.until("switched", |s| s.font == "unscii-8");
-    c.until("counted down", |s| s.screen.contains(COUNTING));
-    keep_then_leave_save(&mut c);
+    keep_then_discard(&mut c);
     assert_eq!(status(child), 0);
-    c.drained(&slave);
-    assert_eq!(
-        c.switches(),
-        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
-    );
 }
 
 /// Now, for a wait bounded only so the test fails instead of hanging.

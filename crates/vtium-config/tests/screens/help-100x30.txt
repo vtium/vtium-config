@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 68  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 70  [PgUp] [PgDn]
                      │
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font
@@ -19,12 +19,12 @@
                      │            in the same way, as one change, so the style or family leaves the
                      │            list. On bitmap or outline, on a class and on Active fonts
                      │            itself, does nothing. A whole group is too wide to activate, and
-                     │            the action bar does not offer [Space] there.
+                     │            the action bar does not offer [Space] there. On a font built into
+                     │            vtium, changes nothing and says that the font cannot be turned
+                     │            off. The action bar offers [Space] there as Why.
                      │            Activate a font, color scheme, color map, shader, or pointer
                      │            theme.
                      │            On the command line: vtium-config activate
                      │            Deactivate a resource, so that vtium does not use it.
-                     │            On the command line: vtium-config deactivate
-                     │   [A]      Activates, as one change, the fonts that the configuration uses
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit

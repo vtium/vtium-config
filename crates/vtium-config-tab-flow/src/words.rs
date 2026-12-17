@@ -62,10 +62,18 @@ pub fn more_paths(n: usize) -> String {
 pub const MORE_BELOW: &str = "↓ more below";
 
 /// The policy, beside CONFIGURATION's heading.
-pub fn policy(policy: &str) -> &'static str {
+pub fn policy(policy: &str) -> String {
+    let choice = policy_choice(policy);
+    format!("policy {choice}")
+}
+
+/// The policy `policy` and what vtium does under it: a choice of the list
+/// box that `c` opens under CONFIGURATION's heading, and the policy line
+/// after the word "policy".
+pub fn policy_choice(policy: &str) -> &'static str {
     match policy {
-        "closed" => "policy closed: vtium ignores keyboards that the rules don't identify",
-        _ => "policy open: keyboards that the rules don't identify go to the active terminal",
+        "closed" => "closed: vtium ignores keyboards that the rules don't identify",
+        _ => "open: keyboards that the rules don't identify go to the active terminal",
     }
 }
 
@@ -202,15 +210,19 @@ pub const BUILT_IN_LOOK: &str = "built-in look";
 /// display group box, and of its maker's crumb.
 pub const DISPLAY_GROUP: &str = "Display group";
 
-/// The second line of a template's box in PARTS.
-pub fn template_add(stage: Stage) -> &'static str {
+/// The title of a template's box in PARTS: a name of its own, which no
+/// box of NEW ROUTE has.
+pub fn template_name(stage: Stage) -> &'static str {
     match stage {
-        Stage::Display => "Add display… [Enter]",
-        Stage::Terminal => "Add display group… [Enter]",
-        Stage::Input => "Add input… [Enter]",
-        Stage::Look => "Add look… [Enter]",
+        Stage::Display => "Add display",
+        Stage::Terminal => "Add display group",
+        Stage::Input => "Add input",
+        Stage::Look => "Add look",
     }
 }
+
+/// The second line of a template's box in PARTS.
+pub const TEMPLATE_ADD: &str = EMPTY_PLACE;
 
 /// The second line of NEW ROUTE's empty terminal: the name it will take.
 pub fn new_terminal_named(name: &str) -> String {
@@ -355,12 +367,12 @@ pub const EMPTY_SPACE: &str = "This place in NEW ROUTE is empty. Press [Enter] t
 /// The message line for Space on a template in PARTS.
 pub fn template_space(stage: Stage) -> &'static str {
     match stage {
-        Stage::Display => "The Display template adds displays. Press [Enter] to add one.",
+        Stage::Display => "Add display adds a display to PARTS. Press [Enter] to choose one.",
         Stage::Terminal => {
-            "The Display group template adds display groups. Press [Enter] to add one."
+            "Add display group adds a display group to PARTS. Press [Enter] to choose one."
         }
-        Stage::Input => "The Input template adds input devices. Press [Enter] to add one.",
-        Stage::Look => "The Look template adds looks. Press [Enter] to add one.",
+        Stage::Input => "Add input adds an input device to PARTS. Press [Enter] to choose one.",
+        Stage::Look => "Add look adds a look to PARTS. Press [Enter] to choose one.",
     }
 }
 
@@ -412,16 +424,10 @@ pub fn built_in_look_about(name: &str) -> String {
     format!("{name} is a built-in look. A [look {name}] section changes it.")
 }
 
-/// A display with no key vtium can match it by.
+/// The question Space asks on a display with no key vtium can match it
+/// by, which offers All displays in its place.
 pub fn display_no_match(display: &str) -> String {
-    format!("vtium cannot identify {display}. Pick All displays in its place.")
-}
-
-/// The full text behind [`display_no_match`].
-pub fn display_no_match_more(display: &str) -> String {
-    format!(
-        "vtium-config cannot pick the display {display} alone. The display reports no EDID. Without a udev daemon, vtium has no other way to identify the display. To show a terminal on {display}, open the Display template and choose All displays. Then press [Space] on All displays."
-    )
+    format!("vtium cannot identify {display}. Pick All displays in its place?")
 }
 
 /// A part taken out of NEW ROUTE.

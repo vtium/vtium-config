@@ -97,10 +97,6 @@
 //!
 //! The draft stays after `apply`, so a user can run it again.
 //!
-//! A draft whose manifest asks for root's grant of a live trial holds
-//! nothing else, and `apply` writes only the grant, under `/run/vtium`
-//! ([`write_grant_draft`], [`TrialGrant`]).
-//!
 //! A draft whose manifest ends with the line `preview` asks for a preview
 //! of a path ([`preview`]): `apply` checks it as in steps 1 to 3, tries it
 //! as in step 4 with `preview` in place of `trial`, then takes back the
@@ -109,7 +105,6 @@
 //!
 //! References:
 //! - ADR-1201 D5: the draft a save becomes, and `apply` as the privileged step.
-//! - ADR-1205 D4, its note of 2026-11-30: the draft that asks root for a trial's grant.
 //! - ADR-1205 D5: the system font's draft, its folder, and the trust check after the write.
 //! - ADR-1205 D5, its note of 2026-11-28: a system font travels with the draft that activates it.
 //! - ADR-1401 D12, its note of 2026-12-03: the trial of an install onto a running vtium.
@@ -121,7 +116,6 @@
 pub mod words;
 
 mod check;
-mod grant;
 mod held;
 mod install;
 mod manifest;
@@ -140,7 +134,6 @@ use crate::draft::Plan;
 use crate::specimen::Helper;
 
 pub(crate) use check::walk_problem;
-pub use grant::{TrialGrant, grant_now, run_dir, write_grant_draft};
 pub use held::Copy;
 pub use install::naming;
 pub use manifest::{MANIFEST, write_draft, write_preview_draft};

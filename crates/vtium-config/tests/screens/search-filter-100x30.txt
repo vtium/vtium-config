@@ -7,7 +7,7 @@
      ▾ Terminus                   ○ not active · Regular · 1 …│ helper has not described.
        Regular 8×16  ter-u16n.otb ○ not active                │
    ▾ Built into vtium             1 font · 1 active           │ [Enter] lists the filters
-     vtium-builtin                ● always active             │
+     vtium-builtin                ● the console draws it      │
  ▾ Outline                        4 fonts · 2 active          │
    ▾ Monospace                    2 fonts · 2 active          │
      ▾ Cullet Mono                ● active · Regular · 1 file │
