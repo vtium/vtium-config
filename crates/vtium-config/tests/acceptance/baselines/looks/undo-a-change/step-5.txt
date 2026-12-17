@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+────────────────────────────────────────────────────────────────────────────────
+ big                                                                            
+   Used by        no display group                                              
+   Name           big                                                           
+   Font set       mono                                                          
+   Size           automatic, from vtium.conf                              ◂ ▸   
+   Color scheme   legacy, from vtium.conf                                       
+   Effects        No filter                                                     
+   Pointer theme  vtium's own pictures, from vtium.conf                         
+   Smallest cell  any                                                           
+ Save applies a new size to the consoles at once.                               
+   Fonts          ● all active                                                  
+ Fonts by role                                                                  
+   Text           <temporary folder>…    ● active                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+ Undid font-size = 24 in big. [Ctrl+Y] redoes it.                               
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back  [u] Use  [Ctrl+S] Save  [.] More          [q] Quit 
