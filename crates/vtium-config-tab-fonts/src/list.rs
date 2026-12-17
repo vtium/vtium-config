@@ -566,7 +566,13 @@ impl ListPane<'_> {
             }
             return out;
         }
+        // an active font that the console draws says so in place of its
+        // mark, since the console draws only active fonts
+        let active = self.known.state(at).is_none_or(|s| *s == State::Active);
         let marks: Vec<(String, Role)> = match self.known.state(at) {
+            _ if active && self.known.console_draws(self.shared, item) => {
+                vec![(words::CONSOLE_DRAWS.0.to_owned(), words::CONSOLE_DRAWS.1)]
+            }
             None => vec![(words::ALWAYS.0.to_owned(), words::ALWAYS.1)],
             Some(state) => words::short_mark(state, state_cells)
                 .into_iter()

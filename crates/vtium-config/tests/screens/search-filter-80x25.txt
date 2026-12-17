@@ -7,7 +7,7 @@
      ▾ Terminus           ○ not active · Regular …│ the font helper has not
        Regular 8×16  ter… ○ not active            │ described.
    ▾ Built into vtium     1 font · 1 active       │
-     vtium-builtin        ● always active         │ [Enter] lists the filters
+     vtium-builtin        ● the console draws it  │ [Enter] lists the filters
  ▾ Outline                4 fonts · 2 active      │
    ▾ Monospace            2 fonts · 2 active      │
      ▾ Cullet Mono        ● active · Regular · 1 …│

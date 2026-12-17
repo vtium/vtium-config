@@ -485,7 +485,7 @@ fn the_bar_shows_search_and_activate_needed_together_at_100_by_30_and_more_holds
 }
 
 #[test]
-fn space_s_button_says_deactivate_only_on_an_active_font_file() {
+fn space_s_button_says_deactivate_on_an_active_font_file_and_why_on_a_built_in_font() {
     let shared = map();
     let mut tab = Fonts::new(true);
     let space = |tab: &Fonts, shared: &Shared| {
@@ -499,7 +499,126 @@ fn space_s_button_says_deactivate_only_on_an_active_font_file() {
     go_to(&mut tab, &shared, "ter-u16n.otb");
     assert_eq!(space(&tab, &shared), None, "ter-u16n.otb is not active");
     go_to(&mut tab, &shared, "vtium-builtin");
-    assert_eq!(space(&tab, &shared), None, "a built-in font is not a file");
+    assert_eq!(
+        space(&tab, &shared).as_deref(),
+        Some(words::WHY),
+        "Space explains on a built-in font"
+    );
+}
+
+// Space on the built-in font changes nothing, and says what the screen
+// did not show before: the facts already say `● always active`, so Space
+// says that the font cannot be turned off. The bar offers Space there,
+// under a label that says it explains.
+//
+// References:
+// - The UI spec's task "Can the built-in font be turned off?", in
+//   docs/design-notes/vtium-config/ui-spec/fonts.md: Space's message and
+//   its place on the bar.
+#[test]
+fn space_on_the_built_in_font_says_it_cannot_be_turned_off_and_the_bar_offers_it() {
+    let shared = map();
+    let mut tab = Fonts::new(true);
+    go_to(&mut tab, &shared, "vtium-builtin");
+    for (w, h) in [(100, 30), (80, 25)] {
+        let rows = rows_of(&screen(&tab, &shared, w, h, false));
+        // the facts beside the list wrap a sentence over their rows, so
+        // they are read on their own, one space between words
+        let facts: Vec<&str> = rows
+            .iter()
+            .filter_map(|r| r.rsplit_once('│').map(|(_, f)| f))
+            .collect();
+        for text in [rows.join(" "), facts.join(" ")] {
+            let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            assert!(
+                !text.contains(words::SPACE_BUILT_IN),
+                "{w}x{h}: the screen says it before Space"
+            );
+        }
+        let last = rows.last().cloned().unwrap_or_default();
+        let button = format!("[Space] {}", words::WHY);
+        assert!(last.contains(&button), "{w}x{h}: {button} is not on {last}");
+    }
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert!(edits(&made).is_empty(), "{made:?}");
+    assert_eq!(said(&made).as_deref(), Some(words::SPACE_BUILT_IN));
+}
+
+/// The row of the list that names `name`, or the start of a name the
+/// row cuts short, with a mark after it, its words one space apart. A
+/// screen with no such row fails the test.
+fn row_of(tab: &Fonts, shared: &Shared, name: &str) -> String {
+    let start: String = name.chars().take(12).collect();
+    let rows = rows_of(&screen(tab, shared, 100, 30, false));
+    let Some(row) = rows
+        .iter()
+        .map(|r| r.split_whitespace().collect::<Vec<_>>().join(" "))
+        .find(|r| r.contains(&start) && r.contains(['●', '○', '✗']))
+    else {
+        panic!("no row names {name}:\n{}", rows.join("\n"));
+    };
+    row
+}
+
+// A font's line says whether the console draws it: the built-in font
+// where the console said it draws the built-in font, and a file of the
+// font set that the console said it draws. In a terminal that is not a
+// vtium console, which names no font, no line says it.
+//
+// References:
+// - The UI spec's task "Can the built-in font be turned off?", in
+//   docs/design-notes/vtium-config/ui-spec/fonts.md: the line says
+//   whether the console draws the font.
+#[test]
+fn the_line_of_a_font_the_console_draws_says_so() {
+    let mut shared = map();
+    let mut tab = Fonts::new(true);
+    shared.console.shown_font = None;
+    go_to(&mut tab, &shared, "vtium-builtin");
+    let row = row_of(&tab, &shared, "vtium-builtin");
+    assert!(
+        row.contains(&format!("vtium-builtin {}", words::ALWAYS.0)),
+        "{row}"
+    );
+    shared.console.shown_font = Some("vtium-builtin".to_owned());
+    let row = row_of(&tab, &shared, "vtium-builtin");
+    let draws = format!("vtium-builtin {}", words::CONSOLE_DRAWS.0);
+    assert!(row.contains(&draws), "{row}");
+    // a file of the font set the console draws: the font set proof, which
+    // the look big uses, made of DejaVu Sans Mono, which is active
+    let change = vtium_config_core::document::Change::new(
+        "proof draws DejaVu Sans Mono",
+        Edit::FontSet {
+            frit: "proof".to_owned(),
+            edit: vtium_config_core::document::FontSetEdit::Keep(
+                "source=font:DejaVu Sans Mono\n".to_owned(),
+            ),
+        },
+    );
+    assert!(shared.change(change).is_ok());
+    shared.console.shown_font = None;
+    let table = std::sync::Arc::clone(shared.fonts.table());
+    let Some((path, set)) = table.used.fonts.iter().find_map(|f| {
+        let path = f.path.clone()?;
+        let user = f.users.first()?;
+        (f.state == State::Active).then(|| (path, user.font_set.clone()))
+    }) else {
+        panic!("no look uses an active font file");
+    };
+    let file = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    go_to(&mut tab, &shared, &file);
+    let row = row_of(&tab, &shared, &file);
+    assert!(!row.contains(words::CONSOLE_DRAWS.0), "{row}");
+    assert!(
+        !row_of(&tab, &shared, "vtium-builtin").contains(words::CONSOLE_DRAWS.0),
+        "the built-in font's line says it beside {file}"
+    );
+    shared.console.shown_font = Some(set.clone());
+    let row = row_of(&tab, &shared, &file);
+    assert!(row.contains(words::CONSOLE_DRAWS.0), "{set}: {row}");
 }
 
 // The Fonts tab previews a font and sends none to the console: its list

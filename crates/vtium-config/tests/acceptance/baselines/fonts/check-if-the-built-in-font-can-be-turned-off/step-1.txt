@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾              1 font · 1 active │ vtium-builtin               
+ ▾ Bitmap                 1 font · 1 active       │                             
+   ▾ Built into vtium     1 font · 1 active       │ kind     bitmap,            
+     vtium-builtin        ● the console draws it  │          monospaced, built  
+  ─────────────────────────────────────────────── │          into vtium         
+ ▸ Active fonts           1 font                  │ state    ● always active    
+                                                  │          needs no file and  
+                                                  │          no batch           
+                                                  │                             
+                                                  │ The console draws this      
+                                                  │ sample in vtium-builtin,    
+                                                  │ its current font. [u] on a  
+┌ sample characters ────────────────────────────┐ │ look uses that look's font  
+│                                               │ │ set.                        
+│                                               │ │                             
+│                                               │ │                             
+│                                               │ │                             
+│                                               │ │                             
+│                                               │ │                             
+└───────────────────────────────────────────────┘ │                             
+ The built-in font cannot be turned off.                                        
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Why  [Ctrl+F] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit 
