@@ -859,3 +859,26 @@ fn the_font_set_line_offers_no_font_set_the_document_removes() {
     assert!(texts.iter().any(|t| t == "minspec-16"), "{texts:?}");
     assert!(!texts.iter().any(|t| t == "tiny5"), "{texts:?}");
 }
+
+/// Enter and `u` act on the highlighted look, and the tab says so, so the
+/// shell closes a kept search's filter; a move and `p`'s picture act on
+/// no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn enter_and_u_act_on_the_highlighted_line_and_p_and_a_move_do_not() {
+    let shared = machines()[0].1();
+    for (row, on_line) in [
+        ("enter.view.looks", true),
+        ("u.view.looks", true),
+        ("p.view.looks", false),
+        ("down.view", false),
+    ] {
+        let mut tab = Looks::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        go_to(&mut tab, &shared, a_look);
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
+}

@@ -309,14 +309,18 @@ impl App {
                 if self.live.using.is_some() {
                     return self.use_key(&key);
                 }
-                let filtered = self.node() == "any.filter";
+                let kept = self.nav.search().is_some_and(|s| !s.typing());
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
-                let acts = filtered && matches!(step, Step::Tab(_)) && !moves(&key);
-                let out = self.follow(step);
+                let (out, on_line) = match step {
+                    Step::Tab(action) if !matches!(route(action.row), Route::InstallFont(_)) => {
+                        self.tab_acts(action)
+                    }
+                    step => (self.follow(step), false),
+                };
                 // a key that acts on a line the search found closes the
                 // search, and the tab lists every item again with the
                 // highlight still on that line
-                if acts && self.nav.search().is_some_and(|s| !s.typing()) {
+                if kept && on_line && self.nav.search().is_some_and(|s| !s.typing()) {
                     self.nav.close_search();
                 }
                 out
@@ -518,25 +522,30 @@ impl App {
             Step::Tab(action) if matches!(route(action.row), Route::InstallFont(_)) => {
                 self.shell(action)
             }
-            Step::Tab(action) => {
-                let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
-                    return Vec::new();
-                };
-                let commands = tab.update(&self.shared, action);
-                // a pick that shows another list, as another group in the
-                // Effects tab, leaves the search nothing to filter, so it
-                // closes, and the tab lists every item of the new list
-                let list = tab.searchable().map(|l| l.count());
-                if let (Some(search), Some(count)) = (self.nav.search(), list)
-                    && search.count() != count
-                {
-                    self.nav.close_search();
-                }
-                self.apply(commands)
-            }
+            Step::Tab(action) => self.tab_acts(action).0,
             Step::Shell(action) => self.shell(action),
             Step::Sheet(act) => self.sheet(act),
         }
+    }
+
+    /// Hands `action` to the open tab, and gives the effects of what it
+    /// returns and whether it acted on the highlighted line of its list
+    /// (`Tab::act`).
+    fn tab_acts(&mut self, action: Action) -> (Vec<Effect>, bool) {
+        let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
+            return (Vec::new(), false);
+        };
+        let acted = tab.act(&self.shared, action);
+        // a pick that shows another list, as another group in the
+        // Effects tab, leaves the search nothing to filter, so it
+        // closes, and the tab lists every item of the new list
+        let list = tab.searchable().map(|l| l.count());
+        if let (Some(search), Some(count)) = (self.nav.search(), list)
+            && search.count() != count
+        {
+            self.nav.close_search();
+        }
+        (self.apply(acted.commands), acted.on_line)
     }
 
     /// The shell's own handler of an action.
@@ -1110,23 +1119,3 @@ pub(super) fn tab_of(node: &'static str) -> &'static str {
 
 /// More levels than the interface tree has under a tab.
 pub(super) const TREE_DEPTH: usize = 8;
-
-/// Whether `key` only moves through a list, as the arrows, Home, End and
-/// the page keys do, rather than acting on the line it is on.
-///
-/// References:
-/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
-///   search's filter closes once the person acts on a line it found.
-fn moves(key: &Key) -> bool {
-    matches!(
-        key.code,
-        Code::Up
-            | Code::Down
-            | Code::Left
-            | Code::Right
-            | Code::Home
-            | Code::End
-            | Code::PageUp
-            | Code::PageDown
-    )
-}

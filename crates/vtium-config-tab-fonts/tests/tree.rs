@@ -553,3 +553,27 @@ fn the_large_machine_opens_filters_and_changes_its_tree_without_laying_it_out_ag
     assert_eq!(states::builds(), builds + 1);
     assert_eq!(tree::layouts(), layouts);
 }
+
+/// Space and Enter act on the highlighted font, and the tab says so, so
+/// the shell closes a kept search's filter; a move, `p`'s picture and a
+/// letter the tab leaves alone act on no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn space_and_enter_act_on_the_highlighted_line_and_p_and_other_keys_do_not() {
+    let shared = families();
+    for (row, on_line) in [
+        ("space.view.fonts", true),
+        ("enter.view.fonts", true),
+        ("p.view.fonts", false),
+        ("n.view.fonts", false),
+        ("down.view", false),
+    ] {
+        let mut tab = Fonts::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        go_to(&mut tab, &shared, "LiberationMono-Regular.ttf");
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
+}

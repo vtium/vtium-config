@@ -98,6 +98,21 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// commands it returns.
     fn update(&mut self, shared: &S, action: A) -> Vec<C>;
 
+    /// Acts on `action` as [`Tab::update`] does, and says whether the
+    /// action acted on the highlighted line of the tab's list, as Enter
+    /// and Space do, rather than only moving the highlight, changing what
+    /// the tab shows, such as `p`'s picture, or doing nothing. The shell
+    /// calls this in place of `update`, and closes a kept `?` filter once
+    /// the tab acted on a line it found. A tab with no search answers that
+    /// it acted on no line.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a search's filter closes once the person acts on a line it found.
+    fn act(&mut self, shared: &S, action: A) -> Acted<C> {
+        Acted::elsewhere(self.update(shared, action))
+    }
+
     /// The rows a key line and F1's list of keys show on the tab's node,
     /// in order of priority, from the compiled tables.
     fn key_line(&self) -> Vec<&'static Row> {
@@ -258,6 +273,35 @@ pub struct Reading {
     pub lists: Vec<Rect>,
     /// The first cell of each label whose field shows an empty value.
     pub empty: Vec<Position>,
+}
+
+/// What a tab did with an action, as [`Tab::act`] answers: the commands
+/// its update returns, and whether it acted on the highlighted line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Acted<C> {
+    pub commands: Vec<C>,
+    /// Whether the action acted on the highlighted line of the list.
+    pub on_line: bool,
+}
+
+impl<C> Acted<C> {
+    /// An action that acted on the highlighted line, with its commands.
+    pub fn on_line(commands: Vec<C>) -> Acted<C> {
+        Acted {
+            commands,
+            on_line: true,
+        }
+    }
+
+    /// An action that acted on no line: one that moved the highlight,
+    /// changed what the tab shows, acted on the tab as a whole, or did
+    /// nothing, with its commands.
+    pub fn elsewhere(commands: Vec<C>) -> Acted<C> {
+        Acted {
+            commands,
+            on_line: false,
+        }
+    }
 }
 
 /// A group of a tab's list over a line, as [`Tab::closed_over`] names it.

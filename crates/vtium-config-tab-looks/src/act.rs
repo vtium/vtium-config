@@ -3,13 +3,16 @@
 //! Space, a card's moves, steps, list boxes, typed name and Activate, a
 //! detail's scroll, the clicks on each, and Find's request to highlight
 //! an item. The navigation module hands the tab an action by its row of
-//! the key table, so each arm here answers rows of the tab's nodes. The
-//! shell keeps the `?` search's row and its keys.
+//! the key table, so each arm here answers rows of the tab's nodes, and
+//! says whether the action acted on the highlighted line of the list:
+//! Enter, Space and `u` do. The shell keeps the `?` search's row and its
+//! keys.
 //!
 //! References:
 //! - ADR-1206 D2: update hands the open tab an action from the key table, and the tab returns commands.
 //! - ADR-1403 D11, "The list box", "Search, on ?" and "Fonts the configuration uses but has not activated".
 //! - ADR-1201 D4: `u` uses a look on the live console, and `w` lets programs resize the grid after a question.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a search's filter closes once the person acts on a line it found.
 
 use ratatui_core::layout::Position;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
@@ -20,6 +23,7 @@ use vtium_config_core::ui::{
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
 use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
+use vtium_config_widgets::tab::Acted;
 
 use crate::card::{self, Line};
 use crate::draw::Panes;
@@ -36,17 +40,18 @@ const WINDOW_OPS: &str = "window-ops.view.looks";
 /// What `WINDOW_OPS` carries when the person answered yes.
 const ANSWERED_YES: usize = 1;
 
-/// Acts on `action` and returns the commands it makes.
-pub fn update(tab: &mut Looks, shared: &Shared, action: Action) -> Vec<Command> {
+/// Acts on `action` and returns the commands it makes, and whether it
+/// acted on the highlighted line of the list.
+pub fn update(tab: &mut Looks, shared: &Shared, action: Action) -> Acted<Command> {
     if action.is(WINDOW_OPS) && action.carries == Carries::Item(ANSWERED_YES) {
-        return window_ops_on();
+        return Acted::elsewhere(window_ops_on());
     }
     let out = match &tab.open {
         Open::Nothing => browse(tab, shared, &action),
-        Open::Card(_) => card_action(tab, shared, &action),
+        Open::Card(_) => Acted::elsewhere(card_action(tab, shared, &action)),
         Open::Detail { .. } => {
             detail(tab, shared, &action);
-            Vec::new()
+            Acted::elsewhere(Vec::new())
         }
     };
     tab.offset = view::settled_offset(tab, shared, tab.seen.get());
@@ -124,10 +129,11 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// The keys of the list with nothing open over it.
-fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
+/// The keys of the list with nothing open over it. Enter, Space and `u`
+/// act on the highlighted line; the moves, `p` and `w` act on none.
+fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
-        return clicked_list(tab, shared, at);
+        return Acted::elsewhere(clicked_list(tab, shared, at));
     }
     let item = tab.highlighted(shared);
     match (verb(action), action.row, &item) {
@@ -137,18 +143,20 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
         ("end", ..) => step(tab, shared, FAR),
         ("pgup", ..) => step(tab, shared, -page(tab)),
         ("pgdn", ..) => step(tab, shared, page(tab)),
-        ("enter", ..) => return open(tab, item),
-        (_, "space.view.resources", Some(i)) => return resources::space(shared, i),
-        (_, "u.view.looks", Some(i)) => return use_look(i),
+        ("enter", ..) => return Acted::on_line(open(tab, item)),
+        (_, "space.view.resources", Some(i)) => {
+            return Acted::on_line(resources::space(shared, i));
+        }
+        (_, "u.view.looks", Some(i)) => return Acted::on_line(use_look(i)),
         (_, "p.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
             tab.picture = !tab.picture;
         }
         (_, WINDOW_OPS, Some(Item::Look(_) | Item::FontSet(_))) => {
-            return window_ops(shared);
+            return Acted::elsewhere(window_ops(shared));
         }
         _ => {}
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// The rows a page holds in the list.

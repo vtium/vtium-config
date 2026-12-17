@@ -3,7 +3,8 @@
 //! the keys of a value being typed, the moves among a kept filter's
 //! matches, and Find's request to highlight a key. The navigation module
 //! hands the tab an action by its row of the key table, so each arm here
-//! answers rows of the tab's nodes. The shell feeds the keys of the `?`
+//! answers rows of the tab's nodes, and says whether the action acted on
+//! the highlighted line: Enter does. The shell feeds the keys of the `?`
 //! search row to its own search, and hands the tab a copy of it.
 //!
 //! References:
@@ -14,6 +15,8 @@
 //! - ADR-1403 D11, "The list box": its keys and clicks.
 //! - ADR-1206 D4: Find's Enter is a request to the item's tab to
 //!   highlight it, which the tab answers as it answers a move.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
+//!   search's filter closes once the person acts on a line it found.
 
 use ratatui_core::layout::Position;
 use vtium_config_core::ui::{Action, Carries, Command, Shared};
@@ -22,6 +25,7 @@ use vtium_config_widgets::keys::{Code, Key, Mods};
 use vtium_config_widgets::list_box::ListBox;
 use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::search::Search;
+use vtium_config_widgets::tab::Acted;
 
 use crate::value::{self, Pick, Values};
 use crate::{Focus, NODE_LIST, Open, Settings, keys, position, sections};
@@ -29,16 +33,17 @@ use crate::{Focus, NODE_LIST, Open, Settings, keys, position, sections};
 /// The step of Home and End: past either end of any list.
 const FAR: isize = isize::MAX / 2;
 
-/// Acts on `action` and returns the commands it makes.
-pub fn update(tab: &mut Settings, shared: &Shared, action: Action) -> Vec<Command> {
+/// Acts on `action` and returns the commands it makes, and whether it
+/// acted on the highlighted line.
+pub fn update(tab: &mut Settings, shared: &Shared, action: Action) -> Acted<Command> {
     mend(tab);
     if let (true, Carries::Item(at)) = (action.is("enter.typing.find"), &action.carries) {
         go_to(tab, *at);
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     }
     let out = match &tab.open {
-        Open::Typing(_) => typing(tab, shared, &action),
-        Open::Values { .. } => values(tab, shared, &action),
+        Open::Typing(_) => Acted::elsewhere(typing(tab, shared, &action)),
+        Open::Values { .. } => Acted::elsewhere(values(tab, shared, &action)),
         Open::Nothing => browse(tab, shared, &action),
     };
     tab.settle();
@@ -131,16 +136,17 @@ fn page(tab: &Settings) -> isize {
     isize::try_from(rows.max(1)).unwrap_or(1)
 }
 
-/// The keys of the list of sections and of a section's keys.
-fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> {
+/// The keys of the list of sections and of a section's keys. Enter acts
+/// on the highlighted line; the moves and Esc act on none.
+fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
-        return clicked(tab, shared, at);
+        return Acted::elsewhere(clicked(tab, shared, at));
     }
     if let Carries::Item(at) = action.carries
         && verb(action).starts_with("click")
     {
         go_to(tab, at);
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     }
     match verb(action) {
         "up" => step(tab, -1),
@@ -149,11 +155,11 @@ fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> 
         "end" => step(tab, FAR),
         "pgup" => step(tab, -page(tab)),
         "pgdn" => step(tab, page(tab)),
-        "enter" | "list" => return enter(tab, shared),
+        "enter" | "list" => return Acted::on_line(enter(tab, shared)),
         "esc" => back(tab),
         _ => {}
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Enter: on a section, moves into its keys; on a key, opens its values

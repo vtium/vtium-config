@@ -75,7 +75,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
 use vtium_settings::keys::{Key, Kind};
 
 use keys::Line;
@@ -584,6 +584,10 @@ impl Tab<Shared, Action, Command> for Settings {
     }
 
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        self.act(shared, action).commands
+    }
+
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
         self.refresh(shared.document());
         act::update(self, shared, action)
     }

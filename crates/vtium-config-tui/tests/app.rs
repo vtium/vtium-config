@@ -147,6 +147,34 @@ fn a_key_that_acts_on_a_line_the_search_found_closes_the_search() {
     assert!(app.nav().search().is_none());
 }
 
+/// Only a key that the tab says acted on the highlighted line closes the
+/// kept filter: Enter, and a letter that acts there. A key that changes
+/// only what the tab shows, as `p` does, and a letter the tab ignores
+/// keep the filter, although each reaches the tab.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn only_a_key_that_acts_on_the_line_closes_the_kept_filter() {
+    for (key, row, closes) in [
+        (plain(Code::Enter), "enter.view.fonts", true),
+        (Key::char('n'), "n.view.fonts", true),
+        (Key::char('p'), "p.view.fonts", false),
+        (Key::char('r'), "r.view.fonts", false),
+    ] {
+        let (mut app, fonts, _) = common::app(Machine::Map, MAP);
+        press(&mut app, Key::char('?'));
+        for c in "Unifont".chars() {
+            press(&mut app, Key::char(c));
+        }
+        press(&mut app, plain(Code::Enter));
+        assert_eq!(app.node(), "any.filter");
+        press(&mut app, key);
+        assert_eq!(last(&fonts).map(|a| a.row), Some(row));
+        assert_eq!(app.nav().search().is_none(), closes, "{row}");
+    }
+}
+
 /// Ctrl+R opens History from a tab, a level and a sheet, with the newest
 /// snapshot highlighted, and File's menu shows the key beside History.
 ///

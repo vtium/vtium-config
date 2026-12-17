@@ -104,7 +104,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Choices, FindItem, Group, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, Choices, FindItem, Group, Reading, Searchable, Tab};
 
 use layout::Panes;
 use list::{ListPane, Opened, Sel};
@@ -625,6 +625,10 @@ impl Tab<Shared, Action, Command> for Fonts {
     }
 
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        act::update(self, shared, action).commands
+    }
+
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
         act::update(self, shared, action)
     }
 

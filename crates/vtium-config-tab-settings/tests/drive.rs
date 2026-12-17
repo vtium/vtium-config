@@ -750,3 +750,23 @@ fn the_tab_edits_the_frame_clock_keys_by_word_and_by_number() {
         }
     }
 }
+
+/// Enter acts on the highlighted key, and the tab says so, so the shell
+/// closes a kept search's filter; a move and Esc act on no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn enter_acts_on_the_highlighted_line_and_a_move_and_esc_do_not() {
+    let shared = machines()[0].1();
+    for (row, on_line) in [
+        ("enter.layer.settings-section", true),
+        ("down.layer.settings-section", false),
+        ("esc.layer.settings-section", false),
+    ] {
+        let mut tab = Settings::new(true);
+        go_to(&mut tab, &shared, 0);
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
+}

@@ -31,7 +31,7 @@ use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::port::{Port, Wake};
 use vtium_config_widgets::input;
 use vtium_config_widgets::keys::{Button, Code, Key, Mouse};
-use vtium_config_widgets::tab::{MenuItem, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, MenuItem, Searchable, Tab};
 
 /// Every action a stand-in tab was handed, in order.
 pub type Log = Rc<RefCell<Vec<Action>>>;
@@ -152,6 +152,21 @@ impl Tab<Shared, Action, Command> for Fonts {
                 )))]
             }
             _ => Vec::new(),
+        }
+    }
+
+    /// Enter, Space and `n` act on the highlighted font; every other key
+    /// acts on no line.
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
+        let on_line = matches!(
+            action.row,
+            "enter.view.fonts" | "space.view.fonts" | "n.view.fonts"
+        );
+        let commands = self.update(shared, action);
+        if on_line {
+            Acted::on_line(commands)
+        } else {
+            Acted::elsewhere(commands)
         }
     }
 

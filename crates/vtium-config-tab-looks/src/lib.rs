@@ -75,7 +75,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::Choices as _;
-use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
 
 use card::Line;
 use list::Item;
@@ -435,17 +435,22 @@ impl Tab<Shared, Action, Command> for Looks {
         }
     }
 
+    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        self.act(shared, action).commands
+    }
+
     /// Find's Enter goes to its item before anything open sees it; then a
     /// form or a question acts where it owns the action, and the list's
-    /// own keys act on the rest.
-    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+    /// own keys act on the rest, the only ones that act on a line of the
+    /// list.
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
         self.start(shared);
         let out = if let Some(at) = act::found(&action) {
             act::go_to(self, shared, at);
-            Vec::new()
+            Acted::elsewhere(Vec::new())
         } else {
             match forms::update(self, shared, &action) {
-                Some(out) => out,
+                Some(out) => Acted::elsewhere(out),
                 None => act::update(self, shared, action),
             }
         };

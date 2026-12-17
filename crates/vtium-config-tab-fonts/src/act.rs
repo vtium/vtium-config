@@ -4,7 +4,8 @@
 //! Enter, a click, `a`'s question ([`crate::add`]), and Find's request to
 //! highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
-//! nodes. The shell takes the keys of the `?` search's row, and the
+//! nodes, and says whether the action acted on the highlighted line of
+//! the list: Space and Enter do. The shell takes the keys of the `?` search's row, and the
 //! highlight follows the search the shell hands the tab ([`follow`]).
 //!
 //! References:
@@ -18,6 +19,8 @@
 //! - ADR-1205 D8: deactivating a font a look uses asks first.
 //! - ADR-1206 D3: the navigation state holds the search, and each tab
 //!   keeps the indexes that match.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
+//!   search's filter closes once the person acts on a line it found.
 
 use std::path::{Path, PathBuf};
 
@@ -30,6 +33,7 @@ use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
 use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
 use vtium_config_widgets::search::Search;
+use vtium_config_widgets::tab::Acted;
 
 use crate::layout::Panes;
 use crate::list::{self, Sel};
@@ -41,15 +45,15 @@ use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_SPACE, no_images, own,
 const FAR: isize = isize::MAX / 2;
 
 /// Acts on `action` and returns the commands it makes.
-pub fn update(tab: &mut Fonts, shared: &Shared, action: Action) -> Vec<Command> {
+pub fn update(tab: &mut Fonts, shared: &Shared, action: Action) -> Acted<Command> {
     if let (true, Carries::Item(at)) = (action.is("enter.typing.find"), &action.carries) {
         go_to(tab, shared, *at);
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     }
     let out = match &tab.open {
-        Open::Detail { .. } => in_detail(tab, shared, &action),
-        Open::Filters(_) => in_filters(tab, &action),
-        Open::Adding(_) => crate::add::update(tab, shared, &action),
+        Open::Detail { .. } => Acted::elsewhere(in_detail(tab, shared, &action)),
+        Open::Filters(_) => Acted::elsewhere(in_filters(tab, &action)),
+        Open::Adding(_) => Acted::elsewhere(crate::add::update(tab, shared, &action)),
         Open::Nothing => browse(tab, shared, &action),
     };
     settle(tab, shared);
@@ -126,43 +130,33 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// The keys of the list while nothing is open over it.
-fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
+/// The keys of the list while nothing is open over it. Space and Enter
+/// act on the highlighted line; the moves, Right, Left and Esc on the
+/// tree, `a`, Activate needed fonts and `p` act on none.
+fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
-        return clicked(tab, shared, at);
+        return Acted::elsewhere(clicked(tab, shared, at));
     }
     match action.row {
-        ROW_SPACE => return space(tab, shared, action),
-        crate::add::ROW => return crate::add::start(tab, shared),
-        "right.view.fonts" => {
-            right(tab, shared);
-            return Vec::new();
-        }
-        "left.view.fonts" | "esc.view.fonts" => {
-            close(tab, shared);
-            return Vec::new();
-        }
-        "shift-a.view.fonts" => return activate_missing(&tab.known(shared)),
-        "p.view.fonts" => {
-            if no_images(shared) {
-                return say(words::P_NO_IMAGES);
-            }
-            tab.picture = !tab.picture;
-            return Vec::new();
-        }
-        _ => {}
+        ROW_SPACE => return Acted::on_line(space(tab, shared, action)),
+        crate::add::ROW => return Acted::elsewhere(crate::add::start(tab, shared)),
+        "right.view.fonts" => right(tab, shared),
+        "left.view.fonts" | "esc.view.fonts" => close(tab, shared),
+        "shift-a.view.fonts" => return Acted::elsewhere(activate_missing(&tab.known(shared))),
+        "p.view.fonts" if no_images(shared) => return Acted::elsewhere(say(words::P_NO_IMAGES)),
+        "p.view.fonts" => tab.picture = !tab.picture,
+        _ => match verb(action) {
+            "up" => step(tab, shared, -1),
+            "down" => step(tab, shared, 1),
+            "home" => step(tab, shared, -FAR),
+            "end" => step(tab, shared, FAR),
+            "pgup" => step(tab, shared, -page(tab, shared)),
+            "pgdn" => step(tab, shared, page(tab, shared)),
+            "enter" => return Acted::on_line(enter(tab, shared)),
+            _ => {}
+        },
     }
-    match verb(action) {
-        "up" => step(tab, shared, -1),
-        "down" => step(tab, shared, 1),
-        "home" => step(tab, shared, -FAR),
-        "end" => step(tab, shared, FAR),
-        "pgup" => step(tab, shared, -page(tab, shared)),
-        "pgdn" => step(tab, shared, page(tab, shared)),
-        "enter" => return enter(tab, shared),
-        _ => {}
-    }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// The rows a page holds in the list's body.
