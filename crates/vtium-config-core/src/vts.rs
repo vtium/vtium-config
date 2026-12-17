@@ -310,6 +310,10 @@ pub enum Trial {
     /// No vtium with a control socket runs: the install ran without a
     /// trial.
     Nothing,
+    /// The person saved away from the console, as in tmux or over ssh:
+    /// the install ran without a trial, and left the running sessions as
+    /// they are, so the next login on a VT takes the change.
+    Away,
 }
 
 impl Trial {
@@ -321,8 +325,10 @@ impl Trial {
             return None;
         }
         let step = words.next()?;
-        if step == "none" {
-            return Some(Trial::Nothing);
+        match step {
+            "none" => return Some(Trial::Nothing),
+            "away" => return Some(Trial::Away),
+            _ => {}
         }
         let vt = words.next()?.parse::<u16>().ok()?;
         let rest = words.next();
@@ -372,7 +378,7 @@ impl Trial {
             | Trial::NotInstalled(vt)
             | Trial::Refused(vt, _)
             | Trial::Older(vt) => Some(*vt),
-            Trial::Nothing => None,
+            Trial::Nothing | Trial::Away => None,
         }
     }
 
@@ -406,6 +412,7 @@ impl Trial {
             Trial::Refused(vt, answer) => crate::words::trial_said(*vt, answer),
             Trial::Older(vt) => words::trial_older(*vt),
             Trial::Nothing => words::TRIAL_NO_CONSOLE.to_owned(),
+            Trial::Away => words::TRIAL_AWAY.to_owned(),
         })
     }
 
@@ -1285,6 +1292,7 @@ mod tests {
             ("trial stopped 3", Trial::Stopped(3)),
             ("trial older 3", Trial::Older(3)),
             ("trial none", Trial::Nothing),
+            ("trial away", Trial::Away),
             (
                 "trial refused 3 error no-supervisor",
                 Trial::Refused(3, Answer::NoSupervisor),

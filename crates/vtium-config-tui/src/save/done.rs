@@ -158,7 +158,9 @@ impl Done {
         };
         let trial = !matches!(
             outcome.trial,
-            None | Some(Trial::Kept(_) | Trial::Runs(_) | Trial::Nothing | Trial::Older(_))
+            None | Some(
+                Trial::Kept(_) | Trial::Runs(_) | Trial::Nothing | Trial::Away | Trial::Older(_)
+            )
         );
         let reloads = outcome.reloaded.values().any(|reload| match reload {
             Reload::Answered(Answer::Ok(waits)) => {

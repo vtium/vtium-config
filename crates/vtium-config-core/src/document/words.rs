@@ -215,9 +215,20 @@ pub fn setting_is(key: &str, value: &str) -> String {
 }
 
 /// The same for a line `key` at the top of vtium.conf that sets no
+/// value, a setting that is on where its line stands.
+pub fn setting_on(key: &str) -> String {
+    format!("The setting {key} is on.")
+}
+
+/// The same for a line `key` of the look `look` that sets no value.
+pub fn look_flag(look: &str, key: &str) -> String {
+    format!("The look {look} sets {key}.")
+}
+
+/// The same for a line `key` of the display group `group` that sets no
 /// value.
-pub fn setting_set(key: &str) -> String {
-    format!("The setting {key} is set.")
+pub fn group_flag(group: &str, key: &str) -> String {
+    format!("Display group {group} sets {key}.")
 }
 
 /// The same for the setting `key`, which vtium.conf no longer sets.

@@ -254,7 +254,11 @@ pub(super) fn apply(
     // and whether or not the bundle holds vtium.conf
     let frits_dir = if entries.iter().any(|e| match e {
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
-        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview(_) => false,
+        Entry::Accept(_)
+        | Entry::After(_)
+        | Entry::TrialVt(_)
+        | Entry::Away
+        | Entry::Preview(_) => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -269,7 +273,11 @@ pub(super) fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => {
             schemes::draft_name(name).is_some()
         }
-        Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview(_) => false,
+        Entry::Accept(_)
+        | Entry::After(_)
+        | Entry::TrialVt(_)
+        | Entry::Away
+        | Entry::Preview(_) => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets)?)?)
@@ -287,7 +295,11 @@ pub(super) fn apply(
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
             Entry::Remove { name, was } => (name, Some(was.clone())),
-            Entry::Accept(_) | Entry::After(_) | Entry::TrialVt(_) | Entry::Preview(_) => {
+            Entry::Accept(_)
+            | Entry::After(_)
+            | Entry::TrialVt(_)
+            | Entry::Away
+            | Entry::Preview(_) => {
                 continue;
             }
         };
@@ -482,11 +494,20 @@ pub(super) fn apply(
         || !removals.is_empty()
         || !scheme_writes.is_empty()
         || !scheme_removals.is_empty();
+    // away from the console, as in tmux or over ssh, no key of the
+    // person's reaches vtium's banner: the install runs no trial, and the
+    // running sessions keep what they run until the next login
+    let away = !preview && entries.iter().any(|e| matches!(e, Entry::Away));
+    if away && reloads {
+        super::trial::away(out);
+    }
     // the trial: an install that writes vtium.conf or the batch file is
     // tried on a running vtium before anything under /etc/vtium changes.
     // A preview is such a trial, which only the session that asked can
     // keep, and needs a vtium to show it
-    let mut trial = if conf.is_some() || batch.is_some() {
+    let mut trial = if away {
+        None
+    } else if conf.is_some() || batch.is_some() {
         stage_trial(
             &entries,
             targets,
@@ -636,11 +657,13 @@ pub(super) fn apply(
     // other running vtium reloads them, whatever the person answered,
     // since a reload ends no session, as the trial's did as it ended; the
     // answer decides only the start and the restart, and with no answer
-    // recorded the caller takes that step
+    // recorded the caller takes that step. Away from the console, no
+    // running vtium reloads, and the next login takes the change
     if !failed && reloads && targets.is_system() {
         let conf =
             std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
         let mut reloaded = crate::places::run_dir()
+            .filter(|_| !away)
             .map(|run| crate::vts::reload_all(&run, tried.as_ref().map(|(vt, _)| *vt)))
             .unwrap_or_default();
         if let Some((vt, Some(reload))) = tried {

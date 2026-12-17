@@ -427,6 +427,11 @@ pub fn trial_shown(vt: u16) -> String {
     )
 }
 
+/// What `apply` says when the person saved away from the console, as in
+/// tmux or over ssh, so that it installs with no trial and leaves the
+/// running sessions as they are; Save's last line in the TUI.
+pub const TRIAL_AWAY: &str = "Saved with no trial, since vtium-config runs away from the console. The next login on a VT takes the change.";
+
 /// What `apply` says when the vtium on VT `vt` already runs every change
 /// of the new configuration, as after a confirmed Use: the install goes
 /// on without a trial.

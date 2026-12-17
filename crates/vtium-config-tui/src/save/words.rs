@@ -50,6 +50,18 @@ pub fn saved(n: usize, target: &Path) -> String {
     format!("Saved {target}: {changes}. History keeps the old file. [F1] More")
 }
 
+/// The done line after a save of `n` changes to `target` away from the
+/// console, as in tmux or over ssh: Save installed with no trial, the
+/// running sessions keep what they run, and the next login on a VT takes
+/// the change.
+pub fn saved_away(n: usize, target: &Path) -> String {
+    let target = shown(target);
+    let changes = changes(n);
+    format!(
+        "Saved {target}: {changes}, with no trial. The next login on a VT takes the change. [F1] More"
+    )
+}
+
 /// The message row's line when the installed `target` changed on disk
 /// after Save's review showed it, so Save installed nothing, and the
 /// review opens again against the file on disk.
@@ -511,15 +523,17 @@ pub const DONE_OUTPUT: &str = "What the save printed:";
 /// Why a save that needs sudo's password could not ask for it.
 pub const NO_PASSWORD_TERMINAL: &str = "sudo needs your password. vtium-config has no terminal where sudo can ask for the password. Run vtium config install at a terminal, or as root.";
 
-/// The review's first line, after the count of changes, where the save
-/// changes no font set, no color scheme and nothing active.
-pub const FONTS_UNCHANGED: &str = "fonts unchanged";
+/// The review's heading over the changes in the person's words, one
+/// line each, and the lines that count the activations and the files.
+pub const CHANGES_HEADING: &str = "What saving changes:";
+
+/// The review's line where the draft differs from the installed file only
+/// in lines that change nothing, such as comments: `[w]` shows them.
+pub const ONLY_COMMENTS: &str =
+    "Save changes only comments and blank lines in vtium.conf. [w] shows them.";
 
 /// The review's heading over the whole file, after `[w]`.
 pub const WHOLE_FILE: &str = "The whole file:";
-
-/// The review's line where vtium.conf's text is unchanged.
-pub const CONF_UNCHANGED: &str = "vtium.conf is unchanged.";
 
 /// The review's heading over the font sets the save changes.
 pub const FONT_SETS_CHANGED: &str = "Font sets that Save changes";
@@ -531,18 +545,15 @@ pub const SCHEMES_CHANGED: &str = "Color schemes that Save changes";
 /// maintainer's words.
 pub const NO_PROBLEMS: &str = "No problems with saved configuration.";
 
-/// The review's first line's count of the `n` changes to what is active:
-/// by the kind's name, `kinds`, where they are all of one kind, as "2
-/// changes to the active fonts", and else together, as "3 changes to what
-/// is active".
-pub fn active_changes(n: usize, kinds: Option<&str>) -> String {
-    match (n, kinds) {
-        (1, Some(kinds)) => format!("1 change to the active {kinds}"),
-        (n, Some(kinds)) => format!("{n} changes to the active {kinds}"),
-        (1, None) => "1 change to what is active".to_owned(),
-        (n, None) => format!("{n} changes to what is active"),
-    }
-}
+/// The review's line on when the change takes effect where vtium-config
+/// runs away from the console, as in tmux or over ssh: Save installs with
+/// no trial, and the running sessions keep what they run.
+pub const AWAY: &str = "Save installs with no trial. The next login on a VT takes the change.";
+
+/// The review's last line: the command Save runs under sudo, which asks
+/// for the password once.
+pub const RUNS_SUDO: &str =
+    "Save runs sudo vtium-config apply, and sudo asks for your password once.";
 
 /// The review's heading over the resources the save activates or
 /// deactivates, of the kind `kinds`, its first letter a capital, as

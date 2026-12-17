@@ -436,7 +436,7 @@ pub fn step_logged(
         name,
         &text,
         Over::Refuse,
-        Unchanged::Again,
+        (Unchanged::Again, plan.away),
         unrouted,
         after,
         &mut named,

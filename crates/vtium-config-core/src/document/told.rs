@@ -35,11 +35,7 @@ pub struct Told {
 impl Told {
     /// Every line: the changes, then the counts.
     pub fn lines(&self) -> Vec<String> {
-        self.changes
-            .iter()
-            .chain(&self.counts)
-            .cloned()
-            .collect()
+        self.changes.iter().chain(&self.counts).cloned().collect()
     }
 }
 
@@ -90,7 +86,10 @@ fn counts(review: &Review) -> Vec<String> {
         }
     }
     let files = [
-        (review.font_sets.len(), words::font_sets as fn(usize) -> String),
+        (
+            review.font_sets.len(),
+            words::font_sets as fn(usize) -> String,
+        ),
         (review.schemes.len(), words::schemes),
         (review.installs.len(), words::system_fonts),
     ];
@@ -183,9 +182,13 @@ fn section_changes(
             if font_changed || (old.is_none() && keys.is_empty()) {
                 out.push(look_font(item, new, all, font_of));
             }
-            for (key, value) in keys.iter().filter(|(k, _)| !FONT_KEYS.contains(&k.as_str())) {
+            for (key, value) in keys
+                .iter()
+                .filter(|(k, _)| !FONT_KEYS.contains(&k.as_str()))
+            {
                 out.push(match (key.as_str(), value) {
                     ("palette", Some(v)) => words::look_scheme(item, v),
+                    (key, Some(v)) if v.is_empty() => words::look_flag(item, key),
                     (key, Some(v)) => words::look_sets(item, key, v),
                     (key, None) => words::look_unsets(item, key),
                 });
@@ -204,6 +207,7 @@ fn section_changes(
                 }
                 out.push(match (key.as_str(), value) {
                     ("look", Some(v)) => words::group_uses(item, v),
+                    (key, Some(v)) if v.is_empty() => words::group_flag(item, key),
                     (key, Some(v)) => words::group_sets(item, key, v),
                     (key, None) => words::group_unsets(item, key),
                 });
@@ -220,7 +224,7 @@ fn top_changes(old: Option<&Section>, new: Option<&Section>) -> Vec<String> {
     changed_keys(old, new)
         .into_iter()
         .map(|(key, value)| match value {
-            Some(v) if v.is_empty() => words::setting_set(&key),
+            Some(v) if v.is_empty() => words::setting_on(&key),
             Some(v) => words::setting_is(&key, &v),
             None => words::setting_removed(&key),
         })
@@ -304,8 +308,14 @@ mod tests {
     #[test]
     fn a_look_s_font_is_named_by_the_family_its_set_draws() {
         let text = "version = 1\nfont-name = vtium-builtin\n[look My-Look]\nfont-name = cascadia-code-nf\nfont-size = 14\n";
-        let font_of = |set: &str| (set == "cascadia-code-nf").then(|| "Cascadia Code NF".to_owned());
-        let told = told("version = 1\nfont-name = vtium-builtin\n", text, &Review::default(), &font_of);
+        let font_of =
+            |set: &str| (set == "cascadia-code-nf").then(|| "Cascadia Code NF".to_owned());
+        let told = told(
+            "version = 1\nfont-name = vtium-builtin\n",
+            text,
+            &Review::default(),
+            &font_of,
+        );
         assert_eq!(
             told.changes,
             ["The look My-Look uses Cascadia Code NF at 14 pt."]

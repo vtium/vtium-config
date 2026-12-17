@@ -583,6 +583,7 @@ fn root_s_change_installs_through_a_draft_of_its_own_and_leaves_nothing_behind()
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     // a check that fails, the console's or the frit reader's, writes
     // nothing
@@ -1132,6 +1133,7 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let vt = 63;
     let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
@@ -1212,6 +1214,72 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
     assert!(frit.exists(), "{said}");
     assert!(!folder.exists(), "{said}");
     assert!(said.lines().any(|l| l == "trial kept 63"), "{said}");
+    // away from the console no key of the person's reaches the banner:
+    // apply tries nothing on the vtium that runs, and installs. The
+    // console's first connection is the test's own line after apply
+    let _ = std::fs::remove_file(vtium_settings::control::socket_path(&run, vt));
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    std::fs::remove_file(&frit).unwrap();
+    let socket = console_socket(&run, vt);
+    let first = std::thread::spawn(move || request(&connection(&socket)));
+    let away = Plan {
+        away: true,
+        ..plan.clone()
+    };
+    let mut out = Vec::new();
+    let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+    let untried = install_under(scratch, &away, &targets, &no_helper(), &runtime, &mut out);
+    console_done(&run, vt);
+    let heard = first.join().unwrap();
+    let said = String::from_utf8_lossy(&out);
+    assert_eq!(untried, Ok(true), "{said}");
+    assert_eq!(
+        heard.as_deref(),
+        Some("done"),
+        "apply sends nothing: {said}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+        "font-size=13\n"
+    );
+    assert!(said.lines().any(|l| l == "trial away"), "{said}");
+    assert!(!said.contains("trial runs"), "{said}");
+}
+
+/// Save away from the console, as in tmux or over ssh: vtium gave the
+/// session no console, or tmux or screen runs between them. The draft's
+/// manifest then says `away`, and apply reads it back; on the console it
+/// says nothing.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console,
+///   Save installs with no trial.
+#[test]
+fn a_save_away_from_the_console_says_so_in_the_manifest() {
+    let env = |vars: &'static [(&'static str, &'static str)]| {
+        move |k: &str| {
+            vars.iter()
+                .find(|(name, _)| *name == k)
+                .map(|(_, v)| (*v).to_owned())
+        }
+    };
+    assert!(at_console(env(&[("VTIUM_CONSOLE", "1")])));
+    assert!(!at_console(env(&[])), "over ssh");
+    assert!(!at_console(env(&[("VTIUM_CONSOLE", "")])));
+    assert!(
+        !at_console(env(&[
+            ("VTIUM_CONSOLE", "1"),
+            ("TMUX", "/tmp/tmux-1000/default,1,0")
+        ])),
+        "in tmux"
+    );
+    assert!(
+        !at_console(env(&[("VTIUM_CONSOLE", "1"), ("STY", "1.pts-0.host")])),
+        "in screen"
+    );
+    assert_eq!(away_line(false).as_deref(), Some("away\n"));
+    assert_eq!(away_line(true), None);
+    assert_eq!(entries("away\n"), Ok(vec![Entry::Away]));
 }
 
 /// The draft names the VT of the console the person saved from, from the
@@ -1406,6 +1474,7 @@ fn preview_plan(name: &str, font_set: bool) -> (Base, Plan, Targets) {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let targets = Targets {
         configdir: etc,
@@ -1475,6 +1544,7 @@ fn an_installed_file_vtium_refuses_is_not_staged_for_the_trial() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let vt = 61;
     for (mode, staged) in [(0o666, None), (0o644, Some(evil))] {
@@ -1648,6 +1718,7 @@ fn conf_plan(conf: &Path, old: &str, new: &str) -> Plan {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     }
 }
 

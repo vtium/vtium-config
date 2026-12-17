@@ -60,6 +60,10 @@ pub(super) enum Entry {
     /// The VT of the console the person saved from, where the trial of
     /// the install runs when a vtium runs there ([`super::trial`]).
     TrialVt(u16),
+    /// The person saved away from the console, as in tmux or over ssh,
+    /// where no key of theirs reaches vtium's banner: `apply` installs
+    /// with no trial, and leaves the running sessions as they are.
+    Away,
     /// The draft is a preview of a path: `apply` tries it on a running
     /// vtium for the session that asked, which `k` keeps it for, and
     /// writes nothing under `/etc` ([`super::preview`]). `None` where the
@@ -95,6 +99,28 @@ const TRIAL_VT: &str = "trial";
 pub(super) fn trial_vt_line(vtnr: Option<&str>) -> Option<String> {
     let tty = format!("tty{}", vtnr?.trim());
     super::trial::vt_of(&tty).map(|_| format!("{TRIAL_VT}\t{tty}\n"))
+}
+
+/// The manifest line that says the person saved away from the console.
+const AWAY: &str = "away";
+
+/// Whether vtium-config runs on a console of the running vtium, where a
+/// key of the person's reaches vtium's banner: vtium gave the session its
+/// console, `VTIUM_CONSOLE`, and no tmux or screen runs between them,
+/// which `TMUX` and `STY` name. `var` reads the environment. Over ssh, or
+/// in tmux, it runs away from the console.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away from the console, Save installs with no trial and leaves the running sessions.
+pub fn at_console(var: impl Fn(&str) -> Option<String>) -> bool {
+    let set = |name: &str| var(name).is_some_and(|v| !v.is_empty());
+    set("VTIUM_CONSOLE") && !set("TMUX") && !set("STY")
+}
+
+/// The manifest line that says the person saved away from the console,
+/// where `at_console` does not hold; `None` on the console.
+pub(super) fn away_line(at_console: bool) -> Option<String> {
+    (!at_console).then(|| format!("{AWAY}\n"))
 }
 
 /// The draft's name for the batch file.
@@ -256,6 +282,10 @@ fn write_draft_as(
     if let Some(line) = trial_vt_line(std::env::var("XDG_VTNR").ok().as_deref()) {
         manifest.push_str(&line);
     }
+    // a preview is a trial the person asked for, so it never runs away
+    if !preview && let Some(line) = away_line(!plan.away) {
+        manifest.push_str(&line);
+    }
     match plan.after {
         After::Caller => {}
         After::Enable => {
@@ -316,6 +346,7 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
             },
+            [AWAY] => Entry::Away,
             [PREVIEW] => Entry::Preview(None),
             [PREVIEW, head, console] => Entry::Preview(Some(
                 Session::parse(&format!("{head} {console}"))

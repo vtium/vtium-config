@@ -237,7 +237,7 @@ fn a_document_that_opens_with_changes_counts_and_names_each() {
         docs.history().unsaved(),
         [
             "The setting version is 1.",
-            "The setting mouse is set.",
+            "The setting mouse is on.",
             "The look big draws its font at 24 pt.",
         ]
     );

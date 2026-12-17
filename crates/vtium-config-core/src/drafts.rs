@@ -883,6 +883,7 @@ impl Session<'_> {
                 accepts,
                 after: After::Caller,
                 reviewed: None,
+                away: false,
             },
             replaced: if same { None } else { installed },
             conf: !same || nothing,
@@ -1070,11 +1071,14 @@ impl Session<'_> {
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
+        // the command saves away from the console where its session runs
+        // on no console of vtium, as in tmux or over ssh
+        let away = !crate::apply::at_console(|k| std::env::var(k).ok());
         match self.install_after(
             name,
             text,
             over,
-            Unchanged::Skip,
+            (Unchanged::Skip, away),
             unrouted,
             After::Caller,
             run,
@@ -1090,7 +1094,8 @@ impl Session<'_> {
     /// Save's question in the TUI, which the install bundle records, so
     /// the privileged step itself takes the step on the VTs and this one
     /// takes none, and with `unchanged` what Save does with a draft that
-    /// changes nothing ([`Unchanged`]). With [`After::Caller`] and
+    /// changes nothing ([`Unchanged`]) and whether the person saves away
+    /// from the console ([`Plan::away`]). With [`After::Caller`] and
     /// [`Unchanged::Skip`] it is [`Session::install_over`].
     ///
     /// `Ok` means the files are installed, or there was nothing to
@@ -1107,7 +1112,7 @@ impl Session<'_> {
         name: &str,
         text: &str,
         over: Over,
-        unchanged: Unchanged,
+        (unchanged, away): (Unchanged, bool),
         unrouted: Unrouted,
         after: After,
         run: Runner<'_>,
@@ -1119,6 +1124,7 @@ impl Session<'_> {
             return Ok(None);
         };
         ready.plan.after = after;
+        ready.plan.away = away;
         if ready.plan.accepts == Accepts::NoRoute && matches!(unrouted, Unrouted::Refuse) {
             return Err(Fail::Check(crate::words::no_route_force()));
         }
@@ -1523,6 +1529,7 @@ mod tests {
                 accepts: Accepts::Nothing,
                 after: After::Caller,
                 reviewed: None,
+                away: false,
             },
             replaced: None,
             conf,
