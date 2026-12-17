@@ -25,6 +25,8 @@
 //!   Find, where the node has no row of its own for it, over a row that
 //!   leaves the key unavailable: the UI spec's rule 2 overrides such a
 //!   row. Save's own screens and the person's editor keep their keys.
+//! - Ctrl-R opens History's list in File's menu from the same places,
+//!   with no row of its own anywhere to keep it.
 //! - `q` and Ctrl-C quit at once, with nothing asked, where their rows say
 //!   so, a question included, and at a question Esc goes back without
 //!   acting. Ctrl-C exits with SIGINT's status, 130, wherever it quits:
@@ -47,6 +49,8 @@
 //!   Ctrl+S opens Save's review from any screen, at any time.
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
 //!   Ctrl+C and SIGINT stop vtium-config alike.
+//! - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+//!   putting back 1: History has a key that works from every screen.
 
 use std::sync::OnceLock;
 
@@ -223,6 +227,10 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     let set_apart = from.starts_with("any.save") || from == "any.editor";
     if key == "Ctrl-S" && anywhere && !own_ctrl_s && !set_apart {
         return Some(Expect::At("any.save".to_owned()));
+    }
+    // Ctrl-R opens History's list in File's menu from the same places
+    if key == "Ctrl-R" && anywhere && !set_apart {
+        return Some(Expect::At("any.menu.file.history".to_owned()));
     }
     if rows.iter().any(|r| r.idle()) {
         return Some(Expect::At(from.to_owned()));

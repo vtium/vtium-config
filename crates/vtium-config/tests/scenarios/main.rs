@@ -686,19 +686,22 @@ fn every_file_and_actions_item_is_routed() {
 }
 
 /// Esc out of a key's value typed from a filtered section goes back to the
-/// section with its filter, at `any.filter`, and the walk's checks agree;
-/// without a filter it goes back to the section. The 1-switch run found
-/// the first path, which the 0-switch map reaches only without a filter.
+/// section, as it does without a filter, and the walk's checks agree: the
+/// Enter that opened the key's value acted on a line the search found, so
+/// the filter closed. The 1-switch run found the first path, which the
+/// 0-switch map reaches only without a filter.
 ///
 /// References:
 /// - ADR-1403 D11, its note of 2026-12-02: a kept filter waits while the
 ///   tab shows something over the list, and acts again once the list is
 ///   in front.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
+///   search's filter closes once the person acts on a line it found.
 #[test]
-fn esc_from_a_value_typed_under_a_kept_filter_goes_back_to_the_filter() {
+fn esc_from_a_value_typed_from_a_kept_filter_goes_back_to_the_section() {
     let start = (Term::Vtium, sim::Machine::Map, 80, 25);
     for (path, after) in [
-        (vec!["Tab", "Ctrl-F", "Enter", "Enter"], "any.filter"),
+        (vec!["Tab", "Ctrl-F", "Enter", "Enter"], "settings.section"),
         (vec!["Tab", "Enter", "Enter"], "settings.section"),
     ] {
         let reached = Sim::reach(start, &path);
