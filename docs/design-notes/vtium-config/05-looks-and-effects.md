@@ -537,8 +537,8 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be previe…
-  mine.cube  your own           │
+  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be
+  mine.cube  your own           │ previewed here.
  Shaders                        │
   curvature.v… ● active         │
   glow.vtshad… ● active         │
@@ -656,8 +656,8 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
   mask.vtshad… ● active         │ │                                                               │
   scanlines.v… ● active         │ │                                                               │
   sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
- Filters                        │ This terminal cannot display images, so effects cannot be previe…
-  gamma       color: CPU+GPU    │
+ Filters                        │ This terminal cannot display images, so effects cannot be
+  gamma       color: CPU+GPU    │ previewed here.
   contrast    color: CPU+GPU    │
   tint        color: CPU+GPU    │
   color-blind color: CPU+GPU    │
