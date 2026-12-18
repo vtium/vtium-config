@@ -4,8 +4,10 @@
 //! command that changes the draft through [`super::Documents`] records its
 //! own step, named in the TUI's words. For every other command,
 //! [`Before`] reads the draft before the command runs and records what
-//! the command changed as one step once it ends, named for what changed,
-//! or for the command where that is more than a few lines.
+//! the command changed as one step once it ends, named in the words of
+//! Save's review where they name it ([`super::told::step_name`]), else
+//! for the lines that changed, or for the command where that is more than
+//! a few lines.
 //!
 //! An install ends the steps: the draft is then the installed file, and
 //! the steps kept before it would take back what is installed now, so
@@ -98,10 +100,17 @@ impl Before {
         let mut history = if kept.matches(&before) && !kept.steps().is_empty() {
             kept
         } else {
-            History::opened(Document::new(name.clone(), before.clone(), installed).changes_named())
+            History::opened(
+                Document::new(name.clone(), before.clone(), installed.clone()).changes_named(),
+            )
         };
-        let step = match after.changes_from(&before) {
-            Some(names) if !names.is_empty() => names.join(", "),
+        let font_of = |set: &str| super::set_font(&after, &installed, set);
+        let step = match (
+            super::told::step_name(&before.text, &after.text, &font_of),
+            after.changes_from(&before),
+        ) {
+            (Some(said), _) => said,
+            (None, Some(names)) if !names.is_empty() => names.join(", "),
             _ => super::words::command_change(&words.join(" ")),
         };
         history.record(Step {

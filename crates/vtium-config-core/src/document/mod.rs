@@ -193,8 +193,54 @@ pub enum Edit {
     All(Vec<Edit>),
 }
 
+impl Edit {
+    /// Whether the edit changes keys of vtium.conf, whose change the words
+    /// of Save's review can name: an edit of vtium.conf through the
+    /// commands' operations, alone or with changes to the resources. A
+    /// text put in place of vtium.conf, a draft taken in, a base, and a
+    /// drop of every change keep their own names, such as Revert to saved.
+    fn names_keys(&self) -> bool {
+        match self {
+            Edit::Conf(_) => true,
+            Edit::All(edits) => {
+                edits.iter().any(|e| matches!(e, Edit::Conf(_)))
+                    && edits.iter().all(|e| {
+                        !matches!(
+                            e,
+                            Edit::Text(_) | Edit::Draft(_) | Edit::Base(_) | Edit::Drop
+                        )
+                    })
+            }
+            _ => false,
+        }
+    }
+}
+
+/// The family the font set `set` draws its text in, where a `font:`
+/// source of the set names one: the set as `content` holds it, or else as
+/// `installed` holds it. Save's review and a step's name name a look's
+/// font by it.
+fn set_font(content: &Content, installed: &Installed, set: &str) -> Option<String> {
+    let text = match content.font_sets.kept.get(set) {
+        Some(text) => text.clone(),
+        None => String::from_utf8_lossy(installed.frits.get(set)?).into_owned(),
+    };
+    crate::fontset::parts(&text)
+        .blocks
+        .iter()
+        .find_map(|block| match block {
+            crate::fontset::Block::Source { spelling, .. } => {
+                spelling.strip_prefix("font:").map(|f| f.trim().to_owned())
+            }
+            crate::fontset::Block::Layer(_) => None,
+        })
+}
+
 /// One change to the document: what it does, and its name, which the
 /// message line and the File menu show, as `font-size = 11 in My-Look`.
+/// A change to the keys of vtium.conf is named in the words of Save's
+/// review once it is made ([`told::step_name`]), so the name it is made
+/// with stands where those words do not name it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Change {
     pub name: String,
@@ -434,21 +480,7 @@ impl Document {
     /// the set names one.
     pub fn told(&self) -> told::Told {
         let installed = self.installed.text.as_deref().unwrap_or_default();
-        let font_of = |set: &str| -> Option<String> {
-            let text = match self.content.font_sets.kept.get(set) {
-                Some(text) => text.clone(),
-                None => String::from_utf8_lossy(self.installed.frits.get(set)?).into_owned(),
-            };
-            crate::fontset::parts(&text)
-                .blocks
-                .iter()
-                .find_map(|block| match block {
-                    crate::fontset::Block::Source { spelling, .. } => {
-                        spelling.strip_prefix("font:").map(|f| f.trim().to_owned())
-                    }
-                    crate::fontset::Block::Layer(_) => None,
-                })
-        };
+        let font_of = |set: &str| set_font(&self.content, &self.installed, set);
         told::told(installed, &self.content.text, &self.review(), &font_of)
     }
 
@@ -867,8 +899,17 @@ impl Documents {
         }
         self.desk.write(&self.open.name, &after)?;
         self.seen = Some(after.clone());
+        let name = change
+            .edit
+            .names_keys()
+            .then(|| {
+                let font_of = |set: &str| set_font(&after, &self.open.installed, set);
+                told::step_name(&before.text, &after.text, &font_of)
+            })
+            .flatten()
+            .unwrap_or(change.name);
         self.history.record(Step {
-            name: change.name,
+            name,
             before,
             after: after.clone(),
         });

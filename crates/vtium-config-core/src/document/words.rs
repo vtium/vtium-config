@@ -24,25 +24,42 @@ pub fn nothing_to_remove(set: &str) -> String {
     format!("No font set named {set} is installed or added, so there is nothing to remove.")
 }
 
-/// What Ctrl+Z did, on the message line.
+/// A step's name as a sentence of its own, with the period that ends
+/// one: a name in the words of Save's review already ends with one, and a
+/// name such as `copy the look default into default-2` gains it.
+fn sentence(step: &str) -> String {
+    if step.ends_with('.') {
+        step.to_owned()
+    } else {
+        format!("{step}.")
+    }
+}
+
+/// What Ctrl+Z did, on the message line: the change it took back, named
+/// as Save's review names it, such as "Undone: The look big uses mono at
+/// 24 pt.".
 pub fn undid(step: &str) -> String {
-    format!("Undid {step}. [Ctrl+Y] redoes it.")
+    let step = sentence(step);
+    format!("Undone: {step} [Ctrl+Y] redoes it.")
 }
 
 /// What Ctrl+Y did, on the message line.
 pub fn redid(step: &str) -> String {
-    format!("Redid {step}. [Ctrl+Z] undoes it.")
+    let step = sentence(step);
+    format!("Redone: {step} [Ctrl+Z] undoes it.")
 }
 
 /// What `vtium-config undo` did, which it prints: the message line's
 /// words, with the command that makes the step again.
 pub fn undid_command(step: &str) -> String {
-    format!("Undid {step}. vtium-config redo makes it again.")
+    let step = sentence(step);
+    format!("Undone: {step} vtium-config redo makes it again.")
 }
 
 /// What `vtium-config redo` did, which it prints.
 pub fn redid_command(step: &str) -> String {
-    format!("Redid {step}. vtium-config undo takes it back.")
+    let step = sentence(step);
+    format!("Redone: {step} vtium-config undo takes it back.")
 }
 
 /// Undo or Redo, in the TUI or on the command line, where the draft
@@ -83,7 +100,8 @@ pub const WROTE_LABELS: &str = "vtium-config wrote the [labels] section";
 /// once a new change drops it, as the question before quitting names each
 /// change not saved: `step` is the step's own name.
 pub fn taken_back(step: &str) -> String {
-    format!("{step}, taken back")
+    let step = sentence(step);
+    format!("Taken back: {step}")
 }
 
 /// The name of a change not saved that the document opened with: a line

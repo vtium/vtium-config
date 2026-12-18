@@ -73,6 +73,76 @@ pub fn told(
     }
 }
 
+/// The most sentences a step's name holds ([`step_name`]): a change that
+/// says more is named as it was made.
+const STEP_SENTENCES: usize = 3;
+
+/// The name of a step that changes vtium.conf from `before` to `after`,
+/// in the words of Save's review: the sentences [`told`] gives the change,
+/// one after another, such as "The look big uses mono at 24 pt.". Undo,
+/// Redo, the File menu and the question before quitting then name the
+/// change as the review does, with no key of vtium.conf. `None` where the
+/// sentences would not name the step well, and the step keeps the name
+/// it was made with: where the change touches a section other than a
+/// look or a display group, or lines that no key's sentence names, such
+/// as the rules; where it removes a section and adds one, as a rename
+/// does; or where it says more than [`STEP_SENTENCES`] sentences.
+/// `font_of` names the font a font set draws its text in, as for
+/// [`told`].
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a change is named in the person's words.
+pub fn step_name(
+    before: &str,
+    after: &str,
+    font_of: &dyn Fn(&str) -> Option<String>,
+) -> Option<String> {
+    let old = sections(before);
+    let new = sections(after);
+    let named = |s: &Section| s.name.clone();
+    let added = new.iter().any(|s| !old.iter().any(|o| o.name == s.name));
+    let removed = old.iter().any(|s| !new.iter().any(|n| n.name == s.name));
+    if added && removed {
+        return None;
+    }
+    let mut out = Vec::new();
+    let changed = |name: &Option<String>| {
+        let lines = |all: &[Section]| {
+            all.iter()
+                .find(|s| s.name == *name)
+                .map(|s| s.lines.clone())
+        };
+        lines(&old) != lines(&new)
+    };
+    let mut names: Vec<Option<String>> = new.iter().map(named).collect();
+    names.extend(
+        old.iter()
+            .map(named)
+            .filter(|n| !new.iter().any(|s| s.name == *n)),
+    );
+    for name in names.iter().filter(|n| changed(n)) {
+        let kind = name.as_deref().map(|n| n.split(' ').next().unwrap_or(n));
+        if !matches!(kind, None | Some("look" | "display-group")) {
+            return None;
+        }
+        let sentences = section_changes(
+            old.iter().find(|s| s.name == *name),
+            new.iter().find(|s| s.name == *name),
+            &new,
+            font_of,
+        );
+        let unnamed = |s: &String| match name {
+            Some(n) => *s == words::section_changed(n),
+            None => s == words::TOP_CHANGED,
+        };
+        if sentences.iter().any(unnamed) {
+            return None;
+        }
+        out.extend(sentences);
+    }
+    (!out.is_empty() && out.len() <= STEP_SENTENCES).then(|| out.join(" "))
+}
+
 /// The lines that count what follows from the changes: for each kind of
 /// resource, its activations and its deactivations, then one line for
 /// the files Save installs.
@@ -319,6 +389,43 @@ mod tests {
     }
 
     const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[display-group console]\nvt = 5\n[rules]\ndisplay connector:x -> console\n";
+
+    // a step is named in the review's words where they name it: a key of
+    // a look or of a display group, or a setting at the top
+    #[test]
+    fn a_step_is_named_in_the_review_s_words() {
+        let before = "version = 1\n[look big]\nfont-name = mono\n";
+        let after = "version = 1\n[look big]\nfont-name = mono\nfont-size = 24\npalette = vga\n";
+        assert_eq!(
+            step_name(before, after, &none).as_deref(),
+            Some("The look big uses mono at 24 pt. The look big uses the color scheme vga.")
+        );
+        let after = "version = 1\nmouse\n[look big]\nfont-name = mono\n";
+        assert_eq!(
+            step_name(before, after, &none).as_deref(),
+            Some("The setting mouse is on.")
+        );
+        let after =
+            "version = 1\n[look big]\nfont-name = mono\n[display-group console]\nlook = big\n";
+        assert_eq!(
+            step_name(before, after, &none).as_deref(),
+            Some("Display group console is new. Display group console uses big.")
+        );
+    }
+
+    // where the review's words would not name a step well, it keeps the
+    // name it was made with
+    #[test]
+    fn a_rename_a_rule_and_a_long_change_keep_their_own_names() {
+        let before = "version = 1\n[look big]\nfont-name = mono\n[rules]\ndisplay * -> a\n";
+        let renamed = "version = 1\n[look large]\nfont-name = mono\n[rules]\ndisplay * -> a\n";
+        assert_eq!(step_name(before, renamed, &none), None);
+        let ruled = "version = 1\n[look big]\nfont-name = mono\n[rules]\ndisplay * -> b\n";
+        assert_eq!(step_name(before, ruled, &none), None);
+        let long = "version = 1\nmouse\nfont-size = 9\nblink\ndpi = 96\n[look big]\nfont-name = mono\n[rules]\ndisplay * -> a\n";
+        assert_eq!(step_name(before, long, &none), None);
+        assert_eq!(step_name(before, before, &none), None);
+    }
 
     #[test]
     fn a_new_look_and_its_use_are_two_sentences() {
