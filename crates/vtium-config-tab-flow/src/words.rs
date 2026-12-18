@@ -84,7 +84,7 @@ pub const NO_PATHS: &str =
 /// Under CONFIGURATION's heading while the configuration has no rules, so
 /// vtium's own default is what it does.
 pub const BUILT_IN_DEFAULT: &str =
-    "vtium's built-in default: all displays and input devices go to the console.";
+    "All displays share one console. Change the font and size in [3] Looks.";
 
 /// The rules that belong to no path.
 pub fn unfit_rules(n: usize) -> String {
@@ -416,7 +416,7 @@ pub const NO_INPUT_NEEDS_TERMINAL: &str =
 /// of its own for the Looks tab to open: where its settings come from and
 /// where to change them.
 pub const DEFAULT_LOOK_ABOUT: &str =
-    "The default look is vtium.conf's top-level settings. Settings changes them.";
+    "The default look uses vtium.conf. Press [3] to change the font in Looks.";
 /// What Enter on the part of the built-in look `name`, other than the
 /// default look, says: vtium carries it, and a section of its name adjusts
 /// it.
