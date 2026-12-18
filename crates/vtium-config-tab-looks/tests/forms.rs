@@ -174,7 +174,7 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
         [
             "name=new-font-set",
             "source=outline:/usr/share/vtium/fonts/cullet-mono.otf",
-            "source=outline:/usr/share/fonts/TTF/DejaVuSansMono.ttf",
+            "source=outline:/usr/share/fonts/TTF/DejaVuSansMono.ttf # role=symbols",
             "source=outline:/usr/share/vtium/fonts/cullet-mono.otf # role=fallback",
             "glyph-source-box=font",
         ]
@@ -364,6 +364,33 @@ fn scripts_take_several_fonts_and_enter_on_a_picked_one_takes_it_out() {
 }
 
 #[test]
+fn adding_a_script_keeps_the_other_scripts_in_place_with_their_comments() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let text = "name=mine\nsource=builtin:vtium-builtin\nsource=font:A # role=scripts\nsource=font:S # role=symbols\nsource = font:B # role=scripts\ncover = U+0600-U+06FF # Arabic\n";
+    shared
+        .change(Change::new(
+            "mine",
+            Edit::FontSet {
+                frit: "mine".to_owned(),
+                edit: FontSetEdit::Keep(text.to_owned()),
+            },
+        ))
+        .expect("add the set");
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 80, 25, true);
+    go_to(&mut tab, &shared, |i| {
+        *i == Item::FontSet("mine".to_owned())
+    });
+    act(&mut tab, &shared, forms::set_name::EDIT);
+    keep_choice(&mut tab, &shared, Field::Scripts, "Cullet Mono");
+    let saved = tab.form().expect("form").frit.text();
+    assert_eq!(
+        saved,
+        format!("{text}source=outline:/usr/share/vtium/fonts/cullet-mono.otf # role=scripts\n")
+    );
+}
+
+#[test]
 fn a_role_s_long_list_offers_the_search_and_enter_picks_a_match() {
     let shared = vtium_config_core::fixture::large::shared();
     let mut tab = form_open(&shared);
@@ -408,7 +435,8 @@ fn other_lets_the_person_type_a_font_and_the_name_is_typed() {
     let frit = tab.form().map(|f| f.frit.clone()).unwrap_or_default();
     assert_eq!(frit.name(), "mono-work");
     assert!(
-        frit.text().contains("source=font:Terminus\n"),
+        frit.text()
+            .contains("source=font:Terminus # role=fallback\n"),
         "{}",
         frit.text()
     );
