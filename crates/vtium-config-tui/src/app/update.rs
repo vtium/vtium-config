@@ -435,6 +435,7 @@ impl App {
                 {
                     self.shared.checked(checked, shown);
                     save::checked(&self.shared, &mut self.nav);
+                    self.refresh_problems();
                 }
                 self.checked = Some(document);
                 Vec::new()
@@ -1116,6 +1117,7 @@ impl App {
         }
         self.shared.refresh_fonts();
         self.refresh();
+        self.refresh_problems();
         let step = self
             .shared
             .documents
@@ -1136,6 +1138,14 @@ impl App {
         };
         self.shared.say(said);
         true
+    }
+
+    fn refresh_problems(&mut self) {
+        for sheet in self.nav.sheets_mut() {
+            if let Sheet::Problems(list) = sheet {
+                list.refresh(&self.shared);
+            }
+        }
     }
 
     pub(super) fn refresh(&mut self) {

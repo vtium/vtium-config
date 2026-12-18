@@ -331,6 +331,16 @@ impl Shown {
 }
 
 impl Problems {
+    /// Keep the question that opened the list when the draft changes.
+    pub(crate) fn refresh(&mut self, shared: &Shared) {
+        let fresh = Self::of(shared);
+        if self.problems != fresh.problems {
+            self.at = fresh.at;
+            self.problems = fresh.problems;
+        }
+        self.checked = fresh.checked;
+    }
+
     /// The screen of `problems`, put in its order: those that stop Save
     /// first, then the warnings, each group in the tabs' order, and the
     /// check's own order within a tab.

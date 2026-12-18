@@ -5,7 +5,7 @@
  tall                             not active                  │ state    ready                      
  wide                             ready                       │ used by  no look                    
                                                               │                                     
-                                                              │ [Space] Deactivate this font        
+                                                              │ Available in Looks                  
                                                               │ [Enter] Open its card               
                                                               │                                     
                                                               │ This terminal shows no pictures.    

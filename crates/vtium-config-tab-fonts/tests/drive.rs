@@ -249,8 +249,11 @@ fn space_activates_a_style_of_your_own_or_every_file_of_a_family_and_never_a_cla
     reads.system_fonts = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")));
     shared.fonts.read(reads);
     shared.refresh_fonts();
-    let mut tab = Fonts::by_file_type(true);
-    go_to(&mut tab, &shared, "Mine-Regular.ttf");
+    // Fix names a particular file. Space must leave its sibling alone.
+    let mut tab = Fonts::new(true);
+    let fix =
+        vtium_config_core::fixes::Fix::with(vtium_config_core::fixes::Kind::FontOwnFolder, OWN);
+    tab.show_problem(&shared, &fix);
     let made = act(&mut tab, &shared, "space.view.fonts");
     assert_eq!(edits(&made).len(), 1, "{made:?}");
     apply(&mut shared, made);

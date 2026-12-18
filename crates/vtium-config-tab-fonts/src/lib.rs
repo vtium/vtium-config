@@ -880,6 +880,8 @@ impl Tab<Shared, Action, Command> for Fonts {
             && let Some(i) = shared.found.fonts.position(std::path::Path::new(path))
             && let Some(at) = self.known(shared).position(Item::File(i))
         {
+            // The text list groups files by family. Fix names one file.
+            self.filter = Filter::All;
             act::go_to(self, shared, at);
         }
         Vec::new()
