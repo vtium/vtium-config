@@ -362,6 +362,8 @@ fn an_unused_font_set_shows_styles_explicit_roles_and_roles_from_faces() {
 fn a_font_set_s_detail_cuts_a_long_path_before_the_mark() {
     use vtium_config_core::document::{Change, Edit, FontSetEdit};
     let path = "/usr/share/fonts/misc/a-folder-with-a-long-name/Tiny5Mono-Regular.bdf";
+    let regular =
+        vtium_config_core::fontset::words::role_name(vtium_config_core::fontset::SetRole::Text);
     for (_, build) in machines().into_iter().take(1) {
         for (w, h) in SIZES {
             let mut shared = build();
@@ -378,12 +380,14 @@ fn a_font_set_s_detail_cuts_a_long_path_before_the_mark() {
             let rows = rows_of(&screen(&tab, &shared, w, h, true));
             let row = rows
                 .iter()
-                .find(|r| r.contains("Text  ") && r.contains("Tiny5Mono-Regular.bdf"))
+                .find(|r| {
+                    r.trim_start().starts_with(regular) && r.contains("Tiny5Mono-Regular.bdf")
+                })
                 .unwrap_or_else(|| {
                     panic!("no row names the font at {w}×{h}:\n{}", rows.join("\n"))
                 });
             let cells: Vec<char> = row.chars().collect();
-            let role = row.find("Text").map(|b| row[..b].chars().count());
+            let role = row.find(regular).map(|b| row[..b].chars().count());
             let mark = cells.iter().position(|c| *c == '✗');
             assert_eq!(
                 (role, mark.map(|m| m.saturating_sub(role.unwrap_or(0)))),

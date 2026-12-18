@@ -39,6 +39,9 @@ pub mod words;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use vtium_font::set::layer;
+use vtium_settings::looks::BuiltinLook;
+
 use crate::batch::Change as Batch;
 use crate::document::{ConfEdit, Document, Edit, FontSetEdit, Made};
 use crate::fontset::change::Sets;
@@ -131,15 +134,20 @@ impl Picker<'_> {
         }
     }
 
-    /// The files of the layer `name` that a set made for a font draws,
-    /// where every font of the layer is installed; `None` where the layer
-    /// is not in the layers' folder, does not read, or names a font that
-    /// is not installed.
-    fn layer_files(&self, name: &str) -> Option<Vec<PathBuf>> {
+    /// Include a default layer only when all its fonts are installed.
+    /// A Nerd Fonts build supplies its own symbols.
+    ///
+    /// References:
+    /// - ADR-1204 D6: the layers a set made from one font takes.
+    fn layer_files(&self, name: &str, family: &Family) -> Option<Vec<PathBuf>> {
         let layers = self.machine.layers?;
         let text = crate::frit::read_layer(layers, name).ok()??;
+        let layer = layer::parse(&text).ok()?;
+        if family.nerd && layer.role == layer::Role::Symbols {
+            return None;
+        }
         let mut files = Vec::new();
-        for spelling in set::sources(&text) {
+        for spelling in set::sources(&layer.body) {
             files.extend(self.source_files(&spelling)?);
         }
         Some(files)
@@ -277,8 +285,8 @@ impl Picker<'_> {
         // installed, which a set that fits draws as well
         let mut draws = picked;
         let mut layers = Vec::new();
-        for layer in set::layers_for(family) {
-            if let Some(files) = self.layer_files(layer) {
+        for layer in BuiltinLook::Default.layers() {
+            if let Some(files) = self.layer_files(layer, family) {
                 draws.extend(files);
                 layers.push(layer);
             }

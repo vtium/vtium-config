@@ -464,10 +464,7 @@ fn the_form_refuses_a_font_set_without_a_text_font_or_with_a_bad_name() {
     let mut tab = form_open(&shared);
     act(&mut tab, &shared, "end.layer.new-frit");
     let made = act(&mut tab, &shared, "enter.layer.new-frit");
-    assert!(
-        said(&made).iter().any(|l| l.contains("needs a text font")),
-        "{made:?}"
-    );
+    assert!(said(&made) == [forms::words::NEEDS_TEXT], "{made:?}");
     assert!(
         made.iter()
             .all(|c| !matches!(c, Command::Change(UiChange::Document(_))))
@@ -895,10 +892,10 @@ fn f1_on_the_form_says_what_a_font_set_is_and_each_role_holds() {
     let mut tab = form_open(&shared);
     let text = tab.full_text(&shared).unwrap_or_default();
     for label in [
-        forms::words::FIELD_TEXT,
+        Field::Text.label(),
         forms::words::FIELD_BOX,
         "Scripts",
-        forms::words::FIELD_SYMBOLS,
+        Field::Symbols.label(),
         "Emoji",
         "Fallback",
     ] {
@@ -1062,7 +1059,7 @@ fn each_text_style_has_a_separate_choice_and_keeps_its_own_source() {
         ("Bold", "bold", "Cullet Mono"),
         ("Italic", "italic", "DejaVu Sans Mono"),
         (
-            forms::words::FIELD_BOLD_ITALIC,
+            Field::Style(vtium_config_core::fontset::roles::Style::BoldItalic).label(),
             "bold-italic",
             "Cullet Mono",
         ),
@@ -1103,6 +1100,16 @@ fn every_drawing_range_can_follow_the_default_or_choose_its_own_source_at_80_by_
     keep_choice(&mut tab, &shared, Field::Text, "vtium-builtin");
     let rows = common::rows_of(&screen(&tab, &shared, 80, 25, false));
     assert!(rows.iter().any(|r| r.contains(forms::words::ADD)));
+    let places = tab.places(&shared);
+    for (field, heading) in [
+        (Field::Text, forms::words::FIELD_TEXT),
+        (Field::Scripts, forms::words::ADDITIONAL_FONTS),
+        (Field::Box, forms::words::DRAWING),
+    ] {
+        let y = usize::from(places.form[field.row()].0.y);
+        assert!(rows[y - 1].trim_start().starts_with(heading), "{rows:#?}");
+        assert!(rows[y].trim_start().starts_with(field.label()));
+    }
     let ranges = Field::ALL
         .into_iter()
         .filter(|f| {

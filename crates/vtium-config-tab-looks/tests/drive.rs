@@ -770,7 +770,7 @@ fn what_a_look_misses_says_why_for_each_font() {
     act(&mut tab, &shared, "enter.layer.look");
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(
-        all.contains("Text: ter-u16n.otb is installed but ○ not active."),
+        all.contains("Regular: ter-u16n.otb is installed but ○ not active."),
         "{all}"
     );
     assert!(

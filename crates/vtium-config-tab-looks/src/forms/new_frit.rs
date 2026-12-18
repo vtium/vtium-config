@@ -85,8 +85,15 @@ const ROW_LIST: &str = "list.system-fonts";
 /// The columns of a row's label, the longest label and two blanks.
 const LABEL: usize = 19;
 
-/// The form's first row, below its title and a blank row.
-const ROWS_AT: u16 = 2;
+/// The first field of each section and the heading above it.
+const SECTIONS: [(Field, &str); 3] = [
+    (Field::Text, words::FIELD_TEXT),
+    (Field::Scripts, words::ADDITIONAL_FONTS),
+    (Field::Box, words::DRAWING),
+];
+
+/// One title line, the section headings and the selectable rows.
+const COMPACT_HEIGHT: u16 = (1 + SECTIONS.len() + ROWS) as u16;
 
 /// The columns before a row's label inside the viewer.
 const INDENT: u16 = 3;
@@ -186,20 +193,18 @@ impl Field {
     /// The field's label on the form.
     pub fn label(self) -> &'static str {
         match self {
-            Field::Text => words::FIELD_TEXT,
-            Field::Style(Style::Bold) => "Bold",
-            Field::Style(Style::Italic) => "Italic",
-            Field::Style(Style::BoldItalic) => words::FIELD_BOLD_ITALIC,
+            Field::Text => fontset::words::role_name(SetRole::Text),
+            Field::Style(style) => crate::words::role(Place::Styled(style)),
             Field::Box => words::FIELD_BOX,
             Field::Blocks => words::FIELD_BLOCKS,
             Field::Braille => "Braille",
             Field::Sextants => "Sextants",
             Field::Octants => "Octants",
             Field::Legacy => words::FIELD_LEGACY,
-            Field::Scripts => words::FIELD_SCRIPTS,
-            Field::Symbols => words::FIELD_SYMBOLS,
-            Field::Emoji => words::FIELD_EMOJI,
-            Field::Fallback => words::FIELD_FALLBACK,
+            Field::Scripts => fontset::words::role_name(SetRole::Scripts),
+            Field::Symbols => fontset::words::role_name(SetRole::Symbols),
+            Field::Emoji => fontset::words::role_name(SetRole::Emoji),
+            Field::Fallback => fontset::words::role_name(SetRole::Fallback),
             Field::Name => words::FIELD_NAME,
         }
     }
@@ -1062,17 +1067,26 @@ fn inset(area: Rect) -> Rect {
     )
 }
 
-/// Each row of the form in `area`, by its number.
+/// Only the fields and the final action take clicks or keyboard focus.
+/// Keep their row numbers the same when a heading takes a line.
 pub fn rows(area: Rect) -> Vec<(Rect, usize)> {
     let r = inset(area);
-    (0..ROWS)
-        .filter_map(|i| {
-            let y =
-                r.y.saturating_add(ROWS_AT)
-                    .saturating_add(u16::try_from(i).ok()?);
-            (y < r.bottom()).then(|| (Rect::new(r.x, y, r.width, 1), i))
-        })
-        .collect()
+    let mut y = r.y.saturating_add(1 + u16::from(r.height > COMPACT_HEIGHT));
+    let mut rows = Vec::with_capacity(ROWS);
+    for i in 0..ROWS {
+        if let Some(field) = Field::ALL.get(i)
+            && (SECTIONS.iter().any(|(first, _)| first == field)
+                || (*field == Field::Name && r.height > COMPACT_HEIGHT + 1))
+        {
+            y = y.saturating_add(1);
+        }
+        if y >= r.bottom() {
+            break;
+        }
+        rows.push((Rect::new(r.x, y, r.width, 1), i));
+        y = y.saturating_add(1);
+    }
+    rows
 }
 
 /// The column where a row's value starts.
@@ -1102,62 +1116,48 @@ pub fn draw(form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
         Some(name) => words::edit_title(name),
         None => words::FORM_TITLE.to_owned(),
     };
-    put(buf, r.x, r.y, &title, Role::Heading.style(color).cell(), r);
-    // an edit in place changes every look that uses the set, and the top
-    // level where its font-name names the set, so the row under the title
-    // names them before Enter keeps the edit
-    if let Some(name) = &form.editing {
+    let heading = Role::Heading.style(color).cell();
+    let dim = Role::Dim.style(color).cell();
+    let end = put(buf, r.x, r.y, &title, heading, r);
+    let context = if let Some(name) = &form.editing {
         let (top, looks) = crate::resources::set_users(shared, name);
-        let users = words::used_by_set(top, &looks);
-        put(
-            buf,
-            r.x,
-            r.y.saturating_add(1),
-            &users,
-            Role::Dim.style(color).cell(),
-            r,
-        );
+        Some(words::used_by_set(top, &looks))
+    } else {
+        form.for_look.as_deref().map(words::for_look)
+    };
+    if let Some(context) = context {
+        let (x, y) = if r.height > COMPACT_HEIGHT {
+            (r.x, r.y.saturating_add(1))
+        } else {
+            (end.saturating_add(2), r.y)
+        };
+        put(buf, x, y, &context, dim, r);
     }
-    if form.editing.is_none()
-        && let Some(look) = &form.for_look
-    {
-        put(
-            buf,
-            r.x,
-            r.y.saturating_add(1),
-            &words::for_look(look),
-            Role::Dim.style(color).cell(),
-            r,
-        );
+    let rows = rows(area);
+    for (field, label) in SECTIONS {
+        let Some((rect, _)) = rows.get(field.row()) else {
+            continue;
+        };
+        let y = rect.y.saturating_sub(1);
+        put(buf, r.x, y, label, heading, r);
+        if field == Field::Scripts {
+            put(buf, value_x(area), y, words::ROW_ORDER, dim, r);
+        } else if field == Field::Text && form.frit.text.as_ref().is_some_and(|p| p.proportional) {
+            put(
+                buf,
+                value_x(area),
+                y,
+                words::PROPORTIONAL,
+                Role::Warning.style(color).cell(),
+                r,
+            );
+        }
     }
     let mut cursor = None;
-    for (rect, i) in rows(area) {
+    for (rect, i) in rows {
         let lit = i == form.row && !matches!(form.open, FormOpen::List { .. });
         let cursor_here = draw_row(form, buf, rect, i, lit, color);
         cursor = cursor.or(cursor_here);
-    }
-    let note_y =
-        r.y.saturating_add(ROWS_AT)
-            .saturating_add(u16::try_from(ROWS).unwrap_or(0))
-            .saturating_add(1);
-    put(
-        buf,
-        r.x,
-        note_y,
-        words::ROW_ORDER,
-        Role::Dim.style(color).cell(),
-        r,
-    );
-    if form.frit.text.as_ref().is_some_and(|p| p.proportional) {
-        let warning = Role::Warning.style(color).cell();
-        let at = note_y.saturating_add(1);
-        for (dy, line) in (0u16..).zip(canvas::wrap(
-            vtium_config_core::words::PROPORTIONAL,
-            usize::from(r.width).max(8),
-            2,
-        )) {
-            put(buf, r.x, at.saturating_add(dy), &line, warning, r);
-        }
     }
     if let FormOpen::List { list, field } = &form.open {
         let c = choices(shared, *field, &form.frit);

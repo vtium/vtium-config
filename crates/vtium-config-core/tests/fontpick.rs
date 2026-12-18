@@ -365,6 +365,48 @@ fn a_pick_makes_a_set_activates_four_faces_and_drops_the_old_font() {
     assert!(!after.font_sets.kept.contains_key("old-set"));
 }
 
+// The installed layers can have different contents from the shipped
+// suggestions. A font with icons skips the one that supplies symbols,
+// even when its file name suggests a different role.
+#[test]
+fn a_pick_takes_the_default_layers_by_role() {
+    let t = Test::new("layers");
+    let document = t.document(false);
+    put(
+        &t.path("frits/layers/nerd-symbols.vtlayer"),
+        "role=script\nsource=font:Plain\n",
+    );
+    put(
+        &t.path("frits/layers/noto-emoji.vtlayer"),
+        "role=symbols\nsource=font:Plain\n",
+    );
+    for nerd in [false, true] {
+        let picked = t.with(&document, |p| {
+            let mut f = family(p, "Cascadia Code NF");
+            f.nerd = nerd;
+            p.pick("My-Look", &f, None).unwrap()
+        });
+        let picked = after(&document, &picked);
+        let name = "cascadia-code-nf";
+        let text = &picked.content().font_sets.kept[name];
+        assert!(fontpick::set::made_by_pick(name, text));
+        assert_eq!(
+            text.lines().find(|l| l.starts_with("check=")),
+            nerd.then_some("check=U+E0B0"),
+            "{text}"
+        );
+        let layers = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("layer="))
+            .collect::<Vec<_>>();
+        if nerd {
+            assert_eq!(layers, ["nerd-symbols", "unifont"]);
+        } else {
+            assert_eq!(layers, vtium_settings::looks::BuiltinLook::Default.layers());
+        }
+    }
+}
+
 // A set whose text font is the font, with its fonts installed, is reused,
 // and its layer's files are drawn from as they are.
 #[test]

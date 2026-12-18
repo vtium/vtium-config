@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I make a font set from a font for each role?
-intro A font set lists the fonts the console draws a look with, one for each role: the text font first, then box drawing, scripts, symbols and icons, emoji and the fallback, for the characters the fonts above it lack. The Looks tab's form for a new font set has a line for each role and one for the name. The new font set belongs to your draft until you save it, and a look can use it at once.
+intro Under Text font, choose Regular for the main text. You can choose separate fonts for bold, italic and bold italic. Additional fonts supply missing characters. Drawing lets you choose how to draw boxes and other shapes. A look can use the new set as soon as you add it to your draft.
 see looks/change-the-font-of-a-look
 see looks/make-a-look-and-use-it-on-the-console
 
@@ -34,11 +34,12 @@ Then
 at the form
 check screen shows "New font set"
 check screen shows "Text font"
+check screen shows "Regular"
 check screen shows "Fallback"
 check field "Name" shows "new-font-set"
 
 When
-4. Set Text font to tall.
+4. Set Regular to tall.
 5. Set Fallback to mono.
 6. Choose Name.
 7. Type mine.

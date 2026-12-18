@@ -57,14 +57,14 @@ When
 6. Press e.
 Then
 at the form
-check field "Text font" shows "tall"
+check field "Regular" shows "tall"
 check field "Fallback" shows "tall"
 
 When
 7. Set Fallback to mono.
 Then
 at the new font in its role
-check field "Text font" shows "tall"
+check field "Regular" shows "tall"
 check field "Fallback" shows "mono"
 check the screen matches its baseline
 

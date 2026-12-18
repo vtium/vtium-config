@@ -6,11 +6,11 @@
    The console reads this font set without errors.
 
    Fonts by role
-     Text          JetBrains Mono                    ✗ missing
+     Regular       JetBrains Mono                    ✗ missing
 
    What the font set still misses
-     Text: JetBrains Mono is ✗ missing: the font is not installed. To resolve the problem, make the
-     font files available on this machine. Install the package ttf-jetbrains-mono.
+     Regular: JetBrains Mono is ✗ missing: the font is not installed. To resolve the problem, make
+     the font files available on this machine. Install the package ttf-jetbrains-mono.
 
 
 

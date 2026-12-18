@@ -129,16 +129,19 @@ pub fn cannot_remove(name: &str) -> String {
 /// The form's title.
 pub const FORM_TITLE: &str = "New font set";
 
-/// The label of the form's row for the text font, its first.
+/// The section for fonts that add characters the text font lacks.
+pub const ADDITIONAL_FONTS: &str = "Additional fonts";
+
+/// The section for choosing how the console draws six character ranges.
+pub const DRAWING: &str = "Drawing";
+
+/// The heading above the four text styles.
 pub const FIELD_TEXT: &str = "Text font";
 
 /// The line under the title of the font set form opened on a look.
 pub fn for_look(look: &str) -> String {
     format!("The look {look} will use this new font set.")
 }
-
-/// The row for the text font's bold italic face.
-pub const FIELD_BOLD_ITALIC: &str = "Bold italic";
 
 /// The row for drawing block elements.
 pub const FIELD_BLOCKS: &str = "Block elements";
@@ -149,26 +152,17 @@ pub const FIELD_LEGACY: &str = "Legacy computing";
 /// The label of the form's row for where box drawing comes from.
 pub const FIELD_BOX: &str = "Box drawing";
 
-/// The label of the form's row for the fonts of other writing systems.
-pub const FIELD_SCRIPTS: &str = "Scripts";
-
-/// The label of the form's row for a font of symbols and icons.
-pub const FIELD_SYMBOLS: &str = "Symbols and icons";
-
-/// The label of the form's row for a color emoji font.
-pub const FIELD_EMOJI: &str = "Emoji";
-
-/// The label of the form's row for the font tried last.
-pub const FIELD_FALLBACK: &str = "Fallback";
-
 /// The label of the form's row for the font set's name, its last field.
 pub const FIELD_NAME: &str = "Name";
 
 /// The form's last row, which adds the font set.
 pub const ADD: &str = "Add this font set";
 
-/// The one line under the form.
-pub const ROW_ORDER: &str = "Fonts in lower rows add the characters that the rows above lack.";
+/// The hint beside Additional fonts, in the order vtium tries them.
+pub const ROW_ORDER: &str = "Each font adds characters the ones above lack.";
+
+/// The warning beside Text font when the regular face is proportional.
+pub const PROPORTIONAL: &str = "Proportional: text in this font may look uneven.";
 
 /// A style that vtium makes from the regular glyph.
 pub const SYNTHETIC: &str = "Synthetic (from regular)";
@@ -217,7 +211,7 @@ pub const ENTER_ON_NAME: &str = "Type name";
 
 /// Why the form cannot add the font set.
 pub const NEEDS_TEXT: &str =
-    "A font set needs a text font. [Enter] on Text font lists the choices.";
+    "A font set needs a regular face. [Enter] on Regular lists the choices.";
 
 /// The comment on the first line of the font set the form writes.
 pub fn made_by_form(name: &str) -> String {
@@ -235,7 +229,7 @@ pub fn added(name: &str) -> String {
 pub const ABOUT_FONT_SETS: [&str; 12] = [
     "A font set can mix bitmap and outline fonts. Later fonts add the characters that earlier fonts lack.",
     "",
-    "Text font: the font for most text. The first choice fills in active styles from the same family. You can change or clear each style separately.",
+    "Regular: the main text font in any writing system. The first choice fills in active styles from the same family. You can change each style separately.",
     "For a synthetic style, vtium thickens the regular letter for bold, slants it for italic and does both for bold italic. The same rule applies to letters a chosen style lacks.",
     "Scripts: pick one or more fonts for other writing systems, such as Arabic or Han. Pick a font again to remove it.",
     "Symbols and icons: for example, a Nerd Fonts or Powerline font for shell prompts.",

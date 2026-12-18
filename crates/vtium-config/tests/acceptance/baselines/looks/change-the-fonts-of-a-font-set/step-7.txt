@@ -2,14 +2,17 @@
 ────────────────────────────────────────────────────────────────────────────────
  Edit the font set mine                                                         
  Used by 1 look: big.                                                           
-   Text font          tall                                                      
+ Text font                                                                      
+   Regular            tall                                                      
    Bold               Synthetic (from regular)                                  
    Italic             Synthetic (from regular)                                  
    Bold italic        Synthetic (from regular)                                  
+ Additional fonts     Each font adds characters the ones above lack.            
    Scripts            Other fonts in this set                                   
    Symbols and icons  Other fonts in this set                                   
    Emoji              Other fonts in this set                                   
    Fallback           mono                                                      
+ Drawing                                                                        
    Box drawing        Inherit the default                                       
    Block elements     Inherit the default                                       
    Braille            Inherit the default                                       
@@ -18,8 +21,5 @@
    Legacy computing   Inherit the default                                       
    Name               mine                                                      
    Keep the changes                                                             
-                                                                                
- Fonts in lower rows add the characters that the rows above lack.               
-                                                                                
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More    [q] Quit 
