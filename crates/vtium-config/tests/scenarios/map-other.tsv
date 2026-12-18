@@ -220,8 +220,8 @@ other any.filter +unsaved	Shift-Tab	other fonts(=Show:) +unsaved
 other any.filter +unsaved	Shift-Tab	other help(Help) +unsaved	
 other any.filter +unsaved	Shift-Tab	other settings(Settings) +unsaved	
 other any.filter +unsaved	Shrink	other any.too-small +unsaved	
-other any.filter +unsaved	Space	other any.question.system-font(yes y.question.system-font) +unsaved	system font
 other any.filter +unsaved	Space	other effects(=Show:) +unsaved	
+other any.filter +unsaved	Space	other fonts(=Mine) +unsaved	
 other any.filter +unsaved	Space	other looks-resources(Color) +unsaved	
 other any.filter +unsaved	Tab	other effects(=Show:) +unsaved	
 other any.filter +unsaved	Tab	other flow(DISPLAYS) +unsaved	
@@ -2644,17 +2644,17 @@ other any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	Grow	ot
 other any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	q	other left	change, prepare, exit 0
 other any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	s	other any.too-small(undo) +unsaved	prepare
 other any.question.system-font(yes y.question.system-font)	Ctrl-C	other left	exit 130
-other any.question.system-font(yes y.question.system-font)	Esc	other fonts(=Mine)	
+other any.question.system-font(yes y.question.system-font)	Esc	other fonts.font	
 other any.question.system-font(yes y.question.system-font)	Shrink	other any.question.system-font(yes y.question.system-font) below 80×25	
-other any.question.system-font(yes y.question.system-font)	i	other fonts(=Mine; undo) +unsaved	change
-other any.question.system-font(yes y.question.system-font)	n	other fonts(=Mine)	
-other any.question.system-font(yes y.question.system-font)	y	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font)	i	other fonts.font(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font)	n	other fonts.font	
+other any.question.system-font(yes y.question.system-font)	y	other fonts.font(undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	other left	exit 130
-other any.question.system-font(yes y.question.system-font) +unsaved	Esc	other fonts(=Mine) +unsaved	
+other any.question.system-font(yes y.question.system-font) +unsaved	Esc	other fonts.font +unsaved	
 other any.question.system-font(yes y.question.system-font) +unsaved	Shrink	other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	
-other any.question.system-font(yes y.question.system-font) +unsaved	i	other fonts(=Mine; undo) +unsaved	change
-other any.question.system-font(yes y.question.system-font) +unsaved	n	other fonts(=Mine) +unsaved	
-other any.question.system-font(yes y.question.system-font) +unsaved	y	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) +unsaved	i	other fonts.font(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) +unsaved	n	other fonts.font +unsaved	
+other any.question.system-font(yes y.question.system-font) +unsaved	y	other fonts.font(undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font) below 80×25	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font) below 80×25	Esc	other any.too-small	
 other any.question.system-font(yes y.question.system-font) below 80×25	Grow	other any.question.system-font(yes y.question.system-font)	
@@ -2668,17 +2668,29 @@ other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved
 other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	other any.too-small +unsaved	
 other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	y	other any.too-small(undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font; undo)	Ctrl-C	other left	exit 130
-other any.question.system-font(yes y.question.system-font; undo)	Esc	other fonts(=Mine; undo)	
+other any.question.system-font(yes y.question.system-font; undo)	Esc	other fonts.font(undo)	
 other any.question.system-font(yes y.question.system-font; undo)	Shrink	other any.question.system-font(yes y.question.system-font; undo) below 80×25	
-other any.question.system-font(yes y.question.system-font; undo)	i	other fonts(=Mine; undo) +unsaved	change
-other any.question.system-font(yes y.question.system-font; undo)	n	other fonts(=Mine; undo)	
-other any.question.system-font(yes y.question.system-font; undo)	y	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo)	i	other fonts.font(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo)	n	other fonts.font(undo)	
+other any.question.system-font(yes y.question.system-font; undo)	y	other fonts.font(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo) +unsaved	Ctrl-C	other left	exit 130
+other any.question.system-font(yes y.question.system-font; undo) +unsaved	Esc	other fonts.font(undo) +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) +unsaved	Shrink	other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) +unsaved	i	other fonts.font(undo) +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) +unsaved	n	other fonts.font(undo) +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) +unsaved	y	other fonts.font(undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	Esc	other any.too-small(undo)	
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	Grow	other any.question.system-font(yes y.question.system-font; undo)	
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	i	other any.too-small(undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	n	other any.too-small(undo)	
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	y	other any.too-small(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Ctrl-C	other left	exit 130
+other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Esc	other any.too-small(undo) +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Grow	other any.question.system-font(yes y.question.system-font; undo) +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	i	other any.too-small(undo) +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	n	other any.too-small(undo) +unsaved	
+other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	y	other any.too-small(undo) +unsaved	change
 other any.save	?	other any.find	
 other any.save	Click button	other any.save.restart	install
 other any.save	Ctrl-C	other left	exit 130
@@ -6376,7 +6388,6 @@ other fonts(=Mine)	Alt-O	other flow(DISPLAYS)
 other fonts(=Mine)	Alt-P	other any.problems	
 other fonts(=Mine)	Alt-S	other settings(Settings)	
 other fonts(=Mine)	Click File	other any.menu.file(item 0)	
-other fonts(=Mine)	Click button	other any.question.system-font(yes y.question.system-font)	system font
 other fonts(=Mine)	Click row	other fonts(=Cullet)	
 other fonts(=Mine)	Click tab	other looks(Looks)	
 other fonts(=Mine)	Ctrl-C	other left	exit 130
@@ -6391,7 +6402,6 @@ other fonts(=Mine)	Home	other fonts(=Show:)
 other fonts(=Mine)	PgUp	other fonts(=Terminus)	
 other fonts(=Mine)	Shift-Tab	other help(Help)	
 other fonts(=Mine)	Shrink	other any.too-small	
-other fonts(=Mine)	Space	other any.question.system-font(yes y.question.system-font)	system font
 other fonts(=Mine)	Tab	other effects(=Show:)	
 other fonts(=Mine)	Up	other fonts(=Terminus)	
 other fonts(=Mine)	q	other left	exit 0
@@ -6411,7 +6421,6 @@ other fonts(=Mine) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved
 other fonts(=Mine) +unsaved	Alt-P	other any.problems +unsaved	
 other fonts(=Mine) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other fonts(=Mine) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other fonts(=Mine) +unsaved	Click button	other any.question.system-font(yes y.question.system-font) +unsaved	system font
 other fonts(=Mine) +unsaved	Click facts	other any.changes +unsaved	
 other fonts(=Mine) +unsaved	Click row	other fonts(=Cullet) +unsaved	
 other fonts(=Mine) +unsaved	Click tab	other looks(Looks) +unsaved	
@@ -6427,7 +6436,6 @@ other fonts(=Mine) +unsaved	Home	other fonts(=Show:) +unsaved
 other fonts(=Mine) +unsaved	PgUp	other fonts(=Terminus) +unsaved	
 other fonts(=Mine) +unsaved	Shift-Tab	other help(Help) +unsaved	
 other fonts(=Mine) +unsaved	Shrink	other any.too-small +unsaved	
-other fonts(=Mine) +unsaved	Space	other any.question.system-font(yes y.question.system-font) +unsaved	system font
 other fonts(=Mine) +unsaved	Tab	other effects(=Show:) +unsaved	
 other fonts(=Mine) +unsaved	Up	other fonts(=Terminus) +unsaved	
 other fonts(=Mine) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
@@ -6447,7 +6455,6 @@ other fonts(=Mine; undo)	Alt-O	other flow(DISPLAYS; undo)
 other fonts(=Mine; undo)	Alt-P	other any.problems(undo)	
 other fonts(=Mine; undo)	Alt-S	other settings(Settings; undo)	
 other fonts(=Mine; undo)	Click File	other any.menu.file(item 0; undo)	
-other fonts(=Mine; undo)	Click button	other any.question.system-font(yes y.question.system-font; undo)	system font
 other fonts(=Mine; undo)	Click row	other fonts(=Cullet; undo)	
 other fonts(=Mine; undo)	Click tab	other looks(Looks; undo)	
 other fonts(=Mine; undo)	Ctrl-C	other left	exit 130
@@ -6463,13 +6470,12 @@ other fonts(=Mine; undo)	Home	other fonts(=Show:; undo)
 other fonts(=Mine; undo)	PgUp	other fonts(=Terminus; undo)	
 other fonts(=Mine; undo)	Shift-Tab	other help(Help; undo)	
 other fonts(=Mine; undo)	Shrink	other any.too-small(undo)	
-other fonts(=Mine; undo)	Space	other any.question.system-font(yes y.question.system-font; undo)	system font
 other fonts(=Mine; undo)	Tab	other effects(=Show:; undo)	
 other fonts(=Mine; undo)	Up	other fonts(=Terminus; undo)	
 other fonts(=Mine; undo)	q	other left	exit 0
 other fonts(=Mine; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
-other fonts(=Mine; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other fonts(=Mine; undo) +unsaved	3	other looks.look(big; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	6	other help(Help; undo) +unsaved	
@@ -6478,15 +6484,14 @@ other fonts(=Mine; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +un
 other fonts(=Mine; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
-other fonts(=Mine; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other fonts(=Mine; undo) +unsaved	Alt-L	other looks.look(big; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other fonts(=Mine; undo) +unsaved	Click button	other fonts(=Mine; undo) +unsaved	change
 other fonts(=Mine; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Click row	other fonts(=Cullet; undo) +unsaved	
-other fonts(=Mine; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other fonts(=Mine; undo) +unsaved	Click tab	other looks.look(big; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Ctrl-C	other left	exit 130
 other fonts(=Mine; undo) +unsaved	Ctrl-F	other any.search(undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
@@ -6500,7 +6505,6 @@ other fonts(=Mine; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved
 other fonts(=Mine; undo) +unsaved	PgUp	other fonts(=Terminus; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other fonts(=Mine; undo) +unsaved	Space	other fonts(=Mine; undo) +unsaved	change
 other fonts(=Mine; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	Up	other fonts(=Terminus; undo) +unsaved	
 other fonts(=Mine; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -7313,7 +7317,6 @@ other fonts(Mine)	Alt-O	other flow(DISPLAYS)
 other fonts(Mine)	Alt-P	other any.problems	
 other fonts(Mine)	Alt-S	other settings(Settings)	
 other fonts(Mine)	Click File	other any.menu.file(item 0)	
-other fonts(Mine)	Click button	other any.question.system-font(yes y.question.system-font)	system font
 other fonts(Mine)	Click row	other fonts(not)	
 other fonts(Mine)	Click tab	other looks(Looks)	
 other fonts(Mine)	Ctrl-C	other left	exit 130
@@ -7333,7 +7336,6 @@ other fonts(Mine)	PgDn	other fonts(Outline)
 other fonts(Mine)	PgUp	other fonts(Sans)	
 other fonts(Mine)	Shift-Tab	other help(Help)	
 other fonts(Mine)	Shrink	other any.too-small	
-other fonts(Mine)	Space	other any.question.system-font(yes y.question.system-font)	system font
 other fonts(Mine)	Tab	other effects(=Show:)	
 other fonts(Mine)	Up	other fonts(Sans)	
 other fonts(Mine)	q	other left	exit 0
@@ -7353,7 +7355,6 @@ other fonts(Mine) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved
 other fonts(Mine) +unsaved	Alt-P	other any.problems +unsaved	
 other fonts(Mine) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other fonts(Mine) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other fonts(Mine) +unsaved	Click button	other any.question.system-font(yes y.question.system-font) +unsaved	system font
 other fonts(Mine) +unsaved	Click facts	other any.changes +unsaved	
 other fonts(Mine) +unsaved	Click row	other fonts(not) +unsaved	
 other fonts(Mine) +unsaved	Click tab	other looks(Looks) +unsaved	
@@ -7374,7 +7375,6 @@ other fonts(Mine) +unsaved	PgDn	other fonts(Outline) +unsaved
 other fonts(Mine) +unsaved	PgUp	other fonts(Sans) +unsaved	
 other fonts(Mine) +unsaved	Shift-Tab	other help(Help) +unsaved	
 other fonts(Mine) +unsaved	Shrink	other any.too-small +unsaved	
-other fonts(Mine) +unsaved	Space	other any.question.system-font(yes y.question.system-font) +unsaved	system font
 other fonts(Mine) +unsaved	Tab	other effects(=Show:) +unsaved	
 other fonts(Mine) +unsaved	Up	other fonts(Sans) +unsaved	
 other fonts(Mine) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
@@ -7394,7 +7394,6 @@ other fonts(Mine; undo)	Alt-O	other flow(DISPLAYS; undo)
 other fonts(Mine; undo)	Alt-P	other any.problems(undo)	
 other fonts(Mine; undo)	Alt-S	other settings(Settings; undo)	
 other fonts(Mine; undo)	Click File	other any.menu.file(item 0; undo)	
-other fonts(Mine; undo)	Click button	other any.question.system-font(yes y.question.system-font; undo)	system font
 other fonts(Mine; undo)	Click row	other fonts(not; undo)	
 other fonts(Mine; undo)	Click tab	other looks(Looks; undo)	
 other fonts(Mine; undo)	Ctrl-C	other left	exit 130
@@ -7415,10 +7414,51 @@ other fonts(Mine; undo)	PgDn	other fonts(Outline; undo)
 other fonts(Mine; undo)	PgUp	other fonts(Sans; undo)	
 other fonts(Mine; undo)	Shift-Tab	other help(Help; undo)	
 other fonts(Mine; undo)	Shrink	other any.too-small(undo)	
-other fonts(Mine; undo)	Space	other any.question.system-font(yes y.question.system-font; undo)	system font
 other fonts(Mine; undo)	Tab	other effects(=Show:; undo)	
 other fonts(Mine; undo)	Up	other fonts(Sans; undo)	
 other fonts(Mine; undo)	q	other left	exit 0
+other fonts(Mine; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	?	other any.search(undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Click button	other fonts(Mine; undo) +unsaved	change
+other fonts(Mine; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Ctrl-C	other left	exit 130
+other fonts(Mine; undo) +unsaved	Ctrl-F	other any.search(undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other fonts(Mine; undo) +unsaved	Ctrl-Z	other fonts(Mine) +unsaved	change
+other fonts(Mine; undo) +unsaved	Down	other fonts(Outline; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Enter	other fonts.font(undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Esc	other fonts(Sans; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other fonts(Mine; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	F5	other fonts(Mine; undo) +unsaved	fonts
+other fonts(Mine; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Left	other fonts(Sans; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	PgDn	other fonts(Outline; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	PgUp	other fonts(Sans; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Space	other fonts(Mine; undo) +unsaved	change
+other fonts(Mine; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Up	other fonts(Sans; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other fonts(Not)	.	other any.menu.actions(item 0)	
 other fonts(Not)	2	other effects(=Show:)	
 other fonts(Not)	3	other looks(Looks)	
@@ -7763,9 +7803,11 @@ other fonts(Outline; undo) +unsaved	F5	other fonts(Outline; undo) +unsaved	fonts
 other fonts(Outline; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Left	other fonts(=Outline; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	PgDn	other fonts(=Not; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	PgUp	other fonts(Mine; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	Up	other fonts(Mine; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other fonts(Sans)	.	other any.menu.actions(item 0)	
 other fonts(Sans)	2	other effects(=Show:)	
@@ -7783,7 +7825,6 @@ other fonts(Sans)	Alt-O	other flow(DISPLAYS)
 other fonts(Sans)	Alt-P	other any.problems	
 other fonts(Sans)	Alt-S	other settings(Settings)	
 other fonts(Sans)	Click File	other any.menu.file(item 0)	
-other fonts(Sans)	Click button	other any.question.system-font(yes y.question.system-font)	system font
 other fonts(Sans)	Click row	other fonts(not)	
 other fonts(Sans)	Click tab	other looks(Looks)	
 other fonts(Sans)	Ctrl-C	other left	exit 130
@@ -7801,7 +7842,6 @@ other fonts(Sans)	PgUp	other fonts(Outline)
 other fonts(Sans)	Right	other fonts(Mine)	
 other fonts(Sans)	Shift-Tab	other help(Help)	
 other fonts(Sans)	Shrink	other any.too-small	
-other fonts(Sans)	Space	other any.question.system-font(yes y.question.system-font)	system font
 other fonts(Sans)	Tab	other effects(=Show:)	
 other fonts(Sans)	Up	other fonts(Outline)	
 other fonts(Sans)	q	other left	exit 0
@@ -7821,7 +7861,6 @@ other fonts(Sans) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved
 other fonts(Sans) +unsaved	Alt-P	other any.problems +unsaved	
 other fonts(Sans) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other fonts(Sans) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other fonts(Sans) +unsaved	Click button	other any.question.system-font(yes y.question.system-font) +unsaved	system font
 other fonts(Sans) +unsaved	Click facts	other any.changes +unsaved	
 other fonts(Sans) +unsaved	Click row	other fonts(not) +unsaved	
 other fonts(Sans) +unsaved	Click tab	other looks(Looks) +unsaved	
@@ -7840,7 +7879,6 @@ other fonts(Sans) +unsaved	PgUp	other fonts(Outline) +unsaved
 other fonts(Sans) +unsaved	Right	other fonts(Mine) +unsaved	
 other fonts(Sans) +unsaved	Shift-Tab	other help(Help) +unsaved	
 other fonts(Sans) +unsaved	Shrink	other any.too-small +unsaved	
-other fonts(Sans) +unsaved	Space	other any.question.system-font(yes y.question.system-font) +unsaved	system font
 other fonts(Sans) +unsaved	Tab	other effects(=Show:) +unsaved	
 other fonts(Sans) +unsaved	Up	other fonts(Outline) +unsaved	
 other fonts(Sans) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
@@ -7860,7 +7898,6 @@ other fonts(Sans; undo)	Alt-O	other flow(DISPLAYS; undo)
 other fonts(Sans; undo)	Alt-P	other any.problems(undo)	
 other fonts(Sans; undo)	Alt-S	other settings(Settings; undo)	
 other fonts(Sans; undo)	Click File	other any.menu.file(item 0; undo)	
-other fonts(Sans; undo)	Click button	other any.question.system-font(yes y.question.system-font; undo)	system font
 other fonts(Sans; undo)	Click row	other fonts(not; undo)	
 other fonts(Sans; undo)	Click tab	other looks(Looks; undo)	
 other fonts(Sans; undo)	Ctrl-C	other left	exit 130
@@ -7879,10 +7916,49 @@ other fonts(Sans; undo)	PgUp	other fonts(Outline; undo)
 other fonts(Sans; undo)	Right	other fonts(Mine; undo)	
 other fonts(Sans; undo)	Shift-Tab	other help(Help; undo)	
 other fonts(Sans; undo)	Shrink	other any.too-small(undo)	
-other fonts(Sans; undo)	Space	other any.question.system-font(yes y.question.system-font; undo)	system font
 other fonts(Sans; undo)	Tab	other effects(=Show:; undo)	
 other fonts(Sans; undo)	Up	other fonts(Outline; undo)	
 other fonts(Sans; undo)	q	other left	exit 0
+other fonts(Sans; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	?	other any.search(undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Click button	other fonts(Sans; undo) +unsaved	change
+other fonts(Sans; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Ctrl-C	other left	exit 130
+other fonts(Sans; undo) +unsaved	Ctrl-F	other any.search(undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other fonts(Sans; undo) +unsaved	Ctrl-Z	other fonts(Sans) +unsaved	change
+other fonts(Sans; undo) +unsaved	Down	other fonts(Mine; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other fonts(Sans; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	F5	other fonts(Sans; undo) +unsaved	fonts
+other fonts(Sans; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	PgDn	other fonts(Mine; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	PgUp	other fonts(Outline; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Right	other fonts(Mine; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Space	other fonts(Sans; undo) +unsaved	change
+other fonts(Sans; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Up	other fonts(Outline; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other fonts(Terminus; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other fonts(Terminus; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
 other fonts(Terminus; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
@@ -9085,6 +9161,7 @@ other fonts.font(undo)	Esc	other fonts(Mine; undo)
 other fonts.font(undo)	F1	other any.about(undo)	
 other fonts.font(undo)	Shrink	other any.too-small(undo)	
 other fonts.font(undo)	q	other left	exit 0
+other fonts.font(undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other fonts.font(undo) +unsaved	?	other any.find(undo) +unsaved	
 other fonts.font(undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
 other fonts.font(undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
@@ -9095,7 +9172,7 @@ other fonts.font(undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved
 other fonts.font(undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other fonts.font(undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other fonts.font(undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other fonts.font(undo) +unsaved	Click button	other fonts(Terminus; undo) +unsaved	
+other fonts.font(undo) +unsaved	Click button	other fonts(Mine; undo) +unsaved	
 other fonts.font(undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other fonts.font(undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts.font(undo) +unsaved	Ctrl-C	other left	exit 130
@@ -9103,7 +9180,8 @@ other fonts.font(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved
 other fonts.font(undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other fonts.font(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts.font(undo) +unsaved	Ctrl-Z	other fonts.font +unsaved	change
-other fonts.font(undo) +unsaved	Esc	other fonts(Terminus; undo) +unsaved	
+other fonts.font(undo) +unsaved	Enter	other any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+other fonts.font(undo) +unsaved	Esc	other fonts(Mine; undo) +unsaved	
 other fonts.font(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts.font(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other fonts.font(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -9215,87 +9293,6 @@ other help(Help; undo) +unsaved	Shift-Tab	other settings(Settings; undo) +unsave
 other help(Help; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other help(Help; undo) +unsaved	Tab	other fonts(=Show:; undo) +unsaved	
 other help(Help; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other looks	.	other any.menu.actions(item 0)	
-other looks	1	other fonts(=Show:)	
-other looks	2	other effects(=Show:)	
-other looks	4	other flow(DISPLAYS)	
-other looks	5	other settings(Settings)	
-other looks	6	other help(Help)	
-other looks	?	other any.search	
-other looks	Alt-A	other any.menu.actions(item 0)	
-other looks	Alt-E	other effects(=Show:)	
-other looks	Alt-F	other any.menu.file(item 0)	
-other looks	Alt-H	other help(Help)	
-other looks	Alt-N	other fonts(=Show:)	
-other looks	Alt-O	other flow(DISPLAYS)	
-other looks	Alt-P	other any.problems	
-other looks	Alt-S	other settings(Settings)	
-other looks	Click File	other any.menu.file(item 0)	
-other looks	Click button	other looks.font-set	
-other looks	Ctrl-C	other left	exit 130
-other looks	Ctrl-F	other any.search	
-other looks	Ctrl-R	other any.menu.file.history(item 12 › 0)	
-other looks	Ctrl-S	other any.save	prepare
-other looks	Down	other looks(Font)	
-other looks	End	other looks-resources(Pointer)	
-other looks	Enter	other looks.font-set	
-other looks	F1	other any.about	
-other looks	F10	other any.menu.file(item 0)	
-other looks	F2	other looks.font-set-name(^Looks)	
-other looks	Home	other looks(Looks)	
-other looks	PgDn	other looks-resources(Pointer)	
-other looks	PgUp	other looks(Looks)	
-other looks	Shift-Tab	other effects(=Show:)	
-other looks	Shrink	other any.too-small	
-other looks	Tab	other flow(DISPLAYS)	
-other looks	Up	other looks(Font)	
-other looks	c	other looks.font-set-name(^f,)	
-other looks	e	other looks.new-frit(Used)	
-other looks	n	other looks.new-frit(New)	
-other looks	q	other left	exit 0
-other looks	r	other looks(undo) +unsaved	change
-other looks	w	other any.question.confirm(yes window-ops.view.looks)	
-other looks +unsaved	.	other any.menu.actions(item 0) +unsaved	
-other looks +unsaved	1	other fonts(=Show:) +unsaved	
-other looks +unsaved	2	other effects(=Show:) +unsaved	
-other looks +unsaved	4	other flow(DISPLAYS) +unsaved	
-other looks +unsaved	5	other settings(Settings) +unsaved	
-other looks +unsaved	6	other help(Help) +unsaved	
-other looks +unsaved	?	other any.search +unsaved	
-other looks +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
-other looks +unsaved	Alt-E	other effects(=Show:) +unsaved	
-other looks +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
-other looks +unsaved	Alt-H	other help(Help) +unsaved	
-other looks +unsaved	Alt-N	other fonts(=Show:) +unsaved	
-other looks +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
-other looks +unsaved	Alt-P	other any.problems +unsaved	
-other looks +unsaved	Alt-S	other settings(Settings) +unsaved	
-other looks +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other looks +unsaved	Click button	other looks.font-set +unsaved	
-other looks +unsaved	Click facts	other any.changes +unsaved	
-other looks +unsaved	Ctrl-C	other left	exit 130
-other looks +unsaved	Ctrl-F	other any.search +unsaved	
-other looks +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
-other looks +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other looks +unsaved	Down	other looks(Font) +unsaved	
-other looks +unsaved	End	other looks-resources(Pointer) +unsaved	
-other looks +unsaved	Enter	other looks.font-set +unsaved	
-other looks +unsaved	F1	other any.about +unsaved	
-other looks +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other looks +unsaved	F2	other looks.font-set-name(^Looks) +unsaved	
-other looks +unsaved	Home	other looks(Looks) +unsaved	
-other looks +unsaved	PgDn	other looks-resources(Pointer) +unsaved	
-other looks +unsaved	PgUp	other looks(Looks) +unsaved	
-other looks +unsaved	Shift-Tab	other effects(=Show:) +unsaved	
-other looks +unsaved	Shrink	other any.too-small +unsaved	
-other looks +unsaved	Tab	other flow(DISPLAYS) +unsaved	
-other looks +unsaved	Up	other looks(Font) +unsaved	
-other looks +unsaved	c	other looks.font-set-name(^f,) +unsaved	
-other looks +unsaved	e	other looks.new-frit(Used) +unsaved	
-other looks +unsaved	n	other looks.new-frit(New) +unsaved	
-other looks +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
-other looks +unsaved	r	other looks(undo) +unsaved	change
-other looks +unsaved	w	other any.question.confirm(yes window-ops.view.looks) +unsaved	
 other looks(Font)	.	other any.menu.actions(item 0)	
 other looks(Font)	1	other fonts(=Show:)	
 other looks(Font)	2	other effects(=Show:)	
@@ -9313,26 +9310,33 @@ other looks(Font)	Alt-P	other any.problems
 other looks(Font)	Alt-S	other settings(Settings)	
 other looks(Font)	Click File	other any.menu.file(item 0)	
 other looks(Font)	Click button	other looks.font-set	
+other looks(Font)	Click row	other looks(^Font)	
 other looks(Font)	Ctrl-C	other left	exit 130
 other looks(Font)	Ctrl-F	other any.search	
 other looks(Font)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other looks(Font)	Ctrl-S	other any.save	prepare
+other looks(Font)	Down	other looks(^Color)	
 other looks(Font)	End	other looks-resources(Pointer)	
 other looks(Font)	Enter	other looks.font-set	
+other looks(Font)	Esc	other looks(^Color)	
 other looks(Font)	F1	other any.about	
 other looks(Font)	F10	other any.menu.file(item 0)	
-other looks(Font)	F2	other looks.font-set-name(^Looks)	
+other looks(Font)	F2	other looks.font-set-name(^Color)	
 other looks(Font)	Home	other looks(Looks)	
-other looks(Font)	PgDn	other looks-resources(Pointer)	
-other looks(Font)	PgUp	other looks(Looks)	
+other looks(Font)	PgDn	other looks(^Color)	
+other looks(Font)	PgUp	other looks(^Color)	
 other looks(Font)	Shift-Tab	other effects(=Show:)	
 other looks(Font)	Shrink	other any.too-small	
 other looks(Font)	Tab	other flow(DISPLAYS)	
-other looks(Font)	c	other looks.font-set-name(^pec-16,)	
+other looks(Font)	Up	other looks(^Color)	
+other looks(Font)	c	other looks.font-set-name(^Color)	
 other looks(Font)	e	other looks.new-frit(Used)	
 other looks(Font)	n	other looks.new-frit(New)	
+other looks(Font)	o	other looks(^Color)	
+other looks(Font)	p	other looks(^Color)	
 other looks(Font)	q	other left	exit 0
-other looks(Font)	r	other looks(Font; undo) +unsaved	change
+other looks(Font)	r	other looks(^Color; undo) +unsaved	change
+other looks(Font)	u	other looks(^Color)	
 other looks(Font)	w	other any.question.confirm(yes window-ops.view.looks)	
 other looks(Font) +unsaved	.	other any.menu.actions(item 0) +unsaved	
 other looks(Font) +unsaved	1	other fonts(=Show:) +unsaved	
@@ -9352,26 +9356,33 @@ other looks(Font) +unsaved	Alt-S	other settings(Settings) +unsaved
 other looks(Font) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other looks(Font) +unsaved	Click button	other looks.font-set +unsaved	
 other looks(Font) +unsaved	Click facts	other any.changes +unsaved	
+other looks(Font) +unsaved	Click row	other looks(^Font) +unsaved	
 other looks(Font) +unsaved	Ctrl-C	other left	exit 130
 other looks(Font) +unsaved	Ctrl-F	other any.search +unsaved	
 other looks(Font) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
 other looks(Font) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other looks(Font) +unsaved	Down	other looks(^Color) +unsaved	
 other looks(Font) +unsaved	End	other looks-resources(Pointer) +unsaved	
 other looks(Font) +unsaved	Enter	other looks.font-set +unsaved	
+other looks(Font) +unsaved	Esc	other looks(^Color) +unsaved	
 other looks(Font) +unsaved	F1	other any.about +unsaved	
 other looks(Font) +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other looks(Font) +unsaved	F2	other looks.font-set-name(^Looks) +unsaved	
+other looks(Font) +unsaved	F2	other looks.font-set-name(^Color) +unsaved	
 other looks(Font) +unsaved	Home	other looks(Looks) +unsaved	
-other looks(Font) +unsaved	PgDn	other looks-resources(Pointer) +unsaved	
-other looks(Font) +unsaved	PgUp	other looks(Looks) +unsaved	
+other looks(Font) +unsaved	PgDn	other looks(^Color) +unsaved	
+other looks(Font) +unsaved	PgUp	other looks(^Color) +unsaved	
 other looks(Font) +unsaved	Shift-Tab	other effects(=Show:) +unsaved	
 other looks(Font) +unsaved	Shrink	other any.too-small +unsaved	
 other looks(Font) +unsaved	Tab	other flow(DISPLAYS) +unsaved	
-other looks(Font) +unsaved	c	other looks.font-set-name(^pec-16,) +unsaved	
+other looks(Font) +unsaved	Up	other looks(^Color) +unsaved	
+other looks(Font) +unsaved	c	other looks.font-set-name(^Color) +unsaved	
 other looks(Font) +unsaved	e	other looks.new-frit(Used) +unsaved	
 other looks(Font) +unsaved	n	other looks.new-frit(New) +unsaved	
+other looks(Font) +unsaved	o	other looks(^Color) +unsaved	
+other looks(Font) +unsaved	p	other looks(^Color) +unsaved	
 other looks(Font) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
-other looks(Font) +unsaved	r	other looks(Font; undo) +unsaved	change
+other looks(Font) +unsaved	r	other looks(^Color; undo) +unsaved	change
+other looks(Font) +unsaved	u	other looks(^Color) +unsaved	
 other looks(Font) +unsaved	w	other any.question.confirm(yes window-ops.view.looks) +unsaved	
 other looks(Font; undo)	.	other any.menu.actions(item 0; undo)	
 other looks(Font; undo)	1	other fonts(=Show:; undo)	
@@ -9390,27 +9401,34 @@ other looks(Font; undo)	Alt-P	other any.problems(undo)
 other looks(Font; undo)	Alt-S	other settings(Settings; undo)	
 other looks(Font; undo)	Click File	other any.menu.file(item 0; undo)	
 other looks(Font; undo)	Click button	other looks.font-set(undo)	
+other looks(Font; undo)	Click row	other looks(^Font; undo)	
 other looks(Font; undo)	Ctrl-C	other left	exit 130
 other looks(Font; undo)	Ctrl-F	other any.search(undo)	
 other looks(Font; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks(Font; undo)	Ctrl-S	other any.save(undo)	prepare
 other looks(Font; undo)	Ctrl-Z	other looks(Font) +unsaved	change
+other looks(Font; undo)	Down	other looks(^Color; undo)	
 other looks(Font; undo)	End	other looks-resources(Pointer; undo)	
 other looks(Font; undo)	Enter	other looks.font-set(undo)	
+other looks(Font; undo)	Esc	other looks(^Color; undo)	
 other looks(Font; undo)	F1	other any.about(undo)	
 other looks(Font; undo)	F10	other any.menu.file(item 0; undo)	
-other looks(Font; undo)	F2	other looks.font-set-name(^Looks; undo)	
+other looks(Font; undo)	F2	other looks.font-set-name(^Color; undo)	
 other looks(Font; undo)	Home	other looks(Looks; undo)	
-other looks(Font; undo)	PgDn	other looks-resources(Pointer; undo)	
-other looks(Font; undo)	PgUp	other looks(Looks; undo)	
+other looks(Font; undo)	PgDn	other looks(^Color; undo)	
+other looks(Font; undo)	PgUp	other looks(^Color; undo)	
 other looks(Font; undo)	Shift-Tab	other effects(=Show:; undo)	
 other looks(Font; undo)	Shrink	other any.too-small(undo)	
 other looks(Font; undo)	Tab	other flow(DISPLAYS; undo)	
-other looks(Font; undo)	c	other looks.font-set-name(^pec-16,; undo)	
+other looks(Font; undo)	Up	other looks(^Color; undo)	
+other looks(Font; undo)	c	other looks.font-set-name(^Color; undo)	
 other looks(Font; undo)	e	other looks.new-frit(Used; undo)	
 other looks(Font; undo)	n	other looks.new-frit(New; undo)	
+other looks(Font; undo)	o	other looks(^Color; undo)	
+other looks(Font; undo)	p	other looks(^Color; undo)	
 other looks(Font; undo)	q	other left	exit 0
-other looks(Font; undo)	r	other looks(Font; undo) +unsaved	change
+other looks(Font; undo)	r	other looks(^Color; undo) +unsaved	change
+other looks(Font; undo)	u	other looks(^Color; undo)	
 other looks(Font; undo)	w	other any.question.confirm(yes window-ops.view.looks; undo)	
 other looks(Font; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other looks(Font; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
@@ -9430,24 +9448,34 @@ other looks(Font; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved
 other looks(Font; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other looks(Font; undo) +unsaved	Click button	other looks.font-set(undo) +unsaved	
 other looks(Font; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other looks(Font; undo) +unsaved	Click row	other looks(^Font; undo) +unsaved	
 other looks(Font; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks(Font; undo) +unsaved	Ctrl-F	other any.search(undo) +unsaved	
 other looks(Font; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other looks(Font; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other looks(Font; undo) +unsaved	Ctrl-Z	other looks(Font) +unsaved	change
+other looks(Font; undo) +unsaved	Down	other looks(^Color; undo) +unsaved	
 other looks(Font; undo) +unsaved	End	other looks-resources(Pointer; undo) +unsaved	
 other looks(Font; undo) +unsaved	Enter	other looks.font-set(undo) +unsaved	
+other looks(Font; undo) +unsaved	Esc	other looks(^Color; undo) +unsaved	
 other looks(Font; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks(Font; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other looks(Font; undo) +unsaved	F2	other looks.font-set-name(^Color; undo) +unsaved	
 other looks(Font; undo) +unsaved	Home	other looks(Looks; undo) +unsaved	
-other looks(Font; undo) +unsaved	PgDn	other looks-resources(Pointer; undo) +unsaved	
-other looks(Font; undo) +unsaved	PgUp	other looks(Looks; undo) +unsaved	
+other looks(Font; undo) +unsaved	PgDn	other looks(^Color; undo) +unsaved	
+other looks(Font; undo) +unsaved	PgUp	other looks(^Color; undo) +unsaved	
 other looks(Font; undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	
 other looks(Font; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks(Font; undo) +unsaved	Tab	other flow(DISPLAYS; undo) +unsaved	
+other looks(Font; undo) +unsaved	Up	other looks(^Color; undo) +unsaved	
+other looks(Font; undo) +unsaved	c	other looks.font-set-name(^Color; undo) +unsaved	
+other looks(Font; undo) +unsaved	e	other looks.new-frit(Used; undo) +unsaved	
 other looks(Font; undo) +unsaved	n	other looks.new-frit(New; undo) +unsaved	
+other looks(Font; undo) +unsaved	o	other looks(^Color; undo) +unsaved	
+other looks(Font; undo) +unsaved	p	other looks(^Color; undo) +unsaved	
 other looks(Font; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other looks(Font; undo) +unsaved	r	other looks(Font; undo) +unsaved	change
+other looks(Font; undo) +unsaved	r	other looks(^Color; undo) +unsaved	change
+other looks(Font; undo) +unsaved	u	other looks(^Color; undo) +unsaved	
 other looks(Font; undo) +unsaved	w	other any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 other looks(Looks)	.	other any.menu.actions(item 0)	
 other looks(Looks)	1	other fonts(=Show:)	
@@ -9923,86 +9951,6 @@ other looks(^Font; undo) +unsaved	q	other any.question.quit(yes s.question.quit;
 other looks(^Font; undo) +unsaved	r	other any.question.confirm(yes r.view.looks; undo) +unsaved	
 other looks(^Font; undo) +unsaved	u	other any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	
 other looks(^Font; undo) +unsaved	w	other any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
-other looks(undo)	.	other any.menu.actions(item 0; undo)	
-other looks(undo)	1	other fonts(=Show:; undo)	
-other looks(undo)	2	other effects(=Show:; undo)	
-other looks(undo)	4	other flow(DISPLAYS; undo)	
-other looks(undo)	5	other settings(Settings; undo)	
-other looks(undo)	6	other help(Help; undo)	
-other looks(undo)	?	other any.search(undo)	
-other looks(undo)	Alt-A	other any.menu.actions(item 0; undo)	
-other looks(undo)	Alt-E	other effects(=Show:; undo)	
-other looks(undo)	Alt-F	other any.menu.file(item 0; undo)	
-other looks(undo)	Alt-H	other help(Help; undo)	
-other looks(undo)	Alt-N	other fonts(=Show:; undo)	
-other looks(undo)	Alt-O	other flow(DISPLAYS; undo)	
-other looks(undo)	Alt-P	other any.problems(undo)	
-other looks(undo)	Alt-S	other settings(Settings; undo)	
-other looks(undo)	Click File	other any.menu.file(item 0; undo)	
-other looks(undo)	Click button	other looks.font-set(undo)	
-other looks(undo)	Ctrl-C	other left	exit 130
-other looks(undo)	Ctrl-F	other any.search(undo)	
-other looks(undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
-other looks(undo)	Ctrl-S	other any.save(undo)	prepare
-other looks(undo)	Ctrl-Z	other looks +unsaved	change
-other looks(undo)	Down	other looks(Font; undo)	
-other looks(undo)	End	other looks-resources(Pointer; undo)	
-other looks(undo)	Enter	other looks.font-set(undo)	
-other looks(undo)	F1	other any.about(undo)	
-other looks(undo)	F10	other any.menu.file(item 0; undo)	
-other looks(undo)	F2	other looks.font-set-name(^Looks; undo)	
-other looks(undo)	Home	other looks(Looks; undo)	
-other looks(undo)	PgDn	other looks-resources(Pointer; undo)	
-other looks(undo)	PgUp	other looks(Looks; undo)	
-other looks(undo)	Shift-Tab	other effects(=Show:; undo)	
-other looks(undo)	Shrink	other any.too-small(undo)	
-other looks(undo)	Tab	other flow(DISPLAYS; undo)	
-other looks(undo)	Up	other looks(Font; undo)	
-other looks(undo)	c	other looks.font-set-name(^f,; undo)	
-other looks(undo)	e	other looks.new-frit(Used; undo)	
-other looks(undo)	n	other looks.new-frit(New; undo)	
-other looks(undo)	q	other left	exit 0
-other looks(undo)	r	other looks(undo) +unsaved	change
-other looks(undo)	w	other any.question.confirm(yes window-ops.view.looks; undo)	
-other looks(undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
-other looks(undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
-other looks(undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
-other looks(undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
-other looks(undo) +unsaved	5	other settings(Settings; undo) +unsaved	
-other looks(undo) +unsaved	6	other help(Help; undo) +unsaved	
-other looks(undo) +unsaved	?	other any.search(undo) +unsaved	
-other looks(undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
-other looks(undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
-other looks(undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
-other looks(undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
-other looks(undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
-other looks(undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
-other looks(undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
-other looks(undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
-other looks(undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other looks(undo) +unsaved	Click button	other looks.font-set(undo) +unsaved	
-other looks(undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other looks(undo) +unsaved	Ctrl-C	other left	exit 130
-other looks(undo) +unsaved	Ctrl-F	other any.search(undo) +unsaved	
-other looks(undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
-other looks(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
-other looks(undo) +unsaved	Ctrl-Z	other looks +unsaved	change
-other looks(undo) +unsaved	Down	other looks(Font; undo) +unsaved	
-other looks(undo) +unsaved	End	other looks-resources(Pointer; undo) +unsaved	
-other looks(undo) +unsaved	Enter	other looks.font-set(undo) +unsaved	
-other looks(undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks(undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other looks(undo) +unsaved	Home	other looks(Looks; undo) +unsaved	
-other looks(undo) +unsaved	PgDn	other looks-resources(Pointer; undo) +unsaved	
-other looks(undo) +unsaved	PgUp	other looks(Looks; undo) +unsaved	
-other looks(undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	
-other looks(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other looks(undo) +unsaved	Tab	other flow(DISPLAYS; undo) +unsaved	
-other looks(undo) +unsaved	Up	other looks(Font; undo) +unsaved	
-other looks(undo) +unsaved	n	other looks.new-frit(New; undo) +unsaved	
-other looks(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other looks(undo) +unsaved	r	other looks(undo) +unsaved	change
-other looks(undo) +unsaved	w	other any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 other looks-resources(Color)	.	other any.menu.actions(item 0)	
 other looks-resources(Color)	1	other fonts(=Show:)	
 other looks-resources(Color)	2	other effects(=Show:)	
@@ -10325,13 +10273,13 @@ other looks.font-set(undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.font-set(undo)	Alt-P	other any.problems(undo)	
 other looks.font-set(undo)	Alt-S	other settings(Settings; undo)	
 other looks.font-set(undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.font-set(undo)	Click button	other looks(undo)	
+other looks.font-set(undo)	Click button	other looks(^Color; undo)	
 other looks.font-set(undo)	Ctrl-C	other left	exit 130
 other looks.font-set(undo)	Ctrl-F	other any.find(undo)	
 other looks.font-set(undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.font-set(undo)	Ctrl-S	other any.save(undo)	prepare
 other looks.font-set(undo)	Ctrl-Z	other looks.font-set +unsaved	change
-other looks.font-set(undo)	Esc	other looks(undo)	
+other looks.font-set(undo)	Esc	other looks(^Color; undo)	
 other looks.font-set(undo)	F1	other any.about(undo)	
 other looks.font-set(undo)	Shrink	other any.too-small(undo)	
 other looks.font-set(undo)	f	other looks.new-frit(Used; undo)	
@@ -10357,27 +10305,6 @@ other looks.font-set(undo) +unsaved	Esc	other looks(^Color; undo) +unsaved
 other looks.font-set(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.font-set(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.font-set(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other looks.font-set-name(=Name)	Click button	other looks	
-other looks.font-set-name(=Name)	Ctrl-C	other left	exit 130
-other looks.font-set-name(=Name)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
-other looks.font-set-name(=Name)	Ctrl-S	other any.save	prepare
-other looks.font-set-name(=Name)	Enter	other looks(undo) +unsaved	change
-other looks.font-set-name(=Name)	Esc	other looks	
-other looks.font-set-name(=Name)	Shrink	other any.too-small	
-other looks.font-set-name(=Name) +unsaved	Click button	other looks +unsaved	
-other looks.font-set-name(=Name) +unsaved	Ctrl-C	other left	exit 130
-other looks.font-set-name(=Name) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
-other looks.font-set-name(=Name) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other looks.font-set-name(=Name) +unsaved	Enter	other looks(undo) +unsaved	change
-other looks.font-set-name(=Name) +unsaved	Esc	other looks +unsaved	
-other looks.font-set-name(=Name) +unsaved	Shrink	other any.too-small +unsaved	
-other looks.font-set-name(=Name; undo)	Click button	other looks(undo)	
-other looks.font-set-name(=Name; undo)	Ctrl-C	other left	exit 130
-other looks.font-set-name(=Name; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
-other looks.font-set-name(=Name; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.font-set-name(=Name; undo)	Enter	other looks(undo) +unsaved	change
-other looks.font-set-name(=Name; undo)	Esc	other looks(undo)	
-other looks.font-set-name(=Name; undo)	Shrink	other any.too-small(undo)	
 other looks.font-set-name(Looks)	Click button	other looks(Looks)	
 other looks.font-set-name(Looks)	Ctrl-C	other left	exit 130
 other looks.font-set-name(Looks)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
@@ -10427,6 +10354,13 @@ other looks.font-set-name(^Color; undo)	Ctrl-S	other any.save(undo)	prepare
 other looks.font-set-name(^Color; undo)	Enter	other looks(^Color; undo) +unsaved	change
 other looks.font-set-name(^Color; undo)	Esc	other looks(^Color; undo)	
 other looks.font-set-name(^Color; undo)	Shrink	other any.too-small(undo)	
+other looks.font-set-name(^Color; undo) +unsaved	Click button	other looks(^Color; undo) +unsaved	
+other looks.font-set-name(^Color; undo) +unsaved	Ctrl-C	other left	exit 130
+other looks.font-set-name(^Color; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other looks.font-set-name(^Color; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other looks.font-set-name(^Color; undo) +unsaved	Enter	other looks(^Color; undo) +unsaved	change
+other looks.font-set-name(^Color; undo) +unsaved	Esc	other looks(^Color; undo) +unsaved	
+other looks.font-set-name(^Color; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.font-set-name(^Font; undo) +unsaved	Click button	other any.filter(undo) +unsaved	
 other looks.font-set-name(^Font; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks.font-set-name(^Font; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
@@ -10434,693 +10368,6 @@ other looks.font-set-name(^Font; undo) +unsaved	Ctrl-S	other any.save(undo) +uns
 other looks.font-set-name(^Font; undo) +unsaved	Enter	other looks.look(big-copy; undo) +unsaved	change
 other looks.font-set-name(^Font; undo) +unsaved	Esc	other any.filter(undo) +unsaved	
 other looks.font-set-name(^Font; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other looks.font-set-name(^Looks)	#	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	.	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	1	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	2	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	3	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	4	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	5	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	6	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	?	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	A	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-A	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-E	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-F	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-H	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-L	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-N	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-O	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-P	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Alt-S	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Backspace	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Click File	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Click button	other looks	
-other looks.font-set-name(^Looks)	Click outside	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Click row	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Click tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Ctrl-C	other left	exit 130
-other looks.font-set-name(^Looks)	Ctrl-D	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Ctrl-F	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
-other looks.font-set-name(^Looks)	Ctrl-S	other any.save	prepare
-other looks.font-set-name(^Looks)	Ctrl-U	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Ctrl-Y	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Ctrl-Z	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Delete	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Down	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	End	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Enter	other looks	
-other looks.font-set-name(^Looks)	Esc	other looks	
-other looks.font-set-name(^Looks)	F1	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	F10	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	F2	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	F5	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	G	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Home	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Left	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	PgDn	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	PgUp	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Right	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Shift-Tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Shrink	other any.too-small	
-other looks.font-set-name(^Looks)	Space	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	Up	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	a	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	c	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	d	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	e	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	f	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	g	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	h	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	i	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	j	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	k	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	m	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	n	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	o	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	p	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	q	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	r	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	s	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	t	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	u	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	v	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	w	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	y	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks)	z	other looks.font-set-name(=Name)	
-other looks.font-set-name(^Looks) +unsaved	#	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	.	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	1	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	2	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	3	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	4	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	5	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	6	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	?	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	A	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-A	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-E	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-F	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-H	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-L	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-N	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-O	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-P	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Alt-S	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Backspace	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Click File	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Click button	other looks +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Click facts	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Click outside	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Click row	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Click tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Ctrl-C	other left	exit 130
-other looks.font-set-name(^Looks) +unsaved	Ctrl-D	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Ctrl-F	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other looks.font-set-name(^Looks) +unsaved	Ctrl-U	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Ctrl-Y	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Ctrl-Z	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Delete	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Down	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	End	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Enter	other looks +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Esc	other looks +unsaved	
-other looks.font-set-name(^Looks) +unsaved	F1	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	F10	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	F2	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	F5	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	G	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Home	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Left	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	PgDn	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	PgUp	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Right	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Shift-Tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Shrink	other any.too-small +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Space	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	Up	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	a	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	c	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	d	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	e	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	f	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	g	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	h	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	i	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	j	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	k	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	m	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	n	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	o	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	p	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	q	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	r	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	s	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	t	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	u	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	v	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	w	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	y	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks) +unsaved	z	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^Looks; undo)	#	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	.	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	1	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	2	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	3	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	4	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	5	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	6	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	?	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	A	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-A	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-E	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-F	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-H	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-L	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-N	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-O	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-P	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Alt-S	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Backspace	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Click File	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Click button	other looks(undo)	
-other looks.font-set-name(^Looks; undo)	Click outside	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Click row	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Click tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Ctrl-C	other left	exit 130
-other looks.font-set-name(^Looks; undo)	Ctrl-D	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Ctrl-F	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
-other looks.font-set-name(^Looks; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.font-set-name(^Looks; undo)	Ctrl-U	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Ctrl-Y	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Ctrl-Z	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Delete	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Down	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	End	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Enter	other looks(undo)	
-other looks.font-set-name(^Looks; undo)	Esc	other looks(undo)	
-other looks.font-set-name(^Looks; undo)	F1	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	F10	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	F2	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	F5	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	G	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Home	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Left	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	PgDn	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	PgUp	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Right	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Shift-Tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Shrink	other any.too-small(undo)	
-other looks.font-set-name(^Looks; undo)	Space	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	Up	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	a	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	c	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	d	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	e	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	f	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	g	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	h	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	i	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	j	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	k	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	m	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	n	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	o	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	p	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	q	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	r	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	s	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	t	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	u	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	v	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	w	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	y	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^Looks; undo)	z	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,)	#	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	.	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	1	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	2	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	3	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	4	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	5	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	6	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	?	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	A	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-A	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-E	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-F	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-H	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-L	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-N	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-O	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-P	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Alt-S	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Backspace	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Click File	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Click button	other looks	
-other looks.font-set-name(^f,)	Click outside	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Click row	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Click tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Ctrl-C	other left	exit 130
-other looks.font-set-name(^f,)	Ctrl-D	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Ctrl-F	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
-other looks.font-set-name(^f,)	Ctrl-S	other any.save	prepare
-other looks.font-set-name(^f,)	Ctrl-U	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Ctrl-Y	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Ctrl-Z	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Delete	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Down	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	End	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Enter	other looks(undo) +unsaved	change
-other looks.font-set-name(^f,)	Esc	other looks	
-other looks.font-set-name(^f,)	F1	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	F10	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	F2	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	F5	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	G	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Home	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Left	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	PgDn	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	PgUp	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Right	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Shift-Tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Shrink	other any.too-small	
-other looks.font-set-name(^f,)	Space	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	Up	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	a	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	c	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	d	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	e	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	f	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	g	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	h	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	i	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	j	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	k	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	m	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	n	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	o	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	p	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	q	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	r	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	s	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	t	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	u	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	v	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	w	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	y	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,)	z	other looks.font-set-name(=Name)	
-other looks.font-set-name(^f,) +unsaved	#	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	.	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	1	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	2	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	3	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	4	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	5	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	6	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	?	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	A	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-A	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-E	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-F	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-H	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-L	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-N	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-O	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-P	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Alt-S	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Backspace	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Click File	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Click button	other looks +unsaved	
-other looks.font-set-name(^f,) +unsaved	Click facts	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Click outside	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Click row	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Click tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Ctrl-C	other left	exit 130
-other looks.font-set-name(^f,) +unsaved	Ctrl-D	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Ctrl-F	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other looks.font-set-name(^f,) +unsaved	Ctrl-U	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Ctrl-Y	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Ctrl-Z	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Delete	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Down	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	End	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Enter	other looks(undo) +unsaved	change
-other looks.font-set-name(^f,) +unsaved	Esc	other looks +unsaved	
-other looks.font-set-name(^f,) +unsaved	F1	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	F10	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	F2	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	F5	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	G	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Home	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Left	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	PgDn	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	PgUp	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Right	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Shift-Tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Shrink	other any.too-small +unsaved	
-other looks.font-set-name(^f,) +unsaved	Space	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	Up	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	a	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	c	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	d	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	e	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	f	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	g	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	h	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	i	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	j	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	k	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	m	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	n	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	o	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	p	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	q	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	r	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	s	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	t	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	u	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	v	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	w	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	y	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,) +unsaved	z	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^f,; undo)	#	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	.	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	1	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	2	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	3	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	4	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	5	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	6	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	?	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	A	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-A	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-E	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-F	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-H	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-L	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-N	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-O	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-P	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Alt-S	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Backspace	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Click File	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Click button	other looks(undo)	
-other looks.font-set-name(^f,; undo)	Click outside	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Click row	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Click tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Ctrl-C	other left	exit 130
-other looks.font-set-name(^f,; undo)	Ctrl-D	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Ctrl-F	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
-other looks.font-set-name(^f,; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.font-set-name(^f,; undo)	Ctrl-U	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Ctrl-Y	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Ctrl-Z	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Delete	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Down	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	End	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Enter	other looks(undo) +unsaved	change
-other looks.font-set-name(^f,; undo)	Esc	other looks(undo)	
-other looks.font-set-name(^f,; undo)	F1	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	F10	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	F2	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	F5	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	G	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Home	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Left	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	PgDn	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	PgUp	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Right	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Shift-Tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Shrink	other any.too-small(undo)	
-other looks.font-set-name(^f,; undo)	Space	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	Up	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	a	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	c	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	d	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	e	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	f	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	g	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	h	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	i	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	j	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	k	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	m	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	n	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	o	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	p	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	q	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	r	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	s	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	t	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	u	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	v	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	w	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	y	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^f,; undo)	z	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,)	#	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	.	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	1	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	2	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	3	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	4	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	5	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	6	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	?	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	A	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-A	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-E	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-F	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-H	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-L	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-N	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-O	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-P	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Alt-S	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Backspace	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Click File	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Click button	other looks(Font)	
-other looks.font-set-name(^pec-16,)	Click outside	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Click row	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Click tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Ctrl-C	other left	exit 130
-other looks.font-set-name(^pec-16,)	Ctrl-D	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Ctrl-F	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
-other looks.font-set-name(^pec-16,)	Ctrl-S	other any.save	prepare
-other looks.font-set-name(^pec-16,)	Ctrl-U	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Ctrl-Y	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Ctrl-Z	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Delete	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Down	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	End	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Enter	other looks(Font; undo) +unsaved	change
-other looks.font-set-name(^pec-16,)	Esc	other looks(Font)	
-other looks.font-set-name(^pec-16,)	F1	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	F10	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	F2	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	F5	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	G	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Home	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Left	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	PgDn	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	PgUp	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Right	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Shift-Tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Shrink	other any.too-small	
-other looks.font-set-name(^pec-16,)	Space	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Tab	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	Up	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	a	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	c	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	d	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	e	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	f	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	g	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	h	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	i	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	j	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	k	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	m	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	n	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	o	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	p	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	q	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	r	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	s	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	t	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	u	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	v	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	w	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	y	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,)	z	other looks.font-set-name(=Name)	
-other looks.font-set-name(^pec-16,) +unsaved	#	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	.	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	1	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	2	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	3	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	4	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	5	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	6	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	?	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	A	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-A	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-E	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-F	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-H	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-L	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-N	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-O	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-P	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Alt-S	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Backspace	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Click File	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Click button	other looks(Font) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Click facts	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Click outside	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Click row	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Click tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-C	other left	exit 130
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-D	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-F	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-U	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-Y	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Ctrl-Z	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Delete	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Down	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	End	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Enter	other looks(Font; undo) +unsaved	change
-other looks.font-set-name(^pec-16,) +unsaved	Esc	other looks(Font) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	F1	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	F10	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	F2	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	F5	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	G	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Home	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Left	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	PgDn	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	PgUp	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Right	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Shift-Tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Shrink	other any.too-small +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Space	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Tab	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	Up	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	a	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	c	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	d	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	e	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	f	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	g	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	h	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	i	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	j	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	k	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	m	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	n	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	o	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	p	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	q	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	r	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	s	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	t	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	u	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	v	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	w	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	y	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,) +unsaved	z	other looks.font-set-name(=Name) +unsaved	
-other looks.font-set-name(^pec-16,; undo)	#	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	.	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	1	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	2	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	3	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	4	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	5	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	6	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	?	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	A	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-A	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-E	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-F	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-H	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-L	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-N	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-O	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-P	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Alt-S	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Backspace	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Click File	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Click button	other looks(Font; undo)	
-other looks.font-set-name(^pec-16,; undo)	Click outside	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Click row	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Click tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Ctrl-C	other left	exit 130
-other looks.font-set-name(^pec-16,; undo)	Ctrl-D	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Ctrl-F	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
-other looks.font-set-name(^pec-16,; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.font-set-name(^pec-16,; undo)	Ctrl-U	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Ctrl-Y	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Ctrl-Z	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Delete	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Down	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	End	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Enter	other looks(Font; undo) +unsaved	change
-other looks.font-set-name(^pec-16,; undo)	Esc	other looks(Font; undo)	
-other looks.font-set-name(^pec-16,; undo)	F1	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	F10	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	F2	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	F5	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	G	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Home	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Left	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	PgDn	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	PgUp	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Right	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Shift-Tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Shrink	other any.too-small(undo)	
-other looks.font-set-name(^pec-16,; undo)	Space	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Tab	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	Up	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	a	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	c	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	d	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	e	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	f	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	g	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	h	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	i	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	j	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	k	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	m	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	n	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	o	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	p	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	q	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	r	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	s	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	t	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	u	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	v	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	w	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	y	other looks.font-set-name(=Name; undo)	
-other looks.font-set-name(^pec-16,; undo)	z	other looks.font-set-name(=Name; undo)	
 other looks.look +unsaved	.	other any.menu.actions(item 0) +unsaved	
 other looks.look +unsaved	?	other any.find +unsaved	
 other looks.look +unsaved	A	other looks(Looks) +unsaved	
@@ -13634,7 +12881,7 @@ other looks.new-frit(New; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.new-frit(New; undo)	Alt-P	other any.problems(undo)	
 other looks.new-frit(New; undo)	Alt-S	other settings(Settings; undo)	
 other looks.new-frit(New; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.new-frit(New; undo)	Click button	other looks(undo)	
+other looks.new-frit(New; undo)	Click button	other looks(^Color; undo)	
 other looks.new-frit(New; undo)	Click row	other looks.new-frit.list(=Other…; undo)	
 other looks.new-frit(New; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit(New; undo)	Ctrl-F	other any.find(undo)	
@@ -13642,7 +12889,7 @@ other looks.new-frit(New; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0
 other looks.new-frit(New; undo)	Ctrl-S	other any.save(undo)	prepare
 other looks.new-frit(New; undo)	Ctrl-Z	other looks.new-frit(New) +unsaved	change
 other looks.new-frit(New; undo)	Enter	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit(New; undo)	Esc	other looks(undo)	
+other looks.new-frit(New; undo)	Esc	other looks(^Color; undo)	
 other looks.new-frit(New; undo)	F1	other any.about(undo)	
 other looks.new-frit(New; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit(New; undo)	q	other left	exit 0
@@ -13681,14 +12928,14 @@ other looks.new-frit(Used)	Alt-O	other flow(DISPLAYS)
 other looks.new-frit(Used)	Alt-P	other any.problems	
 other looks.new-frit(Used)	Alt-S	other settings(Settings)	
 other looks.new-frit(Used)	Click File	other any.menu.file(item 0)	
-other looks.new-frit(Used)	Click button	other looks	
+other looks.new-frit(Used)	Click button	other looks(Font)	
 other looks.new-frit(Used)	Click row	other looks.new-frit.list(=Other…)	
 other looks.new-frit(Used)	Ctrl-C	other left	exit 130
 other looks.new-frit(Used)	Ctrl-F	other any.find	
 other looks.new-frit(Used)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other looks.new-frit(Used)	Ctrl-S	other any.save	prepare
 other looks.new-frit(Used)	Enter	other looks.new-frit.list(=Other…)	
-other looks.new-frit(Used)	Esc	other looks	
+other looks.new-frit(Used)	Esc	other looks(Font)	
 other looks.new-frit(Used)	F1	other any.about	
 other looks.new-frit(Used)	Shrink	other any.too-small	
 other looks.new-frit(Used)	q	other left	exit 0
@@ -13703,7 +12950,7 @@ other looks.new-frit(Used) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved
 other looks.new-frit(Used) +unsaved	Alt-P	other any.problems +unsaved	
 other looks.new-frit(Used) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other looks.new-frit(Used) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other looks.new-frit(Used) +unsaved	Click button	other looks +unsaved	
+other looks.new-frit(Used) +unsaved	Click button	other looks(Font) +unsaved	
 other looks.new-frit(Used) +unsaved	Click facts	other any.changes +unsaved	
 other looks.new-frit(Used) +unsaved	Click row	other looks.new-frit.list(=Other…) +unsaved	
 other looks.new-frit(Used) +unsaved	Ctrl-C	other left	exit 130
@@ -13711,7 +12958,7 @@ other looks.new-frit(Used) +unsaved	Ctrl-F	other any.find +unsaved
 other looks.new-frit(Used) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
 other looks.new-frit(Used) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other looks.new-frit(Used) +unsaved	Enter	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit(Used) +unsaved	Esc	other looks +unsaved	
+other looks.new-frit(Used) +unsaved	Esc	other looks(Font) +unsaved	
 other looks.new-frit(Used) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit(Used) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit(Used) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
@@ -13726,7 +12973,7 @@ other looks.new-frit(Used; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.new-frit(Used; undo)	Alt-P	other any.problems(undo)	
 other looks.new-frit(Used; undo)	Alt-S	other settings(Settings; undo)	
 other looks.new-frit(Used; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.new-frit(Used; undo)	Click button	other looks(undo)	
+other looks.new-frit(Used; undo)	Click button	other looks(Font; undo)	
 other looks.new-frit(Used; undo)	Click row	other looks.new-frit.list(=Other…; undo)	
 other looks.new-frit(Used; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit(Used; undo)	Ctrl-F	other any.find(undo)	
@@ -13734,7 +12981,7 @@ other looks.new-frit(Used; undo)	Ctrl-R	other any.menu.file.history(item 12 › 
 other looks.new-frit(Used; undo)	Ctrl-S	other any.save(undo)	prepare
 other looks.new-frit(Used; undo)	Ctrl-Z	other looks.new-frit(Used) +unsaved	change
 other looks.new-frit(Used; undo)	Enter	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit(Used; undo)	Esc	other looks(undo)	
+other looks.new-frit(Used; undo)	Esc	other looks(Font; undo)	
 other looks.new-frit(Used; undo)	F1	other any.about(undo)	
 other looks.new-frit(Used; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit(Used; undo)	q	other left	exit 0
@@ -13749,7 +12996,7 @@ other looks.new-frit(Used; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsa
 other looks.new-frit(Used; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other looks.new-frit(Used; undo) +unsaved	Click button	other looks(undo) +unsaved	
+other looks.new-frit(Used; undo) +unsaved	Click button	other looks(Font; undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	Click row	other looks.new-frit.list(=Other…; undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	Ctrl-C	other left	exit 130
@@ -13758,7 +13005,7 @@ other looks.new-frit(Used; undo) +unsaved	Ctrl-R	other any.menu.file.history(ite
 other looks.new-frit(Used; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other looks.new-frit(Used; undo) +unsaved	Ctrl-Z	other looks.new-frit(Used) +unsaved	change
 other looks.new-frit(Used; undo) +unsaved	Enter	other looks.new-frit.list(=Other…; undo) +unsaved	
-other looks.new-frit(Used; undo) +unsaved	Esc	other looks(undo) +unsaved	
+other looks.new-frit(Used; undo) +unsaved	Esc	other looks(Font; undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit(Used; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -13784,7 +13031,7 @@ other looks.new-frit.list(=Cullet)	Esc	other looks.new-frit(Used)
 other looks.new-frit.list(=Cullet)	F1	other any.about	
 other looks.new-frit.list(=Cullet)	Home	other looks.new-frit.list(=Other…)	
 other looks.new-frit.list(=Cullet)	PgDn	other looks.new-frit.list(=vtium-builtin)	
-other looks.new-frit.list(=Cullet)	PgUp	other looks.new-frit.list(=Other…)	
+other looks.new-frit.list(=Cullet)	PgUp	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=Cullet)	Shrink	other any.too-small	
 other looks.new-frit.list(=Cullet)	Up	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=Cullet)	q	other left	exit 0
@@ -13811,7 +13058,7 @@ other looks.new-frit.list(=Cullet) +unsaved	Esc	other looks.new-frit(Used) +unsa
 other looks.new-frit.list(=Cullet) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	Home	other looks.new-frit.list(=Other…) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	PgDn	other looks.new-frit.list(=vtium-builtin) +unsaved	
-other looks.new-frit.list(=Cullet) +unsaved	PgUp	other looks.new-frit.list(=Other…) +unsaved	
+other looks.new-frit.list(=Cullet) +unsaved	PgUp	other looks.new-frit.list(=DejaVu) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	Up	other looks.new-frit.list(=DejaVu) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
@@ -13839,7 +13086,7 @@ other looks.new-frit.list(=Cullet; undo)	Esc	other looks.new-frit(Used; undo)
 other looks.new-frit.list(=Cullet; undo)	F1	other any.about(undo)	
 other looks.new-frit.list(=Cullet; undo)	Home	other looks.new-frit.list(=Other…; undo)	
 other looks.new-frit.list(=Cullet; undo)	PgDn	other looks.new-frit.list(=vtium-builtin; undo)	
-other looks.new-frit.list(=Cullet; undo)	PgUp	other looks.new-frit.list(=Other…; undo)	
+other looks.new-frit.list(=Cullet; undo)	PgUp	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=Cullet; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=Cullet; undo)	Up	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=Cullet; undo)	q	other left	exit 0
@@ -13868,7 +13115,7 @@ other looks.new-frit.list(=Cullet; undo) +unsaved	Esc	other looks.new-frit(Used;
 other looks.new-frit.list(=Cullet; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Home	other looks.new-frit.list(=Other…; undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	PgDn	other looks.new-frit.list(=vtium-builtin; undo) +unsaved	
-other looks.new-frit.list(=Cullet; undo) +unsaved	PgUp	other looks.new-frit.list(=Other…; undo) +unsaved	
+other looks.new-frit.list(=Cullet; undo) +unsaved	PgUp	other looks.new-frit.list(=DejaVu; undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Up	other looks.new-frit.list(=DejaVu; undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -13893,7 +13140,7 @@ other looks.new-frit.list(=DejaVu)	Enter	other looks.new-frit(Used)
 other looks.new-frit.list(=DejaVu)	Esc	other looks.new-frit(Used)	
 other looks.new-frit.list(=DejaVu)	F1	other any.about	
 other looks.new-frit.list(=DejaVu)	Home	other looks.new-frit.list(=Other…)	
-other looks.new-frit.list(=DejaVu)	PgDn	other looks.new-frit.list(=vtium-builtin)	
+other looks.new-frit.list(=DejaVu)	PgDn	other looks.new-frit.list(=Cullet)	
 other looks.new-frit.list(=DejaVu)	PgUp	other looks.new-frit.list(=Other…)	
 other looks.new-frit.list(=DejaVu)	Shrink	other any.too-small	
 other looks.new-frit.list(=DejaVu)	Up	other looks.new-frit.list(=Other…)	
@@ -13920,7 +13167,7 @@ other looks.new-frit.list(=DejaVu) +unsaved	Enter	other looks.new-frit(Used) +un
 other looks.new-frit.list(=DejaVu) +unsaved	Esc	other looks.new-frit(Used) +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	Home	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=DejaVu) +unsaved	PgDn	other looks.new-frit.list(=vtium-builtin) +unsaved	
+other looks.new-frit.list(=DejaVu) +unsaved	PgDn	other looks.new-frit.list(=Cullet) +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	PgUp	other looks.new-frit.list(=Other…) +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	Up	other looks.new-frit.list(=Other…) +unsaved	
@@ -13948,7 +13195,7 @@ other looks.new-frit.list(=DejaVu; undo)	Enter	other looks.new-frit(Used; undo)
 other looks.new-frit.list(=DejaVu; undo)	Esc	other looks.new-frit(Used; undo)	
 other looks.new-frit.list(=DejaVu; undo)	F1	other any.about(undo)	
 other looks.new-frit.list(=DejaVu; undo)	Home	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit.list(=DejaVu; undo)	PgDn	other looks.new-frit.list(=vtium-builtin; undo)	
+other looks.new-frit.list(=DejaVu; undo)	PgDn	other looks.new-frit.list(=Cullet; undo)	
 other looks.new-frit.list(=DejaVu; undo)	PgUp	other looks.new-frit.list(=Other…; undo)	
 other looks.new-frit.list(=DejaVu; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=DejaVu; undo)	Up	other looks.new-frit.list(=Other…; undo)	
@@ -13977,7 +13224,7 @@ other looks.new-frit.list(=DejaVu; undo) +unsaved	Enter	other looks.new-frit(Use
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Esc	other looks.new-frit(Used; undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Home	other looks.new-frit.list(=Other…; undo) +unsaved	
-other looks.new-frit.list(=DejaVu; undo) +unsaved	PgDn	other looks.new-frit.list(=vtium-builtin; undo) +unsaved	
+other looks.new-frit.list(=DejaVu; undo) +unsaved	PgDn	other looks.new-frit.list(=Cullet; undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	PgUp	other looks.new-frit.list(=Other…; undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Up	other looks.new-frit.list(=Other…; undo) +unsaved	
@@ -14002,7 +13249,7 @@ other looks.new-frit.list(=Other…)	End	other looks.new-frit.list(=vtium-builti
 other looks.new-frit.list(=Other…)	Enter	other looks.new-frit.typing(Used)	
 other looks.new-frit.list(=Other…)	Esc	other looks.new-frit(Used)	
 other looks.new-frit.list(=Other…)	F1	other any.about	
-other looks.new-frit.list(=Other…)	PgDn	other looks.new-frit.list(=vtium-builtin)	
+other looks.new-frit.list(=Other…)	PgDn	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=Other…)	Shrink	other any.too-small	
 other looks.new-frit.list(=Other…)	q	other left	exit 0
 other looks.new-frit.list(=Other…) +unsaved	?	other any.search.list +unsaved	
@@ -14026,7 +13273,7 @@ other looks.new-frit.list(=Other…) +unsaved	End	other looks.new-frit.list(=vti
 other looks.new-frit.list(=Other…) +unsaved	Enter	other looks.new-frit.typing(Used) +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	Esc	other looks.new-frit(Used) +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	F1	other any.about +unsaved	
-other looks.new-frit.list(=Other…) +unsaved	PgDn	other looks.new-frit.list(=vtium-builtin) +unsaved	
+other looks.new-frit.list(=Other…) +unsaved	PgDn	other looks.new-frit.list(=DejaVu) +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.new-frit.list(=Other…; undo)	.	other any.menu.actions(item 0; undo)	
@@ -14051,7 +13298,7 @@ other looks.new-frit.list(=Other…; undo)	End	other looks.new-frit.list(=vtium-
 other looks.new-frit.list(=Other…; undo)	Enter	other looks.new-frit.typing(Used; undo)	
 other looks.new-frit.list(=Other…; undo)	Esc	other looks.new-frit(Used; undo)	
 other looks.new-frit.list(=Other…; undo)	F1	other any.about(undo)	
-other looks.new-frit.list(=Other…; undo)	PgDn	other looks.new-frit.list(=vtium-builtin; undo)	
+other looks.new-frit.list(=Other…; undo)	PgDn	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=Other…; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=Other…; undo)	q	other left	exit 0
 other looks.new-frit.list(=Other…; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
@@ -14077,7 +13324,7 @@ other looks.new-frit.list(=Other…; undo) +unsaved	End	other looks.new-frit.lis
 other looks.new-frit.list(=Other…; undo) +unsaved	Enter	other looks.new-frit.typing(Used; undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	Esc	other looks.new-frit(Used; undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.new-frit.list(=Other…; undo) +unsaved	PgDn	other looks.new-frit.list(=vtium-builtin; undo) +unsaved	
+other looks.new-frit.list(=Other…; undo) +unsaved	PgDn	other looks.new-frit.list(=DejaVu; undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks.new-frit.list(=vtium-builtin)	?	other any.search.list	
@@ -14099,7 +13346,7 @@ other looks.new-frit.list(=vtium-builtin)	Enter	other looks.new-frit(Used)
 other looks.new-frit.list(=vtium-builtin)	Esc	other looks.new-frit(Used)	
 other looks.new-frit.list(=vtium-builtin)	F1	other any.about	
 other looks.new-frit.list(=vtium-builtin)	Home	other looks.new-frit.list(=Other…)	
-other looks.new-frit.list(=vtium-builtin)	PgUp	other looks.new-frit.list(=Other…)	
+other looks.new-frit.list(=vtium-builtin)	PgUp	other looks.new-frit.list(=Cullet)	
 other looks.new-frit.list(=vtium-builtin)	Shrink	other any.too-small	
 other looks.new-frit.list(=vtium-builtin)	Up	other looks.new-frit.list(=Cullet)	
 other looks.new-frit.list(=vtium-builtin)	q	other left	exit 0
@@ -14123,7 +13370,7 @@ other looks.new-frit.list(=vtium-builtin) +unsaved	Enter	other looks.new-frit(Us
 other looks.new-frit.list(=vtium-builtin) +unsaved	Esc	other looks.new-frit(Used) +unsaved	
 other looks.new-frit.list(=vtium-builtin) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit.list(=vtium-builtin) +unsaved	Home	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=vtium-builtin) +unsaved	PgUp	other looks.new-frit.list(=Other…) +unsaved	
+other looks.new-frit.list(=vtium-builtin) +unsaved	PgUp	other looks.new-frit.list(=Cullet) +unsaved	
 other looks.new-frit.list(=vtium-builtin) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=vtium-builtin) +unsaved	Up	other looks.new-frit.list(=Cullet) +unsaved	
 other looks.new-frit.list(=vtium-builtin) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
@@ -14148,7 +13395,7 @@ other looks.new-frit.list(=vtium-builtin; undo)	Enter	other looks.new-frit(Used;
 other looks.new-frit.list(=vtium-builtin; undo)	Esc	other looks.new-frit(Used; undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	F1	other any.about(undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	Home	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit.list(=vtium-builtin; undo)	PgUp	other looks.new-frit.list(=Other…; undo)	
+other looks.new-frit.list(=vtium-builtin; undo)	PgUp	other looks.new-frit.list(=Cullet; undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	Up	other looks.new-frit.list(=Cullet; undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	q	other left	exit 0
@@ -14174,7 +13421,7 @@ other looks.new-frit.list(=vtium-builtin; undo) +unsaved	Enter	other looks.new-f
 other looks.new-frit.list(=vtium-builtin; undo) +unsaved	Esc	other looks.new-frit(Used; undo) +unsaved	
 other looks.new-frit.list(=vtium-builtin; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit.list(=vtium-builtin; undo) +unsaved	Home	other looks.new-frit.list(=Other…; undo) +unsaved	
-other looks.new-frit.list(=vtium-builtin; undo) +unsaved	PgUp	other looks.new-frit.list(=Other…; undo) +unsaved	
+other looks.new-frit.list(=vtium-builtin; undo) +unsaved	PgUp	other looks.new-frit.list(=Cullet; undo) +unsaved	
 other looks.new-frit.list(=vtium-builtin; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=vtium-builtin; undo) +unsaved	Up	other looks.new-frit.list(=Cullet; undo) +unsaved	
 other looks.new-frit.list(=vtium-builtin; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
