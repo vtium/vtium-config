@@ -189,7 +189,7 @@ fn a_line_with_few_choices_searches_on_its_key_with_nothing_in_its_foot() {
     assert!(b.filter().is_some_and(|s| s.typing()));
     // a list box on a node that names no search field offers none
     let choices = many();
-    let mut b = ListBox::open("fonts.filter", &choices);
+    let mut b = ListBox::open("fonts.card.looks", &choices);
     let rect = b.place(&choices, SCREEN, 5, 17);
     assert!(!b.offers_search(&choices, rect));
     assert_eq!(b.key(&Key::char('?'), &choices, rect), Outcome::Ignored);
