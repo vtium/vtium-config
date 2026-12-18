@@ -686,8 +686,8 @@ pub fn card_caption_at(c: &Card, area: Rect) -> (u16, u16) {
 
 /// The same box frames the text sample and bounds the picture. Leave
 /// the size list free to draw across it.
-fn sample_panes(c: &Card, area: Rect) -> Option<Panes> {
-    if c.more || matches!(c.open, CardOpen::List { .. }) {
+fn sample_panes(c: &Card, area: Rect, graphics: bool) -> Option<Panes> {
+    if c.more || graphics && matches!(c.open, CardOpen::List { .. }) {
         return None;
     }
     let r = inset(area);
@@ -708,7 +708,7 @@ pub fn card_place(c: &Card, area: Rect, graphics: bool) -> preview::Place {
     let panes = if matches!(c.open, CardOpen::Picker(_)) {
         Some(crate::picker::panes(area))
     } else if graphics {
-        sample_panes(c, area)
+        sample_panes(c, area, graphics)
     } else {
         None
     };
@@ -832,7 +832,7 @@ fn card_screen(
     );
     if !c.more {
         if (shared.console.graphics || preview::text_preview(&shared.console))
-            && let Some(panes) = sample_panes(c, area)
+            && let Some(panes) = sample_panes(c, area, shared.console.graphics)
         {
             look_preview(tab, shared, buf, &panes, words::LOOK_PICTURE_TITLE);
         }

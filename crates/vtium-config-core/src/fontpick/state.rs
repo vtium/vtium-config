@@ -1,5 +1,4 @@
-//! The state of a font, in one word, which every screen and the check
-//! read from this one function, so no two of them disagree.
+//! The state of a font as the Fonts tab shows it.
 //!
 //! A font is the files a pick of it activates ([`super::names::pick_files`]),
 //! and each file is judged as [`crate::fontuse::judge`] judges a file a font
@@ -12,10 +11,7 @@
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "What vtium-config does behind the task": one function gives a font's state, and every screen and the check read it.
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "When the font is not ready": ready, not active, and in your home folder.
 
-use std::path::PathBuf;
-
-use crate::batch::Changes;
-use crate::fontuse::{Machine, State, judge};
+use crate::fontuse::State;
 
 use super::words;
 
@@ -40,8 +36,7 @@ pub enum FontState {
 }
 
 impl FontState {
-    /// The state in one word, as the font picker and the Fonts tab show
-    /// it.
+    /// The state in one word on the Fonts tab.
     pub const fn word(self) -> &'static str {
         match self {
             FontState::Ready => words::READY,
@@ -54,21 +49,8 @@ impl FontState {
     }
 }
 
-/// The state of the font whose files a pick takes are `files`, with the
-/// document's changes to the active resources `changes`, on `machine`.
-/// Every file active makes it ready. Otherwise the first of these that
-/// one of its files is in gives its state: not active, which a pick
-/// activates; in the person's home folder; turned off on purpose; failing
-/// the trust rule; and not installed.
-pub fn font_state(files: &[PathBuf], changes: &Changes, machine: &Machine<'_>) -> FontState {
-    let states: Vec<State> = files.iter().map(|p| judge(p, changes, machine)).collect();
-    state_of(&states)
-}
-
-/// The state of a font whose files a pick takes stand in `states`, each
-/// judged as [`judge`] judges it, in the order [`font_state`] reads them.
-/// A screen that already holds each file's state, such as the Fonts tab,
-/// reads the font's state here, so it says the word the picker says.
+/// The combined state of the files a pick takes, as the Fonts tab
+/// reads it from the shared table.
 pub fn state_of(states: &[State]) -> FontState {
     if states.is_empty() || states.iter().all(|s| *s == State::Missing) {
         return FontState::NotInstalled;

@@ -819,8 +819,7 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
     };
     let (font, in_document) = match &c.open {
         CardOpen::Picker(p) => (
-            p.sample_file(shared)
-                .map(|f| f.to_string_lossy().into_owned()),
+            p.sample_file().map(|f| f.to_string_lossy().into_owned()),
             None,
         ),
         _ => sample_font(shared, card::font_set(shared, &look)),

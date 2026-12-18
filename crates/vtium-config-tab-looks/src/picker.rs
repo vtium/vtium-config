@@ -1,10 +1,8 @@
 //! The font picker that a look card's Font line opens: a search line, the
-//! installed fonts whose names match what the person types, closest
-//! first, each with its state in one word, and beside the list a sample
-//! of the highlighted font. Enter picks the highlighted font for the look
-//! through vtium-config-core's pick ([`vtium_config_core::fontpick`]),
-//! which `vtium-config look set --font` runs too, and Esc goes back to
-//! the card with the look as it was.
+//! active text fonts that match what the person types, closest first,
+//! and a sample of the highlighted font. The Fonts tab manages activation
+//! and installation. The picker uses the draft's font states when it
+//! opens, so a font activated there is available before Save.
 //!
 //! The fonts are the installed families as vtium-config-core names them,
 //! a Nerd Fonts family once. A typed name is compared as the font helper
@@ -13,16 +11,15 @@
 //! name comes first, then one whose name starts with it, then one whose
 //! name holds it, then the families whose names are closest by spelling.
 //! Where no name holds the typed name, the picker says so above the
-//! closest ones. A kbd console font of the typed name comes before all of
-//! them, as a `font:` source finds one first.
+//! closest ones.
 //!
 //! The picker reads every font file's name table once, when it first
 //! opens, and keeps what it read until the fonts found change, so typing
 //! reads no file.
 //!
 //! References:
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "How do I switch my console to a font I name?", step 2, and "The screens", the font picker: a search line, the fonts whose names match with the closest first, each font's state in one word, and a sample of the highlighted font.
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": every name a file carries, a console font by its kbd name, a Nerd Fonts family once, and a name that matches no family.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "How do I switch my console to a font I name?", step 2, and "The screens", the font picker: a search line, the fonts whose names match with the closest first, and a sample of the highlighted font.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": every name a file carries, a Nerd Fonts family once, and a name that matches no family.
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the picker and `look set --font` run the same pick.
 
 use std::path::PathBuf;
@@ -30,7 +27,7 @@ use std::rc::Rc;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
-use vtium_config_core::fontpick::{self, Family, NamedFile, Resolved};
+use vtium_config_core::fontpick::{self, Family, NamedFile};
 use vtium_config_core::fontuse::table::with_machine;
 use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::FontReads;
@@ -68,15 +65,15 @@ impl Installed {
 pub struct Picker {
     /// The name typed so far.
     pub typed: String,
-    /// The highlighted line, by its place among [`Picker::listed`].
+    /// The highlighted line in the matching names.
     pub highlight: usize,
     /// The first line shown.
     pub top: usize,
     /// The installed fonts, read when the picker first opened.
     pub installed: Rc<Installed>,
-    /// The kbd console font the typed name names, where one does.
-    kbd: Option<Family>,
-    /// The places among the installed families of those listed for the
+    /// The families ready to draw a look in this draft.
+    ready: Vec<Family>,
+    /// The places among the ready families of those listed for the
     /// typed name, in order, worked out once each time the name changes.
     order: Vec<usize>,
     /// Whether a family's name holds the typed name.
@@ -222,41 +219,45 @@ pub fn with_pick<R>(
 impl Picker {
     /// The picker with nothing typed, over the installed fonts
     /// `installed`.
-    pub fn open(installed: Rc<Installed>) -> Picker {
-        let order = (0..installed.families.len()).collect();
+    pub fn open(installed: Rc<Installed>, shared: &Shared) -> Picker {
+        use vtium_config_core::fontuse::State;
+        use vtium_config_core::found::fonts::holds_text;
+
+        let ready: Vec<_> = installed
+            .families
+            .iter()
+            .filter(|family| {
+                let files = fontpick::names::pick_files(family, &installed.files);
+                files
+                    .iter()
+                    .all(|p| shared.font_state(p) == Some(&State::Active))
+                    && files
+                        .first()
+                        .and_then(|p| shared.found.fonts.file(p))
+                        .is_some_and(|file| file.faces().iter().any(holds_text))
+            })
+            .cloned()
+            .collect();
+        let order = (0..ready.len()).collect();
         Picker {
             typed: String::new(),
             highlight: 0,
             top: 0,
             installed,
-            kbd: None,
+            ready,
             order,
             held: true,
         }
     }
 
-    /// The fonts the picker lists for what is typed, in order, and whether
-    /// a name holds what is typed.
-    pub fn listed(&self) -> (Vec<&Family>, bool) {
-        let mut out: Vec<&Family> = self.kbd.iter().collect();
-        out.extend(
-            self.order
-                .iter()
-                .filter_map(|i| self.installed.families.get(*i)),
-        );
-        (out, self.held || self.kbd.is_some())
-    }
-
     /// The highlighted font.
-    pub fn highlighted(&self) -> Option<Family> {
-        self.listed().0.get(self.highlight).map(|f| (*f).clone())
+    fn highlighted(&self) -> Option<&Family> {
+        self.ready.get(*self.order.get(self.highlight)?)
     }
 
-    /// The files a pick of the highlighted font activates, the first of
-    /// them its Regular, which the sample draws.
-    pub fn sample_file(&self, shared: &Shared) -> Option<PathBuf> {
-        let family = self.highlighted()?;
-        with_pick(shared, &self.installed.files, |p| p.pick_files(&family))
+    /// Draw the same Regular file that Enter will pick.
+    pub fn sample_file(&self) -> Option<PathBuf> {
+        fontpick::names::pick_files(self.highlighted()?, &self.installed.files)
             .into_iter()
             .next()
     }
@@ -264,14 +265,14 @@ impl Picker {
     /// Acts on `key`: a character types, Backspace takes the last one
     /// back, Up and Down move the highlight, Enter picks the highlighted
     /// font, and Esc closes the picker.
-    pub fn key(&mut self, shared: &Shared, key: &Key, rows: usize) -> Outcome {
-        let count = self.listed().0.len();
+    pub fn key(&mut self, key: &Key, rows: usize) -> Outcome {
+        let count = self.order.len();
         match key.code {
             Code::Escape => return Outcome::Closed,
             Code::Enter => {
                 return self
                     .highlighted()
-                    .map_or(Outcome::Moved, |f| Outcome::Picked(Box::new(f)));
+                    .map_or(Outcome::Moved, |f| Outcome::Picked(Box::new(f.clone())));
             }
             Code::Up => self.highlight = self.highlight.saturating_sub(1),
             Code::Down => {
@@ -291,12 +292,12 @@ impl Picker {
             Code::End => self.highlight = count.saturating_sub(1),
             Code::Backspace => {
                 self.typed.pop();
-                self.retyped(shared);
+                self.retyped();
             }
             _ => {
                 if let Some(c) = key.typed() {
                     self.typed.push(c);
-                    self.retyped(shared);
+                    self.retyped();
                 }
             }
         }
@@ -304,32 +305,10 @@ impl Picker {
         Outcome::Moved
     }
 
-    /// After the typed name changed: the fonts are ranked for it again,
-    /// the highlight goes back to the closest font, and the kbd console
-    /// font of that name is looked for in kbd's folders, as a `font:`
-    /// source finds one.
-    fn retyped(&mut self, shared: &Shared) {
+    fn retyped(&mut self) {
         self.highlight = 0;
         self.top = 0;
-        (self.order, self.held) = ranked(&self.typed, &self.installed.families);
-        let typed = self.typed.trim();
-        let dirs = shared
-            .fonts
-            .reads()
-            .map(|r| r.kbd_dirs.as_slice())
-            .unwrap_or_default();
-        let kbd = |name: &str| {
-            vtium_font_helper::sources::find(
-                name,
-                dirs,
-                "consolefonts",
-                &vtium_font_helper::sources::FONT_SUFFIXES,
-            )
-        };
-        self.kbd = match fontpick::names::resolve(typed, &[], &kbd) {
-            Resolved::One(f) if !typed.is_empty() && f.kbd => Some(f),
-            _ => None,
-        };
+        (self.order, self.held) = ranked(&self.typed, &self.ready);
     }
 }
 
@@ -408,60 +387,32 @@ pub fn draw(
         Role::Row.style(color).cell(),
         left,
     );
-    let (fonts, held) = picker.listed();
-    if !held {
-        let none = fontpick::words::no_font_named(picker.typed.trim());
+    if !picker.held || picker.ready.is_empty() {
         put(
             buf,
             left.x.saturating_add(1),
             search_y.saturating_add(1),
-            &canvas::fit(&none, width.saturating_sub(1)),
+            &canvas::fit(words::NO_READY_FONT, width.saturating_sub(1)),
             Role::Warning.style(color).cell(),
             left,
         );
     }
     let first = search_y.saturating_add(2);
     let rows = usize::from(left.bottom().saturating_sub(first));
-    let states: Vec<&'static str> = with_pick(shared, &picker.installed.files, |p| {
-        fonts
-            .iter()
-            .skip(picker.top)
-            .take(rows)
-            .map(|f| p.state(f).word())
-            .collect()
-    });
-    for (n, (family, state)) in fonts.iter().skip(picker.top).zip(states).enumerate() {
+    let fonts = picker.order.iter().filter_map(|i| picker.ready.get(*i));
+    for (n, family) in fonts.skip(picker.top).take(rows).enumerate() {
         let y = first.saturating_add(u16::try_from(n).unwrap_or(u16::MAX));
         let lit = n.saturating_add(picker.top) == picker.highlight;
         let role = if lit { Role::RowHighlight } else { Role::Row };
         let line = Rect::new(left.x, y, left.width, 1);
         let style = role.style(color).cell();
         put(buf, left.x, y, &" ".repeat(width), style, line);
-        let room = width
-            .saturating_sub(4)
-            .saturating_sub(canvas::cells(state) + 2);
         put(
             buf,
             left.x.saturating_add(3),
             y,
-            &canvas::fit(&family.name, room),
+            &canvas::fit(&family.name, width.saturating_sub(4)),
             style,
-            line,
-        );
-        let cells = u16::try_from(canvas::cells(state)).unwrap_or(u16::MAX);
-        let state_role = if lit {
-            role
-        } else if state == fontpick::state::FontState::Ready.word() {
-            Role::Active
-        } else {
-            Role::Warning
-        };
-        put(
-            buf,
-            left.right().saturating_sub(1).saturating_sub(cells),
-            y,
-            state,
-            state_role.style(color).cell(),
             line,
         );
     }
@@ -476,20 +427,11 @@ pub fn draw(
             Role::Heading.style(color).cell(),
             card,
         );
-        let state = with_pick(shared, &picker.installed.files, |p| p.state(&family));
-        put(
-            buf,
-            card.x,
-            card.y.saturating_add(2),
-            &words::picker_state(state.word()),
-            Role::Row.style(color).cell(),
-            card,
-        );
         // the keys, then the line the shell gives beside the sample, such
         // as the cell and the grid of the font at the look's size, each
         // wrapped in the rows over the sample's box
         let width = usize::from(card.width);
-        let room = usize::from(card.height.saturating_sub(4));
+        let room = usize::from(card.height.saturating_sub(2));
         let mut rows = crate::draw::wrap(words::PICKER_KEYS, width, room);
         if let Some(line) = shared.pictures.line.as_ref() {
             rows.push(String::new());
@@ -500,7 +442,7 @@ pub fn draw(
                 buf,
                 card.x,
                 card.y
-                    .saturating_add(4)
+                    .saturating_add(2)
                     .saturating_add(u16::try_from(n).unwrap_or(u16::MAX)),
                 row,
                 Role::Dim.style(color).cell(),
