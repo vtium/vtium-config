@@ -2734,7 +2734,8 @@ fn a_macro_no_folder_holds_fails_naming_it() {
     let e = own("no-macro", "When\n1. Play the macro no-such-macro.\n")
         .expect_err("no macro is named so");
     assert!(
-        e.starts_with("planted/no-macro:15: no macro is named no-such-macro: "),
+        e.starts_with("planted/no-macro:15: ")
+            && e.contains("scenarios/macros/no-such-macro.vtmacro"),
         "{e}"
     );
 }
