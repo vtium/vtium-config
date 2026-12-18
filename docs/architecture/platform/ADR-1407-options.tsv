@@ -26,6 +26,7 @@ display-group.add	--dry-run	-	-	-	preview changes without saving
 display-group.add	--install	-	-	-	install the draft after the change
 display-group.set	--name	NEW	new-name	-	rename the display group to NEW, with every rule that sends to it
 display-group.set	--look	L	look	-	make the display group use the look L
+display-group.set	--display-dpi	DPI|inherit	text	-	set the pixel density for this display group (20 to 1000 DPI) or use inherit to remove the override
 display-group.set	--consoles	N	number	-	assign N consoles (1 to 50) to the display group and show one at a time
 display-group.set	--login	CMD	text	-	run CMD on the display group's consoles in place of vtium.conf's login
 display-group.set	--when-display-lost	V	text	-	what the display group's sessions do when the group loses its last display: keep, hangup, or hangup DURATION

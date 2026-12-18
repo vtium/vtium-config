@@ -393,7 +393,7 @@ vtium\-config display\-group add desk \-\-look big
 .PP
 See also: rule add, look add, display-group set
 .SS "display\-group set"
-\fBvtium\-config\fR \fBdisplay\-group\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+\fBvtium\-config\fR \fBdisplay\-group\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR|\fBinherit\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a display group's settings.
 .PP
@@ -407,6 +407,9 @@ rename the display group to NEW, with every rule that sends to it
 .TP
 \fB\-\-look\fR \fIL\fR
 make the display group use the look L
+.TP
+\fB\-\-display\-dpi\fR \fIDPI\fR|\fBinherit\fR
+set the pixel density for this display group (20 to 1000 DPI) or use inherit to remove the override
 .TP
 \fB\-\-consoles\fR \fIN\fR
 assign N consoles (1 to 50) to the display group and show one at a time
