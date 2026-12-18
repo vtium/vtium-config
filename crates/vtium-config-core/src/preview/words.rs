@@ -86,11 +86,8 @@ pub fn size_summary(font: &str, points: u32, s: &Summary) -> Message {
     ))
 }
 
-/// What a box and grey mean in the detailed specimen, and the key that
-/// shows the picture of the console in its place: at the end of the full
-/// text behind the detailed specimen's line, and on the Fonts tab after
-/// that line, while its sample characters card shows the specimen.
-pub const DETAIL_MARKS: &str = "Characters in grey come from the built-in font. A box marks a character that no font can show. [p] shows a picture of the console.";
+/// How to see the configured size beside the sample on the Fonts tab.
+pub const DETAIL_MARKS: &str = "[p] shows the console at actual size.";
 
 /// The line beside the detailed specimen of `font` at `points`, with what
 /// the font helper's summary of it says once that has come.
@@ -98,12 +95,13 @@ pub fn detail_caption(
     font: &str,
     points: u32,
     summary: Option<&Summary>,
+    scale: u32,
     display: (u32, u32),
     assumed: bool,
 ) -> Message {
     let Some(s) = summary else {
         return with_more(
-            format!("{font} at {points} pt."),
+            format!("Console at {points} pt."),
             format!("{font} at {points} pt. {DETAIL_MARKS}"),
         );
     };
@@ -116,10 +114,10 @@ pub fn detail_caption(
     let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
     with_more(
         format!(
-            "{font} at {points} pt: {w}×{h} px character cells{grid}; the font shows {covered} of the {of} characters."
+            "Sample {scale}× · Console at {points} pt · {w}×{h} px{grid} · {covered}/{of} glyphs"
         ),
         format!(
-            "{font} at {points} pt on {display}: each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script} {DETAIL_MARKS}"
+            "The sample shows this font at {scale}×. With {font} at {points} pt on {display}, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters tested.{script} {DETAIL_MARKS}"
         ),
     )
 }
@@ -619,7 +617,7 @@ mod tests {
             multiple: 1,
         });
         let says = says.as_str();
-        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary.clone())));
         for m in [&detail, &text] {
             let more = m.more.as_deref().unwrap_or_default();
@@ -628,7 +626,7 @@ mod tests {
             assert!(covers < more.find(says).unwrap_or(0), "{more}");
         }
         summary.script = None;
-        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary)));
         for m in [&detail, &text] {
             assert!(!m.line.contains("Superscripts"), "{}", m.line);

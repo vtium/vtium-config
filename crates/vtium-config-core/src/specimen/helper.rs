@@ -239,13 +239,13 @@ pub(super) fn with_helper<T: Send + 'static>(
 
 /// Asks the helper on `stdin` and `stdout` for `frit`'s cell at `height`
 /// pixels: the cell, and the height its faces are drawn at, which is the
-/// cell's height for an outline frit.
+/// cell's height for an outline frit, and whether to keep a bitmap strike.
 pub(super) fn ask_cell(
     stdin: &mut dyn Write,
     stdout: &mut dyn Read,
     frit: &FritText,
     height: u32,
-) -> Result<(Cell, u32), String> {
+) -> Result<(Cell, u32, bool), String> {
     send_or_failure(
         stdin,
         stdout,
@@ -263,6 +263,7 @@ pub(super) fn ask_cell(
                         height: h,
                     },
                     height,
+                    true,
                 ));
             }
             FRAME_OUTLINE_CELL => {
@@ -273,6 +274,7 @@ pub(super) fn ask_cell(
                         height: h,
                     },
                     h,
+                    false,
                 ));
             }
             FRAME_NO_OWN_CELL => {
@@ -280,7 +282,7 @@ pub(super) fn ask_cell(
                     width: (height / 2).max(1),
                     height,
                 };
-                return Ok((cell, height));
+                return Ok((cell, height, false));
             }
             FRAME_FAILED => return Err(text(&payload)),
             _ => {}

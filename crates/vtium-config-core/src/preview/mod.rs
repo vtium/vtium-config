@@ -747,10 +747,17 @@ impl<'a> Preview<'a> {
                 .as_ref()
                 .filter(|(f, h, _)| *f == wanted.font && *h == height)
                 .map(|(_, _, s)| s);
+            let scale = summary
+                .zip(pictures.asked.as_ref())
+                .map_or(1, |(s, request)| {
+                    let (w, h) = request.place.max(request.cell_px);
+                    crate::specimen::sample_scale(s.cell, (w.min(display.0), h.min(display.1)))
+                });
             return Some(words::detail_caption(
                 &wanted.font,
                 wanted.points,
                 summary,
+                scale,
                 display,
                 assumed,
             ));

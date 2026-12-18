@@ -192,10 +192,7 @@ pub struct Pictures {
 }
 
 impl Pictures {
-    /// What grey characters and boxes mean, while the picture asked for
-    /// last is the detailed specimen, which draws them, on its way or on
-    /// the screen: [`words::DETAIL_MARKS`]. `None` while no picture comes,
-    /// or it is another.
+    /// The key for the actual console size while the Fonts tab shows its sample.
     pub fn marks(&self) -> Option<&'static str> {
         let detailed = self
             .asked
