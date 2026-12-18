@@ -56,6 +56,35 @@ pub fn install(name: String, paths: Vec<PathBuf>) -> Vec<Command> {
     ]
 }
 
+/// What the Looks and Fonts tabs do when a person picks a font.
+pub enum Picked {
+    /// Show the question before adding any files to the draft.
+    Ask(String),
+    /// Apply the change or explain why the font cannot be used.
+    Made(Result<Made, String>),
+}
+
+/// Both tabs ask the same question for a home font. Only a yes adds
+/// the install to the draft. Without a system folder the picker can
+/// still use installed fonts and explains why a home font cannot be used.
+pub fn pick(
+    picker: &Picker<'_>,
+    look: &str,
+    family: &Family,
+    folder: Option<&Path>,
+    confirmed: bool,
+) -> Picked {
+    if let Some(folder) = folder {
+        if confirmed {
+            return Picked::Made(pick_for_everyone(picker, look, family, None, folder));
+        }
+        if !in_home(picker, family).is_empty() {
+            return Picked::Ask(question(picker, family, folder));
+        }
+    }
+    Picked::Made(picker.pick(look, family, None))
+}
+
 /// The files of `family` that a pick takes and that are in the person's
 /// home folder, which vtium draws only once they are installed for
 /// everyone. None where the family is installed for everyone, or where

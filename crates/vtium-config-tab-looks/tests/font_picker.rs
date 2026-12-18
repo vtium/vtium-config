@@ -135,3 +135,41 @@ fn the_font_line_opens_the_picker_and_enter_gives_the_look_the_font() {
         vtium_config_core::fontpick::words::font_of_look(&look, &family)
     );
 }
+
+#[test]
+fn a_home_font_asks_first_and_one_undo_takes_back_the_pick_and_install() {
+    use vtium_config_core::{fixture, fontpick, ui::Request};
+
+    let mut shared = fixture::padnoir::shared();
+    let folder = std::path::Path::new("/nonexistent/vtium-fixture/system-fonts");
+    let mut reads = shared.fonts.reads().unwrap().clone();
+    reads.system_fonts = Some(folder.to_owned());
+    shared.read_fonts(reads);
+    let before = shared.document().content().clone();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 80, 25, true);
+    go_to(&mut tab, &shared, a_look);
+    act(&mut tab, &shared, "enter.view.looks");
+    common::card_line(&mut tab, &shared, Line::Font);
+    act(&mut tab, &shared, "enter.layer.look");
+    type_in(&mut tab, &shared, "char.typing.search", "Mine");
+    let asked = act(&mut tab, &shared, "enter.typing.search.list");
+    let [Command::Request(Request::Ask { question, then })] = asked.as_slice() else {
+        panic!("{asked:?}");
+    };
+    assert_eq!(
+        *question,
+        fontpick::words::install_for_everyone("Mine", &[])
+    );
+    let made = tab.update(&shared, then.clone());
+    common::apply(&mut shared, &made);
+    assert_eq!(tab.node(), "looks.look");
+    let after = shared.document().content();
+    assert_eq!(
+        after.active.install_of(fixture::found::OWN_FONT.as_ref()),
+        Some(folder.join("Mine-Regular.ttf").as_path())
+    );
+    assert_ne!(after.text, before.text);
+    shared.undo();
+    assert_eq!(shared.document().content(), &before);
+}

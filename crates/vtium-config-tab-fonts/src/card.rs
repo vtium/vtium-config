@@ -18,7 +18,10 @@ use std::borrow::Cow;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
-use vtium_config_core::fontpick::{self, FontState, own};
+use vtium_config_core::fontpick::{
+    self, FontState,
+    own::{self, Picked},
+};
 use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, Shared};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
@@ -236,24 +239,13 @@ pub fn pick(shared: &Shared, row: &TextRow, choice: usize, installing: bool) -> 
     let Some(look) = choices.look(choice) else {
         return Vec::new();
     };
-    let family = &row.family;
     let folder = fontpick::shared::system_fonts(shared);
-    let made = fontpick::shared::with_picker(shared, |picker| {
-        if own::in_home(picker, family).is_empty() {
-            return Picked::Made(picker.pick(look, family, None));
-        }
-        // the install needs the folder it copies into
-        let Some(folder) = folder.as_deref() else {
-            return Picked::NotRead;
-        };
-        if installing {
-            Picked::Made(own::pick_for_everyone(picker, look, family, None, folder))
-        } else {
-            Picked::Ask(own::question(picker, family, folder))
-        }
-    });
-    match made.unwrap_or(Picked::NotRead) {
-        Picked::NotRead => say(words::FONTS_NOT_READ),
+    let Some(picked) = fontpick::shared::with_picker(shared, |picker| {
+        own::pick(picker, look, &row.family, folder.as_deref(), installing)
+    }) else {
+        return say(words::FONTS_NOT_READ);
+    };
+    match picked {
         Picked::Ask(question) => vec![Command::Request(Request::Ask {
             question,
             then: Action::item(ROW_USE, choice),
@@ -269,15 +261,6 @@ pub fn pick(shared: &Shared, row: &TextRow, choice: usize, installing: bool) -> 
             Command::Change(Change::Document(made.change)),
         ],
     }
-}
-
-/// What [`pick`] comes to: the pick made or refused, the one question of
-/// a font in the home folder, or nothing yet, before the loop has read
-/// the machine.
-enum Picked {
-    Made(Result<vtium_config_core::document::Made, String>),
-    Ask(String),
-    NotRead,
 }
 
 /// The list box of the looks' outcome: the look picked, or the box
