@@ -4,8 +4,8 @@
    Used by        no display group  [Enter] Make it the console's look                              
    Name           big                                                                               
    Font           vtium-builtin, built in                                                           
-   Size           automatic, from vtium.conf                                                        
-   Color scheme   legacy, from vtium.conf                                                           
+   Size           same as every look: automatic                                                     
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  Save gives the consoles a new size at once.                                                        

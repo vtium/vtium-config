@@ -6,17 +6,17 @@
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
    Font set       proof                                                                             
-                 ┌───────────────────────────┐                                                      
-                 │ ○ none, from vtium.conf   │                                                      
-                 │ ○ minspec-16              │                                                      
-                 │ ● proof                   │                                                      
-                 │ ○ tiny5                   │                                                      
-                 │ ○ vtium-builtin, built in │                                                      
-                 └───────────────────────────┘                                                      
+                 ┌────────────────────────────┐                                                     
+                 │ ○ same as every look: none │                                                     
+                 │ ○ minspec-16               │                                                     
+                 │ ● proof                    │                                                     
+                 │ ○ tiny5                    │                                                     
+                 │ ○ vtium-builtin, built in  │                                                     
+                 └────────────────────────────┘                                                     
                                                                                                     
                                                                                                     
                                                                                                     
@@ -44,7 +44,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr.......................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -68,17 +68,17 @@
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
    Font set       proof                                                         
-                 ┌───────────────────────────┐                                  
-                 │ ○ none, from vtium.conf   │                                  
-                 │ ○ minspec-16              │                                  
-                 │ ● proof                   │                                  
-                 │ ○ tiny5                   │                                  
-                 │ ○ vtium-builtin, built in │                                  
-                 └───────────────────────────┘                                  
+                 ┌────────────────────────────┐                                 
+                 │ ○ same as every look: none │                                 
+                 │ ○ minspec-16               │                                 
+                 │ ● proof                    │                                 
+                 │ ○ tiny5                    │                                 
+                 │ ○ vtium-builtin, built in  │                                 
+                 └────────────────────────────┘                                 
                                                                                 
                                                                                 
                                                                                 
@@ -101,7 +101,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr...................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -120,7 +120,7 @@
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
    Font set       proof                                                                             
@@ -182,7 +182,7 @@
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
    Font set       proof                                                         

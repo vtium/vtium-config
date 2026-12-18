@@ -4,8 +4,8 @@
    Used by        console                                                       
    Name           default-2                                                     
    Font           Cascadia-Code-NF                                              
-   Size           automatic, from vtium.conf                                    
-   Color scheme   legacy, from vtium.conf                                       
+   Size           same as every look: automatic                                 
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▸ More details                                                               
  Save gives the consoles a new size at once.                                    
@@ -22,4 +22,4 @@
  The look default-2 uses Cascadia-Code-NF. The look default is built into vtium,
  so the change went into a copy, default-2, and display group console uses it.  
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [u] Use  [Ctrl+S] Save  [.] More          [q] Quit 
+ [Enter] Choose  [Esc] Back  [n] Next  [Ctrl+S] Save  [.] More         [q] Quit 

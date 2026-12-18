@@ -4,7 +4,7 @@
    Used by        console                                                       
    Name           plain                                                         
    Font           vtium-builtin, built in                                       
-   Size           automatic, from vtium.conf                                    
+   Size           same as every look: automatic                                 
    Color scheme   legacy                                                        
    Effects        No filter                                               ◂ ▸   
    ▸ More details                                                               
@@ -22,4 +22,4 @@
  ││ name     │ size     │                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [u] Use  [Ctrl+S] Save  [.] More          [q] Quit 
+ [Enter] Choose  [Esc] Back  [n] Next  [Ctrl+S] Save  [.] More         [q] Quit 

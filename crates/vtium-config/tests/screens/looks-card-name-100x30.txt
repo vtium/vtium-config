@@ -5,7 +5,7 @@
    Name           big
    Font           JetBrains Mono
    Size           11 pt
-   Color scheme   legacy, from vtium.conf
+   Color scheme   same as every look: legacy
    Effects        No filter
    ▸ More details
  Save gives the consoles a new size at once.

@@ -3,8 +3,8 @@
  Looks                          │ default                                       
    default  this console · bui… │ Used by        console                        
      automatic size, vtium-bui… │ Font           vtium-builtin, built in        
-   small                        │ Size           automatic, from vtium.conf     
-     automatic size, mono       │ Color scheme   legacy, from vtium.conf        
+   small                        │ Size           same as every look: automatic  
+     automatic size, mono       │ Color scheme   same as every look: legacy     
    vt-console          built in │ Effects        No filter                      
      automatic size, terminus,… │                                               
    builtin             built in │                                               

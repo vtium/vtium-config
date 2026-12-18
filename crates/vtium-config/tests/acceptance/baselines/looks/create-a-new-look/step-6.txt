@@ -5,7 +5,7 @@
    Name           Monoid-Nerd                                                                       
    Font           mono                                                                              
    Size           12 pt                                                                       ◂ ▸   
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  mono at 12 pt: 8×16 px character cells, 80×30 characters.                                          
@@ -27,4 +27,4 @@
  │user@desk:~/notes$                                                                              │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [u] Use  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 
+ [Enter] Choose  [Esc] Back  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More               [q] Quit 

@@ -43,7 +43,7 @@ other any.about(undo)	Click button	other any.filter(undo)
 other any.about(undo)	Click button	other effects(=Show:; undo)	
 other any.about(undo)	Click button	other flow(DISPLAYS; undo)	
 other any.about(undo)	Click button	other fonts(=Show:; undo)	
-other any.about(undo)	Click button	other looks(Looks; undo)	
+other any.about(undo)	Click button	other looks.look(big; undo)	
 other any.about(undo)	Click button	other settings(Settings; undo)	
 other any.about(undo)	Ctrl-C	other left	exit 130
 other any.about(undo)	Ctrl-F	other any.find(undo)	
@@ -54,7 +54,7 @@ other any.about(undo)	Esc	other any.filter(undo)
 other any.about(undo)	Esc	other effects(=Show:; undo)	
 other any.about(undo)	Esc	other flow(DISPLAYS; undo)	
 other any.about(undo)	Esc	other fonts(=Show:; undo)	
-other any.about(undo)	Esc	other looks(Looks; undo)	
+other any.about(undo)	Esc	other looks.look(big; undo)	
 other any.about(undo)	Esc	other settings(Settings; undo)	
 other any.about(undo)	Shrink	other any.too-small(undo)	
 other any.about(undo)	q	other left	exit 0
@@ -601,25 +601,25 @@ other any.menu.actions(item 0; undo)	Click button	other effects(=Show:; undo)
 other any.menu.actions(item 0; undo)	Click button	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 0; undo)	Click button	other fonts(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Click button	other help(Help; undo)	
-other any.menu.actions(item 0; undo)	Click button	other looks(Looks; undo)	
+other any.menu.actions(item 0; undo)	Click button	other looks.look(big; undo)	
 other any.menu.actions(item 0; undo)	Click button	other settings(Settings; undo)	
 other any.menu.actions(item 0; undo)	Click outside	other effects(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Click outside	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 0; undo)	Click outside	other fonts(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Click outside	other help(Help; undo)	
-other any.menu.actions(item 0; undo)	Click outside	other looks(Looks; undo)	
+other any.menu.actions(item 0; undo)	Click outside	other looks.look(big; undo)	
 other any.menu.actions(item 0; undo)	Click outside	other settings(Settings; undo)	
 other any.menu.actions(item 0; undo)	Click row	other effects(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Click row	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 0; undo)	Click row	other fonts(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Click row	other help(Help; undo)	
-other any.menu.actions(item 0; undo)	Click row	other looks(Looks; undo)	
+other any.menu.actions(item 0; undo)	Click row	other looks.look(big; undo)	
 other any.menu.actions(item 0; undo)	Click row	other settings(Settings; undo)	
 other any.menu.actions(item 0; undo)	Click tab	other effects(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Click tab	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 0; undo)	Click tab	other fonts(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Click tab	other help(Help; undo)	
-other any.menu.actions(item 0; undo)	Click tab	other looks(Looks; undo)	
+other any.menu.actions(item 0; undo)	Click tab	other looks.look(big; undo)	
 other any.menu.actions(item 0; undo)	Click tab	other settings(Settings; undo)	
 other any.menu.actions(item 0; undo)	Ctrl-C	other left	exit 130
 other any.menu.actions(item 0; undo)	Ctrl-F	other any.find(undo)	
@@ -627,19 +627,19 @@ other any.menu.actions(item 0; undo)	Enter	other effects(=Show:; undo)	devices
 other any.menu.actions(item 0; undo)	Enter	other flow(DISPLAYS; undo)	devices
 other any.menu.actions(item 0; undo)	Enter	other fonts(=Show:; undo)	devices
 other any.menu.actions(item 0; undo)	Enter	other help(Help; undo)	devices
-other any.menu.actions(item 0; undo)	Enter	other looks(Looks; undo)	devices
+other any.menu.actions(item 0; undo)	Enter	other looks.look(big; undo)	devices
 other any.menu.actions(item 0; undo)	Enter	other settings(Settings; undo)	devices
 other any.menu.actions(item 0; undo)	Esc	other effects(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Esc	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 0; undo)	Esc	other fonts(=Show:; undo)	
 other any.menu.actions(item 0; undo)	Esc	other help(Help; undo)	
-other any.menu.actions(item 0; undo)	Esc	other looks(Looks; undo)	
+other any.menu.actions(item 0; undo)	Esc	other looks.look(big; undo)	
 other any.menu.actions(item 0; undo)	Esc	other settings(Settings; undo)	
 other any.menu.actions(item 0; undo)	F10	other effects(=Show:; undo)	
 other any.menu.actions(item 0; undo)	F10	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 0; undo)	F10	other fonts(=Show:; undo)	
 other any.menu.actions(item 0; undo)	F10	other help(Help; undo)	
-other any.menu.actions(item 0; undo)	F10	other looks(Looks; undo)	
+other any.menu.actions(item 0; undo)	F10	other looks.look(big; undo)	
 other any.menu.actions(item 0; undo)	F10	other settings(Settings; undo)	
 other any.menu.actions(item 0; undo)	Left	other any.menu.file(item 0; undo)	
 other any.menu.actions(item 0; undo)	Right	other any.menu.file(item 0; undo)	
@@ -650,7 +650,7 @@ other any.menu.actions(item 0; undo)	r	other effects(=Show:; undo)	devices
 other any.menu.actions(item 0; undo)	r	other flow(DISPLAYS; undo)	devices
 other any.menu.actions(item 0; undo)	r	other fonts(=Show:; undo)	devices
 other any.menu.actions(item 0; undo)	r	other help(Help; undo)	devices
-other any.menu.actions(item 0; undo)	r	other looks(Looks; undo)	devices
+other any.menu.actions(item 0; undo)	r	other looks.look(big; undo)	devices
 other any.menu.actions(item 0; undo)	r	other settings(Settings; undo)	devices
 other any.menu.actions(item 0; undo) +unsaved	?	other any.find(undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
@@ -831,25 +831,25 @@ other any.menu.actions(item 1; undo)	Click button	other effects(=Show:; undo)
 other any.menu.actions(item 1; undo)	Click button	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 1; undo)	Click button	other fonts(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Click button	other help(Help; undo)	
-other any.menu.actions(item 1; undo)	Click button	other looks(Looks; undo)	
+other any.menu.actions(item 1; undo)	Click button	other looks.look(big; undo)	
 other any.menu.actions(item 1; undo)	Click button	other settings(Settings; undo)	
 other any.menu.actions(item 1; undo)	Click outside	other effects(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Click outside	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 1; undo)	Click outside	other fonts(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Click outside	other help(Help; undo)	
-other any.menu.actions(item 1; undo)	Click outside	other looks(Looks; undo)	
+other any.menu.actions(item 1; undo)	Click outside	other looks.look(big; undo)	
 other any.menu.actions(item 1; undo)	Click outside	other settings(Settings; undo)	
 other any.menu.actions(item 1; undo)	Click row	other effects(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Click row	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 1; undo)	Click row	other fonts(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Click row	other help(Help; undo)	
-other any.menu.actions(item 1; undo)	Click row	other looks(Looks; undo)	
+other any.menu.actions(item 1; undo)	Click row	other looks.look(big; undo)	
 other any.menu.actions(item 1; undo)	Click row	other settings(Settings; undo)	
 other any.menu.actions(item 1; undo)	Click tab	other effects(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Click tab	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 1; undo)	Click tab	other fonts(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Click tab	other help(Help; undo)	
-other any.menu.actions(item 1; undo)	Click tab	other looks(Looks; undo)	
+other any.menu.actions(item 1; undo)	Click tab	other looks.look(big; undo)	
 other any.menu.actions(item 1; undo)	Click tab	other settings(Settings; undo)	
 other any.menu.actions(item 1; undo)	Ctrl-C	other left	exit 130
 other any.menu.actions(item 1; undo)	Ctrl-F	other any.find(undo)	
@@ -858,13 +858,13 @@ other any.menu.actions(item 1; undo)	Esc	other effects(=Show:; undo)
 other any.menu.actions(item 1; undo)	Esc	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 1; undo)	Esc	other fonts(=Show:; undo)	
 other any.menu.actions(item 1; undo)	Esc	other help(Help; undo)	
-other any.menu.actions(item 1; undo)	Esc	other looks(Looks; undo)	
+other any.menu.actions(item 1; undo)	Esc	other looks.look(big; undo)	
 other any.menu.actions(item 1; undo)	Esc	other settings(Settings; undo)	
 other any.menu.actions(item 1; undo)	F10	other effects(=Show:; undo)	
 other any.menu.actions(item 1; undo)	F10	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 1; undo)	F10	other fonts(=Show:; undo)	
 other any.menu.actions(item 1; undo)	F10	other help(Help; undo)	
-other any.menu.actions(item 1; undo)	F10	other looks(Looks; undo)	
+other any.menu.actions(item 1; undo)	F10	other looks.look(big; undo)	
 other any.menu.actions(item 1; undo)	F10	other settings(Settings; undo)	
 other any.menu.actions(item 1; undo)	Left	other any.menu.file(item 0; undo)	
 other any.menu.actions(item 1; undo)	Right	other any.menu.file(item 0; undo)	
@@ -875,7 +875,7 @@ other any.menu.actions(item 1; undo)	r	other effects(=Show:; undo)	devices
 other any.menu.actions(item 1; undo)	r	other flow(DISPLAYS; undo)	devices
 other any.menu.actions(item 1; undo)	r	other fonts(=Show:; undo)	devices
 other any.menu.actions(item 1; undo)	r	other help(Help; undo)	devices
-other any.menu.actions(item 1; undo)	r	other looks(Looks; undo)	devices
+other any.menu.actions(item 1; undo)	r	other looks.look(big; undo)	devices
 other any.menu.actions(item 1; undo)	r	other settings(Settings; undo)	devices
 other any.menu.actions(item 1; undo) +unsaved	?	other any.find(undo) +unsaved	
 other any.menu.actions(item 1; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
@@ -2594,8 +2594,8 @@ other any.question.missing-font(yes enter.question.missing-font) below 80×25 +u
 other any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	Grow	other any.question.missing-font(yes enter.question.missing-font) +unsaved	
 other any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	f	other any.too-small +unsaved	
 other any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	other left	exit 130
-other any.question.missing-font(yes enter.question.missing-font; undo)	Enter	other looks(Looks; undo)	
-other any.question.missing-font(yes enter.question.missing-font; undo)	Esc	other looks(Looks; undo)	
+other any.question.missing-font(yes enter.question.missing-font; undo)	Enter	other looks.look(big; undo)	
+other any.question.missing-font(yes enter.question.missing-font; undo)	Esc	other looks.look(big; undo)	
 other any.question.missing-font(yes enter.question.missing-font; undo)	Shrink	other any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	
 other any.question.missing-font(yes enter.question.missing-font; undo)	f	other looks.new-frit(Used; undo)	
 other any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	other left	exit 130
@@ -2646,32 +2646,38 @@ other any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	s	other
 other any.question.system-font(yes y.question.system-font)	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font)	Esc	other fonts(=Mine)	
 other any.question.system-font(yes y.question.system-font)	Shrink	other any.question.system-font(yes y.question.system-font) below 80×25	
-other any.question.system-font(yes y.question.system-font)	n	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font)	i	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font)	n	other fonts(=Mine)	
 other any.question.system-font(yes y.question.system-font)	y	other fonts(=Mine; undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font) +unsaved	Esc	other fonts(=Mine) +unsaved	
 other any.question.system-font(yes y.question.system-font) +unsaved	Shrink	other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	
-other any.question.system-font(yes y.question.system-font) +unsaved	n	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) +unsaved	i	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) +unsaved	n	other fonts(=Mine) +unsaved	
 other any.question.system-font(yes y.question.system-font) +unsaved	y	other fonts(=Mine; undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font) below 80×25	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font) below 80×25	Esc	other any.too-small	
 other any.question.system-font(yes y.question.system-font) below 80×25	Grow	other any.question.system-font(yes y.question.system-font)	
-other any.question.system-font(yes y.question.system-font) below 80×25	n	other any.too-small(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) below 80×25	i	other any.too-small(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) below 80×25	n	other any.too-small	
 other any.question.system-font(yes y.question.system-font) below 80×25	y	other any.too-small(undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Esc	other any.too-small +unsaved	
 other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Grow	other any.question.system-font(yes y.question.system-font) +unsaved	
-other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	other any.too-small(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	i	other any.too-small(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	other any.too-small +unsaved	
 other any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	y	other any.too-small(undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font; undo)	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font; undo)	Esc	other fonts(=Mine; undo)	
 other any.question.system-font(yes y.question.system-font; undo)	Shrink	other any.question.system-font(yes y.question.system-font; undo) below 80×25	
-other any.question.system-font(yes y.question.system-font; undo)	n	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo)	i	other fonts(=Mine; undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo)	n	other fonts(=Mine; undo)	
 other any.question.system-font(yes y.question.system-font; undo)	y	other fonts(=Mine; undo) +unsaved	change
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	Ctrl-C	other left	exit 130
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	Esc	other any.too-small(undo)	
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	Grow	other any.question.system-font(yes y.question.system-font; undo)	
-other any.question.system-font(yes y.question.system-font; undo) below 80×25	n	other any.too-small(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo) below 80×25	i	other any.too-small(undo) +unsaved	change
+other any.question.system-font(yes y.question.system-font; undo) below 80×25	n	other any.too-small(undo)	
 other any.question.system-font(yes y.question.system-font; undo) below 80×25	y	other any.too-small(undo) +unsaved	change
 other any.save	?	other any.find	
 other any.save	Click button	other any.save.restart	install
@@ -2847,7 +2853,7 @@ other any.search(undo) +unsaved	Esc	other looks(Looks; undo) +unsaved
 other any.search(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
 other any.search(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.search.list	Backspace	other fonts.add-to-set(=Cullet)	
-other any.search.list	Backspace	other looks.look.list(=12)	
+other any.search.list	Backspace	other looks.look.list(=same)	
 other any.search.list	Backspace	other settings.section.list(=double)	
 other any.search.list	Click button	other fonts.add-to-set(=Cullet)	
 other any.search.list	Click button	other looks.look(big)	
@@ -2858,7 +2864,7 @@ other any.search.list	Enter	other fonts.add-to-set(=Cullet)
 other any.search.list	Enter	other looks.look(big)	
 other any.search.list	Enter	other settings.section(Syllables)	
 other any.search.list	Esc	other fonts.add-to-set(=Cullet)	
-other any.search.list	Esc	other looks.look.list(=12)	
+other any.search.list	Esc	other looks.look.list(=same)	
 other any.search.list	Esc	other settings.section.list(=double)	
 other any.search.list	Shrink	other any.too-small	
 other any.search.list +unsaved	Backspace	other fonts.add-to-set(=Cullet) +unsaved	
@@ -2876,7 +2882,7 @@ other any.search.list +unsaved	Esc	other looks.look(big) +unsaved
 other any.search.list +unsaved	Esc	other settings.section.list(Text) +unsaved	
 other any.search.list +unsaved	Shrink	other any.too-small +unsaved	
 other any.search.list(undo)	Backspace	other fonts.add-to-set(=Cullet; undo)	
-other any.search.list(undo)	Backspace	other looks.look.list(=12; undo)	
+other any.search.list(undo)	Backspace	other looks.look.list(=same; undo)	
 other any.search.list(undo)	Backspace	other settings.section.list(=double; undo)	
 other any.search.list(undo)	Click button	other fonts.add-to-set(=Cullet; undo)	
 other any.search.list(undo)	Click button	other looks.look(big; undo)	
@@ -2887,7 +2893,7 @@ other any.search.list(undo)	Enter	other fonts.add-to-set(=Cullet; undo)
 other any.search.list(undo)	Enter	other looks.look(big; undo)	
 other any.search.list(undo)	Enter	other settings.section(Syllables; undo)	
 other any.search.list(undo)	Esc	other fonts.add-to-set(=Cullet; undo)	
-other any.search.list(undo)	Esc	other looks.look.list(=12; undo)	
+other any.search.list(undo)	Esc	other looks.look.list(=same; undo)	
 other any.search.list(undo)	Esc	other settings.section.list(=double; undo)	
 other any.search.list(undo)	Shrink	other any.too-small(undo)	
 other any.search.list(undo) +unsaved	Backspace	other fonts.add-to-set(=Terminus; undo) +unsaved	
@@ -9388,7 +9394,7 @@ other looks(Font; undo)	Ctrl-C	other left	exit 130
 other looks(Font; undo)	Ctrl-F	other any.search(undo)	
 other looks(Font; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks(Font; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks(Font; undo)	Ctrl-Z	other looks(Font; undo) +unsaved	change
+other looks(Font; undo)	Ctrl-Z	other looks(Font) +unsaved	change
 other looks(Font; undo)	End	other looks-resources(Pointer; undo)	
 other looks(Font; undo)	Enter	other looks.font-set(undo)	
 other looks(Font; undo)	F1	other any.about(undo)	
@@ -9938,7 +9944,7 @@ other looks(undo)	Ctrl-C	other left	exit 130
 other looks(undo)	Ctrl-F	other any.search(undo)	
 other looks(undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks(undo)	Ctrl-S	other any.save(undo)	prepare
-other looks(undo)	Ctrl-Z	other looks(undo) +unsaved	change
+other looks(undo)	Ctrl-Z	other looks +unsaved	change
 other looks(undo)	Down	other looks(Font; undo)	
 other looks(undo)	End	other looks-resources(Pointer; undo)	
 other looks(undo)	Enter	other looks.font-set(undo)	
@@ -10308,6 +10314,7 @@ other looks.font-set +unsaved	Esc	other looks(^Color) +unsaved
 other looks.font-set +unsaved	F1	other any.about +unsaved	
 other looks.font-set +unsaved	Shrink	other any.too-small +unsaved	
 other looks.font-set +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other looks.font-set(undo)	.	other any.menu.actions(item 0; undo)	
 other looks.font-set(undo)	?	other any.find(undo)	
 other looks.font-set(undo)	Alt-A	other any.menu.actions(item 0; undo)	
 other looks.font-set(undo)	Alt-E	other effects(=Show:; undo)	
@@ -10318,15 +10325,16 @@ other looks.font-set(undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.font-set(undo)	Alt-P	other any.problems(undo)	
 other looks.font-set(undo)	Alt-S	other settings(Settings; undo)	
 other looks.font-set(undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.font-set(undo)	Click button	other looks(^Color; undo)	
+other looks.font-set(undo)	Click button	other looks(undo)	
 other looks.font-set(undo)	Ctrl-C	other left	exit 130
 other looks.font-set(undo)	Ctrl-F	other any.find(undo)	
 other looks.font-set(undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.font-set(undo)	Ctrl-S	other any.save(undo)	prepare
 other looks.font-set(undo)	Ctrl-Z	other looks.font-set +unsaved	change
-other looks.font-set(undo)	Esc	other looks(^Color; undo)	
+other looks.font-set(undo)	Esc	other looks(undo)	
 other looks.font-set(undo)	F1	other any.about(undo)	
 other looks.font-set(undo)	Shrink	other any.too-small(undo)	
+other looks.font-set(undo)	f	other looks.new-frit(Used; undo)	
 other looks.font-set(undo)	q	other left	exit 0
 other looks.font-set(undo) +unsaved	?	other any.find(undo) +unsaved	
 other looks.font-set(undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
@@ -11157,12 +11165,12 @@ other looks.look(big)	Alt-O	other flow(DISPLAYS)
 other looks.look(big)	Alt-P	other any.problems	
 other looks.look(big)	Alt-S	other settings(Settings)	
 other looks.look(big)	Click File	other any.menu.file(item 0)	
-other looks.look(big)	Click button	other looks.look.list(=12)	
+other looks.look(big)	Click button	other looks.look.list(=same)	
 other looks.look(big)	Ctrl-C	other left	exit 130
 other looks.look(big)	Ctrl-F	other any.find	
 other looks.look(big)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other looks.look(big)	Ctrl-S	other any.save	prepare
-other looks.look(big)	Enter	other looks.look.list(=12)	
+other looks.look(big)	Enter	other looks.look.list(=same)	
 other looks.look(big)	Esc	other looks(Looks)	
 other looks.look(big)	F1	other any.about	
 other looks.look(big)	Right	other looks.look(big; undo) +unsaved	change
@@ -11239,13 +11247,13 @@ other looks.look(big; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.look(big; undo)	Alt-P	other any.problems(undo)	
 other looks.look(big; undo)	Alt-S	other settings(Settings; undo)	
 other looks.look(big; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.look(big; undo)	Click button	other looks.look.list(=12; undo)	
+other looks.look(big; undo)	Click button	other looks.look.list(=same; undo)	
 other looks.look(big; undo)	Ctrl-C	other left	exit 130
 other looks.look(big; undo)	Ctrl-F	other any.find(undo)	
 other looks.look(big; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look(big; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look(big; undo)	Ctrl-Z	other looks.look(big; undo) +unsaved	change
-other looks.look(big; undo)	Enter	other looks.look.list(=12; undo)	
+other looks.look(big; undo)	Ctrl-Z	other looks.look(big) +unsaved	change
+other looks.look(big; undo)	Enter	other looks.look.list(=same; undo)	
 other looks.look(big; undo)	Esc	other looks(Looks; undo)	
 other looks.look(big; undo)	F1	other any.about(undo)	
 other looks.look(big; undo)	Right	other looks.look(big; undo) +unsaved	change
@@ -11293,12 +11301,12 @@ other looks.look(builtin)	Alt-O	other flow(DISPLAYS)
 other looks.look(builtin)	Alt-P	other any.problems	
 other looks.look(builtin)	Alt-S	other settings(Settings)	
 other looks.look(builtin)	Click File	other any.menu.file(item 0)	
-other looks.look(builtin)	Click button	other looks.look.list(=12)	
+other looks.look(builtin)	Click button	other looks.look.list(=same)	
 other looks.look(builtin)	Ctrl-C	other left	exit 130
 other looks.look(builtin)	Ctrl-F	other any.find	
 other looks.look(builtin)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other looks.look(builtin)	Ctrl-S	other any.save	prepare
-other looks.look(builtin)	Enter	other looks.look.list(=12)	
+other looks.look(builtin)	Enter	other looks.look.list(=same)	
 other looks.look(builtin)	Esc	other looks(Looks)	
 other looks.look(builtin)	F1	other any.about	
 other looks.look(builtin)	Right	other looks.look(builtin-2; undo) +unsaved	change
@@ -11366,13 +11374,13 @@ other looks.look(builtin; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.look(builtin; undo)	Alt-P	other any.problems(undo)	
 other looks.look(builtin; undo)	Alt-S	other settings(Settings; undo)	
 other looks.look(builtin; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.look(builtin; undo)	Click button	other looks.look.list(=12; undo)	
+other looks.look(builtin; undo)	Click button	other looks.look.list(=same; undo)	
 other looks.look(builtin; undo)	Ctrl-C	other left	exit 130
 other looks.look(builtin; undo)	Ctrl-F	other any.find(undo)	
 other looks.look(builtin; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look(builtin; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look(builtin; undo)	Ctrl-Z	other looks.look(builtin; undo) +unsaved	change
-other looks.look(builtin; undo)	Enter	other looks.look.list(=12; undo)	
+other looks.look(builtin; undo)	Ctrl-Z	other looks.look(builtin) +unsaved	change
+other looks.look(builtin; undo)	Enter	other looks.look.list(=same; undo)	
 other looks.look(builtin; undo)	Esc	other looks(Looks; undo)	
 other looks.look(builtin; undo)	F1	other any.about(undo)	
 other looks.look(builtin; undo)	Right	other looks.look(builtin-2; undo) +unsaved	change
@@ -11390,14 +11398,14 @@ other looks.look(builtin; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsav
 other looks.look(builtin; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other looks.look(builtin; undo) +unsaved	Click button	other looks.look.list(=12; undo) +unsaved	
+other looks.look(builtin; undo) +unsaved	Click button	other looks.look.list(=same; undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks.look(builtin; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other looks.look(builtin; undo) +unsaved	Ctrl-Z	other looks.look(builtin) +unsaved	change
-other looks.look(builtin; undo) +unsaved	Enter	other looks.look.list(=12; undo) +unsaved	
+other looks.look(builtin; undo) +unsaved	Enter	other looks.look.list(=same; undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Esc	other looks(Looks; undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.look(builtin; undo) +unsaved	Right	other looks.look(builtin-2; undo) +unsaved	change
@@ -11415,12 +11423,12 @@ other looks.look(default)	Alt-O	other flow(DISPLAYS)
 other looks.look(default)	Alt-P	other any.problems	
 other looks.look(default)	Alt-S	other settings(Settings)	
 other looks.look(default)	Click File	other any.menu.file(item 0)	
-other looks.look(default)	Click button	other looks.look.list(=12)	
+other looks.look(default)	Click button	other looks.look.list(=same)	
 other looks.look(default)	Ctrl-C	other left	exit 130
 other looks.look(default)	Ctrl-F	other any.find	
 other looks.look(default)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other looks.look(default)	Ctrl-S	other any.save	prepare
-other looks.look(default)	Enter	other looks.look.list(=12)	
+other looks.look(default)	Enter	other looks.look.list(=same)	
 other looks.look(default)	Esc	other looks(Looks)	
 other looks.look(default)	F1	other any.about	
 other looks.look(default)	Right	other looks.look(default-2; undo) +unsaved	change
@@ -11490,13 +11498,13 @@ other looks.look(default; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.look(default; undo)	Alt-P	other any.problems(undo)	
 other looks.look(default; undo)	Alt-S	other settings(Settings; undo)	
 other looks.look(default; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.look(default; undo)	Click button	other looks.look.list(=12; undo)	
+other looks.look(default; undo)	Click button	other looks.look.list(=same; undo)	
 other looks.look(default; undo)	Ctrl-C	other left	exit 130
 other looks.look(default; undo)	Ctrl-F	other any.find(undo)	
 other looks.look(default; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look(default; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look(default; undo)	Ctrl-Z	other looks.look(default; undo) +unsaved	change
-other looks.look(default; undo)	Enter	other looks.look.list(=12; undo)	
+other looks.look(default; undo)	Ctrl-Z	other looks.look(default) +unsaved	change
+other looks.look(default; undo)	Enter	other looks.look.list(=same; undo)	
 other looks.look(default; undo)	Esc	other looks(Looks; undo)	
 other looks.look(default; undo)	F1	other any.about(undo)	
 other looks.look(default; undo)	Right	other looks.look(default-2; undo) +unsaved	change
@@ -11515,14 +11523,14 @@ other looks.look(default; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsav
 other looks.look(default; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other looks.look(default; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other looks.look(default; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other looks.look(default; undo) +unsaved	Click button	other looks.look.list(=12; undo) +unsaved	
+other looks.look(default; undo) +unsaved	Click button	other looks.look.list(=same; undo) +unsaved	
 other looks.look(default; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other looks.look(default; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks.look(default; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.look(default; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other looks.look(default; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other looks.look(default; undo) +unsaved	Ctrl-Z	other looks.look(default) +unsaved	change
-other looks.look(default; undo) +unsaved	Enter	other looks.look.list(=12; undo) +unsaved	
+other looks.look(default; undo) +unsaved	Enter	other looks.look.list(=same; undo) +unsaved	
 other looks.look(default; undo) +unsaved	Esc	other looks(Looks; undo) +unsaved	
 other looks.look(default; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.look(default; undo) +unsaved	Right	other looks.look(default-2; undo) +unsaved	change
@@ -11600,12 +11608,12 @@ other looks.look(vt-console)	Alt-O	other flow(DISPLAYS)
 other looks.look(vt-console)	Alt-P	other any.problems	
 other looks.look(vt-console)	Alt-S	other settings(Settings)	
 other looks.look(vt-console)	Click File	other any.menu.file(item 0)	
-other looks.look(vt-console)	Click button	other looks.look.list(=12)	
+other looks.look(vt-console)	Click button	other looks.look.list(=same)	
 other looks.look(vt-console)	Ctrl-C	other left	exit 130
 other looks.look(vt-console)	Ctrl-F	other any.find	
 other looks.look(vt-console)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other looks.look(vt-console)	Ctrl-S	other any.save	prepare
-other looks.look(vt-console)	Enter	other looks.look.list(=12)	
+other looks.look(vt-console)	Enter	other looks.look.list(=same)	
 other looks.look(vt-console)	Esc	other looks(Looks)	
 other looks.look(vt-console)	F1	other any.about	
 other looks.look(vt-console)	Right	other looks.look(vt-console-2; undo) +unsaved	change
@@ -11654,14 +11662,13 @@ other looks.look(vt-console-2; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks.look(vt-console-2; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
-other looks.look(vt-console-2; undo) +unsaved	Ctrl-Z	other looks.look(vt-console; undo) +unsaved	change
+other looks.look(vt-console-2; undo) +unsaved	Ctrl-Z	other looks.look(vt-console-2; undo) +unsaved	change
 other looks.look(vt-console-2; undo) +unsaved	Enter	other looks.look.list(=automatic; undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	Esc	other looks(Looks; undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	Left	other looks.look(vt-console-2; undo) +unsaved	change
 other looks.look(vt-console-2; undo) +unsaved	Right	other looks.look(vt-console-2; undo) +unsaved	change
 other looks.look(vt-console-2; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other looks.look(vt-console-2; undo) +unsaved	f	other looks.new-frit(Used; undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	n	other looks.look(default; undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	p	other looks.look(big; undo) +unsaved	
 other looks.look(vt-console-2; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -11676,13 +11683,13 @@ other looks.look(vt-console; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.look(vt-console; undo)	Alt-P	other any.problems(undo)	
 other looks.look(vt-console; undo)	Alt-S	other settings(Settings; undo)	
 other looks.look(vt-console; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.look(vt-console; undo)	Click button	other looks.look.list(=12; undo)	
+other looks.look(vt-console; undo)	Click button	other looks.look.list(=same; undo)	
 other looks.look(vt-console; undo)	Ctrl-C	other left	exit 130
 other looks.look(vt-console; undo)	Ctrl-F	other any.find(undo)	
 other looks.look(vt-console; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look(vt-console; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look(vt-console; undo)	Ctrl-Z	other looks.look(vt-console; undo) +unsaved	change
-other looks.look(vt-console; undo)	Enter	other looks.look.list(=12; undo)	
+other looks.look(vt-console; undo)	Ctrl-Z	other looks.look(vt-console) +unsaved	change
+other looks.look(vt-console; undo)	Enter	other looks.look.list(=same; undo)	
 other looks.look(vt-console; undo)	Esc	other looks(Looks; undo)	
 other looks.look(vt-console; undo)	F1	other any.about(undo)	
 other looks.look(vt-console; undo)	Right	other looks.look(vt-console-2; undo) +unsaved	change
@@ -11701,14 +11708,14 @@ other looks.look(vt-console; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +un
 other looks.look(vt-console; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other looks.look(vt-console; undo) +unsaved	Click button	other looks.look.list(=12; undo) +unsaved	
+other looks.look(vt-console; undo) +unsaved	Click button	other looks.look.list(=same; undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks.look(vt-console; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other looks.look(vt-console; undo) +unsaved	Ctrl-Z	other looks.look(vt-console) +unsaved	change
-other looks.look(vt-console; undo) +unsaved	Enter	other looks.look.list(=12; undo) +unsaved	
+other looks.look(vt-console; undo) +unsaved	Enter	other looks.look.list(=same; undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Esc	other looks(Looks; undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	Right	other looks.look(vt-console-2; undo) +unsaved	change
@@ -11716,37 +11723,6 @@ other looks.look(vt-console; undo) +unsaved	Shrink	other any.too-small(undo) +un
 other looks.look(vt-console; undo) +unsaved	n	other looks.look(builtin; undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	p	other looks.look(default; undo) +unsaved	
 other looks.look(vt-console; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other looks.look.list +unsaved	.	other any.menu.actions(item 0) +unsaved	
-other looks.look.list +unsaved	?	other any.search.list +unsaved	
-other looks.look.list +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
-other looks.look.list +unsaved	Alt-E	other effects(=Show:) +unsaved	
-other looks.look.list +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
-other looks.look.list +unsaved	Alt-H	other help(Help) +unsaved	
-other looks.look.list +unsaved	Alt-N	other fonts(=Show:) +unsaved	
-other looks.look.list +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
-other looks.look.list +unsaved	Alt-P	other any.problems +unsaved	
-other looks.look.list +unsaved	Alt-S	other settings(Settings) +unsaved	
-other looks.look.list +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other looks.look.list +unsaved	Click button	other looks.look(default-2; undo) +unsaved	change
-other looks.look.list +unsaved	Click facts	other any.changes +unsaved	
-other looks.look.list +unsaved	Click outside	other looks.look.list(=automatic) +unsaved	
-other looks.look.list +unsaved	Click row	other looks.look.list(=automatic) +unsaved	
-other looks.look.list +unsaved	Ctrl-C	other left	exit 130
-other looks.look.list +unsaved	Ctrl-F	other any.search.list +unsaved	
-other looks.look.list +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
-other looks.look.list +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other looks.look.list +unsaved	Ctrl-Y	other looks.look.list(undo) +unsaved	change
-other looks.look.list +unsaved	Down	other looks.look.list(=6) +unsaved	
-other looks.look.list +unsaved	End	other looks.look.list(=32) +unsaved	
-other looks.look.list +unsaved	Enter	other looks.look(default-2; undo) +unsaved	change
-other looks.look.list +unsaved	Esc	other looks.look(default) +unsaved	
-other looks.look.list +unsaved	F1	other any.about +unsaved	
-other looks.look.list +unsaved	Home	other looks.look.list(=12) +unsaved	
-other looks.look.list +unsaved	PgDn	other looks.look.list(=7) +unsaved	
-other looks.look.list +unsaved	PgUp	other looks.look.list(=12) +unsaved	
-other looks.look.list +unsaved	Shrink	other any.too-small +unsaved	
-other looks.look.list +unsaved	Up	other looks.look.list(=12) +unsaved	
-other looks.look.list +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.look.list(=10)	?	other any.search.list	
 other looks.look.list(=10)	Alt-A	other any.menu.actions(item 0)	
 other looks.look.list(=10)	Alt-E	other effects(=Show:)	
@@ -11767,7 +11743,7 @@ other looks.look.list(=10)	End	other looks.look.list(=32)
 other looks.look.list(=10)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=10)	Esc	other looks.look(big)	
 other looks.look.list(=10)	F1	other any.about	
-other looks.look.list(=10)	Home	other looks.look.list(=12)	
+other looks.look.list(=10)	Home	other looks.look.list(=same)	
 other looks.look.list(=10)	PgDn	other looks.look.list(=12)	
 other looks.look.list(=10)	PgUp	other looks.look.list(=8)	
 other looks.look.list(=10)	Shrink	other any.too-small	
@@ -11794,7 +11770,7 @@ other looks.look.list(=10) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=10) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=10) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=10) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=10) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=10) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=10) +unsaved	PgDn	other looks.look.list(=12) +unsaved	
 other looks.look.list(=10) +unsaved	PgUp	other looks.look.list(=8) +unsaved	
 other looks.look.list(=10) +unsaved	Shrink	other any.too-small +unsaved	
@@ -11816,13 +11792,13 @@ other looks.look.list(=10; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=10; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=10; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=10; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=10; undo)	Ctrl-Z	other looks.look.list(=10; undo) +unsaved	change
+other looks.look.list(=10; undo)	Ctrl-Z	other looks.look.list(=10) +unsaved	change
 other looks.look.list(=10; undo)	Down	other looks.look.list(=11; undo)	
 other looks.look.list(=10; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=10; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=10; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=10; undo)	F1	other any.about(undo)	
-other looks.look.list(=10; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=10; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=10; undo)	PgDn	other looks.look.list(=12; undo)	
 other looks.look.list(=10; undo)	PgUp	other looks.look.list(=8; undo)	
 other looks.look.list(=10; undo)	Shrink	other any.too-small(undo)	
@@ -11851,7 +11827,7 @@ other looks.look.list(=10; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=10; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	
 other looks.look.list(=10; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=10; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=10; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=10; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=10; undo) +unsaved	PgDn	other looks.look.list(=12; undo) +unsaved	
 other looks.look.list(=10; undo) +unsaved	PgUp	other looks.look.list(=8; undo) +unsaved	
 other looks.look.list(=10; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -11877,7 +11853,7 @@ other looks.look.list(=11)	End	other looks.look.list(=32)
 other looks.look.list(=11)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=11)	Esc	other looks.look(big)	
 other looks.look.list(=11)	F1	other any.about	
-other looks.look.list(=11)	Home	other looks.look.list(=12)	
+other looks.look.list(=11)	Home	other looks.look.list(=same)	
 other looks.look.list(=11)	PgDn	other looks.look.list(=13)	
 other looks.look.list(=11)	PgUp	other looks.look.list(=9)	
 other looks.look.list(=11)	Shrink	other any.too-small	
@@ -11904,7 +11880,7 @@ other looks.look.list(=11) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=11) +unsaved	Enter	other looks.look(big) +unsaved	
 other looks.look.list(=11) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=11) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=11) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=11) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=11) +unsaved	PgDn	other looks.look.list(=13) +unsaved	
 other looks.look.list(=11) +unsaved	PgUp	other looks.look.list(=9) +unsaved	
 other looks.look.list(=11) +unsaved	Shrink	other any.too-small +unsaved	
@@ -11926,13 +11902,13 @@ other looks.look.list(=11; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=11; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=11; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=11; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=11; undo)	Ctrl-Z	other looks.look.list(=11; undo) +unsaved	change
+other looks.look.list(=11; undo)	Ctrl-Z	other looks.look.list(=11) +unsaved	change
 other looks.look.list(=11; undo)	Down	other looks.look.list(=12; undo)	
 other looks.look.list(=11; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=11; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=11; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=11; undo)	F1	other any.about(undo)	
-other looks.look.list(=11; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=11; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=11; undo)	PgDn	other looks.look.list(=13; undo)	
 other looks.look.list(=11; undo)	PgUp	other looks.look.list(=9; undo)	
 other looks.look.list(=11; undo)	Shrink	other any.too-small(undo)	
@@ -11961,7 +11937,7 @@ other looks.look.list(=11; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=11; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=11; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=11; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=11; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=11; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=11; undo) +unsaved	PgDn	other looks.look.list(=13; undo) +unsaved	
 other looks.look.list(=11; undo) +unsaved	PgUp	other looks.look.list(=9; undo) +unsaved	
 other looks.look.list(=11; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -11977,18 +11953,21 @@ other looks.look.list(=12)	Alt-O	other flow(DISPLAYS)
 other looks.look.list(=12)	Alt-P	other any.problems	
 other looks.look.list(=12)	Alt-S	other settings(Settings)	
 other looks.look.list(=12)	Click File	other any.menu.file(item 0)	
-other looks.look.list(=12)	Click button	other looks.look(big)	
+other looks.look.list(=12)	Click button	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=12)	Ctrl-C	other left	exit 130
 other looks.look.list(=12)	Ctrl-F	other any.search.list	
 other looks.look.list(=12)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
 other looks.look.list(=12)	Ctrl-S	other any.save	prepare
-other looks.look.list(=12)	Down	other looks.look.list(=automatic)	
+other looks.look.list(=12)	Down	other looks.look.list(=13)	
 other looks.look.list(=12)	End	other looks.look.list(=32)	
-other looks.look.list(=12)	Enter	other looks.look(big)	
+other looks.look.list(=12)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=12)	Esc	other looks.look(big)	
 other looks.look.list(=12)	F1	other any.about	
-other looks.look.list(=12)	PgDn	other looks.look.list(=6)	
+other looks.look.list(=12)	Home	other looks.look.list(=same)	
+other looks.look.list(=12)	PgDn	other looks.look.list(=14)	
+other looks.look.list(=12)	PgUp	other looks.look.list(=10)	
 other looks.look.list(=12)	Shrink	other any.too-small	
+other looks.look.list(=12)	Up	other looks.look.list(=11)	
 other looks.look.list(=12)	q	other left	exit 0
 other looks.look.list(=12) +unsaved	?	other any.search.list +unsaved	
 other looks.look.list(=12) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
@@ -12011,6 +11990,7 @@ other looks.look.list(=12) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=12) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=12) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=12) +unsaved	F1	other any.about +unsaved	
+other looks.look.list(=12) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=12) +unsaved	PgDn	other looks.look.list(=14) +unsaved	
 other looks.look.list(=12) +unsaved	PgUp	other looks.look.list(=10) +unsaved	
 other looks.look.list(=12) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12027,19 +12007,22 @@ other looks.look.list(=12; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.look.list(=12; undo)	Alt-P	other any.problems(undo)	
 other looks.look.list(=12; undo)	Alt-S	other settings(Settings; undo)	
 other looks.look.list(=12; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.look.list(=12; undo)	Click button	other looks.look(big; undo)	
+other looks.look.list(=12; undo)	Click button	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=12; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=12; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=12; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=12; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=12; undo)	Ctrl-Z	other looks.look.list(=12; undo) +unsaved	change
-other looks.look.list(=12; undo)	Down	other looks.look.list(=automatic; undo)	
+other looks.look.list(=12; undo)	Ctrl-Z	other looks.look.list(=12) +unsaved	change
+other looks.look.list(=12; undo)	Down	other looks.look.list(=13; undo)	
 other looks.look.list(=12; undo)	End	other looks.look.list(=32; undo)	
-other looks.look.list(=12; undo)	Enter	other looks.look(big; undo)	
+other looks.look.list(=12; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=12; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=12; undo)	F1	other any.about(undo)	
-other looks.look.list(=12; undo)	PgDn	other looks.look.list(=6; undo)	
+other looks.look.list(=12; undo)	Home	other looks.look.list(=same; undo)	
+other looks.look.list(=12; undo)	PgDn	other looks.look.list(=14; undo)	
+other looks.look.list(=12; undo)	PgUp	other looks.look.list(=10; undo)	
 other looks.look.list(=12; undo)	Shrink	other any.too-small(undo)	
+other looks.look.list(=12; undo)	Up	other looks.look.list(=11; undo)	
 other looks.look.list(=12; undo)	q	other left	exit 0
 other looks.look.list(=12; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other looks.look.list(=12; undo) +unsaved	?	other any.search.list(undo) +unsaved	
@@ -12064,6 +12047,7 @@ other looks.look.list(=12; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=12; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=12; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=12; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other looks.look.list(=12; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=12; undo) +unsaved	PgDn	other looks.look.list(=14; undo) +unsaved	
 other looks.look.list(=12; undo) +unsaved	PgUp	other looks.look.list(=10; undo) +unsaved	
 other looks.look.list(=12; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12089,7 +12073,7 @@ other looks.look.list(=13)	End	other looks.look.list(=32)
 other looks.look.list(=13)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=13)	Esc	other looks.look(big)	
 other looks.look.list(=13)	F1	other any.about	
-other looks.look.list(=13)	Home	other looks.look.list(=12)	
+other looks.look.list(=13)	Home	other looks.look.list(=same)	
 other looks.look.list(=13)	PgDn	other looks.look.list(=16)	
 other looks.look.list(=13)	PgUp	other looks.look.list(=11)	
 other looks.look.list(=13)	Shrink	other any.too-small	
@@ -12116,7 +12100,7 @@ other looks.look.list(=13) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=13) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=13) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=13) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=13) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=13) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=13) +unsaved	PgDn	other looks.look.list(=16) +unsaved	
 other looks.look.list(=13) +unsaved	PgUp	other looks.look.list(=11) +unsaved	
 other looks.look.list(=13) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12138,13 +12122,13 @@ other looks.look.list(=13; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=13; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=13; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=13; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=13; undo)	Ctrl-Z	other looks.look.list(=13; undo) +unsaved	change
+other looks.look.list(=13; undo)	Ctrl-Z	other looks.look.list(=13) +unsaved	change
 other looks.look.list(=13; undo)	Down	other looks.look.list(=14; undo)	
 other looks.look.list(=13; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=13; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=13; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=13; undo)	F1	other any.about(undo)	
-other looks.look.list(=13; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=13; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=13; undo)	PgDn	other looks.look.list(=16; undo)	
 other looks.look.list(=13; undo)	PgUp	other looks.look.list(=11; undo)	
 other looks.look.list(=13; undo)	Shrink	other any.too-small(undo)	
@@ -12173,7 +12157,7 @@ other looks.look.list(=13; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=13; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=13; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=13; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=13; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=13; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=13; undo) +unsaved	PgDn	other looks.look.list(=16; undo) +unsaved	
 other looks.look.list(=13; undo) +unsaved	PgUp	other looks.look.list(=11; undo) +unsaved	
 other looks.look.list(=13; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12199,7 +12183,7 @@ other looks.look.list(=14)	End	other looks.look.list(=32)
 other looks.look.list(=14)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=14)	Esc	other looks.look(big)	
 other looks.look.list(=14)	F1	other any.about	
-other looks.look.list(=14)	Home	other looks.look.list(=12)	
+other looks.look.list(=14)	Home	other looks.look.list(=same)	
 other looks.look.list(=14)	PgDn	other looks.look.list(=18)	
 other looks.look.list(=14)	PgUp	other looks.look.list(=12)	
 other looks.look.list(=14)	Shrink	other any.too-small	
@@ -12226,7 +12210,7 @@ other looks.look.list(=14) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=14) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=14) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=14) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=14) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=14) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=14) +unsaved	PgDn	other looks.look.list(=18) +unsaved	
 other looks.look.list(=14) +unsaved	PgUp	other looks.look.list(=12) +unsaved	
 other looks.look.list(=14) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12248,13 +12232,13 @@ other looks.look.list(=14; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=14; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=14; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=14; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=14; undo)	Ctrl-Z	other looks.look.list(=14; undo) +unsaved	change
+other looks.look.list(=14; undo)	Ctrl-Z	other looks.look.list(=14) +unsaved	change
 other looks.look.list(=14; undo)	Down	other looks.look.list(=16; undo)	
 other looks.look.list(=14; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=14; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=14; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=14; undo)	F1	other any.about(undo)	
-other looks.look.list(=14; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=14; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=14; undo)	PgDn	other looks.look.list(=18; undo)	
 other looks.look.list(=14; undo)	PgUp	other looks.look.list(=12; undo)	
 other looks.look.list(=14; undo)	Shrink	other any.too-small(undo)	
@@ -12283,7 +12267,7 @@ other looks.look.list(=14; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=14; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=14; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=14; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=14; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=14; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=14; undo) +unsaved	PgDn	other looks.look.list(=18; undo) +unsaved	
 other looks.look.list(=14; undo) +unsaved	PgUp	other looks.look.list(=12; undo) +unsaved	
 other looks.look.list(=14; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12309,7 +12293,7 @@ other looks.look.list(=16)	End	other looks.look.list(=32)
 other looks.look.list(=16)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=16)	Esc	other looks.look(big)	
 other looks.look.list(=16)	F1	other any.about	
-other looks.look.list(=16)	Home	other looks.look.list(=12)	
+other looks.look.list(=16)	Home	other looks.look.list(=same)	
 other looks.look.list(=16)	PgDn	other looks.look.list(=20)	
 other looks.look.list(=16)	PgUp	other looks.look.list(=13)	
 other looks.look.list(=16)	Shrink	other any.too-small	
@@ -12336,7 +12320,7 @@ other looks.look.list(=16) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=16) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=16) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=16) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=16) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=16) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=16) +unsaved	PgDn	other looks.look.list(=20) +unsaved	
 other looks.look.list(=16) +unsaved	PgUp	other looks.look.list(=13) +unsaved	
 other looks.look.list(=16) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12358,13 +12342,13 @@ other looks.look.list(=16; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=16; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=16; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=16; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=16; undo)	Ctrl-Z	other looks.look.list(=16; undo) +unsaved	change
+other looks.look.list(=16; undo)	Ctrl-Z	other looks.look.list(=16) +unsaved	change
 other looks.look.list(=16; undo)	Down	other looks.look.list(=18; undo)	
 other looks.look.list(=16; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=16; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=16; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=16; undo)	F1	other any.about(undo)	
-other looks.look.list(=16; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=16; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=16; undo)	PgDn	other looks.look.list(=20; undo)	
 other looks.look.list(=16; undo)	PgUp	other looks.look.list(=13; undo)	
 other looks.look.list(=16; undo)	Shrink	other any.too-small(undo)	
@@ -12393,7 +12377,7 @@ other looks.look.list(=16; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=16; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=16; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=16; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=16; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=16; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=16; undo) +unsaved	PgDn	other looks.look.list(=20; undo) +unsaved	
 other looks.look.list(=16; undo) +unsaved	PgUp	other looks.look.list(=13; undo) +unsaved	
 other looks.look.list(=16; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12419,7 +12403,7 @@ other looks.look.list(=18)	End	other looks.look.list(=32)
 other looks.look.list(=18)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=18)	Esc	other looks.look(big)	
 other looks.look.list(=18)	F1	other any.about	
-other looks.look.list(=18)	Home	other looks.look.list(=12)	
+other looks.look.list(=18)	Home	other looks.look.list(=same)	
 other looks.look.list(=18)	PgDn	other looks.look.list(=24)	
 other looks.look.list(=18)	PgUp	other looks.look.list(=14)	
 other looks.look.list(=18)	Shrink	other any.too-small	
@@ -12446,7 +12430,7 @@ other looks.look.list(=18) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=18) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=18) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=18) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=18) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=18) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=18) +unsaved	PgDn	other looks.look.list(=24) +unsaved	
 other looks.look.list(=18) +unsaved	PgUp	other looks.look.list(=14) +unsaved	
 other looks.look.list(=18) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12468,13 +12452,13 @@ other looks.look.list(=18; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=18; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=18; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=18; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=18; undo)	Ctrl-Z	other looks.look.list(=18; undo) +unsaved	change
+other looks.look.list(=18; undo)	Ctrl-Z	other looks.look.list(=18) +unsaved	change
 other looks.look.list(=18; undo)	Down	other looks.look.list(=20; undo)	
 other looks.look.list(=18; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=18; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=18; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=18; undo)	F1	other any.about(undo)	
-other looks.look.list(=18; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=18; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=18; undo)	PgDn	other looks.look.list(=24; undo)	
 other looks.look.list(=18; undo)	PgUp	other looks.look.list(=14; undo)	
 other looks.look.list(=18; undo)	Shrink	other any.too-small(undo)	
@@ -12503,7 +12487,7 @@ other looks.look.list(=18; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=18; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=18; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=18; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=18; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=18; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=18; undo) +unsaved	PgDn	other looks.look.list(=24; undo) +unsaved	
 other looks.look.list(=18; undo) +unsaved	PgUp	other looks.look.list(=14; undo) +unsaved	
 other looks.look.list(=18; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12529,7 +12513,7 @@ other looks.look.list(=20)	End	other looks.look.list(=32)
 other looks.look.list(=20)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=20)	Esc	other looks.look(big)	
 other looks.look.list(=20)	F1	other any.about	
-other looks.look.list(=20)	Home	other looks.look.list(=12)	
+other looks.look.list(=20)	Home	other looks.look.list(=same)	
 other looks.look.list(=20)	PgDn	other looks.look.list(=28)	
 other looks.look.list(=20)	PgUp	other looks.look.list(=16)	
 other looks.look.list(=20)	Shrink	other any.too-small	
@@ -12556,7 +12540,7 @@ other looks.look.list(=20) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=20) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=20) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=20) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=20) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=20) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=20) +unsaved	PgDn	other looks.look.list(=28) +unsaved	
 other looks.look.list(=20) +unsaved	PgUp	other looks.look.list(=16) +unsaved	
 other looks.look.list(=20) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12578,13 +12562,13 @@ other looks.look.list(=20; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=20; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=20; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=20; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=20; undo)	Ctrl-Z	other looks.look.list(=20; undo) +unsaved	change
+other looks.look.list(=20; undo)	Ctrl-Z	other looks.look.list(=20) +unsaved	change
 other looks.look.list(=20; undo)	Down	other looks.look.list(=24; undo)	
 other looks.look.list(=20; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=20; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=20; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=20; undo)	F1	other any.about(undo)	
-other looks.look.list(=20; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=20; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=20; undo)	PgDn	other looks.look.list(=28; undo)	
 other looks.look.list(=20; undo)	PgUp	other looks.look.list(=16; undo)	
 other looks.look.list(=20; undo)	Shrink	other any.too-small(undo)	
@@ -12613,7 +12597,7 @@ other looks.look.list(=20; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=20; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=20; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=20; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=20; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=20; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=20; undo) +unsaved	PgDn	other looks.look.list(=28; undo) +unsaved	
 other looks.look.list(=20; undo) +unsaved	PgUp	other looks.look.list(=16; undo) +unsaved	
 other looks.look.list(=20; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12639,7 +12623,7 @@ other looks.look.list(=24)	End	other looks.look.list(=32)
 other looks.look.list(=24)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=24)	Esc	other looks.look(big)	
 other looks.look.list(=24)	F1	other any.about	
-other looks.look.list(=24)	Home	other looks.look.list(=12)	
+other looks.look.list(=24)	Home	other looks.look.list(=same)	
 other looks.look.list(=24)	PgDn	other looks.look.list(=32)	
 other looks.look.list(=24)	PgUp	other looks.look.list(=18)	
 other looks.look.list(=24)	Shrink	other any.too-small	
@@ -12666,7 +12650,7 @@ other looks.look.list(=24) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=24) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=24) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=24) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=24) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=24) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=24) +unsaved	PgDn	other looks.look.list(=32) +unsaved	
 other looks.look.list(=24) +unsaved	PgUp	other looks.look.list(=18) +unsaved	
 other looks.look.list(=24) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12688,13 +12672,13 @@ other looks.look.list(=24; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=24; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=24; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=24; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=24; undo)	Ctrl-Z	other looks.look.list(=24; undo) +unsaved	change
+other looks.look.list(=24; undo)	Ctrl-Z	other looks.look.list(=24) +unsaved	change
 other looks.look.list(=24; undo)	Down	other looks.look.list(=28; undo)	
 other looks.look.list(=24; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=24; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=24; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=24; undo)	F1	other any.about(undo)	
-other looks.look.list(=24; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=24; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=24; undo)	PgDn	other looks.look.list(=32; undo)	
 other looks.look.list(=24; undo)	PgUp	other looks.look.list(=18; undo)	
 other looks.look.list(=24; undo)	Shrink	other any.too-small(undo)	
@@ -12723,7 +12707,7 @@ other looks.look.list(=24; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=24; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=24; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=24; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=24; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=24; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=24; undo) +unsaved	PgDn	other looks.look.list(=32; undo) +unsaved	
 other looks.look.list(=24; undo) +unsaved	PgUp	other looks.look.list(=18; undo) +unsaved	
 other looks.look.list(=24; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12749,7 +12733,7 @@ other looks.look.list(=28)	End	other looks.look.list(=32)
 other looks.look.list(=28)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=28)	Esc	other looks.look(big)	
 other looks.look.list(=28)	F1	other any.about	
-other looks.look.list(=28)	Home	other looks.look.list(=12)	
+other looks.look.list(=28)	Home	other looks.look.list(=same)	
 other looks.look.list(=28)	PgDn	other looks.look.list(=32)	
 other looks.look.list(=28)	PgUp	other looks.look.list(=20)	
 other looks.look.list(=28)	Shrink	other any.too-small	
@@ -12776,7 +12760,7 @@ other looks.look.list(=28) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=28) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=28) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=28) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=28) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=28) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=28) +unsaved	PgDn	other looks.look.list(=32) +unsaved	
 other looks.look.list(=28) +unsaved	PgUp	other looks.look.list(=20) +unsaved	
 other looks.look.list(=28) +unsaved	Shrink	other any.too-small +unsaved	
@@ -12798,13 +12782,13 @@ other looks.look.list(=28; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=28; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=28; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=28; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=28; undo)	Ctrl-Z	other looks.look.list(=28; undo) +unsaved	change
+other looks.look.list(=28; undo)	Ctrl-Z	other looks.look.list(=28) +unsaved	change
 other looks.look.list(=28; undo)	Down	other looks.look.list(=32; undo)	
 other looks.look.list(=28; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=28; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=28; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=28; undo)	F1	other any.about(undo)	
-other looks.look.list(=28; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=28; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=28; undo)	PgDn	other looks.look.list(=32; undo)	
 other looks.look.list(=28; undo)	PgUp	other looks.look.list(=20; undo)	
 other looks.look.list(=28; undo)	Shrink	other any.too-small(undo)	
@@ -12833,7 +12817,7 @@ other looks.look.list(=28; undo) +unsaved	End	other looks.look.list(=32; undo) +
 other looks.look.list(=28; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=28; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=28; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=28; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=28; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=28; undo) +unsaved	PgDn	other looks.look.list(=32; undo) +unsaved	
 other looks.look.list(=28; undo) +unsaved	PgUp	other looks.look.list(=20; undo) +unsaved	
 other looks.look.list(=28; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -12857,7 +12841,7 @@ other looks.look.list(=32)	Ctrl-S	other any.save	prepare
 other looks.look.list(=32)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=32)	Esc	other looks.look(big)	
 other looks.look.list(=32)	F1	other any.about	
-other looks.look.list(=32)	Home	other looks.look.list(=12)	
+other looks.look.list(=32)	Home	other looks.look.list(=same)	
 other looks.look.list(=32)	PgUp	other looks.look.list(=24)	
 other looks.look.list(=32)	Shrink	other any.too-small	
 other looks.look.list(=32)	Up	other looks.look.list(=28)	
@@ -12881,7 +12865,7 @@ other looks.look.list(=32) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other looks.look.list(=32) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=32) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=32) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=32) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=32) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=32) +unsaved	PgUp	other looks.look.list(=24) +unsaved	
 other looks.look.list(=32) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.look.list(=32) +unsaved	Up	other looks.look.list(=28) +unsaved	
@@ -12902,11 +12886,11 @@ other looks.look.list(=32; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=32; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=32; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=32; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=32; undo)	Ctrl-Z	other looks.look.list(=32; undo) +unsaved	change
+other looks.look.list(=32; undo)	Ctrl-Z	other looks.look.list(=32) +unsaved	change
 other looks.look.list(=32; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=32; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=32; undo)	F1	other any.about(undo)	
-other looks.look.list(=32; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=32; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=32; undo)	PgUp	other looks.look.list(=24; undo)	
 other looks.look.list(=32; undo)	Shrink	other any.too-small(undo)	
 other looks.look.list(=32; undo)	Up	other looks.look.list(=28; undo)	
@@ -12932,7 +12916,7 @@ other looks.look.list(=32; undo) +unsaved	Ctrl-Z	other looks.look.list(=32) +uns
 other looks.look.list(=32; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=32; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=32; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=32; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=32; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=32; undo) +unsaved	PgUp	other looks.look.list(=24; undo) +unsaved	
 other looks.look.list(=32; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.look.list(=32; undo) +unsaved	Up	other looks.look.list(=28; undo) +unsaved	
@@ -12957,9 +12941,9 @@ other looks.look.list(=6)	End	other looks.look.list(=32)
 other looks.look.list(=6)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=6)	Esc	other looks.look(big)	
 other looks.look.list(=6)	F1	other any.about	
-other looks.look.list(=6)	Home	other looks.look.list(=12)	
+other looks.look.list(=6)	Home	other looks.look.list(=same)	
 other looks.look.list(=6)	PgDn	other looks.look.list(=8)	
-other looks.look.list(=6)	PgUp	other looks.look.list(=12)	
+other looks.look.list(=6)	PgUp	other looks.look.list(=same)	
 other looks.look.list(=6)	Shrink	other any.too-small	
 other looks.look.list(=6)	Up	other looks.look.list(=automatic)	
 other looks.look.list(=6)	q	other left	exit 0
@@ -12984,9 +12968,9 @@ other looks.look.list(=6) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=6) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=6) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=6) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=6) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=6) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=6) +unsaved	PgDn	other looks.look.list(=8) +unsaved	
-other looks.look.list(=6) +unsaved	PgUp	other looks.look.list(=12) +unsaved	
+other looks.look.list(=6) +unsaved	PgUp	other looks.look.list(=same) +unsaved	
 other looks.look.list(=6) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.look.list(=6) +unsaved	Up	other looks.look.list(=automatic) +unsaved	
 other looks.look.list(=6) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
@@ -13006,15 +12990,15 @@ other looks.look.list(=6; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=6; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=6; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=6; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=6; undo)	Ctrl-Z	other looks.look.list(=6; undo) +unsaved	change
+other looks.look.list(=6; undo)	Ctrl-Z	other looks.look.list(=6) +unsaved	change
 other looks.look.list(=6; undo)	Down	other looks.look.list(=7; undo)	
 other looks.look.list(=6; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=6; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=6; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=6; undo)	F1	other any.about(undo)	
-other looks.look.list(=6; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=6; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=6; undo)	PgDn	other looks.look.list(=8; undo)	
-other looks.look.list(=6; undo)	PgUp	other looks.look.list(=12; undo)	
+other looks.look.list(=6; undo)	PgUp	other looks.look.list(=same; undo)	
 other looks.look.list(=6; undo)	Shrink	other any.too-small(undo)	
 other looks.look.list(=6; undo)	Up	other looks.look.list(=automatic; undo)	
 other looks.look.list(=6; undo)	q	other left	exit 0
@@ -13041,9 +13025,9 @@ other looks.look.list(=6; undo) +unsaved	End	other looks.look.list(=32; undo) +u
 other looks.look.list(=6; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=6; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=6; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=6; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=6; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=6; undo) +unsaved	PgDn	other looks.look.list(=8; undo) +unsaved	
-other looks.look.list(=6; undo) +unsaved	PgUp	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=6; undo) +unsaved	PgUp	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=6; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.look.list(=6; undo) +unsaved	Up	other looks.look.list(=automatic; undo) +unsaved	
 other looks.look.list(=6; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -13067,7 +13051,7 @@ other looks.look.list(=7)	End	other looks.look.list(=32)
 other looks.look.list(=7)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=7)	Esc	other looks.look(big)	
 other looks.look.list(=7)	F1	other any.about	
-other looks.look.list(=7)	Home	other looks.look.list(=12)	
+other looks.look.list(=7)	Home	other looks.look.list(=same)	
 other looks.look.list(=7)	PgDn	other looks.look.list(=9)	
 other looks.look.list(=7)	PgUp	other looks.look.list(=automatic)	
 other looks.look.list(=7)	Shrink	other any.too-small	
@@ -13094,7 +13078,7 @@ other looks.look.list(=7) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=7) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=7) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=7) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=7) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=7) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=7) +unsaved	PgDn	other looks.look.list(=9) +unsaved	
 other looks.look.list(=7) +unsaved	PgUp	other looks.look.list(=automatic) +unsaved	
 other looks.look.list(=7) +unsaved	Shrink	other any.too-small +unsaved	
@@ -13116,13 +13100,13 @@ other looks.look.list(=7; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=7; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=7; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=7; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=7; undo)	Ctrl-Z	other looks.look.list(=7; undo) +unsaved	change
+other looks.look.list(=7; undo)	Ctrl-Z	other looks.look.list(=7) +unsaved	change
 other looks.look.list(=7; undo)	Down	other looks.look.list(=8; undo)	
 other looks.look.list(=7; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=7; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=7; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=7; undo)	F1	other any.about(undo)	
-other looks.look.list(=7; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=7; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=7; undo)	PgDn	other looks.look.list(=9; undo)	
 other looks.look.list(=7; undo)	PgUp	other looks.look.list(=automatic; undo)	
 other looks.look.list(=7; undo)	Shrink	other any.too-small(undo)	
@@ -13151,7 +13135,7 @@ other looks.look.list(=7; undo) +unsaved	End	other looks.look.list(=32; undo) +u
 other looks.look.list(=7; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=7; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=7; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=7; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=7; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=7; undo) +unsaved	PgDn	other looks.look.list(=9; undo) +unsaved	
 other looks.look.list(=7; undo) +unsaved	PgUp	other looks.look.list(=automatic; undo) +unsaved	
 other looks.look.list(=7; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -13177,7 +13161,7 @@ other looks.look.list(=8)	End	other looks.look.list(=32)
 other looks.look.list(=8)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=8)	Esc	other looks.look(big)	
 other looks.look.list(=8)	F1	other any.about	
-other looks.look.list(=8)	Home	other looks.look.list(=12)	
+other looks.look.list(=8)	Home	other looks.look.list(=same)	
 other looks.look.list(=8)	PgDn	other looks.look.list(=10)	
 other looks.look.list(=8)	PgUp	other looks.look.list(=6)	
 other looks.look.list(=8)	Shrink	other any.too-small	
@@ -13204,7 +13188,7 @@ other looks.look.list(=8) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=8) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=8) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=8) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=8) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=8) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=8) +unsaved	PgDn	other looks.look.list(=10) +unsaved	
 other looks.look.list(=8) +unsaved	PgUp	other looks.look.list(=6) +unsaved	
 other looks.look.list(=8) +unsaved	Shrink	other any.too-small +unsaved	
@@ -13226,13 +13210,13 @@ other looks.look.list(=8; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=8; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=8; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=8; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=8; undo)	Ctrl-Z	other looks.look.list(=8; undo) +unsaved	change
+other looks.look.list(=8; undo)	Ctrl-Z	other looks.look.list(=8) +unsaved	change
 other looks.look.list(=8; undo)	Down	other looks.look.list(=9; undo)	
 other looks.look.list(=8; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=8; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=8; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=8; undo)	F1	other any.about(undo)	
-other looks.look.list(=8; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=8; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=8; undo)	PgDn	other looks.look.list(=10; undo)	
 other looks.look.list(=8; undo)	PgUp	other looks.look.list(=6; undo)	
 other looks.look.list(=8; undo)	Shrink	other any.too-small(undo)	
@@ -13261,7 +13245,7 @@ other looks.look.list(=8; undo) +unsaved	End	other looks.look.list(=32; undo) +u
 other looks.look.list(=8; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=8; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=8; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=8; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=8; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=8; undo) +unsaved	PgDn	other looks.look.list(=10; undo) +unsaved	
 other looks.look.list(=8; undo) +unsaved	PgUp	other looks.look.list(=6; undo) +unsaved	
 other looks.look.list(=8; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -13287,7 +13271,7 @@ other looks.look.list(=9)	End	other looks.look.list(=32)
 other looks.look.list(=9)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=9)	Esc	other looks.look(big)	
 other looks.look.list(=9)	F1	other any.about	
-other looks.look.list(=9)	Home	other looks.look.list(=12)	
+other looks.look.list(=9)	Home	other looks.look.list(=same)	
 other looks.look.list(=9)	PgDn	other looks.look.list(=11)	
 other looks.look.list(=9)	PgUp	other looks.look.list(=7)	
 other looks.look.list(=9)	Shrink	other any.too-small	
@@ -13314,7 +13298,7 @@ other looks.look.list(=9) +unsaved	End	other looks.look.list(=32) +unsaved
 other looks.look.list(=9) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=9) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=9) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=9) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=9) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=9) +unsaved	PgDn	other looks.look.list(=11) +unsaved	
 other looks.look.list(=9) +unsaved	PgUp	other looks.look.list(=7) +unsaved	
 other looks.look.list(=9) +unsaved	Shrink	other any.too-small +unsaved	
@@ -13336,13 +13320,13 @@ other looks.look.list(=9; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=9; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=9; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=9; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=9; undo)	Ctrl-Z	other looks.look.list(=9; undo) +unsaved	change
+other looks.look.list(=9; undo)	Ctrl-Z	other looks.look.list(=9) +unsaved	change
 other looks.look.list(=9; undo)	Down	other looks.look.list(=10; undo)	
 other looks.look.list(=9; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=9; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=9; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=9; undo)	F1	other any.about(undo)	
-other looks.look.list(=9; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=9; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=9; undo)	PgDn	other looks.look.list(=11; undo)	
 other looks.look.list(=9; undo)	PgUp	other looks.look.list(=7; undo)	
 other looks.look.list(=9; undo)	Shrink	other any.too-small(undo)	
@@ -13371,7 +13355,7 @@ other looks.look.list(=9; undo) +unsaved	End	other looks.look.list(=32; undo) +u
 other looks.look.list(=9; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=9; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=9; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=9; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=9; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=9; undo) +unsaved	PgDn	other looks.look.list(=11; undo) +unsaved	
 other looks.look.list(=9; undo) +unsaved	PgUp	other looks.look.list(=7; undo) +unsaved	
 other looks.look.list(=9; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -13397,11 +13381,11 @@ other looks.look.list(=automatic)	End	other looks.look.list(=32)
 other looks.look.list(=automatic)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=automatic)	Esc	other looks.look(big)	
 other looks.look.list(=automatic)	F1	other any.about	
-other looks.look.list(=automatic)	Home	other looks.look.list(=12)	
+other looks.look.list(=automatic)	Home	other looks.look.list(=same)	
 other looks.look.list(=automatic)	PgDn	other looks.look.list(=7)	
-other looks.look.list(=automatic)	PgUp	other looks.look.list(=12)	
+other looks.look.list(=automatic)	PgUp	other looks.look.list(=same)	
 other looks.look.list(=automatic)	Shrink	other any.too-small	
-other looks.look.list(=automatic)	Up	other looks.look.list(=12)	
+other looks.look.list(=automatic)	Up	other looks.look.list(=same)	
 other looks.look.list(=automatic)	q	other left	exit 0
 other looks.look.list(=automatic) +unsaved	?	other any.search.list +unsaved	
 other looks.look.list(=automatic) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
@@ -13424,11 +13408,11 @@ other looks.look.list(=automatic) +unsaved	End	other looks.look.list(=32) +unsav
 other looks.look.list(=automatic) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=automatic) +unsaved	Esc	other looks.look(big) +unsaved	
 other looks.look.list(=automatic) +unsaved	F1	other any.about +unsaved	
-other looks.look.list(=automatic) +unsaved	Home	other looks.look.list(=12) +unsaved	
+other looks.look.list(=automatic) +unsaved	Home	other looks.look.list(=same) +unsaved	
 other looks.look.list(=automatic) +unsaved	PgDn	other looks.look.list(=7) +unsaved	
-other looks.look.list(=automatic) +unsaved	PgUp	other looks.look.list(=12) +unsaved	
+other looks.look.list(=automatic) +unsaved	PgUp	other looks.look.list(=same) +unsaved	
 other looks.look.list(=automatic) +unsaved	Shrink	other any.too-small +unsaved	
-other looks.look.list(=automatic) +unsaved	Up	other looks.look.list(=12) +unsaved	
+other looks.look.list(=automatic) +unsaved	Up	other looks.look.list(=same) +unsaved	
 other looks.look.list(=automatic) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.look.list(=automatic; undo)	.	other any.menu.actions(item 0; undo)	
 other looks.look.list(=automatic; undo)	?	other any.search.list(undo)	
@@ -13446,17 +13430,17 @@ other looks.look.list(=automatic; undo)	Ctrl-C	other left	exit 130
 other looks.look.list(=automatic; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.look.list(=automatic; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.look.list(=automatic; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.look.list(=automatic; undo)	Ctrl-Z	other looks.look.list(=automatic; undo) +unsaved	change
+other looks.look.list(=automatic; undo)	Ctrl-Z	other looks.look.list(=automatic) +unsaved	change
 other looks.look.list(=automatic; undo)	Down	other looks.look.list(=6; undo)	
 other looks.look.list(=automatic; undo)	End	other looks.look.list(=32; undo)	
 other looks.look.list(=automatic; undo)	Enter	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=automatic; undo)	Esc	other looks.look(big; undo)	
 other looks.look.list(=automatic; undo)	F1	other any.about(undo)	
-other looks.look.list(=automatic; undo)	Home	other looks.look.list(=12; undo)	
+other looks.look.list(=automatic; undo)	Home	other looks.look.list(=same; undo)	
 other looks.look.list(=automatic; undo)	PgDn	other looks.look.list(=7; undo)	
-other looks.look.list(=automatic; undo)	PgUp	other looks.look.list(=12; undo)	
+other looks.look.list(=automatic; undo)	PgUp	other looks.look.list(=same; undo)	
 other looks.look.list(=automatic; undo)	Shrink	other any.too-small(undo)	
-other looks.look.list(=automatic; undo)	Up	other looks.look.list(=12; undo)	
+other looks.look.list(=automatic; undo)	Up	other looks.look.list(=same; undo)	
 other looks.look.list(=automatic; undo)	q	other left	exit 0
 other looks.look.list(=automatic; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	?	other any.search.list(undo) +unsaved	
@@ -13469,56 +13453,122 @@ other looks.look.list(=automatic; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo
 other looks.look.list(=automatic; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other looks.look.list(=automatic; undo) +unsaved	Click button	other looks.look(default-2; undo) +unsaved	
+other looks.look.list(=automatic; undo) +unsaved	Click button	other looks.look(big; undo) +unsaved	change
 other looks.look.list(=automatic; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks.look.list(=automatic; undo) +unsaved	Ctrl-F	other any.search.list(undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
-other looks.look.list(=automatic; undo) +unsaved	Ctrl-Z	other looks.look.list(undo) +unsaved	change
+other looks.look.list(=automatic; undo) +unsaved	Ctrl-Z	other looks.look.list(=automatic) +unsaved	change
 other looks.look.list(=automatic; undo) +unsaved	Down	other looks.look.list(=6; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	End	other looks.look.list(=32; undo) +unsaved	
-other looks.look.list(=automatic; undo) +unsaved	Enter	other looks.look(default-2; undo) +unsaved	
-other looks.look.list(=automatic; undo) +unsaved	Esc	other looks.look(default-2; undo) +unsaved	
+other looks.look.list(=automatic; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	change
+other looks.look.list(=automatic; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(=automatic; undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=automatic; undo) +unsaved	Home	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	PgDn	other looks.look.list(=7; undo) +unsaved	
-other looks.look.list(=automatic; undo) +unsaved	PgUp	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=automatic; undo) +unsaved	PgUp	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other looks.look.list(=automatic; undo) +unsaved	Up	other looks.look.list(=12; undo) +unsaved	
+other looks.look.list(=automatic; undo) +unsaved	Up	other looks.look.list(=same; undo) +unsaved	
 other looks.look.list(=automatic; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other looks.look.list(undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
-other looks.look.list(undo) +unsaved	?	other any.search.list(undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
-other looks.look.list(undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Click button	other looks.look(default-2; undo) +unsaved	change
-other looks.look.list(undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other looks.look.list(undo) +unsaved	Click outside	other looks.look.list(=automatic; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Click row	other looks.look.list(=automatic; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Ctrl-C	other left	exit 130
-other looks.look.list(undo) +unsaved	Ctrl-F	other any.search.list(undo) +unsaved	
-other looks.look.list(undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
-other looks.look.list(undo) +unsaved	Ctrl-Y	other looks.look.list(=automatic; undo) +unsaved	change
-other looks.look.list(undo) +unsaved	Ctrl-Z	other looks.look.list +unsaved	change
-other looks.look.list(undo) +unsaved	Down	other looks.look.list(=6; undo) +unsaved	
-other looks.look.list(undo) +unsaved	End	other looks.look.list(=32; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Enter	other looks.look(default-2; undo) +unsaved	change
-other looks.look.list(undo) +unsaved	Esc	other looks.look(default; undo) +unsaved	
-other looks.look.list(undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.look.list(undo) +unsaved	Home	other looks.look.list(=12; undo) +unsaved	
-other looks.look.list(undo) +unsaved	PgDn	other looks.look.list(=7; undo) +unsaved	
-other looks.look.list(undo) +unsaved	PgUp	other looks.look.list(=12; undo) +unsaved	
-other looks.look.list(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other looks.look.list(undo) +unsaved	Up	other looks.look.list(=12; undo) +unsaved	
-other looks.look.list(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
+other looks.look.list(=same)	?	other any.search.list	
+other looks.look.list(=same)	Alt-A	other any.menu.actions(item 0)	
+other looks.look.list(=same)	Alt-E	other effects(=Show:)	
+other looks.look.list(=same)	Alt-F	other any.menu.file(item 0)	
+other looks.look.list(=same)	Alt-H	other help(Help)	
+other looks.look.list(=same)	Alt-N	other fonts(=Show:)	
+other looks.look.list(=same)	Alt-O	other flow(DISPLAYS)	
+other looks.look.list(=same)	Alt-P	other any.problems	
+other looks.look.list(=same)	Alt-S	other settings(Settings)	
+other looks.look.list(=same)	Click File	other any.menu.file(item 0)	
+other looks.look.list(=same)	Click button	other looks.look(big)	
+other looks.look.list(=same)	Ctrl-C	other left	exit 130
+other looks.look.list(=same)	Ctrl-F	other any.search.list	
+other looks.look.list(=same)	Ctrl-R	other any.menu.file.history(item 12 › 0)	
+other looks.look.list(=same)	Ctrl-S	other any.save	prepare
+other looks.look.list(=same)	Down	other looks.look.list(=automatic)	
+other looks.look.list(=same)	End	other looks.look.list(=32)	
+other looks.look.list(=same)	Enter	other looks.look(big)	
+other looks.look.list(=same)	Esc	other looks.look(big)	
+other looks.look.list(=same)	F1	other any.about	
+other looks.look.list(=same)	PgDn	other looks.look.list(=6)	
+other looks.look.list(=same)	Shrink	other any.too-small	
+other looks.look.list(=same)	q	other left	exit 0
+other looks.look.list(=same) +unsaved	?	other any.search.list +unsaved	
+other looks.look.list(=same) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
+other looks.look.list(=same) +unsaved	Alt-E	other effects(=Show:) +unsaved	
+other looks.look.list(=same) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other looks.look.list(=same) +unsaved	Alt-H	other help(Help) +unsaved	
+other looks.look.list(=same) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
+other looks.look.list(=same) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
+other looks.look.list(=same) +unsaved	Alt-P	other any.problems +unsaved	
+other looks.look.list(=same) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other looks.look.list(=same) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other looks.look.list(=same) +unsaved	Click button	other looks.look(big; undo)	change
+other looks.look.list(=same) +unsaved	Click facts	other any.changes +unsaved	
+other looks.look.list(=same) +unsaved	Ctrl-C	other left	exit 130
+other looks.look.list(=same) +unsaved	Ctrl-F	other any.search.list +unsaved	
+other looks.look.list(=same) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
+other looks.look.list(=same) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other looks.look.list(=same) +unsaved	Down	other looks.look.list(=automatic) +unsaved	
+other looks.look.list(=same) +unsaved	End	other looks.look.list(=32) +unsaved	
+other looks.look.list(=same) +unsaved	Enter	other looks.look(big; undo)	change
+other looks.look.list(=same) +unsaved	Esc	other looks.look(big) +unsaved	
+other looks.look.list(=same) +unsaved	F1	other any.about +unsaved	
+other looks.look.list(=same) +unsaved	PgDn	other looks.look.list(=6) +unsaved	
+other looks.look.list(=same) +unsaved	Shrink	other any.too-small +unsaved	
+other looks.look.list(=same) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other looks.look.list(=same; undo)	.	other any.menu.actions(item 0; undo)	
+other looks.look.list(=same; undo)	?	other any.search.list(undo)	
+other looks.look.list(=same; undo)	Alt-A	other any.menu.actions(item 0; undo)	
+other looks.look.list(=same; undo)	Alt-E	other effects(=Show:; undo)	
+other looks.look.list(=same; undo)	Alt-F	other any.menu.file(item 0; undo)	
+other looks.look.list(=same; undo)	Alt-H	other help(Help; undo)	
+other looks.look.list(=same; undo)	Alt-N	other fonts(=Show:; undo)	
+other looks.look.list(=same; undo)	Alt-O	other flow(DISPLAYS; undo)	
+other looks.look.list(=same; undo)	Alt-P	other any.problems(undo)	
+other looks.look.list(=same; undo)	Alt-S	other settings(Settings; undo)	
+other looks.look.list(=same; undo)	Click File	other any.menu.file(item 0; undo)	
+other looks.look.list(=same; undo)	Click button	other looks.look(big; undo)	
+other looks.look.list(=same; undo)	Ctrl-C	other left	exit 130
+other looks.look.list(=same; undo)	Ctrl-F	other any.search.list(undo)	
+other looks.look.list(=same; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
+other looks.look.list(=same; undo)	Ctrl-S	other any.save(undo)	prepare
+other looks.look.list(=same; undo)	Ctrl-Z	other looks.look.list(=same) +unsaved	change
+other looks.look.list(=same; undo)	Down	other looks.look.list(=automatic; undo)	
+other looks.look.list(=same; undo)	End	other looks.look.list(=32; undo)	
+other looks.look.list(=same; undo)	Enter	other looks.look(big; undo)	
+other looks.look.list(=same; undo)	Esc	other looks.look(big; undo)	
+other looks.look.list(=same; undo)	F1	other any.about(undo)	
+other looks.look.list(=same; undo)	PgDn	other looks.look.list(=6; undo)	
+other looks.look.list(=same; undo)	Shrink	other any.too-small(undo)	
+other looks.look.list(=same; undo)	q	other left	exit 0
+other looks.look.list(=same; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	?	other any.search.list(undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Click button	other looks.look(big; undo)	change
+other looks.look.list(=same; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Ctrl-C	other left	exit 130
+other looks.look.list(=same; undo) +unsaved	Ctrl-F	other any.search.list(undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other looks.look.list(=same; undo) +unsaved	Ctrl-Z	other looks.look.list(=same) +unsaved	change
+other looks.look.list(=same; undo) +unsaved	Down	other looks.look.list(=automatic; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	End	other looks.look.list(=32; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Enter	other looks.look(big; undo)	change
+other looks.look.list(=same; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	PgDn	other looks.look.list(=6; undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks.look.list(=same; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks.look.typing(big-copy; undo) +unsaved	Click button	other looks.look(big-copy; undo) +unsaved	
 other looks.look.typing(big-copy; undo) +unsaved	Ctrl-C	other left	exit 130
 other looks.look.typing(big-copy; undo) +unsaved	Enter	other looks.look(big-copy; undo) +unsaved	
@@ -13584,7 +13634,7 @@ other looks.new-frit(New; undo)	Alt-O	other flow(DISPLAYS; undo)
 other looks.new-frit(New; undo)	Alt-P	other any.problems(undo)	
 other looks.new-frit(New; undo)	Alt-S	other settings(Settings; undo)	
 other looks.new-frit(New; undo)	Click File	other any.menu.file(item 0; undo)	
-other looks.new-frit(New; undo)	Click button	other looks(^Color; undo)	
+other looks.new-frit(New; undo)	Click button	other looks(undo)	
 other looks.new-frit(New; undo)	Click row	other looks.new-frit.list(=Other…; undo)	
 other looks.new-frit(New; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit(New; undo)	Ctrl-F	other any.find(undo)	
@@ -13592,7 +13642,7 @@ other looks.new-frit(New; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0
 other looks.new-frit(New; undo)	Ctrl-S	other any.save(undo)	prepare
 other looks.new-frit(New; undo)	Ctrl-Z	other looks.new-frit(New) +unsaved	change
 other looks.new-frit(New; undo)	Enter	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit(New; undo)	Esc	other looks(^Color; undo)	
+other looks.new-frit(New; undo)	Esc	other looks(undo)	
 other looks.new-frit(New; undo)	F1	other any.about(undo)	
 other looks.new-frit(New; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit(New; undo)	q	other left	exit 0
@@ -13682,7 +13732,7 @@ other looks.new-frit(Used; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit(Used; undo)	Ctrl-F	other any.find(undo)	
 other looks.new-frit(Used; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.new-frit(Used; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.new-frit(Used; undo)	Ctrl-Z	other looks.new-frit(Used; undo) +unsaved	change
+other looks.new-frit(Used; undo)	Ctrl-Z	other looks.new-frit(Used) +unsaved	change
 other looks.new-frit(Used; undo)	Enter	other looks.new-frit.list(=Other…; undo)	
 other looks.new-frit(Used; undo)	Esc	other looks(undo)	
 other looks.new-frit(Used; undo)	F1	other any.about(undo)	
@@ -13781,7 +13831,7 @@ other looks.new-frit.list(=Cullet; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit.list(=Cullet; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.new-frit.list(=Cullet; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.new-frit.list(=Cullet; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.new-frit.list(=Cullet; undo)	Ctrl-Z	other looks.new-frit.list(=Cullet; undo) +unsaved	change
+other looks.new-frit.list(=Cullet; undo)	Ctrl-Z	other looks.new-frit.list(=Cullet) +unsaved	change
 other looks.new-frit.list(=Cullet; undo)	Down	other looks.new-frit.list(=vtium-builtin; undo)	
 other looks.new-frit.list(=Cullet; undo)	End	other looks.new-frit.list(=vtium-builtin; undo)	
 other looks.new-frit.list(=Cullet; undo)	Enter	other looks.new-frit(Used; undo)	
@@ -13891,7 +13941,7 @@ other looks.new-frit.list(=DejaVu; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit.list(=DejaVu; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.new-frit.list(=DejaVu; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.new-frit.list(=DejaVu; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.new-frit.list(=DejaVu; undo)	Ctrl-Z	other looks.new-frit.list(=DejaVu; undo) +unsaved	change
+other looks.new-frit.list(=DejaVu; undo)	Ctrl-Z	other looks.new-frit.list(=DejaVu) +unsaved	change
 other looks.new-frit.list(=DejaVu; undo)	Down	other looks.new-frit.list(=Cullet; undo)	
 other looks.new-frit.list(=DejaVu; undo)	End	other looks.new-frit.list(=vtium-builtin; undo)	
 other looks.new-frit.list(=DejaVu; undo)	Enter	other looks.new-frit(Used; undo)	
@@ -13995,7 +14045,7 @@ other looks.new-frit.list(=Other…; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit.list(=Other…; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.new-frit.list(=Other…; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.new-frit.list(=Other…; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.new-frit.list(=Other…; undo)	Ctrl-Z	other looks.new-frit.list(=Other…; undo) +unsaved	change
+other looks.new-frit.list(=Other…; undo)	Ctrl-Z	other looks.new-frit.list(=Other…) +unsaved	change
 other looks.new-frit.list(=Other…; undo)	Down	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=Other…; undo)	End	other looks.new-frit.list(=vtium-builtin; undo)	
 other looks.new-frit.list(=Other…; undo)	Enter	other looks.new-frit.typing(Used; undo)	
@@ -14093,7 +14143,7 @@ other looks.new-frit.list(=vtium-builtin; undo)	Ctrl-C	other left	exit 130
 other looks.new-frit.list(=vtium-builtin; undo)	Ctrl-F	other any.search.list(undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	Ctrl-S	other any.save(undo)	prepare
-other looks.new-frit.list(=vtium-builtin; undo)	Ctrl-Z	other looks.new-frit.list(=vtium-builtin; undo) +unsaved	change
+other looks.new-frit.list(=vtium-builtin; undo)	Ctrl-Z	other looks.new-frit.list(=vtium-builtin) +unsaved	change
 other looks.new-frit.list(=vtium-builtin; undo)	Enter	other looks.new-frit(Used; undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	Esc	other looks.new-frit(Used; undo)	
 other looks.new-frit.list(=vtium-builtin; undo)	F1	other any.about(undo)	

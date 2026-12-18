@@ -27,4 +27,4 @@
 
  Install Mine-Regular.ttf as a system font and activate it?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Install and activate  [n] Install only  [Esc] Cancel
+ [y] Install and activate  [i] Install only  [n] No  [Esc] Cancel

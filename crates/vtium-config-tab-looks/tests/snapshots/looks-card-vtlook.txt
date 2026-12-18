@@ -6,7 +6,7 @@
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
                  ┌────────────────────────┐                                                         
                  │ ● No filter            │                                                         
@@ -68,7 +68,7 @@
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
                  ┌────────────────────────┐                                     
                  │ ● No filter            │                                     
@@ -120,7 +120,7 @@
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
                  ┌─────────────────────────────┐                                                    
                  │ ● No filter                 │                                                    
@@ -182,7 +182,7 @@
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
                  ┌─────────────────────────────┐                                
                  │ ● No filter                 │                                

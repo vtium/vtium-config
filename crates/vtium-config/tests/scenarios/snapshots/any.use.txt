@@ -5,7 +5,7 @@
    big  this console · 1 font mi… │ Used by        desk                                             
      11 pt JetBrains Mono         │ Font           JetBrains Mono                                   
    default               built in │ Size           11 pt                                            
-     12 pt cullet-mono, then ter… │ Color scheme   legacy, from vtium.conf                          
+     12 pt cullet-mono, then ter… │ Color scheme   same as every look: legacy                       
    vt-console            built in │ Effects        No filter                                        
      12 pt terminus, built in     │ Fonts          ○ 1 font missing                                 
    builtin               built in │                [Enter] says which and why                       
@@ -67,7 +67,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
    big  this console · 1 font … │ Used by        desk                           
      11 pt JetBrains Mono       │ Font           JetBrains Mono                 
    default             built in │ Size           11 pt                          
-     12 pt cullet-mono, then t… │ Color scheme   legacy, from vtium.conf        
+     12 pt cullet-mono, then t… │ Color scheme   same as every look: legacy     
    vt-console          built in │ Effects        No filter                      
      12 pt terminus, built in   │ Fonts          ○ 1 font missing               
    builtin             built in │                [Enter] says which and why     
@@ -119,7 +119,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
    card0  this console · 1 font … │ Used by        gpu0                                             
      11 pt proof                  │ Font           proof                                            
    card1           1 font missing │ Size           11 pt                                            
-     11 pt proof                  │ Color scheme   legacy, from vtium.conf                          
+     11 pt proof                  │ Color scheme   same as every look: legacy                       
    card2           1 font missing │ Effects        No filter                                        
      12 pt proof                  │ Fonts          ○ 1 font missing                                 
    card3           1 font missing │                [Enter] says which and why                       
@@ -181,7 +181,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card0  this console · 1 fon… │ Used by        gpu0                           
      11 pt proof                │ Font           proof                          
    card1         1 font missing │ Size           11 pt                          
-     11 pt proof                │ Color scheme   legacy, from vtium.conf        
+     11 pt proof                │ Color scheme   same as every look: legacy     
    card2         1 font missing │ Effects        No filter                      
      12 pt proof                │ Fonts          ○ 1 font missing               
    card3         1 font missing │                [Enter] says which and why     

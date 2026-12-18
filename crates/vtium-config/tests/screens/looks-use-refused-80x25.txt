@@ -4,7 +4,7 @@
    big  this console · 1 font … │ Used by        desk
      11 pt JetBrains Mono       │ Font           JetBrains Mono
    default             built in │ Size           11 pt
-     12 pt cullet-mono, then t… │ Color scheme   legacy, from vtium.conf
+     12 pt cullet-mono, then t… │ Color scheme   same as every look: legacy
    vt-console          built in │ Effects        No filter
      12 pt terminus, built in   │ Fonts          ○ 1 font missing
    builtin             built in │                [Enter] says which and why

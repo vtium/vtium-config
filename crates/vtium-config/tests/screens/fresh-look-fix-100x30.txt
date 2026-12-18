@@ -4,12 +4,12 @@
    Used by        console
    Name           my-look
    Font           JetBrains Mono
-   Size           automatic, from vtium.conf
-   Color scheme   legacy, from vtium.conf
+   Size           same as every look: automatic
+   Color scheme   same as every look: legacy
    Effects        No filter
    ▾ More details
    Font set       jetbrains-mono                                                              ◂ ▸
-   Pointer theme  vtium's own pictures, from vtium.conf
+   Pointer theme  same as every look: vtium's own pictures
    Smallest cell  any
  Save gives the consoles a new size at once.
    Fonts          3 fonts not active · [A] Activate
@@ -27,4 +27,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
+ [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit

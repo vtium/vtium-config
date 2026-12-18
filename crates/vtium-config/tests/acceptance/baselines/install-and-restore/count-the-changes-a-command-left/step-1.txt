@@ -4,7 +4,7 @@
    big             this console │ Used by        console                        
      24 pt mono                 │ Font           mono                           
    default             built in │ Size           24 pt                          
-     automatic size, vtium-bui… │ Color scheme   legacy, from vtium.conf        
+     automatic size, vtium-bui… │ Color scheme   same as every look: legacy     
    vt-console          built in │ Effects        No filter                      
      automatic size, terminus,… │                                               
    builtin             built in │                                               

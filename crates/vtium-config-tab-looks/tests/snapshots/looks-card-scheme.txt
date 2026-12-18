@@ -6,22 +6,22 @@
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
-                 ┌───────────────────────────┐                                                      
-                 │ ● legacy, from vtium.conf │                                                      
-                 │ ○ legacy                  │                                                      
-                 │ ○ vga                     │                                                      
-                 │ ○ nord                    │                                                      
-                 │ ○ solarized               │                                                      
-                 │ ○ solarized-black         │                                                      
-                 │ ○ solarized-white         │                                                      
-                 │ ○ soft-black              │                                                      
-                 │ ○ base16-dark             │                                                      
-                 │ ○ base16-light            │                                                      
-                 │ ○ custom                  │                                                      
-                 │ ○ paper                   │                                                      
-                 │ ○ dusk                    │                                                      
-                 └───────────────────────────┘                                                      
+   Color scheme   same as every look: legacy                                                        
+                 ┌──────────────────────────────┐                                                   
+                 │ ● same as every look: legacy │                                                   
+                 │ ○ legacy                     │                                                   
+                 │ ○ vga                        │                                                   
+                 │ ○ nord                       │                                                   
+                 │ ○ solarized                  │                                                   
+                 │ ○ solarized-black            │                                                   
+                 │ ○ solarized-white            │                                                   
+                 │ ○ soft-black                 │                                                   
+                 │ ○ base16-dark                │                                                   
+                 │ ○ base16-light               │                                                   
+                 │ ○ custom                     │                                                   
+                 │ ○ paper                      │                                                   
+                 │ ○ dusk                       │                                                   
+                 └──────────────────────────────┘                                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -39,7 +39,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr.......................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -68,22 +68,22 @@
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
-                 ┌───────────────────────────┐                                  
-                 │ ● legacy, from vtium.conf │                                  
-                 │ ○ legacy                  │                                  
-                 │ ○ vga                     │                                  
-                 │ ○ nord                    │                                  
-                 │ ○ solarized               │                                  
-                 │ ○ solarized-black         │                                  
-                 │ ○ solarized-white         │                                  
-                 │ ○ soft-black              │                                  
-                 │ ○ base16-dark             │                                  
-                 │ ○ base16-light            │                                  
-                 │ ○ custom                  │                                  
-                 │ ○ paper                   │                                  
-                 │ ○ dusk                    │                                  
-                 └───────────────────────────┘                                  
+   Color scheme   same as every look: legacy                                    
+                 ┌──────────────────────────────┐                               
+                 │ ● same as every look: legacy │                               
+                 │ ○ legacy                     │                               
+                 │ ○ vga                        │                               
+                 │ ○ nord                       │                               
+                 │ ○ solarized                  │                               
+                 │ ○ solarized-black            │                               
+                 │ ○ solarized-white            │                               
+                 │ ○ soft-black                 │                               
+                 │ ○ base16-dark                │                               
+                 │ ○ base16-light               │                               
+                 │ ○ custom                     │                               
+                 │ ○ paper                      │                               
+                 │ ○ dusk                       │                               
+                 └──────────────────────────────┘                               
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
@@ -96,7 +96,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr...................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -120,27 +120,27 @@
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
-                 ┌────────────────────────────┐                                                     
-                 │ ● legacy, from vtium.conf  │                                                     
-                 │ ○ legacy                   │                                                     
-                 │ ○ vga                      │                                                     
-                 │ ○ nord                     │                                                     
-                 │ ○ solarized                │                                                     
-                 │ ○ solarized-black          │                                                     
-                 │ ○ solarized-white          │                                                     
-                 │ ○ soft-black               │                                                     
-                 │ ○ base16-dark              │                                                     
-                 │ ○ base16-light             │                                                     
-                 │ ○ custom                   │                                                     
-                 │ ○ scheme-02                │                                                     
-                 │ ○ scheme-04                │                                                     
-                 │ ○ scheme-08                │                                                     
-                 │ ○ scheme-10                │                                                     
-                 │ ○ scheme-14                │                                                     
-                 │ ○ scheme-16                │                                                     
-                 │ ○ scheme-20                │                                                     
-                 └ ↓ 18 more ─[Ctrl+F] Search─┘                                                     
+   Color scheme   same as every look: legacy                                                        
+                 ┌──────────────────────────────┐                                                   
+                 │ ● same as every look: legacy │                                                   
+                 │ ○ legacy                     │                                                   
+                 │ ○ vga                        │                                                   
+                 │ ○ nord                       │                                                   
+                 │ ○ solarized                  │                                                   
+                 │ ○ solarized-black            │                                                   
+                 │ ○ solarized-white            │                                                   
+                 │ ○ soft-black                 │                                                   
+                 │ ○ base16-dark                │                                                   
+                 │ ○ base16-light               │                                                   
+                 │ ○ custom                     │                                                   
+                 │ ○ scheme-02                  │                                                   
+                 │ ○ scheme-04                  │                                                   
+                 │ ○ scheme-08                  │                                                   
+                 │ ○ scheme-10                  │                                                   
+                 │ ○ scheme-14                  │                                                   
+                 │ ○ scheme-16                  │                                                   
+                 │ ○ scheme-20                  │                                                   
+                 └ ↓ 18 more ───[Ctrl+F] Search─┘                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
@@ -153,7 +153,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -182,22 +182,22 @@
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
-                 ┌────────────────────────────┐                                 
-                 │ ● legacy, from vtium.conf  │                                 
-                 │ ○ legacy                   │                                 
-                 │ ○ vga                      │                                 
-                 │ ○ nord                     │                                 
-                 │ ○ solarized                │                                 
-                 │ ○ solarized-black          │                                 
-                 │ ○ solarized-white          │                                 
-                 │ ○ soft-black               │                                 
-                 │ ○ base16-dark              │                                 
-                 │ ○ base16-light             │                                 
-                 │ ○ custom                   │                                 
-                 │ ○ scheme-02                │                                 
-                 │ ○ scheme-04                │                                 
-                 └ ↓ 23 more ─[Ctrl+F] Search─┘                                 
+   Color scheme   same as every look: legacy                                    
+                 ┌──────────────────────────────┐                               
+                 │ ● same as every look: legacy │                               
+                 │ ○ legacy                     │                               
+                 │ ○ vga                        │                               
+                 │ ○ nord                       │                               
+                 │ ○ solarized                  │                               
+                 │ ○ solarized-black            │                               
+                 │ ○ solarized-white            │                               
+                 │ ○ soft-black                 │                               
+                 │ ○ base16-dark                │                               
+                 │ ○ base16-light               │                               
+                 │ ○ custom                     │                               
+                 │ ○ scheme-02                  │                               
+                 │ ○ scheme-04                  │                               
+                 └ ↓ 23 more ───[Ctrl+F] Search─┘                               
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
@@ -210,7 +210,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................
 ................................................................................
 ................................................................................
 ................................................................................

@@ -4,9 +4,9 @@
  new-look · [u] Try it now                                                                          
    Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
-   Font           none, from vtium.conf                                                             
-   Size           12 pt, from vtium.conf                                                            
-   Color scheme   legacy, from vtium.conf                                                           
+   Font           same as every look: none                                                          
+   Size           same as every look: 12 pt                                                         
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  Save gives the consoles a new size at once.                                                        
@@ -66,9 +66,9 @@
  new-look · [u] Try it now                                                      
    Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
-   Font           none, from vtium.conf                                         
-   Size           12 pt, from vtium.conf                                        
-   Color scheme   legacy, from vtium.conf                                       
+   Font           same as every look: none                                      
+   Size           same as every look: 12 pt                                     
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▸ More details                                                               
  Save gives the consoles a new size at once.                                    
@@ -118,9 +118,9 @@
  new-look · [u] Try it now                                                                          
    Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
-   Font           none, from vtium.conf                                                             
-   Size           12 pt, from vtium.conf                                                            
-   Color scheme   legacy, from vtium.conf                                                           
+   Font           same as every look: none                                                          
+   Size           same as every look: 12 pt                                                         
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  Save gives the consoles a new size at once.                                                        
@@ -180,9 +180,9 @@
  new-look · [u] Try it now                                                      
    Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
-   Font           none, from vtium.conf                                         
-   Size           12 pt, from vtium.conf                                        
-   Color scheme   legacy, from vtium.conf                                       
+   Font           same as every look: none                                      
+   Size           same as every look: 12 pt                                     
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▸ More details                                                               
  Save gives the consoles a new size at once.                                    

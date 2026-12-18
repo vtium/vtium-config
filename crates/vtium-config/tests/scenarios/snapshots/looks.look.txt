@@ -6,7 +6,7 @@
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  Save gives the consoles a new size at once.                                                        
@@ -28,7 +28,7 @@
  │user@desk:~/notes$                                                                              │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [Ctrl+S] Save  [.] More           [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
 == map machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▸ More details                                                               
  Save gives the consoles a new size at once.                                    
@@ -120,7 +120,7 @@
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  Save gives the consoles a new size at once.                                                        
@@ -142,7 +142,7 @@
  │user@desk:~/notes$                                                                              │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [Ctrl+S] Save  [.] More           [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
 == large machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -182,7 +182,7 @@
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▸ More details                                                               
  Save gives the consoles a new size at once.                                    

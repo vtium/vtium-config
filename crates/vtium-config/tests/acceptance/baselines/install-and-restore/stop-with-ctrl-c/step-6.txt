@@ -3,7 +3,7 @@
  Looks                          │ plain                                         
    plain           this console │ Used by        console                        
      automatic size, mono       │ Font           mono                           
-   default             built in │ Size           automatic, from vtium.conf     
+   default             built in │ Size           same as every look: automatic  
      automatic size, vtium-bui… │ Color scheme   vga                            
    vt-console          built in │ Effects        No filter                      
      automatic size, terminus,… │                                               

@@ -6,11 +6,11 @@
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
    Font set       proof                                                                       ◂ ▸   
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
+   Pointer theme  same as every look: vtium's own pictures                                          
    Smallest cell  any                                                                               
  Save gives the consoles a new size at once.                                                        
    Fonts          ○ not all active                                                                  
@@ -68,11 +68,11 @@
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
    Font set       proof                                                   ◂ ▸   
-   Pointer theme  vtium's own pictures, from vtium.conf                         
+   Pointer theme  same as every look: vtium's own pictures                      
    Smallest cell  any                                                           
  Save gives the consoles a new size at once.                                    
    Fonts          ○ not all active                                              
@@ -120,11 +120,11 @@
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
+   Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
    Font set       proof                                                                       ◂ ▸   
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
+   Pointer theme  same as every look: vtium's own pictures                                          
    Smallest cell  any                                                                               
  Save gives the consoles a new size at once.                                                        
    Fonts          ○ not all active                                                                  
@@ -182,11 +182,11 @@
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
+   Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
    Font set       proof                                                   ◂ ▸   
-   Pointer theme  vtium's own pictures, from vtium.conf                         
+   Pointer theme  same as every look: vtium's own pictures                      
    Smallest cell  any                                                           
  Save gives the consoles a new size at once.                                    
    Fonts          ○ not all active                                              

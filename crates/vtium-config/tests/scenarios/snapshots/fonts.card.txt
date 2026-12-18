@@ -4,8 +4,8 @@
  Mine                                                                                               
                                                                                                     
  Styles   Regular                                                                                   
- State    In your home folder: vtium draws only fonts that root installed. A pick offers to install 
-          it for everyone when you save.                                                            
+ State    In your home folder: vtium draws only fonts installed for everyone. A pick offers to      
+          install it for everyone when you save.                                                    
  Used by  No look uses it.                                                                          
                                                                                                     
                                                                                                     
@@ -66,7 +66,7 @@ bbbbb...........................................................................
  Mine                                                                           
                                                                                 
  Styles   Regular                                                               
- State    In your home folder: vtium draws only fonts that root installed. A    
+ State    In your home folder: vtium draws only fonts installed for everyone. A 
           pick offers to install it for everyone when you save.                 
  Used by  No look uses it.                                                      
                                                                                 

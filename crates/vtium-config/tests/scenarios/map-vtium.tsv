@@ -43,7 +43,7 @@ vtium any.about(undo)	Click button	vtium any.filter(undo)
 vtium any.about(undo)	Click button	vtium effects(=Show:; undo)	
 vtium any.about(undo)	Click button	vtium flow(DISPLAYS; undo)	
 vtium any.about(undo)	Click button	vtium fonts(=Show:; undo)	
-vtium any.about(undo)	Click button	vtium looks(Looks; undo)	
+vtium any.about(undo)	Click button	vtium looks.look(big; undo)	
 vtium any.about(undo)	Click button	vtium settings(Settings; undo)	
 vtium any.about(undo)	Ctrl-C	vtium left	exit 130
 vtium any.about(undo)	Ctrl-F	vtium any.find(undo)	
@@ -54,7 +54,7 @@ vtium any.about(undo)	Esc	vtium any.filter(undo)
 vtium any.about(undo)	Esc	vtium effects(=Show:; undo)	
 vtium any.about(undo)	Esc	vtium flow(DISPLAYS; undo)	
 vtium any.about(undo)	Esc	vtium fonts(=Show:; undo)	
-vtium any.about(undo)	Esc	vtium looks(Looks; undo)	
+vtium any.about(undo)	Esc	vtium looks.look(big; undo)	
 vtium any.about(undo)	Esc	vtium settings(Settings; undo)	
 vtium any.about(undo)	Shrink	vtium any.too-small(undo)	
 vtium any.about(undo)	q	vtium left	exit 0
@@ -601,25 +601,25 @@ vtium any.menu.actions(item 0; undo)	Click button	vtium effects(=Show:; undo)
 vtium any.menu.actions(item 0; undo)	Click button	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 0; undo)	Click button	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Click button	vtium help(Help; undo)	
-vtium any.menu.actions(item 0; undo)	Click button	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 0; undo)	Click button	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 0; undo)	Click button	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 0; undo)	Click outside	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Click outside	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 0; undo)	Click outside	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Click outside	vtium help(Help; undo)	
-vtium any.menu.actions(item 0; undo)	Click outside	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 0; undo)	Click outside	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 0; undo)	Click outside	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 0; undo)	Click row	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Click row	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 0; undo)	Click row	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Click row	vtium help(Help; undo)	
-vtium any.menu.actions(item 0; undo)	Click row	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 0; undo)	Click row	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 0; undo)	Click row	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 0; undo)	Click tab	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Click tab	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 0; undo)	Click tab	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Click tab	vtium help(Help; undo)	
-vtium any.menu.actions(item 0; undo)	Click tab	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 0; undo)	Click tab	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 0; undo)	Click tab	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 0; undo)	Ctrl-C	vtium left	exit 130
 vtium any.menu.actions(item 0; undo)	Ctrl-F	vtium any.find(undo)	
@@ -627,19 +627,19 @@ vtium any.menu.actions(item 0; undo)	Enter	vtium effects(=Show:; undo)	devices
 vtium any.menu.actions(item 0; undo)	Enter	vtium flow(DISPLAYS; undo)	devices
 vtium any.menu.actions(item 0; undo)	Enter	vtium fonts(=Show:; undo)	devices
 vtium any.menu.actions(item 0; undo)	Enter	vtium help(Help; undo)	devices
-vtium any.menu.actions(item 0; undo)	Enter	vtium looks(Looks; undo)	devices
+vtium any.menu.actions(item 0; undo)	Enter	vtium looks.look(big; undo)	devices
 vtium any.menu.actions(item 0; undo)	Enter	vtium settings(Settings; undo)	devices
 vtium any.menu.actions(item 0; undo)	Esc	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Esc	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 0; undo)	Esc	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	Esc	vtium help(Help; undo)	
-vtium any.menu.actions(item 0; undo)	Esc	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 0; undo)	Esc	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 0; undo)	Esc	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 0; undo)	F10	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	F10	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 0; undo)	F10	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 0; undo)	F10	vtium help(Help; undo)	
-vtium any.menu.actions(item 0; undo)	F10	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 0; undo)	F10	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 0; undo)	F10	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 0; undo)	Left	vtium any.menu.file(item 0; undo)	
 vtium any.menu.actions(item 0; undo)	Right	vtium any.menu.file(item 0; undo)	
@@ -650,7 +650,7 @@ vtium any.menu.actions(item 0; undo)	r	vtium effects(=Show:; undo)	devices
 vtium any.menu.actions(item 0; undo)	r	vtium flow(DISPLAYS; undo)	devices
 vtium any.menu.actions(item 0; undo)	r	vtium fonts(=Show:; undo)	devices
 vtium any.menu.actions(item 0; undo)	r	vtium help(Help; undo)	devices
-vtium any.menu.actions(item 0; undo)	r	vtium looks(Looks; undo)	devices
+vtium any.menu.actions(item 0; undo)	r	vtium looks.look(big; undo)	devices
 vtium any.menu.actions(item 0; undo)	r	vtium settings(Settings; undo)	devices
 vtium any.menu.actions(item 0; undo) +unsaved	?	vtium any.find(undo) +unsaved	
 vtium any.menu.actions(item 0; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
@@ -831,25 +831,25 @@ vtium any.menu.actions(item 1; undo)	Click button	vtium effects(=Show:; undo)
 vtium any.menu.actions(item 1; undo)	Click button	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 1; undo)	Click button	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Click button	vtium help(Help; undo)	
-vtium any.menu.actions(item 1; undo)	Click button	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 1; undo)	Click button	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 1; undo)	Click button	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 1; undo)	Click outside	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Click outside	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 1; undo)	Click outside	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Click outside	vtium help(Help; undo)	
-vtium any.menu.actions(item 1; undo)	Click outside	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 1; undo)	Click outside	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 1; undo)	Click outside	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 1; undo)	Click row	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Click row	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 1; undo)	Click row	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Click row	vtium help(Help; undo)	
-vtium any.menu.actions(item 1; undo)	Click row	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 1; undo)	Click row	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 1; undo)	Click row	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 1; undo)	Click tab	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Click tab	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 1; undo)	Click tab	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Click tab	vtium help(Help; undo)	
-vtium any.menu.actions(item 1; undo)	Click tab	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 1; undo)	Click tab	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 1; undo)	Click tab	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 1; undo)	Ctrl-C	vtium left	exit 130
 vtium any.menu.actions(item 1; undo)	Ctrl-F	vtium any.find(undo)	
@@ -858,13 +858,13 @@ vtium any.menu.actions(item 1; undo)	Esc	vtium effects(=Show:; undo)
 vtium any.menu.actions(item 1; undo)	Esc	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 1; undo)	Esc	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	Esc	vtium help(Help; undo)	
-vtium any.menu.actions(item 1; undo)	Esc	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 1; undo)	Esc	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 1; undo)	Esc	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 1; undo)	F10	vtium effects(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	F10	vtium flow(DISPLAYS; undo)	
 vtium any.menu.actions(item 1; undo)	F10	vtium fonts(=Show:; undo)	
 vtium any.menu.actions(item 1; undo)	F10	vtium help(Help; undo)	
-vtium any.menu.actions(item 1; undo)	F10	vtium looks(Looks; undo)	
+vtium any.menu.actions(item 1; undo)	F10	vtium looks.look(big; undo)	
 vtium any.menu.actions(item 1; undo)	F10	vtium settings(Settings; undo)	
 vtium any.menu.actions(item 1; undo)	Left	vtium any.menu.file(item 0; undo)	
 vtium any.menu.actions(item 1; undo)	Right	vtium any.menu.file(item 0; undo)	
@@ -875,7 +875,7 @@ vtium any.menu.actions(item 1; undo)	r	vtium effects(=Show:; undo)	devices
 vtium any.menu.actions(item 1; undo)	r	vtium flow(DISPLAYS; undo)	devices
 vtium any.menu.actions(item 1; undo)	r	vtium fonts(=Show:; undo)	devices
 vtium any.menu.actions(item 1; undo)	r	vtium help(Help; undo)	devices
-vtium any.menu.actions(item 1; undo)	r	vtium looks(Looks; undo)	devices
+vtium any.menu.actions(item 1; undo)	r	vtium looks.look(big; undo)	devices
 vtium any.menu.actions(item 1; undo)	r	vtium settings(Settings; undo)	devices
 vtium any.menu.actions(item 1; undo) +unsaved	?	vtium any.find(undo) +unsaved	
 vtium any.menu.actions(item 1; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
@@ -2595,7 +2595,7 @@ vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +u
 vtium any.question.missing-font(yes enter.question.missing-font) below 80×25 +unsaved	f	vtium any.too-small +unsaved	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Ctrl-C	vtium left	exit 130
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Enter	vtium any.use(undo)	trial
-vtium any.question.missing-font(yes enter.question.missing-font; undo)	Esc	vtium looks(Looks; undo)	
+vtium any.question.missing-font(yes enter.question.missing-font; undo)	Esc	vtium looks.look(big; undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	Shrink	vtium any.question.missing-font(yes enter.question.missing-font; undo) below 80×25	
 vtium any.question.missing-font(yes enter.question.missing-font; undo)	f	vtium looks.new-frit(Used; undo)	
 vtium any.question.missing-font(yes enter.question.missing-font; undo) +unsaved	Ctrl-C	vtium left	exit 130
@@ -2646,32 +2646,38 @@ vtium any.question.quit(yes s.question.quit; undo) below 80×25 +unsaved	s	vtium
 vtium any.question.system-font(yes y.question.system-font)	Ctrl-C	vtium left	exit 130
 vtium any.question.system-font(yes y.question.system-font)	Esc	vtium fonts(=Mine)	
 vtium any.question.system-font(yes y.question.system-font)	Shrink	vtium any.question.system-font(yes y.question.system-font) below 80×25	
-vtium any.question.system-font(yes y.question.system-font)	n	vtium fonts(=Mine; undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font)	i	vtium fonts(=Mine; undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font)	n	vtium fonts(=Mine)	
 vtium any.question.system-font(yes y.question.system-font)	y	vtium fonts(=Mine; undo) +unsaved	change
 vtium any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.question.system-font(yes y.question.system-font) +unsaved	Esc	vtium fonts(=Mine) +unsaved	
 vtium any.question.system-font(yes y.question.system-font) +unsaved	Shrink	vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	
-vtium any.question.system-font(yes y.question.system-font) +unsaved	n	vtium fonts(=Mine; undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font) +unsaved	i	vtium fonts(=Mine; undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font) +unsaved	n	vtium fonts(=Mine) +unsaved	
 vtium any.question.system-font(yes y.question.system-font) +unsaved	y	vtium fonts(=Mine; undo) +unsaved	change
 vtium any.question.system-font(yes y.question.system-font) below 80×25	Ctrl-C	vtium left	exit 130
 vtium any.question.system-font(yes y.question.system-font) below 80×25	Esc	vtium any.too-small	
 vtium any.question.system-font(yes y.question.system-font) below 80×25	Grow	vtium any.question.system-font(yes y.question.system-font)	
-vtium any.question.system-font(yes y.question.system-font) below 80×25	n	vtium any.too-small(undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font) below 80×25	i	vtium any.too-small(undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font) below 80×25	n	vtium any.too-small	
 vtium any.question.system-font(yes y.question.system-font) below 80×25	y	vtium any.too-small(undo) +unsaved	change
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Grow	vtium any.question.system-font(yes y.question.system-font) +unsaved	
-vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	vtium any.too-small(undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	i	vtium any.too-small(undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	vtium any.too-small +unsaved	
 vtium any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
 vtium any.question.system-font(yes y.question.system-font; undo)	Ctrl-C	vtium left	exit 130
 vtium any.question.system-font(yes y.question.system-font; undo)	Esc	vtium fonts(=Mine; undo)	
 vtium any.question.system-font(yes y.question.system-font; undo)	Shrink	vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	
-vtium any.question.system-font(yes y.question.system-font; undo)	n	vtium fonts(=Mine; undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font; undo)	i	vtium fonts(=Mine; undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font; undo)	n	vtium fonts(=Mine; undo)	
 vtium any.question.system-font(yes y.question.system-font; undo)	y	vtium fonts(=Mine; undo) +unsaved	change
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	Ctrl-C	vtium left	exit 130
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	Esc	vtium any.too-small(undo)	
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	Grow	vtium any.question.system-font(yes y.question.system-font; undo)	
-vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	n	vtium any.too-small(undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	i	vtium any.too-small(undo) +unsaved	change
+vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	n	vtium any.too-small(undo)	
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25	y	vtium any.too-small(undo) +unsaved	change
 vtium any.save	?	vtium any.find	
 vtium any.save	Click button	vtium any.save.restart	install
@@ -2847,7 +2853,7 @@ vtium any.search(undo) +unsaved	Esc	vtium looks(Looks; undo) +unsaved
 vtium any.search(undo) +unsaved	Esc	vtium settings.section(Font; undo) +unsaved	
 vtium any.search(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium any.search.list	Backspace	vtium fonts.add-to-set(=Cullet)	
-vtium any.search.list	Backspace	vtium looks.look.list(=12)	
+vtium any.search.list	Backspace	vtium looks.look.list(=same)	
 vtium any.search.list	Backspace	vtium settings.section.list(=double)	
 vtium any.search.list	Click button	vtium fonts.add-to-set(=Cullet)	
 vtium any.search.list	Click button	vtium looks.look(big)	
@@ -2858,7 +2864,7 @@ vtium any.search.list	Enter	vtium fonts.add-to-set(=Cullet)
 vtium any.search.list	Enter	vtium looks.look(big)	
 vtium any.search.list	Enter	vtium settings.section(Syllables)	
 vtium any.search.list	Esc	vtium fonts.add-to-set(=Cullet)	
-vtium any.search.list	Esc	vtium looks.look.list(=12)	
+vtium any.search.list	Esc	vtium looks.look.list(=same)	
 vtium any.search.list	Esc	vtium settings.section.list(=double)	
 vtium any.search.list	Shrink	vtium any.too-small	
 vtium any.search.list +unsaved	Backspace	vtium fonts.add-to-set(=Cullet) +unsaved	
@@ -2876,7 +2882,7 @@ vtium any.search.list +unsaved	Esc	vtium looks.look(big) +unsaved
 vtium any.search.list +unsaved	Esc	vtium settings.section.list(Text) +unsaved	
 vtium any.search.list +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium any.search.list(undo)	Backspace	vtium fonts.add-to-set(=Cullet; undo)	
-vtium any.search.list(undo)	Backspace	vtium looks.look.list(=12; undo)	
+vtium any.search.list(undo)	Backspace	vtium looks.look.list(=same; undo)	
 vtium any.search.list(undo)	Backspace	vtium settings.section.list(=double; undo)	
 vtium any.search.list(undo)	Click button	vtium fonts.add-to-set(=Cullet; undo)	
 vtium any.search.list(undo)	Click button	vtium looks.look(big; undo)	
@@ -2887,7 +2893,7 @@ vtium any.search.list(undo)	Enter	vtium fonts.add-to-set(=Cullet; undo)
 vtium any.search.list(undo)	Enter	vtium looks.look(big; undo)	
 vtium any.search.list(undo)	Enter	vtium settings.section(Syllables; undo)	
 vtium any.search.list(undo)	Esc	vtium fonts.add-to-set(=Cullet; undo)	
-vtium any.search.list(undo)	Esc	vtium looks.look.list(=12; undo)	
+vtium any.search.list(undo)	Esc	vtium looks.look.list(=same; undo)	
 vtium any.search.list(undo)	Esc	vtium settings.section.list(=double; undo)	
 vtium any.search.list(undo)	Shrink	vtium any.too-small(undo)	
 vtium any.search.list(undo) +unsaved	Backspace	vtium fonts.add-to-set(=Terminus; undo) +unsaved	
@@ -9419,7 +9425,7 @@ vtium looks(Font; undo)	Ctrl-C	vtium left	exit 130
 vtium looks(Font; undo)	Ctrl-F	vtium any.search(undo)	
 vtium looks(Font; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks(Font; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks(Font; undo)	Ctrl-Z	vtium looks(Font; undo) +unsaved	change
+vtium looks(Font; undo)	Ctrl-Z	vtium looks(Font) +unsaved	change
 vtium looks(Font; undo)	End	vtium looks-resources(Pointer; undo)	
 vtium looks(Font; undo)	Enter	vtium looks.font-set(undo)	
 vtium looks(Font; undo)	F1	vtium any.about(undo)	
@@ -9969,7 +9975,7 @@ vtium looks(undo)	Ctrl-C	vtium left	exit 130
 vtium looks(undo)	Ctrl-F	vtium any.search(undo)	
 vtium looks(undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks(undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks(undo)	Ctrl-Z	vtium looks(undo) +unsaved	change
+vtium looks(undo)	Ctrl-Z	vtium looks +unsaved	change
 vtium looks(undo)	Down	vtium looks(Font; undo)	
 vtium looks(undo)	End	vtium looks-resources(Pointer; undo)	
 vtium looks(undo)	Enter	vtium looks.font-set(undo)	
@@ -10339,6 +10345,7 @@ vtium looks.font-set +unsaved	Esc	vtium looks(^Color) +unsaved
 vtium looks.font-set +unsaved	F1	vtium any.about +unsaved	
 vtium looks.font-set +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.font-set +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium looks.font-set(undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium looks.font-set(undo)	?	vtium any.find(undo)	
 vtium looks.font-set(undo)	Alt-A	vtium any.menu.actions(item 0; undo)	
 vtium looks.font-set(undo)	Alt-E	vtium effects(=Show:; undo)	
@@ -10349,15 +10356,16 @@ vtium looks.font-set(undo)	Alt-O	vtium flow(DISPLAYS; undo)
 vtium looks.font-set(undo)	Alt-P	vtium any.problems(undo)	
 vtium looks.font-set(undo)	Alt-S	vtium settings(Settings; undo)	
 vtium looks.font-set(undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium looks.font-set(undo)	Click button	vtium looks(^Color; undo)	
+vtium looks.font-set(undo)	Click button	vtium looks(undo)	
 vtium looks.font-set(undo)	Ctrl-C	vtium left	exit 130
 vtium looks.font-set(undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.font-set(undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.font-set(undo)	Ctrl-S	vtium any.save(undo)	prepare
 vtium looks.font-set(undo)	Ctrl-Z	vtium looks.font-set +unsaved	change
-vtium looks.font-set(undo)	Esc	vtium looks(^Color; undo)	
+vtium looks.font-set(undo)	Esc	vtium looks(undo)	
 vtium looks.font-set(undo)	F1	vtium any.about(undo)	
 vtium looks.font-set(undo)	Shrink	vtium any.too-small(undo)	
+vtium looks.font-set(undo)	f	vtium looks.new-frit(Used; undo)	
 vtium looks.font-set(undo)	q	vtium left	exit 0
 vtium looks.font-set(undo) +unsaved	?	vtium any.find(undo) +unsaved	
 vtium looks.font-set(undo) +unsaved	Alt-A	vtium any.menu.actions(item 0; undo) +unsaved	
@@ -11188,12 +11196,12 @@ vtium looks.look(big)	Alt-O	vtium flow(DISPLAYS)
 vtium looks.look(big)	Alt-P	vtium any.problems	
 vtium looks.look(big)	Alt-S	vtium settings(Settings)	
 vtium looks.look(big)	Click File	vtium any.menu.file(item 0)	
-vtium looks.look(big)	Click button	vtium looks.look.list(=12)	
+vtium looks.look(big)	Click button	vtium looks.look.list(=same)	
 vtium looks.look(big)	Ctrl-C	vtium left	exit 130
 vtium looks.look(big)	Ctrl-F	vtium any.find	
 vtium looks.look(big)	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
 vtium looks.look(big)	Ctrl-S	vtium any.save	prepare
-vtium looks.look(big)	Enter	vtium looks.look.list(=12)	
+vtium looks.look(big)	Enter	vtium looks.look.list(=same)	
 vtium looks.look(big)	Esc	vtium looks(Looks)	
 vtium looks.look(big)	F1	vtium any.about	
 vtium looks.look(big)	Right	vtium looks.look(big; undo) +unsaved	change
@@ -11270,13 +11278,13 @@ vtium looks.look(big; undo)	Alt-O	vtium flow(DISPLAYS; undo)
 vtium looks.look(big; undo)	Alt-P	vtium any.problems(undo)	
 vtium looks.look(big; undo)	Alt-S	vtium settings(Settings; undo)	
 vtium looks.look(big; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium looks.look(big; undo)	Click button	vtium looks.look.list(=12; undo)	
+vtium looks.look(big; undo)	Click button	vtium looks.look.list(=same; undo)	
 vtium looks.look(big; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look(big; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.look(big; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look(big; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look(big; undo)	Ctrl-Z	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look(big; undo)	Enter	vtium looks.look.list(=12; undo)	
+vtium looks.look(big; undo)	Ctrl-Z	vtium looks.look(big) +unsaved	change
+vtium looks.look(big; undo)	Enter	vtium looks.look.list(=same; undo)	
 vtium looks.look(big; undo)	Esc	vtium looks(Looks; undo)	
 vtium looks.look(big; undo)	F1	vtium any.about(undo)	
 vtium looks.look(big; undo)	Right	vtium looks.look(big; undo) +unsaved	change
@@ -11324,12 +11332,12 @@ vtium looks.look(builtin)	Alt-O	vtium flow(DISPLAYS)
 vtium looks.look(builtin)	Alt-P	vtium any.problems	
 vtium looks.look(builtin)	Alt-S	vtium settings(Settings)	
 vtium looks.look(builtin)	Click File	vtium any.menu.file(item 0)	
-vtium looks.look(builtin)	Click button	vtium looks.look.list(=12)	
+vtium looks.look(builtin)	Click button	vtium looks.look.list(=same)	
 vtium looks.look(builtin)	Ctrl-C	vtium left	exit 130
 vtium looks.look(builtin)	Ctrl-F	vtium any.find	
 vtium looks.look(builtin)	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
 vtium looks.look(builtin)	Ctrl-S	vtium any.save	prepare
-vtium looks.look(builtin)	Enter	vtium looks.look.list(=12)	
+vtium looks.look(builtin)	Enter	vtium looks.look.list(=same)	
 vtium looks.look(builtin)	Esc	vtium looks(Looks)	
 vtium looks.look(builtin)	F1	vtium any.about	
 vtium looks.look(builtin)	Right	vtium looks.look(builtin-2; undo) +unsaved	change
@@ -11400,13 +11408,13 @@ vtium looks.look(builtin; undo)	Alt-O	vtium flow(DISPLAYS; undo)
 vtium looks.look(builtin; undo)	Alt-P	vtium any.problems(undo)	
 vtium looks.look(builtin; undo)	Alt-S	vtium settings(Settings; undo)	
 vtium looks.look(builtin; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium looks.look(builtin; undo)	Click button	vtium looks.look.list(=12; undo)	
+vtium looks.look(builtin; undo)	Click button	vtium looks.look.list(=same; undo)	
 vtium looks.look(builtin; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look(builtin; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.look(builtin; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look(builtin; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look(builtin; undo)	Ctrl-Z	vtium looks.look(builtin; undo) +unsaved	change
-vtium looks.look(builtin; undo)	Enter	vtium looks.look.list(=12; undo)	
+vtium looks.look(builtin; undo)	Ctrl-Z	vtium looks.look(builtin) +unsaved	change
+vtium looks.look(builtin; undo)	Enter	vtium looks.look.list(=same; undo)	
 vtium looks.look(builtin; undo)	Esc	vtium looks(Looks; undo)	
 vtium looks.look(builtin; undo)	F1	vtium any.about(undo)	
 vtium looks.look(builtin; undo)	Right	vtium looks.look(builtin-2; undo) +unsaved	change
@@ -11425,14 +11433,14 @@ vtium looks.look(builtin; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +unsav
 vtium looks.look(builtin; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium looks.look(builtin; undo) +unsaved	Click button	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look(builtin; undo) +unsaved	Click button	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium looks.look(builtin; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium looks.look(builtin; undo) +unsaved	Ctrl-Z	vtium looks.look(builtin) +unsaved	change
-vtium looks.look(builtin; undo) +unsaved	Enter	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look(builtin; undo) +unsaved	Enter	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Esc	vtium looks(Looks; undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.look(builtin; undo) +unsaved	Right	vtium looks.look(builtin-2; undo) +unsaved	change
@@ -11451,12 +11459,12 @@ vtium looks.look(default)	Alt-O	vtium flow(DISPLAYS)
 vtium looks.look(default)	Alt-P	vtium any.problems	
 vtium looks.look(default)	Alt-S	vtium settings(Settings)	
 vtium looks.look(default)	Click File	vtium any.menu.file(item 0)	
-vtium looks.look(default)	Click button	vtium looks.look.list(=12)	
+vtium looks.look(default)	Click button	vtium looks.look.list(=same)	
 vtium looks.look(default)	Ctrl-C	vtium left	exit 130
 vtium looks.look(default)	Ctrl-F	vtium any.find	
 vtium looks.look(default)	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
 vtium looks.look(default)	Ctrl-S	vtium any.save	prepare
-vtium looks.look(default)	Enter	vtium looks.look.list(=12)	
+vtium looks.look(default)	Enter	vtium looks.look.list(=same)	
 vtium looks.look(default)	Esc	vtium looks(Looks)	
 vtium looks.look(default)	F1	vtium any.about	
 vtium looks.look(default)	Right	vtium looks.look(default-2; undo) +unsaved	change
@@ -11529,13 +11537,13 @@ vtium looks.look(default; undo)	Alt-O	vtium flow(DISPLAYS; undo)
 vtium looks.look(default; undo)	Alt-P	vtium any.problems(undo)	
 vtium looks.look(default; undo)	Alt-S	vtium settings(Settings; undo)	
 vtium looks.look(default; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium looks.look(default; undo)	Click button	vtium looks.look.list(=12; undo)	
+vtium looks.look(default; undo)	Click button	vtium looks.look.list(=same; undo)	
 vtium looks.look(default; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look(default; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.look(default; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look(default; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look(default; undo)	Ctrl-Z	vtium looks.look(default; undo) +unsaved	change
-vtium looks.look(default; undo)	Enter	vtium looks.look.list(=12; undo)	
+vtium looks.look(default; undo)	Ctrl-Z	vtium looks.look(default) +unsaved	change
+vtium looks.look(default; undo)	Enter	vtium looks.look.list(=same; undo)	
 vtium looks.look(default; undo)	Esc	vtium looks(Looks; undo)	
 vtium looks.look(default; undo)	F1	vtium any.about(undo)	
 vtium looks.look(default; undo)	Right	vtium looks.look(default-2; undo) +unsaved	change
@@ -11555,14 +11563,14 @@ vtium looks.look(default; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +unsav
 vtium looks.look(default; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium looks.look(default; undo) +unsaved	Click button	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look(default; undo) +unsaved	Click button	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium looks.look(default; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium looks.look(default; undo) +unsaved	Ctrl-Z	vtium looks.look(default) +unsaved	change
-vtium looks.look(default; undo) +unsaved	Enter	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look(default; undo) +unsaved	Enter	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Esc	vtium looks(Looks; undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.look(default; undo) +unsaved	Right	vtium looks.look(default-2; undo) +unsaved	change
@@ -11642,12 +11650,12 @@ vtium looks.look(vt-console)	Alt-O	vtium flow(DISPLAYS)
 vtium looks.look(vt-console)	Alt-P	vtium any.problems	
 vtium looks.look(vt-console)	Alt-S	vtium settings(Settings)	
 vtium looks.look(vt-console)	Click File	vtium any.menu.file(item 0)	
-vtium looks.look(vt-console)	Click button	vtium looks.look.list(=12)	
+vtium looks.look(vt-console)	Click button	vtium looks.look.list(=same)	
 vtium looks.look(vt-console)	Ctrl-C	vtium left	exit 130
 vtium looks.look(vt-console)	Ctrl-F	vtium any.find	
 vtium looks.look(vt-console)	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
 vtium looks.look(vt-console)	Ctrl-S	vtium any.save	prepare
-vtium looks.look(vt-console)	Enter	vtium looks.look.list(=12)	
+vtium looks.look(vt-console)	Enter	vtium looks.look.list(=same)	
 vtium looks.look(vt-console)	Esc	vtium looks(Looks)	
 vtium looks.look(vt-console)	F1	vtium any.about	
 vtium looks.look(vt-console)	Right	vtium looks.look(vt-console-2; undo) +unsaved	change
@@ -11698,18 +11706,16 @@ vtium looks.look(vt-console-2; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium looks.look(vt-console-2; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
-vtium looks.look(vt-console-2; undo) +unsaved	Ctrl-Z	vtium looks.look(vt-console; undo) +unsaved	change
+vtium looks.look(vt-console-2; undo) +unsaved	Ctrl-Z	vtium looks.look(vt-console-2; undo) +unsaved	change
 vtium looks.look(vt-console-2; undo) +unsaved	Enter	vtium looks.look.list(=automatic; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	Esc	vtium looks(Looks; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	Left	vtium looks.look(vt-console-2; undo) +unsaved	change
 vtium looks.look(vt-console-2; undo) +unsaved	Right	vtium looks.look(vt-console-2; undo) +unsaved	change
 vtium looks.look(vt-console-2; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.look(vt-console-2; undo) +unsaved	f	vtium looks.new-frit(Used; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	n	vtium looks.look(default; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	p	vtium looks.look(big; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.look(vt-console-2; undo) +unsaved	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks.look(vt-console; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium looks.look(vt-console; undo)	?	vtium any.find(undo)	
 vtium looks.look(vt-console; undo)	Alt-A	vtium any.menu.actions(item 0; undo)	
@@ -11721,13 +11727,13 @@ vtium looks.look(vt-console; undo)	Alt-O	vtium flow(DISPLAYS; undo)
 vtium looks.look(vt-console; undo)	Alt-P	vtium any.problems(undo)	
 vtium looks.look(vt-console; undo)	Alt-S	vtium settings(Settings; undo)	
 vtium looks.look(vt-console; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium looks.look(vt-console; undo)	Click button	vtium looks.look.list(=12; undo)	
+vtium looks.look(vt-console; undo)	Click button	vtium looks.look.list(=same; undo)	
 vtium looks.look(vt-console; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look(vt-console; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.look(vt-console; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look(vt-console; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look(vt-console; undo)	Ctrl-Z	vtium looks.look(vt-console; undo) +unsaved	change
-vtium looks.look(vt-console; undo)	Enter	vtium looks.look.list(=12; undo)	
+vtium looks.look(vt-console; undo)	Ctrl-Z	vtium looks.look(vt-console) +unsaved	change
+vtium looks.look(vt-console; undo)	Enter	vtium looks.look.list(=same; undo)	
 vtium looks.look(vt-console; undo)	Esc	vtium looks(Looks; undo)	
 vtium looks.look(vt-console; undo)	F1	vtium any.about(undo)	
 vtium looks.look(vt-console; undo)	Right	vtium looks.look(vt-console-2; undo) +unsaved	change
@@ -11747,14 +11753,14 @@ vtium looks.look(vt-console; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +un
 vtium looks.look(vt-console; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium looks.look(vt-console; undo) +unsaved	Click button	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look(vt-console; undo) +unsaved	Click button	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium looks.look(vt-console; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium looks.look(vt-console; undo) +unsaved	Ctrl-Z	vtium looks.look(vt-console) +unsaved	change
-vtium looks.look(vt-console; undo) +unsaved	Enter	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look(vt-console; undo) +unsaved	Enter	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Esc	vtium looks(Looks; undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	Right	vtium looks.look(vt-console-2; undo) +unsaved	change
@@ -11763,37 +11769,6 @@ vtium looks.look(vt-console; undo) +unsaved	n	vtium looks.look(builtin; undo) +u
 vtium looks.look(vt-console; undo) +unsaved	p	vtium looks.look(default; undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks.look(vt-console; undo) +unsaved	u	vtium any.use(undo) +unsaved	change, trial
-vtium looks.look.list +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
-vtium looks.look.list +unsaved	?	vtium any.search.list +unsaved	
-vtium looks.look.list +unsaved	Alt-A	vtium any.menu.actions(item 0) +unsaved	
-vtium looks.look.list +unsaved	Alt-E	vtium effects(=Show:) +unsaved	
-vtium looks.look.list +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
-vtium looks.look.list +unsaved	Alt-H	vtium help(Help) +unsaved	
-vtium looks.look.list +unsaved	Alt-N	vtium fonts(=Show:) +unsaved	
-vtium looks.look.list +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
-vtium looks.look.list +unsaved	Alt-P	vtium any.problems +unsaved	
-vtium looks.look.list +unsaved	Alt-S	vtium settings(Settings) +unsaved	
-vtium looks.look.list +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
-vtium looks.look.list +unsaved	Click button	vtium looks.look(default-2; undo) +unsaved	change
-vtium looks.look.list +unsaved	Click facts	vtium any.changes +unsaved	
-vtium looks.look.list +unsaved	Click outside	vtium looks.look.list(=automatic) +unsaved	
-vtium looks.look.list +unsaved	Click row	vtium looks.look.list(=automatic) +unsaved	
-vtium looks.look.list +unsaved	Ctrl-C	vtium left	exit 130
-vtium looks.look.list +unsaved	Ctrl-F	vtium any.search.list +unsaved	
-vtium looks.look.list +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0) +unsaved	
-vtium looks.look.list +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
-vtium looks.look.list +unsaved	Ctrl-Y	vtium looks.look.list(undo) +unsaved	change
-vtium looks.look.list +unsaved	Down	vtium looks.look.list(=6) +unsaved	
-vtium looks.look.list +unsaved	End	vtium looks.look.list(=32) +unsaved	
-vtium looks.look.list +unsaved	Enter	vtium looks.look(default-2; undo) +unsaved	change
-vtium looks.look.list +unsaved	Esc	vtium looks.look(default) +unsaved	
-vtium looks.look.list +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list +unsaved	Home	vtium looks.look.list(=12) +unsaved	
-vtium looks.look.list +unsaved	PgDn	vtium looks.look.list(=7) +unsaved	
-vtium looks.look.list +unsaved	PgUp	vtium looks.look.list(=12) +unsaved	
-vtium looks.look.list +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium looks.look.list +unsaved	Up	vtium looks.look.list(=12) +unsaved	
-vtium looks.look.list +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium looks.look.list(=10)	?	vtium any.search.list	
 vtium looks.look.list(=10)	Alt-A	vtium any.menu.actions(item 0)	
 vtium looks.look.list(=10)	Alt-E	vtium effects(=Show:)	
@@ -11814,7 +11789,7 @@ vtium looks.look.list(=10)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=10)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=10)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=10)	F1	vtium any.about	
-vtium looks.look.list(=10)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=10)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=10)	PgDn	vtium looks.look.list(=12)	
 vtium looks.look.list(=10)	PgUp	vtium looks.look.list(=8)	
 vtium looks.look.list(=10)	Shrink	vtium any.too-small	
@@ -11841,7 +11816,7 @@ vtium looks.look.list(=10) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=10) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=10) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=10) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=10) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=10) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=10) +unsaved	PgDn	vtium looks.look.list(=12) +unsaved	
 vtium looks.look.list(=10) +unsaved	PgUp	vtium looks.look.list(=8) +unsaved	
 vtium looks.look.list(=10) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -11863,13 +11838,13 @@ vtium looks.look.list(=10; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=10; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=10; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=10; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=10; undo)	Ctrl-Z	vtium looks.look.list(=10; undo) +unsaved	change
+vtium looks.look.list(=10; undo)	Ctrl-Z	vtium looks.look.list(=10) +unsaved	change
 vtium looks.look.list(=10; undo)	Down	vtium looks.look.list(=11; undo)	
 vtium looks.look.list(=10; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=10; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=10; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=10; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=10; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=10; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=10; undo)	PgDn	vtium looks.look.list(=12; undo)	
 vtium looks.look.list(=10; undo)	PgUp	vtium looks.look.list(=8; undo)	
 vtium looks.look.list(=10; undo)	Shrink	vtium any.too-small(undo)	
@@ -11898,7 +11873,7 @@ vtium looks.look.list(=10; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=10; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=10; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=10; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=10; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=10; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=10; undo) +unsaved	PgDn	vtium looks.look.list(=12; undo) +unsaved	
 vtium looks.look.list(=10; undo) +unsaved	PgUp	vtium looks.look.list(=8; undo) +unsaved	
 vtium looks.look.list(=10; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -11924,7 +11899,7 @@ vtium looks.look.list(=11)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=11)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=11)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=11)	F1	vtium any.about	
-vtium looks.look.list(=11)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=11)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=11)	PgDn	vtium looks.look.list(=13)	
 vtium looks.look.list(=11)	PgUp	vtium looks.look.list(=9)	
 vtium looks.look.list(=11)	Shrink	vtium any.too-small	
@@ -11951,7 +11926,7 @@ vtium looks.look.list(=11) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=11) +unsaved	Enter	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=11) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=11) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=11) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=11) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=11) +unsaved	PgDn	vtium looks.look.list(=13) +unsaved	
 vtium looks.look.list(=11) +unsaved	PgUp	vtium looks.look.list(=9) +unsaved	
 vtium looks.look.list(=11) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -11973,13 +11948,13 @@ vtium looks.look.list(=11; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=11; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=11; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=11; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=11; undo)	Ctrl-Z	vtium looks.look.list(=11; undo) +unsaved	change
+vtium looks.look.list(=11; undo)	Ctrl-Z	vtium looks.look.list(=11) +unsaved	change
 vtium looks.look.list(=11; undo)	Down	vtium looks.look.list(=12; undo)	
 vtium looks.look.list(=11; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=11; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=11; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=11; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=11; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=11; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=11; undo)	PgDn	vtium looks.look.list(=13; undo)	
 vtium looks.look.list(=11; undo)	PgUp	vtium looks.look.list(=9; undo)	
 vtium looks.look.list(=11; undo)	Shrink	vtium any.too-small(undo)	
@@ -12008,7 +11983,7 @@ vtium looks.look.list(=11; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=11; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=11; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=11; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=11; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=11; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=11; undo) +unsaved	PgDn	vtium looks.look.list(=13; undo) +unsaved	
 vtium looks.look.list(=11; undo) +unsaved	PgUp	vtium looks.look.list(=9; undo) +unsaved	
 vtium looks.look.list(=11; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12024,18 +11999,21 @@ vtium looks.look.list(=12)	Alt-O	vtium flow(DISPLAYS)
 vtium looks.look.list(=12)	Alt-P	vtium any.problems	
 vtium looks.look.list(=12)	Alt-S	vtium settings(Settings)	
 vtium looks.look.list(=12)	Click File	vtium any.menu.file(item 0)	
-vtium looks.look.list(=12)	Click button	vtium looks.look(big)	
+vtium looks.look.list(=12)	Click button	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=12)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=12)	Ctrl-F	vtium any.search.list	
 vtium looks.look.list(=12)	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
 vtium looks.look.list(=12)	Ctrl-S	vtium any.save	prepare
-vtium looks.look.list(=12)	Down	vtium looks.look.list(=automatic)	
+vtium looks.look.list(=12)	Down	vtium looks.look.list(=13)	
 vtium looks.look.list(=12)	End	vtium looks.look.list(=32)	
-vtium looks.look.list(=12)	Enter	vtium looks.look(big)	
+vtium looks.look.list(=12)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=12)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=12)	F1	vtium any.about	
-vtium looks.look.list(=12)	PgDn	vtium looks.look.list(=6)	
+vtium looks.look.list(=12)	Home	vtium looks.look.list(=same)	
+vtium looks.look.list(=12)	PgDn	vtium looks.look.list(=14)	
+vtium looks.look.list(=12)	PgUp	vtium looks.look.list(=10)	
 vtium looks.look.list(=12)	Shrink	vtium any.too-small	
+vtium looks.look.list(=12)	Up	vtium looks.look.list(=11)	
 vtium looks.look.list(=12)	q	vtium left	exit 0
 vtium looks.look.list(=12) +unsaved	?	vtium any.search.list +unsaved	
 vtium looks.look.list(=12) +unsaved	Alt-A	vtium any.menu.actions(item 0) +unsaved	
@@ -12058,6 +12036,7 @@ vtium looks.look.list(=12) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=12) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=12) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=12) +unsaved	F1	vtium any.about +unsaved	
+vtium looks.look.list(=12) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=12) +unsaved	PgDn	vtium looks.look.list(=14) +unsaved	
 vtium looks.look.list(=12) +unsaved	PgUp	vtium looks.look.list(=10) +unsaved	
 vtium looks.look.list(=12) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12074,19 +12053,22 @@ vtium looks.look.list(=12; undo)	Alt-O	vtium flow(DISPLAYS; undo)
 vtium looks.look.list(=12; undo)	Alt-P	vtium any.problems(undo)	
 vtium looks.look.list(=12; undo)	Alt-S	vtium settings(Settings; undo)	
 vtium looks.look.list(=12; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium looks.look.list(=12; undo)	Click button	vtium looks.look(big; undo)	
+vtium looks.look.list(=12; undo)	Click button	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=12; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=12; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=12; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=12; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=12; undo)	Ctrl-Z	vtium looks.look.list(=12; undo) +unsaved	change
-vtium looks.look.list(=12; undo)	Down	vtium looks.look.list(=automatic; undo)	
+vtium looks.look.list(=12; undo)	Ctrl-Z	vtium looks.look.list(=12) +unsaved	change
+vtium looks.look.list(=12; undo)	Down	vtium looks.look.list(=13; undo)	
 vtium looks.look.list(=12; undo)	End	vtium looks.look.list(=32; undo)	
-vtium looks.look.list(=12; undo)	Enter	vtium looks.look(big; undo)	
+vtium looks.look.list(=12; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=12; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=12; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=12; undo)	PgDn	vtium looks.look.list(=6; undo)	
+vtium looks.look.list(=12; undo)	Home	vtium looks.look.list(=same; undo)	
+vtium looks.look.list(=12; undo)	PgDn	vtium looks.look.list(=14; undo)	
+vtium looks.look.list(=12; undo)	PgUp	vtium looks.look.list(=10; undo)	
 vtium looks.look.list(=12; undo)	Shrink	vtium any.too-small(undo)	
+vtium looks.look.list(=12; undo)	Up	vtium looks.look.list(=11; undo)	
 vtium looks.look.list(=12; undo)	q	vtium left	exit 0
 vtium looks.look.list(=12; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks.look.list(=12; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
@@ -12111,6 +12093,7 @@ vtium looks.look.list(=12; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=12; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=12; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=12; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.look.list(=12; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=12; undo) +unsaved	PgDn	vtium looks.look.list(=14; undo) +unsaved	
 vtium looks.look.list(=12; undo) +unsaved	PgUp	vtium looks.look.list(=10; undo) +unsaved	
 vtium looks.look.list(=12; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12136,7 +12119,7 @@ vtium looks.look.list(=13)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=13)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=13)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=13)	F1	vtium any.about	
-vtium looks.look.list(=13)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=13)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=13)	PgDn	vtium looks.look.list(=16)	
 vtium looks.look.list(=13)	PgUp	vtium looks.look.list(=11)	
 vtium looks.look.list(=13)	Shrink	vtium any.too-small	
@@ -12163,7 +12146,7 @@ vtium looks.look.list(=13) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=13) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=13) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=13) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=13) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=13) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=13) +unsaved	PgDn	vtium looks.look.list(=16) +unsaved	
 vtium looks.look.list(=13) +unsaved	PgUp	vtium looks.look.list(=11) +unsaved	
 vtium looks.look.list(=13) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12185,13 +12168,13 @@ vtium looks.look.list(=13; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=13; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=13; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=13; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=13; undo)	Ctrl-Z	vtium looks.look.list(=13; undo) +unsaved	change
+vtium looks.look.list(=13; undo)	Ctrl-Z	vtium looks.look.list(=13) +unsaved	change
 vtium looks.look.list(=13; undo)	Down	vtium looks.look.list(=14; undo)	
 vtium looks.look.list(=13; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=13; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=13; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=13; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=13; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=13; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=13; undo)	PgDn	vtium looks.look.list(=16; undo)	
 vtium looks.look.list(=13; undo)	PgUp	vtium looks.look.list(=11; undo)	
 vtium looks.look.list(=13; undo)	Shrink	vtium any.too-small(undo)	
@@ -12220,7 +12203,7 @@ vtium looks.look.list(=13; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=13; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=13; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=13; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=13; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=13; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=13; undo) +unsaved	PgDn	vtium looks.look.list(=16; undo) +unsaved	
 vtium looks.look.list(=13; undo) +unsaved	PgUp	vtium looks.look.list(=11; undo) +unsaved	
 vtium looks.look.list(=13; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12246,7 +12229,7 @@ vtium looks.look.list(=14)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=14)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=14)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=14)	F1	vtium any.about	
-vtium looks.look.list(=14)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=14)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=14)	PgDn	vtium looks.look.list(=18)	
 vtium looks.look.list(=14)	PgUp	vtium looks.look.list(=12)	
 vtium looks.look.list(=14)	Shrink	vtium any.too-small	
@@ -12273,7 +12256,7 @@ vtium looks.look.list(=14) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=14) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=14) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=14) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=14) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=14) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=14) +unsaved	PgDn	vtium looks.look.list(=18) +unsaved	
 vtium looks.look.list(=14) +unsaved	PgUp	vtium looks.look.list(=12) +unsaved	
 vtium looks.look.list(=14) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12295,13 +12278,13 @@ vtium looks.look.list(=14; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=14; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=14; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=14; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=14; undo)	Ctrl-Z	vtium looks.look.list(=14; undo) +unsaved	change
+vtium looks.look.list(=14; undo)	Ctrl-Z	vtium looks.look.list(=14) +unsaved	change
 vtium looks.look.list(=14; undo)	Down	vtium looks.look.list(=16; undo)	
 vtium looks.look.list(=14; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=14; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=14; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=14; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=14; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=14; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=14; undo)	PgDn	vtium looks.look.list(=18; undo)	
 vtium looks.look.list(=14; undo)	PgUp	vtium looks.look.list(=12; undo)	
 vtium looks.look.list(=14; undo)	Shrink	vtium any.too-small(undo)	
@@ -12330,7 +12313,7 @@ vtium looks.look.list(=14; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=14; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=14; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=14; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=14; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=14; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=14; undo) +unsaved	PgDn	vtium looks.look.list(=18; undo) +unsaved	
 vtium looks.look.list(=14; undo) +unsaved	PgUp	vtium looks.look.list(=12; undo) +unsaved	
 vtium looks.look.list(=14; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12356,7 +12339,7 @@ vtium looks.look.list(=16)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=16)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=16)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=16)	F1	vtium any.about	
-vtium looks.look.list(=16)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=16)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=16)	PgDn	vtium looks.look.list(=20)	
 vtium looks.look.list(=16)	PgUp	vtium looks.look.list(=13)	
 vtium looks.look.list(=16)	Shrink	vtium any.too-small	
@@ -12383,7 +12366,7 @@ vtium looks.look.list(=16) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=16) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=16) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=16) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=16) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=16) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=16) +unsaved	PgDn	vtium looks.look.list(=20) +unsaved	
 vtium looks.look.list(=16) +unsaved	PgUp	vtium looks.look.list(=13) +unsaved	
 vtium looks.look.list(=16) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12405,13 +12388,13 @@ vtium looks.look.list(=16; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=16; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=16; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=16; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=16; undo)	Ctrl-Z	vtium looks.look.list(=16; undo) +unsaved	change
+vtium looks.look.list(=16; undo)	Ctrl-Z	vtium looks.look.list(=16) +unsaved	change
 vtium looks.look.list(=16; undo)	Down	vtium looks.look.list(=18; undo)	
 vtium looks.look.list(=16; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=16; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=16; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=16; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=16; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=16; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=16; undo)	PgDn	vtium looks.look.list(=20; undo)	
 vtium looks.look.list(=16; undo)	PgUp	vtium looks.look.list(=13; undo)	
 vtium looks.look.list(=16; undo)	Shrink	vtium any.too-small(undo)	
@@ -12440,7 +12423,7 @@ vtium looks.look.list(=16; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=16; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=16; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=16; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=16; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=16; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=16; undo) +unsaved	PgDn	vtium looks.look.list(=20; undo) +unsaved	
 vtium looks.look.list(=16; undo) +unsaved	PgUp	vtium looks.look.list(=13; undo) +unsaved	
 vtium looks.look.list(=16; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12466,7 +12449,7 @@ vtium looks.look.list(=18)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=18)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=18)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=18)	F1	vtium any.about	
-vtium looks.look.list(=18)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=18)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=18)	PgDn	vtium looks.look.list(=24)	
 vtium looks.look.list(=18)	PgUp	vtium looks.look.list(=14)	
 vtium looks.look.list(=18)	Shrink	vtium any.too-small	
@@ -12493,7 +12476,7 @@ vtium looks.look.list(=18) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=18) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=18) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=18) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=18) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=18) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=18) +unsaved	PgDn	vtium looks.look.list(=24) +unsaved	
 vtium looks.look.list(=18) +unsaved	PgUp	vtium looks.look.list(=14) +unsaved	
 vtium looks.look.list(=18) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12515,13 +12498,13 @@ vtium looks.look.list(=18; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=18; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=18; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=18; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=18; undo)	Ctrl-Z	vtium looks.look.list(=18; undo) +unsaved	change
+vtium looks.look.list(=18; undo)	Ctrl-Z	vtium looks.look.list(=18) +unsaved	change
 vtium looks.look.list(=18; undo)	Down	vtium looks.look.list(=20; undo)	
 vtium looks.look.list(=18; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=18; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=18; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=18; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=18; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=18; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=18; undo)	PgDn	vtium looks.look.list(=24; undo)	
 vtium looks.look.list(=18; undo)	PgUp	vtium looks.look.list(=14; undo)	
 vtium looks.look.list(=18; undo)	Shrink	vtium any.too-small(undo)	
@@ -12550,7 +12533,7 @@ vtium looks.look.list(=18; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=18; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=18; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=18; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=18; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=18; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=18; undo) +unsaved	PgDn	vtium looks.look.list(=24; undo) +unsaved	
 vtium looks.look.list(=18; undo) +unsaved	PgUp	vtium looks.look.list(=14; undo) +unsaved	
 vtium looks.look.list(=18; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12576,7 +12559,7 @@ vtium looks.look.list(=20)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=20)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=20)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=20)	F1	vtium any.about	
-vtium looks.look.list(=20)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=20)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=20)	PgDn	vtium looks.look.list(=28)	
 vtium looks.look.list(=20)	PgUp	vtium looks.look.list(=16)	
 vtium looks.look.list(=20)	Shrink	vtium any.too-small	
@@ -12603,7 +12586,7 @@ vtium looks.look.list(=20) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=20) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=20) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=20) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=20) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=20) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=20) +unsaved	PgDn	vtium looks.look.list(=28) +unsaved	
 vtium looks.look.list(=20) +unsaved	PgUp	vtium looks.look.list(=16) +unsaved	
 vtium looks.look.list(=20) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12625,13 +12608,13 @@ vtium looks.look.list(=20; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=20; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=20; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=20; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=20; undo)	Ctrl-Z	vtium looks.look.list(=20; undo) +unsaved	change
+vtium looks.look.list(=20; undo)	Ctrl-Z	vtium looks.look.list(=20) +unsaved	change
 vtium looks.look.list(=20; undo)	Down	vtium looks.look.list(=24; undo)	
 vtium looks.look.list(=20; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=20; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=20; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=20; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=20; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=20; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=20; undo)	PgDn	vtium looks.look.list(=28; undo)	
 vtium looks.look.list(=20; undo)	PgUp	vtium looks.look.list(=16; undo)	
 vtium looks.look.list(=20; undo)	Shrink	vtium any.too-small(undo)	
@@ -12660,7 +12643,7 @@ vtium looks.look.list(=20; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=20; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=20; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=20; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=20; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=20; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=20; undo) +unsaved	PgDn	vtium looks.look.list(=28; undo) +unsaved	
 vtium looks.look.list(=20; undo) +unsaved	PgUp	vtium looks.look.list(=16; undo) +unsaved	
 vtium looks.look.list(=20; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12686,7 +12669,7 @@ vtium looks.look.list(=24)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=24)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=24)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=24)	F1	vtium any.about	
-vtium looks.look.list(=24)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=24)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=24)	PgDn	vtium looks.look.list(=32)	
 vtium looks.look.list(=24)	PgUp	vtium looks.look.list(=18)	
 vtium looks.look.list(=24)	Shrink	vtium any.too-small	
@@ -12713,7 +12696,7 @@ vtium looks.look.list(=24) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=24) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=24) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=24) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=24) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=24) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=24) +unsaved	PgDn	vtium looks.look.list(=32) +unsaved	
 vtium looks.look.list(=24) +unsaved	PgUp	vtium looks.look.list(=18) +unsaved	
 vtium looks.look.list(=24) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12735,13 +12718,13 @@ vtium looks.look.list(=24; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=24; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=24; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=24; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=24; undo)	Ctrl-Z	vtium looks.look.list(=24; undo) +unsaved	change
+vtium looks.look.list(=24; undo)	Ctrl-Z	vtium looks.look.list(=24) +unsaved	change
 vtium looks.look.list(=24; undo)	Down	vtium looks.look.list(=28; undo)	
 vtium looks.look.list(=24; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=24; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=24; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=24; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=24; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=24; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=24; undo)	PgDn	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=24; undo)	PgUp	vtium looks.look.list(=18; undo)	
 vtium looks.look.list(=24; undo)	Shrink	vtium any.too-small(undo)	
@@ -12770,7 +12753,7 @@ vtium looks.look.list(=24; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=24; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=24; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=24; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=24; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=24; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=24; undo) +unsaved	PgDn	vtium looks.look.list(=32; undo) +unsaved	
 vtium looks.look.list(=24; undo) +unsaved	PgUp	vtium looks.look.list(=18; undo) +unsaved	
 vtium looks.look.list(=24; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12796,7 +12779,7 @@ vtium looks.look.list(=28)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=28)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=28)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=28)	F1	vtium any.about	
-vtium looks.look.list(=28)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=28)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=28)	PgDn	vtium looks.look.list(=32)	
 vtium looks.look.list(=28)	PgUp	vtium looks.look.list(=20)	
 vtium looks.look.list(=28)	Shrink	vtium any.too-small	
@@ -12823,7 +12806,7 @@ vtium looks.look.list(=28) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=28) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=28) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=28) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=28) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=28) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=28) +unsaved	PgDn	vtium looks.look.list(=32) +unsaved	
 vtium looks.look.list(=28) +unsaved	PgUp	vtium looks.look.list(=20) +unsaved	
 vtium looks.look.list(=28) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -12845,13 +12828,13 @@ vtium looks.look.list(=28; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=28; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=28; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=28; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=28; undo)	Ctrl-Z	vtium looks.look.list(=28; undo) +unsaved	change
+vtium looks.look.list(=28; undo)	Ctrl-Z	vtium looks.look.list(=28) +unsaved	change
 vtium looks.look.list(=28; undo)	Down	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=28; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=28; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=28; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=28; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=28; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=28; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=28; undo)	PgDn	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=28; undo)	PgUp	vtium looks.look.list(=20; undo)	
 vtium looks.look.list(=28; undo)	Shrink	vtium any.too-small(undo)	
@@ -12880,7 +12863,7 @@ vtium looks.look.list(=28; undo) +unsaved	End	vtium looks.look.list(=32; undo) +
 vtium looks.look.list(=28; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=28; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=28; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=28; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=28; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=28; undo) +unsaved	PgDn	vtium looks.look.list(=32; undo) +unsaved	
 vtium looks.look.list(=28; undo) +unsaved	PgUp	vtium looks.look.list(=20; undo) +unsaved	
 vtium looks.look.list(=28; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -12904,7 +12887,7 @@ vtium looks.look.list(=32)	Ctrl-S	vtium any.save	prepare
 vtium looks.look.list(=32)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=32)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=32)	F1	vtium any.about	
-vtium looks.look.list(=32)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=32)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=32)	PgUp	vtium looks.look.list(=24)	
 vtium looks.look.list(=32)	Shrink	vtium any.too-small	
 vtium looks.look.list(=32)	Up	vtium looks.look.list(=28)	
@@ -12928,7 +12911,7 @@ vtium looks.look.list(=32) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
 vtium looks.look.list(=32) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=32) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=32) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=32) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=32) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=32) +unsaved	PgUp	vtium looks.look.list(=24) +unsaved	
 vtium looks.look.list(=32) +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.look.list(=32) +unsaved	Up	vtium looks.look.list(=28) +unsaved	
@@ -12949,11 +12932,11 @@ vtium looks.look.list(=32; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=32; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=32; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=32; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=32; undo)	Ctrl-Z	vtium looks.look.list(=32; undo) +unsaved	change
+vtium looks.look.list(=32; undo)	Ctrl-Z	vtium looks.look.list(=32) +unsaved	change
 vtium looks.look.list(=32; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=32; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=32; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=32; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=32; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=32; undo)	PgUp	vtium looks.look.list(=24; undo)	
 vtium looks.look.list(=32; undo)	Shrink	vtium any.too-small(undo)	
 vtium looks.look.list(=32; undo)	Up	vtium looks.look.list(=28; undo)	
@@ -12979,7 +12962,7 @@ vtium looks.look.list(=32; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=32) +uns
 vtium looks.look.list(=32; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=32; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=32; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=32; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=32; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=32; undo) +unsaved	PgUp	vtium looks.look.list(=24; undo) +unsaved	
 vtium looks.look.list(=32; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.look.list(=32; undo) +unsaved	Up	vtium looks.look.list(=28; undo) +unsaved	
@@ -13004,9 +12987,9 @@ vtium looks.look.list(=6)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=6)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=6)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=6)	F1	vtium any.about	
-vtium looks.look.list(=6)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=6)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=6)	PgDn	vtium looks.look.list(=8)	
-vtium looks.look.list(=6)	PgUp	vtium looks.look.list(=12)	
+vtium looks.look.list(=6)	PgUp	vtium looks.look.list(=same)	
 vtium looks.look.list(=6)	Shrink	vtium any.too-small	
 vtium looks.look.list(=6)	Up	vtium looks.look.list(=automatic)	
 vtium looks.look.list(=6)	q	vtium left	exit 0
@@ -13031,9 +13014,9 @@ vtium looks.look.list(=6) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=6) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=6) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=6) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=6) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=6) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=6) +unsaved	PgDn	vtium looks.look.list(=8) +unsaved	
-vtium looks.look.list(=6) +unsaved	PgUp	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=6) +unsaved	PgUp	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=6) +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.look.list(=6) +unsaved	Up	vtium looks.look.list(=automatic) +unsaved	
 vtium looks.look.list(=6) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
@@ -13053,15 +13036,15 @@ vtium looks.look.list(=6; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=6; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=6; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=6; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=6; undo)	Ctrl-Z	vtium looks.look.list(=6; undo) +unsaved	change
+vtium looks.look.list(=6; undo)	Ctrl-Z	vtium looks.look.list(=6) +unsaved	change
 vtium looks.look.list(=6; undo)	Down	vtium looks.look.list(=7; undo)	
 vtium looks.look.list(=6; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=6; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=6; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=6; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=6; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=6; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=6; undo)	PgDn	vtium looks.look.list(=8; undo)	
-vtium looks.look.list(=6; undo)	PgUp	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=6; undo)	PgUp	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=6; undo)	Shrink	vtium any.too-small(undo)	
 vtium looks.look.list(=6; undo)	Up	vtium looks.look.list(=automatic; undo)	
 vtium looks.look.list(=6; undo)	q	vtium left	exit 0
@@ -13088,9 +13071,9 @@ vtium looks.look.list(=6; undo) +unsaved	End	vtium looks.look.list(=32; undo) +u
 vtium looks.look.list(=6; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=6; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=6; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=6; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=6; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=6; undo) +unsaved	PgDn	vtium looks.look.list(=8; undo) +unsaved	
-vtium looks.look.list(=6; undo) +unsaved	PgUp	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=6; undo) +unsaved	PgUp	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=6; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.look.list(=6; undo) +unsaved	Up	vtium looks.look.list(=automatic; undo) +unsaved	
 vtium looks.look.list(=6; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -13114,7 +13097,7 @@ vtium looks.look.list(=7)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=7)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=7)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=7)	F1	vtium any.about	
-vtium looks.look.list(=7)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=7)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=7)	PgDn	vtium looks.look.list(=9)	
 vtium looks.look.list(=7)	PgUp	vtium looks.look.list(=automatic)	
 vtium looks.look.list(=7)	Shrink	vtium any.too-small	
@@ -13141,7 +13124,7 @@ vtium looks.look.list(=7) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=7) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=7) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=7) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=7) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=7) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=7) +unsaved	PgDn	vtium looks.look.list(=9) +unsaved	
 vtium looks.look.list(=7) +unsaved	PgUp	vtium looks.look.list(=automatic) +unsaved	
 vtium looks.look.list(=7) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -13163,13 +13146,13 @@ vtium looks.look.list(=7; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=7; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=7; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=7; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=7; undo)	Ctrl-Z	vtium looks.look.list(=7; undo) +unsaved	change
+vtium looks.look.list(=7; undo)	Ctrl-Z	vtium looks.look.list(=7) +unsaved	change
 vtium looks.look.list(=7; undo)	Down	vtium looks.look.list(=8; undo)	
 vtium looks.look.list(=7; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=7; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=7; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=7; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=7; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=7; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=7; undo)	PgDn	vtium looks.look.list(=9; undo)	
 vtium looks.look.list(=7; undo)	PgUp	vtium looks.look.list(=automatic; undo)	
 vtium looks.look.list(=7; undo)	Shrink	vtium any.too-small(undo)	
@@ -13198,7 +13181,7 @@ vtium looks.look.list(=7; undo) +unsaved	End	vtium looks.look.list(=32; undo) +u
 vtium looks.look.list(=7; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=7; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=7; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=7; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=7; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=7; undo) +unsaved	PgDn	vtium looks.look.list(=9; undo) +unsaved	
 vtium looks.look.list(=7; undo) +unsaved	PgUp	vtium looks.look.list(=automatic; undo) +unsaved	
 vtium looks.look.list(=7; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -13224,7 +13207,7 @@ vtium looks.look.list(=8)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=8)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=8)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=8)	F1	vtium any.about	
-vtium looks.look.list(=8)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=8)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=8)	PgDn	vtium looks.look.list(=10)	
 vtium looks.look.list(=8)	PgUp	vtium looks.look.list(=6)	
 vtium looks.look.list(=8)	Shrink	vtium any.too-small	
@@ -13251,7 +13234,7 @@ vtium looks.look.list(=8) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=8) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=8) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=8) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=8) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=8) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=8) +unsaved	PgDn	vtium looks.look.list(=10) +unsaved	
 vtium looks.look.list(=8) +unsaved	PgUp	vtium looks.look.list(=6) +unsaved	
 vtium looks.look.list(=8) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -13273,13 +13256,13 @@ vtium looks.look.list(=8; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=8; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=8; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=8; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=8; undo)	Ctrl-Z	vtium looks.look.list(=8; undo) +unsaved	change
+vtium looks.look.list(=8; undo)	Ctrl-Z	vtium looks.look.list(=8) +unsaved	change
 vtium looks.look.list(=8; undo)	Down	vtium looks.look.list(=9; undo)	
 vtium looks.look.list(=8; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=8; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=8; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=8; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=8; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=8; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=8; undo)	PgDn	vtium looks.look.list(=10; undo)	
 vtium looks.look.list(=8; undo)	PgUp	vtium looks.look.list(=6; undo)	
 vtium looks.look.list(=8; undo)	Shrink	vtium any.too-small(undo)	
@@ -13308,7 +13291,7 @@ vtium looks.look.list(=8; undo) +unsaved	End	vtium looks.look.list(=32; undo) +u
 vtium looks.look.list(=8; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=8; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=8; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=8; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=8; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=8; undo) +unsaved	PgDn	vtium looks.look.list(=10; undo) +unsaved	
 vtium looks.look.list(=8; undo) +unsaved	PgUp	vtium looks.look.list(=6; undo) +unsaved	
 vtium looks.look.list(=8; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -13334,7 +13317,7 @@ vtium looks.look.list(=9)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=9)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=9)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=9)	F1	vtium any.about	
-vtium looks.look.list(=9)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=9)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=9)	PgDn	vtium looks.look.list(=11)	
 vtium looks.look.list(=9)	PgUp	vtium looks.look.list(=7)	
 vtium looks.look.list(=9)	Shrink	vtium any.too-small	
@@ -13361,7 +13344,7 @@ vtium looks.look.list(=9) +unsaved	End	vtium looks.look.list(=32) +unsaved
 vtium looks.look.list(=9) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=9) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=9) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=9) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=9) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=9) +unsaved	PgDn	vtium looks.look.list(=11) +unsaved	
 vtium looks.look.list(=9) +unsaved	PgUp	vtium looks.look.list(=7) +unsaved	
 vtium looks.look.list(=9) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -13383,13 +13366,13 @@ vtium looks.look.list(=9; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=9; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=9; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=9; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=9; undo)	Ctrl-Z	vtium looks.look.list(=9; undo) +unsaved	change
+vtium looks.look.list(=9; undo)	Ctrl-Z	vtium looks.look.list(=9) +unsaved	change
 vtium looks.look.list(=9; undo)	Down	vtium looks.look.list(=10; undo)	
 vtium looks.look.list(=9; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=9; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=9; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=9; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=9; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=9; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=9; undo)	PgDn	vtium looks.look.list(=11; undo)	
 vtium looks.look.list(=9; undo)	PgUp	vtium looks.look.list(=7; undo)	
 vtium looks.look.list(=9; undo)	Shrink	vtium any.too-small(undo)	
@@ -13418,7 +13401,7 @@ vtium looks.look.list(=9; undo) +unsaved	End	vtium looks.look.list(=32; undo) +u
 vtium looks.look.list(=9; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=9; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=9; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=9; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=9; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=9; undo) +unsaved	PgDn	vtium looks.look.list(=11; undo) +unsaved	
 vtium looks.look.list(=9; undo) +unsaved	PgUp	vtium looks.look.list(=7; undo) +unsaved	
 vtium looks.look.list(=9; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -13444,11 +13427,11 @@ vtium looks.look.list(=automatic)	End	vtium looks.look.list(=32)
 vtium looks.look.list(=automatic)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=automatic)	Esc	vtium looks.look(big)	
 vtium looks.look.list(=automatic)	F1	vtium any.about	
-vtium looks.look.list(=automatic)	Home	vtium looks.look.list(=12)	
+vtium looks.look.list(=automatic)	Home	vtium looks.look.list(=same)	
 vtium looks.look.list(=automatic)	PgDn	vtium looks.look.list(=7)	
-vtium looks.look.list(=automatic)	PgUp	vtium looks.look.list(=12)	
+vtium looks.look.list(=automatic)	PgUp	vtium looks.look.list(=same)	
 vtium looks.look.list(=automatic)	Shrink	vtium any.too-small	
-vtium looks.look.list(=automatic)	Up	vtium looks.look.list(=12)	
+vtium looks.look.list(=automatic)	Up	vtium looks.look.list(=same)	
 vtium looks.look.list(=automatic)	q	vtium left	exit 0
 vtium looks.look.list(=automatic) +unsaved	?	vtium any.search.list +unsaved	
 vtium looks.look.list(=automatic) +unsaved	Alt-A	vtium any.menu.actions(item 0) +unsaved	
@@ -13471,11 +13454,11 @@ vtium looks.look.list(=automatic) +unsaved	End	vtium looks.look.list(=32) +unsav
 vtium looks.look.list(=automatic) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=automatic) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=automatic) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=automatic) +unsaved	Home	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=automatic) +unsaved	Home	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=automatic) +unsaved	PgDn	vtium looks.look.list(=7) +unsaved	
-vtium looks.look.list(=automatic) +unsaved	PgUp	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=automatic) +unsaved	PgUp	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=automatic) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium looks.look.list(=automatic) +unsaved	Up	vtium looks.look.list(=12) +unsaved	
+vtium looks.look.list(=automatic) +unsaved	Up	vtium looks.look.list(=same) +unsaved	
 vtium looks.look.list(=automatic) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium looks.look.list(=automatic; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium looks.look.list(=automatic; undo)	?	vtium any.search.list(undo)	
@@ -13493,17 +13476,17 @@ vtium looks.look.list(=automatic; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=automatic; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.look.list(=automatic; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.look.list(=automatic; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.look.list(=automatic; undo)	Ctrl-Z	vtium looks.look.list(=automatic; undo) +unsaved	change
+vtium looks.look.list(=automatic; undo)	Ctrl-Z	vtium looks.look.list(=automatic) +unsaved	change
 vtium looks.look.list(=automatic; undo)	Down	vtium looks.look.list(=6; undo)	
 vtium looks.look.list(=automatic; undo)	End	vtium looks.look.list(=32; undo)	
 vtium looks.look.list(=automatic; undo)	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=automatic; undo)	Esc	vtium looks.look(big; undo)	
 vtium looks.look.list(=automatic; undo)	F1	vtium any.about(undo)	
-vtium looks.look.list(=automatic; undo)	Home	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=automatic; undo)	Home	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=automatic; undo)	PgDn	vtium looks.look.list(=7; undo)	
-vtium looks.look.list(=automatic; undo)	PgUp	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=automatic; undo)	PgUp	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=automatic; undo)	Shrink	vtium any.too-small(undo)	
-vtium looks.look.list(=automatic; undo)	Up	vtium looks.look.list(=12; undo)	
+vtium looks.look.list(=automatic; undo)	Up	vtium looks.look.list(=same; undo)	
 vtium looks.look.list(=automatic; undo)	q	vtium left	exit 0
 vtium looks.look.list(=automatic; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
@@ -13516,56 +13499,122 @@ vtium looks.look.list(=automatic; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo
 vtium looks.look.list(=automatic; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium looks.look.list(=automatic; undo) +unsaved	Click button	vtium looks.look(default-2; undo) +unsaved	
+vtium looks.look.list(=automatic; undo) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=automatic; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium looks.look.list(=automatic; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
-vtium looks.look.list(=automatic; undo) +unsaved	Ctrl-Z	vtium looks.look.list(undo) +unsaved	change
+vtium looks.look.list(=automatic; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=automatic) +unsaved	change
 vtium looks.look.list(=automatic; undo) +unsaved	Down	vtium looks.look.list(=6; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	End	vtium looks.look.list(=32; undo) +unsaved	
-vtium looks.look.list(=automatic; undo) +unsaved	Enter	vtium looks.look(default-2; undo) +unsaved	
-vtium looks.look.list(=automatic; undo) +unsaved	Esc	vtium looks.look(default-2; undo) +unsaved	
+vtium looks.look.list(=automatic; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
+vtium looks.look.list(=automatic; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=automatic; undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=automatic; undo) +unsaved	Home	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	PgDn	vtium looks.look.list(=7; undo) +unsaved	
-vtium looks.look.list(=automatic; undo) +unsaved	PgUp	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=automatic; undo) +unsaved	PgUp	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.look.list(=automatic; undo) +unsaved	Up	vtium looks.look.list(=12; undo) +unsaved	
+vtium looks.look.list(=automatic; undo) +unsaved	Up	vtium looks.look.list(=same; undo) +unsaved	
 vtium looks.look.list(=automatic; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-A	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-E	vtium effects(=Show:; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-H	vtium help(Help; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-N	vtium fonts(=Show:; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Click button	vtium looks.look(default-2; undo) +unsaved	change
-vtium looks.look.list(undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Click outside	vtium looks.look.list(=automatic; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Click row	vtium looks.look.list(=automatic; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Ctrl-C	vtium left	exit 130
-vtium looks.look.list(undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
-vtium looks.look.list(undo) +unsaved	Ctrl-Y	vtium looks.look.list(=automatic; undo) +unsaved	change
-vtium looks.look.list(undo) +unsaved	Ctrl-Z	vtium looks.look.list +unsaved	change
-vtium looks.look.list(undo) +unsaved	Down	vtium looks.look.list(=6; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	End	vtium looks.look.list(=32; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Enter	vtium looks.look(default-2; undo) +unsaved	change
-vtium looks.look.list(undo) +unsaved	Esc	vtium looks.look(default; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Home	vtium looks.look.list(=12; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	PgDn	vtium looks.look.list(=7; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	PgUp	vtium looks.look.list(=12; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	Up	vtium looks.look.list(=12; undo) +unsaved	
-vtium looks.look.list(undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.look.list(=same)	?	vtium any.search.list	
+vtium looks.look.list(=same)	Alt-A	vtium any.menu.actions(item 0)	
+vtium looks.look.list(=same)	Alt-E	vtium effects(=Show:)	
+vtium looks.look.list(=same)	Alt-F	vtium any.menu.file(item 0)	
+vtium looks.look.list(=same)	Alt-H	vtium help(Help)	
+vtium looks.look.list(=same)	Alt-N	vtium fonts(=Show:)	
+vtium looks.look.list(=same)	Alt-O	vtium flow(DISPLAYS)	
+vtium looks.look.list(=same)	Alt-P	vtium any.problems	
+vtium looks.look.list(=same)	Alt-S	vtium settings(Settings)	
+vtium looks.look.list(=same)	Click File	vtium any.menu.file(item 0)	
+vtium looks.look.list(=same)	Click button	vtium looks.look(big)	
+vtium looks.look.list(=same)	Ctrl-C	vtium left	exit 130
+vtium looks.look.list(=same)	Ctrl-F	vtium any.search.list	
+vtium looks.look.list(=same)	Ctrl-R	vtium any.menu.file.history(item 12 › 0)	
+vtium looks.look.list(=same)	Ctrl-S	vtium any.save	prepare
+vtium looks.look.list(=same)	Down	vtium looks.look.list(=automatic)	
+vtium looks.look.list(=same)	End	vtium looks.look.list(=32)	
+vtium looks.look.list(=same)	Enter	vtium looks.look(big)	
+vtium looks.look.list(=same)	Esc	vtium looks.look(big)	
+vtium looks.look.list(=same)	F1	vtium any.about	
+vtium looks.look.list(=same)	PgDn	vtium looks.look.list(=6)	
+vtium looks.look.list(=same)	Shrink	vtium any.too-small	
+vtium looks.look.list(=same)	q	vtium left	exit 0
+vtium looks.look.list(=same) +unsaved	?	vtium any.search.list +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-A	vtium any.menu.actions(item 0) +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-E	vtium effects(=Show:) +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-H	vtium help(Help) +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-P	vtium any.problems +unsaved	
+vtium looks.look.list(=same) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
+vtium looks.look.list(=same) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium looks.look.list(=same) +unsaved	Click button	vtium looks.look(big; undo)	change
+vtium looks.look.list(=same) +unsaved	Click facts	vtium any.changes +unsaved	
+vtium looks.look.list(=same) +unsaved	Ctrl-C	vtium left	exit 130
+vtium looks.look.list(=same) +unsaved	Ctrl-F	vtium any.search.list +unsaved	
+vtium looks.look.list(=same) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0) +unsaved	
+vtium looks.look.list(=same) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
+vtium looks.look.list(=same) +unsaved	Down	vtium looks.look.list(=automatic) +unsaved	
+vtium looks.look.list(=same) +unsaved	End	vtium looks.look.list(=32) +unsaved	
+vtium looks.look.list(=same) +unsaved	Enter	vtium looks.look(big; undo)	change
+vtium looks.look.list(=same) +unsaved	Esc	vtium looks.look(big) +unsaved	
+vtium looks.look.list(=same) +unsaved	F1	vtium any.about +unsaved	
+vtium looks.look.list(=same) +unsaved	PgDn	vtium looks.look.list(=6) +unsaved	
+vtium looks.look.list(=same) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium looks.look.list(=same) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium looks.look.list(=same; undo)	.	vtium any.menu.actions(item 0; undo)	
+vtium looks.look.list(=same; undo)	?	vtium any.search.list(undo)	
+vtium looks.look.list(=same; undo)	Alt-A	vtium any.menu.actions(item 0; undo)	
+vtium looks.look.list(=same; undo)	Alt-E	vtium effects(=Show:; undo)	
+vtium looks.look.list(=same; undo)	Alt-F	vtium any.menu.file(item 0; undo)	
+vtium looks.look.list(=same; undo)	Alt-H	vtium help(Help; undo)	
+vtium looks.look.list(=same; undo)	Alt-N	vtium fonts(=Show:; undo)	
+vtium looks.look.list(=same; undo)	Alt-O	vtium flow(DISPLAYS; undo)	
+vtium looks.look.list(=same; undo)	Alt-P	vtium any.problems(undo)	
+vtium looks.look.list(=same; undo)	Alt-S	vtium settings(Settings; undo)	
+vtium looks.look.list(=same; undo)	Click File	vtium any.menu.file(item 0; undo)	
+vtium looks.look.list(=same; undo)	Click button	vtium looks.look(big; undo)	
+vtium looks.look.list(=same; undo)	Ctrl-C	vtium left	exit 130
+vtium looks.look.list(=same; undo)	Ctrl-F	vtium any.search.list(undo)	
+vtium looks.look.list(=same; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
+vtium looks.look.list(=same; undo)	Ctrl-S	vtium any.save(undo)	prepare
+vtium looks.look.list(=same; undo)	Ctrl-Z	vtium looks.look.list(=same) +unsaved	change
+vtium looks.look.list(=same; undo)	Down	vtium looks.look.list(=automatic; undo)	
+vtium looks.look.list(=same; undo)	End	vtium looks.look.list(=32; undo)	
+vtium looks.look.list(=same; undo)	Enter	vtium looks.look(big; undo)	
+vtium looks.look.list(=same; undo)	Esc	vtium looks.look(big; undo)	
+vtium looks.look.list(=same; undo)	F1	vtium any.about(undo)	
+vtium looks.look.list(=same; undo)	PgDn	vtium looks.look.list(=6; undo)	
+vtium looks.look.list(=same; undo)	Shrink	vtium any.too-small(undo)	
+vtium looks.look.list(=same; undo)	q	vtium left	exit 0
+vtium looks.look.list(=same; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	?	vtium any.search.list(undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-A	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-E	vtium effects(=Show:; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-H	vtium help(Help; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-N	vtium fonts(=Show:; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Click button	vtium looks.look(big; undo)	change
+vtium looks.look.list(=same; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Ctrl-C	vtium left	exit 130
+vtium looks.look.list(=same; undo) +unsaved	Ctrl-F	vtium any.search.list(undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
+vtium looks.look.list(=same; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=same) +unsaved	change
+vtium looks.look.list(=same; undo) +unsaved	Down	vtium looks.look.list(=automatic; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	End	vtium looks.look.list(=32; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Enter	vtium looks.look(big; undo)	change
+vtium looks.look.list(=same; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	PgDn	vtium looks.look.list(=6; undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.look.list(=same; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks.look.typing(big-copy; undo) +unsaved	Click button	vtium looks.look(big-copy; undo) +unsaved	
 vtium looks.look.typing(big-copy; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium looks.look.typing(big-copy; undo) +unsaved	Enter	vtium looks.look(big-copy; undo) +unsaved	
@@ -13631,7 +13680,7 @@ vtium looks.new-frit(New; undo)	Alt-O	vtium flow(DISPLAYS; undo)
 vtium looks.new-frit(New; undo)	Alt-P	vtium any.problems(undo)	
 vtium looks.new-frit(New; undo)	Alt-S	vtium settings(Settings; undo)	
 vtium looks.new-frit(New; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium looks.new-frit(New; undo)	Click button	vtium looks(^Color; undo)	
+vtium looks.new-frit(New; undo)	Click button	vtium looks(undo)	
 vtium looks.new-frit(New; undo)	Click row	vtium looks.new-frit.list(=Other…; undo)	
 vtium looks.new-frit(New; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.new-frit(New; undo)	Ctrl-F	vtium any.find(undo)	
@@ -13639,7 +13688,7 @@ vtium looks.new-frit(New; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0
 vtium looks.new-frit(New; undo)	Ctrl-S	vtium any.save(undo)	prepare
 vtium looks.new-frit(New; undo)	Ctrl-Z	vtium looks.new-frit(New) +unsaved	change
 vtium looks.new-frit(New; undo)	Enter	vtium looks.new-frit.list(=Other…; undo)	
-vtium looks.new-frit(New; undo)	Esc	vtium looks(^Color; undo)	
+vtium looks.new-frit(New; undo)	Esc	vtium looks(undo)	
 vtium looks.new-frit(New; undo)	F1	vtium any.about(undo)	
 vtium looks.new-frit(New; undo)	Shrink	vtium any.too-small(undo)	
 vtium looks.new-frit(New; undo)	q	vtium left	exit 0
@@ -13729,7 +13778,7 @@ vtium looks.new-frit(Used; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.new-frit(Used; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.new-frit(Used; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.new-frit(Used; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.new-frit(Used; undo)	Ctrl-Z	vtium looks.new-frit(Used; undo) +unsaved	change
+vtium looks.new-frit(Used; undo)	Ctrl-Z	vtium looks.new-frit(Used) +unsaved	change
 vtium looks.new-frit(Used; undo)	Enter	vtium looks.new-frit.list(=Other…; undo)	
 vtium looks.new-frit(Used; undo)	Esc	vtium looks(undo)	
 vtium looks.new-frit(Used; undo)	F1	vtium any.about(undo)	
@@ -13828,7 +13877,7 @@ vtium looks.new-frit.list(=Cullet; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.new-frit.list(=Cullet; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.new-frit.list(=Cullet; undo)	Ctrl-Z	vtium looks.new-frit.list(=Cullet; undo) +unsaved	change
+vtium looks.new-frit.list(=Cullet; undo)	Ctrl-Z	vtium looks.new-frit.list(=Cullet) +unsaved	change
 vtium looks.new-frit.list(=Cullet; undo)	Down	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	End	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Enter	vtium looks.new-frit(Used; undo)	
@@ -13938,7 +13987,7 @@ vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-Z	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	change
+vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-Z	vtium looks.new-frit.list(=DejaVu) +unsaved	change
 vtium looks.new-frit.list(=DejaVu; undo)	Down	vtium looks.new-frit.list(=Cullet; undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	End	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	Enter	vtium looks.new-frit(Used; undo)	
@@ -14042,7 +14091,7 @@ vtium looks.new-frit.list(=Other…; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.new-frit.list(=Other…; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.new-frit.list(=Other…; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.new-frit.list(=Other…; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.new-frit.list(=Other…; undo)	Ctrl-Z	vtium looks.new-frit.list(=Other…; undo) +unsaved	change
+vtium looks.new-frit.list(=Other…; undo)	Ctrl-Z	vtium looks.new-frit.list(=Other…) +unsaved	change
 vtium looks.new-frit.list(=Other…; undo)	Down	vtium looks.new-frit.list(=DejaVu; undo)	
 vtium looks.new-frit.list(=Other…; undo)	End	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=Other…; undo)	Enter	vtium looks.new-frit.typing(Used; undo)	
@@ -14140,7 +14189,7 @@ vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-C	vtium left	exit 130
 vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-F	vtium any.search.list(undo)	
 vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-R	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-S	vtium any.save(undo)	prepare
-vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-Z	vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	change
+vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-Z	vtium looks.new-frit.list(=vtium-builtin) +unsaved	change
 vtium looks.new-frit.list(=vtium-builtin; undo)	Enter	vtium looks.new-frit(Used; undo)	
 vtium looks.new-frit.list(=vtium-builtin; undo)	Esc	vtium looks.new-frit(Used; undo)	
 vtium looks.new-frit.list(=vtium-builtin; undo)	F1	vtium any.about(undo)	

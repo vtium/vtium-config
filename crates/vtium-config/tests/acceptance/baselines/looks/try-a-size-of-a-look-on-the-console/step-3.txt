@@ -4,9 +4,9 @@
    Used by        no display group  [Enter] Make it the console's look                              
    Name           big                                                                               
    Font           mono                                                                              
-   Size           automatic, from vtium.conf                                                        
+   Size           same as every look: automatic                                                     
                  ┌───────────────────────────────────┐                                              
-                 │ ● automatic, from vtium.conf      │                                              
+                 │ ● same as every look: automatic   │                                              
                  │ ○ automatic                       │                                              
                  │ ○ 24 pt  16×32 px character cells │                                              
                  └───────────────────────────────────┘                                              
