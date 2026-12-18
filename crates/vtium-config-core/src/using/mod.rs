@@ -279,8 +279,16 @@ pub enum Ended {
 /// `VTIUM_HEAD` names where the document has it, else the document's one
 /// display group where it runs one, `None` where neither says which.
 pub fn console_head(shared: &Shared) -> Option<String> {
-    let heads = crate::ops::heads_run(shared.document().text());
-    if let Some(named) = shared.machine.head.as_deref()
+    console_head_in(shared.document().text(), shared.machine.head.as_deref())
+}
+
+/// The console's display group in the configuration `text`: the one that
+/// `named`, the session's `VTIUM_HEAD`, names where `text` has it, else
+/// the configuration's one display group where it runs one, `None` where
+/// neither says which.
+pub fn console_head_in(text: &str, named: Option<&str>) -> Option<String> {
+    let heads = crate::ops::heads_run(text);
+    if let Some(named) = named
         && heads.iter().any(|h| h.name == named)
     {
         return Some(named.to_owned());
@@ -289,6 +297,12 @@ pub fn console_head(shared: &Shared) -> Option<String> {
         [one] => Some(one.name.clone()),
         _ => None,
     }
+}
+
+/// The display group that `VTIUM_HEAD` names for a command run in a
+/// session that vtium gave a display group, `None` in any other.
+pub fn named_head() -> Option<String> {
+    std::env::var("VTIUM_HEAD").ok().filter(|h| !h.is_empty())
 }
 
 /// Use of the look `look` of the open document, on a console that tries

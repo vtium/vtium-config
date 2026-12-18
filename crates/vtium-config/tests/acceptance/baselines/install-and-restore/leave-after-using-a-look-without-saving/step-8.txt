@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 4 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big                                                                            
-   Used by        console  [u] Use on this console                              
+ big · [u] Try it now                                                           
+   Used by        console                                                       
    Name           big                                                           
    Font           mono                                                          
    Size           automatic, from vtium.conf                                    

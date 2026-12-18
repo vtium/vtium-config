@@ -108,8 +108,8 @@ A problem also offers its fix where it shows on its own screen: on a look's card
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
-   Used by        console  [u] Use on this console
+ My-Look · [u] Try it now
+   Used by        console
    Name           My-Look
    Font           Cullet Mono
    Size           12 pt

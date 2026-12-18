@@ -138,7 +138,7 @@ pub(crate) fn opened(session: &Session<'_>, devices: &Devices) -> Result<Shared,
     let euid = crate::batch::rule_user(&targets, &paths.sudo);
     shared.found = Found::find(Places::system(Some(&conf), euid, &targets));
     shared.read_fonts(FontReads::read(paths, rustix::process::geteuid().as_raw()));
-    shared.machine.head = std::env::var("VTIUM_HEAD").ok().filter(|h| !h.is_empty());
+    shared.machine.head = super::named_head();
     let shown = session.store.draft_path(&name)?;
     // a check that cannot run finds nothing, as in the TUI, and the guard
     // then judges by the fonts alone

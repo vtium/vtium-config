@@ -15,7 +15,9 @@
 //!   made, beside it, so the person's own activations stay. So does a
 //!   font set that a pick made for the old font, once nothing uses it.
 //! - A built-in look is copied under a name of the person's own first,
-//!   once in a draft, and the change goes into the copy
+//!   once in a draft, and the change goes into the copy. Where the
+//!   console's display group drew the built-in look, it gets the copy in
+//!   the same change, so the font reaches the console
 //!   ([`crate::look::copy_for`]).
 //!
 //! The TUI's font picker and `vtium-config look set --font` run this same
@@ -55,6 +57,10 @@ pub struct Picker<'a> {
     pub machine: &'a Machine<'a>,
     /// Every installed font file, with the family names it carries.
     pub files: &'a [NamedFile],
+    /// The console's display group, which gets the copy of a built-in
+    /// look it draws ([`crate::look::copy_for`]); `None` where no display
+    /// group is known to be the console's.
+    pub console: Option<&'a str>,
 }
 
 impl Picker<'_> {
@@ -154,11 +160,15 @@ impl Picker<'_> {
             return Err(crate::look::words::no_such_look(look));
         }
         let base = self.document.content().base.text.as_deref();
-        let target = match crate::look::copy_for(text, base, look)? {
-            Some((copy, edits)) => {
-                conf.extend(edits);
-                said.push(words::built_in_copied(look, &copy));
-                copy
+        let target = match crate::look::copy_for(text, base, look, self.console)? {
+            Some(copy) => {
+                conf.extend(copy.edits);
+                said.push(words::built_in_copied(
+                    look,
+                    &copy.name,
+                    copy.console.as_deref(),
+                ));
+                copy.name
             }
             None => look.to_owned(),
         };

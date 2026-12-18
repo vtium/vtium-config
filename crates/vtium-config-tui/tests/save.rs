@@ -310,6 +310,47 @@ fn every_line_on_when_a_save_applies_fits_at_80_columns() {
     }
 }
 
+/// Away from the console, as over ssh, the review says what this Save
+/// does, each line whole at 80 columns: it installs with no trial, the
+/// running sessions stay as they are, and the next login on each VT takes
+/// the change. F1's list of the review's keys says the same of [Ctrl+S],
+/// in place of the key table's live trial, which a Save at the console
+/// runs.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W6: every Save message and its help say what this Save will do.
+#[test]
+fn a_save_away_from_the_console_says_what_it_does_whole_at_80_columns() {
+    use vtium_config_tui::save::words;
+    let mut shared = Machine::Map.shared();
+    shared.installs.away = true;
+    let lines = takes_effect(&shared);
+    for said in [words::AWAY, words::AWAY_NEXT_LOGIN] {
+        assert!(lines.contains(&format!(" {said}")), "{lines:?}");
+    }
+    for line in &lines {
+        assert!(line.chars().count() <= 76, "{line}");
+    }
+    let target = shared.installs.target.clone();
+    let save = Save::new(
+        Screen::Review(Review::of(&shared)),
+        shared.document().installed().clone(),
+        target.clone(),
+    );
+    let means = save.means("ctrl-s.layer.save").expect("Save's own words");
+    assert_eq!(means, words::save_away_key(&target));
+    assert!(!means.contains("live trial"), "{means}");
+    assert_eq!(save.means("esc.layer.save"), None);
+    // at the console, the key table's words stand
+    shared.installs.away = false;
+    let at_console = Save::new(
+        Screen::Review(Review::of(&shared)),
+        shared.document().installed().clone(),
+        target,
+    );
+    assert_eq!(at_console.means("ctrl-s.layer.save"), None);
+}
+
 /// A new color scheme, which New activates in the same change, is listed
 /// under the color schemes the save activates, and the heading counts it
 /// as a change to the active color schemes, not to the active fonts.

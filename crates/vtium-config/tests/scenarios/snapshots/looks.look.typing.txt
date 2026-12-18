@@ -1,8 +1,8 @@
 == map machine, 100×30: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                                           
-   Used by        no display group  [u] Use on this console                                         
+ new-look · [u] Try it now                                                                          
+   Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
    Font           none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
@@ -63,8 +63,8 @@
 == map machine, 80×25: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                                                       
-   Used by        no display group  [u] Use on this console                     
+ new-look · [u] Try it now                                                      
+   Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
    Font           none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        
@@ -115,8 +115,8 @@
 == large machine, 100×30: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                                           
-   Used by        no display group  [u] Use on this console                                         
+ new-look · [u] Try it now                                                                          
+   Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
    Font           none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
@@ -177,8 +177,8 @@
 == large machine, 80×25: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                                                       
-   Used by        no display group  [u] Use on this console                     
+ new-look · [u] Try it now                                                      
+   Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
    Font           none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        

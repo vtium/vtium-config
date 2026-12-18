@@ -96,10 +96,11 @@ pub fn repeat(tab: &mut Looks, shared: &Shared, row: &'static str, n: usize) {
     }
 }
 
-/// Moves the highlight of the open card from its first line down to
+/// Moves the highlight of the open card to its first line, then down to
 /// `line`, opening More details on the way where the line waits behind
 /// it.
 pub fn card_line(tab: &mut Looks, shared: &Shared, line: Line) {
+    repeat(tab, shared, "up.layer.look", Line::ALL.len());
     let closed = Line::shown(false);
     let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
     if at < closed.len() {

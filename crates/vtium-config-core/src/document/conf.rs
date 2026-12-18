@@ -75,6 +75,9 @@ pub enum ConfEdit {
         name: String,
         key: &'static str,
         value: Option<String>,
+        /// The console's display group, which gets the copy where it
+        /// draws the built-in look.
+        console: Option<String>,
     },
     LookRename {
         name: String,
@@ -166,10 +169,15 @@ impl ConfEdit {
             ConfEdit::LookKey { name, key, value } => {
                 ops::section_keys(text, Of::Look(name), &[(key, value.as_deref())])
             }
-            ConfEdit::BuiltInLookKey { name, key, value } => {
-                let (copy, edits) = crate::look::copy_for(text, base, name)
+            ConfEdit::BuiltInLookKey {
+                name,
+                key,
+                value,
+                console,
+            } => {
+                let (copy, edits) = crate::look::copy_for(text, base, name, console.as_deref())
                     .map_err(Fail::Check)?
-                    .unwrap_or_else(|| (name.clone(), Vec::new()));
+                    .map_or_else(|| (name.clone(), Vec::new()), |c| (c.name, c.edits));
                 let text = edits.iter().try_fold(text.to_owned(), |t, e| e.apply(&t))?;
                 ops::section_keys(&text, Of::Look(&copy), &[(key, value.as_deref())])
             }
@@ -248,7 +256,9 @@ impl ConfEdit {
                     .map(|v| super::words::wrote_vtlook(v, name));
             }
             ConfEdit::LookKey { name, key, value }
-            | ConfEdit::BuiltInLookKey { name, key, value } => {
+            | ConfEdit::BuiltInLookKey {
+                name, key, value, ..
+            } => {
                 let option = ops::look_option(key).unwrap_or(key);
                 say(&[
                     "look",

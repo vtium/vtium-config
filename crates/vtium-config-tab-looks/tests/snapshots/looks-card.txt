@@ -2,7 +2,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  big                                                                                                
-   Used by        desk  [u] Use on this console                                                     
+   Used by        desk  [Enter] Make it the console's look                                          
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [p] Previous  [.] More            [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+Z] Undo  [.] More      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,12 +59,12 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbrrrrrr...........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  big                                                                            
-   Used by        desk  [u] Use on this console                                 
+   Used by        desk  [Enter] Make it the console's look                      
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [.] More      [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [.] More               [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -111,12 +111,12 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr..............bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  card0                                                                                              
-   Used by        gpu0  [u] Use on this console                                                     
+   Used by        gpu0  [Enter] Make it the console's look                                          
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [p] Previous  [.] More            [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+Z] Undo  [.] More      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,12 +173,12 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbrrrrrr...........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  card0                                                                          
-   Used by        gpu0  [u] Use on this console                                 
+   Used by        gpu0  [Enter] Make it the console's look                      
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         
@@ -199,7 +199,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [u] Use  [n] Next  [.] More      [q] Quit 
+ [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [.] More               [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr..............bbbrrrrrr

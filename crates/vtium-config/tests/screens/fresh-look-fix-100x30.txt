@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     fresh ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- my-look
-   Used by        console  [u] Use on this console
+ my-look · [u] Try it now
+   Used by        console
    Name           my-look
    Font           JetBrains Mono
    Size           automatic, from vtium.conf

@@ -53,6 +53,9 @@ use crate::{sizes, words};
 /// The card's lines, in order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Line {
+    /// The display groups that use the look. Enter makes the look the
+    /// console's look, in the draft.
+    UsedBy,
     Name,
     /// The look's font, by its family's name, which the font picker sets.
     Font,
@@ -69,7 +72,8 @@ pub enum Line {
 impl Line {
     /// Every line, in the card's order: those the card always shows,
     /// then [`Line::More`], then those it shows once More details is open.
-    pub const ALL: [Line; 9] = [
+    pub const ALL: [Line; 10] = [
+        Line::UsedBy,
         Line::Name,
         Line::Font,
         Line::Size,
@@ -93,7 +97,10 @@ impl Line {
     }
 
     /// The place of [`Line::More`] among [`Line::ALL`].
-    const MORE_AT: usize = 5;
+    const MORE_AT: usize = 6;
+
+    /// The place of [`Line::Name`] among [`Line::ALL`], where a card opens.
+    pub const NAME_AT: usize = 1;
 
     /// The look's key the line sets, for a line with choices.
     pub fn key(self) -> Option<&'static str> {
@@ -104,13 +111,14 @@ impl Line {
             Line::Vtlook => Some("vtlook"),
             Line::Pointer => Some("pointer-theme"),
             Line::MinCell => Some(vtium_settings::keys::MIN_CELL.name),
-            Line::Name | Line::Font | Line::More => None,
+            Line::UsedBy | Line::Name | Line::Font | Line::More => None,
         }
     }
 
     /// The line's label on the card.
     pub fn label(self) -> &'static str {
         match self {
+            Line::UsedBy => words::USED_BY,
             Line::Name => words::LINE_NAME,
             Line::Font => words::LINE_FONT,
             Line::Size => words::LINE_SIZE,
@@ -257,7 +265,7 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
             .filter(|v| v != vtium_settings::vtlook::DEFAULT || top_vtlook(shared).is_some()),
         Line::Pointer => look.pointer.clone(),
         Line::MinCell => look.min_cell.clone(),
-        Line::Name | Line::Font | Line::More => None,
+        Line::UsedBy | Line::Name | Line::Font | Line::More => None,
     }
 }
 
@@ -265,7 +273,7 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
 /// look's own value among them.
 pub fn choices(shared: &Shared, look: &Look, line: Line) -> LineChoices {
     let mut out = match line {
-        Line::Name | Line::Font | Line::More => Vec::new(),
+        Line::UsedBy | Line::Name | Line::Font | Line::More => Vec::new(),
         Line::FontSet => font_set_choices(shared, look),
         Line::Size => size_choices(shared, look),
         Line::Palette => palette_choices(shared),
@@ -588,6 +596,7 @@ fn family_of(shared: &Shared, spelling: &str) -> Option<String> {
 /// look leaves the key unset.
 pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
     match line {
+        Line::UsedBy => words::display_groups(&list::users(shared.document().text(), &look.name)),
         Line::Name => look.name.clone(),
         Line::Font => font_name(shared, look),
         Line::More => String::new(),
@@ -632,15 +641,74 @@ pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
     }
 }
 
+/// The key the line Used by offers after its value, where the console
+/// draws another look than `look`: Enter makes `look` the console's look.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W1b: the card offers a plain action that makes the look the console's look in the draft, beside Use.
+pub fn used_by_key(shared: &Shared, look: &Look) -> Option<&'static str> {
+    (list::console_look(shared).as_deref() != Some(look.name.as_str()))
+        .then_some(words::MAKE_CONSOLE_S)
+}
+
+/// What the card's title row says of Use after the look's name: `[u]`
+/// tries the look now where vtium can draw the trial, and in a terminal
+/// that is no vtium console, that trying needs one.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W1b: Use stays "try it now" and is offered only where vtium can draw it; elsewhere the card says in one line that trying needs vtium's console.
+pub fn try_line(shared: &Shared) -> &'static str {
+    match shared.console.live {
+        live if vtium_config_core::using::words::off(live).is_none() => words::TRY_NOW,
+        vtium_config_core::ui::Live::NotVtium => words::TRY_NEEDS_CONSOLE,
+        _ => "",
+    }
+}
+
+/// Enter on the line Used by: the change that makes `look` the look of
+/// the console's display group, in the draft, which Save installs; or why
+/// not, on the message line: the console's display group already uses it,
+/// or no display group is known to be the console's.
+pub fn make_console_s(shared: &Shared, look: &Look) -> Vec<Command> {
+    let Some(head) = vtium_config_core::using::console_head(shared) else {
+        return crate::forms::say(words::NO_CONSOLE_GROUP);
+    };
+    match vtium_config_core::using::change(shared.document().text(), &look.name, &head) {
+        Some(change) => crate::forms::made(vtium_config_core::document::Made {
+            change,
+            said: words::made_console_s(&look.name, &head),
+        }),
+        None => crate::forms::say(words::console_s_already(&look.name)),
+    }
+}
+
 /// The change that sets `line`'s key of `look` to `value`, or unsets it
 /// with `None`, through vtium-config-core's
 /// [`vtium_config_core::look::key_change`], which `look set --unset`
-/// runs too.
-pub fn pick(look: &Look, line: Line, value: Option<String>) -> Vec<Command> {
+/// runs too. A change to the built-in look the console draws gives the
+/// console's display group the copy it goes into.
+pub fn pick(shared: &Shared, look: &Look, line: Line, value: Option<String>) -> Vec<Command> {
+    let console = vtium_config_core::using::console_head(shared);
     line.key()
-        .and_then(|key| vtium_config_core::look::key_change(look, key, value))
+        .and_then(|key| vtium_config_core::look::key_change(look, key, value, console.as_deref()))
         .map(|change| vec![Command::Change(UiChange::Document(change))])
         .unwrap_or_default()
+}
+
+/// The copy of the person's own that a change to the built-in look
+/// `look` goes into ([`vtium_config_core::look::copy_for`]), which the
+/// card then shows; `None` for a look the person wrote.
+pub fn copy_of(shared: &Shared, look: &Look) -> Option<String> {
+    let document = shared.document();
+    vtium_config_core::look::copy_for(
+        document.text(),
+        document.content().base.text.as_deref(),
+        &look.name,
+        None,
+    )
+    .ok()
+    .flatten()
+    .map(|c| c.name)
 }
 
 /// Left or Right on `line`: the change that steps it `by` one choice, or
@@ -657,7 +725,7 @@ pub fn step(shared: &Shared, look: &Look, line: Line, by: isize) -> Vec<Command>
     if Some(to) == c.current {
         return Vec::new();
     }
-    pick(look, line, c.keep(to))
+    pick(shared, look, line, c.keep(to))
 }
 
 /// The change that renames the look `old` to the typed `text`, with every

@@ -295,8 +295,8 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look
-   Used by        no display group  [u] Use on this console
+ new-look · [u] Try it now
+   Used by        no display group  [Enter] Make it the console's look
    Name           Evening
    Font           none, from vtium.conf
    Size           automatic, from vtium.conf
@@ -332,8 +332,8 @@ Enter on Font opens the font picker over the installed families, and the person 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 3 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening
-   Used by        no display group  [u] Use on this console
+ Evening · [u] Try it now
+   Used by        no display group  [Enter] Make it the console's look
    Name           Evening
    Font           DejaVu Sans Mono
    Size           automatic, from vtium.conf
@@ -369,8 +369,8 @@ The Effects line lists the vtlooks, and the box marks the one that does not read
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 4 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening
-   Used by        no display group  [u] Use on this console
+ Evening · [u] Try it now
+   Used by        no display group  [Enter] Make it the console's look
    Name           Evening
    Font           DejaVu Sans Mono
    Size           automatic, from vtium.conf

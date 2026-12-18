@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                                           
-   Used by        no display group  [u] Use on this console                                         
+ new-look · [u] Try it now                                                                          
+   Used by        no display group  [Enter] Make it the console's look                              
    Name           big                                                                               
    Font           vtium-builtin, built in                                                           
    Size           automatic, from vtium.conf                                                        

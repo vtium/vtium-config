@@ -283,6 +283,22 @@ impl Save {
         words::title(&self.target)
     }
 
+    /// What the key of the row `row` does on this sheet, where it differs
+    /// from the key table's words, for F1's list of its keys: away from
+    /// the console, `[Ctrl+S]` on the review installs with no trial, and
+    /// the next login on each VT takes the change.
+    ///
+    /// References:
+    /// - The steering session's call on the hands-on walk of 2026-12-17, finding W6: every Save message and its help say what this Save will do.
+    pub fn means(&self, row: &str) -> Option<String> {
+        match &self.screen {
+            Screen::Review(r) if r.away && row == "ctrl-s.layer.save" => {
+                Some(words::save_away_key(&self.target))
+            }
+            _ => None,
+        }
+    }
+
     pub fn screen(&self) -> &Screen {
         &self.screen
     }

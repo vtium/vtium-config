@@ -32,9 +32,12 @@ use crate::{Card, CardOpen, Looks, Open, Places, words};
 /// The columns of a card line's label.
 const LABEL: usize = 15;
 
-/// The card's first row of lines, below its title and the line that
-/// names the display groups that use the look.
+/// The first row of a detail's rows, below its title and a blank row.
 const LINES_AT: u16 = 2;
+
+/// The card's first row of lines, below its title: the first line, Used
+/// by, names the display groups that use the look.
+const CARD_LINES_AT: u16 = 1;
 
 /// The rows a card's lines take, from its first line's row, while More
 /// details is open where `more` is set.
@@ -46,7 +49,9 @@ fn lines_rows(more: bool) -> u16 {
 /// the lines, the caption and the line that says whether the look's fonts
 /// are active.
 fn roles_at() -> u16 {
-    LINES_AT.saturating_add(lines_rows(true)).saturating_add(2)
+    CARD_LINES_AT
+        .saturating_add(lines_rows(true))
+        .saturating_add(2)
 }
 
 /// The fewest rows inside the card's sample box worth drawing it for.
@@ -178,7 +183,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
             if let Some(look) = list::look(shared.document().text(), name) {
                 side_card(shared, &look, used, buf, panes.card, color);
                 look_preview(tab, shared, buf, &panes, words::LOOK_PICTURE_TITLE);
-                caption(shared, Some(words::SIZE_APPLIES), buf, &panes, color);
+                caption(shared, Some(size_line(shared)), buf, &panes, color);
             }
         }
         Item::Section => {}
@@ -592,7 +597,7 @@ fn card_rows(c: &Card, area: Rect, roles: usize) -> Vec<(Rect, usize)> {
     let mut out = Vec::new();
     for i in 0..lines {
         let y =
-            r.y.saturating_add(LINES_AT)
+            r.y.saturating_add(CARD_LINES_AT)
                 .saturating_add(u16::try_from(i).unwrap_or(0));
         out.push((Rect::new(r.x, y, r.width, 1), i));
     }
@@ -651,13 +656,27 @@ fn sizes_beside(shared: &Shared, rect: Rect, buf: &mut Buffer, area: Rect, color
     }
 }
 
+/// The line about when a size applies, as this Save does it: at once at
+/// the console, and at the next login on each VT away from it, where Save
+/// installs with no trial.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W6: every Save message says what this Save will do.
+fn size_line(shared: &Shared) -> &'static str {
+    if shared.installs.away {
+        words::SIZE_NEXT_LOGIN
+    } else {
+        words::SIZE_APPLIES
+    }
+}
+
 /// The cell of the card `c` over `area` where the line under its lines
 /// starts: the line that names the cell and the grid of the look's size.
 pub fn card_caption_at(c: &Card, area: Rect) -> (u16, u16) {
     let r = inset(area);
     (
         r.x,
-        r.y.saturating_add(LINES_AT)
+        r.y.saturating_add(CARD_LINES_AT)
             .saturating_add(lines_rows(c.more)),
     )
 }
@@ -708,7 +727,12 @@ fn card_screen(
 ) -> Option<ratatui_core::layout::Position> {
     let color = tab.color;
     let r = inset(area);
-    let Some(look) = list::look(shared.document().text(), &c.name) else {
+    let text = shared.document().text();
+    // where Undo took away the copy the card followed, the card shows the
+    // built-in look again, as its next key settles
+    let look = list::look(text, &c.name)
+        .or_else(|| c.copied_from.as_deref().and_then(|b| list::look(text, b)));
+    let Some(look) = look else {
         put(
             buf,
             r.x,
@@ -719,28 +743,7 @@ fn card_screen(
         );
         return None;
     };
-    title(buf, r, &look.name, "", color);
-    let users = format!(
-        "  {:<LABEL$}{}",
-        words::USED_BY,
-        users_line(shared, &look.name)
-    );
-    let at = put(
-        buf,
-        r.x,
-        r.y.saturating_add(1),
-        &users,
-        Role::Row.style(color).cell(),
-        r,
-    );
-    put(
-        buf,
-        at.saturating_add(2),
-        r.y.saturating_add(1),
-        words::USE_ON_THIS_CONSOLE,
-        Role::Dim.style(color).cell(),
-        r,
-    );
+    title(buf, r, &look.name, card::try_line(shared), color);
     let used = shared.fonts.used();
     let roles = missing::roles(used, &look.name);
     let rows = card_rows(c, area, roles.len());
@@ -790,7 +793,17 @@ fn card_screen(
                 None => card::shown(shared, &look, *line),
             };
             let text = format!("  {:<LABEL$}{value}", line.label());
-            put(buf, rect.x, rect.y, &text, style, *rect);
+            let at = put(buf, rect.x, rect.y, &text, style, *rect);
+            if *line == Line::UsedBy
+                && let Some(key) = card::used_by_key(shared, &look)
+            {
+                let dim = if lit {
+                    style
+                } else {
+                    Role::Dim.style(color).cell()
+                };
+                put(buf, at.saturating_add(2), rect.y, key, dim, *rect);
+            }
             if lit && line.key().is_some() {
                 let at = rect.right().saturating_sub(5);
                 put(buf, at, rect.y, words::STEPS, style, *rect);
@@ -807,7 +820,7 @@ fn card_screen(
         buf,
         r.x,
         caption_y,
-        &canvas::fit(sizes.unwrap_or(words::SIZE_APPLIES), usize::from(r.width)),
+        &canvas::fit(sizes.unwrap_or(size_line(shared)), usize::from(r.width)),
         Role::Dim.style(color).cell(),
         r,
     );

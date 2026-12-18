@@ -1,0 +1,69 @@
+kind i-want-to
+title I want to give the console's look a font, when the look is built into vtium.
+intro A look that is built into vtium, such as default, stays as it is. The first change to it goes into a copy of your own, such as default-2, and the message row names the copy. When the console draws the built-in look, the console's display group uses the copy in the same change, so the font you pick reaches the console. Save installs it.
+see looks/switch-the-console-to-a-font-i-name
+see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
+
+Given
+# The console's display group names no look, so the console draws the
+# built-in look default, with vtium.conf's font set mono. Cascadia-Code-NF,
+# a 10×20 bitmap font, is installed for everyone and active, and the font
+# set cascadia-code draws it.
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+    ROOT/fonts/Cascadia-Code-NF.bdf
+font fonts/mono.bdf 8x16
+font fonts/Cascadia-Code-NF.bdf 10x20
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+frit cascadia-code
+    source=bdf:ROOT/fonts/Cascadia-Code-NF.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose default.
+3. Choose Font.
+4. Type cascadia code nf.
+5. Press Enter.
+note default is built into vtium, so the font goes into the copy default-2. The console drew default, so its display group uses default-2 in the same change.
+Then
+at the font picked
+check draft look default-2 font-name cascadia-code
+check draft head console look default-2
+check field "Font" shows "Cascadia-Code-NF"
+check field "Used by" shows "console"
+check screen shows "display group console uses it"
+check changes wait to be saved
+check the screen matches its baseline
+look-for The card of default-2 at 80×25: Used by names console, Font names Cascadia-Code-NF, and the message row says that the change went into the copy default-2, which display group console uses.
+
+When
+6. Press Ctrl-S to save.
+Then
+at Save's review
+check screen shows "Display group console uses default-2."
+
+When
+7. Press Ctrl-S to save.
+8. Press k on the console to keep the new configuration.
+Then
+at the install
+check installed head console look default-2
+check installed look default-2 font-name cascadia-code
+
+When
+9. Press q to quit.
+10. Restart vtium.
+note vtium reads the installed files again, and the console draws the font of the copy.
+Then
+at the restart
+check console draws cascadia-code

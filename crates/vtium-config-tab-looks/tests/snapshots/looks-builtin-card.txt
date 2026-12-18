@@ -2,7 +2,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  default                                                                                            
-   Used by        panel  [u] Use on this console                                                    
+   Used by        panel  [Enter] Make it the console's look                                         
    Name           default                                                                           
    Font           cullet-mono, then terminus, built in                                              
    Size           12 pt, from vtium.conf                                                            
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [u] Use  [n] Next  [p] Previous  [Ctrl+Z] Undo  [.] More      [q] Quit 
+ [Enter] Choose  [Esc] Back  [n] Next  [p] Previous  [Ctrl+Z] Undo  [.] More               [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,12 +59,12 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..............bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  default                                                                        
-   Used by        panel  [u] Use on this console                                
+   Used by        panel  [Enter] Make it the console's look                     
    Name           default                                                       
    Font           cullet-mono, then terminus, built in                          
    Size           12 pt, from vtium.conf                                        
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [u] Use  [n] Next  [.] More               [q] Quit 
+ [Enter] Choose  [Esc] Back  [n] Next  [p] Previous  [.] More          [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -111,12 +111,12 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr..............bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbrrrrrr.........bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  default                                                                                            
-   Used by        no display group  [u] Use on this console                                         
+   Used by        no display group  [Enter] Make it the console's look                              
    Name           default                                                                           
    Font           cullet-mono, then terminus, built in                                              
    Size           12 pt, from vtium.conf                                                            
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [u] Use  [n] Next  [p] Previous  [Ctrl+Z] Undo  [.] More      [q] Quit 
+ [Enter] Choose  [Esc] Back  [n] Next  [p] Previous  [Ctrl+Z] Undo  [.] More               [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,12 +173,12 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..............bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  default                                                                        
-   Used by        no display group  [u] Use on this console                     
+   Used by        no display group  [Enter] Make it the console's look          
    Name           default                                                       
    Font           cullet-mono, then terminus, built in                          
    Size           12 pt, from vtium.conf                                        
@@ -199,7 +199,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [u] Use  [n] Next  [.] More               [q] Quit 
+ [Enter] Choose  [Esc] Back  [n] Next  [p] Previous  [.] More          [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr..............bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbrrrrrr.........bbbrrrrrr

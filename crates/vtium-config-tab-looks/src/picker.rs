@@ -202,12 +202,14 @@ pub fn with_pick<R>(
             &unread
         }
     };
+    let console = vtium_config_core::using::console_head(shared);
     with_machine(reads, &shared.found.fonts, &Copies::default(), |machine| {
         f(&fontpick::Picker {
             document: shared.document(),
             frits: vtium_config_core::fontset::frits_dir(shared),
             machine,
             files,
+            console: console.as_deref(),
         })
     })
 }

@@ -132,6 +132,7 @@ pub fn pick_for_everyone(
         frits: picker.frits,
         machine: picker.machine,
         files: picker.files,
+        console: picker.console,
     }
     .pick(look, family, size)?;
     match made.change.edit {

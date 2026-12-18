@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- huge                                                                           
-   Used by        no display group  [u] Use on this console                     
+ huge · [u] Try it now                                                          
+   Used by        no display group  [Enter] Make it the console's look          
    Name           huge                                                          
    Font           mono                                                          
    Size           24 pt                                                         

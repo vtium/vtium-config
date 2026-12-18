@@ -2,7 +2,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  big                                                                                                
-   Used by        desk  [u] Use on this console                                                     
+   Used by        desk  [Enter] Make it the console's look                                          
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
@@ -64,7 +64,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  big                                                                            
-   Used by        desk  [u] Use on this console                                 
+   Used by        desk  [Enter] Make it the console's look                      
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
@@ -116,7 +116,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  card0                                                                                              
-   Used by        gpu0  [u] Use on this console                                                     
+   Used by        gpu0  [Enter] Make it the console's look                                          
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
@@ -178,7 +178,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  card0                                                                          
-   Used by        gpu0  [u] Use on this console                                 
+   Used by        gpu0  [Enter] Make it the console's look                      
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         

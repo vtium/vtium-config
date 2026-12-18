@@ -222,6 +222,7 @@ impl Test {
             frits: None,
             machine: &machine,
             files: &files,
+            console: Some("console"),
         };
         f(&picker)
     }
@@ -474,8 +475,11 @@ fn a_pick_for_a_built_in_look_copies_it_first() {
             .unwrap_or_else(|e| panic!("{e}"))
     });
     assert!(
-        made.said
-            .contains(&fontpick::words::built_in_copied("default", "default-2")),
+        made.said.contains(&fontpick::words::built_in_copied(
+            "default",
+            "default-2",
+            None
+        )),
         "{}",
         made.said
     );
@@ -500,8 +504,11 @@ fn a_pick_for_a_built_in_look_copies_it_first() {
         .unwrap_or_else(|e| panic!("{e}"));
     assert!(!again.text.contains("[look default-3]"), "{}", again.text);
     assert!(
-        made.said
-            .contains(&fontpick::words::built_in_copied("default", "default-2")),
+        made.said.contains(&fontpick::words::built_in_copied(
+            "default",
+            "default-2",
+            None
+        )),
         "{}",
         made.said
     );

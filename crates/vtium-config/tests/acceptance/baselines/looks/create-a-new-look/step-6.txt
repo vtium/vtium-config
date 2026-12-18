@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 4 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Monoid-Nerd                                                                                        
-   Used by        no display group  [u] Use on this console                                         
+ Monoid-Nerd · [u] Try it now                                                                       
+   Used by        no display group  [Enter] Make it the console's look                              
    Name           Monoid-Nerd                                                                       
    Font           mono                                                                              
    Size           12 pt                                                                       ◂ ▸   

@@ -1205,9 +1205,14 @@ fn the_look_commands_refuse_a_font_that_this_machine_does_not_have() {
 fn look_set_on_a_built_in_look_edits_one_copy_per_draft() {
     let f = fixture("look-set-built-in");
     f.desk();
-    for args in [
-        &["look", "set", "default", "--size", "14"][..],
-        &["look", "set", "default", "--palette", "nord"],
+    // the one display group, desk, drew default, so the first change gives
+    // it the copy, and the second finds it drawing the copy already
+    for (args, console) in [
+        (
+            &["look", "set", "default", "--size", "14"][..],
+            Some("desk"),
+        ),
+        (&["look", "set", "default", "--palette", "nord"], None),
     ] {
         let set = f.run(args);
         assert_eq!(set.status, 0, "{args:?}: {}", set.err);
@@ -1215,7 +1220,8 @@ fn look_set_on_a_built_in_look_edits_one_copy_per_draft() {
             set.out
                 .contains(&vtium_config_core::fontpick::words::built_in_copied(
                     "default",
-                    "default-2"
+                    "default-2",
+                    console
                 )),
             "{args:?}: {}",
             set.out
@@ -1223,6 +1229,11 @@ fn look_set_on_a_built_in_look_edits_one_copy_per_draft() {
     }
     let draft = f.draft();
     assert!(draft.contains("[look default-2]"), "{draft}");
+    let desk = vtium_config_core::ops::heads_run(&draft)
+        .into_iter()
+        .find(|h| h.name == "desk")
+        .map(|h| h.look);
+    assert_eq!(desk.as_deref(), Some("default-2"), "{draft}");
     assert!(!draft.contains("[look default-3]"), "{draft}");
     assert!(!draft.contains("[look default]"), "{draft}");
 }

@@ -38,7 +38,7 @@ const LOOK: &str = "big";
 /// The change that sets `line` of the look [`LOOK`] to `value`.
 fn pick(shared: &Shared, line: Line, value: Option<String>) -> Vec<vtium_config_core::ui::Command> {
     let look = vtium_config_tab_looks::list::look(shared.document().text(), LOOK);
-    card::pick(&look.unwrap_or_default(), line, value)
+    card::pick(shared, &look.unwrap_or_default(), line, value)
 }
 
 /// A terminal of 100×30 cells of 8×16 pixels.

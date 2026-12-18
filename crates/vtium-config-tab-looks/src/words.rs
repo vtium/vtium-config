@@ -114,9 +114,38 @@ pub const FONT_PICTURE_TITLE: &str = "drawn with this font";
 /// What the section's line is, in Find's list.
 pub const KIND_SECTION: &str = "section";
 
-/// The hint at the end of the line Used by on a look's card, the key that
-/// gives the look to this console's display group.
-pub const USE_ON_THIS_CONSOLE: &str = "[u] Use on this console";
+/// The hint at the end of the line Used by on a look's card, where the
+/// console draws another look: Enter on the line makes this look the
+/// console's look in the draft, and Save installs it.
+pub const MAKE_CONSOLE_S: &str = "[Enter] Make it the console's look";
+
+/// The hint at the end of the line Used by on a look's card, where vtium
+/// can draw the look's trial: Use tries the look on the console now.
+pub const TRY_NOW: &str = "[u] Try it now";
+
+/// The hint at the end of the line Used by on a look's card, in a
+/// terminal that is no vtium console: only vtium's console draws a
+/// trial.
+pub const TRY_NEEDS_CONSOLE: &str = "Trying a look needs vtium's console.";
+
+/// What the message line says once Enter on the line Used by made the
+/// look `look` the look of the console's display group `head`, in the
+/// draft: Save installs it.
+pub fn made_console_s(look: &str, head: &str) -> String {
+    let changed = vtium_config_core::using::words::changed(look, head);
+    format!("{changed} [Ctrl+S] Save installs it.")
+}
+
+/// What the message line says on Enter on the line Used by of the look
+/// `look`, which the console's display group already draws.
+pub fn console_s_already(look: &str) -> String {
+    format!("The console's display group already uses {look}.")
+}
+
+/// What the message line says on Enter on the line Used by where the
+/// configuration has several display groups and none is known to be the
+/// console's.
+pub const NO_CONSOLE_GROUP: &str = "vtium-config cannot tell which display group is the console's. Give the look to one on the Flow tab's card.";
 
 /// The label of the card's line that picks the look's font size.
 pub const LINE_SIZE: &str = "Size";
@@ -142,9 +171,15 @@ pub const LINE_FONTS: &str = "Fonts";
 /// The mark at the right of the highlighted line that Left and Right step.
 pub const STEPS: &str = "◂ ▸";
 
-/// The line under the card about when a size applies: a Save reloads the
-/// running consoles, which take a new size at once.
+/// The line under the card about when a size applies: at the console, a
+/// Save reloads the running consoles, which take a new size at once.
 pub const SIZE_APPLIES: &str = "Save gives the consoles a new size at once.";
+
+/// The line under the card about when a size applies away from the
+/// console, as over ssh: Save installs with no trial and leaves the
+/// running sessions as they are, so each VT takes a new size at its next
+/// login.
+pub const SIZE_NEXT_LOGIN: &str = "The next login on each VT takes a new size.";
 
 /// The heading of a look's fonts.
 pub const FONTS_BY_ROLE: &str = "Fonts by role";
