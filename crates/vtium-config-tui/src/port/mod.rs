@@ -247,6 +247,14 @@ pub fn drive_with(
         queue.extend(app.event(Event::FontReads(reads)));
     }
     queue.extend(facts(machine, &mut app));
+    // A status check must never renew sudo's timestamp or ask for input.
+    // Only an interactive session needs a status and an expiry wake.
+    const CHECK_SUDO: Duration = Duration::from_secs(15);
+    let interactive = source.is_none();
+    let mut checked = wake::now();
+    if interactive && machine.sudo_available() {
+        queue.extend(app.event(Event::Sudo(true)));
+    }
     loop {
         // an effect the loop performs, or an answer of the font helper,
         // can hand the App an event whose effects follow at once
@@ -317,73 +325,21 @@ pub fn drive_with(
                         let read = machine.installed();
                         queue.extend(app.event(Event::Save(Came::Read(read))));
                     }
-                    // Save's privileged step runs with the TUI on screen,
-                    // and what it prints comes back for Save's last screen.
-                    // Where sudo needs the password, the step saves nothing
-                    // and says so, and runs again while the TUI steps
-                    // aside, so sudo asks on the terminal. A restart of
-                    // vtium on this VT clears the screen and its modes, so
-                    // the TUI takes the screen again and the next frame is
-                    // drawn whole. The step hands each command to the
-                    // source as it runs it, once the install bundle it
-                    // names is built, and a command the source refuses
-                    // does not run. While the step runs, the loop hands
-                    // Save each line `apply` prints about the trial it
-                    // runs and draws the screen, and Esc or Ctrl+C ends
-                    // the trial; other keys are dropped, and the other
-                    // wakes wait for the step's end.
-                    Effect::Install(plan) => {
-                        let name = app.shared().document().name().to_owned();
-                        port.write(&painter.frame(&app)?)?;
-                        let mut before = |command: &str| match source.as_deref_mut() {
-                            Some(s) => s.before_real(command),
-                            None => Ok(()),
-                        };
-                        let mut later = Vec::new();
-                        let mut asked = Vec::new();
-                        let mut watching = crate::save::trial::Watching::default();
-                        let mut watch = |line: Option<&str>| {
-                            watched(
-                                line,
-                                &mut watching,
-                                &mut WatchedBy {
-                                    app: &mut app,
-                                    port: &mut *port,
-                                    painter: &mut painter,
-                                    decoder: &mut decoder,
-                                    later: &mut later,
-                                    asked: &mut asked,
-                                },
-                            )
-                        };
-                        let mut done = machine.save_watched(&name, &plan, &mut before, &mut watch);
-                        queue.extend(asked);
-                        for wake in later {
-                            match wake {
-                                Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
-                                Wake::Timeout => queue.extend(app.event(Event::Timeout)),
-                                _ => {}
+                    Effect::Desk(Op::ForgetSudo) => {
+                        if interactive && app.shared().sudo_available {
+                            if machine.forget_sudo() {
+                                queue.extend(app.event(Event::Sudo(false)));
+                            } else {
+                                queue.extend(app.event(Event::Said(Message {
+                                    line: crate::menus::words::SUDO_FAILED.to_owned(),
+                                    more: None,
+                                })));
                             }
                         }
-                        if matches!(&done, Ok(s) if s.step == Step::Password) {
-                            port.step_aside(&mut || {
-                                done = machine.save_logged(&name, &plan, &mut before);
-                                Ok(())
-                            })?;
-                        } else if matches!(&done, Ok(s) if matches!(s.step, Step::Done(_))) {
-                            port.write(ENTER)?;
-                        }
-                        port.write(&painter.forget()?)?;
-                        queue.extend(app.event(Event::Save(Came::Saved(done))));
                     }
-                    // the Flow tab's preview of a path runs through the
-                    // root step as Save's does: with the TUI on screen,
-                    // drawn while `apply` waits for vtium's answer, Esc or
-                    // Ctrl+C ending it and other keys dropped, so no key
-                    // meant for the console acts here; and while the TUI
-                    // steps aside where sudo needs the password. A command
-                    // the source refuses does not run.
-                    Effect::Preview { text } => {
+                    // Save and Flow both try the operation without a prompt,
+                    // handing the terminal back only when sudo needs it.
+                    Effect::Install(_) | Effect::Preview { .. } => {
                         use crate::live::preview::Previewing;
                         let name = app.shared().document().name().to_owned();
                         port.write(&painter.frame(&app)?)?;
@@ -408,7 +364,27 @@ pub fn drive_with(
                                 },
                             )
                         };
-                        let mut done = machine.preview(&name, &text, &mut before, &mut watch);
+                        let mut run = |machine: &mut dyn Machine, watching: Option<crate::save::privileged::Watch<'_>>| {
+                            if let Effect::Install(plan) = &effect {
+                                let quiet = watching.is_some();
+                                let done = match watching {
+                                    Some(w) => machine.save_watched(&name, plan, &mut before, w),
+                                    None => machine.save_logged(&name, plan, &mut before),
+                                };
+                                if quiet && matches!(&done, Ok(s) if s.step == Step::Password) {
+                                    return None;
+                                }
+                                return Some(Event::Save(Came::Saved(done)));
+                            }
+                            let Effect::Preview { text } = &effect else { return None };
+                            let mut on = |_: Option<&str>| crate::save::privileged::Go::On;
+                            match machine.preview(&name, text, &mut before, watching.unwrap_or(&mut on)) {
+                                Ok(Previewing::Password) => None,
+                                Ok(Previewing::Ended(end)) => Some(Event::Previewed(Ok(end))),
+                                Err(why) => Some(Event::Previewed(Err(why))),
+                            }
+                        };
+                        let mut done = run(machine, Some(&mut watch));
                         queue.extend(asked);
                         for wake in later {
                             match wake {
@@ -417,22 +393,27 @@ pub fn drive_with(
                                 _ => {}
                             }
                         }
-                        if done == Ok(Previewing::Password) {
+                        if done.is_none() {
                             port.step_aside(&mut || {
-                                let mut on = |_: Option<&str>| crate::save::privileged::Go::On;
-                                done = machine.preview(&name, &text, &mut before, &mut on);
+                                done = run(machine, None);
                                 Ok(())
                             })?;
                             port.write(&painter.forget()?)?;
-                        }
-                        let done = match done {
-                            Ok(Previewing::Ended(end)) => Ok(end),
-                            Ok(Previewing::Password) => {
-                                Err(crate::live::words::PREVIEW_NO_PASSWORD.to_owned())
+                        } else if let Some(Event::Save(Came::Saved(saved))) = &done {
+                            if matches!(saved, Ok(s) if matches!(s.step, Step::Done(_))) {
+                                port.write(ENTER)?;
                             }
-                            Err(why) => Err(why),
-                        };
-                        queue.extend(app.event(Event::Previewed(done)));
+                            port.write(&painter.forget()?)?;
+                        }
+                        if interactive {
+                            checked = wake::now();
+                            queue.extend(app.event(Event::Sudo(machine.sudo_available())));
+                        }
+                        queue.extend(app.event(done.unwrap_or_else(|| {
+                            Event::Previewed(
+                                Err(crate::live::words::PREVIEW_NO_PASSWORD.to_owned()),
+                            )
+                        })));
                     }
                     // the person's editor takes the terminal, so it runs
                     // while the TUI steps aside, as the install does
@@ -570,6 +551,17 @@ pub fn drive_with(
                     }
                 }
             }
+        }
+        if interactive && app.shared().sudo_available {
+            let left = CHECK_SUDO.saturating_sub(checked.elapsed());
+            if left.is_zero() {
+                checked = wake::now();
+                if !machine.sudo_available() {
+                    queue.extend(app.event(Event::Sudo(false)));
+                    continue;
+                }
+            }
+            port.arm_step(if left.is_zero() { CHECK_SUDO } else { left });
         }
         for wake in port.wait()? {
             match wake {

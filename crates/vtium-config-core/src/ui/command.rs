@@ -101,6 +101,8 @@ pub enum Effect {
 /// change does through the one change function.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Op {
+    /// Forget the current terminal's sudo authorization.
+    ForgetSudo,
     /// Checks the open document with `vtium check-config` and lists what
     /// fails.
     Check,

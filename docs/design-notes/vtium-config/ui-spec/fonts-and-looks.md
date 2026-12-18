@@ -30,7 +30,7 @@ When the console draws a built-in look, such as `default`, the first change copi
 |---|---|---|
 | ready | Installed for everyone and active | The person can choose the font in Looks. |
 | not active | Installed for everyone but inactive | Space activates the family in the draft. The person can then choose the font in Looks. |
-| in your home folder | vtium needs a system copy (ADR-1205 D4) | On the font's card, `[u] Use in a look` offers to install the font for everyone when the person saves. Save installs the files before the console can try them. |
+| in your home folder | vtium needs a system copy (ADR-1205 D4) | Space activates the family and adds the copies for everyone to the same change. Save lists the copies. Save installs the files before the console can try them. |
 
 **From the command line.** `vtium-config look set My-Look --font "Cascadia Code NF" --size 14` makes the same change as steps 2 and 3. The command can also activate an installed font. `vtium-config look use My-Look` is step 4, and `vtium-config install` is step 5.
 

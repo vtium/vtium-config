@@ -311,8 +311,8 @@ pub fn restart_enables(enable: &[(u16, Vec<String>)]) -> String {
 }
 
 /// The restart question's last line, where vtium-config runs as a user
-/// other than root: sudo asks once, after the answer.
-pub const RESTART_SUDO: &str = "sudo asks for your password once, after you answer.";
+/// other than root. sudo can ask for a password after the answer.
+pub const RESTART_SUDO: &str = "sudo asks for your password if needed.";
 
 /// The first line of the screen after a save of `n` changes to
 /// `target`.
@@ -576,14 +576,14 @@ pub const AWAY_NEXT_LOGIN: &str = "The next login on each VT takes the change.";
 pub fn save_away_key(target: &Path) -> String {
     let target = shown(target);
     format!(
-        "Saves. vtium-config checks the configuration. Where vtium check-config refuses the file, vtium-config first asks whether to save anyway. sudo then asks for your password once, before the save writes {target}. vtium-config runs away from the console, so Save installs with no trial. The running sessions stay as they are, and the next login on each VT takes the change."
+        "Saves. vtium-config checks the configuration. Where vtium check-config refuses the file, vtium-config first asks whether to save anyway. Save uses sudo to write {target} and asks for your password if needed. vtium-config runs away from the console, so Save installs with no trial. The running sessions stay as they are, and the next login on each VT takes the change."
     )
 }
 
-/// The review's last line: the command Save runs under sudo, which asks
-/// for the password once.
+/// The review's last line: the command Save runs under sudo, which can ask
+/// for a password.
 pub const RUNS_SUDO: &str =
-    "Save runs sudo vtium-config apply, and sudo asks for your password once.";
+    "Save runs sudo vtium-config apply and asks for your password if needed.";
 
 /// The review's heading over the resources the save activates or
 /// deactivates, of the kind `kinds`, its first letter a capital, as

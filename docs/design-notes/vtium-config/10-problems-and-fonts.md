@@ -12,20 +12,7 @@ Alt+P, File › Problems, or a click on "3 problems" opens the Problems screen o
 
 ## The fixes
 
-Every problem offers its fix, and the key at the end of its line says what the fix does. `f`, Enter, or a click on the line plays the fix of the highlighted problem. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps one table from each kind of problem to its fix. Each fix is a short macro in the format of [chapter 11](11-macros.md): a few keys that go to the place where the problem is solved. Where vtium-config can make the change itself, the macro makes it too. Each fix ends with `Expect At` at the place it promises, so a fix that leaves the TUI anywhere else stops with a failure. The fix for fonts that are installed but not active reads:
-
-```text
-# Fonts the configuration uses that are not active: the Fonts tab's
-# Activate needed fonts activates them as one change.
-Alt+N
-Expect At fonts
-A
-Expect At fonts
-```
-
-*Marks: none. The macro file fonts-not-active.vtmacro, from vtium-config-core's table of fixes.*
-
-[ADR-1208](../../architecture/font/ADR-1208-vtium-config-s-tui-plays-macros-short-scripts-of-keys-and-checks-in-a-subset-of-vhs-s-tape-format-on-a-scratch-copy-unless-a-live-run-is-asked-for-and-allowed.md) D11 says how a fix plays. vtium-config closes what is open over the tab, then plays the macro in the open session, on the open document. A fix plays no scratch copy and no live run, so the top row stays as it is. No fix presses Save, so Undo takes the change back and Save makes it real, as with any other change. A key from the terminal stops a fix the way it stops any macro.
+The key at the end of each problem says what it does. Pressing `f`, pressing Enter, and clicking the line all call the same operation. For example, Fix can activate the installed fonts a configuration needs. The change goes into the draft, and Ctrl+Z takes it back. Save writes it to the machine.
 
 A fix can also take the person to a choice. On the Symbols Nerd Font Mono warning, `[f] Edit the font set` opens the form for cullet-mono. The person can choose another font or leave the set as it is until the administrator installs the missing font. Esc leaves the form unchanged.
 
@@ -146,7 +133,7 @@ A font draws on the console only while the batch, the file that lists the active
 
 Fonts for text lists families. File types shows the files behind them. Here the Fonts tab already shows File types, so the person follows Bitmap › OpenType bitmaps › Terminus. The file `ter-u16n.otb` supplies the Regular style at 8×16.
 
-The person returns to Problems and presses `[f] Activate the font` on the first warning. The fix presses Alt+N to open Fonts, then `[A] Activate needed (1)` to add Terminus to the draft. The same key on My-Look's card activates the fonts that look needs. Save applies the change to the machine.
+The person returns to Problems and presses `[f] Activate the font` on the first warning. The fix activates Terminus in the draft and leaves the person on the same tab. The same key on My-Look's card activates the fonts that look needs. Save applies the change to the machine.
 
 The top row now reads `padnoir ● 1 not saved · 2 problems`. F1 explains why vtium-config cannot activate Noto Color Emoji or Symbols Nerd Font Mono. Ctrl+Z undoes the activation and brings the count back to three. Ctrl+Y restores the change.
 

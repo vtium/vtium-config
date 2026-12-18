@@ -62,6 +62,8 @@ impl Size {
 /// One thing that woke the loop, as the model receives it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
+    /// Whether sudo can validate the session without a password.
+    Sudo(bool),
     /// A key.
     Key(Key),
     /// A mouse report: the TUI reads a press of the left button.
@@ -363,7 +365,14 @@ pub(crate) fn menu_lines(
         Which::Actions => {
             let items = tab.map(|t| t.menu_items(shared)).unwrap_or_default();
             let own = tab.and_then(|t| t.own_font(shared));
-            menus::actions::lines(items, tab.map(|t| t.node()), own.is_some())
+            let mut lines = menus::actions::lines(items, tab.map(|t| t.node()), own.is_some());
+            if shared.sudo_available {
+                lines.push(Line::Choice(menus::Choice::acting(
+                    vtium_config_widgets::menu::Item::new(menus::words::FORGET_SUDO).letter('f'),
+                    menus::actions::FORGET_SUDO,
+                )));
+            }
+            lines
         }
         Which::More => more.to_vec(),
     }

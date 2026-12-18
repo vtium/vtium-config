@@ -418,11 +418,19 @@ fn quitting_after_a_save_or_a_failed_one_puts_no_font_back() {
 /// terminal was handed back.
 struct Password {
     calls: Vec<bool>,
+    authorized: bool,
     aside: std::rc::Rc<std::cell::Cell<bool>>,
     installed: Installed,
 }
 
 impl Loop for Password {
+    fn sudo_available(&self) -> bool {
+        self.authorized
+    }
+    fn forget_sudo(&mut self) -> bool {
+        self.authorized = false;
+        true
+    }
     fn devices(&mut self) -> Option<Present> {
         None
     }
@@ -441,7 +449,9 @@ impl Loop for Password {
         let aside = self.aside.get();
         self.calls.push(aside);
         let mut saved = Saved::done(self.installed.clone(), "wrote".to_owned());
-        if !aside {
+        if aside {
+            self.authorized = true;
+        } else if !self.authorized {
             saved.step = Step::Password;
         }
         Ok(saved)
@@ -485,6 +495,7 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
     let aside = std::rc::Rc::new(std::cell::Cell::new(false));
     let mut machine = Password {
         calls: Vec::new(),
+        authorized: false,
         aside: std::rc::Rc::clone(&aside),
         installed,
     };
@@ -494,13 +505,33 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
     let mut port = Aside {
         script: common::Script::new(
             Size::grid(100, 30),
-            vec![wake(b"\x13"), wake(b"\x13"), wake(b"\r"), wake(b"\x03")],
+            vec![
+                wake(b"\x13"),
+                wake(b"\x13"),
+                wake(b"\r"),
+                wake(b"\x13"),
+                wake(b"\x13"),
+                wake(b"\r"),
+                wake(b"\x1ba"),
+                wake(b"f"),
+                wake(b"\x03"),
+            ],
         ),
         aside: std::rc::Rc::clone(&aside),
     };
     let left = port::drive_on(&mut port, &mut machine, app).expect("the loop");
     assert_eq!(left.status, 130);
-    assert_eq!(machine.calls, [false, true], "once on screen, once aside");
+    let written = String::from_utf8_lossy(&port.script.written);
+    assert!(
+        written.contains("sudo active"),
+        "Save shows the authorization"
+    );
+    assert_eq!(
+        machine.calls,
+        [false, true, false],
+        "the next save reuses sudo"
+    );
+    assert!(!machine.authorized, "Actions forgets the authorization");
     assert_eq!(port.script.asides, 1);
 }
 

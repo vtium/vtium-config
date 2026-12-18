@@ -51,6 +51,8 @@ pub struct Shared {
     pub machine: crate::preview::Machine,
     /// The installs under way or waiting.
     pub installs: Installs,
+    /// What the status line shows. Each command still goes through sudo.
+    pub sudo_available: bool,
     /// The machine's hostname, made into a configuration's name, which
     /// File › New… offers as the new configuration's name. A fixture names
     /// a host of its own, so its screens are the same on whichever machine
@@ -104,6 +106,7 @@ impl Shared {
             pictures: Pictures::default(),
             machine: crate::preview::Machine::default(),
             installs: Installs::default(),
+            sudo_available: false,
             hostname: crate::store::hostname(),
             message: None,
             present,
