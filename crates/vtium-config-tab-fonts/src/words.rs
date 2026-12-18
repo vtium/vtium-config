@@ -866,6 +866,13 @@ pub const HIDE_HINT: &str = "[h] Hide from list";
 /// A family that a look can use once Save has copied the files.
 pub const ACTIVE_ON_SAVE: &str = "active on save";
 
+/// A user font queued for installation alone.
+pub const COPY_ON_SAVE: &str = "copy on save";
+
+/// The copy will still need activation before a look can use it.
+pub const AFTER_INSTALL: &str =
+    "Save copies the font for everyone. Activate it to use it in Looks.";
+
 /// The width of the label column of a font's card.
 pub const CARD_LABEL: usize = 9;
 

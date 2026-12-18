@@ -43,25 +43,30 @@ impl TextRow {
         shared.documents.hidden_fonts().contains(&self.family.name)
     }
 
-    /// A copy in the draft still needs Save before the console can use it.
+    /// The short label and explanation share the same pending copy.
     pub(super) fn label(&self, shared: &Shared) -> &'static str {
-        if self.pending_copy(shared) {
-            crate::words::ACTIVE_ON_SAVE
-        } else {
-            self.state.word()
-        }
+        self.pending_copy(shared)
+            .map_or_else(|| self.state.word(), |(label, _)| label)
     }
 
-    /// The family is available to a look in this draft, but Save still
-    /// has to copy a style for the console to use it.
-    pub(super) fn pending_copy(&self, shared: &Shared) -> bool {
+    /// Install alone leaves the font inactive. Space stages both steps.
+    pub(super) fn pending_copy(&self, shared: &Shared) -> Option<(&'static str, &'static str)> {
         let changes = &shared.document().content().active;
-        self.state == FontState::Ready
-            && self
-                .family
-                .files
-                .iter()
-                .any(|p| changes.install_of(p).is_some())
+        if !self
+            .family
+            .files
+            .iter()
+            .any(|p| changes.install_of(p).is_some())
+        {
+            return None;
+        }
+        match self.state {
+            FontState::Ready => {
+                Some((crate::words::ACTIVE_ON_SAVE, crate::words::AFTER_ACTIVATION))
+            }
+            FontState::NotActive => Some((crate::words::COPY_ON_SAVE, crate::words::AFTER_INSTALL)),
+            _ => None,
+        }
     }
 }
 

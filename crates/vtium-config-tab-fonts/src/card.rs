@@ -131,11 +131,9 @@ pub fn lines(
     } else {
         users.join(", ")
     };
-    let state = if row.pending_copy(shared) {
-        words::AFTER_ACTIVATION
-    } else {
-        words::state_sentence(row.state)
-    };
+    let state = row
+        .pending_copy(shared)
+        .map_or_else(|| words::state_sentence(row.state), |(_, hint)| hint);
     let value = width.saturating_sub(words::CARD_LABEL + 2).max(8);
     for (label, text, role) in [
         (words::CARD_STYLES, styles, Role::Row),

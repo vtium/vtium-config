@@ -502,6 +502,7 @@ fn hidden_fonts_only_offer_show() {
         }
         sim.screen().join("\n")
     };
+    assert_eq!(sim::group(&sim.draw()), "=Cullet");
     let before = sim.app.shared().document().content().clone();
     let rows = press(&mut sim, &["h"]);
     assert!(

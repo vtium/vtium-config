@@ -479,6 +479,12 @@ impl Fonts {
             }
             Sel::Node(id) => {
                 let known = self.known(shared);
+                if self
+                    .selected_text(&known)
+                    .is_some_and(|row| row.hidden(shared))
+                {
+                    return None;
+                }
                 let e = known.node_entry(id)?;
                 if known.node(e)?.level != Level::Family {
                     return None;
