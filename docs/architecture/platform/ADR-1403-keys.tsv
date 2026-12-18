@@ -348,3 +348,4 @@ enter.layer.new	Enter	layer:new	Creates and opens the configuration. If the name
 esc.layer.new	Esc	layer:new	Closes the dialog without creating a configuration.	supported		ADR-1403 D11	#479	Cancel		-
 other.layer.new	any other key	layer:new	Unavailable while the sheet is open.	supported		ADR-1403 D11	#479	-		-
 h.view.fonts	h	view:fonts	In Fonts for text, moves the family to Hidden fonts at the bottom of the list. On a hidden family, shows it again. vtium-config records this preference in vtium-config.conf right away. Activation stays the same.	supported		ADR-1403 D11		Hide		-
+ctrl-a.layer.list	Ctrl-A	layer:list	In Looks, shows hidden families among the active fonts you can choose for a look or a role. Press [Ctrl+A] again to filter them out. Your choices in Fonts stay the same.	supported		ADR-1403 D11		-		-
