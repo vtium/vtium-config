@@ -13,33 +13,33 @@ Back in vtium-config, 11 pt still looks small. On the Looks tab, the person open
 Save reads the installed file again before it shows anything, and that file is no longer the one padnoir was made from. Every editor meets this case, a file changed on disk while someone edited it. So the review shows that file's change beside the person's own: root's added line 2, then the person's change of `font-size`. A line says whether the two touch the same lines, and here they do not. The top row still counts one change, the one step the person took since the save. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 sets the choices.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  2 changes · fonts unchanged                                                                     │
+│  What saving changes:                                                                            │
+│    The setting osd goes back to its default.                                                     │
+│    The look My-Look uses Cullet Mono at 12 pt.                                                   │
 │                                                                                                  │
 │  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
 │  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
-│  @@ settings                                                                                     │
-│      1  version = 1                                                                              │
-│      2 -osd = full                                                                               │
-│  @@ [look My-Look]                                                                               │
-│      2  [look My-Look]                                                                           │
-│      3  font-name = cullet-mono                                                                  │
-│      4 -font-size = 11                                                                           │
-│      4 +font-size = 12                                                                           │
-│      5  palette = vga                                                                            │
-│                                                                                                  │
-│  3 warnings: you can save with them, or fix them first.                                          │
-│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium … │
-│    Fonts                      1 font that the configuration uses is not active                   │
-│    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
+│  2 warnings: you can save with them, or fix them first.                                          │
+│    Fonts       A font that the configuration uses is not active.                                 │
+│    Fonts       You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.            │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
@@ -98,7 +98,7 @@ Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). vtium-config records
 The undo history survives the save, so File's first step still names the merge: `Undo Update from the installed file`. History keeps each file that a save replaced, listed by when the save replaced it. This save replaced root's file, so History lists that file at 10:20, above the file of 2026-11-12 at 09:40. The file saved at 09:40 is not in it, because root's edit replaced that one outside vtium-config.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
 │ New…                                         │
 │ Open                                       › │
@@ -116,16 +116,16 @@ The undo history survives the save, so File's first step still names the merge: 
 ├──────────────────────────────────────────────┤│ 2026-11-28 09:40                        │
 │ Quit                                     q   │└─────────────────────────────────────────┘
 └──────────────────────────────────────────────┘
-   solarized                      │ │red green yellow magenta cyan white                          │
-   solarized-black                │ │grey red green yellow magenta cyan white                     │
-   solarized-white                │ │Bold text and italic text beside plain text.                 │
-   soft-black                     │ │┌──────────┬──────────┐                                      │
-   base16-dark                    │ ││ name     │ size     │                                      │
-   base16-light                   │ │├──────────┼──────────┤                                      │
-   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
-   dusk                           │ │└──────────┴──────────┘                                      │
-   loose                          │ └─────────────────────────────────────────────────────────────┘
-   broken                         │ Pictures need a terminal with kitty graphics.
+                                  │ │red green yellow magenta cyan white                          │
+                                  │ │grey red green yellow magenta cyan white                     │
+                                  │ │Bold text and italic text beside plain text.                 │
+                                  │ │┌──────────┬──────────┐                                      │
+                                  │ ││ name     │ size     │                                      │
+                                  │ │├──────────┼──────────┤                                      │
+                                  │ ││ plan.txt │ 1.8 KiB  │                                      │
+                                  │ │└──────────┴──────────┘                                      │
+                                  │ └─────────────────────────────────────────────────────────────┘
+                                  │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```

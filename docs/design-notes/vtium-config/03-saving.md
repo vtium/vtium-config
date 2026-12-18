@@ -9,7 +9,7 @@ When vtium-config quit, it said in one line where the change waits: `vtium-confi
 The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow tab, and the top row still counts one change not saved.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
@@ -46,7 +46,7 @@ The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow
 Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vtium-config keeps the undo history only while it runs, and each start begins with an empty one. Between two runs, the command line can edit the same draft with `vtium config set` or `vtium config edit`, and an older history would then undo onto text it never saw. Revert to saved… still drops every change since the last save. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets both rules.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
 │ New…                             │
 │ Open                           › │
@@ -85,7 +85,7 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 File › Show changes, or its letter `c`, shows the document's changes against `/etc/vtium/vtium.conf`, as git's diff shows them. Each hunk names the part of the file it is in and gives its line numbers with a little context. A removed line starts with `-` and is red, and an added line starts with `+` and is green. The font sets and active fonts the document changes follow the hunks, and padnoir changes none. A click on "1 not saved" in the top row opens the same screen.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Unsaved changes  against /etc/vtium/vtium.conf                   ✓ Changes only    Whole file
 
@@ -122,7 +122,7 @@ File › Show changes, or its letter `c`, shows the document's changes against `
 `w`, or a click on the pair at the top right, switches to the whole file, with each changed line still marked. A `!` before a line number marks a line the check complains about. The check says that the font set cullet-mono needs Symbols Nerd Font Mono, and it names vtium.conf with no line, so that problem is placed on line 1. The arrows, PgUp and PgDn scroll the file.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  padnoir's vtium.conf  as it will be saved                          Changes only  ✓ Whole file
 
@@ -206,25 +206,25 @@ The person presses Ctrl+S again. Before the privileged step writes the file, it 
 Save's last screen says what the save did: the file it saved, that `k` kept the trial on VT 1, and that VT 1 reloaded it, its sessions still running. A key that waits for each console's next session, such as `login`, or for a restart would get a line of its own under VT 1's. After a save that installs fonts of the person's own, a line under the first counts them and says how many it activated. Had a vtium refused the reload, or had systemctl failed, or had `vtium console` refused a VT, the screen would say so and what to do. `[o]` shows everything the step printed.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
-│  vtium kept the new configuration on VT 1. Someone pressed [k] at the console.                   │
-│  VT 1 reloaded the new file. The sessions there stay open.                                       │
-│  The previous version of the file is available in History.                                       │
+│  What saving changes:                                                                            │
+│    The look My-Look uses Cullet Mono at 11 pt.                                                   │
 │                                                                                                  │
-│  [o] shows everything the save printed.                                                          │
+│  A font required by a font set is missing:                                                       │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
+│  2 warnings: you can save with them, or fix them first.                                          │
+│    Fonts       A font that the configuration uses is not active.                                 │
+│    Fonts       You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.            │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -235,7 +235,7 @@ Save's last screen says what the save did: the file it saved, that `k` kept the 
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Done  [o] Output  [F1] Help  [Ctrl+F] Find                                        [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
@@ -243,7 +243,7 @@ Save's last screen says what the save did: the file it saved, that `k` kept the 
 Enter goes back to the tab. The top row has lost its ●, and the message row says what the save did: `Saved /etc/vtium/vtium.conf: 1 change. History keeps the old file.` F1 shows the message in full.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
@@ -284,7 +284,7 @@ The console draws Cullet Mono at 11 pt now, and the screen and its scrollback ar
 With nothing changed since the save, File's items that act on changes are greyed out, each with its reason. Ctrl+S says `Nothing to save.` on the message row. Undo has nothing to undo either, because this run made no change: the change came from the run of [chapter 2](02-font-and-size.md). A change made in the same run stays in the undo history after a save, as [chapter 4](04-changed-on-disk.md) shows.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
 │ New…                                         │
 │ Open                                       › │

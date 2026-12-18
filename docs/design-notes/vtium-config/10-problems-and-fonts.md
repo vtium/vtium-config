@@ -106,34 +106,34 @@ Root installs that font from a package, so the person leaves it, and Esc clears 
 A problem also offers its fix where it shows on its own screen: on a look's card, on a font set's detail, and on a setting's row in Settings. My-Look's card lists the font set's fonts with their marks, and its action bar offers `[f] Fix` beside `[A] Activate`.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  My-Look
-   Used by        console
+   Used by        console  [u] Use on this console
    Name           My-Look
-   Font set       cullet-mono
+   Font           Cullet Mono
    Size           12 pt
    Color scheme   vga
    Effects        No filter
-   Pointer theme  vtium's own pictures, from vtium.conf
-   Smallest cell  any
- Save applies a new size to the consoles at once.
-   Fonts          1 font not active · [A] Activate
- Fonts by role
-   Text           Cullet Mono                                ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
-   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
-
-
-
-
-
-
-
-
-
-
+   ▸ More details
+ Save gives the consoles a new size at once.
+ ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐
+ │user@desk:~/notes$ ls -l                                                                        │
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │
+ │user@desk:~/notes$ colors                                                                       │
+ │red green yellow magenta cyan white                                                             │
+ │grey red green yellow magenta cyan white                                                        │
+ │Bold text and italic text beside plain text.                                                    │
+ │┌──────────┬──────────┐                                                                         │
+ ││ name     │ size     │                                                                         │
+ │├──────────┼──────────┤                                                                         │
+ ││ plan.txt │ 1.8 KiB  │                                                                         │
+ │└──────────┴──────────┘                                                                         │
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
+ │user@desk:~/notes$                                                                              │
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
 ```
@@ -378,23 +378,23 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  1 change · 1 change to the active fonts                                                         │
+│  What saving changes:                                                                            │
+│    1 font activation                                                                             │
 │                                                                                                  │
 │  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
 │  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
-│  vtium.conf is unchanged.                                                                        │
-│  Fonts that Save activates or deactivates                                                        │
-│         +/usr/share/fonts/misc/ter-u16n.otb                                                      │
-│                                                                                                  │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Fonts       You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.            │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Activations and deactivations apply at once.                                                    │
-│  sudo asks for your password once.                                                               │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │

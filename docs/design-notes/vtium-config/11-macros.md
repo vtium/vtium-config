@@ -151,32 +151,32 @@ The keys from the start show what each `Click` pressed: none for My-Look, which 
 A live run starts only from a saved configuration, so its Save installs only what the macro changed. padnoir has no change not saved, and the person runs `vtium config tui --macro cullet-11.vtmacro --live`. While the run plays, the top row shows LIVE after the configuration's name, in the attention color. At line 14, Ctrl+S opens Save's review, the same review as in [chapter 3](03-saving.md).
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                                      │
+│  What saving changes:                                                                            │
+│    The look My-Look uses Cullet Mono at 11 pt.                                                   │
 │                                                                                                  │
 │  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
 │  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
-│  @@ [look My-Look]                                                                               │
-│      3  [look My-Look]                                                                           │
-│      4  font-name = cullet-mono                                                                  │
-│      5 -font-size = 12                                                                           │
-│      5 +font-size = 11                                                                           │
-│      6  palette = vga                                                                            │
-│                                                                                                  │
-│  3 warnings: you can save with them, or fix them first.                                          │
-│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium … │
-│    Fonts                      1 font that the configuration uses is not active                   │
-│    Fonts                      You cannot activate NotoColorEmoji.ttf. The font fails the trust … │
+│  2 warnings: you can save with them, or fix them first.                                          │
+│    Fonts       A font that the configuration uses is not active.                                 │
+│    Fonts       You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.            │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  sudo asks for your password once.                                                               │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────

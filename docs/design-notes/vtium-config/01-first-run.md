@@ -13,7 +13,7 @@ The configuration is the one open document, as a file is in a word processor. Ev
 vtium-config opens on the Flow tab. Every screen has the same three regions: the top row, the viewer under it, and the action bar along the bottom.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
@@ -58,36 +58,36 @@ The bottom row is the action bar. Each button names its key in brackets and then
 Alt+P, or Problems in the File menu, opens the Problems screen over the whole viewer. Each problem names where it is, then says in full what is wrong and what to do. None of the four stops Save, so each is a warning.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Problems
- 4 warnings, and Save still works. [f] fixes the highlighted problem.
+ 3 warnings, and Save still works.
 
  Warnings
-   Fonts                                                                                    [f] Fix
-     1 font that the configuration uses is not active
-     To fix the problem, activate the font. [f] runs Activate needed fonts.
-   Fonts                                                                                    [f] Fix
-     You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.
-     /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
-     it. To fix the problem, give the file and each folder above it to root. Remove write access for
-     all other users.
-   cullet-mono.vtfrit line 1                                                                [f] Fix
-     The font /usr/share/fonts/misc/ter-u16n.otb is not active. vtium treats the font as missing and
-     draws its characters from the next font in the font set. A font is active while
-     /etc/vtium/batch.conf lists the path of the font file. To activate the font, press [Space] on
-     it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then
-     install the change.
-   vtium.conf                                                                               [f] Fix
-     Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
-     installed. To install a font that a font set needs, see
-     https://vtium.github.io/vtium/fonts/#install-a-missing-font.
-     To resolve the problem, make the font files available on this machine. Install the package
-     ttf-nerd-fonts-symbols-mono.
+   A font that the configuration uses is not active.                          [f] Activate the font
+   You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.        [f] Go to the font
+   Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font    [f] Edit the font set
+   of that name is installed. To install a font that a font set needs, see
+   https://vtium.github.io/vtium/fonts/#install-a-missing-font.
 
- Problems that stop Save come first, then warnings. Each group follows the order of the tabs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                             [q] Quit
+ [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                                      [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font that the configuration uses is not active`.*
@@ -101,7 +101,7 @@ The letters drawn bold and underlined in the top row open the menus and tabs wit
 Alt+N opens Fonts. It opens on the fonts for text: one row for each family that can draw a look's text, the monospaced families first, each with its state in one word. Ready means installed for everyone and active. Not active means installed for everyone, and vtium does not draw it yet. In your home folder means installed for this user alone, so vtium may not draw it. Noto Color Emoji holds emoji alone, so it is not among the fonts for text. The tree of every font by file type stays behind the filter File types.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: Fonts for text ▾                     4 fonts · 2 ready │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
@@ -140,7 +140,7 @@ The filter line at the top is highlighted, and the pane at the right describes t
 Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters), the color maps, the shaders and the filters. Each filter's row says which drawing paths draw it. The color filters draw on both the CPU path and the GPU path. The spatial filters come from the shader files, and the GPU path draws them all, while the CPU path draws only the package's scanlines and mask. vtium ships five shaders, and padnoir has all five active. [Chapter 5](05-looks-and-effects.md) goes through them.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–20 of 27 │ ┌ the sample screen, with no filter ────────────────────────────┐
                                 │ │                                                               │
@@ -177,34 +177,34 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
 Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. The list starts with vtium's three built-in looks, default, vt-console and builtin, which load with the vtium binary alone. They cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. My-Look's row says that one of its fonts is missing and two are not active: the three that the Problems screen named. The card's `Smallest cell` is the look's `min-cell`, which My-Look leaves at any.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look
-   default               built in │ Used by        console
-   vt-console            built in │ Font set       cullet-mono
-   builtin               built in │ Size           10 pt
-   My-Look  1 font missing, 2 no… │ Color scheme   vga
- Font sets                        │ Effects        No filter
-   broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   cullet-mono     1 font missing │ Smallest cell  any
-   latin1                         │ Fonts          ○ 1 font missing, 2 not active
-   minspec-16                     │                [Enter] says which and why
-   proof                          │ ┌ drawn in the console's current font ────────────────────────┐
-   tiny5                          │ │user@desk:~/notes$ ls -l                                     │
- Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   vga                            │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   nord                           │ │user@desk:~/notes$ colors                                    │
-   solarized                      │ │red green yellow magenta cyan white                          │
-   solarized-black                │ │grey red green yellow magenta cyan white                     │
-   solarized-white                │ │Bold text and italic text beside plain text.                 │
-   soft-black                     │ │┌──────────┬──────────┐                                      │
-   base16-dark                    │ ││ name     │ size     │                                      │
-   base16-light                   │ │├──────────┼──────────┤                                      │
-   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
-   dusk                           │ │└──────────┴──────────┘                                      │
-   loose                          │ └─────────────────────────────────────────────────────────────┘
-   broken                         │ Pictures need a terminal with kitty graphics.
+   My-Look  this console · 1 fon… │ Used by        console
+     10 pt Cullet Mono            │ Font           Cullet Mono
+   default               built in │ Size           10 pt
+     automatic size, cullet-mono… │ Color scheme   vga
+   vt-console            built in │ Effects        No filter
+     automatic size, terminus, b… │ Fonts          ○ 1 font missing, 2 not active
+   builtin               built in │                [Enter] says which and why
+     automatic size, vtium-built… │
+ ▸ Font sets and pointer themes   │
+                                  │ ┌ drawn in the console's current font ────────────────────────┐
+                                  │ │user@desk:~/notes$ ls -l                                     │
+                                  │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+                                  │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+                                  │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+                                  │ │user@desk:~/notes$ colors                                    │
+                                  │ │red green yellow magenta cyan white                          │
+                                  │ │grey red green yellow magenta cyan white                     │
+                                  │ │Bold text and italic text beside plain text.                 │
+                                  │ │┌──────────┬──────────┐                                      │
+                                  │ ││ name     │ size     │                                      │
+                                  │ │├──────────┼──────────┤                                      │
+                                  │ ││ plan.txt │ 1.8 KiB  │                                      │
+                                  │ │└──────────┴──────────┘                                      │
+                                  │ └─────────────────────────────────────────────────────────────┘
+                                  │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
@@ -214,7 +214,7 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
 Alt+S opens Settings, with the sections at the left and the keys of the highlighted section at the right. Each key shows its value, and whether the configuration changes it from vtium's default. The installed file sets its font in My-Look, not at the top of the file, so `font-name` reads unset here. Below a divider, Changed settings lists each key whose value differs from the configuration as vtium-config last loaded it. Nothing has changed yet, so it counts 0. The foot of the viewer describes the highlighted section in one line.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                            │ Fonts and text · 24 settings
                                      │
@@ -255,7 +255,7 @@ Alt+H opens Help, which [chapter 8](08-finding-things.md) reads with the other w
 F10 or Alt+F opens File, which holds what a person does with the configuration as a document. Each item has a letter of its own, drawn bold and underlined, which picks the item while the menu is open, and its shortcut sits in the right-hand column. An item that cannot act is greyed out, with its reason after a dot. Nothing has changed yet, so Undo, Redo, Save, Show changes and Revert to saved have nothing to act on. History lists the versions that a save replaced, and no save has replaced one yet.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
 │ New…                                         │
 │ Open                                       › │
@@ -292,7 +292,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 Alt+A opens Actions. Read devices again acts at once, outside the document. It never waits for Save, and it never counts as a change. Install as a system font asks first, and its answer is a change to the document, which Save makes real. A look reaches the console through Use, `u` in the Looks tab, which [chapter 2](02-font-and-size.md) shows. Install as a system font is greyed out here, because the highlighted row is no font of the person's own.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────┌───────────────────────────────────────────────────────┐───────────────────────────────────
         │ Read devices again                                    │
         │ Install as a system font… · on a font of your own     │
