@@ -101,6 +101,16 @@ pub fn places(
     role_of: impl Fn(&str) -> SetRole,
     layer_role: impl Fn(&str) -> SetRole,
 ) -> Vec<Place> {
+    // The first regular source supplies text. Reserve the roles named on later sources so a missing font description cannot redirect an edit.
+    let regular = blocks.iter().filter_map(|block| match block {
+        Block::Source {
+            styled: false,
+            role,
+            ..
+        } => Some(*role),
+        _ => None,
+    });
+    let reserved: Vec<_> = regular.skip(1).flatten().collect();
     let mut held: Vec<SetRole> = Vec::new();
     let mut out = Vec::with_capacity(blocks.len());
     for block in blocks {
@@ -121,7 +131,10 @@ pub fn places(
             Block::Source { spelling, role, .. } => role.unwrap_or_else(|| role_of(spelling)),
             Block::Layer(name) => layer_role(name),
         };
-        if role != SetRole::Scripts && held.contains(&role) {
+        let tagged = matches!(block, Block::Source { role: Some(_), .. });
+        if role != SetRole::Scripts
+            && (held.contains(&role) || (!tagged && reserved.contains(&role)))
+        {
             out.push(Place::Extra);
         } else {
             held.push(role);
@@ -572,6 +585,34 @@ mod tests {
                 );
                 assert_eq!(reopened, [Place::Role(SetRole::Text), Place::Role(role)]);
             }
+        }
+    }
+
+    #[test]
+    fn editing_a_tagged_fallback_keeps_the_earlier_emoji_font() {
+        let mut emoji = face("Emoji", "Regular");
+        emoji.groups.push(crate::describe::Group::ColorEmoji);
+        let text = "source=font:Text\nsource=font:Emoji\nsource=font:B # role=fallback\n";
+        let parts = parts(text);
+        let fallback = Place::Role(SetRole::Fallback);
+        let change = RoleFonts {
+            roles: vec![(fallback, vec!["font:C".to_owned()])],
+            lines: Vec::new(),
+        };
+        for (description, middle) in [
+            (Some(&emoji), Place::Role(SetRole::Emoji)),
+            (None, Place::Extra),
+        ] {
+            let reopened = places(
+                &parts.blocks,
+                |_| super::super::role_of(description),
+                |_| SetRole::Fallback,
+            );
+            assert_eq!(
+                edited(text, &parts, &reopened, &change),
+                text.replace("font:B", "font:C")
+            );
+            assert_eq!(reopened, [Place::Role(SetRole::Text), middle, fallback]);
         }
     }
 
