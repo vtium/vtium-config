@@ -16,16 +16,16 @@
                      │            trust rule, as one change. Where all those files are active,      
                      │            deactivates them as one change. On a style, activates the style's 
                      │            file, or deactivates the file where it is active. A deactivation  
-                     │            asks first when a look uses the font. On a family or a style of   
-                     │            your own, asks whether to install each of its files that is not a 
-                     │            system font yet. The install also activates those files, as one   
-                     │            change. Under Active fonts, deactivates the style or the family   
-                     │            in the same way, as one change, so the style or family leaves the 
-                     │            list. On bitmap or outline, on a class and on Active fonts        
-                     │            itself, does nothing. A whole group is too wide to activate, and  
-                     │            the action bar does not offer [Space] there. On a font built into 
-                     │            vtium, changes nothing and says that the font cannot be turned    
-                     │            off. The action bar offers [Space] there as Why.                  
+                     │            asks first when a look uses the font. For a font in your home     
+                     │            folder, activation includes a copy for everyone when you save.    
+                     │            Reversing the activation before Save cancels that copy. Under     
+                     │            Active fonts, deactivates the style or the family in the same     
+                     │            way, as one change, so the style or family leaves the list. On    
+                     │            bitmap or outline, on a class and on Active fonts itself, does    
+                     │            nothing. A whole group is too wide to activate, and the action    
+                     │            bar does not offer [Space] there. On a font built into vtium,     
+                     │            changes nothing and says that the font cannot be turned off. The  
+                     │            action bar offers [Space] there as Why.                           
                      │            Activate a font, color scheme, color map, shader, or pointer      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit 
@@ -63,7 +63,7 @@
 == map machine, 80×25: help (keys: 6)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 99  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 98  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts that can   
   Effects         │ fill a look's text role, one line for each family with its  
@@ -82,8 +82,8 @@
                   │            one change. On a style, activates the style's    
                   │            file, or deactivates the file where it is        
                   │            active. A deactivation asks first when a look    
-                  │            uses the font. On a family or a style of your    
-                  │            own, asks whether to install each of its files   
+                  │            uses the font. For a font in your home folder,   
+                  │            activation includes a copy for everyone when you 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -130,16 +130,16 @@
                      │            trust rule, as one change. Where all those files are active,      
                      │            deactivates them as one change. On a style, activates the style's 
                      │            file, or deactivates the file where it is active. A deactivation  
-                     │            asks first when a look uses the font. On a family or a style of   
-                     │            your own, asks whether to install each of its files that is not a 
-                     │            system font yet. The install also activates those files, as one   
-                     │            change. Under Active fonts, deactivates the style or the family   
-                     │            in the same way, as one change, so the style or family leaves the 
-                     │            list. On bitmap or outline, on a class and on Active fonts        
-                     │            itself, does nothing. A whole group is too wide to activate, and  
-                     │            the action bar does not offer [Space] there. On a font built into 
-                     │            vtium, changes nothing and says that the font cannot be turned    
-                     │            off. The action bar offers [Space] there as Why.                  
+                     │            asks first when a look uses the font. For a font in your home     
+                     │            folder, activation includes a copy for everyone when you save.    
+                     │            Reversing the activation before Save cancels that copy. Under     
+                     │            Active fonts, deactivates the style or the family in the same     
+                     │            way, as one change, so the style or family leaves the list. On    
+                     │            bitmap or outline, on a class and on Active fonts itself, does    
+                     │            nothing. A whole group is too wide to activate, and the action    
+                     │            bar does not offer [Space] there. On a font built into vtium,     
+                     │            changes nothing and says that the font cannot be turned off. The  
+                     │            action bar offers [Space] there as Why.                           
                      │            Activate a font, color scheme, color map, shader, or pointer      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit 
@@ -177,7 +177,7 @@
 == large machine, 80×25: help (keys: 6)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 99  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 98  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts that can   
   Effects         │ fill a look's text role, one line for each family with its  
@@ -196,8 +196,8 @@
                   │            one change. On a style, activates the style's    
                   │            file, or deactivates the file where it is        
                   │            active. A deactivation asks first when a look    
-                  │            uses the font. On a family or a style of your    
-                  │            own, asks whether to install each of its files   
+                  │            uses the font. For a font in your home folder,   
+                  │            activation includes a copy for everyone when you 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit 
 -- attributes without color --

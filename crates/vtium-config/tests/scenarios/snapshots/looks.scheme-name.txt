@@ -1,4 +1,4 @@
-== map machine, 100×30: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down c)
+== map machine, 100×30: looks.scheme-name (keys: Alt-P Enter Esc Down Down c)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ▾ Font sets and pointer themes   │ Copy of legacy                                                  
@@ -60,7 +60,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.......................bbbbbbbbrrrrrr
-== map machine, 80×25: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down c)
+== map machine, 80×25: looks.scheme-name (keys: Alt-P Enter Esc Down Down c)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
    proof         1 font missing │ Copy of legacy                                

@@ -179,7 +179,7 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -196,6 +196,8 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
 Esc goes back and changes nothing. Ctrl+S again, Enter or a click on Save saves through the same steps as `vtium config install`: the check, the install bundle built from the draft, and `sudo vtium-config apply` with the bundle's folder. The root side checks the file again before it writes it.
+
+The bottom line shows **sudo active** while sudo remembers the authorization. Save and Flow can use it again. Click the label or choose Actions › Forget sudo authorization to end it. When sudo needs a password again, it asks at the next step that needs it.
 
 Before sudo runs, vtium-config reads where vtium runs with `vtium console status`, as the person, and changes nothing yet. vtium's key table gives each key a class that says when a change to it takes effect. `font-size` takes effect in place: a reload applies it at once, and the sessions, their screens and their scrollback keep running. The vtium on VT 1 can reload, so Save asks nothing here. [ADR-1406](../../architecture/platform/ADR-1406-vtium-reloads-its-configuration-without-ending-a-session-on-sighup-and-on-the-control-socket-s-reload-request.md) D3 sets the classes.
 

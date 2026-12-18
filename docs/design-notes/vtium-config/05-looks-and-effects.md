@@ -497,7 +497,7 @@ The person presses Ctrl+S. Save's review says in words what saving changes: Even
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf and font sets.                                      │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │

@@ -130,7 +130,7 @@ Alt+N opens Fonts. It opens on the fonts for text: one row for each family that 
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More                        [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: Fonts for text ▾`.*

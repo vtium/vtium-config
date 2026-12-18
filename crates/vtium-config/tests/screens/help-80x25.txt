@@ -1,6 +1,6 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 99  [PgUp] [PgDn]
+ Help             │ Fonts  lines 1 to 19 of 98  [PgUp] [PgDn]
                   │
   Fonts           │ The Fonts tab: a line of filters, then the fonts that can
   Effects         │ fill a look's text role, one line for each family with its
@@ -19,7 +19,7 @@
                   │            one change. On a style, activates the style's
                   │            file, or deactivates the file where it is
                   │            active. A deactivation asks first when a look
-                  │            uses the font. On a family or a style of your
-                  │            own, asks whether to install each of its files
+                  │            uses the font. For a font in your home folder,
+                  │            activation includes a copy for everyone when you
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit

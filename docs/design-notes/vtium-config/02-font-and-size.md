@@ -6,7 +6,7 @@ The person finds 10 pt small on padnoir's display and wants Cullet Mono one size
 
 ## Looking through the fonts
 
-The Fonts tab lists the fonts as a tree, which [chapter 1](01-first-run.md) introduced: bitmap or outline, then the class, then the family, then its styles. Enter or Right opens a node, and Left or Esc closes it again. The pane at the right describes the highlighted row without Enter.
+Fonts opens on Fonts for text. The person switches Show to File types to see the files and styles in each family. Enter or Right opens a node, and Left or Esc closes it again. The pane at the right describes the highlighted row without Enter.
 
 Space activates fonts or deactivates them, but only a family or a single style. The person highlights the Monospace class and presses Space, and the message line says why nothing happens. A class can hold hundreds of fonts, and a font set never needs every one of them.
 
@@ -40,7 +40,7 @@ Space activates fonts or deactivates them, but only a family or a single style. 
 └───────────────────────────────────────────────────────────┘ │
  [Space] activates a family or one style, not a whole group. Open it first.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More                       [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 9, `▸ Monospace  2 fonts · 2 active`.*
@@ -77,7 +77,7 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [A] Activate needed (1)  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 10, `▸ Cullet Mono  ● active · My-Look · Regula…`.*
@@ -119,7 +119,7 @@ Enter on a style opens its full detail. Under Symbols and glyphs, the person ope
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and it sits under Sans serif. vtium reads only system fonts, so the detail says that Mine is not usable yet, and Enter offers to install it as one and activate it. Space on Mine in the list, or on its family, offers the same.
+The person keeps Mine in `~/.local/share/fonts`. Pressing Space on Mine adds it to the draft. Save will copy it to the system font folder and activate that copy. Another Space before Save cancels both steps. To see what the copy involves, the person opens the style under Sans serif and presses Enter on its detail.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems

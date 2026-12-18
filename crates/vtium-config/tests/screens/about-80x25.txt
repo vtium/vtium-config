@@ -14,12 +14,12 @@
  │            trust rule, as one change. Where all those files are active,    │
  │            deactivates them as one change. On a style, activates the       │
  │            style's file, or deactivates the file where it is active. A     │
- │            deactivation asks first when a look uses the font. On a family  │
- │            or a style of your own, asks whether to install each of its     │
- │            files that is not a system font yet. The install also activates │
- │            those files, as one change. Under Active fonts, deactivates the │
- │            style or the family in the same way, as one change, so the      │
- │            style or family leaves the list. On bitmap or outline, on a     │
+ │            deactivation asks first when a look uses the font. For a font   │
+ │            in your home folder, activation includes a copy for everyone    │
+ │            when you save. Reversing the activation before Save cancels     │
+ │            that copy. Under Active fonts, deactivates the style or the     │
+ │            family in the same way, as one change, so the style or family   │
+ │            leaves the list. On bitmap or outline, on a class and on Active │
  └────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                             [q] Quit

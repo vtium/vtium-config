@@ -48,7 +48,7 @@ Back in Problems, `[f] Go to the font` highlights Noto Color Emoji in the Fonts 
 └───────────────────────────────────────────────────────────┘ │ This terminal shows no pictures.
  No automatic fix. Change the font file's owner or permissions. [F1] Help
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [A] Activate needed (1)  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
+ [Space] Why  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab and row 13, `Regular  NotoColorEmoji.t…`.*
@@ -162,7 +162,7 @@ Warnings never stop a save, but an error makes `vtium check-config` refuse the f
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -197,7 +197,7 @@ The person presses Ctrl+S. Under "What saving changes:", Save's review counts on
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Activations and deactivations apply at once.                                                    │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -215,6 +215,6 @@ The person presses Ctrl+S. Under "What saving changes:", Save's review counts on
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The person presses Ctrl+S in the review and enters the password for sudo. A reload applies the new list of active fonts to sessions already running. Save closes the review and returns to Fonts, where Terminus now appears as active.
+The person presses Ctrl+S in the review. If sudo asks for a password, they enter it. A reload applies the new list of active fonts to sessions already running. Save closes the review and returns to Fonts, where Terminus now appears as active.
 
 Where it leaves you: the save of 2026-11-28 at 12:10 activates Terminus. Noto Color Emoji and Symbols Nerd Font Mono stay missing, so vtium-config counts `padnoir · 2 problems`. History lists five versions, the newest the file that the save of 12:10 replaced.

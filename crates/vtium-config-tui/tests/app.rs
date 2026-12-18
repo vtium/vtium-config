@@ -1072,7 +1072,8 @@ fn fonts_keeps_secondary_actions_in_more_even_on_a_wide_terminal() {
         }
         if size.0 == 160 {
             assert!(
-                bar.contains("[Ctrl+F] Search") && bar.contains("[Enter] Open"),
+                bar.contains(vtium_config_widgets::words::FOOT_SEARCH)
+                    && bar.contains("[Enter] Open"),
                 "{bar}"
             );
         }

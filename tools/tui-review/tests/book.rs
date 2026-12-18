@@ -508,23 +508,23 @@ fn the_bless_writes_a_moved_screen_into_its_block_and_nothing_else() {
         let dir = scratch(&format!("bless-moved-{name}"));
         let path = chapter_copy(&dir.0, "10-problems-and-fonts.md", eol);
         let before = read(&path);
-        // three screens of the chapter, past its block of console text,
+        // three screens of the chapter,
         // the second of them moved on its top row and on row 6
-        let mut shots = shots_of(&path, &[2, 4, 5]);
+        let mut shots = shots_of(&path, &[1, 3, 4]);
         let mut rows: Vec<String> = shots[1].1.split('\n').map(str::to_owned).collect();
         rows[0] = format!("{} ●", rows[0]);
         rows[5] = " A row the TUI draws now".to_owned();
         shots[1].1 = rows.join("\n");
         let written = bless(&path, &[shots.clone()]).expect("the bless");
         let after = read(&path);
-        let top = first_row_line(&before, 4);
-        assert_eq!(written, [("shot-4".to_owned(), top)]);
+        let top = first_row_line(&before, 3);
+        assert_eq!(written, [("shot-3".to_owned(), top)]);
         assert_eq!(changed_lines(&before, &after), [top, top + 5], "{name}");
         assert!(
             !after.replace(eol, "").contains('\n'),
             "{name}: a line ending changed"
         );
-        assert_eq!(blocks(&after)[4].text, shots[1].1);
+        assert_eq!(blocks(&after)[3].text, shots[1].1);
         // the chapter now prints every screen, so a second bless writes nothing
         assert_eq!(bless(&path, &[shots]).expect("the second bless"), []);
         assert_eq!(read(&path), after);

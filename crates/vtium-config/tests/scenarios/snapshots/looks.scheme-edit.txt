@@ -1,4 +1,4 @@
-== map machine, 100×30: looks.scheme-edit (keys: 3 Down Down Down Down Down Down Down Down Down Down c Enter e)
+== map machine, 100×30: looks.scheme-edit (keys: Alt-P Enter Esc Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Color scheme legacy-copy › Edit · new, not saved                                                   
@@ -60,7 +60,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr
-== map machine, 80×25: looks.scheme-edit (keys: 3 Down Down Down Down Down Down Down Down Down Down c Enter e)
+== map machine, 80×25: looks.scheme-edit (keys: Alt-P Enter Esc Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Color scheme legacy-copy › Edit · new, not saved                               
