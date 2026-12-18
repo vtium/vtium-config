@@ -222,6 +222,21 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
         assert_eq!(shot.max, place.max(facts.cell_px));
         let caption = pictures.caption.as_ref().expect("a caption");
         assert_eq!(caption.grid, (274, 72), "the real display's grid");
+
+        // Opening a look moves its preview. A late picture from the list
+        // would cover the controls on the card.
+        let card = Place::new(2, 16, 76, 6);
+        assert!(pictures.ask(&preview, card).effects.is_empty());
+        let late = pictures.pictured(&preview, card, Ok(picture(shot.max.0, shot.max.1)));
+        assert!(late.show.is_none());
+        let request = pictures.ask(&preview, card).effects;
+        assert!(matches!(request.as_slice(), [Effect::Cell { .. }]));
+        pictures.celled(&preview, card, "proof", 15, Ok((cell, 15)));
+        let shown = pictures.pictured(&preview, card, Ok(picture(760, 120)));
+        assert_eq!(shown.show.expect("card preview").at, card.at());
+        let back = pictures.ask(&preview, place);
+        assert!(back.delete, "closing the card clears its preview");
+        assert_eq!(back.effects, request);
     }
 }
 
