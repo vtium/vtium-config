@@ -457,7 +457,7 @@ fn debug_mode_writes_the_first_screen_and_each_step_s_fields() {
         .iter()
         .find(|(l, _)| l == label)
         .map(|(_, v)| v.as_str());
-    assert_eq!(size, Some("automatic, from vtium.conf"), "{fields:?}");
+    assert_eq!(size, Some("same as every look: automatic"), "{fields:?}");
     let shown = screen(3)
         .lines()
         .find_map(|l| l.trim_start().strip_prefix(label))

@@ -326,9 +326,10 @@ pub const AUTOMATIC: &str = "automatic";
 /// A value vtium.conf leaves unset.
 pub const NONE: &str = "none";
 
-/// The choice, and the line, that leave the look's key to vtium.conf.
+/// The choice, and the line, that leave the look's key to the value
+/// `value` that vtium.conf gives every look.
 pub fn from_conf(value: &str) -> String {
-    format!("{value}, from vtium.conf")
+    format!("same as every look: {value}")
 }
 
 /// A value the look sets that the usual choices lack.

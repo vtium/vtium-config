@@ -345,7 +345,7 @@ fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     assert_eq!(
         texts,
         [
-            "12 pt, from vtium.conf",
+            "same as every look: 12 pt",
             "automatic",
             "12 pt  8×16 px character cells",
             "11 pt, the look's own"

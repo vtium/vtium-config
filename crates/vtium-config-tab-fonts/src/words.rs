@@ -888,7 +888,7 @@ pub fn state_sentence(state: FontState) -> &'static str {
             "Not active: installed for everyone, and vtium does not draw it yet. [u] Use in a look activates it."
         }
         FontState::InHome => {
-            "In your home folder: vtium draws only fonts that root installed. A pick offers to install it for everyone when you save."
+            "In your home folder: vtium draws only fonts installed for everyone. A pick offers to install it for everyone when you save."
         }
         FontState::TurnedOff => {
             "Turned off: root or this draft turned it off on purpose, and a pick leaves it off."

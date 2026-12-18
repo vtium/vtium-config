@@ -40,7 +40,7 @@ When
 note The size is as it was, and the top row counts one change fewer.
 Then
 at the undo
-check field "Size" shows "automatic, from vtium.conf"
+check field "Size" shows "same as every look: automatic"
 check no change waits to be saved
 check screen shows "Undone: The look big uses mono at 24 pt."
 check screen lacks "font-size"

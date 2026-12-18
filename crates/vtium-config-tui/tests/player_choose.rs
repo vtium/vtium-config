@@ -59,7 +59,7 @@ fn row(frame: &mut Frame<'_>, area: Rect, y: usize, text: &str, lit: bool) {
 
 /// The font sets Font set offers, more than its list box shows at once.
 const FONT_SETS: [&str; 6] = [
-    "none, from vtium.conf",
+    "same as every look: none",
     "terminus",
     "cullet-mono",
     "proof",
@@ -233,7 +233,7 @@ impl Tab<Shared, Action, Command> for Looks {
             let top = at.saturating_sub(SHOWN - 1);
             let x = area.x + 11;
             let y = area.y + 2;
-            let width: u16 = 26;
+            let width: u16 = 30;
             let edge = "─".repeat(usize::from(width) - 2);
             let buf = frame.buffer_mut();
             buf.set_string(x, y, format!("┌{edge}┐"), Style::default());
@@ -583,7 +583,7 @@ fn choose_picks_a_row_marked_with_a_choice_s_mark_by_its_label() {
     assert_eq!(keys, "Alt+L Down Enter Down Enter Down Down Enter");
     // ● marks the font set chosen, so the row of terminus begins with it
     let keys = passes_through(&[(
-        "Alt+L\nChoose \"big\"\nDown\nEnter\nChoose \"none\"\nChoose \"Font set\"\nChoose \"terminus\"\n",
+        "Alt+L\nChoose \"big\"\nDown\nEnter\nChoose \"same as every look: none\"\nChoose \"Font set\"\nChoose \"terminus\"\n",
         &[("Font set", "terminus")],
     )]);
     assert_eq!(
@@ -648,8 +648,8 @@ fn choose_for_picks_in_a_list_box_and_scrolls_it_both_ways() {
     // from unifont, none is above the rows shown: the highlight moves
     // down to the end of the list, and then up until none is in sight
     let keys = passes_through(&[(
-        "Alt+L\nChoose \"big\"\nChoose \"unifont\" For \"Font set\"\nChoose \"none\" For \"Font set\"\n",
-        &[("Font set", "none, from vtium.conf")],
+        "Alt+L\nChoose \"big\"\nChoose \"unifont\" For \"Font set\"\nChoose \"same as every look: none\" For \"Font set\"\n",
+        &[("Font set", "same as every look: none")],
     )]);
     assert!(keys.ends_with("Enter Down Up Up Up Up Up Enter"), "{keys}");
 }

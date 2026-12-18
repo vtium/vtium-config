@@ -237,7 +237,7 @@ fn refuse_builtin_names_the_scenario_tests_macro() {
     assert_eq!(c.macros, [("refuse-builtin".to_owned(), want)]);
 }
 
-const FIELDS: &str = "big\tused by the terminal console\nName\tbig\nFont set\tmono\nSize\tautomatic, from vtium.conf\n";
+const FIELDS: &str = "big\tused by the terminal console\nName\tbig\nFont set\tmono\nSize\tsame as every look: automatic\n";
 
 fn field(label: &str, value: &str) -> Check {
     Check::Field {
@@ -254,7 +254,7 @@ fn a_field_check_reads_the_value_its_label_shows() {
     let j = |c: &Check| judge_screen(c, "", Some(FIELDS));
     assert_eq!(j(&field("Font set", "mono")), Ok(()));
     assert_eq!(j(&field("Name", "big")), Ok(()));
-    assert_eq!(j(&field("Size", "automatic, from vtium.conf")), Ok(()));
+    assert_eq!(j(&field("Size", "same as every look: automatic")), Ok(()));
     let e = j(&field("Font set", "wide")).expect_err("wide");
     assert_eq!(e, "the field \"Font set\" shows \"mono\", not \"wide\"");
     // a mark the player left in the value is part of it
