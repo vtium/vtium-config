@@ -1,0 +1,71 @@
+kind how-do-i
+title How do I make a look the console's look, away from the console?
+intro A look's card names the display groups that use it on its first line, Used by. Enter on that line makes the look the console's look, as one change that is not saved, and Save installs it. This works anywhere, over ssh or in tmux too. Use, [u], tries the look at once, and only a vtium console can draw the trial.
+intro Away from the console, Save installs with no trial and leaves the running sessions as they are, so a new size, like the rest of the change, reaches each VT at its next login. The card says so under its lines.
+see looks/use-a-look-that-no-terminal-uses
+see install-and-restore/save-away-from-the-console
+
+Given
+terminal 80x25
+session away
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    font-size = 24
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose big.
+note The card's first line says that no display group uses big, and offers to make it the console's look. Away from the console, the line under the card's lines says that a new size reaches each VT at its next login.
+Then
+at big's card
+check field "Used by" shows "no display group"
+check screen shows "Make it the console's look"
+check screen shows "The next login on each VT takes a new size."
+check screen lacks "Save gives the consoles a new size at once."
+check the screen matches its baseline
+look-for big's card at 80×25 away from the console: Used by reads no display group, with [Enter] Make it the console's look beside it, and the line under the card's lines says that the next login on each VT takes a new size.
+
+When
+3. Choose Used by.
+note The console's display group now uses big in the draft. Save installs it.
+Then
+at the look is the console's
+check field "Used by" shows "console"
+check draft head console look big
+check screen shows "The look of display group console changed to big."
+check changes wait to be saved
+
+When
+4. Press Ctrl-S to save.
+Then
+at Save's review
+check screen shows "Display group console uses big."
+
+When
+5. Press Ctrl-S to save.
+note Away from the console, Save installs with no trial. The next login on each VT takes the change.
+Then
+at the save
+check installed head console look big
+check no change waits to be saved
+check console draws vtium-builtin
+
+When
+6. Press q to quit.
+7. Log out of the console and log in again.
+Then
+at the next login
+check console draws mono

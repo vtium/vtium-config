@@ -26,7 +26,24 @@ When
 2. Choose console.
 3. Set Look to big.
 4. Press Ctrl-S to save.
-5. Press Ctrl-S to save.
+note Save's review says what this Save does, each sentence whole at 80 columns: it installs with no trial, and the next login on each VT takes the change.
+Then
+at Save's review
+check screen shows "Save installs with no trial. The running sessions stay as they are."
+check screen shows "The next login on each VT takes the change."
+check screen lacks "…"
+
+When
+5. Press F1.
+note F1 says what this Save does, too: no trial, and the next login takes the change.
+Then
+at Save's keys
+check screen shows "installs with no trial"
+check screen lacks "live trial"
+
+When
+6. Press Esc.
+7. Press Ctrl-S to save.
 note Save installs with no trial, since no key of the person's reaches vtium's banner. The running sessions keep their configuration, and vtium hears that the next login takes the change.
 Then
 at the save
@@ -38,8 +55,8 @@ check the screen matches its baseline
 look-for The screen after the save, with the message row's line that the next login on each VT takes the change.
 
 When
-6. Press q to quit.
-7. Log out of the console and log in again.
+8. Press q to quit.
+9. Log out of the console and log in again.
 note The session ends, and vtium reads the installed configuration before the next login starts.
 Then
 at the next login
