@@ -740,12 +740,12 @@ impl Tab<Shared, Action, Command> for Looks {
             Item::FontSet(name) => (Some(name), size(None), None),
             _ => return None,
         };
-        let in_document = only_in_document(shared, font.as_deref());
+        let (font, in_document) = sample_font(shared, font);
         let shows = if self.picture {
             Shows::Font { detail: false }
         } else {
             Shows::Size {
-                points,
+                points: sample_points(shared, points),
                 colors: drawn::colors(shared, look.as_ref()),
                 effect: drawn::effect(shared, look.as_ref()),
             }
@@ -759,24 +759,34 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 }
 
-/// The font set `font`, where only the document adds it, so the console
-/// cannot draw it before Save.
-fn only_in_document(shared: &Shared, font: Option<&str>) -> Option<String> {
-    let document = shared.document();
-    font.filter(|f| {
-        document.content().font_sets.kept.contains_key(*f)
-            && !document.installed().frits.contains_key(*f)
-    })
-    .map(str::to_owned)
+/// A draft font set has no installed name the helper can read yet.
+/// Keep the name for the caption when the console can only show text.
+fn sample_font(shared: &Shared, font: Option<String>) -> (Option<String>, Option<String>) {
+    if let Some(name) = font.as_deref()
+        && shared
+            .document()
+            .content()
+            .font_sets
+            .kept
+            .contains_key(name)
+    {
+        let file = sizes::draft_file(shared, name);
+        return (file, font);
+    }
+    (font, None)
 }
 
-/// What a look's open card previews: the look at the size highlighted in
-/// the size list while it is open, else at the look's own size, in a
-/// place at the card's line under its lines that holds no picture, so
-/// the line beside the preview names the cell and the grid that size
-/// gives on the display. While the font picker is open, the highlighted
-/// font at the look's size, in the box beside the picker's list. The
-/// screen of what the look still misses previews nothing.
+/// Automatic stays in the document. Only the picture needs a point size.
+fn sample_points(shared: &Shared, points: u32) -> u32 {
+    if points == 0 && shared.console.graphics {
+        vtium_config_core::preview::POINTS
+    } else {
+        points
+    }
+}
+
+/// The open card previews the look, or the highlighted font in the
+/// picker. A size list asks for the cell and grid beside its highlight.
 ///
 /// References:
 /// - ADR-1201 D4, "Sizes, live on a vtium console": the preview follows the highlight in a look card's size list.
@@ -801,11 +811,11 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
         .or_else(|| vtium_settings::setting(text, "font-size"))
         .and_then(|s| s.parse::<u32>().ok())
         .unwrap_or(0);
-    // Automatic leaves the console in charge of sizing. The picker still
-    // needs a concrete size to draw a sample of each file.
-    let points = match c.open {
-        CardOpen::Picker(_) if points == 0 => vtium_config_core::preview::POINTS,
-        _ => points,
+    let place = view::card_place(c, area, shared.console.graphics);
+    let points = if place.area() == (0, 0) {
+        points
+    } else {
+        sample_points(shared, points)
     };
     let (font, in_document) = match &c.open {
         CardOpen::Picker(p) => (
@@ -813,11 +823,7 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
                 .map(|f| f.to_string_lossy().into_owned()),
             None,
         ),
-        _ => {
-            let font = card::font_set(shared, &look);
-            let only = only_in_document(shared, font.as_deref());
-            (font, only)
-        }
+        _ => sample_font(shared, card::font_set(shared, &look)),
     };
     Some(Previewed {
         in_document,
@@ -827,7 +833,7 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
             colors: drawn::colors(shared, Some(&look)),
             effect: drawn::effect(shared, Some(&look)),
         },
-        place: Some(view::card_place(c, area)),
+        place: Some(place),
     })
 }
 
