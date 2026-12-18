@@ -888,7 +888,8 @@ pub fn draw(
 /// chain names the vtlook the look draws, as the Effects tab found it.
 /// The font set is the section's `font-name`, else the first font of a
 /// built-in look that names its fonts, else vtium.conf's top-level
-/// `font-name`. The chain's names stand one space from each arrow, so it
+/// `font-name`, else the first font of the default look, which vtium
+/// draws where nothing names a font. The chain's names stand one space from each arrow, so it
 /// reads as one line and never as a label and its value.
 ///
 /// References:
@@ -923,7 +924,12 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
                 .find(|(k, _)| k == "font-name")
                 .map(|(_, v)| v.clone())
         })
-        .unwrap_or_else(|| words::FONT_SET_FROM_CONF.to_owned());
+        // nothing names a font: the default look draws its own first font
+        .or_else(|| {
+            let first = BuiltinLook::Default.chain(false).first()?;
+            Some(first.font.name().to_owned())
+        })
+        .unwrap_or_default();
     let look = match &path.look {
         None => words::DEFAULT_LOOK.to_owned(),
         Some(l) if parts::has_look(flow, l) => l.clone(),
