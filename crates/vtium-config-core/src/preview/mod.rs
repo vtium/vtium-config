@@ -497,6 +497,41 @@ pub fn text_preview(console: &Console) -> bool {
     console.live == Live::On
 }
 
+/// The density for a look on a display group, including a look the
+/// person is still choosing. A group keeps its own density across looks.
+///
+/// References:
+/// - ADR-1403 D5: a display group's settings override its look's.
+/// - ADR-1200 D17: the configured density overrides the measured one.
+pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
+    let text = shared.document().text();
+    let key = &vtium_settings::keys::DISPLAY_DPI;
+    let config = vtium_settings::sections(text.as_bytes()).map(|r| r.parsed.config);
+    let density = |settings: &[vtium_settings::Setting]| {
+        settings
+            .iter()
+            .rev()
+            .find(|s| s.key.name == key.name)?
+            .value
+            .parse()
+            .ok()
+    };
+    if let Some(c) = &config {
+        let group = head.and_then(|h| c.head(h));
+        let selected = c.looks.iter().find(|l| l.name == look);
+        if let Some(value) = group
+            .and_then(|h| density(&h.settings))
+            .or_else(|| selected.and_then(|l| density(&l.settings)))
+        {
+            return value;
+        }
+    }
+    vtium_settings::setting(text, key.name)
+        .filter(|v| vtium_settings::table_value(key, v).is_ok())
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(shared.machine.dpi)
+}
+
 /// The open document's `font-size`, else [`POINTS`] for an automatic size
 /// or none.
 pub fn document_points(shared: &Shared) -> u32 {
