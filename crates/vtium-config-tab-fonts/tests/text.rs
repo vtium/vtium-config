@@ -310,3 +310,25 @@ fn fixture_with_system_fonts(folder: &std::path::Path) -> Shared {
     shared.read_fonts(reads);
     shared
 }
+
+#[test]
+fn reserved_fonts_stay_visible_and_can_still_be_deactivated() {
+    let mut shared = vtium_config_core::fixture::fresh::shared();
+    shared
+        .documents
+        .set_font_hidden("Cullet Mono", true)
+        .unwrap();
+    let mut tab = Fonts::new(true);
+    highlight(&mut tab, &shared, "Cullet Mono");
+    assert!(act(&mut tab, &shared, "h.view.fonts").is_empty());
+    assert!(tab.bar(&shared).iter().all(|row| row.id != "h.view.fonts"));
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
+    assert!(
+        rows.contains("Reserved font") && rows.contains("vtium-config.conf"),
+        "{rows}"
+    );
+    assert!(tab.bar_labels(&shared).iter().any(|(id, label)| {
+        *id == "space.view.fonts" && label == vtium_config_tab_fonts::words::DEACTIVATE
+    }));
+    assert!(!act(&mut tab, &shared, "space.view.fonts").is_empty());
+}

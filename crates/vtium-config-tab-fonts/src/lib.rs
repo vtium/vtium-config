@@ -520,7 +520,7 @@ impl Fonts {
         contract::buttons(self.node())
             .into_iter()
             .filter(|r| r.id != ROW_ACTIVATE || missing > 0)
-            .filter(|r| r.id != ROW_HIDE || family.is_some())
+            .filter(|r| r.id != ROW_HIDE || family.is_some_and(|row| !row.reserved(shared)))
             .filter(|r| r.id != ROW_SPACE || space)
             .filter(|r| r.id != add::ROW || adds)
             .filter(|r| r.id != ROW_INSTALL || own)

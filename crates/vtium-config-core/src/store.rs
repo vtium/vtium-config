@@ -129,12 +129,22 @@ pub fn hostname() -> String {
 }
 
 /// The current draft, how many installed files the history keeps and the
-/// families the person hid on the Fonts tab.
+/// user's choices of which families to show.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub draft: Option<String>,
     pub history: usize,
-    pub hidden_fonts: BTreeSet<String>,
+    pub fonts: FontVisibility,
+}
+
+/// The user's choices across all drafts. A reservation takes precedence
+/// without erasing the user's earlier choice to hide a family.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FontVisibility {
+    pub hidden: BTreeSet<String>,
+    /// With no always-show-font key, reserve the shipped families.
+    /// A single empty value reserves none.
+    pub always_show: Option<BTreeSet<String>>,
 }
 
 /// A file of the installed history.
@@ -604,7 +614,7 @@ impl Store {
         let mut settings = Settings {
             draft: None,
             history: HISTORY_DEFAULT,
-            hidden_fonts: BTreeSet::new(),
+            fonts: FontVisibility::default(),
         };
         for line in text.lines() {
             let Some((key, value)) = line.split_once('=') else {
@@ -614,7 +624,13 @@ impl Store {
             match key.trim() {
                 "draft" if valid_name(value) => settings.draft = Some(value.to_owned()),
                 "hidden-font" if !value.is_empty() => {
-                    settings.hidden_fonts.insert(value.to_owned());
+                    settings.fonts.hidden.insert(value.to_owned());
+                }
+                "always-show-font" => {
+                    let families = settings.fonts.always_show.get_or_insert_default();
+                    if !value.is_empty() {
+                        families.insert(value.to_owned());
+                    }
                 }
                 "history" => {
                     if let Ok(n) = value.parse::<usize>() {
@@ -651,7 +667,8 @@ impl Store {
         matches: impl Fn(&str, &str) -> bool,
         replacement: Option<String>,
     ) -> Result<(), Fail> {
-        let text = read(&self.settings_path())?.unwrap_or_default();
+        let text = read(&self.settings_path())?
+            .unwrap_or_else(|| "always-show-font = @shipped\n".to_owned()); // not on screen: a vtium-config.conf line
         let mut lines: Vec<&str> = text
             .lines()
             .filter(|l| {

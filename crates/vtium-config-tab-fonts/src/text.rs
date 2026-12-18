@@ -40,7 +40,11 @@ pub struct TextRow {
 impl TextRow {
     /// Hiding a family changes the list only. Its files keep their states.
     pub(super) fn hidden(&self, shared: &Shared) -> bool {
-        shared.documents.hidden_fonts().contains(&self.family.name)
+        shared.font_hidden(&self.family.name)
+    }
+
+    pub(super) fn reserved(&self, shared: &Shared) -> bool {
+        shared.font_reserved(&self.family.name)
     }
 
     /// The short label and explanation share the same pending copy.

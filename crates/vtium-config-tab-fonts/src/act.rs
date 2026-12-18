@@ -274,6 +274,9 @@ fn visibility(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     let Some(row) = tab.selected_text(&known) else {
         return Vec::new();
     };
+    if row.reserved(shared) {
+        return Vec::new();
+    }
     let hidden = !row.hidden(shared);
     if hidden {
         tab.hidden_open = false;

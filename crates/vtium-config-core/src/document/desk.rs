@@ -9,7 +9,7 @@
 //! - ADR-1403 D8, "vtium-config's store: drafts and the library": the files a draft keeps.
 //! - ADR-1208 D5: a macro plays on a scratch copy unless a live run is asked for and allowed.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use super::{Base, Content, Document, History, Installed};
@@ -63,9 +63,9 @@ pub trait Desk: std::fmt::Debug {
         Ok(())
     }
 
-    /// The font families the user hid in previous runs.
-    fn hidden_fonts(&self) -> BTreeSet<String> {
-        BTreeSet::new()
+    /// Which font families to show across drafts.
+    fn font_visibility(&self) -> crate::store::FontVisibility {
+        Default::default()
     }
 
     /// Saves the preference for the next run. A desk in memory keeps
@@ -390,11 +390,8 @@ fn check_family(name: &str) -> Result<(), String> {
 }
 
 impl Desk for OnDisk {
-    fn hidden_fonts(&self) -> BTreeSet<String> {
-        self.store
-            .settings()
-            .map(|s| s.hidden_fonts)
-            .unwrap_or_default()
+    fn font_visibility(&self) -> crate::store::FontVisibility {
+        self.store.settings().map(|s| s.fonts).unwrap_or_default()
     }
 
     fn set_font_hidden(&mut self, name: &str, hidden: bool) -> Result<(), String> {
@@ -634,9 +631,22 @@ mod tests {
         };
         store.write_draft("work", INSTALLED).unwrap();
         let settings = store.config.join(crate::store::SETTINGS);
-        let kept = "# Preferences\nhistory = 6\nother = yes\nhidden-font = Old\n";
+        store.set_current(Some("work")).unwrap();
+        assert!(
+            std::fs::read_to_string(&settings)
+                .unwrap()
+                .contains("always-show-font = @shipped")
+        );
+        std::fs::write(&settings, "hidden-font = Old\n").unwrap();
+        assert!(open().font_visibility.always_show.is_none());
+        std::fs::write(&settings, "always-show-font =\n").unwrap();
+        assert_eq!(open().font_visibility.always_show, Some(Default::default()));
+        let kept = "# Preferences\nhistory = 6\nother = yes\nhidden-font = Old\nalways-show-font = Old\nalways-show-font = Other\n";
         std::fs::write(&settings, kept).unwrap();
-        let mut docs = open();
+        let shared = crate::ui::Shared::new(open(), Default::default());
+        assert!(!shared.font_hidden("Old"));
+        assert!(shared.font_reserved("Other"));
+        let mut docs = shared.documents;
         assert!(docs.hidden_fonts().contains("Old"));
         let stamp = docs.stamp();
         docs.set_font_hidden("Mono = Wide", true).unwrap();
