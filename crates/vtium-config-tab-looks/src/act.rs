@@ -16,6 +16,7 @@
 
 use ratatui_core::layout::Position;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
+use vtium_config_core::fontpick::{self, own::Picked};
 use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{
     Action, Carries, Change as UiChange, Command, Message, Request, Shared,
@@ -579,21 +580,29 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
             Vec::new()
         }
         crate::picker::Outcome::Picked(family) => {
-            let files = std::rc::Rc::clone(&picker.installed);
-            c.open = CardOpen::Nothing;
-            let copy = card::copy_of(shared, look);
-            let made = crate::picker::with_pick(shared, &files.files, |p| {
-                p.pick(&look.name, &family, None)
+            // Leave the picker open under the question. No returns to
+            // the same list, and Yes repeats Enter with the family's name.
+            let confirmed = matches!(&action.carries, Carries::Named(name) if name == &family.name);
+            let folder = fontpick::shared::system_fonts(shared);
+            let picked = crate::picker::with_pick(shared, &picker.installed.files, |p| {
+                fontpick::own::pick(p, &look.name, &family, folder.as_deref(), confirmed)
             });
-            match made {
-                Ok(made) => {
-                    if let Some(copy) = copy {
-                        c.copied_from = Some(look.name.clone());
-                        c.name = copy;
+            match picked {
+                Picked::Ask(question) => vec![Command::Request(Request::Ask {
+                    question,
+                    then: Action::named(action.row, family.name),
+                })],
+                Picked::Made(made) => {
+                    c.open = CardOpen::Nothing;
+                    match made {
+                        Ok(made) => {
+                            let out = crate::forms::made(made);
+                            follow_copy(c, shared, look, &out);
+                            out
+                        }
+                        Err(why) => say(why),
                     }
-                    crate::forms::made(made)
                 }
-                Err(why) => say(why),
             }
         }
     }

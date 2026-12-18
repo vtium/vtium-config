@@ -31,7 +31,7 @@ use std::rc::Rc;
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::fontpick::{self, Family, NamedFile, Resolved};
-use vtium_config_core::fontuse::{Copies, table::with_machine};
+use vtium_config_core::fontuse::table::with_machine;
 use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::FontReads;
 use vtium_config_widgets::canvas;
@@ -203,15 +203,20 @@ pub fn with_pick<R>(
         }
     };
     let console = vtium_config_core::using::console_head(shared);
-    with_machine(reads, &shared.found.fonts, &Copies::default(), |machine| {
-        f(&fontpick::Picker {
-            document: shared.document(),
-            frits: vtium_config_core::fontset::frits_dir(shared),
-            machine,
-            files,
-            console: console.as_deref(),
-        })
-    })
+    with_machine(
+        reads,
+        &shared.found.fonts,
+        shared.fonts.copies(),
+        |machine| {
+            f(&fontpick::Picker {
+                document: shared.document(),
+                frits: vtium_config_core::fontset::frits_dir(shared),
+                machine,
+                files,
+                console: console.as_deref(),
+            })
+        },
+    )
 }
 
 impl Picker {
