@@ -311,7 +311,7 @@ impl<'a> Sets<'a> {
                     .map_or(SetRole::Fallback, |(_, r)| *r)
             },
         );
-        let new = roles::edited(old, &parts, &places, fonts);
+        let new = roles::edited(old, &parts, &places, fonts, face_of);
         if new == old {
             return Ok(None);
         }
