@@ -63,6 +63,8 @@ pub struct Review {
     told: vtium_config_core::document::told::Told,
     /// The font sets the save changes, each with its line.
     font_sets: Vec<String>,
+    /// Each personal font that Save copies for everyone.
+    copies: Vec<String>,
     /// The color schemes the save changes, each with its line.
     schemes: Vec<String>,
     /// The resources the save activates or deactivates, each kind with its
@@ -130,6 +132,13 @@ impl Review {
                 })
                 .collect()
         };
+        let copies = review
+            .installs
+            .iter()
+            .map(|(source, target)| {
+                crate::live::words::font_copy(source, target, target.symlink_metadata().is_ok())
+            })
+            .collect();
         let font_sets = files(&review.font_sets);
         let schemes = files(&review.schemes);
         let active: Vec<(Kind, Vec<String>)> = review
@@ -164,6 +173,7 @@ impl Review {
             count: document.count(),
             told: document.told(),
             font_sets,
+            copies,
             schemes,
             active,
             problems,
@@ -261,6 +271,11 @@ impl Review {
             out.push((format!(" {}", words::CHANGES_HEADING), Role::Heading));
             out.extend(told.into_iter().map(|l| (format!("   {l}"), Role::Row)));
         }
+        out.extend(
+            self.copies
+                .iter()
+                .map(|line| (format!("   {line}"), Role::Row)),
+        );
         // a font set that lacks a font is said next, so it is read before
         // Save installs the set
         let lacks = self.lacks();

@@ -131,14 +131,15 @@ pub fn lines(
     } else {
         users.join(", ")
     };
+    let state = if row.pending_copy(shared) {
+        words::AFTER_ACTIVATION
+    } else {
+        words::state_sentence(row.state)
+    };
     let value = width.saturating_sub(words::CARD_LABEL + 2).max(8);
     for (label, text, role) in [
         (words::CARD_STYLES, styles, Role::Row),
-        (
-            words::CARD_STATE,
-            words::state_sentence(row.state).to_owned(),
-            state_role(row.state),
-        ),
+        (words::CARD_STATE, state.to_owned(), state_role(row.state)),
         (words::CARD_USED_BY, used, Role::Row),
     ] {
         for (i, part) in canvas::wrap(&text, value, usize::MAX)

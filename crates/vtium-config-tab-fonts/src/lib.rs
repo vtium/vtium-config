@@ -38,14 +38,11 @@
 //!
 //! Space activates or deactivates a family, every file of it that passes
 //! the trust rule, or a single style, as one change, and asks first when
-//! a look uses a font it would deactivate. On a family or a style of your
-//! own, Space starts the install of its files as system fonts, whose
-//! question offers to activate them too
-//! ([`vtium_config_core::fontpick::own`]). On bitmap, outline or a class
-//! it does nothing, and the action bar does not offer it there. While
-//! the configuration uses fonts that are installed and trusted but not
-//! active, the list's first item and the action bar's `[A] Activate
-//! needed fonts (3)` activate them all as one change, leaving the fonts turned
+//! a look uses a font it would deactivate. For a personal font Space
+//! queues the system copy that Save makes. Space leaves a whole class
+//! or file type alone. When the configuration uses fonts that are
+//! installed and trusted but inactive, Activate needed fonts activates
+//! them all as one change and leaves the fonts turned
 //! off on purpose off. Enter opens a font's full detail, where Enter on a
 //! font of your own starts its install as a system font too. A font
 //! reaches the console only through a look that the Looks tab uses, so
@@ -774,7 +771,6 @@ impl Tab<Shared, Action, Command> for Fonts {
             act::Space::Changes(files) if files.deactivate => {
                 labels.push((ROW_SPACE, words::DEACTIVATE.to_owned()));
             }
-            act::Space::Install { .. } => labels.push((ROW_SPACE, words::INSTALL.to_owned())),
             act::Space::Why(_) => labels.push((ROW_SPACE, words::WHY.to_owned())),
             _ => {}
         }

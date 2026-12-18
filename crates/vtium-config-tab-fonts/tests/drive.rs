@@ -243,37 +243,36 @@ fn two_of_mine() -> Shared {
     shared
 }
 
-/// The paths the commands hand the desk to install as system fonts.
-fn installs(commands: &[Command]) -> Option<Vec<PathBuf>> {
-    commands.iter().find_map(|c| match c {
-        Command::Effect(Effect::Desk(Op::SystemFont { paths, .. })) => Some(paths.clone()),
-        _ => None,
-    })
-}
-
 #[test]
-fn space_installs_a_style_of_your_own_or_every_file_of_a_family_and_never_a_class() {
-    let shared = two_of_mine();
+fn space_activates_a_style_of_your_own_or_every_file_of_a_family_and_never_a_class() {
+    let mut shared = two_of_mine();
+    let mut reads = shared.fonts.reads().unwrap().clone();
+    reads.system_fonts = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")));
+    shared.fonts.read(reads);
+    shared.refresh_fonts();
     let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "Mine-Regular.ttf");
     let made = act(&mut tab, &shared, "space.view.fonts");
-    assert!(edits(&made).is_empty(), "{made:?}");
-    assert_eq!(installs(&made), Some(vec![PathBuf::from(OWN)]));
-    assert!(
-        tab.bar_labels(&shared)
-            .contains(&("space.view.fonts", words::INSTALL.to_owned())),
-        "the bar says [Space] Install"
-    );
-    // Left goes to the family, whose Space installs both of its files
+    assert_eq!(edits(&made).len(), 1, "{made:?}");
+    apply(&mut shared, made);
+    assert_eq!(state_of(&tab, &shared, OWN), Some(State::Active));
+    assert_ne!(state_of(&tab, &shared, OWN_BOLD), Some(State::Active));
+    shared.undo();
+    // Left goes to the family, whose Space activates both of its files
     act(&mut tab, &shared, "left.view.fonts");
     let made = act(&mut tab, &shared, "space.view.fonts");
-    let mut paths = installs(&made).expect("the family's install");
-    paths.sort();
-    assert_eq!(paths, [PathBuf::from(OWN_BOLD), PathBuf::from(OWN)]);
+    assert_eq!(edits(&made).len(), 1, "{made:?}");
+    apply(&mut shared, made);
+    assert_eq!(shared.document().content().active.installs().count(), 2);
+    for path in [OWN, OWN_BOLD] {
+        assert_eq!(state_of(&tab, &shared, path), Some(State::Active));
+    }
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    apply(&mut shared, made);
+    assert_eq!(shared.document().content().active.installs().count(), 0);
     // Left again goes to the class, where Space installs nothing
     act(&mut tab, &shared, "left.view.fonts");
     let made = act(&mut tab, &shared, "space.view.fonts");
-    assert_eq!(installs(&made), None, "{made:?}");
     assert!(edits(&made).is_empty(), "{made:?}");
     assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_GROUP));
 }
@@ -311,6 +310,14 @@ fn a_font_of_your_own_the_document_installs_shows_as_its_copy_will() {
             path: PathBuf::from(OWN_TARGET),
             change: Some(Batch::Activate),
         }]
+    );
+    apply(&mut shared, made);
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    apply(&mut shared, made);
+    assert_eq!(
+        state_of(&tab, &shared, OWN),
+        Some(State::NotActive),
+        "an explicit Install only survives the toggle"
     );
 }
 

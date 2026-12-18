@@ -151,14 +151,26 @@ pub fn system_font_question(name: &str, n: usize) -> String {
 
 /// A line of the sheet: what the install copies where.
 pub fn system_font_copy(ready: &super::machine::Ready) -> String {
-    let source = ready.source.display().to_string();
+    font_copy(
+        &ready.source,
+        &ready.target,
+        ready.placement == vtium_config_core::apply::Placement::Replaces,
+    )
+}
+
+/// The pending copy in the Save review or the explicit install question.
+pub(crate) fn font_copy(
+    source: &std::path::Path,
+    target: &std::path::Path,
+    replaces: bool,
+) -> String {
+    let source = source.display().to_string();
     let source = shown(&source);
-    let target = ready.target.display();
-    match ready.placement {
-        vtium_config_core::apply::Placement::Replaces => {
-            format!("Replace {target} with {source}.")
-        }
-        _ => format!("Copy {source} to {target}."),
+    let target = target.display();
+    if replaces {
+        format!("Replace {target} with {source}.")
+    } else {
+        format!("Copy {source} to {target}.")
     }
 }
 

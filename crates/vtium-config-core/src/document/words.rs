@@ -317,3 +317,9 @@ pub fn system_fonts(n: usize) -> String {
         n => format!("{n} fonts installed for everyone"),
     }
 }
+
+/// Two personal fonts share a file name in the system folder.
+pub fn copy_conflict(target: &std::path::Path) -> String {
+    let target = target.display();
+    format!("Two fonts would use the same file. Choose one for {target}.")
+}

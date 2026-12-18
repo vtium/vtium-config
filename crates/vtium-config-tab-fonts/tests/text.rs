@@ -193,6 +193,61 @@ fn files_shows_the_family_in_the_tree_by_file_type() {
     assert!(rows.contains("Bold  LiberationMono-Bold"), "{rows}");
 }
 
+/// The home copy and the system style become available together.
+/// A second Space cancels the copy and the activation.
+#[test]
+fn space_activates_a_mixed_family_in_one_change() {
+    let folder = system_fonts("mixed");
+    let mut shared = fixture_with_system_fonts(&folder);
+    let own = std::path::Path::new(vtium_config_core::fixture::found::OWN_FONT);
+    let mut files = shared.found.fonts.files().to_vec();
+    let mut bold = files.iter().find(|f| f.path() == own).unwrap().clone();
+    // The tree separates Monospace and Sans serif. Text has one row.
+    let Some(vtium_config_core::discover::Described::Font(desc)) = &mut bold.described else {
+        panic!("Mine lacks a description");
+    };
+    let face = desc.faces.first_mut().expect("a face");
+    face.style = "Bold".to_owned();
+    face.monospaced = !face.monospaced;
+    bold.resource.own = false;
+    bold.resource.trust = Ok(());
+    let path = std::path::Path::new("/usr/share/fonts/Mine-Bold.ttf");
+    bold.resource.path = path.to_owned();
+    files.push(bold);
+    shared.found.fonts = vtium_config_core::found::fonts::Fonts::new(files);
+    shared.refresh_fonts();
+    let mut tab = Fonts::new(true);
+    highlight(&mut tab, &shared, "Mine");
+    let before = shared.document().content().active.clone();
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert_eq!(changes(&made).len(), 1, "{made:?}");
+    apply(&mut shared, made);
+    for file in [own, path] {
+        assert_eq!(
+            shared.font_state(file),
+            Some(&vtium_config_core::fontuse::State::Active)
+        );
+    }
+    let target = folder.join("Mine-Regular.ttf");
+    assert_eq!(
+        shared.document().content().active.install_of(own),
+        Some(target.as_path())
+    );
+    assert!(!target.exists());
+    for key in [None, Some("enter.view.fonts")] {
+        if let Some(key) = key {
+            act(&mut tab, &shared, key);
+        }
+        let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
+        assert!(rows.contains("Save copies"), "{rows}");
+        assert!(!rows.contains("Ready: installed"), "{rows}");
+    }
+    act(&mut tab, &shared, "esc.view.fonts");
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    apply(&mut shared, made);
+    assert_eq!(shared.document().content().active, before);
+}
+
 // Where the system fonts folder holds another file of the font's name,
 // the one question says that the install replaces it.
 #[test]
@@ -206,6 +261,11 @@ fn the_question_names_the_installed_file_it_replaces() {
     let shared = fixture_with_system_fonts(&folder);
     let mut tab = Fonts::new(true);
     highlight(&mut tab, &shared, "Mine");
+    let space = act(&mut tab, &shared, "space.view.fonts");
+    assert!(
+        matches!(space.as_slice(), [Command::Request(Request::Ask { question, .. })] if question.contains("replaces") && question.contains("Mine-Regular.ttf")),
+        "{space:?}"
+    );
     act(&mut tab, &shared, "enter.view.fonts");
     act(&mut tab, &shared, card::ROW_USE);
     let asked = act(&mut tab, &shared, "enter.layer.list");
