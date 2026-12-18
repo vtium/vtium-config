@@ -55,6 +55,10 @@ pub struct Item {
     /// Why the item cannot act here, such as `nothing to undo`, where it
     /// cannot. The item is then greyed out with the reason beside it.
     pub greyed: Option<String>,
+    /// The cells the item's name and reason take in the menu at the least,
+    /// so the menu keeps its width while the item greys out, or names
+    /// another step; 0 where the text alone sets it.
+    pub room: usize,
 }
 
 impl Item {
@@ -95,6 +99,12 @@ impl Item {
         self.greyed = Some(reason.into());
         self
     }
+
+    /// The item taking `cells` cells in the menu at the least.
+    pub fn room(mut self, cells: usize) -> Item {
+        self.room = cells;
+        self
+    }
 }
 
 impl<A> From<&MenuItem<A>> for Item {
@@ -106,6 +116,7 @@ impl<A> From<&MenuItem<A>> for Item {
             submenu: false,
             check: None,
             greyed: item.greyed.clone(),
+            room: 0,
         }
     }
 }

@@ -18,6 +18,7 @@
 //!   so only the File menu's keys act on the document.
 
 use vtium_config_core::ui::Action;
+use vtium_config_widgets::canvas;
 use vtium_config_widgets::menu::Item;
 
 use super::{Choice, Context, Line, Submenu, Then, words};
@@ -32,24 +33,54 @@ pub const PROBLEMS: &str = "alt-p.view";
 /// Show changes with nothing changed since the last save.
 pub const NO_CHANGES: &str = "none";
 
-/// The File menu's lines.
+/// The cells the File menu's longest item takes: the longest of its
+/// items' labels as they grey out with their reasons. Undo and Redo keep
+/// that room, so the menu keeps one width and its column of shortcuts
+/// one place as items enable and grey out, and a step's name that is
+/// longer is cut.
+fn room() -> usize {
+    let greyed = |label: &str, why: &str| canvas::cells(&format!("{label} · {why}"));
+    [
+        greyed("Undo", words::NOTHING_TO_UNDO),
+        greyed("Redo", words::NOTHING_TO_REDO),
+        greyed(words::SHOW_CHANGES, NO_CHANGES),
+        greyed(
+            words::REVERT_TO_SAVED,
+            crate::revert::words::NOTHING_TO_DROP,
+        ),
+    ]
+    .into_iter()
+    .max()
+    .unwrap_or_default()
+}
+
+/// The File menu's lines. Each item keeps its place, greyed out with its
+/// reason where it cannot act, and the menu keeps one width.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide, and nothing moves under their eye as an item enables.
 pub fn lines(cx: &Context<'_>) -> Vec<Line> {
     let history = cx.shared.documents.history();
     let undo = history.to_undo().map(|s| s.name.clone());
     let redo = history.to_redo().map(|s| s.name.clone());
-    let step = |verb: &str, name: &Option<String>| match name {
-        Some(name) => format!("{verb} {name}"),
-        None => verb.to_owned(),
-    };
-    let mut undo_item = Item::new(step("Undo", &undo))
-        .letter('u')
-        .shortcut("Ctrl+Z");
+    let room = room();
+    let mut undo_item = match &undo {
+        Some(name) => Item::new(canvas::fit(&words::undo_step(name), room)),
+        None => Item::new("Undo"),
+    }
+    .letter('u')
+    .shortcut("Ctrl+Z")
+    .room(room);
     if undo.is_none() {
         undo_item = undo_item.greyed(words::NOTHING_TO_UNDO);
     }
-    let mut redo_item = Item::new(step("Redo", &redo))
-        .letter('d')
-        .shortcut("Ctrl+Y");
+    let mut redo_item = match &redo {
+        Some(name) => Item::new(canvas::fit(&words::redo_step(name), room)),
+        None => Item::new("Redo"),
+    }
+    .letter('d')
+    .shortcut("Ctrl+Y")
+    .room(room);
     if redo.is_none() {
         redo_item = redo_item.greyed(words::NOTHING_TO_REDO);
     }

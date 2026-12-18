@@ -749,7 +749,7 @@ fn the_text_the_editor_brings_back_is_one_change_and_ctrl_z_takes_it_back() {
         assert_eq!(app.shared().document().content(), &before);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Undid Edit as text. [Ctrl+Y] redoes it.")
+            Some("Undone: Edit as text. [Ctrl+Y] redoes it.")
         );
     }
 }

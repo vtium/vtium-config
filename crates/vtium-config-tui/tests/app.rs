@@ -467,12 +467,12 @@ fn click_item_layer_menu_chooses_the_item_and_click_outside_closes() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char(' '));
     press(&mut app, alt('f'));
-    let (x, y) = locate(&app, "Undo mark 1");
+    let (x, y) = locate(&app, "Undo: mark 1");
     click(&mut app, x, y);
     assert_eq!(app.node(), "fonts");
     assert_eq!(
         message(&app).as_deref(),
-        Some("Undid mark 1. [Ctrl+Y] redoes it.")
+        Some("Undone: mark 1. [Ctrl+Y] redoes it.")
     );
     press(&mut app, alt('f'));
     click(&mut app, 90, 20);
@@ -556,7 +556,7 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
         assert_eq!(count(&app), start);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Undid mark 1. [Ctrl+Y] redoes it.")
+            Some("Undone: mark 1. [Ctrl+Y] redoes it.")
         );
         press(&mut app, Key::ctrl('z'));
         assert_eq!(
@@ -567,7 +567,7 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
         assert_eq!(count(&app), start + 1);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Redid mark 1. [Ctrl+Z] undoes it.")
+            Some("Redone: mark 1. [Ctrl+Z] undoes it.")
         );
         press(&mut app, Key::ctrl('y'));
         assert_eq!(
@@ -649,11 +649,59 @@ fn the_file_menu_names_the_step_undo_and_redo_take_and_greys_them_with_none() {
     assert!(screen.contains("Redo · nothing to redo"), "{screen}");
     keys(&mut app, &["Esc", "Space", "Alt-F"]);
     let screen = text(&app);
-    assert!(screen.contains("Undo mark 1"), "{screen}");
+    assert!(screen.contains("Undo: mark 1"), "{screen}");
     keys(&mut app, &["u", "Alt-F"]);
     let screen = text(&app);
-    assert!(screen.contains("Redo mark 1"), "{screen}");
+    assert!(screen.contains("Redo: mark 1"), "{screen}");
     assert!(screen.contains("Undo · nothing to undo"), "{screen}");
+}
+
+/// The File menu keeps each item in its place as Undo and Redo enable:
+/// the box keeps its width, and each item its row and its column of
+/// shortcuts, however long the step that Undo or Redo names, so no item
+/// moves under the person's eye. A step too long for the box is cut.
+#[test]
+fn the_file_menu_keeps_each_item_in_its_place_as_undo_and_redo_enable() {
+    use vtium_config_core::document::{Change, Edit};
+    // where each of these items sits in the open menu: its row, and the
+    // columns of the box's two borders on that row
+    let rows = |app: &vtium_config_tui::app::App| -> Vec<(usize, Option<(usize, usize)>)> {
+        let screen = common::rows(&draw(app));
+        ["Undo", "Redo", "Save…", "Show changes", "History", "Quit"]
+            .iter()
+            .map(|item| {
+                let Some(y) = screen.iter().position(|r| r.contains(&format!("│ {item}"))) else {
+                    panic!("no {item}:\n{}", screen.join("\n"));
+                };
+                let row: Vec<char> = screen
+                    .get(y)
+                    .map(|r| r.chars().collect())
+                    .unwrap_or_default();
+                let left = row.iter().position(|&c| c == '│');
+                let right = row.iter().rposition(|&c| c == '│');
+                (y, left.zip(right))
+            })
+            .collect()
+    };
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, alt('f'));
+    let none = rows(&app);
+    // a change whose name is longer than any item of the menu
+    let mut shared = Machine::Map.shared();
+    let noted = format!("{}\n# a note\n", shared.document().text());
+    shared
+        .change(Change::new(
+            "The look default-2 uses Cascadia Code NF at 14 pt. Display group console uses default-2.",
+            Edit::Text(noted),
+        ))
+        .expect("changed");
+    let (mut app, ..) = common::app_on(shared, MAP, true);
+    press(&mut app, alt('f'));
+    let undo = rows(&app);
+    keys(&mut app, &["Esc", "Ctrl-Z", "Alt-F"]);
+    let redo = rows(&app);
+    assert_eq!(none, undo, "Undo with a step:\n{}", text(&app));
+    assert_eq!(none, redo, "Redo with a step:\n{}", text(&app));
 }
 
 #[test]
@@ -1128,7 +1176,7 @@ fn the_file_menu_after_a_change_at_both_sizes_with_both_fixtures() {
             keys(app, &["Space", "Alt-F"]);
         },
         &[
-            "Undo mark 1",
+            "Undo: mark 1",
             "Ctrl+Z",
             "Redo · nothing to redo",
             "Quit",
@@ -1180,7 +1228,7 @@ fn the_message_after_undo_at_both_sizes_with_both_fixtures() {
         &|app| {
             keys(app, &["Space", "Ctrl-Z"]);
         },
-        &["Undid mark 1. [Ctrl+Y] redoes it."],
+        &["Undone: mark 1. [Ctrl+Y] redoes it."],
     );
 }
 
