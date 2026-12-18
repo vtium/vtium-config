@@ -1,6 +1,6 @@
 //! The install of fonts of the person's own as system fonts, in the TUI:
 //! the question the readied fonts open, and its answers. The yes installs
-//! the fonts and activates them as one change of the document, and `[n]`
+//! the fonts and activates them as one change of the document, and `[i]`
 //! installs them and leaves them not active. Either way Save copies the
 //! fonts with the rest of the configuration, through the one privileged
 //! step, and Undo takes the change back before then.

@@ -151,6 +151,9 @@ fn text_family(
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
         _ if row.pending_copy(shared) => words::AFTER_ACTIVATION.to_owned(),
+        _ if row.state == vtium_config_core::fontpick::FontState::Ready => {
+            words::AVAILABLE.to_owned()
+        }
         Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
         Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
         Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),

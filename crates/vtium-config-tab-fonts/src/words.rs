@@ -443,6 +443,9 @@ pub const INSTALL_HINT: &str = "[Space] Activate. Save copies the font for every
 /// A family already active in the draft still needs its system copy.
 pub const AFTER_ACTIVATION: &str = "Available in Looks. Save copies the font for everyone.";
 
+/// Where to choose the text font that the person just activated.
+pub const AVAILABLE: &str = "Available in Looks";
+
 /// The hint under the facts of a font that is not installed: what is
 /// missing, then what to do, with the package that installs the font
 /// where vtium's catalog names it.

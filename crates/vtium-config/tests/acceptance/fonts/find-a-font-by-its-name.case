@@ -48,7 +48,8 @@ check screen lacks "matching wi"
 check screen shows "tall"
 check screen shows "wide ready"
 check field "state" shows "ready"
-check screen shows "[Space] Deactivate this font"
+check screen shows "Available in Looks"
+check screen shows "[Space] Deactivate"
 check screen lacks "px character cells"
 check changes wait to be saved
 check the screen matches its baseline

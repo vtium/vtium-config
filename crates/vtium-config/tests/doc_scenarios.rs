@@ -173,7 +173,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             ),
             after(
                 15,
-                "Expect At fonts",
+                "Expect At settings",
                 Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::activated(3)),
             ),
             after(

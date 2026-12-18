@@ -1765,6 +1765,9 @@ fn the_next_key_takes_in_the_draft_a_command_changed_and_shows_it() {
     const OTHER: &str = "font-size=15\nversion = 1\n";
     let (paths, store, mut app) = changed("reload-draft");
     let name = app.shared().document().name().to_owned();
+    refused(&mut app, &["1: size outside range"]);
+    press(&mut app, Key::alt('p'));
+    assert!(text(&app).contains("size outside range"));
     let before = app.node();
     store.write_draft(&name, OTHER).expect("the command");
     assert!(press(&mut app, plain(Code::Down)).is_empty());
@@ -1774,6 +1777,13 @@ fn the_next_key_takes_in_the_draft_a_command_changed_and_shows_it() {
         app.shared().message.as_ref().map(|m| m.line.clone()),
         Some(vtium_config_tui::app::words::DRAFT_TAKEN.to_owned())
     );
+    assert!(
+        !text(&app).contains("size outside range"),
+        "discard stale Fix targets"
+    );
+    refused(&mut app, &["1: new finding"]);
+    assert!(text(&app).contains("new finding"));
+    press(&mut app, plain(Code::Escape));
     // another run of vtium-config, as a command, keeps its change as an
     // undo step: the next key takes the step up, and Ctrl+Z takes back
     // that run's change
