@@ -242,12 +242,22 @@ pub fn text_families<'a>(
     shared: &'a Shared,
     files: &'a [NamedFile],
 ) -> impl Iterator<Item = (Family, FontState)> + 'a {
+    catalog(shared, files).filter_map(|(family, state, regular)| regular.then_some((family, state)))
+}
+
+/// Each described family, its state, and whether the chosen variant can
+/// serve as Regular. Prefer a variant that can, so Fonts and Looks agree
+/// even when only a different variant is active.
+pub fn catalog<'a>(
+    shared: &'a Shared,
+    files: &'a [NamedFile],
+) -> impl Iterator<Item = (Family, FontState, bool)> + 'a {
     let fonts = &shared.found.fonts;
     families(files).into_iter().filter_map(move |mut family| {
         let name = std::mem::take(&mut family.name);
         let keys = std::mem::take(&mut family.keys);
         let variants = std::mem::take(&mut family.variants);
-        let (mut chosen, state) = std::iter::once(family)
+        let (mut chosen, state, regular) = std::iter::once(family)
             .chain(variants)
             .filter_map(|variant| {
                 // named_files keeps scan order. Use the scan's index instead
@@ -257,19 +267,16 @@ pub fn text_families<'a>(
                     Some((path.as_path(), file.style.as_str()))
                 }));
                 let regular = fonts.file(picked.first()?)?.faces().first()?;
-                if !holds_text(regular) {
-                    return None;
-                }
                 let states = picked
                     .iter()
                     .map(|p| shared.font_state(p).cloned())
                     .collect::<Option<Vec<_>>>()?;
-                Some((variant, state_of(&states)))
+                Some((variant, state_of(&states), holds_text(regular)))
             })
-            .min_by_key(|(_, state)| *state != FontState::Ready)?;
+            .min_by_key(|(_, state, regular)| (!regular, *state != FontState::Ready))?;
         chosen.name = name;
         chosen.keys = keys;
-        Some((chosen, state))
+        Some((chosen, state, regular))
     })
 }
 
