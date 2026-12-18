@@ -6,7 +6,7 @@
 │                                                                                                  │
 │  No problems with saved configuration.                                                           │
 │                                                                                                  │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -68,7 +68,7 @@
 │                                                                              │
 │  No problems with saved configuration.                                       │
 │                                                                              │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.    │
+│  Save runs sudo vtium-config apply and asks for your password if needed.     │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -120,7 +120,7 @@
 │                                                                                                  │
 │  No problems with saved configuration.                                                           │
 │                                                                                                  │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -182,7 +182,7 @@
 │                                                                              │
 │  No problems with saved configuration.                                       │
 │                                                                              │
-│  Save runs sudo vtium-config apply, and sudo asks for your password once.    │
+│  Save runs sudo vtium-config apply and asks for your password if needed.     │
 │                                                                              │
 │                                                                              │
 │                                                                              │

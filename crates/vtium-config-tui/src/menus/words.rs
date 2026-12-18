@@ -43,5 +43,14 @@ pub const MANAGE_CONFIGURATIONS: &str = "Manage configurations…";
 /// Actions › Install as a system font….
 pub const INSTALL_SYSTEM_FONT: &str = "Install as a system font…";
 
+/// Actions menu entry while sudo is available.
+pub const FORGET_SUDO: &str = "Forget sudo authorization";
+
+/// Status on the rule above the action bar.
+pub const SUDO_ACTIVE: &str = " sudo active ";
+
+/// The action failed, so the indicator stays on.
+pub const SUDO_FAILED: &str = "Could not clear this session's sudo authorization.";
+
 /// Actions › Read devices again.
 pub const READ_DEVICES_AGAIN: &str = "Read devices again";

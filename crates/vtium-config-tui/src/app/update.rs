@@ -98,6 +98,8 @@ pub enum Route {
     /// Actions › Read devices again: the loop reads the devices and the
     /// resources again.
     Devices,
+    /// Actions › Forget sudo authorization.
+    ForgetSudo,
     /// `[F5]` on the Fonts tab: the shell reads the font folders again,
     /// and the font helper describes the new and changed font files.
     ReadFonts,
@@ -175,6 +177,7 @@ pub fn route(id: &str) -> Route {
         "u.too-small" => Route::GiveBack,
         super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
         actions::READ_DEVICES => Route::Devices,
+        actions::FORGET_SUDO => Route::ForgetSudo,
         READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
         live::USE_ANYWAY => Route::UseAnyway,
@@ -305,6 +308,10 @@ impl App {
             };
         }
         match event {
+            Event::Sudo(available) => {
+                self.shared.sudo_available = available;
+                Vec::new()
+            }
             Event::Key(key) => {
                 // the message says what the last key did, until the next,
                 // and F1 opens the rest of a message that has more
@@ -336,6 +343,12 @@ impl App {
                 }
                 if self.take_up_draft() {
                     return Vec::new();
+                }
+                if self.nav.menu().is_none()
+                    && let Some(area) = crate::view::sudo_badge(self)
+                    && area.contains(at)
+                {
+                    return vec![Effect::Desk(Op::ForgetSudo)];
                 }
                 let step = self.navigate(|nav, here, shown| {
                     nav.click(
@@ -566,6 +579,7 @@ impl App {
             Route::GiveBack => crate::live::leave::give_back(&mut self.shared),
             Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
+            Route::ForgetSudo => vec![Effect::Desk(Op::ForgetSudo)],
             Route::ReadFonts => self.read_fonts(),
             Route::SystemFont => {
                 let own = self

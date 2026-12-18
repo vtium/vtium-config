@@ -1412,7 +1412,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
     );
     // the draft starts as the shipped example, which the check passes on
     // any machine, since the stand-in for vtium checks without the
@@ -1497,7 +1497,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1565,7 +1565,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&bin).expect("the stand-ins");
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     script::executable(
         &root.join("vtium"),
@@ -1677,7 +1677,7 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho \"$pw\" > \"$0.pw\"\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+        "#!/bin/sh\ncase \"$*\" in\n'-n -N -v') test -e \"$0.pw\" && ! test -e \"$0.forgot\"; exit $? ;;\n'-k') touch \"$0.forgot\"; exit 0 ;;\nesac\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho \"$pw\" > \"$0.pw\"\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1705,8 +1705,15 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
     });
     c.key(b"secret\r");
     let saved = saved_system(&root);
-    c.until("saved", |s| s.screen.contains(&saved));
+    c.until("saved", |s| {
+        s.screen.contains(&saved) && s.screen.contains("sudo active")
+    });
     c.key(b"\r");
+    c.key(b"\x1b[<0;93;29M");
+    c.until("authorization forgotten", |s| {
+        !s.screen.contains("sudo active")
+    });
+    assert!(root.join("sudo.forgot").exists());
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
     assert_eq!(status(child), 130);
@@ -1741,7 +1748,7 @@ fn aside_for_the_password_only_the_trial_s_words_show() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1914,7 +1921,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     // vtium.conf, and installs nothing
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     let draft =
         std::fs::read_to_string(root.join("config/vtium/drafts/pty.conf")).expect("the draft");
@@ -1993,7 +2000,7 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
         // vtium.conf, and installs nothing
         script::executable(
             &root.join("sudo"),
-            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+            "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
         );
         let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
         let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));

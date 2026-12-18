@@ -316,6 +316,17 @@ pub fn tab_area(app: &App) -> Option<Rect> {
     Some(live_sheet(app, viewer).map_or(viewer, |s| s.1))
 }
 
+/// The sudo indicator also works as a button.
+pub(crate) fn sudo_badge(app: &App) -> Option<Rect> {
+    (app.shared().sudo_available && !app.size().too_small())
+        .then(|| badge(layout(app).frame.regions().bottom_rule))
+}
+
+fn badge(rule: Rect) -> Rect {
+    let width = menus::words::SUDO_ACTIVE.len() as u16;
+    Rect::new(rule.right().saturating_sub(width + 1), rule.y, width, 1)
+}
+
 /// Draws the screen for `app` on a screen of `size` into `frame`.
 fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if size.too_small() {
@@ -335,6 +346,14 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     let color = app.color();
     let buf = frame.buffer_mut();
     shown.frame.draw(buf, message.as_ref(), color);
+    if app.shared().sudo_available {
+        let area = badge(regions.bottom_rule);
+        let style = Style {
+            bold: true,
+            ..Role::Warning.style(color)
+        };
+        buf.set_string(area.x, area.y, menus::words::SUDO_ACTIVE, style.cell());
+    }
     if let Some((open, _, area)) = &sheet {
         open.draw(buf, *area, color);
     }

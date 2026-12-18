@@ -71,6 +71,15 @@ pub struct Readied {
 /// What the loop reads and does on the machine for the Actions menu and
 /// for Save.
 pub trait Machine {
+    /// Whether sudo can validate this session without prompting.
+    fn sudo_available(&self) -> bool {
+        false
+    }
+    /// Invalidates this session's sudo timestamp.
+    fn forget_sudo(&mut self) -> bool {
+        false
+    }
+
     /// The devices connected now, or `None` where this machine's devices
     /// cannot be read.
     fn devices(&mut self) -> Option<Present>;
@@ -303,9 +312,37 @@ impl System {
             control,
         }
     }
+
+    /// Only sudo holds the credential. Its validation and reset commands
+    /// use the terminal and policy of the privileged step.
+    fn sudo(&self, options: &[&str]) -> bool {
+        use std::process::{Command, Stdio};
+        if rustix::process::geteuid().is_root() || !self.paths.targets().is_system() {
+            return false;
+        }
+        vtium_config_core::host::program(&self.paths.sudo)
+            .and_then(|program| {
+                Command::new(program)
+                    .args(options)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status()
+            })
+            .is_ok_and(|status| status.success())
+    }
 }
 
 impl Machine for System {
+    fn sudo_available(&self) -> bool {
+        // -N leaves the timestamp alone and -n forbids a prompt.
+        self.sudo(&["-n", "-N", "-v"])
+    }
+
+    fn forget_sudo(&mut self) -> bool {
+        self.sudo(&["-k"])
+    }
+
     fn devices(&mut self) -> Option<Present> {
         Some(vtium_config_core::flowmodel::present(
             &self.roots,

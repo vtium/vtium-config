@@ -488,6 +488,7 @@ impl Sim {
                     did.effects.push("check".into());
                     continue;
                 }
+                Effect::Desk(Op::ForgetSudo) => Event::Sudo(false),
                 Effect::Desk(Op::Versions) => {
                     did.effects.push("history".into());
                     continue;

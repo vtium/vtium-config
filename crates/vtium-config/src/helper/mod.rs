@@ -98,6 +98,14 @@ impl Helper {
 }
 
 impl Machine for Helper {
+    fn sudo_available(&self) -> bool {
+        self.system.sudo_available()
+    }
+
+    fn forget_sudo(&mut self) -> bool {
+        self.system.forget_sudo()
+    }
+
     fn devices(&mut self) -> Option<Present> {
         self.displays = crate::display::displays(&self.sys);
         self.system.devices()

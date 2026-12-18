@@ -149,7 +149,7 @@ A macro plays on a scratch copy of the draft, in a folder under the temporary di
 
 `--macro-debug DIR` writes the screen after each step into DIR, which must not exist yet. `tests/scenarios/macros/` holds the macros that the scenario tests play against the stand-in desk, and `tests/macro_cli.rs` plays macros through the binary.
 
-The same player plays the fixes of `[f] Fix`. vtium-config-core's fixes table keeps one macro for each kind of problem, and the player plays it in the open session, on the open document. The run is not live, makes no scratch copy, and stops before Save, so Undo takes the change back (ADR-1208 D11). `tests/scenarios/` plays every row of the table against the fixtures at both sizes, to its last `Expect`.
+`[f] Fix` calls the same operations as the CLI or opens the editor at the problem. An automatic fix changes the draft in one step. Undo reverses it and Save applies it. The scenarios press the keys and check the result (ADR-1208 D11).
 
 ## The TUI's contract
 
