@@ -163,14 +163,11 @@ fn font_name(spelling: &str) -> &str {
         .unwrap_or(named)
 }
 
-/// How each line in place of a picture begins.
-const NO_PICTURES: &str = "This terminal shows no pictures";
-
 /// The line in place of a picture of a look, where this terminal shows
 /// none: the font helper's summary of the look's font at its size, once it
 /// has come, with the character cell and the grid that size gives.
 pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
-    let start = NO_PICTURES;
+    let start = "This terminal shows no pictures";
     match summary {
         None => line(format!("{start}.")),
         Some(Err(why)) => line(format!("{start}. vtium cannot use this size: {why}")),
@@ -196,7 +193,7 @@ pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
 /// References:
 /// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): enough to decide, details on request.
 pub fn font_no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
-    let start = NO_PICTURES;
+    let start = "This terminal shows no pictures";
     match summary {
         Some(Ok(s)) => {
             let (covered, of) = (s.covered, s.of);
@@ -219,7 +216,7 @@ fn grid(s: &Summary) -> String {
 /// The full text behind a line in place of a picture: the font helper's
 /// whole summary of the font at the size.
 fn described(s: &Summary) -> String {
-    let start = NO_PICTURES;
+    let start = "This terminal shows no pictures";
     let grid = grid(s);
     let script = s.script.as_ref().map(script_after).unwrap_or_default();
     let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
