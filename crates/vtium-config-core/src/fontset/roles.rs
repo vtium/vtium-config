@@ -241,27 +241,7 @@ pub fn edited_blocks(
         Some(b) => b.extend(new),
         None => tail.extend(new),
     };
-    // roles that go in at one line go in vtium's order
-    blocks.sort_by_key(|edit| edit.place.rank());
-    for edit in blocks {
-        let held = holding(places, edit.place);
-        let at = held
-            .get(edit.old.start)
-            .and_then(|b| parts.at.get(*b)?.first().copied())
-            .or_else(|| {
-                held.last()
-                    .and_then(|b| parts.at.get(*b)?.last())
-                    .map(|last| last + 1)
-            })
-            .unwrap_or_else(|| insert_at(parts, places, edit.place, lines.len()));
-        let removed = held.get(edit.old).unwrap_or_default();
-        for line in removed.iter().filter_map(|b| parts.at.get(*b)).flatten() {
-            if let Some(k) = kept.get_mut(*line) {
-                k.clear();
-            }
-        }
-        put_before(at, edit.lines);
-    }
+    // Whole-set settings precede any sources inserted at the same line.
     for (key, value) in choices {
         let in_block = |at: usize| parts.at.iter().any(|b| b.contains(&at));
         let found: Vec<(usize, &str)> = lines
@@ -296,6 +276,27 @@ pub fn edited_blocks(
                 put_before(name.map_or(0, |n| n + 1), vec![line]);
             }
         }
+    }
+    // roles that go in at one line go in vtium's order
+    blocks.sort_by_key(|edit| edit.place.rank());
+    for edit in blocks {
+        let held = holding(places, edit.place);
+        let at = held
+            .get(edit.old.start)
+            .and_then(|b| parts.at.get(*b)?.first().copied())
+            .or_else(|| {
+                held.last()
+                    .and_then(|b| parts.at.get(*b)?.last())
+                    .map(|last| last + 1)
+            })
+            .unwrap_or_else(|| insert_at(parts, places, edit.place, lines.len()));
+        let removed = held.get(edit.old).unwrap_or_default();
+        for line in removed.iter().filter_map(|b| parts.at.get(*b)).flatten() {
+            if let Some(k) = kept.get_mut(*line) {
+                k.clear();
+            }
+        }
+        put_before(at, edit.lines);
     }
     let mut out = String::new();
     for (b, k) in before.iter().zip(&kept) {

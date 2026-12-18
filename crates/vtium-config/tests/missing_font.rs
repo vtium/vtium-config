@@ -146,13 +146,11 @@ fn made_and_given(bench: &mut Bench) {
         bench.screen()
     );
     bench.typing(GONE);
-    // Enter keeps it and moves to the next row; the fallback is four rows
-    // further, and its list opens on what the role holds, Leave empty,
-    // with Other… above it
-    bench.keys("Enter Down Down Down Down Enter Home Enter");
+    // Enter moves to Bold. Pass the three styles, Scripts, Symbols
+    // and Emoji, then choose Other on the Fallback row.
+    bench.keys("Enter Down Down Down Down Down Down Enter Home Enter");
     bench.typing(GONE);
-    // Enter keeps it and moves to the name, and the row after adds the set
-    bench.keys("Enter Down Enter");
+    bench.keys("Enter End Enter");
     assert_eq!(
         bench.app.node(),
         "looks",
@@ -174,9 +172,8 @@ fn made_and_given(bench: &mut Bench) {
         2,
         "{text}"
     );
-    // the look's card, More details opened below Effects, the font set's
-    // list under the line after it, and the new set picked
-    bench.keys("Home Enter Down Down Down Down Down Enter Down Enter Ctrl-F");
+    // Open Font set on the card and find the new set by name.
+    bench.keys("Home Enter Down Enter Ctrl-F");
     bench.typing(SET);
     bench.keys("Enter Esc");
     assert!(

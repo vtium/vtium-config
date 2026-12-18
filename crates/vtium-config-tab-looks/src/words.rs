@@ -91,7 +91,7 @@ pub fn size_and_font(points: u32, font: &str) -> String {
 
 /// The font picker's title, over its search line.
 pub fn picker_title(look: &str) -> String {
-    format!("Choose a font set for {look} by its text font")
+    format!("Choose a font set for {look}")
 }
 
 /// The current look shares its set with other looks.
