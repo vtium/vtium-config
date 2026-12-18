@@ -165,6 +165,12 @@ impl FontStates {
         self.batch().is_some_and(|v| v.batch().holds(path))
     }
 
+    /// Whether the installed batch already holds the file the trial needs.
+    /// A replacement keeps the same path, but Save still has to copy the new font.
+    pub(crate) fn held_for_trial(&self, path: &Path, changes: &crate::batch::Changes) -> bool {
+        self.held(path) && !changes.installs().any(|(_, target)| target == path)
+    }
+
     /// Works the states out again for the open document of `documents`
     /// and the resources `found`, where either or what the loop read
     /// changed since the last time, and returns whether it did. Before

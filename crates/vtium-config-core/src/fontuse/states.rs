@@ -146,7 +146,19 @@ impl Counts {
 /// font is.
 pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
     let found = machine.fonts.file(path);
-    if found.is_none() && std::fs::symlink_metadata(path).is_err() {
+    if found.is_none()
+        && let Err(error) = std::fs::symlink_metadata(path)
+    {
+        // Save checks the destination before copying the font. A file
+        // already there still has to pass the normal trust check below.
+        if error.kind() == std::io::ErrorKind::NotFound
+            && machine
+                .fonts
+                .file(crate::fontset::original(changes, path))
+                .is_some_and(|f| f.resource.own)
+        {
+            return staged(path, changes);
+        }
         return State::Missing;
     }
     let (trust, own) = match found {
@@ -155,10 +167,7 @@ pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
     };
     if own {
         if let Some(target) = changes.install_of(path) {
-            return match changes.get(target) {
-                Some(Change::Activate) => State::Active,
-                _ => State::NotActive,
-            };
+            return staged(target, changes);
         }
         if let Some(copy) = (machine.copy)(path).filter(|c| c != path) {
             return system(&copy, changes, machine);
@@ -177,6 +186,14 @@ pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
         return State::FailsTrust { check, own };
     }
     activation(path, changes, machine)
+}
+
+/// Installing a home font and activating its system copy are separate choices.
+fn staged(target: &Path, changes: &Changes) -> State {
+    match changes.get(target) {
+        Some(Change::Activate) => State::Active,
+        _ => State::NotActive,
+    }
 }
 
 /// The system copy that stands for the font file at `path`, where it is a
