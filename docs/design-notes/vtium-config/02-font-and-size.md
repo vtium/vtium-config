@@ -195,7 +195,7 @@ The question lists what the install copies where, and the install waits for Save
 
 ## Changing My-Look's size
 
-Alt+L opens Looks, where My-Look, the look this console draws, heads the list, and Enter on My-Look opens its card with Name highlighted. Each line of the card holds one choice: Used by, Name, Font, Size, Color scheme and Effects. The `Font` line opens a font picker over the installed families. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. `▸ More details` holds the rest: the font set, the pointer theme, `Smallest cell`, and the fonts by role. `Smallest cell` is the look's `min-cell`, which My-Look leaves at any. The fonts by role name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate` there, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[A] Activate` and `[f] Fix` for the card's problem, and `[u] Use`.
+Alt+L opens Looks, where My-Look, the look this console draws, heads the list, and Enter on My-Look opens its card with Name highlighted. Each line of the card holds one choice: Used by, Name, Font, Size, Color scheme and Effects. The `Font` line opens a font picker over the installed families. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. `▸ More details` holds the rest: the font set, the pointer theme, `Smallest cell`, and the fonts by role. `Smallest cell` is the look's `min-cell`, which My-Look leaves at any. The fonts by role name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate` there, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[A] Activate` and `[f] Fix` for the card's problem, and `[n] Next` for the next look. The card's top line offers `[u] Try it now`, which shows only on a vtium console.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -227,7 +227,7 @@ Alt+L opens Looks, where My-Look, the look this console draws, heads the list, a
  │user@desk:~/notes$                                                                              │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
+ [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
@@ -246,14 +246,14 @@ Down moves through the card to `▸ More details`, and Enter opens it. Down once
    Effects        No filter
    ▾ More details
    Font set       cullet-mono
-                 ┌───────────────────────────┐
-                 │ ○ none, from vtium.conf   │
-                 │ ● cullet-mono             │
-                 │ ○ minspec-16              │
-                 │ ○ proof                   │
-                 │ ○ tiny5                   │
-                 │ ○ vtium-builtin, built in │
-                 └───────────────────────────┘
+                 ┌────────────────────────────┐
+                 │ ○ same as every look: none │
+                 │ ● cullet-mono              │
+                 │ ○ minspec-16               │
+                 │ ○ proof                    │
+                 │ ○ tiny5                    │
+                 │ ○ vtium-builtin, built in  │
+                 └────────────────────────────┘
    Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
 
 
@@ -279,25 +279,25 @@ Up moves back to Size, and Enter opens the sizes that My-Look's fonts can draw. 
    Name           My-Look
    Font           Cullet Mono
    Size           10 pt
-                 ┌──────────────────────────────┐
-                 │ ○ automatic, from vtium.conf │
-                 │ ○ automatic                  │
-                 │ ○ 6 pt                       │
-                 │ ○ 7 pt                       │
-                 │ ○ 8 pt                       │
-                 │ ○ 9 pt                       │
-                 │ ● 10 pt                      │
-                 │ ○ 11 pt                      │
-                 │ ○ 12 pt                      │
-                 │ ○ 13 pt                      │
-                 │ ○ 14 pt                      │
-                 │ ○ 16 pt                      │
-                 │ ○ 18 pt                      │
-                 │ ○ 20 pt                      │
-                 │ ○ 24 pt                      │
-                 │ ○ 28 pt                      │
-                 │ ○ 32 pt                      │
-                 └──────────────────────────────┘
+                 ┌─────────────────────────────────┐
+                 │ ○ same as every look: automatic │
+                 │ ○ automatic                     │
+                 │ ○ 6 pt                          │
+                 │ ○ 7 pt                          │
+                 │ ○ 8 pt                          │
+                 │ ○ 9 pt                          │
+                 │ ● 10 pt                         │
+                 │ ○ 11 pt                         │
+                 │ ○ 12 pt                         │
+                 │ ○ 13 pt                         │
+                 │ ○ 14 pt                         │
+                 │ ○ 16 pt                         │
+                 │ ○ 18 pt                         │
+                 │ ○ 20 pt                         │
+                 │ ○ 24 pt                         │
+                 │ ○ 28 pt                         │
+                 │ ○ 32 pt                         │
+                 └─────────────────────────────────┘
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -320,7 +320,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
    Effects        No filter
    ▾ More details
    Font set       cullet-mono
-   Pointer theme  vtium's own pictures, from vtium.conf
+   Pointer theme  same as every look: vtium's own pictures
    Smallest cell  any
  Save gives the consoles a new size at once.
    Fonts          1 font not active · [A] Activate
@@ -338,7 +338,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
+ [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*
@@ -381,23 +381,23 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
-┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                     │
-│ Open                                   › │
-├──────────────────────────────────────────┤
-│ Undo font-size = 11 in My-Look  Ctrl+Z   │
-│ Redo · nothing to redo          Ctrl+Y   │
-├──────────────────────────────────────────┤
-│ Save…                           Ctrl+S   │
-│ Show changes                             │
-│ Problems                         Alt+P   │
-│ Edit as text…                            │
-├──────────────────────────────────────────┤
-│ Revert to saved…                         │
-│ History                         Ctrl+R › │
-├──────────────────────────────────────────┤
-│ Quit                                 q   │
-└──────────────────────────────────────────┘
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo: The look My-Look…  Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes                      │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved…                  │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
                                   │ │red green yellow magenta cyan white                          │
                                   │ │grey red green yellow magenta cyan white                     │
                                   │ │Bold text and italic text beside plain text.                 │
@@ -444,14 +444,14 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
                                   │ ││ plan.txt │ 1.8 KiB  │                                      │
                                   │ └─────────────────────────────────────────────────────────────┘
                                   │ Pictures need a terminal with kitty graphics.
- Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.
+ Undone: The look My-Look uses Cullet Mono at 11 pt. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look  this console · 1 fon…`.*
 
-The File menu now offers "Redo font-size = 11 in My-Look", and Ctrl+Y puts 11 pt back. The message line says "Redid font-size = 11 in My-Look. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
+The File menu now offers "Redo: The look My-Look uses Cullet Mono at 11 pt.", and Ctrl+Y puts 11 pt back. The message line says "Redone: The look My-Look uses Cullet Mono at 11 pt. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
 
 ## Using the look on the console
 

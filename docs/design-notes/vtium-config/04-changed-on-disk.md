@@ -51,27 +51,27 @@ The review lists the three problems that the top row counts, because it shows wh
 
 Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). Had the file on disk changed again after the review showed it, Save would install nothing and open the review again over what it installs now. Both changes take effect in place, so Save asks nothing about a restart. The vtium on VT 1 reloads the new file and draws 12 pt. Nothing watches the file, so vtium never read root's `osd = full`, and the new file no longer holds it.
 
-The undo history survives the save, so File's first step still names the step that took root's file as the base: `Undo Overwrite`. History keeps each file that a save replaced, listed by when the save replaced it. This save replaced root's file, so History lists that file at 10:20 as the newest snapshot, above the file of 2026-11-12 at 09:40. The file saved at 09:40 is not in it, because root's edit replaced that one outside vtium-config.
+The undo history survives the save, so File's first step still names the step that took root's file as the base: `Undo: Overwrite`. History keeps each file that a save replaced, listed by when the save replaced it. This save replaced root's file, so History lists that file at 10:20 as the newest snapshot, above the file of 2026-11-12 at 09:40. The file saved at 09:40 is not in it, because root's edit replaced that one outside vtium-config.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
-┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │
-│ Open                                       › │
-├──────────────────────────────────────────────┤
-│ Undo Overwrite                      Ctrl+Z   │
-│ Redo · nothing to redo              Ctrl+Y   │
-├──────────────────────────────────────────────┤
-│ Save…                               Ctrl+S   │
-│ Show changes · none                          │
-│ Problems                             Alt+P   │
-│ Edit as text…                                │
-├──────────────────────────────────────────────┤
-│ Revert to saved… · nothing to drop           │┌─────────────────────────────────────────┐
-│ History                             Ctrl+R › ││ The newest snapshot  2026-11-28 10:20   │
-├──────────────────────────────────────────────┤│ 2026-11-28 09:40                        │
-│ Quit                                     q   │└─────────────────────────────────────────┘
-└──────────────────────────────────────────────┘
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo: Overwrite          Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes · none               │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved… · none           │┌─────────────────────────────────────────┐
+│ History                  Ctrl+R › ││ The newest snapshot  2026-11-28 10:20   │
+├───────────────────────────────────┤│ 2026-11-28 09:40                        │
+│ Quit                          q   │└─────────────────────────────────────────┘
+└───────────────────────────────────┘
                                   │ │red green yellow magenta cyan white                          │
                                   │ │grey red green yellow magenta cyan white                     │
                                   │ │Bold text and italic text beside plain text.                 │

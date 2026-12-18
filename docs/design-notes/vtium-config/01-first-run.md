@@ -103,13 +103,13 @@ Alt+N opens Fonts. It opens on the fonts for text: one row for each family that 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾                     4 fonts · 2 ready │ 5 fonts found
+ Show: Fonts for text ▾                     4 fonts · 2 ready │ [Enter] lists the filters
  ○ not all active · Activate needed fonts (1)                 │
- Cullet Mono                      ready                       │ A filter other than File types
- DejaVu Sans Mono                 ready                       │ leaves out each font the font
- Terminus                         not active                  │ helper has not described.
+ Cullet Mono                      ready                       │
+ DejaVu Sans Mono                 ready                       │
+ Terminus                         not active                  │
  Mine                             in your home folder         │
-                                                              │ [Enter] lists the filters
+                                                              │
                                                               │
                                                               │
                                                               │
@@ -256,23 +256,23 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
-┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │
-│ Open                                       › │
-├──────────────────────────────────────────────┤
-│ Undo · nothing to undo              Ctrl+Z   │
-│ Redo · nothing to redo              Ctrl+Y   │
-├──────────────────────────────────────────────┤
-│ Save…                               Ctrl+S   │
-│ Show changes · none                          │
-│ Problems                             Alt+P   │
-│ Edit as text…                                │
-├──────────────────────────────────────────────┤
-│ Revert to saved… · nothing to drop           │
-│ History                             Ctrl+R › │
-├──────────────────────────────────────────────┤
-│ Quit                                     q   │
-└──────────────────────────────────────────────┘
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo · nothing to undo   Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes · none               │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved… · none           │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
@@ -297,10 +297,10 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
         │ Read devices again                                    │
         │ Install as a system font… · on a font of your own     │
         └───────────────────────────────────────────────────────┘
- DejaVu Sans Mono                 ready                       │ leaves out each font the font
- Terminus                         not active                  │ helper has not described.
+ DejaVu Sans Mono                 ready                       │
+ Terminus                         not active                  │
  Mine                             in your home folder         │
-                                                              │ [Enter] lists the filters
+                                                              │
                                                               │
                                                               │
                                                               │

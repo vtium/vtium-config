@@ -47,23 +47,23 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
-┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                             │
-│ Open                           › │
-├──────────────────────────────────┤
-│ Undo · nothing to undo  Ctrl+Z   │
-│ Redo · nothing to redo  Ctrl+Y   │
-├──────────────────────────────────┤
-│ Save…                   Ctrl+S   │
-│ Show changes                     │
-│ Problems                 Alt+P   │
-│ Edit as text…                    │
-├──────────────────────────────────┤
-│ Revert to saved…                 │
-│ History                 Ctrl+R › │
-├──────────────────────────────────┤
-│ Quit                         q   │
-└──────────────────────────────────┘
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo · nothing to undo   Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes                      │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved…                  │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
@@ -250,23 +250,23 @@ With nothing changed since the save, Undo, Redo, Show changes and Revert to save
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
-┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │
-│ Open                                       › │
-├──────────────────────────────────────────────┤
-│ Undo · nothing to undo              Ctrl+Z   │
-│ Redo · nothing to redo              Ctrl+Y   │
-├──────────────────────────────────────────────┤
-│ Save…                               Ctrl+S   │
-│ Show changes · none                          │
-│ Problems                             Alt+P   │
-│ Edit as text…                                │
-├──────────────────────────────────────────────┤
-│ Revert to saved… · nothing to drop           │
-│ History                             Ctrl+R › │
-├──────────────────────────────────────────────┤
-│ Quit                                     q   │
-└──────────────────────────────────────────────┘
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo · nothing to undo   Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes · none               │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved… · none           │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝

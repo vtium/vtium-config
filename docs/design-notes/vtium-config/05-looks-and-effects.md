@@ -298,9 +298,9 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
  new-look · [u] Try it now
    Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font           none, from vtium.conf
-   Size           automatic, from vtium.conf
-   Color scheme   legacy, from vtium.conf
+   Font           same as every look: none
+   Size           same as every look: automatic
+   Color scheme   same as every look: legacy
    Effects        No filter
    ▸ More details
  Save gives the consoles a new size at once.
@@ -336,23 +336,23 @@ Enter on Font opens the font picker over the installed families, and the person 
    Used by        no display group  [Enter] Make it the console's look
    Name           Evening
    Font           DejaVu Sans Mono
-   Size           automatic, from vtium.conf
-   Color scheme   legacy, from vtium.conf
-                 ┌───────────────────────────┐
-                 │ ● legacy, from vtium.conf │
-                 │ ○ legacy                  │
-                 │ ○ vga                     │
-                 │ ○ nord                    │
-                 │ ○ solarized               │
-                 │ ○ solarized-black         │
-                 │ ○ solarized-white         │
-                 │ ○ soft-black              │
-                 │ ○ base16-dark             │
-                 │ ○ base16-light            │
-                 │ ○ custom                  │
-                 │ ○ paper                   │
-                 │ ○ dusk                    │
-                 └───────────────────────────┘
+   Size           same as every look: automatic
+   Color scheme   same as every look: legacy
+                 ┌──────────────────────────────┐
+                 │ ● same as every look: legacy │
+                 │ ○ legacy                     │
+                 │ ○ vga                        │
+                 │ ○ nord                       │
+                 │ ○ solarized                  │
+                 │ ○ solarized-black            │
+                 │ ○ solarized-white            │
+                 │ ○ soft-black                 │
+                 │ ○ base16-dark                │
+                 │ ○ base16-light               │
+                 │ ○ custom                     │
+                 │ ○ paper                      │
+                 │ ○ dusk                       │
+                 └──────────────────────────────┘
  ││ plan.txt │ 1.8 KiB  │                                                                         │
  │└──────────┴──────────┘                                                                         │
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
@@ -362,7 +362,7 @@ Enter on Font opens the font picker over the installed families, and the person 
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  legacy, from vtium.conf`, row 13, `○ nord`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  same as every look: legacy`, row 13, `○ nord`.*
 
 The Effects line lists the vtlooks, and the box marks the one that does not read. The person picks sepia, the administrator's vtlook, for the third choice. The Pointer theme line, under More details, lists only the active themes, so Adwaita is not in it, and the person leaves it at vtium's own pictures.
 
@@ -373,7 +373,7 @@ The Effects line lists the vtlooks, and the box marks the one that does not read
    Used by        no display group  [Enter] Make it the console's look
    Name           Evening
    Font           DejaVu Sans Mono
-   Size           automatic, from vtium.conf
+   Size           same as every look: automatic
    Color scheme   nord
    Effects        No filter
                  ┌────────────────────────┐
@@ -409,7 +409,7 @@ Each choice adds a line to the look, so the top row counts 5 not saved. Esc leav
  Looks                            │ Evening
    My-Look  this console · 1 fon… │ Used by        no display group
      12 pt Cullet Mono            │ Font           DejaVu Sans Mono
-   Evening                        │ Size           automatic, from vtium.conf
+   Evening                        │ Size           same as every look: automatic
      automatic size, DejaVu Sans… │ Color scheme   nord
    default               built in │ Effects        sepia
      automatic size, cullet-mono… │
