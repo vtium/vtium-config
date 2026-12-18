@@ -814,6 +814,7 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
 | Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. On Used by, makes this look the console's look in the draft, and Save installs it. |
+| e | Edit set | Edits the roles in this look’s font set. For a shipped or shared set, the look gets its own copy when you keep the changes. |
 | Esc | back | Returns to the list with the look highlighted. Each change goes into the draft as soon as you make it. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Applies the fix for the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
@@ -908,7 +909,7 @@ The look's name, or its smallest character cell, being typed.
 
 ## `looks.font-set`
 
-A font set's detail, read-only: its fonts by role, what it still misses by role, and the looks that use it.
+A font set's detail, with [e] to edit its roles and its fonts by role, what it still misses by role, and the looks that use it.
 
 **Open it:** Enter on a font set.
 
@@ -918,6 +919,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
+| e | Edit roles | Edits this set for the looks that use it. A set that ships with vtium opens as a copy. |
 | f | Fix | Applies the fix for the problem that the font set's detail shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is Activate needed fonts on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
 | Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
@@ -1127,7 +1129,7 @@ A color of the color scheme editor being typed, in the color's place, as # and s
 
 The form for a new font set: a field for each role, from the text font to the fallback, then the font set's name (the views table's new-frit).
 
-**Open it:** N among the font sets.
+**Open it:** N among the font sets or e on the set or its look.
 
 **Leave it:** Esc to looks, or, once the form holds a change, to any.question.confirm, which asks whether to throw the change away, and its y goes to looks; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row adds the font set and goes to looks.
 
@@ -1147,7 +1149,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | End | last | Goes to the last row. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. Other… comes first, to type a font, then the layers of the role and the active fonts that fit it. |
+| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. The list offers active fonts and the layers for that role. A drawing range lets you choose the font set or vtium’s own shapes. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | About font sets | Opens what a font set is and what each role holds. |

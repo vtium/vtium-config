@@ -1,6 +1,6 @@
-//! A look's card: its name, font, size, color scheme and vtlook, one
-//! line each, then the line More details, which opens the rest: the font
-//! set, the pointer theme and the smallest character cell, and below them
+//! A look's card: its name, font set, text font, size, color scheme and vtlook, one
+//! line each, then the line More details, which opens the rest: the
+//! pointer theme and the smallest character cell, and below them
 //! the look's fonts by role, each with its mark. The font is the text
 //! font of the look's font set, by its family's name, and Enter on it
 //! opens the font picker ([`crate::picker`]). Beside the list the card is
@@ -75,12 +75,12 @@ impl Line {
     pub const ALL: [Line; 10] = [
         Line::UsedBy,
         Line::Name,
+        Line::FontSet,
         Line::Font,
         Line::Size,
         Line::Palette,
         Line::Vtlook,
         Line::More,
-        Line::FontSet,
         Line::Pointer,
         Line::MinCell,
     ];
@@ -97,7 +97,7 @@ impl Line {
     }
 
     /// The place of [`Line::More`] among [`Line::ALL`].
-    const MORE_AT: usize = 6;
+    const MORE_AT: usize = 7;
 
     /// The place of [`Line::Name`] among [`Line::ALL`], where a card opens.
     pub const NAME_AT: usize = 1;

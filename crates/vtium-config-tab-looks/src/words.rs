@@ -54,13 +54,12 @@ pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
 /// The label of the card's line that names the look.
 pub const LINE_NAME: &str = "Name";
 
-/// The label of the card's line that picks the look's font set, behind
-/// More details.
+/// The label of the card's line that picks the look's font set.
 pub const LINE_FONT_SET: &str = "Font set";
 
 /// The label of the card's line that names the look's font, and opens
 /// the font picker.
-pub const LINE_FONT: &str = "Font";
+pub const LINE_FONT: &str = "Set by font";
 
 /// The card's line that opens the font set, the pointer theme, the
 /// smallest cell and the fonts by role, and closes them again.
@@ -92,8 +91,15 @@ pub fn size_and_font(points: u32, font: &str) -> String {
 
 /// The font picker's title, over its search line.
 pub fn picker_title(look: &str) -> String {
-    format!("Font of {look}")
+    format!("Choose a font set for {look} by its text font")
 }
+
+/// The current look shares its set with other looks.
+pub const COPY_SHARED: &str =
+    "Other looks use this set. Keeping the changes makes a copy for this look.";
+
+/// A look can use a built-in font with no editable font set.
+pub const CHOOSE_SET: &str = "Choose a font set to edit its roles.";
 
 /// The label of the font picker's search line, before the name typed.
 pub const PICKER_SEARCH: &str = "Name";
@@ -105,8 +111,7 @@ pub const READING_FONTS: &str = "Reading fonts…";
 pub const NO_READY_FONT: &str = "No match. Activate a font in Fonts.";
 
 /// The keys of the font picker, beside its list.
-pub const PICKER_KEYS: &str =
-    "Type a name to search. [Enter] picks the font. To activate more fonts, open Fonts.";
+pub const PICKER_KEYS: &str = "Type a name to search. [Enter] selects a matching set. To change one role, press [Esc] then [e].";
 
 /// The title of the box beside the font picker's list, over the sample
 /// of the highlighted font where this terminal shows pictures.
@@ -187,6 +192,22 @@ pub const FONTS_BY_ROLE: &str = "Fonts by role";
 
 /// The role of a font set's own sources.
 pub const ROLE_TEXT: &str = "Text";
+
+/// A source's job, independent of its file name and layer name.
+pub fn role(place: vtium_config_core::fontset::roles::Place) -> &'static str {
+    use vtium_config_core::fontset::{SetRole,roles::{Place,Style}};
+    match place {
+        Place::Role(SetRole::Text) => ROLE_TEXT,
+        Place::Styled(Style::Bold) => "Bold",
+        Place::Styled(Style::Italic) => "Italic",
+        Place::Styled(Style::BoldItalic) => "Bold italic",
+        Place::Role(SetRole::Scripts) => "Scripts",
+        Place::Role(SetRole::Symbols) => "Symbols",
+        Place::Role(SetRole::Emoji) => "Emoji",
+        Place::Role(SetRole::Fallback) => "Fallback",
+        Place::Extra => "Additional",
+    }
+}
 
 /// The role of a layer's fonts, by the layer's name.
 pub fn layer_role(layer: &str) -> String {

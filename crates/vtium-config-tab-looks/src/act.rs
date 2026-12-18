@@ -50,6 +50,15 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: Action) -> Acted<Command
         Open::Nothing => browse(tab, shared, &action),
         Open::Card(_) => Acted::elsewhere(card_action(tab, shared, &action)),
         Open::Detail { .. } => {
+            if action.is("e.layer.font-set")
+                && let Open::Detail {
+                    item: Item::FontSet(name),
+                    ..
+                } = &tab.open
+            {
+                let name = name.clone();
+                return Acted::elsewhere(crate::forms::set_name::edit(tab, shared, &name));
+            }
             detail(tab, shared, &action);
             Acted::elsewhere(Vec::new())
         }
@@ -355,6 +364,36 @@ fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command
     }
 }
 
+/// The effective set if the draft or the installed catalog holds its file.
+pub(super) fn editable_set(shared: &Shared, look: &str) -> Option<String> {
+    let look = list::look(shared.document().text(), look)?;
+    let name = card::font_set(shared, &look)?;
+    crate::sizes::font_set_text(shared, &name)?;
+    Some(name)
+}
+
+/// Editing through a look leaves the other looks on the original set.
+/// Editing through the set itself changes it for everyone who uses it.
+fn edit_for_look(tab: &mut Looks, shared: &Shared, look: &str) -> Vec<Command> {
+    let Some(name) = editable_set(shared, look) else {
+        return say(words::CHOOSE_SET);
+    };
+    let out = crate::forms::set_name::edit(tab, shared, &name);
+    if let Some(form) = &mut tab.form
+        && form.editing.is_some()
+    {
+        let sets = vtium_config_core::fontset::change::Sets::of(shared);
+        let (top, users) = sets.named_by(&name);
+        if top || users.iter().any(|l| l != look) {
+            form.editing = None;
+            form.frit.name = sets.copy_name(&name);
+            form.opened = form.frit.clone();
+            return say(words::COPY_SHARED);
+        }
+    }
+    out
+}
+
 /// The card's own keys: Up and Down between its rows, Left and Right
 /// step a line, Enter opens a line's list box, types the name or opens
 /// what the look misses, `A` activates its fonts, `u` uses it, and Esc
@@ -369,6 +408,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
     };
     let last = last_row(c, roles);
     match action.row {
+        "e.layer.look" => return edit_for_look(tab, shared, &look.name),
         "up.layer.look" => c.row = c.row.saturating_sub(1),
         "down.layer.look" => c.row = c.row.saturating_add(1).min(last),
         "left.layer.look" | "right.layer.look" => {

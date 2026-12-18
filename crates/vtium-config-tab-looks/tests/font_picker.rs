@@ -29,16 +29,14 @@ fn a_look(i: &Item) -> bool {
     matches!(i, Item::Look(n) if list::builtin(n).is_none())
 }
 
-// The list ends its looks with the closed section's line, and shows no
-// font set until the highlight reaches that line, which opens it. Enter
-// on the line closes it again.
+// The list opens with the sets visible. Enter on the heading closes them.
 #[test]
-fn the_font_sets_wait_in_a_closed_section_that_the_highlight_opens() {
+fn the_font_sets_start_open_and_can_be_closed() {
     for (machine, build) in machines() {
         let shared = build();
         let mut tab = Looks::new(true);
         screen(&tab, &shared, 100, 30, true);
-        assert!(!tab.parts(), "{machine}");
+        assert!(tab.parts(), "{machine}");
         let set = list::items(&shared)
             .into_iter()
             .find_map(|i| match i {
@@ -50,7 +48,7 @@ fn the_font_sets_wait_in_a_closed_section_that_the_highlight_opens() {
         let items = list::items(&shared);
         let at = items.iter().position(|i| *i == Item::Section).unwrap();
         go_to(&mut tab, &shared, |i| Some(i) == items.get(at - 1));
-        assert!(!tab.parts(), "{machine}");
+        assert!(tab.parts(), "{machine}");
         act(&mut tab, &shared, "down.view");
         assert_eq!(tab.highlighted(&shared), Some(Item::Section), "{machine}");
         assert!(tab.parts(), "{machine}: the highlight opens the section");
@@ -68,10 +66,9 @@ fn the_font_sets_wait_in_a_closed_section_that_the_highlight_opens() {
     }
 }
 
-// A look's card shows its font, and More details opens the font set, the
-// pointer theme and the smallest cell under it.
+// The set is visible before More details opens the role list.
 #[test]
-fn more_details_opens_the_font_set_on_a_look_s_card() {
+fn a_look_shows_its_font_set_before_more_details() {
     for (machine, build) in machines() {
         let shared = build();
         let mut tab = Looks::new(true);
@@ -80,9 +77,10 @@ fn more_details_opens_the_font_set_on_a_look_s_card() {
         act(&mut tab, &shared, "enter.view.looks");
         let drawn = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(drawn.contains(words::MORE_DETAILS), "{machine}:\n{drawn}");
-        assert!(!drawn.contains(words::LINE_FONT_SET), "{machine}:\n{drawn}");
+        assert!(drawn.contains(words::LINE_FONT_SET), "{machine}:\n{drawn}");
         common::card_line(&mut tab, &shared, Line::FontSet);
         assert_eq!(tab.card().unwrap().line(), Some(Line::FontSet));
+        common::card_line(&mut tab, &shared, Line::MinCell);
         let drawn = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(drawn.contains(words::LINE_FONT_SET), "{machine}:\n{drawn}");
         assert!(drawn.contains(words::FONTS_BY_ROLE), "{machine}:\n{drawn}");
@@ -103,7 +101,7 @@ fn the_font_line_opens_the_picker_and_enter_gives_the_look_the_font() {
         panic!("a look is highlighted");
     };
     act(&mut tab, &shared, "enter.view.looks");
-    act(&mut tab, &shared, "down.layer.look");
+    common::card_line(&mut tab, &shared, Line::Font);
     act(&mut tab, &shared, "enter.layer.look");
     assert_eq!(tab.node(), "any.search.list");
     assert!(act(&mut tab, &shared, "esc.typing.search.list").is_empty());
