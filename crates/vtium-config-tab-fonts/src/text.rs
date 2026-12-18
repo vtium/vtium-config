@@ -1,27 +1,22 @@
-//! The fonts for text, the list the Fonts tab opens on: one row for each
-//! family that can fill a look's text role, as the font picker lists the
-//! families, with the monospaced families first. Each row stands on the
-//! family's node of the tree, so Space, the facts and the preview act on
-//! the family as they do in the tree by file type, and names the family's
-//! state in the one word the picker gives it.
-//!
-//! The rows are worked out with the rest of what the tab knows, once for
-//! each change of the document or of the fonts found, from the states the
-//! tab already holds for each file, so a key reads no folder.
+//! One row per family in Fonts. Each group refers to the same row, so
+//! activating a family under one writing system updates all its entries.
+//! The file tree supplies the family's node for the preview and details.
+//! Group membership comes from the font helper's descriptions and stays
+//! with the row while the person moves around the list.
 //!
 //! References:
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7: the Fonts tab opens on the fonts that can draw text, the monospaced fonts first, and the tree by file type stays as a filter.
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens", the Fonts tab: one line for each family, with its state in one word.
 
 use std::collections::BTreeMap;
 
 use vtium_config_core::fontpick::{Family, FontState, names};
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::Shared;
 
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
 
-/// One family among the fonts for text.
+/// A family in the Fonts tab.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextRow {
     /// The family's node in the tree, which the row stands on.
@@ -32,6 +27,10 @@ pub struct TextRow {
     pub state: FontState,
     /// Whether a face of the family is monospaced.
     pub monospaced: bool,
+    /// Whether the family can serve as Regular in a look.
+    pub regular: bool,
+    /// The kinds and writing systems this family's files cover.
+    pub groups: Vec<Filter>,
     /// The positions among the list's fonts of the family's files, which
     /// the search matches.
     pub items: Vec<usize>,
@@ -74,9 +73,8 @@ impl TextRow {
     }
 }
 
-/// The fonts for text that `known` holds for `shared`: each family's text face
-/// covers printable ASCII. Monospaced families come first, then the rest
-/// in order by name. A family the tree does not place stays out.
+/// The described families in the tree, monospaced first, then the rest
+/// in order by name.
 pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
     let fonts = &shared.found.fonts;
     let named = names::named_files(fonts, &|_| Vec::new());
@@ -96,20 +94,25 @@ pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
             .and_then(|i| at_of.get(&i).copied().map(|at| (i, at)))
     };
     let mut out: Vec<TextRow> = Vec::new();
-    for (family, state) in names::text_families(shared, &named) {
+    let mut groups = Filter::choices();
+    groups.retain(|f| !matches!(f, Filter::Text | Filter::All));
+    for (family, state, regular) in names::catalog(shared, &named) {
         let placed: Vec<(usize, usize)> = family.files.iter().filter_map(|p| place(p)).collect();
-        let monospaced = placed
+        let files = placed.iter().filter_map(|(i, _)| fonts.files().get(*i));
+        let groups: Vec<_> = groups
             .iter()
-            .filter_map(|(i, _)| fonts.files().get(*i))
-            .flat_map(|f| f.faces())
-            .any(|f| f.monospaced);
+            .copied()
+            .filter(|group| files.clone().any(|f| group.keeps(f)))
+            .collect();
         let Some(entry) = placed.first().and_then(|(_, at)| family_node(known, *at)) else {
             continue;
         };
         out.push(TextRow {
             entry,
             state,
-            monospaced,
+            monospaced: groups.contains(&Filter::Monospaced),
+            regular,
+            groups,
             items: placed.iter().map(|(_, at)| *at).collect(),
             family,
         });

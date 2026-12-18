@@ -798,6 +798,38 @@ mod fixtures {
         assert_eq!(found.fonts.kept(Filter::Monospaced).count(), 3);
     }
 
+    #[test]
+    fn family_catalog_includes_emoji_without_offering_it_as_regular() {
+        use vtium_config_core::fontpick::names;
+        let shared = vtium_config_core::fixture::padnoir::shared();
+        let fonts = &shared.found.fonts;
+        let files = names::named_files(fonts, &|_| Vec::new());
+        let emoji = "Noto Color Emoji";
+        assert!(
+            names::catalog(&shared, &files)
+                .any(|(family, _, regular)| family.name == emoji && !regular)
+        );
+        assert!(names::text_families(&shared, &files).all(|(family, _)| family.name != emoji));
+        assert_eq!(fonts.kept(Filter::Other).count(), 1);
+    }
+
+    #[test]
+    fn family_groups_overlap_across_scripts_and_legacy_symbols() {
+        let mut fonts = fixture::padnoir_fonts();
+        let path = Path::new(fixture::OWN_FONT);
+        let Described::Font(mut desc) = fixture::described(path) else {
+            panic!("expected a font");
+        };
+        let face = desc.faces.first_mut().unwrap();
+        face.scripts.push("Han");
+        face.coverage.extend([(0x4e00, 0x4fff), (0x1cc05, 0x1cc05)]);
+        fonts.describe(vec![(path.to_owned(), Described::Font(desc))]);
+        for group in [Filter::Cjk, Filter::Script("Latin"), Filter::Legacy] {
+            assert_eq!(fonts.kept(group).count(), 1, "{group:?}");
+        }
+        assert_eq!(fonts.kept(Filter::Other).count(), 0);
+    }
+
     // The large set of 3,000 fonts and 200 vtlooks builds, and every
     // filter lists it and a search goes through it, in under a second
     #[test]

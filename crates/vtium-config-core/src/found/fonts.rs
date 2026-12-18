@@ -268,16 +268,10 @@ pub(super) fn scan(places: &Places, origin: &dyn Fn(&Path) -> Origin) -> Fonts {
     )
 }
 
-/// The filters of the Fonts tab, in the order the list of filters shows
-/// them.
-///
-/// References:
-/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7: the Fonts tab opens on the fonts that can draw text, and the tree by file type stays as a filter.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// The groups a family can belong to in Fonts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Filter {
-    /// The fonts that can fill a look's text role: a face holds every
-    /// printable ASCII character. The tab opens on these, one line for
-    /// each family.
+    /// Every family the font helper has described.
     #[default]
     Text,
     /// Every font, described or not, as a tree by file type.
@@ -287,6 +281,12 @@ pub enum Filter {
     Monospaced,
     Proportional,
     Group(Group),
+    /// Symbols for Legacy Computing and its supplement.
+    Legacy,
+    /// Chinese, Japanese, and Korean scripts.
+    Cjk,
+    /// Faces with no script the font helper recognizes.
+    Other,
     /// A script, by its name in Unicode's Scripts.txt.
     Script(&'static str),
 }
@@ -313,8 +313,7 @@ pub fn holds_text(face: &Face) -> bool {
 }
 
 impl Filter {
-    /// Every filter, in the list's order: the fonts for text, all fonts,
-    /// the kinds, the groups, then each script.
+    /// All families, the file tree, the kinds of font, and the writing systems.
     pub fn choices() -> Vec<Filter> {
         let mut out = vec![
             Filter::Text,
@@ -325,7 +324,9 @@ impl Filter {
             Filter::Proportional,
         ];
         out.extend(Group::ALL.iter().map(|g| Filter::Group(*g)));
+        out.extend([Filter::Legacy, Filter::Cjk]);
         out.extend(SCRIPTS.iter().map(|s| Filter::Script(s.name)));
+        out.push(Filter::Other);
         out
     }
 
@@ -337,13 +338,22 @@ impl Filter {
             return true;
         }
         font.faces().iter().any(|f| match self {
-            Filter::All => true,
-            Filter::Text => holds_text(f),
+            Filter::All | Filter::Text => true,
             Filter::Bitmap => !f.outline,
             Filter::Outline => f.outline,
             Filter::Monospaced => f.monospaced,
             Filter::Proportional => !f.monospaced,
             Filter::Group(g) => f.groups.contains(&g),
+            // A mapped character in either Unicode block qualifies, including
+            // sextants in the first block and octants in the supplement.
+            Filter::Legacy => f.coverage.iter().any(|&(lo, hi)| {
+                (lo <= 0x1fbff && hi >= 0x1fb00) || (lo <= 0x1cebf && hi >= 0x1cc00)
+            }),
+            Filter::Cjk => f
+                .scripts
+                .iter()
+                .any(|s| matches!(*s, "Han" | "Hangul" | "Hiragana" | "Katakana")),
+            Filter::Other => f.scripts.is_empty(),
             Filter::Script(s) => f.scripts.contains(&s),
         })
     }
