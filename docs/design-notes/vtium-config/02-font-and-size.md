@@ -200,8 +200,8 @@ Alt+L opens Looks, where My-Look, the look this console draws, heads the list, a
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
-   Used by        console  [u] Use on this console
+ My-Look · [u] Try it now
+   Used by        console
    Name           My-Look
    Font           Cullet Mono
    Size           10 pt
@@ -237,8 +237,8 @@ Down moves through the card to `▸ More details`, and Enter opens it. Down once
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
-   Used by        console  [u] Use on this console
+ My-Look · [u] Try it now
+   Used by        console
    Name           My-Look
    Font           Cullet Mono
    Size           10 pt
@@ -274,8 +274,8 @@ Up moves back to Size, and Enter opens the sizes that My-Look's fonts can draw. 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
-   Used by        console  [u] Use on this console
+ My-Look · [u] Try it now
+   Used by        console
    Name           My-Look
    Font           Cullet Mono
    Size           10 pt
@@ -311,8 +311,8 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
-   Used by        console  [u] Use on this console
+ My-Look · [u] Try it now
+   Used by        console
    Name           My-Look
    Font           Cullet Mono
    Size           11 pt                                                                       ◂ ▸
