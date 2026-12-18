@@ -7,6 +7,7 @@ Given
 # vtium.conf already sets the font set mono for everything.
 file etc/vtium.conf
     version = 1
+    display-dpi = 96
     font-name = mono
     [display-group console]
     vt = 5
