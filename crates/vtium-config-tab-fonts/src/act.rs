@@ -283,7 +283,7 @@ fn visibility(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     }
     let hidden = !row.hidden(shared);
     if !hidden {
-        tab.reveal(row);
+        tab.group = tab.group_for(row);
     } else {
         tab.hidden_open = false;
         let old = tab.sel;
@@ -809,7 +809,7 @@ pub fn settle(tab: &mut Fonts, shared: &Shared) {
             if row.hidden(shared) {
                 tab.hidden_open = true;
             } else if tab.search.is_none() {
-                tab.reveal(row);
+                tab.group = tab.group_for(row);
             }
         }
     } else if !tab.order(&known, shared).contains(&tab.sel)

@@ -142,24 +142,32 @@ fn closed_over_names_the_nodes_over_a_font_outermost_first() {
     assert!(tab.closed_over(&shared, "vtium-builtin").is_empty());
 }
 
-/// The fonts for text are one level, so no node stands over a family
-/// there, and a step that reaches a family out of sight scrolls the list
-/// to it.
-///
-/// References:
-/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7: the Fonts tab opens on the fonts for text, and the tree by file type stays as a filter.
+/// The player reaches a family through the same group as Find.
 #[test]
-fn closed_over_names_no_node_among_the_fonts_for_text() {
+fn closed_over_names_the_group_that_reveals_a_family() {
+    use vtium_config_widgets::tab::Group;
     let shared = families();
-    let tab = Fonts::new(true);
-    screen(&tab, &shared, 100, 30, true);
-    for name in ["Liberation Mono", "LiberationMono-Bold.ttf"] {
-        assert!(
-            tab.closed_over(&shared, name).is_empty(),
-            "{name}: {:?}",
-            tab.closed_over(&shared, name)
-        );
-    }
+    let mut tab = Fonts::new(true);
+    let name = "Liberation Mono";
+    assert_eq!(
+        tab.closed_over(&shared, name),
+        [vec![Group {
+            name: "All families".to_owned(),
+            closed: true
+        }]]
+    );
+    act(&mut tab, &shared, "enter.view.fonts");
+    assert_eq!(
+        tab.closed_over(&shared, name),
+        [vec![Group {
+            name: "Latin".to_owned(),
+            closed: true
+        }]]
+    );
+    assert!(
+        tab.closed_over(&shared, "LiberationMono-Bold.ttf")
+            .is_empty()
+    );
 }
 
 #[test]

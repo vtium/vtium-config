@@ -225,22 +225,22 @@ impl Fonts {
         Rc::clone(&self.known.borrow())
     }
 
-    /// After Find or Show, keep the current group if the family belongs to it.
-    fn reveal(&mut self, row: &text::TextRow) {
-        if self
-            .group
-            .is_some_and(|g| g == Filter::Text || row.groups.contains(&g))
+    /// Find, Show, and recorded steps all prefer the current group.
+    fn group_for(&self, row: &text::TextRow) -> Option<Filter> {
+        if let Some(group) = self.group
+            && (group == Filter::Text || row.groups.contains(&group))
         {
-            return;
+            return Some(group);
         }
-        self.group = if self.scripts {
+        if self.scripts {
             row.groups
                 .iter()
                 .copied()
-                .find(|g| matches!(g, Filter::Cjk | Filter::Script(_) | Filter::Other))
+                .filter(|g| matches!(g, Filter::Cjk | Filter::Script(_) | Filter::Other))
+                .min_by_key(|&g| list::script_order(g))
         } else {
             Some(Filter::Text)
-        };
+        }
     }
 
     /// Give the list the full height while browsing closed groups.
@@ -802,7 +802,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             && let Some(row) = self.known(shared).text_row(id)
             && !row.hidden(shared)
         {
-            self.reveal(row);
+            self.group = self.group_for(row);
         }
         self.search = search.cloned();
         act::follow(self, shared);
@@ -953,13 +953,31 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// is reached on that row, and its family stays as it is. Fonts in the
     /// same nodes count once, such as a family's styles. A font listed
     /// under Active fonts counts at its place in the tree above the
-    /// divider alone. The fonts for text are one level, so there no node
-    /// stands over a font.
+    /// divider alone. In the family browser, one group reveals the family.
     fn closed_over(&self, shared: &Shared, name: &str) -> Vec<Vec<Group>> {
+        let known = self.known(shared);
         if self.filter == Filter::Text {
+            let Some(row) = known.text.iter().find(|r| r.family.name == name) else {
+                return Vec::new();
+            };
+            if row.hidden(shared) && !self.hidden_open {
+                return vec![vec![Group {
+                    name: words::HIDDEN.to_owned(),
+                    closed: true,
+                }]];
+            }
+            if self.search.is_none()
+                && !row.hidden(shared)
+                && let Some(group) = self.group_for(row)
+                && self.group != Some(group)
+            {
+                return vec![vec![Group {
+                    name: words::filter_name(group).to_owned(),
+                    closed: true,
+                }]];
+            }
             return Vec::new();
         }
-        let known = self.known(shared);
         let opened = self.opened();
         let mut lines: Vec<Vec<Group>> = Vec::new();
         for (at, [family, file]) in known.fields.iter().enumerate() {

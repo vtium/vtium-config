@@ -875,8 +875,11 @@ pub fn text_count(shown: usize, active: usize) -> String {
 }
 
 /// The heading of the group below the visible text families.
+pub const HIDDEN: &str = "Hidden fonts";
+
+/// The heading and count at the bottom of the family list.
 pub fn hidden_fonts(count: usize) -> String {
-    format!("Hidden fonts ({count})")
+    format!("{HIDDEN} ({count})")
 }
 
 /// The hint on the group at the end of the list.

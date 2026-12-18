@@ -193,6 +193,11 @@ pub fn body(
     out
 }
 
+/// Latin comes first. All other writing systems follow in name order.
+pub(super) fn script_order(group: Filter) -> (bool, &'static str) {
+    (group != Filter::Script("Latin"), words::filter_name(group))
+}
+
 /// A search crosses groups and lists each family once. Without a search,
 /// a family contributes to every group it matches. Only the open group
 /// needs its individual rows.
@@ -239,9 +244,7 @@ fn families(
     } else {
         let mut groups: Vec<_> = counts.into_iter().collect();
         if opened.scripts {
-            groups.sort_by_key(|&(group, _)| {
-                (group != Filter::Script("Latin"), words::filter_name(group))
-            });
+            groups.sort_by_key(|&(group, _)| script_order(group));
         }
         for (group, count) in groups {
             rows.push(Line::Group(group, count));
