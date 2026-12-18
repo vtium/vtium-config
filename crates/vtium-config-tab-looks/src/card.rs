@@ -315,10 +315,14 @@ fn font_set_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
         font_set: None,
         ..look.clone()
     };
-    let first = compiled(shared, &unset).unwrap_or_else(|| {
+    // Searching for a font set must reach the named set. The inherited
+    // choice follows the chain even if a different face draws tomorrow.
+    let first = if compiled_look(shared, &unset).is_some() {
+        words::BUILT_IN.to_owned()
+    } else {
         let top = vtium_settings::setting(shared.document().text(), "font-name");
         words::from_conf(top.as_deref().unwrap_or(words::NONE))
-    });
+    };
     let mut out = vec![Choice::new(first, None)];
     out.extend(
         list::font_sets(shared)
