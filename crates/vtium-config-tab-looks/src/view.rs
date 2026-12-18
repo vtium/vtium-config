@@ -65,8 +65,9 @@ pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         Open::Nothing => list_screen(tab, shared, buf, area),
         Open::Card(c) => match &c.open {
             CardOpen::Missing { top } => misses_screen(tab, shared, c, *top, buf, area),
-            CardOpen::Picker(p) => {
-                let cursor = crate::picker::draw(p, shared, &c.name, buf, area, color);
+            CardOpen::Picker => {
+                let cursor =
+                    crate::picker::draw(&tab.picker(shared), shared, &c.name, buf, area, color);
                 let panes = crate::picker::panes(area);
                 look_preview(tab, shared, buf, &panes, words::FONT_PICTURE_TITLE);
                 if let Some(at) = cursor {
@@ -228,12 +229,14 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
 /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look.
 fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, drawn: &str) {
     let Some(rect) = panes.preview else { return };
-    let preview = tab.preview(shared);
-    let pictured = preview.as_ref().is_some_and(|p| p.pictured(shared));
+    let Some(preview) = tab.preview(shared) else {
+        return;
+    };
+    let pictured = preview.pictured(shared);
     let in_console = preview::text_preview(&shared.console) && !pictured;
     let title = if tab.picture {
         words::PICTURE_TITLE
-    } else if pictured && preview.is_some_and(|p| p.in_document.is_some()) {
+    } else if pictured && preview.in_document.is_some() {
         words::FONT_PICTURE_TITLE
     } else if pictured {
         drawn
@@ -705,7 +708,7 @@ fn sample_panes(c: &Card, area: Rect, graphics: bool) -> Option<Panes> {
 /// References:
 /// - ADR-1201 D4, "Sizes, live on a vtium console": the line under a look card's lines names the cell and the grid of its size.
 pub fn card_place(c: &Card, area: Rect, graphics: bool) -> preview::Place {
-    let panes = if matches!(c.open, CardOpen::Picker(_)) {
+    let panes = if matches!(c.open, CardOpen::Picker) {
         Some(crate::picker::panes(area))
     } else if graphics {
         sample_panes(c, area, graphics)
@@ -1037,7 +1040,7 @@ pub fn places(tab: &Looks, shared: &Shared, area: Rect) -> Places {
             };
             Places {
                 card: match c.open {
-                    CardOpen::Missing { .. } | CardOpen::Picker(_) => Vec::new(),
+                    CardOpen::Missing { .. } | CardOpen::Picker => Vec::new(),
                     _ => card_rows(c, area, roles),
                 },
                 list,
@@ -1064,7 +1067,7 @@ pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
             }
         }
         Open::Card(c) => match &c.open {
-            CardOpen::Typing(_) | CardOpen::Cell(_) | CardOpen::Picker(_) => None,
+            CardOpen::Typing(_) | CardOpen::Cell(_) | CardOpen::Picker => None,
             CardOpen::Missing { .. } => Some(misses_lines(shared, &c.name, usize::MAX).join("\n")),
             CardOpen::List { .. } | CardOpen::Nothing => {
                 let look = list::look(shared.document().text(), &c.name)?;

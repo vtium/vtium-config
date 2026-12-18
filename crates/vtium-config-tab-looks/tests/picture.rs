@@ -467,15 +467,8 @@ fn the_open_card_draws_the_font_just_picked() {
         act(&mut tab, &shared, "enter.view.looks");
         common::card_line(&mut tab, &shared, Line::Font);
         act(&mut tab, &shared, "enter.layer.look");
-        let family = tab
-            .installed(&shared)
-            .families
-            .iter()
-            .find(|f| !f.files.is_empty() && !f.kbd)
-            .expect("a font")
-            .name
-            .clone();
-        common::type_in(&mut tab, &shared, "char.typing.search", &family);
+        let family = "Cullet Mono";
+        common::type_in(&mut tab, &shared, "char.typing.search", family);
         let file = tab.preview(&shared).expect("picker").font.expect("file");
         let made = act(&mut tab, &shared, "enter.typing.search.list");
         apply(&mut shared, &made);

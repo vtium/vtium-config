@@ -98,6 +98,9 @@ pub fn picker_title(look: &str) -> String {
 /// The label of the font picker's search line, before the name typed.
 pub const PICKER_SEARCH: &str = "Name";
 
+/// The font picker can show more matches as the font helper answers.
+pub const READING_FONTS: &str = "Reading fonts…";
+
 /// Where to find fonts the look cannot use yet.
 pub const NO_READY_FONT: &str = "No match. Activate a font in Fonts.";
 
