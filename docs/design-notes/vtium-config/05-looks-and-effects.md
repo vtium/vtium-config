@@ -152,7 +152,7 @@ The card for the font set broken points to line 2 of `broken.vtfrit`, where `ant
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  Evening`.*
 
-Enter on Font opens the font picker over the installed families, and the person picks DejaVu Sans Mono. vtium-config makes a font set from the family for the look, dejavu-sans-mono, which Save writes with the look. The person leaves the size automatic. Enter on Color scheme opens the schemes, and the person picks nord.
+Enter on Font lists the active text fonts. The person picks DejaVu Sans Mono. vtium-config makes a font set from the family for the look, dejavu-sans-mono, which Save writes with the look. The person leaves the size automatic. Enter on Color scheme opens the schemes, and the person picks nord.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 3 not saved · 3 problems
