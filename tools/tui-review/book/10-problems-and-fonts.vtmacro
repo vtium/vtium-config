@@ -7,6 +7,12 @@ Expect At looks
 Enter
 Expect At looks.look
 Screenshot 10-card
+Click "More details"
+Enter
+Down 3
+Enter
+Screenshot 10-missing
+Escape
 A
 Expect At looks.look
 Escape

@@ -34,6 +34,12 @@ const CHAPTERS: &[Chapter] = &[
         size: (100, 30),
     },
     Chapter {
+        file: "01-first-run.md",
+        macro_file: "01-small.vtmacro",
+        number: 1,
+        size: (80, 25),
+    },
+    Chapter {
         file: "02-font-and-size.md",
         macro_file: "02-font-and-size.vtmacro",
         number: 2,

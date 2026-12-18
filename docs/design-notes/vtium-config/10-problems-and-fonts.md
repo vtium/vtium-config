@@ -61,7 +61,8 @@ A problem also offers its fix where it shows on its own screen: on a look's card
  My-Look · [u] Try it now
    Used by        console
    Name           My-Look
-   Font           Cullet Mono
+   Font set       cullet-mono
+   Text font      Cullet Mono
    Size           12 pt
    Color scheme   vga
    Effects        No filter
@@ -82,27 +83,26 @@ A problem also offers its fix where it shows on its own screen: on a look's card
  ││ plan.txt │ 1.8 KiB  │                                                                         │
  │└──────────┴──────────┘                                                                         │
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
- │user@desk:~/notes$                                                                              │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit
+ [Enter] Choose  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
 
-The person opens More details and presses Enter on Fonts by role. Under “What the look still misses”, each font has a reason. Only Terminus is ready to activate.
+The person opens More details and presses Enter on a font under Fonts by role. The next screen names the jobs of the three fonts and explains each problem. Only Terminus, the fallback font, is ready to activate.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  My-Look › What the look still misses
 
-   Text: ter-u16n.otb is installed but ○ not active. [A] activates the font.
-   Text: NotoColorEmoji.ttf is ○ not active and fails the trust rule. vtium never activates a
+   Fallback: ter-u16n.otb is installed but ○ not active. [A] activates the font.
+   Emoji: NotoColorEmoji.ttf is ○ not active and fails the trust rule. vtium never activates a
    font that fails the trust rule. /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to
    user 1000, and only root may own it.
-   Text: Symbols Nerd Font Mono is ✗ missing: the font is not installed. To resolve the problem,
-   make the font files available on this machine. Install the package
+   Symbols: Symbols Nerd Font Mono is ✗ missing: the font is not installed. To resolve the
+   problem, make the font files available on this machine. Install the package
    ttf-nerd-fonts-symbols-mono.
 
    [A] activates the 1 font that vtium-config can activate.
@@ -122,7 +122,7 @@ The person opens More details and presses Enter on Fonts by role. Under “What 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit
+ [Enter] Choose  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*
