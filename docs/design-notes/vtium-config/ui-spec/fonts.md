@@ -4,7 +4,11 @@ vtium draws only the font files that batch.conf lists as active, beside its buil
 
 The tasks below are the steering session's calls on the questions of [Gaps in today's flow](gaps.md#fonts), marked "steering's call (override)" there. They follow [Fonts and looks](fonts-and-looks.md), which the maintainer approved. Each names its hero shot, the screen and size where the task ends (ADR-1521 D10).
 
-The Fonts tab opens on the fonts that can fill a look's text role, one line for each family, with the monospaced families first (decision 7 of [Fonts and looks](fonts-and-looks.md#decisions)). Each line gives the family's state. The sample under the list shows the highlighted family. The tree by file type is a choice of the tab's Show filter, File types. It lists the symbol and emoji fonts, the fonts built into vtium and each file of a family. Enter on a family opens the font's card.
+The Fonts tab lists every family the font helper describes, including families without printable ASCII (decision 7 of [Fonts and looks](fonts-and-looks.md#decisions)). The tab opens with the groups closed. The All families group lists each visible family once, monospaced families first. The other groups are Bitmap, Outline, Monospaced, Proportional, Nerd Fonts, Powerline, Color emoji, Box drawing, and Legacy computing. A family appears in each group it matches. Empty groups stay out of the list.
+
+Enter on `Organize by: Family` switches to writing systems. Latin comes first, followed by the other groups in alphabetical order. A family that covers Arabic and Latin appears in both groups. CJK combines Han, Hangul, Hiragana, and Katakana, which also have individual groups. Other includes fonts for which the helper identifies no script. Enter on `Organize by: Writing system` returns to grouping by family.
+
+Enter on a group expands it in place and closes the previous group. Left returns to the group heading and closes the group. Each family has its state beside its name and a sample under the list. Enter on a family opens its card. File types opens the tree of individual files, including fonts built into vtium. Home followed by Enter returns to the family list.
 
 ## The task that goes
 
@@ -12,19 +16,19 @@ The Fonts tab opens on the fonts that can fill a look's text role, one line for 
 
 ## How do I activate a font file and install only that change?
 
-The person goes to the Fonts tab and sets Show to File types, because the task acts on a font file. They highlight wide by its name. The highlight opens the class of BDF and PCF fonts on the way, with no step of its own (every screen rule 13). The person presses Space, and wide becomes active as one change that is not saved. They press Ctrl+S, and Save's review says that the change writes batch.conf and leaves vtium.conf as it is. Ctrl+S confirms it.
+The person opens File types in Fonts, because the task acts on a font file. They highlight wide by its name. The highlight opens the class of BDF and PCF fonts on the way, with no step of its own (every screen rule 13). The person presses Space, and wide becomes active as one change that is not saved. They press Ctrl+S, and Save's review says that the change writes batch.conf and leaves vtium.conf as it is. Ctrl+S confirms it.
 
 **Hero shot:** the Fonts tab at 80×25 after Save, with wide marked active and the message row saying that the configuration is saved.
 
-The card for this task rewrites `fonts/activate-a-font-file-and-install-it.case`. Its step 2 sets Show to File types.
+The card for this task rewrites `fonts/activate-a-font-file-and-install-it.case`. Step 2 opens File types.
 
 ## Can the built-in font be turned off?
 
-The person sets the Fonts tab's Show to File types, where the fonts built into vtium are listed, and highlights vtium-builtin. The tab names the font on one line, whatever the console draws, and that line says whether the console draws it. The bar shows Space on that line, with a label that says Space explains why the font stays. The person presses Space, and the message row says "The built-in font cannot be turned off.", which the screen did not show before.
+The person opens File types in Fonts and highlights vtium-builtin under Built into vtium. The tab names the font on one line, whatever the console draws, and that line says whether the console draws it. The bar shows Space on that line, with a label that says Space explains why the font stays. The person presses Space, and the message row says "The built-in font cannot be turned off.", which the screen did not show before.
 
 **Hero shot:** the Fonts tab at 80×25, with vtium-builtin highlighted and the message row's answer.
 
-The card for this task rewrites `fonts/check-if-the-built-in-font-can-be-turned-off.case`. Its Given no longer gives the console another font. The macro refuse-builtin sets Show to File types, highlights the font with no search, and ends at the Fonts tab. The strings editor gives the bar's label its words.
+The card for this task rewrites `fonts/check-if-the-built-in-font-can-be-turned-off.case`. Its Given no longer gives the console another font. The macro refuse-builtin opens File types, highlights the font with no search, and ends at the Fonts tab. The strings editor gives the bar's label its words.
 
 ## How do I check what activating a font file would do?
 
@@ -44,7 +48,7 @@ The card for this task rewrites `fonts/use-a-font-file-that-is-not-active.case`,
 
 ## How do I hide a family from the list?
 
-In Fonts for text, the person presses h on a family. The family moves to Hidden fonts, a closed group below the list. End reaches the group. Enter opens it. On a family in the group, h or Enter shows the family in its usual place again. Show is the only action on a hidden family.
+In either grouping, the person presses h on a family. The family moves to Hidden fonts, a closed group below the list. End reaches the group. Enter opens it. On a family in the group, h or Enter shows the family in its usual place again. Show is the only action on a hidden family.
 
 Each hidden family has a `hidden-font = FAMILY` line in the person's `vtium-config.conf`. The choice applies at once across drafts. A reserved family stays visible and its facts explain where to edit the reservation. By default, `always-show-font = @shipped` reserves the families of the files that a fresh installation activates. Each additional line names one family. An empty value on its own reserves none. Without the key, the shipped families stay visible. The font's activation, the font sets and the file tree stay as they were.
 
@@ -70,7 +74,7 @@ No case covers this task yet. Its card adds `fonts/preview-a-font.case`.
 
 ## How do I find a font by its name?
 
-The person presses Ctrl+F on the Fonts tab and types part of the font's name. The list shows the families that match. The person highlights one and acts on it, with Space or Enter. The filter then closes, and the highlight stays on that font in the whole list (every screen rule 12).
+The person presses Ctrl+F on the Fonts tab and types part of the font's name. The search checks family and file names across all groups. Each family appears once, even when it covers several scripts. Hidden matches stay in Hidden fonts. The person highlights one and acts on it, with Space or Enter. The filter then closes, and the highlight stays on that font in the whole list (every screen rule 12).
 
 **Hero shot:** the Fonts tab at 80×25 after the search, with the whole list showing and the font highlighted.
 
@@ -90,7 +94,7 @@ No case covers this task yet, because a case's fonts are all installed for every
 
 ## How do I use a font I find on the Fonts tab?
 
-The person highlights wide on the Fonts tab and presses Enter. The font's card opens. It draws a sample, names the styles the family has, says its state in one sentence, such as "System font. Use in a look activates it.", and names the looks that use it. The person presses u, Use in a look. A list of the looks opens with the console's look first, marked "this console", and highlighted. The person presses Enter. The look uses wide, as one change that is not saved. The pick reuses a font set that holds wide or makes one, and activates wide's files, as [Fonts and looks](fonts-and-looks.md#what-vtium-config-does-behind-the-task) describes. The message row names the look and the font, and the card's state reads "Active in vtium".
+The person highlights wide on the Fonts tab and presses Enter. The regular face covers every printable ASCII character, so the card offers Use in a look. The card shows a sample, the styles, and the looks that use the family. The state reads "System font. Use in a look activates it." The person presses u, Use in a look. A list of the looks opens with the console's look first, marked "this console", and highlighted. The person presses Enter. The look uses wide, as one change that is not saved. The pick reuses a font set that holds wide or makes one, and activates wide's files, as [Fonts and looks](fonts-and-looks.md#what-vtium-config-does-behind-the-task) describes. The message row names the look and the font, and the card's state reads "Active in vtium".
 
 The card keeps the rest one key away. `[f] Files` opens the family in the tree by file type, where each file shows its path, size and trust check. There Space acts on a single style, and Enter on a font in the person's home folder offers Install for everyone.
 
