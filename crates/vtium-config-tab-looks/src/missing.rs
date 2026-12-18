@@ -279,7 +279,7 @@ mod tests {
         assert_eq!(
             misses(&used, "big"),
             [format!(
-                "Text: JetBrains Mono is ✗ missing: the font is not installed. {} {}",
+                "Regular: JetBrains Mono is ✗ missing: the font is not installed. {} {}",
                 vtium_config_core::packages::words::MAKE_AVAILABLE,
                 vtium_config_core::packages::words::install("ttf-jetbrains-mono")
             )]
@@ -290,7 +290,7 @@ mod tests {
         assert_eq!(
             misses(&used, "big"),
             [format!(
-                "Text: Nothing Like It is ✗ missing: the font is not installed. {}",
+                "Regular: Nothing Like It is ✗ missing: the font is not installed. {}",
                 vtium_config_core::packages::words::MAKE_AVAILABLE
             )]
         );

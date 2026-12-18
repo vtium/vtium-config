@@ -190,9 +190,6 @@ pub const SIZE_NEXT_LOGIN: &str = "The next login on each VT takes a new size.";
 /// The heading of a look's fonts.
 pub const FONTS_BY_ROLE: &str = "Fonts by role";
 
-/// The role of a font set's first regular source.
-const ROLE_TEXT: &str = "Text";
-
 /// A source's job, independent of its file name and layer name.
 pub fn role(place: vtium_config_core::fontset::roles::Place) -> &'static str {
     use vtium_config_core::fontset::{
@@ -200,14 +197,12 @@ pub fn role(place: vtium_config_core::fontset::roles::Place) -> &'static str {
         roles::{Place, Style},
     };
     match place {
-        Place::Role(SetRole::Text) => ROLE_TEXT,
+        // The detail column is fourteen cells wide.
+        Place::Role(SetRole::Symbols) => "Symbols",
+        Place::Role(role) => vtium_config_core::fontset::words::role_name(role),
         Place::Styled(Style::Bold) => "Bold",
         Place::Styled(Style::Italic) => "Italic",
         Place::Styled(Style::BoldItalic) => "Bold italic",
-        Place::Role(SetRole::Scripts) => "Scripts",
-        Place::Role(SetRole::Symbols) => "Symbols",
-        Place::Role(SetRole::Emoji) => "Emoji",
-        Place::Role(SetRole::Fallback) => "Fallback",
         Place::Extra => "Additional",
     }
 }
@@ -266,7 +261,9 @@ pub const NO_FONT_FILES: &str = "This font set lists no font files that vtium-co
 
 /// The card's line for a font built into vtium.
 pub fn built_in_text(name: &str) -> String {
-    format!("{ROLE_TEXT}  vtium's built-in font {name}  ● always active")
+    let role =
+        vtium_config_core::fontset::words::role_name(vtium_config_core::fontset::SetRole::Text);
+    format!("{role}  vtium's built-in font {name}  ● always active")
 }
 
 /// The title of what a look still misses.

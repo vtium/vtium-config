@@ -806,17 +806,7 @@ pub fn set_copied_first(name: &str) -> String {
     format!("{name} (ships with vtium, copied first)")
 }
 
-/// A role of a font set, as Add to a font set's list of roles names it.
-pub fn role_name(role: vtium_config_core::fontset::SetRole) -> &'static str {
-    use vtium_config_core::fontset::SetRole;
-    match role {
-        SetRole::Text => "Text font",
-        SetRole::Scripts => "Scripts",
-        SetRole::Symbols => "Symbols and icons",
-        SetRole::Emoji => "Emoji",
-        SetRole::Fallback => "Fallback",
-    }
-}
+pub use vtium_config_core::fontset::words::role_name;
 
 /// What `[a]` says on the filter line, bitmap or outline, a class or
 /// Active fonts itself, which are too wide for one role.

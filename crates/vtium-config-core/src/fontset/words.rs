@@ -3,6 +3,18 @@
 //! `rename-frit` and `edit-frit` say them, and of a name a font set
 //! cannot have.
 
+/// A font role in the Fonts tab's list and the Looks tab's set editor.
+pub fn role_name(role: super::SetRole) -> &'static str {
+    use super::SetRole;
+    match role {
+        SetRole::Text => "Regular",
+        SetRole::Scripts => "Scripts",
+        SetRole::Symbols => "Symbols and icons",
+        SetRole::Emoji => "Emoji",
+        SetRole::Fallback => "Fallback",
+    }
+}
+
 /// Why a font set cannot take a name: the name breaks the rule of a font
 /// set's name, or a built-in font has it.
 pub const BAD_NAME: &str = "A font set's name has 1 to 64 letters, digits, '.', '_', '+' or '-', and differs from each built-in font's name.";
