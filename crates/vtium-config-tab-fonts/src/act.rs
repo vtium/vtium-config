@@ -300,11 +300,7 @@ pub enum Space {
     /// filter line, the configuration's row, bitmap or outline, a class,
     /// and a group of fonts that were not found. The message says why.
     Off(Message),
-    /// Space does nothing to this font, and the message says why.
-    Says(Message),
-    /// Space does nothing to a font built into vtium, which is always
-    /// active. The bar offers Space there under a label that says it
-    /// explains, and the message says that the font cannot be turned off.
+    /// The bar offers Why on built-in, missing and untrusted fonts.
     Why(Message),
     /// Space changes these files, as one change.
     Changes(Files),
@@ -385,7 +381,7 @@ fn one(known: &Known, shared: &Shared, at: usize, entry: usize) -> Space {
     };
     let Item::File(i) = item else {
         return match item {
-            Item::Named(_) => Space::Says(message(words::space_missing(
+            Item::Named(_) => Space::Why(message(words::space_missing(
                 known.fields.get(at).map_or("", |f| f[0].as_str()),
             ))),
             _ => Space::Why(message(words::SPACE_BUILT_IN)),
@@ -418,7 +414,7 @@ fn family(known: &Known, shared: &Shared, entry: usize, name: &str, items: &[usi
         match state {
             State::FailsTrust { own: true, .. } => home.push(f.path().to_path_buf()),
             State::FailsTrust { check, .. } => untrusted.push((f.resource.name(), check.clone())),
-            State::Missing if !family => return Space::Says(message(words::space_missing(&name))),
+            State::Missing if !family => return Space::Why(message(words::space_missing(&name))),
             State::Missing => {}
             State::Active => {
                 if !active.iter().any(|p| p == path) {
@@ -439,7 +435,7 @@ fn family(known: &Known, shared: &Shared, entry: usize, name: &str, items: &[usi
     }
     let deactivate = inactive.is_empty() && home.is_empty();
     if deactivate && active.is_empty() {
-        return Space::Says(Message {
+        return Space::Why(Message {
             line: words::space_untrusted(&name),
             more: untrusted.first().map(|(_, check)| check.clone()),
         });
@@ -464,7 +460,7 @@ fn family(known: &Known, shared: &Shared, entry: usize, name: &str, items: &[usi
 fn space(tab: &Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
     let known = tab.known(shared);
     let files = match space_on(tab, shared, &known) {
-        Space::Off(m) | Space::Says(m) | Space::Why(m) => {
+        Space::Off(m) | Space::Why(m) => {
             return vec![Command::Change(Change::Say(m))];
         }
         Space::Changes(files) => files,

@@ -202,6 +202,12 @@ fn space_says_why_it_cannot_change_a_font_that_fails_trust_or_one_not_installed(
         ),
     ] {
         go_to(&mut tab, &shared, name);
+        let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
+        let bar = rows.last().unwrap();
+        assert!(
+            bar.contains(&format!("[Space] {}", words::WHY)),
+            "{name}: {bar}"
+        );
         let made = act(&mut tab, &shared, "space.view.fonts");
         assert!(edits(&made).is_empty(), "{name}: {made:?}");
         let line = said(&made).unwrap_or_default();

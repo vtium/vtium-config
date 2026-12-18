@@ -156,7 +156,7 @@ fn text_family(
         }
         Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
         Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
-        Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
+        Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
     out.push(Vec::new());
     for part in canvas::wrap(&hint, width.max(8), usize::MAX) {
@@ -271,7 +271,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     let hint = match space {
         Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
         Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
-        Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
+        Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
     out.push(Vec::new());
     out.push(vec![(hint, Role::Dim)]);
