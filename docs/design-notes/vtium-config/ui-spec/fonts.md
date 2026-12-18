@@ -42,9 +42,15 @@ The person is at the shell. They run `vtium-config activate ROOT/fonts/wide.bdf`
 
 The card for this task rewrites `fonts/use-a-font-file-that-is-not-active.case`, whose step 1, "Press q to quit.", leaves.
 
+## How do I hide a family from the list?
+
+In Fonts for text, the person presses h on a family. The family moves to Hidden fonts, a closed group below the list. End reaches the group. Enter opens it. On a family in the group, h or Enter shows the family in its usual place again. Show is the only action on a hidden family.
+
+Each hidden family has a `hidden-font = FAMILY` line in the person's `vtium-config.conf`. The choice applies at once across drafts. The font's activation, the font sets and the file tree stay as they were.
+
 ## How do I turn a font off?
 
-The person highlights an active family on the Fonts tab, whose line reads "ready", and the bar offers `[Space] Deactivate`. The person presses Space. The family's files are no longer active, as one change that is not saved, and its line reads "turned off". A look that needs the font shows a problem until the person saves another choice.
+The person highlights an active family on the Fonts tab, whose line reads "active", and the bar offers `[Space] Deactivate`. The person presses Space. The family's files are no longer active, as one change that is not saved, and its line reads "turned off". A look that needs the font shows a problem until the person saves another choice.
 
 On the command line, `vtium-config deactivate FILE` makes the same change.
 
@@ -68,11 +74,11 @@ The person presses Ctrl+F on the Fonts tab and types part of the font's name. Th
 
 **Hero shot:** the Fonts tab at 80×25 after the search, with the whole list showing and the font highlighted.
 
-The card of the Fonts tab rewrites `fonts/find-a-font-by-its-name.case` to the families' lines, whose state reads "not active", then "ready".
+The card of the Fonts tab rewrites `fonts/find-a-font-by-its-name.case` to the families' lines, whose state reads "system", then "active".
 
 ## How do I install a font file that the machine does not have yet?
 
-The person has a font file in their home folder, and wants it in a look. On the Fonts tab, they open the font's card and choose `[u] Use in a look`. The font's state reads "in your home folder", so vtium-config asks one question: "Install CaskaydiaCove Nerd Font for everyone when you save?" The person presses y. The pick, the install for everyone and the activation of the font's files are one change that is not saved. Save then installs the files in the system's font folder, with sudo. The table "When the font is not ready" in [Fonts and looks](fonts-and-looks.md#how-do-i-switch-my-console-to-a-font-i-name) gives each state's cost.
+The person has a font file in their home folder, and wants it in a look. On the Fonts tab, they open the font's card and choose `[u] Use in a look`. The font's state reads "user", so vtium-config asks one question: "Install CaskaydiaCove Nerd Font for everyone when you save?" The person presses y. The pick, the install for everyone and the activation of the font's files are one change that is not saved. Save then installs the files in the system's font folder, with sudo. The table "When the font is not ready" in [Fonts and looks](fonts-and-looks.md#how-do-i-switch-my-console-to-a-font-i-name) gives each state's cost.
 
 To install the font without giving it to a look, the person opens the font's card and presses f, Files, then Enter on the font's file. It offers to install the font for everyone and activate it, as the question of a system font does today.
 
@@ -84,7 +90,7 @@ No case covers this task yet, because a case's fonts are all installed for every
 
 ## How do I use a font I find on the Fonts tab?
 
-The person highlights wide on the Fonts tab and presses Enter. The font's card opens. It draws a sample, names the styles the family has, says its state in one sentence, such as "Not active: installed for everyone, and vtium does not draw it yet. A pick activates it.", and names the looks that use it. The person presses u, Use in a look. A list of the looks opens with the console's look first, marked "this console", and highlighted. The person presses Enter. The look uses wide, as one change that is not saved. The pick reuses a font set that holds wide or makes one, and activates wide's files, as [Fonts and looks](fonts-and-looks.md#what-vtium-config-does-behind-the-task) describes. The message row names the look and the font, and the card's state reads "Ready".
+The person highlights wide on the Fonts tab and presses Enter. The font's card opens. It draws a sample, names the styles the family has, says its state in one sentence, such as "System font. Use in a look activates it.", and names the looks that use it. The person presses u, Use in a look. A list of the looks opens with the console's look first, marked "this console", and highlighted. The person presses Enter. The look uses wide, as one change that is not saved. The pick reuses a font set that holds wide or makes one, and activates wide's files, as [Fonts and looks](fonts-and-looks.md#what-vtium-config-does-behind-the-task) describes. The message row names the look and the font, and the card's state reads "Active in vtium".
 
 The card keeps the rest one key away. `[f] Files` opens the family in the tree by file type, where each file shows its path, size and trust check. There Space acts on a single style, and Enter on a font in the person's home folder offers Install for everyone.
 

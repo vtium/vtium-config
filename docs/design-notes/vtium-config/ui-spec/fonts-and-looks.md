@@ -28,9 +28,11 @@ When the console draws a built-in look, such as `default`, the first change copi
 
 | State in Fonts | What it means | How to use the font |
 |---|---|---|
-| ready | Installed for everyone and active | The person can choose the font in Looks. |
-| not active | Installed for everyone but inactive | Space activates the family in the draft. The person can then choose the font in Looks. |
-| in your home folder | vtium needs a system copy (ADR-1205 D4) | Space activates the family and adds the copies for everyone to the same change. Save lists the copies. Save installs the files before the console can try them. |
+| active | Installed for everyone and active | The person can choose the font in Looks. |
+| system | Installed for everyone but inactive | Space activates the family in the draft. The person can then choose the font in Looks. |
+| user | vtium needs a system copy (ADR-1205 D4) | Space activates the family and adds the copies for everyone to the same change. Save lists the copies. Save installs the files before the console can try them. |
+
+The list counts active families in the open configuration. A family waiting for Save to copy a file reads "active on save". The person can choose it in Looks while editing.
 
 **From the command line.** `vtium-config look set My-Look --font "Cascadia Code NF" --size 14` makes the same change as steps 2 and 3. The command can also activate an installed font. `vtium-config look use My-Look` is step 4, and `vtium-config install` is step 5.
 
@@ -75,7 +77,7 @@ A person types a font's name the way they know it, and a font file carries more 
 - **A Nerd Fonts family and its variants.** Nerd Fonts builds each family in up to three variants: the plain one, Mono, and Propo, which carry "NF", "NFM" and "NFP" in their short names. Mono draws each icon in one cell, which suits a console's grid. The picker shows a Nerd Fonts family once, and picks its Mono variant when ready, then plain, then Propo (decision 6).
 - **Two families of a similar name.** Cascadia Code NF is Microsoft's own build of Cascadia Code, with the Nerd Fonts icons. CaskaydiaCove Nerd Font is Nerd Fonts' build of the same design under another name. They are two families. When both are active, a search for "cascadia" lists both.
 - **A name that matches no active family.** The picker points to Fonts, where the person can look for an inactive family. Suggestions in Looks come only from ready text fonts. The person confirms a choice with Enter.
-- **A font is never called missing while a family of that name is installed.** A font in the person's home folder reads "in your home folder", with Install for everyone. A font installed for everyone and not active reads "not active". When a set names a variant that is not installed, the problem names the variant and the family that is installed: "CaskaydiaCove Nerd Font Mono is not installed. CaskaydiaCove Nerd Font is." Its fix, `[f] Use CaskaydiaCove Nerd Font`, changes the look's font. "Not installed" is left for a font of which no file has the name.
+- **A font is never called missing while a family of that name is installed.** A font that needs a system copy reads "user". A trusted system font that needs activation reads "system". When a set names a variant that is not installed, the problem names the variant and the family that is installed: "CaskaydiaCove Nerd Font Mono is not installed. CaskaydiaCove Nerd Font is." Its fix, `[f] Use CaskaydiaCove Nerd Font`, changes the look's font. "Not installed" is left for a font of which no file has the name.
 - **What the font set records.** A set that vtium-config makes names the font by the family's full name, as the font gives it, whatever the person typed. A Nerd Fonts build gets a `check=` line with one of its icons, so the set tells it from the plain font (ADR-1204 D7).
 
 On the command line, `vtium-config look set NAME --font FONT` searches all installed families. When the name matches no family, the command prints the closest names and changes nothing.

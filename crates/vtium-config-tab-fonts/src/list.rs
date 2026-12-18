@@ -42,6 +42,8 @@ use crate::words;
 /// What the highlight stands on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sel {
+    /// The group at the end of Fonts for text.
+    Hidden,
     /// The filter line.
     Filter,
     /// The configuration's row, Activate needed fonts.
@@ -60,7 +62,7 @@ impl Sel {
     pub fn item(self) -> Option<Item> {
         match self {
             Sel::Item(item) | Sel::Active(item) => Some(item),
-            Sel::Filter | Sel::Activate | Sel::Node(_) => None,
+            Sel::Filter | Sel::Activate | Sel::Hidden | Sel::Node(_) => None,
         }
     }
 }
@@ -68,6 +70,8 @@ impl Sel {
 /// One row of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Line {
+    /// The group of hidden families and its count.
+    Hidden(usize),
     Filter,
     Activate,
     /// The entry numbered so of the tree: a node or a font.
@@ -85,6 +89,7 @@ impl Line {
     pub fn sel(&self, known: &Known) -> Option<Sel> {
         match self {
             Line::Filter => Some(Sel::Filter),
+            Line::Hidden(_) => Some(Sel::Hidden),
             Line::Activate => Some(Sel::Activate),
             Line::Entry(e) => match known.entry(*e)? {
                 Entry::Node(n) => Some(Sel::Node(n.id)),
@@ -118,6 +123,8 @@ pub struct Opened<'a> {
     pub toggled: &'a BTreeSet<NodeId>,
     /// Whether the search filters the list.
     pub searching: bool,
+    /// Whether the person opened the hidden families.
+    pub hidden: bool,
 }
 
 impl Opened<'_> {
@@ -204,10 +211,21 @@ pub fn body(
         return vec![Line::Note(words::EMPTY.to_owned())];
     }
     if filter == Filter::Text {
-        let rows: Vec<Line> = text_shown(known, search)
-            .into_iter()
-            .map(Line::Text)
-            .collect();
+        let mut rows = Vec::new();
+        let mut hidden = Vec::new();
+        for (r, row) in text_shown(known, search) {
+            if row.hidden(shared) {
+                hidden.push(Line::Text(r));
+            } else {
+                rows.push(Line::Text(r));
+            }
+        }
+        if !hidden.is_empty() {
+            rows.push(Line::Hidden(hidden.len()));
+            if opened.hidden {
+                rows.extend(hidden);
+            }
+        }
         if !rows.is_empty() {
             return rows;
         }
@@ -244,14 +262,15 @@ pub fn body(
 /// The rows among the fonts for text that the list shows: each family one
 /// of whose fonts the search matches, or every family where no search is
 /// open or kept.
-pub fn text_shown(known: &Known, search: Option<&Search>) -> Vec<usize> {
+fn text_shown<'a>(
+    known: &'a Known,
+    search: Option<&'a Search>,
+) -> impl Iterator<Item = (usize, &'a crate::text::TextRow)> {
     known
         .text
         .iter()
         .enumerate()
-        .filter(|(_, row)| search.is_none_or(|s| row.items.iter().any(|&at| s.is_match(at))))
-        .map(|(r, _)| r)
-        .collect()
+        .filter(move |(_, row)| search.is_none_or(|s| row.items.iter().any(|&at| s.is_match(at))))
 }
 
 /// The rows of the body a window of `rows` shows, from `top`, moved so
@@ -325,6 +344,9 @@ pub struct ListPane<'a> {
     pub top: usize,
     pub color: bool,
 }
+
+/// Leave room for "active on save" and a gap after the family name.
+const TEXT_MARK: usize = 16;
 
 /// The cells of the mark column, a look's name beside the mark included,
 /// in a list as wide as an 100-column screen gives it.
@@ -414,6 +436,13 @@ impl ListPane<'_> {
                 None => Vec::new(),
             },
             Line::Text(r) => self.text_line(*r, width),
+            Line::Hidden(count) => {
+                let marker = if self.opened.hidden { " ▾ " } else { " ▸ " };
+                vec![
+                    (marker.to_owned(), Role::Row),
+                    (words::hidden_fonts(*count), Role::Heading),
+                ]
+            }
             Line::Note(text) => vec![(format!(" {text}"), Role::Dim)],
             // the divider, from under the names to the marks' end, as
             // Settings draws the one before Changed settings
@@ -428,19 +457,22 @@ impl ListPane<'_> {
     /// the left, and the count at the right.
     fn filter_line(&self, width: usize) -> Vec<(String, Role)> {
         if self.filter == Filter::Text {
-            let rows = text_shown(self.known, self.search);
-            let ready = rows
-                .iter()
-                .filter(|&&r| {
-                    self.known
-                        .text
-                        .get(r)
-                        .is_some_and(|row| row.state == FontState::Ready)
-                })
-                .count();
             let right = match self.search {
-                Some(_) => words::count_of(rows.len(), self.known.text.len()),
-                None => words::text_count(rows.len(), ready),
+                Some(_) => words::count_of(
+                    text_shown(self.known, self.search).count(),
+                    self.known.text.len(),
+                ),
+                None => {
+                    let mut shown = 0;
+                    let mut active = 0;
+                    for row in &self.known.text {
+                        if !row.hidden(self.shared) {
+                            shown += 1;
+                            active += usize::from(row.state == FontState::Ready);
+                        }
+                    }
+                    words::text_count(shown, active)
+                }
             };
             let mut left = words::show(self.filter);
             if let Some(s) = self.search {
@@ -477,12 +509,16 @@ impl ListPane<'_> {
         let Some(row) = self.known.text.get(r) else {
             return Vec::new();
         };
-        let name = pad(&row.family.name, name_cells(width).saturating_sub(1));
+        let lead = Self::indent(if row.hidden(self.shared) { 2 } else { 1 });
+        let name = pad(
+            &row.family.name,
+            width.saturating_sub(lead.len() + TEXT_MARK),
+        );
         vec![
-            (" ".to_owned(), Role::Row),
+            (lead, Role::Row),
             (name, Role::Heading),
             (
-                row.state.word().to_owned(),
+                row.label(self.shared).to_owned(),
                 crate::card::state_role(row.state),
             ),
         ]

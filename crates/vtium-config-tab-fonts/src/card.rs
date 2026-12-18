@@ -159,13 +159,13 @@ pub fn lines(
     out
 }
 
-/// The role a family's state shows in: ready as active, in your home
-/// folder, not trusted and not installed as a warning, the rest dim.
+/// A user font is an ordinary choice. Only a missing file or a failed
+/// trust check needs a warning.
 pub fn state_role(state: FontState) -> Role {
     match state {
         FontState::Ready => Role::Active,
-        FontState::InHome | FontState::NotTrusted | FontState::NotInstalled => Role::Warning,
-        FontState::NotActive | FontState::TurnedOff => Role::Dim,
+        FontState::NotTrusted | FontState::NotInstalled => Role::Warning,
+        FontState::InHome | FontState::NotActive | FontState::TurnedOff => Role::Dim,
     }
 }
 

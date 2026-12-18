@@ -38,6 +38,20 @@ pub struct TextRow {
 }
 
 impl TextRow {
+    /// Hiding a family changes the list only. Its files keep their states.
+    pub(super) fn hidden(&self, shared: &Shared) -> bool {
+        shared.documents.hidden_fonts().contains(&self.family.name)
+    }
+
+    /// A copy in the draft still needs Save before the console can use it.
+    pub(super) fn label(&self, shared: &Shared) -> &'static str {
+        if self.pending_copy(shared) {
+            crate::words::ACTIVE_ON_SAVE
+        } else {
+            self.state.word()
+        }
+    }
+
     /// The family is available to a look in this draft, but Save still
     /// has to copy a style for the console to use it.
     pub(super) fn pending_copy(&self, shared: &Shared) -> bool {

@@ -840,11 +840,31 @@ pub const SHIPS_COPIED: &str =
     "This font set ships with vtium. The form makes your own copy of the font set.";
 
 /// The filter line's count among the fonts for text: how many families
-/// the list shows and how many of them are ready.
-pub fn text_count(shown: usize, ready: usize) -> String {
+/// the list shows and how many of them are active.
+pub fn text_count(shown: usize, active: usize) -> String {
     let shown = fonts(shown);
-    format!("{shown} · {ready} ready")
+    format!("{shown} · {active} active")
 }
+
+/// The heading of the group below the visible text families.
+pub fn hidden_fonts(count: usize) -> String {
+    format!("Hidden fonts ({count})")
+}
+
+/// The hint on the group at the end of the list.
+pub const HIDDEN_GROUP: &str = "[Enter] Open or close hidden fonts";
+
+/// The only action on a hidden family.
+pub const SHOW_FONT: &str = "Show";
+
+/// The hint on a hidden family.
+pub const SHOW_HINT: &str = "[Enter] Show in the list";
+
+/// How to move the highlighted family out of the list.
+pub const HIDE_HINT: &str = "[h] Hide from list";
+
+/// A family that a look can use once Save has copied the files.
+pub const ACTIVE_ON_SAVE: &str = "active on save";
 
 /// The width of the label column of a font's card.
 pub const CARD_LABEL: usize = 9;
@@ -865,12 +885,10 @@ pub const NO_LOOK_USES: &str = "No look uses it.";
 /// first, then what it means and what a pick of the font does.
 pub fn state_sentence(state: FontState) -> &'static str {
     match state {
-        FontState::Ready => "Ready: installed for everyone and active.",
-        FontState::NotActive => {
-            "Not active: installed for everyone, and vtium does not draw it yet. [u] Use in a look activates it."
-        }
+        FontState::Ready => "Active in vtium. Available in Looks.",
+        FontState::NotActive => "System font. Use in a look activates it.",
         FontState::InHome => {
-            "In your home folder: vtium draws only fonts installed for everyone. A pick offers to install it for everyone when you save."
+            "User font. Save copies the font for everyone if you use it in a look."
         }
         FontState::TurnedOff => {
             "Turned off: root or this draft turned it off on purpose, and a pick leaves it off."
@@ -897,4 +915,4 @@ pub const FONTS_NOT_READ: &str =
 
 /// The last line of a family's facts among the fonts for text: Enter
 /// opens the font's card.
-pub const CARD_HINT: &str = "[Enter] Open its card";
+pub const CARD_HINT: &str = "[Enter] Open font card";
