@@ -941,7 +941,7 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
         .map(|l| l.frit.clone())
         .filter(|f| !f.is_empty())
         .or_else(|| {
-            let first = built_in?.chain(false).first()?;
+            let first = vtium_config_core::look::chain(built_in?).first()?;
             Some(first.font.name().to_owned())
         })
         .or_else(|| {
@@ -954,7 +954,7 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
         })
         // nothing names a font: the default look draws its own first font
         .or_else(|| {
-            let first = BuiltinLook::Default.chain(false).first()?;
+            let first = vtium_config_core::look::chain(BuiltinLook::Default).first()?;
             Some(first.font.name().to_owned())
         })
         .unwrap_or_default();

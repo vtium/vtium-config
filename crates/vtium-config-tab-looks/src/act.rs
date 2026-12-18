@@ -364,21 +364,40 @@ fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command
     }
 }
 
-/// The effective set if the draft or the installed catalog holds its file.
-pub(super) fn editable_set(shared: &Shared, look: &str) -> Option<String> {
+/// The set on the card and, for a compiled set, the look that supplies
+/// its sources. An explicit choice of the built-in font needs no file.
+pub(super) fn editable_set(
+    shared: &Shared,
+    look: &str,
+) -> Option<(String, Option<vtium_settings::looks::BuiltinLook>)> {
     let look = list::look(shared.document().text(), look)?;
     let name = card::font_set(shared, &look)?;
-    crate::sizes::font_set_text(shared, &name)?;
-    Some(name)
+    let compiled = card::compiled_look(shared, &look).or_else(|| {
+        vtium_font_helper::frit::RESERVED
+            .contains(&name.as_str())
+            .then_some(vtium_settings::looks::BuiltinLook::Builtin)
+    });
+    if compiled.is_none() {
+        crate::sizes::font_set_text(shared, &name)?;
+    }
+    Some((name, compiled))
 }
 
 /// Editing through a look leaves the other looks on the original set.
 /// Editing through the set itself changes it for everyone who uses it.
 fn edit_for_look(tab: &mut Looks, shared: &Shared, look: &str) -> Vec<Command> {
-    let Some(name) = editable_set(shared, look) else {
+    let Some((name, compiled)) = editable_set(shared, look) else {
         return say(words::CHOOSE_SET);
     };
-    let out = crate::forms::set_name::edit(tab, shared, &name);
+    let out = if let Some(b) = compiled {
+        let Some(form) = crate::forms::set_read::compiled_form(shared, &name, b) else {
+            return say(words::CHOOSE_SET);
+        };
+        tab.form = Some(form);
+        say(crate::forms::words::edit_copies_set(&name))
+    } else {
+        crate::forms::set_name::edit(tab, shared, &name)
+    };
     if let Some(form) = &mut tab.form {
         form.for_look = Some(look.to_owned());
         let sets = vtium_config_core::fontset::change::Sets::of(shared);

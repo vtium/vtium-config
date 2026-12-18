@@ -231,6 +231,43 @@ pub struct ToFontSet {
     pub path: PathBuf,
 }
 
+/// A standalone copy of a compiled look's first font and its stack.
+/// Turn the helper's layer boundaries into role comments on the sources
+/// they enclose. A catalog file of the same name can have different fonts.
+///
+/// References:
+/// - ADR-1204 D16: the built-in looks read their own sources.
+/// - ADR-1403 D11: editing the roles of a built-in look makes a copy.
+pub fn compiled(look: vtium_settings::looks::BuiltinLook) -> Option<String> {
+    use vtium_font::set::layer;
+    use vtium_settings::looks::TextFont;
+
+    let font = crate::look::chain(look).first()?.font;
+    if font == TextFont::Builtin {
+        return Some(format!(
+            "source=builtin:{}\n",
+            vtium_font::set::own::SET_NAME
+        ));
+    }
+    let set = look.expanded(font)?;
+    let mut out = String::new();
+    for (line, origin) in set.text.lines().zip(layer::lines(&set.text)) {
+        if line.trim_start().starts_with("layer=") {
+            continue;
+        }
+        if let layer::Line::Layer { name, .. } = origin
+            && let Some(value) = line.trim_start().strip_prefix("source=")
+        {
+            let placed = set.placed.iter().find(|p| p.name == name)?;
+            out.push_str(&tagged_source(value, placed.role.into()));
+        } else {
+            out.push_str(line);
+        }
+        out.push('\n');
+    }
+    Some(out)
+}
+
 /// The font sets' directory, as the loop last read the machine, and
 /// before its first read, as the command line named it at start, so the
 /// first frames say of each set what the later ones say. `None` where

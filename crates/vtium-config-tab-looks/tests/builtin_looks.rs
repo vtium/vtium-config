@@ -558,3 +558,71 @@ fn editing_the_inherited_set_of_default_copies_the_look_and_set_together() {
     shared.undo();
     assert_eq!(shared.document().content(), &before);
 }
+
+#[test]
+fn compiled_roles_use_the_looks_own_sources_even_without_a_catalog() {
+    for name in BUILTIN_LOOKS {
+        let mut shared = changed(
+            vtium_config_core::fixture::padnoir::shared(),
+            "clear",
+            Edit::Text(String::new()),
+        );
+        let mut tab = card_of(&shared, name, Line::FontSet);
+        act(&mut tab, &shared, "e.layer.look");
+        let form = tab.form().unwrap_or_else(|| panic!("no editor for {name}"));
+        assert_eq!(form.editing, None);
+        let set = &form.frit;
+        let text = set.text.as_ref().unwrap();
+        assert_eq!(set.bold.is_some(), name != "builtin");
+        assert_eq!(set.fallback.is_some(), name != "builtin");
+        assert_eq!(set.symbols.is_some(), name == "default");
+        assert_eq!(set.emoji.is_some(), name == "default");
+        match name {
+            "builtin" => assert_eq!(text.lines, ["source=builtin:vtium-builtin"]),
+            "vt-console" => assert_eq!(
+                text.lines
+                    .iter()
+                    .filter(|l| l.starts_with("strike="))
+                    .count(),
+                8
+            ),
+            _ => {
+                let bitmap = option_env!("VTIUM_DEFAULT_FONT") == Some("terminus");
+                assert_eq!(text.lines[0].starts_with("source=bdf:"), bitmap);
+                let icons = &set.symbols.as_ref().unwrap().lines;
+                assert!(icons.iter().any(|l| l.contains("Symbols Nerd Font Mono")));
+                assert!(icons.iter().any(|l| l.contains("CulletMono-Bold")));
+                assert!(
+                    !set.bold
+                        .as_ref()
+                        .unwrap()
+                        .lines
+                        .iter()
+                        .any(|l| l.starts_with("cover="))
+                );
+            }
+        }
+        let copy = set.name();
+        let original = set.text();
+        let icons = set.symbols.clone();
+        act(&mut tab, &shared, "end.layer.new-frit");
+        let made = act(&mut tab, &shared, "enter.layer.new-frit");
+        one_change(&made);
+        apply(&mut shared, &made);
+        let again = vtium_config_tab_looks::forms::set_read::read(&shared, &copy).unwrap();
+        assert_eq!(again.text(), original);
+        assert_eq!(again.symbols, icons);
+    }
+}
+
+#[test]
+fn a_size_change_keeps_the_compiled_roles_available_to_the_copy() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = card_of(&shared, "default", Line::Size);
+    let made = act(&mut tab, &shared, "right.layer.look");
+    apply(&mut shared, &made);
+    assert_eq!(tab.card().unwrap().name, "default-2");
+    act(&mut tab, &shared, "e.layer.look");
+    let form = tab.form().expect("the copy inherits the default font set");
+    assert!(form.frit.symbols.is_some() && form.frit.emoji.is_some());
+}

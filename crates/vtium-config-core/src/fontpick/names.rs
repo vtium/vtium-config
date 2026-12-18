@@ -466,7 +466,7 @@ fn distance(a: &str, b: &str) -> usize {
 /// The slot of a face's style among the four a pick activates: 0 for
 /// Regular, 1 Bold, 2 Italic and 3 Bold Italic; `None` for any other
 /// style, such as Light or SemiBold.
-fn slot(style: &str) -> Option<usize> {
+pub(crate) fn slot(style: &str) -> Option<usize> {
     match style.to_ascii_lowercase().trim() {
         "" | "regular" | "normal" | "roman" => Some(0),
         "bold" => Some(1),

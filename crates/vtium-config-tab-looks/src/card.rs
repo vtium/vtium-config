@@ -193,33 +193,35 @@ fn top_vtlook(shared: &Shared) -> Option<String> {
         .filter(|v| v != vtium_settings::vtlook::DEFAULT && !v.is_empty())
 }
 
-/// The font set the look draws: its own, else for `vt-console` and
-/// `builtin` the first font vtium compiles in for them, else vtium.conf's,
-/// else for `default` the first font of its chain.
-pub fn font_set(shared: &Shared, look: &Look) -> Option<String> {
-    let first = vtium_config_core::look::first_font;
-    let top = || vtium_settings::setting(shared.document().text(), "font-name");
-    match look.builtin {
-        _ if look.font_set.is_some() => look.font_set.clone(),
-        Some(BuiltinLook::Default) => top().or_else(|| first(BuiltinLook::Default)),
-        Some(b) => first(b),
-        None => top(),
-    }
-}
-
-/// What a built-in look draws its text with where no section names a
-/// font: its chain, less the built-in font that ends every chain, which
-/// `default` gives up to vtium.conf's font where the top level names one. `None` for a look the person wrote, or one
-/// whose section names a font.
-fn compiled(shared: &Shared, look: &Look) -> Option<String> {
-    let b = look.builtin.filter(|_| look.font_set.is_none())?;
-    let top = vtium_settings::setting(shared.document().text(), "font-name");
-    if b == BuiltinLook::Default && top.is_some() {
+/// A look names its own set, follows the top level, or uses a compiled
+/// stack. A look of the person's own inherits default's chain unless
+/// the top level gives it a font.
+pub(super) fn compiled_look(shared: &Shared, look: &Look) -> Option<BuiltinLook> {
+    if look.font_set.is_some() {
         return None;
     }
+    let b = look.builtin.unwrap_or(BuiltinLook::Default);
+    (b != BuiltinLook::Default
+        || vtium_settings::setting(shared.document().text(), "font-name").is_none())
+    .then_some(b)
+}
+
+/// The name the card shows for the font set the look draws.
+pub fn font_set(shared: &Shared, look: &Look) -> Option<String> {
+    if let Some(b) = compiled_look(shared, look) {
+        return vtium_config_core::look::first_font(b);
+    }
+    look.font_set
+        .clone()
+        .or_else(|| vtium_settings::setting(shared.document().text(), "font-name"))
+}
+
+/// The chain shown for a look that draws its compiled fonts.
+fn compiled(shared: &Shared, look: &Look) -> Option<String> {
+    let b = compiled_look(shared, look)?;
     // the built-in font ends every chain, so the line names it only where
     // it is the look's one font
-    let chain = b.chain(false);
+    let chain = vtium_config_core::look::chain(b);
     let fonts: Vec<String> = chain
         .iter()
         .filter(|l| l.font != TextFont::Builtin || chain.len() == 1)
@@ -232,7 +234,9 @@ fn compiled(shared: &Shared, look: &Look) -> Option<String> {
 /// one, as the line shows it.
 fn compiled_cell(look: &Look) -> Option<String> {
     let b = look.builtin.filter(|_| look.min_cell.is_none())?;
-    let cell = b.chain(false).first().map_or(MinCell::Any, |l| l.min_cell);
+    let cell = vtium_config_core::look::chain(b)
+        .first()
+        .map_or(MinCell::Any, |l| l.min_cell);
     Some(words::cell_built_in(&cell.to_string()))
 }
 
@@ -428,12 +432,9 @@ fn font_needs(shared: &Shared, look: &Look) -> MinCell {
     if let Some(own) = &look.min_cell {
         return MinCell::parse(own).unwrap_or_default();
     }
-    match look.builtin {
-        Some(b) if compiled(shared, look).is_some() => {
-            b.chain(false).first().map_or(MinCell::Any, |l| l.min_cell)
-        }
-        _ => MinCell::Any,
-    }
+    compiled_look(shared, look)
+        .and_then(|b| vtium_config_core::look::chain(b).first())
+        .map_or(MinCell::Any, |l| l.min_cell)
 }
 
 /// The color schemes a look can name: vtium.conf's first, then the

@@ -240,21 +240,36 @@ fn before_the_first_read_a_set_that_ships_with_vtium_is_still_copied_and_kept_fr
 #[test]
 fn every_catalog_set_reads_into_the_form_and_writes_back_every_source() {
     let shared = fixture::fresh::shared();
-    let sets: Vec<String> = list::font_sets(&shared);
-    assert!(sets.len() > 10, "{sets:?}");
-    for name in sets {
-        let Some(bytes) = shared.document().installed().frits.get(&name) else {
-            continue;
-        };
+    let sets = &shared.document().installed().frits;
+    assert!(sets.len() >= 39);
+    for (name, bytes) in sets {
         let text = String::from_utf8_lossy(bytes);
-        let frit = set_read::read(&shared, &name).unwrap_or_else(|| panic!("{name} reads"));
-        let mut was = sources(&text);
-        let mut now = sources(&frit.text());
-        was.sort();
-        now.sort();
-        assert_eq!(now, was, "{name}");
-        let file = std::path::Path::new(&name).with_extension("vtfrit");
-        let again = vtium_font_helper::frit::Frit::parse(frit.text().as_bytes(), &file, &name);
+        let frit = set_read::read(&shared, name).unwrap_or_else(|| panic!("{name} reads"));
+        assert_eq!(sources(&frit.text()), sources(&text), "{name}");
+        assert!(frit.text.is_some(), "{name}");
+        assert_eq!(
+            frit.bold.is_some(),
+            matches!(name.as_str(), "cullet-mono" | "terminus"),
+            "{name}"
+        );
+        assert!(
+            frit.italic.is_none() && frit.bold_italic.is_none(),
+            "{name}"
+        );
+        assert_eq!(
+            frit.symbols.is_some(),
+            text.contains("layer=nerd-symbols"),
+            "{name}"
+        );
+        assert_eq!(frit.emoji.is_some(), name != "terminus", "{name}");
+        assert_eq!(frit.fallback.is_some(), name != "unifont-icons", "{name}");
+        assert_eq!(
+            frit.scripts.len(),
+            usize::from(name.starts_with("noto-") && name != "noto-vietnamese"),
+            "{name}"
+        );
+        let file = std::path::Path::new(name).with_extension("vtfrit");
+        let again = vtium_font_helper::frit::Frit::parse(frit.text().as_bytes(), &file, name);
         assert!(again.is_ok(), "{name}: {again:?}");
     }
 }
@@ -543,4 +558,37 @@ fn keeping_an_unchanged_set_writes_nothing() {
         "{made:?}"
     );
     assert!(tab.form().is_none(), "the form stays open");
+}
+
+#[test]
+fn a_shipped_family_offers_only_its_active_styles_for_the_copy() {
+    use vtium_config_core::batch::Change as Batch;
+    use vtium_config_core::document::Change;
+
+    let mut shared = fixture::fresh::shared();
+    let name = "jetbrains-mono";
+    let mut tab = on_set(&shared, name);
+    act(&mut tab, &shared, set_name::EDIT);
+    assert!(tab.form().unwrap().frit.bold.is_none());
+    act(&mut tab, &shared, "esc.layer");
+    for style in ["Regular", "Bold"] {
+        shared
+            .change(Change::new(
+                "activate",
+                Edit::Active {
+                    path: format!("/usr/share/fonts/TTF/JetBrainsMono-{style}.ttf").into(),
+                    change: Some(Batch::Activate),
+                },
+            ))
+            .unwrap();
+    }
+    act(&mut tab, &shared, set_name::EDIT);
+    let set = &tab.form().unwrap().frit;
+    assert_eq!(set.bold.as_ref().unwrap().shown, "JetBrains Mono Bold");
+    assert!(
+        set.text()
+            .contains("source=outline:/usr/share/fonts/TTF/JetBrainsMono-Bold.ttf\nstyle=bold\n")
+    );
+    assert!(set.italic.is_none() && set.bold_italic.is_none());
+    assert!(set_read::read(&shared, name).unwrap().bold.is_none());
 }
