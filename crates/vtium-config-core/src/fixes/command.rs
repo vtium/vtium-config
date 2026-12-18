@@ -2,10 +2,7 @@
 //! problem of the current draft that has a fix vtium-config makes itself.
 //! A fix that only goes to the place of its problem acts on the TUI's
 //! screen, so on the command line its problem is listed as `check` lists
-//! it. Today the fixes that make the change are those of fonts that the
-//! configuration uses and that are not active ([`super::Row::automatic`]).
-//! Both play Activate needed fonts, and `check --fix` runs it through the
-//! same [`crate::fontuse::activate::activate`], on the same document, so
+//! it. Both use [`crate::fontuse::Activated`] to prepare the change, so
 //! the change is one step that `undo` takes back, and it says what the
 //! TUI's message line says. Then it lists each problem the check finds
 //! that the change has not answered, and exits 1 while any is left.

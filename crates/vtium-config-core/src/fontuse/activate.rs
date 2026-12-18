@@ -18,7 +18,7 @@ use std::path::PathBuf;
 
 use crate::batch::Change as Batch;
 use crate::document::{Change, Documents, Done, Edit};
-use crate::ui::Message;
+use crate::ui::{Change as UiChange, Command, Message};
 
 use super::{State, Used};
 
@@ -58,11 +58,7 @@ pub fn activate(
     used: &Used,
     scope: Scope<'_>,
 ) -> Result<Activated, String> {
-    let used = match scope {
-        Scope::All => used.clone(),
-        Scope::Look(look) => used.of_look(look),
-    };
-    let done = Activated::of(&used);
+    let done = Activated::within(used, scope);
     let Some(change) = done.change() else {
         return Ok(done);
     };
@@ -77,6 +73,14 @@ pub fn activate(
 }
 
 impl Activated {
+    /// Restrict the activation to one look when it comes from its card.
+    pub fn within(used: &Used, scope: Scope<'_>) -> Self {
+        match scope {
+            Scope::All => Self::of(used),
+            Scope::Look(look) => Self::of(&used.of_look(look)),
+        }
+    }
+
     /// What Activate needed fonts does with the fonts `used`: it activates each
     /// font that is installed and trusted but not active, leaves each font
     /// turned off on purpose off, and cannot activate a font that fails
@@ -101,6 +105,17 @@ impl Activated {
             }
         }
         done
+    }
+
+    /// The TUI's message and the single draft edit for this activation.
+    /// The message goes first so the editor can replace it if the draft
+    /// refuses the change.
+    pub fn commands(&self) -> Vec<Command> {
+        let mut commands = vec![Command::Change(UiChange::Say(self.message()))];
+        if let Some(change) = self.change() {
+            commands.push(Command::Change(UiChange::Document(change)));
+        }
+        commands
     }
 
     /// The one change that activates the fonts, which Undo takes back as

@@ -286,7 +286,7 @@ impl Previews for Shared {
 }
 
 /// A problem's fix, which a tab whose screen shows the problem answers, is
-/// a row of the fixes table with the item its macro needs.
+/// the problem's kind and the item it concerns.
 impl Fixes for Shared {
     type Fix = crate::fixes::Fix;
 }

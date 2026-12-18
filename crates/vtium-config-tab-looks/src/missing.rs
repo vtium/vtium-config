@@ -16,9 +16,7 @@
 //! and Save makes real. A font turned off on purpose stays off, and a
 //! font that fails the trust rule or is missing is never activated.
 //!
-//! The fix of a card's or a detail's problem is a row of vtium-config-core's
-//! fixes table, which the shell plays as the Problems list plays its
-//! lines' fixes. Fonts that are not active come first, since their fix
+//! A card and the Problems list share each fix. Fonts that are not active come first, since their fix
 //! makes the change; a font that is not installed or fails the trust rule
 //! has a fix that goes to its place.
 //!
@@ -31,7 +29,7 @@
 
 use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::fontuse::{Activated, Counts, Font, State, Used, User};
-use vtium_config_core::ui::{Change as UiChange, Command};
+use vtium_config_core::ui::Command;
 use vtium_config_widgets::roles::Role;
 
 use crate::words;
@@ -188,7 +186,7 @@ fn misses_of(rows: &[RoleRow]) -> Vec<String> {
     out
 }
 
-/// The fix of the problem `look`'s card shows, which `[f] Fix` plays:
+/// The fix of the problem `look`'s card shows, which `[f] Fix` applies:
 /// Activate on the card while a font of the look is installed and trusted
 /// but not active, else the fix of a font that is not installed, which
 /// goes to the look's font set `set`, else that of a font that fails the
@@ -218,21 +216,18 @@ pub fn set_fix(used: &Used, set: &str) -> Option<Fix> {
 /// that fails the trust rule, in the person's own folders or elsewhere. A
 /// font turned off on purpose is no problem, so it has no fix.
 fn fix_of(rows: &[RoleRow], activate: Fix, set: Option<&str>) -> Option<Fix> {
-    let states: Vec<&State> = rows
-        .iter()
-        .flat_map(|r| r.files.iter().map(|f| &f.state))
-        .collect();
-    if states.iter().any(|s| matches!(s, State::NotActive)) {
+    let files = || rows.iter().flat_map(|row| &row.files);
+    if files().any(|font| font.state == State::NotActive) {
         return Some(activate);
     }
     if let Some(set) = set
-        && states.iter().any(|s| matches!(s, State::Missing))
+        && files().any(|font| font.state == State::Missing)
     {
         return Some(Fix::with(Kind::FontMissing, set));
     }
-    states.iter().find_map(|s| match s {
-        State::FailsTrust { own: true, .. } => Some(Fix::new(Kind::FontOwnFolder)),
-        State::FailsTrust { own: false, .. } => Some(Fix::new(Kind::FontFailsTrust)),
+    files().find_map(|font| match font.state {
+        State::FailsTrust { own: true, .. } => Some(Fix::for_file(Kind::FontOwnFolder, font)),
+        State::FailsTrust { own: false, .. } => Some(Fix::for_file(Kind::FontFailsTrust, font)),
         _ => None,
     })
 }
@@ -244,12 +239,11 @@ fn fix_of(rows: &[RoleRow], activate: Fix, set: Option<&str>) -> Option<Fix> {
 /// reason, as the Fonts tab's Activate needed fonts does. With nothing to
 /// activate, only the message.
 pub fn activate(used: &Used, look: &str) -> Vec<Command> {
-    let done = Activated::of(&used.of_look(Some(look)));
-    let mut out = vec![Command::Change(UiChange::Say(done.message()))];
-    if let Some(change) = done.change() {
-        out.push(Command::Change(UiChange::Document(change)));
-    }
-    out
+    Activated::within(
+        used,
+        vtium_config_core::fontuse::activate::Scope::Look(Some(look)),
+    )
+    .commands()
 }
 
 #[cfg(test)]

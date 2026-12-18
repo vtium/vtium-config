@@ -86,8 +86,7 @@ pub enum Act {
     /// The shell acts on this row, as File › Show changes for a line of
     /// vtium.conf.
     Shell(Action),
-    /// Plays a problem's fix: its macro from the fixes table, in the open
-    /// session, once every sheet and level open over the tab closes.
+    /// Apply a fix to the draft or open the relevant editor.
     Fix(vtium_config_core::fixes::Fix),
     /// Opens the configuration of this name, keeping the one open.
     Open(String),

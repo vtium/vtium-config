@@ -1,8 +1,0 @@
-# Highlights the font {font} on the Fonts tab, where the fix's own steps
-# end: the tab's search row hands its search to Find, and Enter on the
-# font in Find highlights it in the whole list, with no search left open.
-?
-Ctrl+F
-Type "{font}"
-Enter
-Expect At fonts

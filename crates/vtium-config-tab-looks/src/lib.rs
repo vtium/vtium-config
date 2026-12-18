@@ -663,6 +663,30 @@ impl Tab<Shared, Action, Command> for Looks {
         }
     }
 
+    /// Use the exact name and kind so a look and a font set can share
+    /// a name. The regular set editor selects the first missing role.
+    fn show_problem(&mut self, shared: &Shared, fix: &Fix) -> Vec<Command> {
+        use vtium_config_core::fixes::Kind;
+
+        self.start(shared);
+        let items = list::items(shared);
+        let target = match (&fix.kind, &fix.item) {
+            (Kind::LookFontSetMissing, Some(name)) => Item::Look(name.clone()),
+            (Kind::FontMissing, Some(name)) => Item::FontSet(name.clone()),
+            _ => Item::Section,
+        };
+        if let Some(at) = items.iter().position(|i| *i == target) {
+            act::go_to(self, shared, at);
+        }
+        let commands = match target {
+            Item::FontSet(name) => forms::set_name::edit(self, shared, &name),
+            Item::Look(_) => act::open(self, shared, Some(target)),
+            _ => Vec::new(),
+        };
+        self.follow(shared);
+        commands
+    }
+
     /// The fix of the problem the open look's card or font set's detail
     /// shows: the look's or the set's fonts that are not active, that are
     /// not installed or that fail the trust rule. Nothing while a line's

@@ -20,7 +20,7 @@
 use ratatui_core::backend::TestBackend;
 use ratatui_core::terminal::Terminal;
 use vtium_config_core::drafts::{Checked, Verdict};
-use vtium_config_core::fixes::{Fix, Kind};
+use vtium_config_core::fixes::Kind;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::Shared;
 use vtium_config_tui::app::{App, Event, Size};
@@ -242,15 +242,16 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
             vtium_config_tui::live::words::off(bench.app.shared().console.live).map(|m| m.line);
         assert!(off.is_some() && said == off, "{at}: {said:?}");
 
-        // [f] goes to the font set: the set's missing font's fix plays
+        // [f] goes to the font set: the form opens on the missing role
         bench.keys("u f");
         assert_eq!(
-            bench.app.take_fix(),
-            Some(Fix::with(Kind::FontMissing, SET)),
+            bench.app.node(),
+            "looks.new-frit",
             "{at}:\n{}",
             bench.screen()
         );
 
+        bench.keys("Esc");
         // Ctrl+S lists it at the top of Save's review, with the same three
         // choices
         let _ = bench.app.event(Event::Key(Key::ctrl('s')));
@@ -270,12 +271,13 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         assert!(screen.contains("[f] Go to the font set"), "{at}:\n{screen}");
         bench.keys("f");
         assert_eq!(
-            bench.app.take_fix(),
-            Some(Fix::with(Kind::FontMissing, SET)),
+            bench.app.node(),
+            "looks.new-frit",
             "{at}:\n{}",
             bench.screen()
         );
 
+        bench.keys("Esc");
         // the Problems screen lists it once, with its fix
         bench.keys("Alt-P");
         let screen = bench.screen();

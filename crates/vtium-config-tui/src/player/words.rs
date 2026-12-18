@@ -91,9 +91,8 @@ pub fn expected_at(file: &str, line: usize, expected: &str, at: &str) -> String 
 }
 
 /// Where vtium-config is when an `Expect At` failed, `at`, a name that
-/// [`place`] gives: the second sentence of the report's first line, and
-/// the message row of a fix whose macro failed there.
-pub fn is_on(at: &str) -> String {
+/// [`place`] gives: the second sentence of the report's first line.
+fn is_on(at: &str) -> String {
     format!("vtium-config is on {at}.")
 }
 
