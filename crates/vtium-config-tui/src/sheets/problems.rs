@@ -144,27 +144,15 @@ pub fn inactive_fonts(n: usize) -> Problem {
     }
 }
 
-/// A font that fails the trust rule, by its name, with the check it
-/// failed; `own` for a font in the person's own folders.
-fn untrusted(name: &str, check: &str, own: bool) -> Problem {
-    let kind = if own {
-        Kind::FontOwnFolder
-    } else {
-        Kind::FontFailsTrust
-    };
+/// A font installed for everyone that fails the trust rule, by its name,
+/// with the check it failed.
+fn untrusted(name: &str, check: &str) -> Problem {
+    let kind = Kind::FontFailsTrust;
     Problem {
         stops: false,
         place: "Fonts".to_owned(),
-        line: if own {
-            words::own_font(name)
-        } else {
-            words::fails_trust(name)
-        },
-        more: Some(if own {
-            words::own_font_advice(check)
-        } else {
-            words::fails_trust_advice(check)
-        }),
+        line: words::fails_trust(name),
+        more: Some(words::fails_trust_advice(check)),
         goes: Goes::Item {
             tab: "fonts",
             item: None,
@@ -233,8 +221,10 @@ fn checked(finding: Finding) -> Problem {
 /// The problems of the open document that the shared state holds: what
 /// the check found in the document as it stands, less the lines on fonts
 /// that the walk of the fonts in use answers, then the line of fonts the
-/// document uses that are not active, and each font that fails the trust
-/// rule. The check judges fonts against the batch the system holds, so
+/// document uses that are not active, and each font installed for
+/// everyone that fails the trust rule. A font in the person's home folder
+/// is nothing to fix: the Fonts tab says once what installs it for
+/// everyone. The check judges fonts against the batch the system holds, so
 /// it calls a font the document activates not active until Save, and it
 /// warns of a font that only a layer names and that is not installed;
 /// neither is a problem of the configuration's. A problem the check
@@ -255,8 +245,8 @@ pub fn gather(shared: &Shared) -> Vec<Problem> {
         out.push(inactive_fonts(n));
     }
     for font in &used.fonts {
-        if let State::FailsTrust { check, own } = &font.state {
-            out.push(untrusted(&font.name(), check, *own));
+        if let State::FailsTrust { check, own: false } = &font.state {
+            out.push(untrusted(&font.name(), check));
         }
     }
     merged(out)

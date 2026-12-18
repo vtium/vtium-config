@@ -222,20 +222,6 @@ pub fn fails_trust_advice(check: &str) -> String {
     )
 }
 
-/// A problem on the Problems screen: a font in the person's own folders,
-/// which vtium takes only once it is installed as a system font.
-pub fn own_font(name: &str) -> String {
-    format!("vtium cannot use {name} yet. The font is in your own fonts folder.")
-}
-
-/// What resolves a font in the person's own folders, after `check`, what
-/// the check says of it.
-pub fn own_font_advice(check: &str) -> String {
-    format!(
-        "{check} To fix the problem, install the font as a system font. [f] goes to the font, and [Enter] there installs it."
-    )
-}
-
 /// The Problems screen's sentence on the `n` fonts the configuration uses
 /// that are not active.
 pub fn inactive_line(n: usize) -> String {

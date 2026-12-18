@@ -169,6 +169,9 @@ fn misses_of(rows: &[RoleRow]) -> Vec<String> {
                 State::Active => continue,
                 State::NotActive => words::MISS_NOT_ACTIVE.to_owned(),
                 State::TurnedOff(_) => words::MISS_TURNED_OFF.to_owned(),
+                State::FailsTrust { own: true, .. } => {
+                    vtium_config_core::fontuse::words::MISS_HOME.to_owned()
+                }
                 State::FailsTrust { check, .. } => words::miss_trust(check),
                 State::Missing => format!(
                     "{} {}",

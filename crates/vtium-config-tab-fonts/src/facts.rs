@@ -236,15 +236,24 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             .tree
             .under(&known.layout, e)
             .iter()
-            .filter(|&&at| matches!(known.state(at), Some(State::FailsTrust { .. })))
+            .filter(|&&at| matches!(known.state(at), Some(State::FailsTrust { own: false, .. })))
             .count(),
     };
-    let trust = if untrusted == 0 {
-        words::TRUSTED.to_owned()
+    // a family in the home folder is no trust problem: it needs an
+    // install for everyone, which Space's hint below offers
+    if matches!(space, Space::Install { .. }) && untrusted == 0 {
+        out.push(more(
+            vtium_config_core::fontuse::words::HOME_DRAWS,
+            Role::Row,
+        ));
     } else {
-        words::fail_trust(untrusted)
-    };
-    out.push(fact(words::TRUST, trust));
+        let trust = if untrusted == 0 {
+            words::TRUSTED.to_owned()
+        } else {
+            words::fail_trust(untrusted)
+        };
+        out.push(fact(words::TRUST, trust));
+    }
     let mut users = Vec::new();
     for at in known.tree.under(&known.layout, e) {
         if let Some(&item) = known.items.get(at) {
@@ -301,7 +310,24 @@ fn activate(known: &Known) -> Vec<FactLine> {
         words::STAYS_OFF,
         named(&|s: &State| matches!(s, State::TurnedOff(_))),
     );
-    group(words::CANNOT, named(&|s: &State| s.reason().is_some()));
+    group(
+        words::CANNOT,
+        named(&|s: &State| {
+            s.reason().is_some() && !matches!(s, State::FailsTrust { own: true, .. })
+        }),
+    );
+    // the fonts in the home folder, each once however many files it has,
+    // and what they need, once
+    let home = known.used().in_home();
+    if !home.is_empty() {
+        out.push(vec![(words::IN_HOME.to_owned(), Role::Heading)]);
+        out.extend(
+            home.into_iter()
+                .map(|f| vec![(format!("  {f}"), Role::Row)]),
+        );
+        out.push(vec![(words::HOME_LIST.to_owned(), Role::Dim)]);
+        out.push(Vec::new());
+    }
     if known.counts().not_active > 0 {
         out.push(vec![(words::ACTIVATE_FOOT.to_owned(), Role::Dim)]);
     }
