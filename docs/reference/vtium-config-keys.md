@@ -43,6 +43,8 @@ flowchart LR
     fonts_filter["fonts.filter"]
     fonts_add_to_set["fonts.add-to-set"]
     fonts_font["fonts.font"]
+    fonts_card["fonts.card"]
+    fonts_card_looks["fonts.card.looks"]
     effects["effects"]
     effects_filter["effects.filter"]
     effects_effect["effects.effect"]
@@ -117,6 +119,8 @@ flowchart LR
     fonts --> fonts_filter
     fonts --> fonts_add_to_set
     fonts --> fonts_font
+    fonts --> fonts_card
+    fonts_card --> fonts_card_looks
     tui --> effects
     effects --> effects_filter
     effects --> effects_effect
@@ -1244,7 +1248,7 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 
 ## `fonts`
 
-The Fonts tab: a line of filters, then the fonts found on this system as a tree of bitmap or outline, the class, the family and its styles, each font with its active mark and trust mark, then below a divider Active fonts, every font the configuration presents to vtium by family and style, each with where its activation comes from, with a preview of the highlighted font.
+The Fonts tab: a line of filters, then the fonts that can fill a look's text role, one line for each family with its state in one word, the monospaced families first; the filter's choice File types shows instead the fonts found on this system as a tree of bitmap or outline, the class, the family and its styles, each font with its active mark and trust mark, then below a divider Active fonts, every font the configuration presents to vtium by family and style, each with where its activation comes from; a preview of the highlighted font under the list.
 
 **Open it:** Tab from help, Shift-Tab from effects; 1 from any tab with nothing open.
 
@@ -1255,7 +1259,7 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. On a family or a style of your own, asks whether to install each of its files that is not a system font yet. The install also activates those files, as one change. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. On a font built into vtium, changes nothing and says that the font cannot be turned off. The action bar offers [Space] there as Why. |
 | A | Activate needed fonts | Activates, as one change, the fonts that the configuration uses and that are installed and trusted but not active. Undo takes the change back, and Save makes it real. Says what it activated. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
-| Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class, a family or Active fonts, opens the group to show what is in it. Where the group is open, closes it. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
+| Enter | open | On the filter line, shows the filters as a list. On a family among the fonts for text, opens the family's card. The card shows a sample, the family's styles, its state in one sentence, the looks that use it, and [u] Use in a look. Among the file types, on bitmap or outline, a class, a family or Active fonts, opens the group to show what is in it. Where the group is open, closes it. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
 | Right | open | Opens the highlighted bitmap or outline, class, family or Active fonts, and on an open one moves to its first row. |
 | Left | close | Closes the highlighted bitmap or outline, class, family or Active fonts, where that group is open. Otherwise closes the group that holds the highlighted row, and moves to that group. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
@@ -1391,6 +1395,74 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
 | Enter | install and activate | On a font from your own folders, asks whether to install it as a system font and activate it. The question shows what the install copies where. |
+| Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
+| Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
+
+## `fonts.card`
+
+A font's card: the family's name, its styles, its state in one sentence, the looks that use it, and a sample of the family under them.
+
+**Open it:** Enter on a family among the fonts for text.
+
+**Leave it:** Esc to fonts; u to fonts.card.looks; f to fonts, among all fonts by file type, with the family highlighted.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| u | Use in a look | Gives the font to a look. Opens a list of the looks, with the console's look first and highlighted. [Enter] on a look gives it the font, as one change that is not saved. vtium-config uses a font set that holds the font, or makes one, and activates the font's files. For a font in your home folder, asks first whether to install it for everyone when you save. [Esc] closes the list, and nothing changes. |
+| f | Files | Shows the family's files among the file types, with the family open and highlighted. There each file shows its path, its size and its trust check. [Space] activates or deactivates a single style, and [Enter] on a font from your own folders offers to install it for everyone. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
+| Esc | back | Goes back, with the same item highlighted. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
+| . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
+| Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
+| Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
+
+## `fonts.card.looks`
+
+The list box of the looks under a font's card, the console's look first and marked this console.
+
+**Open it:** U on a font's card.
+
+**Leave it:** Enter gives the highlighted look the font and goes back to fonts.card; Esc goes back to fonts.card, and nothing changes.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up | move | Moves to the item above. |
+| Down | move | Moves to the item below. |
+| Home | first | Goes to the first item. |
+| End | last | Goes to the last item. |
+| PgUp | page up | Moves up by a page. |
+| PgDn | page down | Moves down by a page. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
+| Esc | back | Closes the list without making a selection. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |

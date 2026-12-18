@@ -1,10 +1,12 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐
- │ The Fonts tab: a line of filters, then the fonts found on this system as a tree of bitmap or   │
- │ outline, the class, the family and its styles, each font with its active mark and trust mark,  │
- │ then below a divider Active fonts, every font the configuration presents to vtium by family    │
- │ and style, each with where its activation comes from, with a preview of the highlighted font   │
+ │ The Fonts tab: a line of filters, then the fonts that can fill a look's text role, one line    │
+ │ for each family with its state in one word, the monospaced families first; the filter's choice │
+ │ File types shows instead the fonts found on this system as a tree of bitmap or outline, the    │
+ │ class, the family and its styles, each font with its active mark and trust mark, then below a  │
+ │ divider Active fonts, every font the configuration presents to vtium by family and style, each │
+ │ with where its activation comes from; a preview of the highlighted font under the list         │
  │                                                                                                │
  │   [Space]  On a family, activates every file of the family that passes the trust rule, as one  │
  │            change. Where all those files are active, deactivates them as one change. On a      │
@@ -23,8 +25,6 @@
  │            On the command line: vtium-config deactivate                                        │
  │   [A]      Activates, as one change, the fonts that the configuration uses and that are        │
  │            installed and trusted but not active. Undo takes the change back, and Save makes it │
- │            real. Says what it activated.                                                       │
- │            Activate a font, color scheme, color map, shader, or pointer theme.                 │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                                                 [q] Quit

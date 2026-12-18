@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────
+ wide                                                                           
+                                                                                
+ Styles   1 file                                                                
+ State    Ready: installed for everyone and active.                             
+ Used by  My-Look                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+┌ sample characters ────────────────────────────┐                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+└───────────────────────────────────────────────┘                               
+ The look My-Look uses wide.                                                    
+────────────────────────────────────────────────────────────────────────────────
+ [u] Use in a look  [f] Files  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 

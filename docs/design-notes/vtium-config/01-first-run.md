@@ -98,24 +98,24 @@ All four are about the fonts that My-Look's font set names. Terminus, in `ter-u1
 
 The letters drawn bold and underlined in the top row open the menus and tabs with Alt. Alt+F opens File, Alt+A Actions, Alt+N Fonts, Alt+E Effects, Alt+L Looks, Alt+O Flow, Alt+S Settings and Alt+H Help. The digits 1 to 6 go to the tabs as well, and Tab steps through them. The person looks at each tab once.
 
-Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits them into bitmap and outline fonts, and each of those opens into classes, such as Monospace or Symbols and glyphs. A class opens into families, and a family into its styles, each one a file. Bitmap and Outline are open at first, and every class is closed, so even a machine with a thousand fonts first shows a short list. Each row counts its fonts and how many are active.
+Alt+N opens Fonts. It opens on the fonts for text: one row for each family that can draw a look's text, the monospaced families first, each with its state in one word. Ready means installed for everyone and active. Not active means installed for everyone, and vtium does not draw it yet. In your home folder means installed for this user alone, so vtium may not draw it. Noto Color Emoji holds emoji alone, so it is not among the fonts for text. The tree of every font by file type stays behind the filter File types.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found
+ Show: Fonts for text ▾                     4 fonts · 2 ready │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         2 fonts · 1 active          │ A filter other than All fonts
-   ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
- ▾ Outline                        4 fonts · 2 active          │
-   ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
-   ▸ Sans serif                   1 font · 0 active           │
-   ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  named by a font set         │
-   Symbols Nerd Font Mono         ✗ missing · My-Look         │
-  ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   3 fonts                     │
+ Cullet Mono                      ready                       │ A filter other than File types
+ DejaVu Sans Mono                 ready                       │ leaves out each font the font
+ Terminus                         not active                  │ helper has not described.
+ Mine                             in your home folder         │
+                                                              │ [Enter] lists the filters
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
                                                               │
                                                               │
                                                               │
@@ -133,9 +133,9 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
  [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: All fonts ▾`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: Fonts for text ▾`.*
 
-The filter line at the top is highlighted, and the pane at the right describes the highlighted row. The second row belongs to the configuration itself: padnoir uses one font that is installed and trusted but not active, and `[A]` activates it. Under the tree, Not installed lists a font that a font set names but no file was found for. The sample characters box draws the highlighted font. [Chapter 2](02-font-and-size.md) opens the tree.
+The filter line at the top is highlighted, and the pane at the right describes the highlighted row. The second row belongs to the configuration itself: padnoir uses one font that is installed and trusted but not active, and `[A]` activates it. Enter on a family opens its card: a sample, its styles, its state in a sentence and the looks that use it. The sample characters box draws the highlighted font. [Chapter 2](02-font-and-size.md) opens the tree by file type.
 
 Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters), the color maps, the shaders and the filters. Each filter's row says which drawing paths draw it. The color filters draw on both the CPU path and the GPU path. The spatial filters come from the shader files, and the GPU path draws them all, while the CPU path draws only the package's scanlines and mask. vtium ships five shaders, and padnoir has all five active. [Chapter 5](05-looks-and-effects.md) goes through them.
 
@@ -297,16 +297,16 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
         │ Read devices again                                    │
         │ Install as a system font… · on a font of your own     │
         └───────────────────────────────────────────────────────┘
-   ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
- ▾ Outline                        4 fonts · 2 active          │
-   ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
-   ▸ Sans serif                   1 font · 0 active           │
-   ▸ Symbols and glyphs           1 font · 0 active           │
- ▾ Not installed                  named by a font set         │
-   Symbols Nerd Font Mono         ✗ missing · My-Look         │
-  ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   3 fonts                     │
+ DejaVu Sans Mono                 ready                       │ leaves out each font the font
+ Terminus                         not active                  │ helper has not described.
+ Mine                             in your home folder         │
+                                                              │ [Enter] lists the filters
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
                                                               │
                                                               │
                                                               │

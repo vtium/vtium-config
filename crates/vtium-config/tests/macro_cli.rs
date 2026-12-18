@@ -139,7 +139,7 @@ fn a_macro_plays_headless_and_every_step_passes() {
     let out = play_at(
         &root,
         "passes",
-        "# the Fonts tab\nAlt+N\nExpect At fonts\n",
+        "# the Fonts tab, all fonts by file type\nAlt+N\nExpect At fonts\nChoose 'File types' For \"Show\"\nExpect At fonts\n",
         &["--macro-debug", &dir_arg],
     );
     let stdout = text(&out.stdout);
@@ -149,11 +149,13 @@ fn a_macro_plays_headless_and_every_step_passes() {
         [
             "passes.vtmacro:2: Alt+N: ok",
             "passes.vtmacro:3: Expect At fonts: ok",
+            "passes.vtmacro:4: Choose \"File types\" For \"Show\": ok",
+            "passes.vtmacro:5: Expect At fonts: ok",
         ],
         "{}",
         said(&out)
     );
-    let screen = step_words(&dir, 3);
+    let screen = step_words(&dir, 5);
     for shown in ["│ 2 fonts found", "▾ 3 fonts · 1 active"] {
         assert!(screen.contains(shown), "{shown:?} in {screen}");
     }

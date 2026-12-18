@@ -52,7 +52,7 @@ fn the_line_beside_the_preview_follows_the_facts_and_f1_opens_it_whole() {
     for (machine, build) in machines() {
         for (w, h) in SIZES {
             let mut shared = build();
-            let mut tab = Fonts::new(true);
+            let mut tab = Fonts::by_file_type(true);
             screen(&tab, &shared, w, h, true);
             let font = tab
                 .find_items(&shared)
@@ -143,7 +143,7 @@ fn the_sample_characters_card_says_what_grey_and_a_box_mean() {
                 let mut shared = build();
                 shared.console.graphics = graphics;
                 shared.console.live = Live::NotVtium;
-                let mut tab = Fonts::new(true);
+                let mut tab = Fonts::by_file_type(true);
                 screen(&tab, &shared, w, h, true);
                 let font = tab
                     .find_items(&shared)
@@ -225,7 +225,7 @@ fn the_fonts_tab_s_caption_says_how_the_font_makes_superscripts() {
         let mut shared = vtium_config_core::fixture::padnoir::shared();
         shared.console.live = Live::NotVtium;
         shared.console.graphics = false;
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         go_to(&mut tab, &shared, "DejaVuSansMono.ttf");
         screen(&tab, &shared, 100, 30, true);
         let summary = Summary {

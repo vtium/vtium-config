@@ -62,6 +62,14 @@ impl FontState {
 /// the trust rule; and not installed.
 pub fn font_state(files: &[PathBuf], changes: &Changes, machine: &Machine<'_>) -> FontState {
     let states: Vec<State> = files.iter().map(|p| judge(p, changes, machine)).collect();
+    state_of(&states)
+}
+
+/// The state of a font whose files a pick takes stand in `states`, each
+/// judged as [`judge`] judges it, in the order [`font_state`] reads them.
+/// A screen that already holds each file's state, such as the Fonts tab,
+/// reads the font's state here, so it says the word the picker says.
+pub fn state_of(states: &[State]) -> FontState {
     if states.is_empty() || states.iter().all(|s| *s == State::Missing) {
         return FontState::NotInstalled;
     }

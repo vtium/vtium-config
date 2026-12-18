@@ -1,0 +1,56 @@
+kind how-do-i
+title How do I use a font I find on the Fonts tab?
+intro The Fonts tab opens on the fonts that can draw text, one line for each family, with its state in one word. Enter on a family opens the font's card: a sample, the family's styles, its state in one sentence, and the looks that use it.
+intro [u] Use in a look gives the font to a look, the console's look unless you pick another. vtium-config uses a font set that holds the font, or makes one, and activates the font's files, as one change that is not saved.
+see fonts/activate-a-font-file-and-install-it
+see looks/switch-the-console-to-a-font-from-the-command-line
+
+Given
+# The console draws the look My-Look in mono. wide.bdf is installed,
+# but batch.conf lists only mono.bdf.
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    [look My-Look]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    look = My-Look
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+font fonts/wide.bdf 10x20
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+frit wide
+    source=bdf:ROOT/fonts/wide.bdf
+
+When
+1. Go to the Fonts tab.
+2. Highlight wide.
+3. Press Enter.
+Then
+at the font's card
+check screen shows "Not active: installed for everyone"
+check screen shows "No look uses it."
+check screen shows "[u] Use in a look"
+
+When
+4. Press u to use in a look.
+Then
+at the looks
+check screen shows "My-Look this console"
+
+When
+5. Press Enter.
+Then
+at wide in My-Look
+check draft look My-Look font-name wide
+check screen shows "The look My-Look uses wide."
+check screen shows "Ready: installed for everyone and active."
+check screen shows "Used by My-Look"
+check changes wait to be saved
+check the screen matches its baseline
+look-for The font's card of wide with its sample, ready, used by My-Look, and the message row naming the change.

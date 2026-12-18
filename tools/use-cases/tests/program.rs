@@ -41,7 +41,7 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("57 plans"), "{}", text(&out));
+    assert!(text(&out).contains("58 plans"), "{}", text(&out));
     // a played macro reaches tier 3's guest as the plan's macro lines, so
     // the guest reads no macro file of its own
     let played = std::fs::read_to_string(
@@ -57,6 +57,7 @@ fn plan_writes_a_plan_for_every_case() {
         [
             "macro\t1\tAlt+N",
             "macro\t1\tExpect At fonts",
+            "macro\t1\tChoose \"File types\" For \"Show\"",
             "macro\t1\tClick \"vtium-builtin\"",
             "macro\t1\tSpace",
             "macro\t1\tExpect At fonts",

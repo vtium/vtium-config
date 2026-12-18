@@ -1,0 +1,145 @@
+//! A font of your own: a file in the person's own font folders, which
+//! vtium does not draw until it is installed for everyone, in the system
+//! fonts folder. vtium draws only fonts that root installed.
+//!
+//! The install starts in two ways. A pick of such a font for a look asks
+//! one question, "Install CaskaydiaCove Nerd Font for everyone when you
+//! save?", and its yes makes the pick, the install and the activation of
+//! the font's files one change ([`pick_for_everyone`]). The install
+//! alone, from the Fonts tab's Space, a font's detail, or Actions ›
+//! Install as a system font…, hands the desk the files, which checks them
+//! and readies the question of a system font ([`install`]). That question
+//! offers to activate the fonts too. Either way, Save copies the files
+//! with sudo, and Undo takes the change back before then.
+//!
+//! References:
+//! - ADR-1205 D4: vtium takes a font only from a root-owned folder, so a font in the home folder is not drawn.
+//! - ADR-1205 D5: installing a font of the person's as a system font, and the check first; its note of 2026-11-28: the install offers to activate the font, as one change with it.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "When the font is not ready": a pick of a font in the home folder asks one question, and installs the font for everyone when the person saves.
+
+use std::path::{Path, PathBuf};
+
+use crate::document::{Change as DocumentChange, Document, Edit, Made};
+use crate::fontuse::{State, judge};
+use crate::found::fonts::FontFile;
+use crate::ui::{Change, Command, Effect, Message, Op};
+
+use super::{Family, Picker, words};
+
+/// Whether `f` is a font of your own.
+pub fn is_own(f: &FontFile) -> bool {
+    f.resource.own
+}
+
+/// The font that the install as a system font acts on, where `f` is one
+/// of your own, or why there is none.
+pub fn target(f: Option<&FontFile>) -> Result<PathBuf, String> {
+    match f {
+        Some(f) if is_own(f) => Ok(f.path().to_path_buf()),
+        Some(_) => Err(words::SYSTEM_FONT_NOT_YOURS.to_owned()),
+        None => Err(words::NO_OWN_FONT.to_owned()),
+    }
+}
+
+/// The commands that start the install of the fonts at `paths` as system
+/// fonts, which the question names `name`: the message line says that
+/// vtium-config checks the fonts, which can take seconds, and the desk
+/// checks them and readies the question, which offers to activate them
+/// too.
+pub fn install(name: String, paths: Vec<PathBuf>) -> Vec<Command> {
+    vec![
+        Command::Change(Change::Say(Message {
+            line: words::CHECKING_FONT.to_owned(),
+            more: None,
+        })),
+        Command::Effect(Effect::Desk(Op::SystemFont { name, paths })),
+    ]
+}
+
+/// The files of `family` that a pick takes and that are in the person's
+/// home folder, which vtium draws only once they are installed for
+/// everyone. None where the family is installed for everyone, or where
+/// the draft already installs it.
+pub fn in_home(picker: &Picker<'_>, family: &Family) -> Vec<PathBuf> {
+    let changes = &picker.document.content().active;
+    picker
+        .pick_files(family)
+        .into_iter()
+        .filter(|p| {
+            matches!(
+                judge(p, changes, picker.machine),
+                State::FailsTrust { own: true, .. }
+            )
+        })
+        .collect()
+}
+
+/// The question a pick of `family` asks when the font is in the person's
+/// home folder, whose install copies it into `folder`. Where that folder
+/// holds another file of the name of one of the font's files, the
+/// question says that the install replaces it. A file there with the same
+/// bytes is no file to replace, since the font then stands as that system
+/// copy and is not in the home folder.
+pub fn question(picker: &Picker<'_>, family: &Family, folder: &Path) -> String {
+    let replaces: Vec<String> = in_home(picker, family)
+        .iter()
+        .filter_map(|source| source.file_name())
+        .filter(|name| std::fs::symlink_metadata(folder.join(name)).is_ok())
+        .map(|name| name.to_string_lossy().into_owned())
+        .collect();
+    words::install_for_everyone(&family.name, &replaces)
+}
+
+/// The one change that gives the look `look` the font `family`, at
+/// `size` points where one is given, as [`Picker::pick`] makes it, after
+/// the person said yes to [`question`]: each file of the font in the home
+/// folder is installed for everyone into `folder`, the system fonts
+/// folder, and the pick activates the installed copies in their place. A
+/// font with no file in the home folder is picked as [`Picker::pick`]
+/// picks it. `Err` says why not: a file's name cannot be a system font's,
+/// or the pick itself refuses.
+pub fn pick_for_everyone(
+    picker: &Picker<'_>,
+    look: &str,
+    family: &Family,
+    size: Option<&str>,
+    folder: &Path,
+) -> Result<Made, String> {
+    let home = in_home(picker, family);
+    if home.is_empty() {
+        return picker.pick(look, family, size);
+    }
+    let mut edits: Vec<Edit> = Vec::new();
+    for source in &home {
+        let name = source
+            .file_name()
+            .and_then(|n| n.to_str())
+            .filter(|n| crate::apply::valid_font_name(n))
+            .ok_or_else(|| words::not_installable(&source.display().to_string()))?;
+        edits.push(Edit::Install {
+            source: source.clone(),
+            target: Some(folder.join(name)),
+        });
+    }
+    let document = picker.document;
+    let installed = Edit::All(edits.clone());
+    let content = document
+        .content()
+        .edited(&installed, document.installed())?;
+    let after = Document::new(document.name(), content, document.installed().clone());
+    let made = Picker {
+        document: &after,
+        frits: picker.frits,
+        machine: picker.machine,
+        files: picker.files,
+    }
+    .pick(look, family, size)?;
+    match made.change.edit {
+        Edit::All(pick) => edits.extend(pick),
+        one => edits.push(one),
+    }
+    Ok(Made {
+        change: DocumentChange::new(made.change.name, Edit::All(edits)),
+        said: made.said,
+    })
+}

@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I turn a font off?
-intro vtium draws only the font files that batch.conf lists as active. Space on an active font file in the Fonts tab turns it off, as one change that is not saved.
+intro vtium draws only the font files that batch.conf lists as active. Space on a family that is ready in the Fonts tab turns its files off, as one change that is not saved.
 intro On the command line, `vtium-config deactivate` makes the same change.
 see fonts/activate-a-font-file-and-install-it
 
@@ -28,15 +28,15 @@ When
 Then
 at wide highlighted
 check screen shows "[Space] Deactivate"
-check screen shows "● active · 1 file"
+check screen shows "wide ready"
 
 When
 3. Press Space to deactivate.
 Then
 at wide turned off
-check screen shows "○ turned off on purpose"
+check screen shows "wide turned off"
 check screen shows "[Space] Activate"
 check changes wait to be saved
 check batch has "fonts/wide.bdf"
 check the screen matches its baseline
-look-for The Fonts tab with wide marked turned off, and the top row counting one change that is not saved.
+look-for The Fonts tab with wide turned off, and the top row counting one change that is not saved.

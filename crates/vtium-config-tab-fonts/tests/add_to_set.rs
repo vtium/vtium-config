@@ -39,7 +39,7 @@ fn said(commands: &[Command]) -> Option<String> {
 /// Find highlights it.
 fn on_file(shared: &Shared, path: impl AsRef<std::path::Path>) -> Fonts {
     let path = path.as_ref();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, shared, 100, 30, true);
     let i = shared
         .found
@@ -166,7 +166,7 @@ fn esc_closes_the_question_and_changes_nothing() {
 #[test]
 fn a_whole_group_and_a_font_that_is_not_active_are_refused() {
     let shared = fixture::padnoir::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     assert_eq!(tab.sel(), Sel::Filter);
     let made = act(&mut tab, &shared, add::ROW);

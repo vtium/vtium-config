@@ -39,7 +39,11 @@ use crate::layout::Panes;
 use crate::list::{self, Sel};
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
-use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_SPACE, no_images, own, words};
+use vtium_config_core::fontpick::own;
+use vtium_config_core::found::fonts::Filter;
+
+use crate::card;
+use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_SPACE, no_images, words};
 
 /// The step of Home and End: past either end of the list.
 const FAR: isize = isize::MAX / 2;
@@ -54,6 +58,7 @@ pub fn update(tab: &mut Fonts, shared: &Shared, action: Action) -> Acted<Command
         Open::Detail { .. } => Acted::elsewhere(in_detail(tab, shared, &action)),
         Open::Filters(_) => Acted::elsewhere(in_filters(tab, &action)),
         Open::Adding(_) => Acted::elsewhere(crate::add::update(tab, shared, &action)),
+        Open::Card(_) => Acted::elsewhere(in_card(tab, shared, &action)),
         Open::Nothing => browse(tab, shared, &action),
     };
     settle(tab, shared);
@@ -141,6 +146,9 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
     match action.row {
         ROW_SPACE => return Acted::on_line(space(tab, shared, action)),
         crate::add::ROW => return Acted::elsewhere(crate::add::start(tab, shared)),
+        // the fonts for text are one level, with no group to open or close
+        "right.view.fonts" | "left.view.fonts" | "esc.view.fonts" if tab.filter == Filter::Text => {
+        }
         "right.view.fonts" => right(tab, shared),
         "left.view.fonts" | "esc.view.fonts" => close(tab, shared),
         "shift-a.view.fonts" => return Acted::elsewhere(activate_missing(&tab.known(shared))),
@@ -246,6 +254,12 @@ fn close(tab: &mut Fonts, shared: &Shared) {
 /// a font.
 fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     match tab.sel {
+        Sel::Node(id) if tab.filter == Filter::Text => {
+            if tab.known(shared).text_row(id).is_some() {
+                tab.open = Open::Card(card::Card { id, looks: None });
+            }
+            Vec::new()
+        }
         Sel::Node(_) => {
             let known = tab.known(shared);
             if let Some(e) = tab.sel_entry(&known) {
@@ -603,6 +617,73 @@ fn in_filters(tab: &mut Fonts, action: &Action) -> Vec<Command> {
         BoxOutcome::Moved | BoxOutcome::Searched | BoxOutcome::Ignored => {}
     }
     Vec::new()
+}
+
+/// The keys of a font's card: `u` opens the list box of the looks and its
+/// pick gives the font to a look, the yes to the question of a font in the
+/// home folder makes the pick with the install, `f` shows the family's
+/// files in the tree by file type, and Esc goes back to the list.
+fn in_card(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
+    let known = tab.known(shared);
+    let Open::Card(c) = &tab.open else {
+        return Vec::new();
+    };
+    let id = c.id;
+    let row = known.text_row(id).cloned();
+    if c.looks.is_some() {
+        let choices = card::LookChoices::of(shared);
+        let area = tab.seen();
+        let below = tab.card_lines(shared);
+        let (at, key) = (click(action), pressed(action));
+        let Open::Card(c) = &mut tab.open else {
+            return Vec::new();
+        };
+        let Some(lb) = c.looks.as_mut() else {
+            return Vec::new();
+        };
+        let rect = card::looks_rect(lb, &choices, area, below);
+        let outcome = match (at, key) {
+            (Some(at), _) => lb.click(at, &choices, rect),
+            (None, Some(key)) => lb.key(&key, &choices, rect),
+            (None, None) => BoxOutcome::Ignored,
+        };
+        return card::in_looks(c, shared, row.as_ref(), outcome);
+    }
+    if let Some(choice) = card::answered(action) {
+        return row.map_or_else(Vec::new, |row| card::pick(shared, &row, choice, true));
+    }
+    match action.row {
+        card::ROW_USE => {
+            let Open::Card(c) = &mut tab.open else {
+                return Vec::new();
+            };
+            card::start(c, shared)
+        }
+        card::ROW_FILES => {
+            files(tab, &known, id);
+            Vec::new()
+        }
+        _ if verb(action) == "esc" => {
+            tab.open = Open::Nothing;
+            Vec::new()
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// `f` on a font's card: the list of all fonts by file type, with the
+/// family open and highlighted, and each node over it open.
+fn files(tab: &mut Fonts, known: &Known, id: crate::tree::NodeId) {
+    tab.filter = Filter::All;
+    tab.open = Open::Nothing;
+    if let Some(e) = known.node_entry(id) {
+        for p in known.tree.over(&known.layout, e) {
+            set_open(tab, known, p, true);
+        }
+        set_open(tab, known, e, true);
+    }
+    tab.sel = Sel::Node(id);
+    tab.top = 0;
 }
 
 /// The keys of a font's detail: Up and Down scroll it, Esc goes back,

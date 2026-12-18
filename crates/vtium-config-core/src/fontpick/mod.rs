@@ -28,7 +28,9 @@
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: every action has a command, and both run the same code.
 
 pub mod names;
+pub mod own;
 pub mod set;
+pub mod shared;
 pub mod state;
 pub mod words;
 
@@ -41,7 +43,7 @@ use crate::fontuse::{Machine, State, Used, copy_of, judge};
 use crate::outline::family_key;
 
 pub use names::{Family, NamedFile, Resolved, resolve};
-pub use state::{FontState, font_state};
+pub use state::{FontState, font_state, state_of};
 
 /// What a pick reads: the open document, the font sets' directory, the
 /// machine the font states are judged on, and the installed fonts by
@@ -258,10 +260,12 @@ impl Picker<'_> {
     /// made in this draft ([`crate::document::Content::picked`]) for a file
     /// of the old font set, which no other user of a font set of the
     /// configuration draws and the new font does not draw, goes back to
-    /// the installed batch's own; and the old set, where a pick made it in
-    /// this draft and no other line of vtium.conf names it, leaves the
-    /// draft. An activation the person made with Space, and one the
-    /// installed batch holds, stay.
+    /// the installed batch's own, and where the file is the system copy of
+    /// a font of the person's own that the draft installs, the install
+    /// leaves with it; and the old set, where a pick made it in this draft
+    /// and no other line of vtium.conf names it, leaves the draft. An
+    /// activation the person made with Space, and one the installed batch
+    /// holds, stay.
     fn old_font_leaves(
         &self,
         look: &str,
@@ -300,6 +304,15 @@ impl Picker<'_> {
                     path: path.clone(),
                     change: None,
                 });
+                // a pick that installed a font of the person's own for
+                // everyone activated the installed copy, and the install
+                // leaves with that activation, so Save copies nothing
+                if let Some((source, _)) = changes.installs().find(|(_, target)| *target == path) {
+                    out.push(Edit::Install {
+                        source: source.to_path_buf(),
+                        target: None,
+                    });
+                }
             }
         }
         let sets = &self.document.content().font_sets;
