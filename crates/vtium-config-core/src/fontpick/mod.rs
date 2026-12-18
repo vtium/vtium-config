@@ -36,6 +36,7 @@ pub mod shared;
 pub mod state;
 pub mod words;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::batch::Change as Batch;
@@ -275,11 +276,12 @@ impl Picker<'_> {
         let regular = picked
             .first()
             .ok_or_else(|| words::no_font_named(&family.name))?;
-        let spelling =
-            set::spelling(family, regular).ok_or_else(|| words::no_font_named(&family.name))?;
+        let copy = copy_of(regular, changes, self.machine);
+        let spelling = set::spelling(family, copy.as_ref().unwrap_or(regular))
+            .ok_or_else(|| words::no_font_named(&family.name))?;
         // the set made for the font, with the layers whose fonts are all
         // installed, which a set that fits draws as well
-        let mut draws: Vec<PathBuf> = picked.clone();
+        let mut draws = picked;
         let mut layers = Vec::new();
         for layer in set::layers_for(family) {
             if let Some(files) = self.layer_files(layer) {
@@ -338,7 +340,7 @@ impl Picker<'_> {
             });
         }
         edits.push(Edit::Conf(conf));
-        edits.extend(self.old_font_leaves(target, &set_name, &draws, &activate));
+        edits.extend(self.old_font_leaves(target, &set_name, &draws));
         let (said, change_name) = match target {
             Whose::Look(look) => {
                 let size = size
@@ -360,25 +362,9 @@ impl Picker<'_> {
         })
     }
 
-    /// The edits that take the old font of the look `look`, or of the top
-    /// level, out of the draft, once it draws the font set `new` from the files
-    /// `draws`, which `activate` activates: each activation that a pick
-    /// made in this draft ([`crate::document::Content::picked`]) for a file
-    /// of the old font set, which no other user of a font set of the
-    /// configuration draws and the new font does not draw, goes back to
-    /// the installed batch's own, and where the file is the system copy of
-    /// a font of the person's own that the draft installs, the install
-    /// leaves with it; and the old set, where a pick made it in this draft
-    /// and no other line of vtium.conf names it, leaves the draft. An
-    /// activation the person made with Space, and one the installed batch
-    /// holds, stay.
-    fn old_font_leaves(
-        &self,
-        whose: Whose<'_>,
-        new: &str,
-        draws: &[PathBuf],
-        activate: &[PathBuf],
-    ) -> Vec<Edit> {
+    /// Undo the old pick's activations and installs that no other look or
+    /// the new font needs. Forget the generated set when its last user leaves.
+    fn old_font_leaves(&self, whose: Whose<'_>, new: &str, draws: &[PathBuf]) -> Vec<Edit> {
         let text = self.document.text();
         let font_name = vtium_settings::keys::FONT_NAME.name;
         let old = match whose {
@@ -405,34 +391,41 @@ impl Picker<'_> {
         let changes = &self.document.content().active;
         let picked = &self.document.content().picked;
         let used = Used::of(self.document, self.machine);
-        let mut out: Vec<Edit> = Vec::new();
+        // A family and a direct file reference can use the same system file.
+        let mut files = BTreeMap::new();
         for font in &used.fonts {
-            let users = &font.users;
-            let only_this =
-                !users.is_empty() && users.iter().all(|u| through(u) && u.font_set == old);
-            let Some(path) = font.copy.as_ref().or(font.path.as_ref()) else {
+            if let Some(path) = font.copy.as_ref().or(font.path.as_ref()) {
+                let only_here = font.users.iter().all(|u| through(u) && u.font_set == old);
+                *files.entry(path).or_insert(true) &= only_here;
+            }
+        }
+        let mut out = Vec::new();
+        for (path, only_here) in files {
+            if !only_here {
                 continue;
-            };
-            if only_this
-                && changes.get(path) == Some(Batch::Activate)
-                && picked.contains(path)
-                && !self.machine.view.batch().holds(path)
-                && !draws.contains(path)
-                && !activate.contains(path)
-            {
-                out.push(Edit::Active {
-                    path: path.clone(),
-                    change: None,
-                });
-                // a pick that installed a font of the person's own for
-                // everyone activated the installed copy, and the install
-                // leaves with that activation, so Save copies nothing
-                if let Some((source, _)) = changes.installs().find(|(_, target)| *target == path) {
+            }
+            // Picking the existing system font cancels a pending replacement
+            // even though both files would use the same destination.
+            if let Some((source, _)) = changes.installs().find(|(_, target)| *target == path) {
+                if draws.iter().any(|p| p == source) {
+                    continue;
+                }
+                if picked.contains(source) {
                     out.push(Edit::Install {
                         source: source.to_path_buf(),
                         target: None,
                     });
                 }
+            }
+            // Clearing a draft activation restores the installed batch.
+            if picked.contains(path)
+                && changes.get(path) == Some(Batch::Activate)
+                && (!draws.contains(path) || self.machine.view.batch().holds(path))
+            {
+                out.push(Edit::Active {
+                    path: path.clone(),
+                    change: None,
+                });
             }
         }
         let sets = &self.document.content().font_sets;

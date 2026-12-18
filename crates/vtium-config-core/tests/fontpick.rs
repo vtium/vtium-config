@@ -106,7 +106,8 @@ impl Test {
             },
             trust: vtium_settings::Trust::running_as(euid),
         };
-        let conf = format!("{r}/fonts/Plain.ttf\n");
+        put(&root.join("active-fonts/Mine.ttf"), "an older font\n");
+        let conf = format!("{r}/fonts/Plain.ttf\n{r}/active-fonts/Mine.ttf\n");
         let view = View::new(Some(conf.as_bytes()), &start);
         let file = |path: PathBuf, own: bool, family: &str, style: &str| FontFile {
             resource: Resource {
@@ -139,6 +140,12 @@ impl Test {
             .collect();
         files.push(file(f("Plain.ttf"), false, "Plain", "Regular"));
         files.push(file(f("Old.ttf"), false, "Old", "Regular"));
+        files.push(file(
+            root.join("active-fonts/Mine.ttf"),
+            false,
+            "Older",
+            "Regular",
+        ));
         files.push(file(root.join("home/Mine.ttf"), true, "Mine", "Regular"));
         Test {
             kbd: vec![root.join("kbd")],
@@ -608,29 +615,78 @@ fn after(document: &Document, made: &Made) -> Document {
 #[test]
 fn a_pick_s_install_leaves_when_the_look_s_font_changes_again() {
     let t = Test::new("install-leaves");
+    for (dir, next) in [
+        ("local-fonts", "Cascadia Code NF"),
+        ("active-fonts", "Cascadia Code NF"),
+        ("active-fonts", "Older"),
+    ] {
+        let document = t.document(false);
+        let folder = t.path(dir);
+        let picked = t.with(&document, |p| {
+            own::pick_for_everyone(p, "My-Look", &family(p, "Mine"), None, &folder).unwrap()
+        });
+        let mine_picked = after(&document, &picked);
+        assert_eq!(mine_picked.content().active.installs().count(), 1);
+        let made = t.with(&mine_picked, |p| {
+            p.pick("My-Look", &family(p, next), None).unwrap()
+        });
+        let changed = after(&mine_picked, &made);
+        let path = folder.join("Mine.ttf");
+        let active = &changed.content().active;
+        assert_eq!(active.installs().count(), 0, "{dir} {next}");
+        assert_eq!(active.get(&path), None);
+        assert_eq!(t.view.batch().holds(&path), dir == "active-fonts");
+    }
+}
+
+#[test]
+fn a_pick_keeps_an_install_the_person_requested_separately() {
+    let t = Test::new("manual-install");
+    let mut document = t.document(false);
+    let mut content = document.content().clone();
+    let source = t.path("home/Mine.ttf");
+    let target = t.path("local-fonts/Mine.ttf");
+    content
+        .active
+        .set_install(source.clone(), Some(target.clone()));
+    document = Document::new(document.name(), content, document.installed().clone());
+    for name in ["Mine", "Plain"] {
+        let made = t.with(&document, |p| {
+            p.pick("My-Look", &family(p, name), None).unwrap()
+        });
+        document = after(&document, &made);
+    }
+    let active = &document.content().active;
+    assert_eq!(active.install_of(&source), Some(target.as_path()));
+    assert_eq!(active.get(&target), None);
+}
+
+#[test]
+fn a_home_bitmap_font_set_names_the_installed_copy() {
+    let mut t = Test::new("home-bitmap");
+    let mut files = t.fonts.files().to_vec();
+    let mine = files.iter_mut().find(|f| f.resource.own).unwrap();
+    mine.resource.path = t.path("home/Mine.bdf");
+    put(&mine.resource.path, "a bitmap font\n");
+    mine.described = Some(Described::Font(Description {
+        format: Format::Bdf,
+        faces: vec![Face {
+            outline: false,
+            ..face("Mine", "Regular")
+        }],
+    }));
+    t.fonts = Fonts::new(files);
     let document = t.document(false);
     let folder = t.path("local-fonts");
-    let mine = t.path("home/Mine.ttf");
     let picked = t.with(&document, |p| {
         own::pick_for_everyone(p, "My-Look", &family(p, "Mine"), None, &folder).unwrap()
     });
-    let mine_picked = after(&document, &picked);
-    assert_eq!(mine_picked.content().active.installs().count(), 1);
-    let made = t.with(&mine_picked, |p| {
-        p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
-            .unwrap_or_else(|e| panic!("{e}"))
-    });
-    let edits = edits(&made);
+    let picked = after(&document, &picked);
+    let set = &picked.content().font_sets.kept["mine"];
     assert!(
-        edits.contains(&Edit::Install {
-            source: mine,
-            target: None,
-        }),
-        "{edits:?}"
+        set.contains(&format!("source=bdf:{}/Mine.bdf\n", folder.display())),
+        "{set}"
     );
-    assert_eq!(active(edits, None), [folder.join("Mine.ttf")]);
-    let changed = after(&mine_picked, &made);
-    assert_eq!(changed.content().active.installs().count(), 0);
 }
 
 // The install stays while its copy's activation stays: here another look
@@ -647,21 +703,28 @@ fn a_pick_s_install_stays_while_another_look_draws_the_font() {
     let set = vtium_config_core::look::look(mine_picked.text(), "My-Look")
         .and_then(|l| l.font_set)
         .unwrap_or_else(|| panic!("{}", mine_picked.text()));
-    let mut content = mine_picked.content().clone();
-    content
-        .text
-        .push_str(&format!("[look Other]\nfont-name = {set}\n"));
-    let shared = Document::new(document.name(), content, document.installed().clone());
-    let made = t.with(&shared, |p| {
-        p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
-            .unwrap_or_else(|e| panic!("{e}"))
-    });
-    let edits = edits(&made);
-    assert!(
-        !edits.iter().any(|e| matches!(e, Edit::Install { .. })),
-        "{edits:?}"
-    );
-    assert_eq!(after(&shared, &made).content().active.installs().count(), 1);
+    for other in [set, "by-file".to_owned()] {
+        let mut content = mine_picked.content().clone();
+        content.font_sets.kept.insert(
+            "by-file".to_owned(),
+            format!(
+                "name=by-file\nsource=outline:{}/Mine.ttf\n",
+                folder.display()
+            ),
+        );
+        content
+            .text
+            .push_str(&format!("[look Other]\nfont-name = {other}\n"));
+        let shared = Document::new(document.name(), content, document.installed().clone());
+        let made = t.with(&shared, |p| {
+            p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
+                .unwrap()
+        });
+        let changed = after(&shared, &made);
+        let active = &changed.content().active;
+        assert_eq!(active.installs().count(), 1, "{other}");
+        assert_eq!(active.get(&folder.join("Mine.ttf")), Some(Batch::Activate));
+    }
 }
 
 /// The document of [`Test::document`] with its text changed: `from` in
