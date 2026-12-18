@@ -2006,7 +2006,8 @@ fn ok(f: &Fixture, args: &[&str]) -> Ran {
 
 /// `undo` and `redo` take back and make again each change to the draft
 /// that a command made, one step for each command, named for what
-/// changed as the question before quitting names it. They say what they
+/// changed in the words of Save's review, as the question before quitting
+/// names it. They say what they
 /// did in the words of the TUI's message line, and exit 1 with nothing to
 /// take back or make again. An install ends the steps.
 ///
@@ -2025,18 +2026,21 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
     let undo = ok(&f, &["undo"]);
     assert_eq!(
         undo.out,
-        format!(
-            "{}\n",
-            dw::undid_command(&dw::line_set("font-size = 24", "look big"))
-        )
+        format!("{}\n", dw::undid_command(&dw::look_at("big", "24")))
     );
     let undo = ok(&f, &["undo"]);
-    assert!(undo.out.starts_with("Undid "), "{}", undo.out);
+    assert_eq!(
+        undo.out,
+        format!("{}\n", dw::undid_command(&dw::look_new("big")))
+    );
     assert_eq!(f.draft(), set);
     let undo = ok(&f, &["undo"]);
     assert_eq!(
         undo.out,
-        format!("{}\n", dw::undid_command(&dw::line_set_top("font-size=14")))
+        format!(
+            "{}\n",
+            dw::undid_command(&dw::setting_is("font-size", "14"))
+        )
     );
     assert_eq!(f.draft(), INSTALLED);
     let none = f.run(&["undo"]);
@@ -2044,7 +2048,7 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
     assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
     for _ in 0..3 {
         let redo = ok(&f, &["redo"]);
-        assert!(redo.out.starts_with("Redid "), "{}", redo.out);
+        assert!(redo.out.starts_with("Redone: "), "{}", redo.out);
     }
     assert_eq!(f.draft(), looks);
     let none = f.run(&["redo"]);
@@ -2060,9 +2064,9 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
 
 /// The step of a command that rewrites the whole draft has the name the
 /// TUI gives that change, `revert` the name of Revert to saved. A command
-/// that adds or removes a section, or changes more than a few lines, is
-/// named by its own words, and no step is named for a blank line or a
-/// comment.
+/// that changes keys of looks, display groups or the settings at the top
+/// is named in the words of Save's review, a new look as new, and no step
+/// is named for a blank line or a comment.
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` says what it took back in the TUI's words.
@@ -2089,7 +2093,7 @@ fn undo_names_the_step_of_a_command_that_rewrites_the_draft() {
     );
     assert_eq!(
         said(&["look", "add", "a"]),
-        format!("{}\n", dw::undid_command(&dw::command_change("look add a")))
+        format!("{}\n", dw::undid_command(&dw::look_new("a")))
     );
     assert!(f.draft().starts_with("font-size=14\n"), "{}", f.draft());
 }

@@ -1189,7 +1189,7 @@ fn check_fix_activates_the_needed_fonts_and_lists_the_problems_left() {
     );
     // the fix is one step, which undo takes back
     let undo = f.ok(&["undo"]);
-    assert!(undo.out.starts_with("Undid "), "{}", undo.out);
+    assert!(undo.out.starts_with("Undone: "), "{}", undo.out);
     assert!(
         !f.changes("desk").exists(),
         "undo takes the activation back"

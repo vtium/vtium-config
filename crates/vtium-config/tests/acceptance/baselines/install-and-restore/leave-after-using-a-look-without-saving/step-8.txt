@@ -15,10 +15,10 @@
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
  │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │ 
 ┌ Not saved ───────────────────────────────────────────────────────────────────┐
-│ make the look new-look                                                       │
+│ The look new-look is new.                                                    │
 │ look new-look renamed big                                                    │
-│ the font of big to mono                                                      │
-│ The look of display group console changed to big.                            │
+│ The look big uses mono.                                                      │
+│ Display group console uses big.                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
  4 changes are not saved. Save them now, or quit and discard them.              
 ────────────────────────────────────────────────────────────────────────────────

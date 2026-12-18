@@ -2085,7 +2085,6 @@ vtium any.menu.file.history(item 12 › 0)	?	vtium any.find
 vtium any.menu.file.history(item 12 › 0)	Click File	vtium flow(DISPLAYS)	
 vtium any.menu.file.history(item 12 › 0)	Click button	vtium flow(DISPLAYS)	
 vtium any.menu.file.history(item 12 › 0)	Click outside	vtium flow(DISPLAYS)	
-vtium any.menu.file.history(item 12 › 0)	Click row	vtium flow(DISPLAYS)	
 vtium any.menu.file.history(item 12 › 0)	Click tab	vtium flow(DISPLAYS)	
 vtium any.menu.file.history(item 12 › 0)	Ctrl-C	vtium left	exit 130
 vtium any.menu.file.history(item 12 › 0)	Ctrl-F	vtium any.find	
@@ -2111,7 +2110,6 @@ vtium any.menu.file.history(item 12 › 0; undo)	?	vtium any.find(undo)
 vtium any.menu.file.history(item 12 › 0; undo)	Click File	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file.history(item 12 › 0; undo)	Click button	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file.history(item 12 › 0; undo)	Click outside	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file.history(item 12 › 0; undo)	Click row	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file.history(item 12 › 0; undo)	Click tab	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file.history(item 12 › 0; undo)	Ctrl-C	vtium left	exit 130
 vtium any.menu.file.history(item 12 › 0; undo)	Ctrl-F	vtium any.find(undo)	
@@ -2125,7 +2123,6 @@ vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click File	vtium looks
 vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	
 vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click facts	vtium looks.look(big; undo) +unsaved	
 vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click outside	vtium looks.look(big; undo) +unsaved	
-vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click row	vtium looks.look(big; undo) +unsaved	
 vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click tab	vtium looks.look(big; undo) +unsaved	
 vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-C	vtium left	exit 130
 vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	

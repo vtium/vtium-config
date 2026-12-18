@@ -78,23 +78,32 @@ pub fn show(filter: Filter) -> String {
 }
 
 /// "1 font" or "N fonts".
-pub fn fonts(n: usize) -> String {
+fn fonts(n: usize) -> String {
     match n {
         1 => "1 font".to_owned(),
         n => format!("{n} fonts"),
     }
 }
 
-/// The filter line's count: how many fonts the list shows and how many of
-/// them are active.
+/// The count of a filter that lists font files, such as File types, on
+/// the filter line and beside each group: how many files it shows and how
+/// many of them are active.
 pub fn count(shown: usize, active: usize) -> String {
-    let shown = fonts(shown);
+    let shown = files(shown);
     format!("{shown} · {active} active")
 }
 
-/// The filter line's count while the search filters the list.
+/// The filter line's count of the fonts for text while the search filters
+/// the list.
 pub fn count_of(shown: usize, of: usize) -> String {
     let of = fonts(of);
+    format!("{shown} of {of}")
+}
+
+/// The filter line's count of a filter that lists font files while the
+/// search filters the list.
+pub fn files_of(shown: usize, of: usize) -> String {
+    let of = files(of);
     format!("{shown} of {of}")
 }
 
@@ -504,13 +513,13 @@ pub fn families(n: usize) -> String {
 /// wraps to its width.
 pub const GROUP_SPACE: &str = "[Space] activates a family or one style, not a whole group, so that no font set takes in every font of a kind. [Enter] opens the group.";
 
-/// The facts of a family: what Space does on it.
-pub fn family_hint(n: usize, deactivate: bool) -> String {
-    let fonts = fonts(n);
+/// The facts of a family: what Space does on it, to the family as one
+/// font, whatever number of files it has.
+pub fn family_hint(deactivate: bool) -> &'static str {
     if deactivate {
-        format!("[Space] Deactivate {fonts}")
+        "[Space] Deactivate this font"
     } else {
-        format!("[Space] Activate {fonts}")
+        "[Space] Activate this font"
     }
 }
 
@@ -545,30 +554,25 @@ pub const HOME_LIST: &str = "vtium draws only fonts installed for everyone. [Spa
 /// The foot of the first item's facts: what A and Enter do there.
 pub const ACTIVATE_FOOT: &str = "[A] or [Enter] Activate all as one change";
 
-/// The facts beside the filter line: how many fonts the scan found,
-/// what a filter leaves out, how many the font helper is still
-/// describing, and what Enter does there.
-pub fn filter_facts(found: usize, waiting: usize) -> Vec<String> {
-    let found = fonts(found);
-    let mut out = vec![
-        format!("{found} found"),
-        String::new(),
-        FILTER_LEAVES_OUT.to_owned(),
-    ];
+/// The facts beside the filter line: while vtium-config still reads
+/// `waiting` fonts, that the list shows them once read; then what Enter
+/// does there. The filter line counts the fonts, so the facts count
+/// nothing again.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
+pub fn filter_facts(waiting: usize) -> Vec<String> {
+    let mut out = Vec::new();
     if waiting > 0 {
+        let waiting = files(waiting);
+        out.push(format!(
+            "vtium-config is still reading {waiting}. The list shows each font once it is read."
+        ));
         out.push(String::new());
-        let waiting = fonts(waiting);
-        out.push(format!("The font helper still has {waiting} to describe."));
     }
-    out.push(String::new());
     out.push("[Enter] lists the filters".to_owned());
     out
 }
-
-/// What a filter other than File types leaves out, which the facts beside
-/// the filter line wrap to their width.
-pub const FILTER_LEAVES_OUT: &str =
-    "A filter other than File types leaves out each font the font helper has not described.";
 
 /// The list's line when the scan found no font.
 pub const EMPTY: &str = "No font files found in the configured search folders.";
@@ -881,7 +885,7 @@ pub fn state_sentence(state: FontState) -> &'static str {
     match state {
         FontState::Ready => "Ready: installed for everyone and active.",
         FontState::NotActive => {
-            "Not active: installed for everyone, and vtium does not draw it yet. A pick activates it."
+            "Not active: installed for everyone, and vtium does not draw it yet. [u] Use in a look activates it."
         }
         FontState::InHome => {
             "In your home folder: vtium draws only fonts that root installed. A pick offers to install it for everyone when you save."

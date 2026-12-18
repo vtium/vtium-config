@@ -20,6 +20,6 @@
  │Bold text and italic text beside plain text.                                │ 
  │┌──────────┬──────────┐                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
- Undid font-size = 24 in big. [Ctrl+Y] redoes it.                               
+ Undone: The look big uses mono at 24 pt. [Ctrl+Y] redoes it.                   
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Choose  [Esc] Back  [u] Use  [Ctrl+S] Save  [.] More          [q] Quit 

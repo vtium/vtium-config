@@ -5,13 +5,13 @@
  tall                             not active                  │ state    ready                      
  wide                             ready                       │ used by  no look                    
                                                               │                                     
-                                                              │ [Space] Deactivate 1 font           
+                                                              │ [Space] Deactivate this font        
                                                               │ [Enter] Open its card               
                                                               │                                     
-                                                              │ This terminal shows no pictures:    
-                                                              │ 10×20 px character cells, 64×24     
-                                                              │ characters; the font can show 37 of 
-                                                              │ the 51 characters.                  
+                                                              │ This terminal shows no pictures.    
+                                                              │ The font can show 37 of the 51      
+                                                              │ sample characters.                  
+                                                              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     

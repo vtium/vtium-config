@@ -756,7 +756,10 @@ impl<'a> Preview<'a> {
             .as_ref()
             .filter(|(f, h, _)| *f == wanted.font && *h == height)
             .map(|(_, _, s)| s);
-        Some(words::no_pictures(summary))
+        Some(match self.source {
+            Source::Font { .. } => words::font_no_pictures(summary),
+            _ => words::no_pictures(summary),
+        })
     }
 
     /// The line of a size whose place holds nothing else: the cell and the

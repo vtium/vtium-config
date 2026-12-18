@@ -431,6 +431,37 @@ fn space_does_nothing_on_bitmap_outline_or_a_class_and_the_bar_does_not_offer_it
     assert!(!offers_space(&tab, &shared));
 }
 
+/// The File types filter counts font files, as its tree lists them, and
+/// counts them once: the filter line says how many files it shows and how
+/// many of them are active, each group counts the files under it in the
+/// same words, and the facts beside the filter line repeat no count. The
+/// built-in font has no file, so no count takes it in.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
+#[test]
+fn file_types_counts_the_font_files_once() {
+    let shared = families();
+    let tab = Fonts::by_file_type(true);
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
+    let files = shared.found.fonts.files().len();
+    let Some(filter) = rows.iter().find(|r| r.contains("Show: File types")) else {
+        panic!("no filter line\n{}", rows.join("\n"));
+    };
+    assert!(
+        filter.contains(&format!("{files} files · ")),
+        "{filter}\n{}",
+        rows.join("\n")
+    );
+    for gone in ["found", " fonts · "] {
+        assert!(
+            !rows.iter().any(|r| r.contains(gone)),
+            "{gone:?}\n{}",
+            rows.join("\n")
+        );
+    }
+}
+
 #[test]
 fn the_search_shows_each_match_with_the_nodes_over_it_open() {
     let shared = families();
@@ -462,7 +493,7 @@ fn the_search_shows_each_match_with_the_nodes_over_it_open() {
     // a group counts what the search keeps under it
     assert!(
         rows.iter()
-            .any(|r| r.starts_with("   ▾ Monospace") && r.contains("4 fonts · 0 active")),
+            .any(|r| r.starts_with("   ▾ Monospace") && r.contains("4 files · 0 active")),
         "{}",
         rows.join("\n")
     );

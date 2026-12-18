@@ -2085,7 +2085,6 @@ ops-off any.menu.file.history(item 12 › 0)	?	ops-off any.find
 ops-off any.menu.file.history(item 12 › 0)	Click File	ops-off flow(DISPLAYS)	
 ops-off any.menu.file.history(item 12 › 0)	Click button	ops-off flow(DISPLAYS)	
 ops-off any.menu.file.history(item 12 › 0)	Click outside	ops-off flow(DISPLAYS)	
-ops-off any.menu.file.history(item 12 › 0)	Click row	ops-off flow(DISPLAYS)	
 ops-off any.menu.file.history(item 12 › 0)	Click tab	ops-off flow(DISPLAYS)	
 ops-off any.menu.file.history(item 12 › 0)	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.file.history(item 12 › 0)	Ctrl-F	ops-off any.find	
@@ -2111,7 +2110,6 @@ ops-off any.menu.file.history(item 12 › 0; undo)	?	ops-off any.find(undo)
 ops-off any.menu.file.history(item 12 › 0; undo)	Click File	ops-off flow(DISPLAYS; undo)	
 ops-off any.menu.file.history(item 12 › 0; undo)	Click button	ops-off flow(DISPLAYS; undo)	
 ops-off any.menu.file.history(item 12 › 0; undo)	Click outside	ops-off flow(DISPLAYS; undo)	
-ops-off any.menu.file.history(item 12 › 0; undo)	Click row	ops-off flow(DISPLAYS; undo)	
 ops-off any.menu.file.history(item 12 › 0; undo)	Click tab	ops-off flow(DISPLAYS; undo)	
 ops-off any.menu.file.history(item 12 › 0; undo)	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.file.history(item 12 › 0; undo)	Ctrl-F	ops-off any.find(undo)	
@@ -2125,7 +2123,6 @@ ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Click File	ops-off l
 ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Click facts	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Click outside	ops-off looks.look(big; undo) +unsaved	
-ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Click row	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Click tab	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	

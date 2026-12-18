@@ -118,9 +118,9 @@ bbbbb...........................................................................
  Family 2999                                                                                        
                                                                                                     
  Styles   Regular                                                                                   
- State    Not active: installed for everyone, and vtium does not draw it yet. A pick activates it.  
+ State    Not active: installed for everyone, and vtium does not draw it yet. [u] Use in a look     
+          activates it.                                                                             
  Used by  No look uses it.                                                                          
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -180,8 +180,8 @@ bbbbbbbbbbbb....................................................................
  Family 2999                                                                    
                                                                                 
  Styles   Regular                                                               
- State    Not active: installed for everyone, and vtium does not draw it yet. A 
-          pick activates it.                                                    
+ State    Not active: installed for everyone, and vtium does not draw it yet.   
+          [u] Use in a look activates it.                                       
  Used by  No look uses it.                                                      
                                                                                 
                                                                                 

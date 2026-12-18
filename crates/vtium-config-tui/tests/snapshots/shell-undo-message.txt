@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Undid mark 1. [Ctrl+Y] redoes it.                                                                  
+ Undone: mark 1. [Ctrl+Y] redoes it.                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- Undid mark 1. [Ctrl+Y] redoes it.                                              
+ Undone: mark 1. [Ctrl+Y] redoes it.                                            
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Undid mark 1. [Ctrl+Y] redoes it.                                                                  
+ Undone: mark 1. [Ctrl+Y] redoes it.                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- Undid mark 1. [Ctrl+Y] redoes it.                                              
+ Undone: mark 1. [Ctrl+Y] redoes it.                                            
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --

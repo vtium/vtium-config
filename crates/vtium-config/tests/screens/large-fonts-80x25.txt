@@ -1,13 +1,13 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾    3000 fonts · 900 ready │ 3000 fonts found
+ Show: Fonts for text ▾    3000 fonts · 900 ready │ [Enter] lists the filters
  ○ not all active · lab's fonts: 1 missing        │
- Family 0000              ready                   │ A filter other than File
- Family 0002              in your home folder     │ types leaves out each font
- Family 0004              ready                   │ the font helper has not
- Family 0006              not active              │ described.
+ Family 0000              ready                   │
+ Family 0002              in your home folder     │
+ Family 0004              ready                   │
+ Family 0006              not active              │
  Family 0008              ready                   │
- Family 0010              not active              │ [Enter] lists the filters
+ Family 0010              not active              │
  Family 0012              in your home folder     │
  Family 0014              not active              │
  Family 0016              ready                   │

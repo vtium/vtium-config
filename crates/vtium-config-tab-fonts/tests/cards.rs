@@ -1,6 +1,7 @@
-//! The sample region's cards: a font that covers Ethiopic shows the
-//! Ethiopic card after the sample characters, and a font of Latin, Greek
-//! and Cyrillic alone shows the sample characters card alone. At 80×25
+//! The sample region's cards: a font that covers Latin, the person's own
+//! script, shows the sample characters card alone, whatever other scripts
+//! it covers. A font that covers only other scripts, such as Ethiopic,
+//! shows a card for each of them after the sample characters. At 80×25
 //! the region holds the sample characters card and the count of the
 //! scripts left out, and at 100×30 as many cards as fit. Each card's
 //! picture goes inside its card, and the sample characters' picture
@@ -8,12 +9,13 @@
 //! shows its sentence as text.
 //!
 //! The screen map's DejaVu Sans Mono covers Latin, Greek and Cyrillic, as
-//! the font helper describes it; a test that needs Ethiopic describes the
-//! font again with Ethiopic and Han added, as Noto Serif Ethiopic and a
+//! the font helper describes it; a test that needs other scripts describes
+//! the font again as covering those alone, as Noto Serif Ethiopic or a
 //! CJK font would cover them.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards.
+//! - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide, so a font of the person's own script shows that script alone.
 
 mod common;
 
@@ -30,8 +32,8 @@ use vtium_config_widgets::tab::Tab;
 const DEJAVU: &str = "/usr/share/fonts/TTF/DejaVuSansMono.ttf";
 
 /// The screen map's shared state, with DejaVu Sans Mono described as
-/// covering `more` scripts after its own.
-fn covering(more: &[&'static str]) -> Shared {
+/// covering the scripts `only`, in place of its own.
+fn covering(only: &[&'static str]) -> Shared {
     let mut shared = fixture::padnoir::shared();
     let Some(Described::Font(mut d)) = shared
         .found
@@ -42,7 +44,7 @@ fn covering(more: &[&'static str]) -> Shared {
         panic!("DejaVu Sans Mono is not described");
     };
     for face in &mut d.faces {
-        face.scripts.extend_from_slice(more);
+        face.scripts = only.to_vec();
     }
     shared
         .found
@@ -82,7 +84,7 @@ fn titles(rows: &[String]) -> Vec<String> {
 }
 
 #[test]
-fn a_font_that_covers_ethiopic_shows_the_ethiopic_card() {
+fn a_font_of_ethiopic_alone_shows_the_ethiopic_card() {
     let shared = covering(&["Ethiopic"]);
     let (tab, rows) = on_dejavu(&shared, 100, 30);
     assert_eq!(titles(&rows), [words::SAMPLE, "Ethiopic"], "{rows:#?}");
@@ -102,6 +104,20 @@ fn a_font_that_covers_ethiopic_shows_the_ethiopic_card() {
     );
     let place = tab.preview(&shared).and_then(|p| p.place);
     assert_eq!(place, Some(Place::new(1, 19, 35, 8)));
+}
+
+// a font of the person's own script shows that script alone, though it
+// covers a few letters of Hebrew and Ethiopic too, as many a Latin font
+// does
+#[test]
+fn a_font_that_covers_latin_shows_the_sample_characters_alone_whatever_else_it_covers() {
+    let shared = covering(&["Latin", "Greek", "Hebrew", "Ethiopic"]);
+    for (w, h) in [(80, 25), (100, 30), (160, 40)] {
+        let (tab, rows) = on_dejavu(&shared, w, h);
+        assert_eq!(titles(&rows), [words::SAMPLE], "{w}×{h}: {rows:#?}");
+        assert!(tab.cards(&shared).is_empty(), "{w}×{h}");
+        assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
+    }
 }
 
 #[test]

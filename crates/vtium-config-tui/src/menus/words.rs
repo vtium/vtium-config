@@ -17,6 +17,17 @@ pub const NOTHING_TO_UNDO: &str = "nothing to undo";
 /// The reason beside Redo with nothing to redo.
 pub const NOTHING_TO_REDO: &str = "nothing to redo";
 
+/// File › Undo with a step to take back: the step's name, which a change
+/// to vtium.conf's keys gives in the words of Save's review.
+pub fn undo_step(step: &str) -> String {
+    format!("Undo: {step}")
+}
+
+/// File › Redo with a step to make again.
+pub fn redo_step(step: &str) -> String {
+    format!("Redo: {step}")
+}
+
 /// File › Show changes.
 pub const SHOW_CHANGES: &str = "Show changes";
 

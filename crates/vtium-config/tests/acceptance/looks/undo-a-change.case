@@ -42,9 +42,10 @@ Then
 at the undo
 check field "Size" shows "automatic, from vtium.conf"
 check no change waits to be saved
-check screen shows "Undid font-size = 24 in big."
+check screen shows "Undone: The look big uses mono at 24 pt."
+check screen lacks "font-size"
 check the screen matches its baseline
-look-for big's card with its Size line back at automatic, the top row with no count of changes, and the message row naming the change it undid.
+look-for big's card with its Size line back at automatic, the top row with no count of changes, and the message row naming the change it undid in the words Save's review uses, with no key of vtium.conf.
 
 When
 6. Press Ctrl-Y.
@@ -52,16 +53,17 @@ Then
 at the redo
 check field "Size" shows "24 pt"
 check changes wait to be saved
-check screen shows "Redid font-size = 24 in big."
+check screen shows "Redone: The look big uses mono at 24 pt."
 
 When
 7. Press Ctrl-C.
 8. Run `vtium-config undo`.
-note The command takes back the change the TUI made, and says so in the TUI's words.
+note The command takes back the change the TUI made, and says so in the TUI's words, which are the words of Save's review.
 Then
 at the undo from the command line
 check command exited 0
-check said shows "Undid font-size = 24 in big."
+check said shows "Undone: The look big uses mono at 24 pt."
+check said lacks "font-size"
 check draft lacks "font-size"
 
 When
@@ -77,6 +79,6 @@ When
 note The TUI reads the same steps, so Ctrl+Y makes again the change that the command took back.
 Then
 at the redo in the TUI
-check screen shows "Redid font-size = 24 in big."
+check screen shows "Redone: The look big uses mono at 24 pt."
 check changes wait to be saved
 check draft look big font-size 24

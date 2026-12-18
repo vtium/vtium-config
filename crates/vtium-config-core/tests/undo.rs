@@ -330,6 +330,41 @@ fn undo_takes_an_install_and_its_activation_back_together_and_a_save_keeps_the_f
     }
 }
 
+/// A change to a key of vtium.conf is named in the words of Save's
+/// review, so Undo names it with no key of the file; a text put in place
+/// of the file keeps the name it was made with.
+#[test]
+fn a_change_to_a_key_is_named_in_the_words_of_save_s_review() {
+    let content = Content {
+        text: INSTALLED.to_owned(),
+        ..Content::default()
+    };
+    let desk = InMemory::new().with_draft("padnoir", content.clone());
+    let mut docs = Documents::new(
+        Document::new("padnoir", content, installed()),
+        Box::new(desk),
+    );
+    docs.change(Change::new(
+        "font-size = 12 in My-Look",
+        Edit::Conf(vec![vtium_config_core::document::ConfEdit::LookKey {
+            name: "My-Look".to_owned(),
+            key: "font-size",
+            value: Some("12".to_owned()),
+        }]),
+    ))
+    .expect("made");
+    assert_eq!(
+        docs.undo().expect("undone").as_deref(),
+        Some("The look My-Look draws its font at 12 pt.")
+    );
+    docs.redo().expect("redone");
+    docs.change(changes().remove(0)).expect("made");
+    assert_eq!(
+        docs.undo().expect("undone").as_deref(),
+        Some("font-size = 11 in My-Look")
+    );
+}
+
 #[test]
 fn the_message_line_says_what_undo_and_redo_did() {
     let content = Content {

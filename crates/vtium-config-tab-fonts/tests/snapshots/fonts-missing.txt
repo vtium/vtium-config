@@ -1,19 +1,19 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                        6 fonts · 3 active │ JetBrains Mono                      
+ Show: File types ▾                        5 files · 2 active │ JetBrains Mono                      
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         2 fonts · 1 active          │ named    font:JetBrains Mono        
-   ▸ OpenType bitmaps             1 font · 0 active           │ state    ✗ missing                  
-   ▸ Built into vtium             1 font · 1 active           │          not installed              
- ▾ Outline                        4 fonts · 2 active          │ used by  big                        
-   ▸ Monospace                    2 fonts · 2 active          │                                     
-   ▸ Sans serif                   1 font · 0 active           │ No font file is installed for       
-   ▸ Symbols and glyphs           1 font · 0 active           │ font:JetBrains Mono. To resolve the 
+ ▾ Bitmap                         1 file · 0 active           │ named    font:JetBrains Mono        
+   ▸ OpenType bitmaps             1 file · 0 active           │ state    ✗ missing                  
+   ▸ Built into vtium                                         │          not installed              
+ ▾ Outline                        4 files · 2 active          │ used by  big                        
+   ▸ Monospace                    2 files · 2 active          │                                     
+   ▸ Sans serif                   1 file · 0 active           │ No font file is installed for       
+   ▸ Symbols and glyphs           1 file · 0 active           │ font:JetBrains Mono. To resolve the 
  ▾ Not installed                  named by a font set         │ problem, make the font files        
    JetBrains Mono                 ✗ missing · big             │ available on this machine. Install  
   ─────────────────────────────────────────────────────────── │ the package ttf-jetbrains-mono.     
- ▸ Active fonts                   3 fonts                     │                                     
+ ▸ Active fonts                   2 files                     │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -63,19 +63,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾            6 fonts · 3 active │ JetBrains Mono              
+ Show: File types ▾            5 files · 2 active │ JetBrains Mono              
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Bitmap                 2 fonts · 1 active      │ named    font:JetBrains     
-   ▸ OpenType bitmaps     1 font · 0 active       │          Mono               
-   ▸ Built into vtium     1 font · 1 active       │ state    ✗ missing          
- ▾ Outline                4 fonts · 2 active      │          not installed      
-   ▸ Monospace            2 fonts · 2 active      │ used by  big                
-   ▸ Sans serif           1 font · 0 active       │                             
-   ▸ Symbols and glyphs   1 font · 0 active       │ No font file is installed   
+ ▾ Bitmap                 1 file · 0 active       │ named    font:JetBrains     
+   ▸ OpenType bitmaps     1 file · 0 active       │          Mono               
+   ▸ Built into vtium                             │ state    ✗ missing          
+ ▾ Outline                4 files · 2 active      │          not installed      
+   ▸ Monospace            2 files · 2 active      │ used by  big                
+   ▸ Sans serif           1 file · 0 active       │                             
+   ▸ Symbols and glyphs   1 file · 0 active       │ No font file is installed   
  ▾ Not installed          named by a font set     │ for font:JetBrains Mono. To 
    JetBrains Mono         ✗ missing · big         │ resolve the problem, make   
   ─────────────────────────────────────────────── │ the font files available on 
- ▸ Active fonts           3 fonts                 │ this machine. Install the   
+ ▸ Active fonts           2 files                 │ this machine. Install the   
 ┌ sample characters ────────────────────────────┐ │ package ttf-jetbrains-mono. 
 │                                               │ │                             
 │                                               │ │                             
@@ -115,21 +115,21 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                   3001 fonts · 901 active │ proof                               
+ Show: File types ▾                   3000 files · 900 active │ proof                               
  ○ not all active · lab's fonts: 1 missing                    │                                     
- ▾ Bitmap                         1201 fonts · 401 active     │ named    proof                      
-   ▸ Console fonts (PSF)          350 fonts · 300 active      │ state    ✗ missing                  
-   ▸ Proportional                 500 fonts · 100 active      │          not installed              
-   ▸ Symbols and glyphs           350 fonts · 0 active        │ used by  card0, card1, card2 and 7  
-   ▸ Built into vtium             1 font · 1 active           │          more                       
- ▾ Outline                        1800 fonts · 500 active     │                                     
-   ▸ Monospace                    400 fonts · 300 active      │ No font file is installed for       
-   ▸ Sans serif                   1000 fonts · 200 active     │ proof. To resolve the problem, make 
-   ▸ Symbols and glyphs           400 fonts · 0 active        │ the font files available on this    
+ ▾ Bitmap                         1200 files · 400 active     │ named    proof                      
+   ▸ Console fonts (PSF)          350 files · 300 active      │ state    ✗ missing                  
+   ▸ Proportional                 500 files · 100 active      │          not installed              
+   ▸ Symbols and glyphs           350 files · 0 active        │ used by  card0, card1, card2 and 7  
+   ▸ Built into vtium                                         │          more                       
+ ▾ Outline                        1800 files · 500 active     │                                     
+   ▸ Monospace                    400 files · 300 active      │ No font file is installed for       
+   ▸ Sans serif                   1000 files · 200 active     │ proof. To resolve the problem, make 
+   ▸ Symbols and glyphs           400 files · 0 active        │ the font files available on this    
  ▾ Not installed                  named by a font set         │ machine.                            
    proof                          ✗ missing · card0           │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▸ Active fonts                   901 fonts                   │                                     
+ ▸ Active fonts                   900 files                   │                                     
                                                               │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
@@ -177,17 +177,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾       3001 fonts · 901 active │ proof                       
+ Show: File types ▾       3000 files · 900 active │ proof                       
  ○ not all active · lab's fonts: 1 missing        │                             
- ▾ Bitmap                 1201 fonts · 401 active │ named    proof              
-   ▸ Console fonts (PSF)  350 fonts · 300 active  │ state    ✗ missing          
-   ▸ Proportional         500 fonts · 100 active  │          not installed      
-   ▸ Symbols and glyphs   350 fonts · 0 active    │ used by  card0, card1,      
-   ▸ Built into vtium     1 font · 1 active       │          card2 and 7 more   
- ▾ Outline                1800 fonts · 500 active │                             
-   ▸ Monospace            400 fonts · 300 active  │ No font file is installed   
-   ▸ Sans serif           1000 fonts · 200 active │ for proof. To resolve the   
-   ▸ Symbols and glyphs   400 fonts · 0 active    │ problem, make the font      
+ ▾ Bitmap                 1200 files · 400 active │ named    proof              
+   ▸ Console fonts (PSF)  350 files · 300 active  │ state    ✗ missing          
+   ▸ Proportional         500 files · 100 active  │          not installed      
+   ▸ Symbols and glyphs   350 files · 0 active    │ used by  card0, card1,      
+   ▸ Built into vtium                             │          card2 and 7 more   
+ ▾ Outline                1800 files · 500 active │                             
+   ▸ Monospace            400 files · 300 active  │ No font file is installed   
+   ▸ Sans serif           1000 files · 200 active │ for proof. To resolve the   
+   ▸ Symbols and glyphs   400 files · 0 active    │ problem, make the font      
  ▾ Not installed          named by a font set     │ files available on this     
    proof                  ✗ missing · card0       │ machine.                    
 ┌ sample characters ────────────────────────────┐ │                             

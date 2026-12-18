@@ -14,7 +14,7 @@
    Press [Space] in PARTS to add a part or [Enter] here to remove the selected
    part.
  WHAT THIS DISPLAY GROUP DRAWS
-   Font set from vtium.conf → default look → no display
+   cullet-mono → default look → no display
    Effects: No filter, the built-in vtlook, which changes no color.
 
 

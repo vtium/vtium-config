@@ -1,21 +1,21 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
-┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │
-│ Open                           › │
-├──────────────────────────────────┤
-│ Undo · nothing to undo  Ctrl+Z   │
-│ Redo · nothing to redo  Ctrl+Y   │
-├──────────────────────────────────┤
-│ Save…                   Ctrl+S   │
-│ Show changes                     │
-│ Problems                 Alt+P   │
-│ Edit as text…                    │
-├──────────────────────────────────┤
-│ Revert to saved…                 │
-│ History                 Ctrl+R › │
-├──────────────────────────────────┤
-│ Quit                         q   │
-└──────────────────────────────────┘
+┌───────────────────────────────────┐───────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo · nothing to undo   Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes                      │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved…                  │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
 │                                               │ │
 │                                               │ │
 │                                               │ │

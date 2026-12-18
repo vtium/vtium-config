@@ -206,9 +206,6 @@ pub fn setting(line: &str, value: &str, head: &str) -> String {
 /// The heading of the card's subflow: the font set, the look and the
 /// effects the display group draws with.
 pub const SUBFLOW_TITLE: &str = "WHAT THIS DISPLAY GROUP DRAWS";
-/// The subflow's font set while neither the look nor vtium.conf's top
-/// level names one.
-pub const FONT_SET_FROM_CONF: &str = "Font set from vtium.conf";
 /// The subflow's display while the route has no display.
 pub const NO_DISPLAY_BOX: &str = "no display";
 /// The subflow's effects line while the look names no vtlook.

@@ -163,30 +163,66 @@ fn font_name(spelling: &str) -> &str {
         .unwrap_or(named)
 }
 
-/// The line in place of a picture, where this terminal shows none: the
-/// font helper's summary of the font at the size, once it has come.
+/// The line in place of a picture of a look, where this terminal shows
+/// none: the font helper's summary of the look's font at its size, once it
+/// has come, with the character cell and the grid that size gives.
 pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
     let start = "This terminal shows no pictures";
     match summary {
         None => line(format!("{start}.")),
         Some(Err(why)) => line(format!("{start}. vtium cannot use this size: {why}")),
         Some(Ok(s)) => {
-            let grid = s
-                .grid
-                .map(|(c, r)| format!(", {c}×{r} characters"))
-                .unwrap_or_default();
-            let script = s.script.as_ref().map(script_after).unwrap_or_default();
+            let grid = grid(s);
             let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
             with_more(
                 format!(
                     "{start}: {w}×{h} px character cells{grid}; the font can show {covered} of the {of} characters."
                 ),
-                format!(
-                    "{start}. Here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script}"
-                ),
+                described(s),
             )
         }
     }
+}
+
+/// The line in place of a picture of a font on the Fonts tab, where this
+/// terminal shows none, once the font helper's summary has come: how many
+/// of the sample characters the font can show, which a person picks a
+/// font by. The character cell and the grid, which no look sets there,
+/// wait behind F1 with the rest of the summary.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): enough to decide, details on request.
+pub fn font_no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
+    let start = "This terminal shows no pictures";
+    match summary {
+        Some(Ok(s)) => {
+            let (covered, of) = (s.covered, s.of);
+            with_more(
+                format!("{start}. The font can show {covered} of the {of} sample characters."),
+                described(s),
+            )
+        }
+        other => no_pictures(other),
+    }
+}
+
+/// `, C×R characters` for the grid of `s`, where it has one.
+fn grid(s: &Summary) -> String {
+    s.grid
+        .map(|(c, r)| format!(", {c}×{r} characters"))
+        .unwrap_or_default()
+}
+
+/// The full text behind a line in place of a picture: the font helper's
+/// whole summary of the font at the size.
+fn described(s: &Summary) -> String {
+    let start = "This terminal shows no pictures";
+    let grid = grid(s);
+    let script = s.script.as_ref().map(script_after).unwrap_or_default();
+    let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
+    format!(
+        "{start}. Here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script}"
+    )
 }
 
 /// The message where measuring a font or drawing its picture failed.

@@ -1,13 +1,13 @@
 == map machine, 100×30: any.search (keys: 1 ?)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching               4 of 4 fonts │ 5 fonts found                       
+ Show: Fonts for text ▾ · matching               4 of 4 fonts │ [Enter] lists the filters           
  ○ not all active · workstation's fonts: 1 missing            │                                     
- Cullet Mono                      ready                       │ A filter other than File types      
- DejaVu Sans Mono                 ready                       │ leaves out each font the font       
- Terminus                         not active                  │ helper has not described.           
+ Cullet Mono                      ready                       │                                     
+ DejaVu Sans Mono                 ready                       │                                     
+ Terminus                         not active                  │                                     
  Mine                             in your home folder         │                                     
-                                                              │ [Enter] lists the filters           
+                                                              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -63,14 +63,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map machine, 80×25: any.search (keys: 1 ?)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching   4 of 4 fonts │ 5 fonts found               
+ Show: Fonts for text ▾ · matching   4 of 4 fonts │ [Enter] lists the filters   
  ○ not all active · workstation's fonts: 1 missing│                             
- Cullet Mono              ready                   │ A filter other than File    
- DejaVu Sans Mono         ready                   │ types leaves out each font  
- Terminus                 not active              │ the font helper has not     
- Mine                     in your home folder     │ described.                  
+ Cullet Mono              ready                   │                             
+ DejaVu Sans Mono         ready                   │                             
+ Terminus                 not active              │                             
+ Mine                     in your home folder     │                             
                                                   │                             
-                                                  │ [Enter] lists the filters   
+                                                  │                             
                                                   │                             
                                                   │                             
                                                   │                             
@@ -115,13 +115,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large machine, 100×30: any.search (keys: 1 ?)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching         3000 of 3000 fonts │ 3000 fonts found                    
+ Show: Fonts for text ▾ · matching         3000 of 3000 fonts │ [Enter] lists the filters           
  ○ not all active · lab's fonts: 1 missing                    │                                     
- Family 0000                      ready                       │ A filter other than File types      
- Family 0002                      in your home folder         │ leaves out each font the font       
- Family 0004                      ready                       │ helper has not described.           
+ Family 0000                      ready                       │                                     
+ Family 0002                      in your home folder         │                                     
+ Family 0004                      ready                       │                                     
  Family 0006                      not active                  │                                     
- Family 0008                      ready                       │ [Enter] lists the filters           
+ Family 0008                      ready                       │                                     
  Family 0010                      not active                  │                                     
  Family 0012                      in your home folder         │                                     
  Family 0014                      not active                  │                                     
@@ -177,14 +177,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large machine, 80×25: any.search (keys: 1 ?)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · mat… 3000 of 3000 fonts │ 3000 fonts found            
+ Show: Fonts for text ▾ · mat… 3000 of 3000 fonts │ [Enter] lists the filters   
  ○ not all active · lab's fonts: 1 missing        │                             
- Family 0000              ready                   │ A filter other than File    
- Family 0002              in your home folder     │ types leaves out each font  
- Family 0004              ready                   │ the font helper has not     
- Family 0006              not active              │ described.                  
+ Family 0000              ready                   │                             
+ Family 0002              in your home folder     │                             
+ Family 0004              ready                   │                             
+ Family 0006              not active              │                             
  Family 0008              ready                   │                             
- Family 0010              not active              │ [Enter] lists the filters   
+ Family 0010              not active              │                             
  Family 0012              in your home folder     │                             
  Family 0014              not active              │                             
  Family 0016              ready                   │                             

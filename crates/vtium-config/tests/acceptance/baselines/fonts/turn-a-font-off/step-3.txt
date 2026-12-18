@@ -5,15 +5,15 @@
  wide                     turned off              │ state    turned off         
                                                   │ used by  no look            
                                                   │                             
-                                                  │ [Space] Activate 1 font     
+                                                  │ [Space] Activate this font  
                                                   │ [Enter] Open its card       
                                                   │                             
                                                   │ This terminal shows no      
-                                                  │ pictures: 10×20 px          
-                                                  │ character cells, 64×24      
-                                                  │ characters; the font can    
-                                                  │ show 37 of the 51           
-┌ sample characters ────────────────────────────┐ │ characters.                 
+                                                  │ pictures. The font can show 
+                                                  │ 37 of the 51 sample         
+                                                  │ characters.                 
+                                                  │                             
+┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             
 │                                               │ │                             

@@ -1,13 +1,13 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching $vga              0 of 6 fonts │ 5 fonts found                       
+ Show: File types ▾ · matching $vga              0 of 5 files │ [Enter] lists the filters           
  ○ not all active · workstation's fonts: 1 missing            │                                     
- No font family or file name matches $vga.                    │ A filter other than File types      
- [Backspace] edits the pattern. [Esc] clears it.              │ leaves out each font the font       
-                                                              │ helper has not described.           
+ No font family or file name matches $vga.                    │                                     
+ [Backspace] edits the pattern. [Esc] clears it.              │                                     
                                                               │                                     
-                                                              │ [Enter] lists the filters           
+                                                              │                                     
+                                                              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -63,14 +63,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching $vga  0 of 6 fonts │ 5 fonts found               
+ Show: File types ▾ · matching $vga  0 of 5 files │ [Enter] lists the filters   
  ○ not all active · workstation's fonts: 1 missing│                             
- No font family or file name matches $vga.        │ A filter other than File    
- [Backspace] edits the pattern. [Esc] clears it.  │ types leaves out each font  
-                                                  │ the font helper has not     
-                                                  │ described.                  
+ No font family or file name matches $vga.        │                             
+ [Backspace] edits the pattern. [Esc] clears it.  │                             
                                                   │                             
-                                                  │ [Enter] lists the filters   
+                                                  │                             
+                                                  │                             
+                                                  │                             
                                                   │                             
                                                   │                             
                                                   │                             
@@ -115,13 +115,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching $vga           0 of 3001 fonts │ 3000 fonts found                    
+ Show: File types ▾ · matching $vga           0 of 3000 files │ [Enter] lists the filters           
  ○ not all active · lab's fonts: 1 missing                    │                                     
- No font family or file name matches $vga.                    │ A filter other than File types      
- [Backspace] edits the pattern. [Esc] clears it.              │ leaves out each font the font       
-                                                              │ helper has not described.           
+ No font family or file name matches $vga.                    │                                     
+ [Backspace] edits the pattern. [Esc] clears it.              │                                     
                                                               │                                     
-                                                              │ [Enter] lists the filters           
+                                                              │                                     
+                                                              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -177,14 +177,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching $… 0 of 3001 fonts │ 3000 fonts found            
+ Show: File types ▾ · matching $… 0 of 3000 files │ [Enter] lists the filters   
  ○ not all active · lab's fonts: 1 missing        │                             
- No font family or file name matches $vga.        │ A filter other than File    
- [Backspace] edits the pattern. [Esc] clears it.  │ types leaves out each font  
-                                                  │ the font helper has not     
-                                                  │ described.                  
+ No font family or file name matches $vga.        │                             
+ [Backspace] edits the pattern. [Esc] clears it.  │                             
                                                   │                             
-                                                  │ [Enter] lists the filters   
+                                                  │                             
+                                                  │                             
+                                                  │                             
                                                   │                             
                                                   │                             
                                                   │                             

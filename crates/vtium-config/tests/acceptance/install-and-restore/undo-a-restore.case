@@ -55,7 +55,7 @@ note The command makes the restore again from the steps the TUI kept.
 Then
 at the redo from the command line
 check command exited 0
-check said shows "Redid "
+check said shows "Redone: "
 check draft has "font-name = vtium-builtin"
 
 When
@@ -64,7 +64,7 @@ When
 note The TUI takes back the restore that the command made again.
 Then
 at the undo in the TUI
-check screen shows "Undid "
+check screen shows "Undone: "
 check draft has "font-name = mono"
 
 When
@@ -75,5 +75,5 @@ note A restore on the command line is one step too, which `vtium-config undo` ta
 Then
 at the undo of a restore from the command line
 check command exited 0
-check said shows "Undid "
+check said shows "Undone: "
 check draft has "font-name = mono"

@@ -15,8 +15,9 @@ use vtium_config_core::versions::words;
 /// The message line, with nothing to drop.
 pub const NOTHING: &str = "Nothing to revert. The configuration is the same as the saved file.";
 
-/// The File menu's reason beside the greyed item, with nothing to drop.
-pub const NOTHING_TO_DROP: &str = "nothing to drop";
+/// The File menu's reason beside the greyed item, with nothing to drop:
+/// short, as Show changes' is, so the menu keeps the width of its Undo.
+pub const NOTHING_TO_DROP: &str = "none";
 
 /// The question before the revert, which counts what is `lost`.
 pub fn question(lost: &Lost) -> String {

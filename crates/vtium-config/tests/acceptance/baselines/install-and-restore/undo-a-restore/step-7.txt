@@ -20,6 +20,6 @@
  PARTS                                                                          
  DISPLAYS                                                                       
                                                                                 
- Undid the snapshot of YYYY-MM-DD hh:mm. [Ctrl+Y] redoes it.                    
+ Undone: the snapshot of YYYY-MM-DD hh:mm. [Ctrl+Y] redoes it.                  
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

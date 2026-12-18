@@ -91,15 +91,9 @@ pub fn lines(
         Sel::Filter => {
             let fonts = &shared.found.fonts;
             let mut out: Vec<FactLine> = Vec::new();
-            for l in words::filter_facts(fonts.files().len(), fonts.waiting().count()) {
-                // the one sentence on the filter line wraps, as nothing
-                // else holds it
-                if l == words::FILTER_LEAVES_OUT {
-                    for part in canvas::wrap(&l, width.max(8), usize::MAX) {
-                        out.push(vec![(part, Role::Row)]);
-                    }
-                } else {
-                    out.push(vec![(l, Role::Row)]);
+            for l in words::filter_facts(fonts.waiting().count()) {
+                for part in canvas::wrap(&l, width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Row)]);
                 }
             }
             if let Some(note) = &fonts.note {
@@ -155,7 +149,7 @@ fn text_family(
     }
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
-        Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
+        Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
         Space::Install { paths, .. } => words::install_hint(paths.len()),
         Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
@@ -184,7 +178,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             out.push(fact(words::KIND, over.join(" › ")));
         }
         if n.level == Level::Top(Top::Active) {
-            out.push(fact(words::FONTS_LABEL, words::fonts(fonts)));
+            out.push(fact(words::FONTS_LABEL, words::files(fonts)));
             out.push(fact(words::FAMILIES, words::families(n.families)));
             out.push(Vec::new());
             for part in canvas::wrap(words::ACTIVE_FACTS, width.max(8), usize::MAX) {
@@ -192,7 +186,9 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             }
             return out;
         }
-        out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
+        if fonts > 0 {
+            out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
+        }
         if matches!(n.level, Level::Top(Top::Kind(_)) | Level::Class(_)) {
             out.push(fact(words::FAMILIES, words::families(n.families)));
         }
@@ -266,7 +262,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     }
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
-        Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
+        Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
         Space::Install { paths, .. } => words::install_hint(paths.len()),
         Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
