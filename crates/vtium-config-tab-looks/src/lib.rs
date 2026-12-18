@@ -770,7 +770,7 @@ fn sample_font(shared: &Shared, font: Option<String>) -> (Option<String>, Option
 /// Automatic stays in the document. Only the picture needs a point size.
 fn sample_points(shared: &Shared, points: u32) -> u32 {
     if points == 0 && shared.console.graphics {
-        vtium_config_core::preview::POINTS
+        shared.machine.sample_points()
     } else {
         points
     }

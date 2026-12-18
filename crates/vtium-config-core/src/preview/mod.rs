@@ -193,6 +193,26 @@ pub struct Machine {
     pub head: Option<String>,
 }
 
+impl Machine {
+    /// The whole point size nearest the console's automatic height.
+    /// The helper chooses a bitmap strike when it draws the sample.
+    ///
+    /// References:
+    /// - ADR-1200 D17: automatic size follows the display dimensions.
+    pub fn sample_points(&self) -> u32 {
+        let Some((width, height)) = self.display else {
+            return POINTS;
+        };
+        let pixels = vtium_font::auto_size(width, height, vtium_font::FALLBACK_SIZE);
+        pixels
+            .saturating_mul(72)
+            .saturating_add(self.dpi / 2)
+            .checked_div(self.dpi)
+            .unwrap_or(POINTS)
+            .max(1)
+    }
+}
+
 impl Default for Machine {
     /// A machine with no display known, at the density a size in points
     /// is drawn at where the display says nothing, 96 dots per inch.

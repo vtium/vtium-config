@@ -237,7 +237,11 @@ fn an_automatic_size_draws_a_sample_without_setting_a_size() {
     let made = pick(&shared, Line::Size, Some("0".to_owned()));
     apply(&mut shared, &made);
     let before = shared.document().text().to_owned();
-    assert_eq!(shot(&tab, &mut shared).font, "proof");
+    shared.machine.display = Some((1920, 1080));
+    shared.machine.dpi = 72;
+    let sample = shot(&tab, &mut shared);
+    assert_eq!(sample.font, "proof");
+    assert_eq!(sample.height, 27, "the automatic height on this display");
     assert_eq!(shared.document().text(), before);
 }
 
