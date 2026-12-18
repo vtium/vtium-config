@@ -1,11 +1,11 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾             1 font · 1 active │ vtium-builtin               
- ▾ Bitmap                 1 font · 1 active       │                             
-   ▾ Built into vtium     1 font · 1 active       │ kind     bitmap,            
+ Show: File types ▾            0 files · 0 active │ vtium-builtin               
+ ▾ Bitmap                                         │                             
+   ▾ Built into vtium                             │ kind     bitmap,            
      vtium-builtin        ● the console draws it  │          monospaced, built  
   ─────────────────────────────────────────────── │          into vtium         
- ▸ Active fonts           1 font                  │ state    ● always active    
+ ▸ Active fonts           0 files                 │ state    ● always active    
                                                   │          needs no file and  
                                                   │          no batch           
                                                   │                             

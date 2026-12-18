@@ -2085,7 +2085,6 @@ other any.menu.file.history(item 12 › 0)	?	other any.find
 other any.menu.file.history(item 12 › 0)	Click File	other flow(DISPLAYS)	
 other any.menu.file.history(item 12 › 0)	Click button	other flow(DISPLAYS)	
 other any.menu.file.history(item 12 › 0)	Click outside	other flow(DISPLAYS)	
-other any.menu.file.history(item 12 › 0)	Click row	other flow(DISPLAYS)	
 other any.menu.file.history(item 12 › 0)	Click tab	other flow(DISPLAYS)	
 other any.menu.file.history(item 12 › 0)	Ctrl-C	other left	exit 130
 other any.menu.file.history(item 12 › 0)	Ctrl-F	other any.find	
@@ -2111,7 +2110,6 @@ other any.menu.file.history(item 12 › 0; undo)	?	other any.find(undo)
 other any.menu.file.history(item 12 › 0; undo)	Click File	other flow(DISPLAYS; undo)	
 other any.menu.file.history(item 12 › 0; undo)	Click button	other flow(DISPLAYS; undo)	
 other any.menu.file.history(item 12 › 0; undo)	Click outside	other flow(DISPLAYS; undo)	
-other any.menu.file.history(item 12 › 0; undo)	Click row	other flow(DISPLAYS; undo)	
 other any.menu.file.history(item 12 › 0; undo)	Click tab	other flow(DISPLAYS; undo)	
 other any.menu.file.history(item 12 › 0; undo)	Ctrl-C	other left	exit 130
 other any.menu.file.history(item 12 › 0; undo)	Ctrl-F	other any.find(undo)	
@@ -2125,7 +2123,6 @@ other any.menu.file.history(item 12 › 0; undo) +unsaved	Click File	other looks
 other any.menu.file.history(item 12 › 0; undo) +unsaved	Click button	other looks.look(big; undo) +unsaved	
 other any.menu.file.history(item 12 › 0; undo) +unsaved	Click facts	other looks.look(big; undo) +unsaved	
 other any.menu.file.history(item 12 › 0; undo) +unsaved	Click outside	other looks.look(big; undo) +unsaved	
-other any.menu.file.history(item 12 › 0; undo) +unsaved	Click row	other looks.look(big; undo) +unsaved	
 other any.menu.file.history(item 12 › 0; undo) +unsaved	Click tab	other looks.look(big; undo) +unsaved	
 other any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-C	other left	exit 130
 other any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	

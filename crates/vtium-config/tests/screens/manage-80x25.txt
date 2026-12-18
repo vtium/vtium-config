@@ -7,7 +7,7 @@
   │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │
   │                                                                          │
   └──────────────────────────────────────────────────────────────────────────┘
-                                                  │ [Enter] lists the filters
+                                                  │
                                                   │
                                                   │
                                                   │

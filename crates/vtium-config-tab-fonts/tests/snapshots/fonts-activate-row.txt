@@ -1,19 +1,19 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                        6 fonts · 2 active │ ○ not all active                    
+ Show: File types ▾                        5 files · 1 active │ ○ not all active                    
  ○ not all active · Activate needed fonts (1)                 │                                     
- ▾ Bitmap                         2 fonts · 1 active          │ Activates:                          
-   ▸ OpenType bitmaps             1 font · 0 active           │   ter-u16n.otb                      
-   ▸ Built into vtium             1 font · 1 active           │                                     
- ▾ Outline                        4 fonts · 1 active          │ Stays off on purpose:               
-   ▸ Monospace                    2 fonts · 1 active          │   DejaVuSansMono.ttf                
-   ▸ Sans serif                   1 font · 0 active           │                                     
-   ▸ Symbols and glyphs           1 font · 0 active           │ Cannot be activated:                
+ ▾ Bitmap                         1 file · 0 active           │ Activates:                          
+   ▸ OpenType bitmaps             1 file · 0 active           │   ter-u16n.otb                      
+   ▸ Built into vtium                                         │                                     
+ ▾ Outline                        4 files · 1 active          │ Stays off on purpose:               
+   ▸ Monospace                    2 files · 1 active          │   DejaVuSansMono.ttf                
+   ▸ Sans serif                   1 file · 0 active           │                                     
+   ▸ Symbols and glyphs           1 file · 0 active           │ Cannot be activated:                
  ▾ Not installed                  named by a font set         │   JetBrains Mono: not installed     
    JetBrains Mono                 ✗ missing · big             │   NotoColorEmoji.ttf:               
   ─────────────────────────────────────────────────────────── │     /usr/local/share/fonts/NotoColo 
- ▸ Active fonts                   2 fonts                     │     rEmoji.ttf: the file belongs to 
+ ▸ Active fonts                   1 file                      │     rEmoji.ttf: the file belongs to 
                                                               │     user 1000, and only root may    
                                                               │     own it.                         
                                                               │   Mine-Regular.ttf:                 
@@ -63,19 +63,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾            6 fonts · 2 active │ ○ not all active            
+ Show: File types ▾            5 files · 1 active │ ○ not all active            
  ○ not all active · Activate needed fonts (1)     │                             
- ▾ Bitmap                 2 fonts · 1 active      │ Activates:                  
-   ▸ OpenType bitmaps     1 font · 0 active       │   ter-u16n.otb              
-   ▸ Built into vtium     1 font · 1 active       │                             
- ▾ Outline                4 fonts · 1 active      │ Stays off on purpose:       
-   ▸ Monospace            2 fonts · 1 active      │   DejaVuSansMono.ttf        
-   ▸ Sans serif           1 font · 0 active       │                             
-   ▸ Symbols and glyphs   1 font · 0 active       │ Cannot be activated:        
+ ▾ Bitmap                 1 file · 0 active       │ Activates:                  
+   ▸ OpenType bitmaps     1 file · 0 active       │   ter-u16n.otb              
+   ▸ Built into vtium                             │                             
+ ▾ Outline                4 files · 1 active      │ Stays off on purpose:       
+   ▸ Monospace            2 files · 1 active      │   DejaVuSansMono.ttf        
+   ▸ Sans serif           1 file · 0 active       │                             
+   ▸ Symbols and glyphs   1 file · 0 active       │ Cannot be activated:        
  ▾ Not installed          named by a font set     │   JetBrains Mono: not       
    JetBrains Mono         ✗ missing · big         │     installed               
   ─────────────────────────────────────────────── │   NotoColorEmoji.ttf:       
- ▸ Active fonts           2 fonts                 │     /usr/local/share/fonts/ 
+ ▸ Active fonts           1 file                  │     /usr/local/share/fonts/ 
 ┌ sample characters ────────────────────────────┐ │     NotoColorEmoji.ttf: the 
 │                                               │ │     file belongs to user    
 │                                               │ │     1000, and only root may 
@@ -115,21 +115,21 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                   3001 fonts · 900 active │ ○ not all active                    
+ Show: File types ▾                   3000 files · 899 active │ ○ not all active                    
  ○ not all active · Activate needed fonts (1)                 │                                     
- ▾ Bitmap                         1201 fonts · 401 active     │ Activates:                          
-   ▸ Console fonts (PSF)          350 fonts · 300 active      │   Family0005-Regular.ttf            
-   ▸ Proportional                 500 fonts · 100 active      │                                     
-   ▸ Symbols and glyphs           350 fonts · 0 active        │ Stays off on purpose:               
-   ▸ Built into vtium             1 font · 1 active           │   Family0004-Regular.ttf            
- ▾ Outline                        1800 fonts · 499 active     │                                     
-   ▸ Monospace                    400 fonts · 299 active      │ Cannot be activated:                
-   ▸ Sans serif                   1000 fonts · 200 active     │   Nowhere Mono: not installed       
-   ▸ Symbols and glyphs           400 fonts · 0 active        │   Local-0013.ttf:                   
+ ▾ Bitmap                         1200 files · 400 active     │ Activates:                          
+   ▸ Console fonts (PSF)          350 files · 300 active      │   Family0005-Regular.ttf            
+   ▸ Proportional                 500 files · 100 active      │                                     
+   ▸ Symbols and glyphs           350 files · 0 active        │ Stays off on purpose:               
+   ▸ Built into vtium                                         │   Family0004-Regular.ttf            
+ ▾ Outline                        1800 files · 499 active     │                                     
+   ▸ Monospace                    400 files · 299 active      │ Cannot be activated:                
+   ▸ Sans serif                   1000 files · 200 active     │   Nowhere Mono: not installed       
+   ▸ Symbols and glyphs           400 files · 0 active        │   Local-0013.ttf:                   
  ▾ Not installed                  named by a font set         │     /usr/local/share/fonts/Local-00 
    Nowhere Mono                   ✗ missing · card0           │     13.ttf: the file belongs to     
   ─────────────────────────────────────────────────────────── │     user 1000, and only root may    
- ▸ Active fonts                   900 fonts                   │     own it.                         
+ ▸ Active fonts                   899 files                   │     own it.                         
                                                               │   Mine-0002.ttf:                    
 ┌ sample characters ────────────────────────────────────────┐ │     /home/user/.local/share/fonts/M 
 │                                                           │ │     ine-0002.ttf is in your own     
@@ -177,17 +177,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾       3001 fonts · 900 active │ ○ not all active            
+ Show: File types ▾       3000 files · 899 active │ ○ not all active            
  ○ not all active · Activate needed fonts (1)     │                             
- ▾ Bitmap                 1201 fonts · 401 active │ Activates:                  
-   ▸ Console fonts (PSF)  350 fonts · 300 active  │   Family0005-Regular.ttf    
-   ▸ Proportional         500 fonts · 100 active  │                             
-   ▸ Symbols and glyphs   350 fonts · 0 active    │ Stays off on purpose:       
-   ▸ Built into vtium     1 font · 1 active       │   Family0004-Regular.ttf    
- ▾ Outline                1800 fonts · 499 active │                             
-   ▸ Monospace            400 fonts · 299 active  │ Cannot be activated:        
-   ▸ Sans serif           1000 fonts · 200 active │   Nowhere Mono: not         
-   ▸ Symbols and glyphs   400 fonts · 0 active    │     installed               
+ ▾ Bitmap                 1200 files · 400 active │ Activates:                  
+   ▸ Console fonts (PSF)  350 files · 300 active  │   Family0005-Regular.ttf    
+   ▸ Proportional         500 files · 100 active  │                             
+   ▸ Symbols and glyphs   350 files · 0 active    │ Stays off on purpose:       
+   ▸ Built into vtium                             │   Family0004-Regular.ttf    
+ ▾ Outline                1800 files · 499 active │                             
+   ▸ Monospace            400 files · 299 active  │ Cannot be activated:        
+   ▸ Sans serif           1000 files · 200 active │   Nowhere Mono: not         
+   ▸ Symbols and glyphs   400 files · 0 active    │     installed               
  ▾ Not installed          named by a font set     │   Local-0013.ttf:           
    Nowhere Mono           ✗ missing · card0       │     /usr/local/share/fonts/ 
 ┌ sample characters ────────────────────────────┐ │     Local-0013.ttf: the     

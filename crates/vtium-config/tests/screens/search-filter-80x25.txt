@@ -1,13 +1,13 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching   4 of 4 fonts │ 5 fonts found
+ Show: Fonts for text ▾ · matching   4 of 4 fonts │ [Enter] lists the filters
  ○ not all active · workstation's fonts: 1 missing│
- Cullet Mono              ready                   │ A filter other than File
- DejaVu Sans Mono         ready                   │ types leaves out each font
- Terminus                 not active              │ the font helper has not
- Mine                     in your home folder     │ described.
+ Cullet Mono              ready                   │
+ DejaVu Sans Mono         ready                   │
+ Terminus                 not active              │
+ Mine                     in your home folder     │
                                                   │
-                                                  │ [Enter] lists the filters
+                                                  │
                                                   │
                                                   │
                                                   │

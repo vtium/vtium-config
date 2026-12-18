@@ -1,21 +1,21 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
-┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │┌──────────────────────────────┐
-│ Open                           › ││ ✓ lab                        │
-├──────────────────────────────────┤│   lab-01                     │
-│ Undo · nothing to undo  Ctrl+Z   ││   lab-02                     │
-│ Redo · nothing to redo  Ctrl+Y   ││   lab-03                     │
-├──────────────────────────────────┤│   lab-04                     │
-│ Save…                   Ctrl+S   ││   lab-05                     │
-│ Show changes                     ││   lab-06                     │
-│ Problems                 Alt+P   ││   lab-07                     │
-│ Edit as text…                    ││   lab-08                     │
-├──────────────────────────────────┤│   lab-09                     │
-│ Revert to saved…                 ││   lab-10                     │
-│ History                 Ctrl+R › ││   lab-11                     │
-├──────────────────────────────────┤├──────────────────────────────┤
-│ Quit                         q   ││   Manage configurations…     │
-└──────────────────────────────────┘└──────────────────────────────┘
+┌───────────────────────────────────┐───────────────────────────────────────────
+│ New…                              │┌──────────────────────────────┐
+│ Open                            › ││ ✓ lab                        │
+├───────────────────────────────────┤│   lab-01                     │
+│ Undo · nothing to undo   Ctrl+Z   ││   lab-02                     │
+│ Redo · nothing to redo   Ctrl+Y   ││   lab-03                     │
+├───────────────────────────────────┤│   lab-04                     │
+│ Save…                    Ctrl+S   ││   lab-05                     │
+│ Show changes                      ││   lab-06                     │
+│ Problems                  Alt+P   ││   lab-07                     │
+│ Edit as text…                     ││   lab-08                     │
+├───────────────────────────────────┤│   lab-09                     │
+│ Revert to saved…                  ││   lab-10                     │
+│ History                  Ctrl+R › ││   lab-11                     │
+├───────────────────────────────────┤├──────────────────────────────┤
+│ Quit                          q   ││   Manage configurations…     │
+└───────────────────────────────────┘└──────────────────────────────┘
 │                                               │ │
 │                                               │ │
 │                                               │ │
