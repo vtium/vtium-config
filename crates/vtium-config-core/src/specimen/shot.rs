@@ -31,12 +31,12 @@ pub struct Shot {
     pub font: String,
     /// The pixel height the font is asked for.
     pub height: u32,
-    /// The font's cell at that height, and the height its faces draw at.
+    /// The helper's native cell and the height its faces draw at.
     pub cell: Cell,
     pub face_height: u32,
     /// The display's size in pixels.
     pub display: (u32, u32),
-    /// The columns and rows `cell` gives on `display`.
+    /// The columns and rows the scaled cell gives on `display`.
     pub grid: (usize, usize),
     /// The TUI's screen at `grid`.
     pub screen: Vec<vtium_config_widgets::canvas::Row>,
@@ -398,7 +398,7 @@ fn level(x: f32) -> u8 {
 /// frame takes the whole of `max`, at most [`PICTURE_MAX`], where one
 /// character cell fits in it.
 pub fn shown(shot: &Shot) -> Result<(u32, u32), String> {
-    let (cell, (dw, dh)) = (shot.cell, shot.display);
+    let (cell, (dw, dh)) = (super::drawn_cell(shot.cell, shot.face_height), shot.display);
     if cell.width == 0 || cell.height == 0 || dw == 0 || dh == 0 {
         return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }

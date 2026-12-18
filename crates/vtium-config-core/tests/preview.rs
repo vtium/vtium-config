@@ -169,6 +169,41 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
     }
 }
 
+// A 12-pixel bitmap at 27 pixels draws twice as large. The helper
+// still needs its original strike, but the layout needs the drawn cell.
+#[test]
+fn a_bitmap_sample_has_room_for_the_whole_scaled_glyph() {
+    let shared = showing(padnoir::shared());
+    let facts = facts((100, 30));
+    let place = place(facts.grid);
+    let preview = Preview::of(
+        &shared,
+        &facts,
+        Source::Size {
+            font: Some("proof"),
+            points: 20,
+            colors: scheme("solarized"),
+            effect: Applied::Nothing,
+        },
+    );
+    let mut pictures = Pictures::default();
+    pictures.ask(&preview, place);
+    let strike = Cell {
+        width: 6,
+        height: 12,
+    };
+    let answer = pictures.celled(&preview, place, "proof", 27, Ok((strike, 27)));
+    let Effect::Picture(mut shot) = only(answer.effects) else {
+        panic!("a sample")
+    };
+    assert_eq!(shot.cell, strike);
+    assert_eq!(shot.grid, (85, 32));
+    assert_eq!(pictures.caption.expect("the scaled grid").grid, (160, 45));
+    shot.fill = false;
+    shot.screen.clear();
+    assert_eq!(vtium_config_core::specimen::shown(&shot), Ok((12, 24)));
+}
+
 /// The Looks tab's picture of a size lays the sample screen out at the
 /// size's cell on its nominal 1024×768 screen, and its caption still
 /// counts the real display's grid. The picture is drawn in the look's

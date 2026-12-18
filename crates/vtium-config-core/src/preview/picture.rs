@@ -399,8 +399,11 @@ impl Pictures {
         place: Place,
         wanted: Wanted,
         height: u32,
-        (cell, face_height): (Cell, u32),
+        (strike, face_height): (Cell, u32),
     ) -> Answer {
+        // The helper needs the original strike. The grid and the caption
+        // use the whole multiple the face draws.
+        let cell = crate::specimen::drawn_cell(strike, face_height);
         let (shown_on, assumed) = display(preview.facts);
         let across =
             |px: u32, side: u32| usize::try_from(px.checked_div(side).unwrap_or(0)).unwrap_or(0);
@@ -441,7 +444,7 @@ impl Pictures {
         let shot = Shot {
             font: wanted.font,
             height,
-            cell,
+            cell: strike,
             face_height,
             display: shown_on,
             grid,
