@@ -984,12 +984,13 @@ struct LookTrial {
 ///
 /// - OSC 50 switches, and its query answers, only while the installed
 ///   vtium.conf the console started from leaves `allow-font-ops` on. A
-///   switch to a font set whose font files are missing, or that
-///   batch.conf does not list as active, draws the built-in font.
+///   switch to a font set whose font files are missing, or that the
+///   batch does not list as active, draws the built-in font.
 /// - The trial of a look, and a look it kept, also draw a font file that
-///   batch.conf does not list, where batch.conf does not turn it off with
-///   a `-` line: every font file of the stand-in machine is installed for
-///   everyone.
+///   the batch does not list, in one of the installed vtium.conf's font
+///   folders, where root has not turned it off: no `-` line names it or
+///   a folder above it, and no list root turned off names it. Every font
+///   file of the stand-in machine is installed for everyone.
 /// - The cell is the cell of the font set it draws, its first bitmap
 ///   font's as the font helper's own reader reads it, taken at the
 ///   largest whole multiple that the size in points reaches, at the
@@ -1504,12 +1505,21 @@ fn points_to_pixels(points: u32, dpi: f64) -> u32 {
 /// What a console on the machine whose configuration lies in `etc` draws
 /// for the font `name`, and the cell its font has of its own: a built-in
 /// font by its name; else the font set `etc/fonts/NAME.vtfrit` whose
-/// every font file exists and is listed as active in `etc/batch.conf`,
-/// or for the trial of a look, `tried`, is not turned off there; else the
-/// built-in font, with the reason.
+/// every font file exists and is active, or for the trial of a look,
+/// `tried`, is one vtium's trial draws though the batch does not list it;
+/// else the built-in font, with the reason.
+///
+/// The batch is read as vtium reads it, batch.conf with the packages' and
+/// root's lists ([`machine_batch`]). A trial draws a file the batch does
+/// not list where vtium's trial does: in one of the font folders of the
+/// installed vtium.conf, `font-paths` or else the system font folders, and
+/// not turned off by a `-` line for the file or a folder above it, or by
+/// root's entry that turns off a package's list that names it. Every font
+/// file of the stand-in machine is installed for everyone.
 ///
 /// References:
 /// - The UI spec's fonts and looks page, decision 1 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): Use draws a font that is installed for everyone and trusted but not active yet.
+/// - ADR-1205 D4: a `-` line turns a file and the folders below it off, and a list root turned off is turned off on purpose.
 fn drawable(etc: &Path, name: &str, tried: bool) -> (Drawn, (u32, u32)) {
     if let Some((_, cell)) = BUILT_IN.iter().find(|(n, _)| *n == name) {
         return (Drawn::Set(name.to_owned()), *cell);
@@ -1520,16 +1530,13 @@ fn drawable(etc: &Path, name: &str, tried: bool) -> (Drawn, (u32, u32)) {
         Ok(frit) => frit,
         Err(e) => return fallback(format!("{}: {e}", path.display())),
     };
-    let batch = std::fs::read_to_string(etc.join("batch.conf")).unwrap_or_default();
-    let listed = |p: &Path| batch.lines().any(|l| Path::new(l.trim()) == p);
-    let off = |p: &Path| {
-        batch.lines().any(|l| {
-            l.trim()
-                .strip_prefix('-')
-                .is_some_and(|l| Path::new(l) == p)
-        })
+    let machine = etc.parent().and_then(Path::parent).unwrap_or(etc);
+    let batch = machine_batch(etc, machine);
+    let folders = machine_folders(etc, machine);
+    let off = |p: &Path| p.ancestors().any(|a| batch.turns_off(a)) || batch.masked_by(p).is_some();
+    let active = |p: &Path| {
+        batch.holds(p) || (tried && vtium_settings::fontpath::inside(p, &folders) && !off(p))
     };
-    let active = |p: &Path| listed(p) || (tried && !off(p));
     let mut own = frit.cell.map(|c| (c.width, c.height));
     for source in &frit.sources {
         use vtium_font_helper::frit::Origin;
@@ -1538,7 +1545,7 @@ fn drawable(etc: &Path, name: &str, tried: bool) -> (Drawn, (u32, u32)) {
             _ => continue,
         };
         if !active(file) {
-            return fallback(format!("{} is not active in batch.conf", file.display()));
+            return fallback(format!("{} is not active", file.display()));
         }
         let Ok(bytes) = std::fs::read(file) else {
             return fallback(format!("{} is missing", file.display()));
@@ -1556,6 +1563,43 @@ fn drawable(etc: &Path, name: &str, tried: bool) -> (Drawn, (u32, u32)) {
         Some(cell) => (Drawn::Set(name.to_owned()), cell),
         None => fallback(format!("{name} has no bitmap font that sets its cell")),
     }
+}
+
+/// The batch of the machine whose configuration lies in `etc`, under the
+/// machine's root folder `machine`, as vtium reads it: batch.conf, the
+/// package's lists in `usr/share/vtium/batch.d` and root's in
+/// `etc/batch.d`, under the trust rule of the user the test runs as.
+fn machine_batch(etc: &Path, machine: &Path) -> vtium_settings::batch::Batch {
+    use std::os::unix::fs::MetadataExt;
+    let places = vtium_settings::batch::Places {
+        file: etc.join("batch.conf"),
+        vconsole_conf: PathBuf::from("/dev/null"),
+        cmdline: PathBuf::from("/dev/null"),
+        fonts: machine.join("usr/share/vtium/fonts"),
+        console_font_folders: Vec::new(),
+        ..vtium_settings::batch::Places::system()
+    };
+    let uid = std::fs::metadata(etc).map_or(0, |m| m.uid());
+    let trust = vtium_settings::Trust::owner(uid).below(machine);
+    vtium_settings::batch::Batch::system(&places, &trust).batch
+}
+
+/// The font folders of the installed vtium.conf in `etc`, as vtium finds
+/// a font file the batch does not list: the folders its `font-paths`
+/// names, else the system font folders, each of those under the machine's
+/// root folder `machine`.
+fn machine_folders(etc: &Path, machine: &Path) -> Vec<PathBuf> {
+    use vtium_settings::fontpath;
+    let text = std::fs::read_to_string(etc.join("vtium.conf")).unwrap_or_default();
+    let font_paths = vtium_settings::setting(&text, "font-paths");
+    let system = fontpath::folders(None);
+    fontpath::folders(font_paths.as_deref())
+        .into_iter()
+        .map(|folder| match folder.strip_prefix("/") {
+            Ok(rest) if system.contains(&folder) => machine.join(rest),
+            _ => folder,
+        })
+        .collect()
 }
 
 /// The value vtium takes for `key` on the head `head` when it runs the
