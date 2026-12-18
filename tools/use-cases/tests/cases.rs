@@ -119,7 +119,7 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             "Choose \"New look\"",
             "Type \"big\"",
             "Enter",
-            "Choose \"mono\" For \"Font\"",
+            "Choose \"mono\" For \"Text font\"",
             "Choose \"24 pt\" For \"Size\"",
             "u",
             "trial",

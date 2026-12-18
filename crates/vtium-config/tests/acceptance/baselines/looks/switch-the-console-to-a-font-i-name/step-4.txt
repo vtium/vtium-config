@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
 ────────────────────────────────────────────────────────────────────────────────
- Choose a font set for My-Look by its t…│ Cascadia-Code-NF                      
+ Choose a font set for My-Look          │ Cascadia-Code-NF                      
  Name    cascadia code nf               │                                       
                                         │ Type a name to search. [Enter]        
    Cascadia-Code-NF                     │ selects a matching set. To change one 
