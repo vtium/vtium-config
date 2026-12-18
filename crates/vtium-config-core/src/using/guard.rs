@@ -9,9 +9,13 @@
 //! font, as it does once the configuration is saved.
 //!
 //! The console's trial draws a font that the draft activates and that is
-//! installed for everyone: a file that passes the trust rule and that
-//! root has not turned off, though the installed batch does not list it
-//! yet. Save then makes it active at every login. The trial reads font
+//! installed for everyone: a file in one of the console's font folders
+//! that passes the trust rule and that root has not turned off, though
+//! the installed batch does not list it yet. Of a family that a font set
+//! names, the trial draws only the files named for the family, as the
+//! font helper finds a family's file by its name; a file that holds the
+//! family under another name draws once Save activates it. Save then
+//! makes the font active at every login. The trial reads font
 //! sets only from the installed folder, and color schemes only from the
 //! installed palette folder. So a look that needs a font that only Save
 //! puts on the system, such as the system copy of a font in the person's
@@ -30,7 +34,9 @@
 //! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
 //! - ADR-1403 D5: a look's keys sit over the top level's, so a look that sets no `palette` draws the top level's.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+use vtium_settings::fontpath;
 
 use crate::fontuse::checked::answered;
 use crate::fontuse::{Font, State};
@@ -138,34 +144,85 @@ fn refused(shared: &Shared, look: &str, set: &str) -> Result<usize, Message> {
     // by its path draws only a file the installed batch lists.
     let view = shared.fonts.batch();
     let by_path = set.contains('/');
+    let folders = vtium_folders(document.installed().text.as_deref());
     let mut drafted: Vec<&Path> = fonts
         .iter()
         .filter(|f| f.state == State::Active)
-        .filter_map(|f| f.copy.as_deref().or(f.path.as_deref()))
-        .filter(|p| !shared.fonts.held(p))
-        .filter(|p| by_path || !drawn_now(view, &document.content().active, p))
+        .filter_map(|f| Some((f.copy.as_deref().or(f.path.as_deref())?, f.named.as_str())))
+        .filter(|(p, _)| !shared.fonts.held(p))
+        .filter(|(p, named)| {
+            by_path || !drawn_now(view, &document.content().active, &folders, named, p)
+        })
+        .map(|(p, _)| p)
         .collect();
     drafted.sort();
     drafted.dedup();
     Ok(drafted.len())
 }
 
+/// The font folders the console looks in for a font file the batch does
+/// not list, under the installed vtium.conf `installed`: the folders its
+/// `font-paths` names, else the system font folders, then vtium's own
+/// font folder and kbd's console-font folders
+/// ([`vtium_settings::fontpath::folders`]). A test build reads the system's
+/// folders where the test lays the machine out.
+fn vtium_folders(installed: Option<&str>) -> Vec<PathBuf> {
+    let font_paths = installed.and_then(|text| vtium_settings::setting(text, "font-paths"));
+    let system = fontpath::folders(None);
+    fontpath::folders(font_paths.as_deref())
+        .into_iter()
+        .map(|folder| {
+            if system.contains(&folder) {
+                crate::places::machine_file(&folder)
+            } else {
+                folder
+            }
+        })
+        .collect()
+}
+
 /// Whether the console draws the font file at `path`, which the draft
-/// activates, before Save: a file on the system now, which neither the
-/// installed batch file's `-` lines, for it or a folder above it, nor a
-/// list root turned off, turns off. A system copy that the draft
-/// installs is not on the system until Save copies it there, and a font
-/// root turned off stays off. `view` is the installed batch, `None`
-/// before the loop has read it, and `active` the draft's changes to the
-/// active resources.
+/// activates and the font set names as `named`, before Save, as its trial
+/// of a look finds such a file. The file lies in one of `folders`, the
+/// console's font folders, and is on the system now. Neither the installed
+/// batch file's `-` lines, for it or a folder above it, nor a list root
+/// turned off, turns it off. A file that a `font:` source finds by its
+/// family is named for the family, as the font helper takes it by its
+/// name ([`fontpath::named_for`]): a kbd console font in a console-font
+/// folder, else an outline file. So a file that holds the family under
+/// another name, which the console does not look for, waits for Save. A
+/// system copy that the draft installs is not on the system until Save
+/// copies it there, and a font root turned off stays off. `view` is the
+/// installed batch, `None` before the loop has read it, and `active` the
+/// draft's changes to the active resources.
 fn drawn_now(
     view: Option<&crate::batch::View>,
     active: &crate::batch::Changes,
+    folders: &[PathBuf],
+    named: &str,
     path: &Path,
 ) -> bool {
     let Some(view) = view else {
         return false;
     };
+    if !fontpath::inside(path, folders) {
+        return false;
+    }
+    if let Some(family) = named.strip_prefix("font:") {
+        let console = path.parent().is_some_and(|dir| {
+            let dir = dir.to_path_buf();
+            vtium_settings::batch::CONSOLE_FONT_FOLDERS
+                .iter()
+                .any(|c| crate::places::machine_file(Path::new(c)) == dir)
+        });
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default();
+        if !fontpath::named_for(name, family, console) {
+            return false;
+        }
+    }
     let off = view.off(path).is_some() || path.ancestors().any(|p| view.batch().turns_off(p));
     let installs = active.installs().any(|(_, target)| target == path);
     !off && !installs
@@ -226,17 +283,85 @@ mod tests {
         let installed = b"-/usr/share/fonts/off\n-/usr/share/fonts/a/b.ttf\n";
         let view = crate::batch::View::new(Some(installed), &start);
         let mut active = crate::batch::Changes::default();
-        let font = Path::new("/usr/share/fonts/x/Wide.ttf");
-        assert!(drawn_now(Some(&view), &active, font));
-        assert!(!drawn_now(None, &active, font), "the batch is not read yet");
-        let off = Path::new("/usr/share/fonts/a/b.ttf");
-        assert!(!drawn_now(Some(&view), &active, off), "a -PATH line");
-        let below = Path::new("/usr/share/fonts/off/c.ttf");
+        let folders = vtium_settings::fontpath::folders(None);
+        let now = |active: &crate::batch::Changes, named: &str, path: &str| {
+            drawn_now(Some(&view), active, &folders, named, Path::new(path))
+        };
+        let font = "/usr/share/fonts/x/Wide.ttf";
+        assert!(now(&active, "font:Wide", font));
+        assert!(now(&active, "outline:/usr/share/fonts/x/Wide.ttf", font));
         assert!(
-            !drawn_now(Some(&view), &active, below),
+            !drawn_now(None, &active, &folders, "font:Wide", Path::new(font)),
+            "the batch is not read yet"
+        );
+        let off = "/usr/share/fonts/a/b.ttf";
+        assert!(
+            !now(&active, "outline:/usr/share/fonts/a/b.ttf", off),
+            "a -PATH line"
+        );
+        let below = "/usr/share/fonts/off/c.ttf";
+        assert!(
+            !now(&active, "outline:/usr/share/fonts/off/c.ttf", below),
             "a folder's -PATH line"
         );
-        active.set_install(PathBuf::from("/home/p/Wide.ttf"), Some(font.to_path_buf()));
-        assert!(!drawn_now(Some(&view), &active, font), "Save installs it");
+        active.set_install(PathBuf::from("/home/p/Wide.ttf"), Some(PathBuf::from(font)));
+        assert!(!now(&active, "font:Wide", font), "Save installs it");
+    }
+
+    // The console's trial draws a file the batch does not list only in
+    // the font folders of the configuration it runs, and of a font set's
+    // family only the files named for the family, as the console finds
+    // them by their names: a file that holds the family under another name
+    // waits for Save.
+    //
+    // References:
+    // - The UI spec's fonts and looks page, decision 1: Use draws a font that is installed for everyone and trusted but not active yet.
+    #[test]
+    fn a_drafted_font_draws_now_only_in_the_font_folders_and_named_for_its_family() {
+        use std::path::PathBuf;
+        let none = PathBuf::from("/nonexistent/vtium-guard-test");
+        let start = crate::batch::Start {
+            fresh: vtium_settings::batch::Batch::default(),
+            folders: crate::batch::Folders {
+                package: none.clone(),
+                admin: none,
+            },
+            trust: vtium_settings::Trust::running_as(0),
+        };
+        let view = crate::batch::View::new(Some(b""), &start);
+        let active = crate::batch::Changes::default();
+        let system = vtium_folders(None);
+        let opt = vtium_folders(Some("version = 1\nfont-paths = /opt/fonts\n"));
+        let now = |folders: &[PathBuf], named: &str, path: &str| {
+            drawn_now(Some(&view), &active, folders, named, Path::new(path))
+        };
+        let wide = "/usr/share/fonts/x/Wide-Regular.ttf";
+        assert!(now(&system, "font:Wide", wide));
+        assert!(
+            !now(&opt, "font:Wide", wide),
+            "font-paths leaves /usr/share/fonts out"
+        );
+        assert!(now(&opt, "font:Wide", "/opt/fonts/Wide.ttf"));
+        assert!(
+            !now(&system, "font:Wide", "/home/p/fonts/Wide.ttf"),
+            "no font folder"
+        );
+        assert!(
+            !now(&system, "bdf:/srv/w.bdf", "/srv/w.bdf"),
+            "no font folder"
+        );
+        assert!(
+            !now(&system, "font:Wide", "/usr/share/fonts/x/Broad.ttf"),
+            "another name"
+        );
+        assert!(
+            !now(&system, "font:Wide", "/usr/share/fonts/x/Wide-Bold.ttf"),
+            "another style's file"
+        );
+        assert!(now(
+            &system,
+            "font:Wide Bold Oblique",
+            "/usr/share/fonts/x/Wide-BoldOblique.ttf"
+        ));
     }
 }
