@@ -16,7 +16,7 @@
 //! leaves unset, and the trial draws what Save installs. The look's font
 //! set may exist only in the draft too, such as the set a pick of a font
 //! makes, which the console cannot read from root's folders: the request
-//! then carries that set after the section ([`carried`]). The section
+//! then carries that set after the section ([`guard`]). The section
 //! leaves out the login picture's keys: the picture shows only at a login
 //! prompt, which a trial does not reach, and vtium refuses the trial of a
 //! look that sets `login-image`. vtium then shows its banner and counts down, and a person at
@@ -140,7 +140,7 @@ fn login(key: &str) -> bool {
 /// The bytes that ask vtium for the trial of the look `look` of the
 /// configuration `text`, `OSC 50 ; trial:look:TEXT ST`, carrying the font
 /// set `carried`, its name and lines, where the look's set exists only in
-/// the draft ([`carried`]); or why not, as [`section`] says it. The set
+/// the draft ([`guard`]); or why not, as [`section`] says it. The set
 /// goes after the look's section under its own heading
 /// ([`vtium_settings::trial`]), and the two together fit in
 /// [`vtium_term::LOOK_TRIAL_MAX`] bytes.
@@ -154,17 +154,6 @@ pub fn request(text: &str, look: &str, carried: Option<(&str, &str)>) -> Result<
     };
     let encoded = crate::preview::kitty::base64(body.as_bytes());
     Ok(format!("\x1b]50;trial:look:{encoded}\x1b\\").into_bytes())
-}
-
-/// The name and lines of the font set `set`, where the open document
-/// holds it and no installed font set of its name does: the draft's own
-/// set, such as the one a pick of a font makes, which Use's request
-/// carries to the console, since the console reads font sets only from
-/// root's folders.
-pub fn carried<'a>(shared: &'a Shared, set: &'a str) -> Option<(&'a str, &'a str)> {
-    let document = shared.document();
-    let text = document.content().font_sets.kept.get(set)?;
-    (!document.installed().frits.contains_key(set)).then_some((set, text.as_str()))
 }
 
 /// The change that gives the look `look` to the display group `head` of
@@ -326,11 +315,7 @@ pub fn ask(shared: &mut Shared, look: &str) -> Result<(Trying, Vec<u8>), Message
         .filter(|f| !f.is_empty())
         .or_else(|| vtium_settings::setting(text, "font-name"))
         .unwrap_or_default();
-    match guard::judge(shared, look, &set) {
-        guard::Guard::Refused(why) | guard::Guard::SaveFirst(why) => return Err(why),
-        guard::Guard::Go => {}
-    }
-    let request = request(text, look, carried(shared, &set)).map_err(said)?;
+    let request = guard::prepare(shared, look, &set)?;
     let after = match change(text, look, &head) {
         Some(change) => match shared.change(change) {
             Ok(Done::Made) => Some(shared.document().text().to_owned()),
@@ -419,6 +404,67 @@ mod tests {
     use super::*;
 
     const TEXT: &str = "version = 1\nmouse = on\n# the big look\n[look big]\nfont-name = mono\n# its size\nfont-size = 24\n\n[look small]\nfont-size = 8\n[display-group console]\nvt = 5\nlook = small\n";
+
+    // The file of a font picked by family need not be named for it. The
+    // trial carries its path and leaves the family's name in the draft.
+    #[cfg(feature = "fixture")]
+    #[test]
+    fn a_trial_carries_the_picked_file_when_its_name_differs_from_the_family() {
+        use crate::document::FontSetEdit;
+        let mut shared = crate::fixture::padnoir::shared();
+        shared.machine.head = Some("desk".to_owned());
+        let path = "/usr/share/fonts/misc/ter-u16n.otb";
+        let bold = "/usr/share/fonts/misc/Terminus-Bold.otb";
+        let mut file = shared.found.fonts.file(path.as_ref()).unwrap().clone();
+        file.resource.path = bold.into();
+        if let Some(crate::discover::Described::Font(description)) = &mut file.described {
+            description.faces.first_mut().unwrap().style = "Bold".into();
+        }
+        let mut files = shared.found.fonts.files().to_vec();
+        files.insert(0, file);
+        shared.found.fonts = crate::found::Fonts::new(files);
+        let text = format!(
+            "{}[look strike]\nfont-name = strike\n",
+            shared.document().text()
+        );
+        let set = "# strike: made by vtium-config for the font Terminus\nname=strike\nsource=font:Terminus\n";
+        shared
+            .change(Change::new(
+                "pick",
+                Edit::All(vec![
+                    Edit::Text(text.clone()),
+                    Edit::FontSet {
+                        frit: "strike".into(),
+                        edit: FontSetEdit::Keep(set.into()),
+                    },
+                    Edit::Active {
+                        path: bold.into(),
+                        change: Some(crate::batch::Change::Activate),
+                    },
+                    Edit::Active {
+                        path: path.into(),
+                        change: Some(crate::batch::Change::Activate),
+                    },
+                ]),
+            ))
+            .unwrap();
+        let (_, bytes) = ask(&mut shared, "strike").unwrap();
+        let trial = set.replace("font:Terminus", &format!("outline:{path}"));
+        assert_eq!(
+            bytes,
+            request(&text, "strike", Some(("strike", &trial))).unwrap()
+        );
+        assert_eq!(
+            shared
+                .document()
+                .content()
+                .font_sets
+                .kept
+                .get("strike")
+                .unwrap(),
+            set
+        );
+    }
 
     /// The request carries the look's section as the configuration
     /// writes it, its comments included, and no other section.

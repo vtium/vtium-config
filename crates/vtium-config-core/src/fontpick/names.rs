@@ -13,9 +13,13 @@
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": every name a file carries, a console font by its kbd name, a Nerd Fonts family and its variants, two families of a similar name, a name that matches no family, and what the font set records.
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 6: a Nerd Fonts family shows once, and a pick takes its Mono variant where it is installed.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use crate::describe::Face;
+use crate::discover::Place;
 use crate::found::Fonts;
+use crate::found::fonts::FontFile;
 use crate::outline::family_key;
 
 /// One installed font file, with every family name it carries.
@@ -187,7 +191,7 @@ fn variant_rank(family: &str) -> u8 {
 pub fn families(files: &[NamedFile]) -> Vec<Family> {
     // each file under its group, the name a Nerd Fonts variant belongs
     // under or else its own first family
-    let mut groups: Vec<(String, Vec<&NamedFile>)> = Vec::new();
+    let mut groups = BTreeMap::new();
     for file in files {
         let Some(first) = file.families.first() else {
             continue;
@@ -196,14 +200,13 @@ pub fn families(files: &[NamedFile]) -> Vec<Family> {
             Some(base) if file.nerd || first.contains(NERD_FONT) => base,
             _ => first.clone(),
         };
-        let key = family_key(&group);
-        match groups.iter_mut().find(|(g, _)| family_key(g) == key) {
-            Some((_, members)) => members.push(file),
-            None => groups.push((group, vec![file])),
-        }
+        let (_, members) = groups
+            .entry(family_key(&group))
+            .or_insert_with(|| (group, Vec::new()));
+        members.push(file);
     }
     let mut out: Vec<Family> = groups
-        .into_iter()
+        .into_values()
         .map(|(name, members)| group_family(name, &members))
         .collect();
     out.sort_by(|a, b| {
@@ -301,6 +304,17 @@ pub fn resolve(
     families: &[Family],
     kbd: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Resolved {
+    resolve_with(typed, families, kbd, closest)
+}
+
+/// A draft takes only exact matches. Only a person typing a name sees
+/// suggestions, so the caller chooses what to list when the name is absent.
+pub(super) fn resolve_with(
+    typed: &str,
+    families: &[Family],
+    kbd: &dyn Fn(&str) -> Option<PathBuf>,
+    suggestions: impl FnOnce(&str, &[Family]) -> Vec<Family>,
+) -> Resolved {
     let path = Path::new(typed);
     for family in families {
         if family.files.iter().any(|p| p == path) {
@@ -339,7 +353,7 @@ pub fn resolve(
         .collect();
     match exact.len() {
         1 => Resolved::One(exact.remove(0)),
-        0 => Resolved::Closest(closest(&key, families)),
+        0 => Resolved::Closest(suggestions(&key, families)),
         _ => Resolved::Several(exact),
     }
 }
@@ -428,27 +442,91 @@ fn slot(style: &str) -> Option<usize> {
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 4: a pick activates Regular, Bold, Italic and Bold Italic, as the family has them.
 pub fn pick_files(family: &Family, files: &[NamedFile]) -> Vec<PathBuf> {
-    let of_family: Vec<&NamedFile> = family
-        .files
-        .iter()
-        .filter_map(|p| files.iter().find(|f| &f.path == p))
-        .collect();
-    let mut out: Vec<PathBuf> = Vec::new();
-    for want in 0..4 {
-        if let Some(f) = of_family.iter().find(|f| slot(&f.style) == Some(want)) {
-            out.push(f.path.clone());
+    pick_styles(family.files.iter().filter_map(|path| {
+        let file = files.iter().find(|file| &file.path == path)?;
+        Some((path.as_path(), file.style.as_str()))
+    }))
+}
+
+/// The picker and the check of a look both take the first file for each
+/// style, in scan order. Without Regular the first file stands for it.
+pub(crate) fn pick_styles<'a>(files: impl Iterator<Item = (&'a Path, &'a str)>) -> Vec<PathBuf> {
+    let mut first = None;
+    let mut chosen = [None; 4];
+    for (path, style) in files {
+        first.get_or_insert(path);
+        if let Some(place) = slot(style).and_then(|i| chosen.get_mut(i)) {
+            place.get_or_insert(path);
         }
     }
-    if !out.iter().any(|p| {
-        of_family
-            .iter()
-            .any(|f| &f.path == p && slot(&f.style) == Some(0))
-    }) && let Some(first) = family.files.first()
-        && !out.contains(first)
+    if let Some(first) = first
+        && !chosen.contains(&Some(first))
     {
-        out.insert(0, first.clone());
+        chosen[0].get_or_insert(first);
     }
-    out
+    chosen
+        .into_iter()
+        .flatten()
+        .map(Path::to_path_buf)
+        .collect()
+}
+
+/// The face a `font:` source of `family` draws from, among the font files
+/// the scan found. The font helper draws a family from one file: a
+/// console font named for it, else a file named for the family, or for
+/// the family and `Regular`, else the first file that holds a Regular
+/// face of the family, else the first that holds any face of it. In that
+/// file it draws the Regular face of the family, else its first face of
+/// it. The strikes of every other file of the family never draw, so a
+/// height two files share takes the width of this face's strike. The
+/// order is the font helper's `sources::find_outline_family` and
+/// `names::choose`, over every file the scan described; the font helper
+/// itself searches only `.ttf`, `.otf`, `.ttc` and `.otc` files.
+///
+/// References:
+/// - ADR-1200 D1: a `font:` source is a console font of that name, else an installed outline font of that family.
+pub fn family_face<'a>(fonts: &'a Fonts, family: &str) -> Option<(&'a FontFile, &'a Face)> {
+    let key = family_key(family);
+    let of_family = |face: &&Face| family_key(&face.family) == key;
+    let regular = |face: &&Face| face.style.trim().eq_ignore_ascii_case("regular");
+    let files: Vec<&FontFile> = fonts
+        .files()
+        .iter()
+        .filter(|f| f.faces().iter().any(|face| of_family(&face)))
+        .collect();
+    let stem = |f: &FontFile| {
+        let name = f.path().file_name()?.to_str()?;
+        Some(family_key(name.split('.').next().unwrap_or(name)))
+    };
+    let named = |rank: &str| {
+        files
+            .iter()
+            .find(|f| stem(f).as_deref() == Some(rank))
+            .copied()
+    };
+    let file = files
+        .iter()
+        .find(|f| f.place == Place::Console)
+        .copied()
+        .or_else(|| named(&key))
+        .or_else(|| named(&format!("{key}regular")))
+        .or_else(|| {
+            files
+                .iter()
+                .find(|f| {
+                    f.faces()
+                        .iter()
+                        .any(|face| of_family(&face) && regular(&face))
+                })
+                .copied()
+        })
+        .or_else(|| files.first().copied())?;
+    let faces = file.faces();
+    faces
+        .iter()
+        .find(|face| of_family(face) && regular(face))
+        .or_else(|| faces.iter().find(of_family))
+        .map(|face| (file, face))
 }
 
 #[cfg(test)]

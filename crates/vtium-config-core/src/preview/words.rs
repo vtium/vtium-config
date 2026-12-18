@@ -54,9 +54,19 @@ pub fn caption(
     let display = display_words(display, assumed);
     let (w, h) = (cell.width, cell.height);
     let (cols, rows) = grid;
-    line(format!(
+    let full = format!(
         "{font} at {points} pt on {display}: {w}×{h} px character cells, {cols}×{rows} characters."
-    ))
+    );
+    if super::is_file(font) {
+        with_more(
+            format!(
+                "Sample at {points} pt · {w}×{h} px cells · {cols}×{rows} characters on {display}"
+            ),
+            full,
+        )
+    } else {
+        line(full)
+    }
 }
 
 /// The line of `font` at `points` where no picture goes with it, such as

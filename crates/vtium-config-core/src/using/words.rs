@@ -113,9 +113,8 @@ pub fn no_answer() -> Message {
     }
 }
 
-/// The line when the look `look` needs `n` fonts that only the changes
-/// not saved activate. The console draws only active fonts, and Save
-/// activates them, so Use offers Save first.
+/// The line when the console needs Save to install or activate a font
+/// before it can try the look.
 pub fn save_first(look: &str, n: usize) -> Message {
     let line = match n {
         1 => format!("The look {look} needs 1 font that Save activates. [Ctrl+S] Save first."),
@@ -124,7 +123,7 @@ pub fn save_first(look: &str, n: usize) -> Message {
     Message {
         line,
         more: Some(format!(
-            "The console draws only active fonts, and activating a font is an install, which Save does. [Ctrl+S] Save activates the fonts. Then [u] tries the look {look} on the console."
+            "The sample can show fonts the console cannot use yet. Press [Ctrl+S] to review and save your changes, then [u] to try {look}."
         )),
     }
 }
@@ -176,7 +175,7 @@ pub fn fonts_not_active(look: &str, n: usize) -> Message {
     Message {
         line,
         more: Some(format!(
-            "Use draws the look {look} only with fonts that are active, on the console or in the draft. [f] Fix activates the fonts in the draft, and then [u] uses the look. [Ctrl+S] Save makes the fonts active at every login."
+            "Press [f] on the look card to activate these fonts in your draft. Press [u] to try {look}. Fonts from your home folder need [Ctrl+S] Save before the console can use them."
         )),
     }
 }

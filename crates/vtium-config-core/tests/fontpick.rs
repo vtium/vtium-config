@@ -273,6 +273,16 @@ fn active(edits: &[Edit], change: Option<Batch>) -> Vec<PathBuf> {
         .collect()
 }
 
+fn state_of_pick(picker: &Picker<'_>, family: &fontpick::Family) -> FontState {
+    let changes = &picker.document.content().active;
+    let states: Vec<_> = picker
+        .pick_files(family)
+        .iter()
+        .map(|path| vtium_config_core::fontuse::judge(path, changes, picker.machine))
+        .collect();
+    fontpick::state_of(&states)
+}
+
 // Each font's state reads in one word: ready for an active font, not
 // active for an installed one vtium does not draw yet, in your home folder
 // for the person's own, and not installed for a family of no file.
@@ -281,13 +291,13 @@ fn a_font_s_state_reads_in_one_word() {
     let t = Test::new("state");
     let document = t.document(false);
     t.with(&document, |p| {
-        let state = |typed: &str| p.state(&family(p, typed));
+        let state = |typed: &str| state_of_pick(p, &family(p, typed));
         assert_eq!(state("Plain"), FontState::Ready);
         assert_eq!(state("cascadia code nf"), FontState::NotActive);
         assert_eq!(state("Mine"), FontState::InHome);
         assert_eq!(FontState::NotActive.word(), fontpick::words::NOT_ACTIVE);
         let none = fontpick::Family::default();
-        assert_eq!(p.state(&none), FontState::NotInstalled);
+        assert_eq!(state_of_pick(p, &none), FontState::NotInstalled);
     });
 }
 
@@ -578,7 +588,7 @@ fn a_font_in_the_home_folder_is_installed_for_everyone_with_its_pick() {
         .edited(&made.change.edit, document.installed())
         .unwrap();
     let after = Document::new(document.name(), content, document.installed().clone());
-    let state = t.with(&after, |p| p.state(&family(p, "Mine")));
+    let state = t.with(&after, |p| state_of_pick(p, &family(p, "Mine")));
     assert_eq!(state, FontState::Ready);
     assert!(t.with(&after, |p| own::in_home(p, &family(p, "Mine")).is_empty()));
 }

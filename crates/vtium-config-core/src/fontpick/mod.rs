@@ -46,7 +46,7 @@ use crate::fontuse::{Machine, State, Used, copy_of, judge};
 use crate::outline::family_key;
 
 pub use names::{Family, NamedFile, Resolved, resolve};
-pub use state::{FontState, font_state, state_of};
+pub use state::{FontState, state_of};
 
 /// Where a `font-name` is: the top level of vtium.conf, which each look
 /// that names no font of its own draws, or the look of this name.
@@ -98,16 +98,6 @@ impl Picker<'_> {
             return family.files.clone();
         }
         names::pick_files(family, self.files)
-    }
-
-    /// The state of `family`, from the files a pick of it activates, with
-    /// the document's changes to the active resources.
-    pub fn state(&self, family: &Family) -> FontState {
-        font_state(
-            &self.pick_files(family),
-            &self.document.content().active,
-            self.machine,
-        )
     }
 
     /// The files the source spelled `spelling` draws from, installed:
@@ -233,7 +223,11 @@ impl Picker<'_> {
     /// the name. `None` where the value names a font set or no installed
     /// font.
     pub fn pick_named(&self, look: Option<&str>, value: &str) -> Option<Result<Made, String>> {
-        match self.named(value)? {
+        if self.names_a_set(value) {
+            return None;
+        }
+        let kbd = |name: &str| self.kbd(name);
+        match names::resolve_with(value, &self.families(), &kbd, |_, _| Vec::new()) {
             Resolved::One(family) => Some(match look {
                 // Resolve a name already written in this section. Making
                 // a copy here would leave the name unresolved and overwrite

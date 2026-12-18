@@ -98,14 +98,15 @@ pub fn picker_title(look: &str) -> String {
 /// The label of the font picker's search line, before the name typed.
 pub const PICKER_SEARCH: &str = "Name";
 
-/// The highlighted font's state, beside the font picker's list.
-pub fn picker_state(state: &str) -> String {
-    format!("State: {state}")
-}
+/// The font picker can show more matches as the font helper answers.
+pub const READING_FONTS: &str = "Reading fonts…";
+
+/// Where to find fonts the look cannot use yet.
+pub const NO_READY_FONT: &str = "No match. Activate a font in Fonts.";
 
 /// The keys of the font picker, beside its list.
 pub const PICKER_KEYS: &str =
-    "Type a font's name. [Enter] picks the highlighted font, and [Esc] goes back.";
+    "Type a name to search. [Enter] picks the font. To activate more fonts, open Fonts.";
 
 /// The title of the box beside the font picker's list, over the sample
 /// of the highlighted font where this terminal shows pictures.

@@ -68,7 +68,6 @@ mod act;
 
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
-use std::rc::Rc;
 
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
@@ -121,7 +120,7 @@ pub enum CardOpen {
     /// What the look still misses, scrolled down `top` lines.
     Missing { top: usize },
     /// The font picker, which the Font line opens.
-    Picker(Box<picker::Picker>),
+    Picker,
 }
 
 /// A look's card, open over the viewer: the look, the highlighted row,
@@ -221,9 +220,8 @@ pub struct Looks {
     /// Whether the section of font sets, color schemes and pointer themes
     /// is open.
     parts: bool,
-    /// The installed fonts as the font picker lists them, with the stamp
-    /// of the fonts found they were read from.
-    installed: RefCell<Option<(vtium_config_core::stamp::Stamp, Rc<picker::Installed>)>>,
+    /// The picker keeps the font names for the next time it opens.
+    picker: RefCell<picker::Picker>,
 }
 
 /// Where each part of the tab is drawn, for clicks.
@@ -261,23 +259,16 @@ impl Looks {
             naming: None,
             placed: None,
             parts: false,
-            installed: RefCell::new(None),
+            picker: RefCell::default(),
         }
     }
 
-    /// The installed fonts as the font picker lists them, read once for
-    /// the fonts found and kept until those change.
-    pub fn installed(&self, shared: &Shared) -> Rc<picker::Installed> {
-        let stamp = shared.found.fonts.stamp();
-        let mut kept = self.installed.borrow_mut();
-        match kept.as_ref() {
-            Some((at, fonts)) if *at == stamp => Rc::clone(fonts),
-            _ => {
-                let fonts = Rc::new(picker::Installed::read(shared));
-                *kept = Some((stamp, Rc::clone(&fonts)));
-                fonts
-            }
-        }
+    /// The list and its preview follow the same highlight while the font helper answers.
+    fn picker(&self, shared: &Shared) -> std::cell::Ref<'_, picker::Picker> {
+        self.picker
+            .borrow_mut()
+            .refresh(shared, picker::rows(self.seen.get()));
+        self.picker.borrow()
     }
 
     /// Whether the section of font sets, color schemes and pointer themes
@@ -509,7 +500,7 @@ impl Tab<Shared, Action, Command> for Looks {
                     NODE_SEARCH
                 }
                 CardOpen::List { .. } => NODE_CARD_LIST,
-                CardOpen::Picker(_) => NODE_SEARCH,
+                CardOpen::Picker => NODE_SEARCH,
                 CardOpen::Nothing | CardOpen::Missing { .. } => NODE_CARD,
             },
             Open::Detail { item, .. } => match item {
@@ -661,7 +652,7 @@ impl Tab<Shared, Action, Command> for Looks {
                 .map(|d| view::detail_swatches(&d, *top, area))
                 .unwrap_or_default(),
             Open::Card(Card {
-                open: CardOpen::Picker(_),
+                open: CardOpen::Picker,
                 ..
             }) => vec![picker::panes(area).list],
             Open::Card(_) => Vec::new(),
@@ -709,7 +700,7 @@ impl Tab<Shared, Action, Command> for Looks {
         }
         match &self.open {
             Open::Nothing => {}
-            Open::Card(c) => return card_preview(shared, c, self.seen.get()),
+            Open::Card(c) => return card_preview(self, shared, c),
             Open::Detail { .. } => return None,
         }
         let place = draw::Panes::of(self.seen.get()).place();
@@ -740,12 +731,12 @@ impl Tab<Shared, Action, Command> for Looks {
             Item::FontSet(name) => (Some(name), size(None), None),
             _ => return None,
         };
-        let in_document = only_in_document(shared, font.as_deref());
+        let (font, in_document) = sample_font(shared, font);
         let shows = if self.picture {
             Shows::Font { detail: false }
         } else {
             Shows::Size {
-                points,
+                points: sample_points(shared, points),
                 colors: drawn::colors(shared, look.as_ref()),
                 effect: drawn::effect(shared, look.as_ref()),
             }
@@ -759,30 +750,41 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 }
 
-/// The font set `font`, where only the document adds it, so the console
-/// cannot draw it before Save.
-fn only_in_document(shared: &Shared, font: Option<&str>) -> Option<String> {
-    let document = shared.document();
-    font.filter(|f| {
-        document.content().font_sets.kept.contains_key(*f)
-            && !document.installed().frits.contains_key(*f)
-    })
-    .map(str::to_owned)
+/// A draft font set has no installed name the helper can read yet.
+/// Keep the name for the caption when the console can only show text.
+fn sample_font(shared: &Shared, font: Option<String>) -> (Option<String>, Option<String>) {
+    if let Some(name) = font.as_deref()
+        && shared
+            .document()
+            .content()
+            .font_sets
+            .kept
+            .contains_key(name)
+    {
+        let file = sizes::draft_file(shared, name);
+        return (file, font);
+    }
+    (font, None)
 }
 
-/// What a look's open card previews: the look at the size highlighted in
-/// the size list while it is open, else at the look's own size, in a
-/// place at the card's line under its lines that holds no picture, so
-/// the line beside the preview names the cell and the grid that size
-/// gives on the display. While the font picker is open, the highlighted
-/// font at the look's size, in the box beside the picker's list. The
-/// screen of what the look still misses previews nothing.
+/// Automatic stays in the document. Only the picture needs a point size.
+fn sample_points(shared: &Shared, points: u32) -> u32 {
+    if points == 0 && shared.console.graphics {
+        vtium_config_core::preview::POINTS
+    } else {
+        points
+    }
+}
+
+/// The open card previews the look, or the highlighted font in the
+/// picker. A size list asks for the cell and grid beside its highlight.
 ///
 /// References:
 /// - ADR-1201 D4, "Sizes, live on a vtium console": the preview follows the highlight in a look card's size list.
 /// - ADR-1205 D7: a look offers the sizes its fonts supply.
 /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": a look's card draws a sample in the look's font and colors, and the font picker a sample of the highlighted font.
-fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewed<'a>> {
+fn card_preview<'a>(tab: &Looks, shared: &'a Shared, c: &Card) -> Option<Previewed<'a>> {
+    let area = tab.seen.get();
     let text = shared.document().text();
     let look = list::look(text, &c.name)?;
     let size = match &c.open {
@@ -794,30 +796,25 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
         | CardOpen::Typing(_)
         | CardOpen::Cell(_)
         | CardOpen::List { .. }
-        | CardOpen::Picker(_) => look.size.clone(),
+        | CardOpen::Picker => look.size.clone(),
         CardOpen::Missing { .. } => return None,
     };
     let points = size
         .or_else(|| vtium_settings::setting(text, "font-size"))
         .and_then(|s| s.parse::<u32>().ok())
         .unwrap_or(0);
-    // Automatic leaves the console in charge of sizing. The picker still
-    // needs a concrete size to draw a sample of each file.
-    let points = match c.open {
-        CardOpen::Picker(_) if points == 0 => vtium_config_core::preview::POINTS,
-        _ => points,
+    let place = view::card_place(c, area, shared.console.graphics);
+    let points = if place.area() == (0, 0) {
+        points
+    } else {
+        sample_points(shared, points)
     };
     let (font, in_document) = match &c.open {
-        CardOpen::Picker(p) => (
-            p.sample_file(shared)
-                .map(|f| f.to_string_lossy().into_owned()),
-            None,
-        ),
-        _ => {
-            let font = card::font_set(shared, &look);
-            let only = only_in_document(shared, font.as_deref());
-            (font, only)
+        CardOpen::Picker => {
+            let file = tab.picker(shared).sample_file()?;
+            (Some(file.to_string_lossy().into_owned()), None)
         }
+        _ => sample_font(shared, card::font_set(shared, &look)),
     };
     Some(Previewed {
         in_document,
@@ -827,7 +824,7 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
             colors: drawn::colors(shared, Some(&look)),
             effect: drawn::effect(shared, Some(&look)),
         },
-        place: Some(view::card_place(c, area)),
+        place: Some(place),
     })
 }
 

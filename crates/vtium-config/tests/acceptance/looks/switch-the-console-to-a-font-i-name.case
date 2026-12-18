@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I switch the console to a font I name?
-intro The Looks tab lists the looks, with the look this console draws first, and each look's line names its font and its size. A look's card names its font, and Font opens the font picker. Type the font's name as you know it: the picker lists the installed fonts whose names match, closest first, each with its state in one word and a sample beside the list. Enter picks the font, and vtium-config gives the look a font set that holds it, with its files active, in the same change.
+intro Open the console's look and choose Font. Type a name to find an active text font and see a sample. Press Enter to give the look that font. To activate another font, open Fonts first.
 intro Use then tries the look on the console, and vtium's banner counts down across the top of the display. k in the banner keeps the look until you log out, and Save installs it.
 see looks/switch-the-console-to-a-font-from-the-command-line
 see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
@@ -52,15 +52,14 @@ When
 2. Choose My-Look.
 3. Choose Font.
 4. Type cascadia code nf.
-note The picker lists the installed fonts whose names match what you typed, closest first, each with its state in one word.
+note The picker lists active text fonts that match what you typed, closest first.
 Then
 at the font picker
 check screen shows "Cascadia-Code-NF"
-check screen shows "ready"
-check screen shows "CaskaydiaCove-NF"
-check screen shows "not active"
+check screen lacks "CaskaydiaCove-NF"
+check screen lacks "not active"
 check the screen matches its baseline
-look-for The font picker over My-Look's card: the search line with cascadia code nf typed, Cascadia-Code-NF first and highlighted with the word ready, CaskaydiaCove-NF under it with the words not active, and a sample of the highlighted font beside the list.
+look-for The picker highlights Cascadia-Code-NF and shows its sample beside the list. CaskaydiaCove-NF is inactive and stays out of the list.
 
 When
 5. Press Enter.

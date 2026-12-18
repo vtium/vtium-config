@@ -2,14 +2,14 @@
 ────────────────────────────────────────────────────────────────────────────────
  Font of My-Look                        │ Cascadia-Code-NF                      
  Name    cascadia code nf               │                                       
-                                        │ State: ready                          
-   Cascadia-Code-NF               ready │                                       
-   CaskaydiaCove-NF          not active │ Type a font's name. [Enter] picks the 
-                                        │ highlighted font, and [Esc] goes      
-                                        │ back.                                 
+                                        │ Type a name to search. [Enter] picks  
+   Cascadia-Code-NF                     │ the font. To activate more fonts,     
+                                        │ open Fonts.                           
                                         │                                       
                                         │ This terminal shows no pictures: 8×20 
                                         │ px character cells, 80×24 characters; 
+                                        │ the font can show 37 of the 51        
+                                        │ characters.                           
                                         │ ┌ drawn in the console's current fon┐ 
                                         │ │user@desk:~/notes$ ls -l           │ 
                                         │ │drwxr-xr-x  2 user user 4096 Nov 10│ 

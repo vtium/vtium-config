@@ -265,7 +265,6 @@ impl Shared {
     /// The state of the font file at `path` for the open document: a file
     /// the scan found, or one a font set of the document names, as the
     /// font states hold it; `None` for any other.
-    #[cfg(any(test, feature = "test-hooks"))]
     pub fn font_state(&self, path: &std::path::Path) -> Option<&crate::fontuse::State> {
         let table = self.fonts.table();
         if let Some(u) = table.used_at(path) {

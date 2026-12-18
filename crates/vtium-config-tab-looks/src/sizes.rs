@@ -18,7 +18,7 @@
 
 use std::path::Path;
 
-use vtium_config_core::discover::Place;
+use vtium_config_core::fontpick::names::family_face;
 use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::ui::Shared;
 use vtium_font_helper::describe::Face;
@@ -97,29 +97,50 @@ pub fn font_set(shared: &Shared, name: &str) -> Option<Result<Frit, String>> {
     Some(Frit::parse(text, &file, name).map_err(|e| e.to_string()))
 }
 
-/// The sizes the text font of the font set `name` supplies at `dpi`.
-pub fn supplied(shared: &Shared, name: Option<&str>, dpi: u32) -> Supplied {
-    let Some(Ok(frit)) = name.and_then(|n| font_set(shared, n)) else {
-        return Supplied::Any;
-    };
-    let Some(text) = frit
+/// The Regular face of the set's text font. A file source can name
+/// the destination of a home font still waiting for Save.
+fn text_file<'a>(shared: &'a Shared, name: &str) -> Option<(&'a FontFile, &'a [Face])> {
+    let frit = font_set(shared, name)?.ok()?;
+    let text = frit
         .sources
         .iter()
-        .find(|s| s.layer.is_none() && !s.style.bold && !s.style.italic)
-    else {
-        return Supplied::Any;
-    };
-    let faces: Vec<&Face> = match &text.origin {
+        .find(|s| s.layer.is_none() && !s.style.bold && !s.style.italic)?;
+    let path = match &text.origin {
+        Origin::Font(family) => {
+            let (file, face) = family_face(&shared.found.fonts, family)?;
+            return Some((file, std::slice::from_ref(face)));
+        }
         Origin::File(p) | Origin::Bdf(p) | Origin::Hex(p) | Origin::Outline(p) => shared
-            .found
+            .document()
+            .content()
+            .active
+            .installs()
+            .find_map(|(from, to)| (to == p).then_some(from))
+            .unwrap_or(p),
+        Origin::Kbd(_) => shared
             .fonts
-            .file(p)
-            .map(FontFile::faces)
-            .unwrap_or_default()
+            .used()
+            .fonts
             .iter()
-            .collect(),
-        Origin::Font(family) => family_face(shared, family).into_iter().collect(),
-        _ => Vec::new(),
+            .find(|f| f.named == text.spelling)?
+            .path
+            .as_deref()?,
+        _ => return None,
+    };
+    let file = shared.found.fonts.file(path)?;
+    Some((file, file.faces()))
+}
+
+/// The helper reads a draft's text file before it can read the set by name.
+pub(crate) fn draft_file(shared: &Shared, name: &str) -> Option<String> {
+    let (file, _) = text_file(shared, name)?;
+    Some(file.path().to_string_lossy().into_owned())
+}
+
+/// The sizes the text font of the font set `name` supplies at `dpi`.
+pub fn supplied(shared: &Shared, name: Option<&str>, dpi: u32) -> Supplied {
+    let Some((_, faces)) = name.and_then(|n| text_file(shared, n)) else {
+        return Supplied::Any;
     };
     if faces.is_empty() || faces.iter().any(|f| f.outline) {
         return Supplied::Any;
@@ -136,75 +157,6 @@ pub fn supplied(shared: &Shared, name: Option<&str>, dpi: u32) -> Supplied {
         return Supplied::Any;
     }
     Supplied::Strikes(strike_points(&cells, dpi))
-}
-
-/// The face a `font:` source of `family` draws from, among the font files
-/// the scan found. The font helper draws a family from one file: a
-/// console font named for it, else a file named for the family, or for
-/// the family and `Regular`, else the first file that holds a Regular
-/// face of the family, else the first that holds any face of it. In that
-/// file it draws the Regular face of the family, else its first face of
-/// it. The strikes of every other file of the family never draw, so a
-/// height two files share takes the width of this face's strike. The
-/// order is the font helper's `sources::find_outline_family` and
-/// `names::choose`, over every file the scan described; the font helper
-/// itself searches only `.ttf`, `.otf`, `.ttc` and `.otc` files.
-///
-/// References:
-/// - ADR-1200 D1: a `font:` source is a console font of that name, else an installed outline font of that family.
-fn family_face<'a>(shared: &'a Shared, family: &str) -> Option<&'a Face> {
-    let key = squashed(family);
-    let of_family = |face: &&Face| squashed(&face.family) == key;
-    let regular = |face: &&Face| face.style.trim().eq_ignore_ascii_case("regular");
-    let files: Vec<&FontFile> = shared
-        .found
-        .fonts
-        .files()
-        .iter()
-        .filter(|f| f.faces().iter().any(|face| of_family(&face)))
-        .collect();
-    let stem = |f: &FontFile| {
-        let name = f.path().file_name()?.to_str()?;
-        Some(squashed(name.split('.').next().unwrap_or(name)))
-    };
-    let named = |rank: &str| {
-        files
-            .iter()
-            .find(|f| stem(f).as_deref() == Some(rank))
-            .copied()
-    };
-    let file = files
-        .iter()
-        .find(|f| f.place == Place::Console)
-        .copied()
-        .or_else(|| named(&key))
-        .or_else(|| named(&format!("{key}regular")))
-        .or_else(|| {
-            files
-                .iter()
-                .find(|f| {
-                    f.faces()
-                        .iter()
-                        .any(|face| of_family(&face) && regular(&face))
-                })
-                .copied()
-        })
-        .or_else(|| files.first().copied())?;
-    let faces = file.faces();
-    faces
-        .iter()
-        .find(|face| of_family(face) && regular(face))
-        .or_else(|| faces.iter().find(of_family))
-}
-
-/// A family with case, blanks, `-` and `_` ignored, as the font helper
-/// compares one.
-fn squashed(family: &str) -> String {
-    family
-        .chars()
-        .filter(|c| !c.is_whitespace() && *c != '-' && *c != '_')
-        .flat_map(char::to_lowercase)
-        .collect()
 }
 
 /// The point size that draws each strike of `cells`, each a cell's width

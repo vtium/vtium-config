@@ -12,10 +12,8 @@
 //! the step asks for a line of text instead ([`Effect::Summary`]). One
 //! picture is drawn at a time, the one asked for last is not asked for
 //! again, and a picture that comes after the highlight moved on is not
-//! shown: the next is asked for. A look's size whose place holds no
-//! picture, such as the line under a look's open card, still asks for the
-//! cell, so the line beside it can name the cell and the grid, and asks
-//! for no picture.
+//! shown. When a look's preview has no room for a picture, the helper
+//! still measures the character cell so the tab can give the grid size.
 //!
 //! The steps return an [`Answer`]: the effects for the loop, the picture
 //! to show at its place or the one to delete, and a message for the
@@ -53,10 +51,9 @@ pub struct Asked {
     /// Where the open document has the console take Braille from, which
     /// the Braille card draws by, so a change to it asks again.
     pub braille: Option<vtium_font::Source>,
-    /// The place holds a picture, so moving from a place that holds one
-    /// to one that holds none, such as from the Looks list to a look's
-    /// card, asks again.
-    pub room: bool,
+    /// The Looks list and a look's card show the same sample in different
+    /// boxes. A move or a resize needs a new picture.
+    pub place: Place,
 }
 
 /// What the line beside a picture says: the display, the size, the cell
@@ -272,8 +269,15 @@ impl Pictures {
             cell_px: preview.facts.cell_px,
             graphics: console.graphics,
             braille: crate::specimen::braille_source(shared.document().text()),
-            room,
+            place,
         });
+        let moved = self
+            .asked
+            .as_ref()
+            .is_some_and(|a| a.place != place || a.cell_px != preview.facts.cell_px);
+        if moved && self.drawing {
+            return self.hide();
+        }
         if asked == self.asked || self.drawing {
             return if after_pointers && !self.drawing {
                 self.drop_picture()
@@ -314,7 +318,7 @@ impl Pictures {
             return self.drop_picture();
         }
         self.drawing = true;
-        if asked.wanted.detail {
+        let effect = if asked.wanted.detail {
             self.caption = None;
             let cards = asked
                 .cards
@@ -327,15 +331,24 @@ impl Pictures {
                     braille: asked.braille,
                 })
                 .collect();
-            return Answer::effect(Effect::Specimen {
+            Effect::Specimen {
                 font,
                 height,
                 max,
                 display: display(preview.facts).0,
                 cards,
-            });
-        }
-        Answer::effect(Effect::Cell { font, height })
+            }
+        } else {
+            Effect::Cell { font, height }
+        };
+        // Clear the old box before the tab draws controls in its place.
+        let mut out = if moved {
+            self.drop_picture()
+        } else {
+            Answer::default()
+        };
+        out.effects.push(effect);
+        out
     }
 
     /// The font's character cell has come, `cell` with the height its
@@ -355,7 +368,8 @@ impl Pictures {
         };
         let wanted = asked.wanted;
         // a cell for a change no longer highlighted: the next is asked for
-        if wanted.font != font
+        if asked.place != place
+            || wanted.font != font
             || height_of(preview.facts, &wanted) != height
             || preview.wanted().as_ref() != Some(&wanted)
         {
@@ -461,17 +475,11 @@ impl Pictures {
     ) -> Answer {
         self.drawing = false;
         let mut out = self.drop_picture();
-        // a picture of a change no longer highlighted is not shown: the
-        // next is asked for
-        // nor is one drawn for a place that held a picture, now that the
-        // place holds none
-        let max = place.max(preview.facts.cell_px);
-        let current = max.0 > 0
-            && max.1 > 0
-            && self
-                .asked
-                .as_ref()
-                .is_some_and(|a| preview.wanted().as_ref() == Some(&a.wanted));
+        let current = self.asked.as_ref().is_some_and(|a| {
+            a.place == place
+                && a.cell_px == preview.facts.cell_px
+                && preview.wanted().as_ref() == Some(&a.wanted)
+        });
         if !current {
             return out;
         }

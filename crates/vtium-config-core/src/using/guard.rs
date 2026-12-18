@@ -14,10 +14,10 @@
 //! the installed batch does not list it yet. Of a family that a font set
 //! names, the trial draws only the files named for the family, as the
 //! font helper finds a family's file by its name; a file that holds the
-//! family under another name draws once Save activates it. Save then
+//! family under another name needs its path in the request. Save then
 //! makes the font active at every login. A font set that the draft adds,
 //! which no installed set of its name stands for, goes to the console
-//! with Use's request ([`super::carried`]), and the console judges each
+//! with Use's request, and the console judges each
 //! font it names by the same rule. The trial reads every other font set
 //! only from the installed folder, and color schemes only from the
 //! installed palette folder. So a look that needs a font that only Save
@@ -25,7 +25,7 @@
 //! home folder, or one that root turned off, a font set that the draft
 //! replaces, or one too long for the request, or a color scheme that the
 //! draft adds or changes, waits for Save: Use says so and offers Save
-//! first ([`Guard::SaveFirst`]). What the console draws now
+//! first. What the console draws now
 //! refuses nothing: Use of the font set it draws, at the same size or
 //! another, runs as any other.
 //!
@@ -48,51 +48,42 @@ use crate::ui::{Message, Shared};
 
 use super::words;
 
-/// What the guard says of Use of a look.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Guard {
-    /// The console can draw the look as it stands.
-    Go,
-    /// The console draws the look once Save installs what it needs, which
-    /// only the changes not saved activate or hold; the message offers
-    /// Save first.
-    SaveFirst(Message),
-    /// Use cannot draw the look, for this reason.
-    Refused(Message),
-}
-
-/// What the guard says of Use of the look `look`, drawn with the font set
-/// `set`, as the open document configures it.
-pub fn judge(shared: &Shared, look: &str, set: &str) -> Guard {
+/// Make the trial request once, with the font set the console will
+/// actually draw. A set of the draft's own goes with the look. A change
+/// to an installed set or scheme waits for Save.
+pub(super) fn prepare(shared: &Shared, look: &str, set: &str) -> Result<Vec<u8>, Message> {
     let document = shared.document();
     let content = document.content();
     let installed = document.installed();
-    // a font set or a color scheme the draft adds or changes: the console
-    // draws the installed one, or none, until Save installs the draft's
-    let drafted = |kept: Option<&String>, there: Option<&Vec<u8>>| {
-        kept.is_some_and(|text| there.map(Vec::as_slice) != Some(text.as_bytes()))
+    let mut carried = match (content.font_sets.kept.get(set), installed.frits.get(set)) {
+        (Some(text), None) => Some(text.clone()),
+        (Some(text), Some(old)) if text.as_bytes() != old => {
+            return Err(words::use_after_save(set));
+        }
+        _ => None,
     };
-    // the draft's own set goes with the request where it fits there
-    let carries = || {
-        super::carried(shared, set)
-            .is_some_and(|c| super::request(document.text(), look, Some(c)).is_ok())
-    };
-    if drafted(content.font_sets.kept.get(set), installed.frits.get(set)) && !carries() {
-        return Guard::SaveFirst(words::use_after_save(set));
-    }
     if let Some(scheme) = palette(document.text(), look)
-        && drafted(
-            content.schemes.kept.get(&scheme),
-            installed.schemes.get(&scheme),
-        )
+        && let Some(text) = content.schemes.kept.get(&scheme)
+        && installed.schemes.get(&scheme).map(Vec::as_slice) != Some(text.as_bytes())
     {
-        return Guard::SaveFirst(words::scheme_after_save(&scheme));
+        return Err(words::scheme_after_save(&scheme));
     }
-    match refused(shared, look, set) {
-        Err(why) => Guard::Refused(why),
-        Ok(0) => Guard::Go,
-        Ok(n) => Guard::SaveFirst(words::save_first(look, n)),
+    let n = refused(shared, look, set, &mut carried)?;
+    if n > 0 {
+        return Err(words::save_first(look, n));
     }
+    super::request(
+        document.text(),
+        look,
+        carried.as_deref().map(|text| (set, text)),
+    )
+    .map_err(|line| {
+        if carried.is_some() {
+            words::use_after_save(set)
+        } else {
+            Message { line, more: None }
+        }
+    })
 }
 
 /// The color scheme the look `look` draws in the configuration `text`:
@@ -107,7 +98,12 @@ fn palette(text: &str, look: &str) -> Option<String> {
 
 /// Why Use cannot draw the look, or how many of its font files only the
 /// draft activates, which the console does not draw until Save.
-fn refused(shared: &Shared, look: &str, set: &str) -> Result<usize, Message> {
+fn refused(
+    shared: &Shared,
+    look: &str,
+    set: &str,
+    carried: &mut Option<String>,
+) -> Result<usize, Message> {
     let document = shared.document();
     let used = shared.fonts.used();
     let text = document.text();
@@ -154,19 +150,57 @@ fn refused(shared: &Shared, look: &str, set: &str) -> Result<usize, Message> {
     let view = shared.fonts.batch();
     let by_path = set.contains('/');
     let folders = vtium_folders(document.installed().text.as_deref());
-    let mut drafted: Vec<&Path> = fonts
+    let now = |named: &str, path: &Path| {
+        !by_path && drawn_now(view, &document.content().active, &folders, named, path)
+    };
+    let mut drafted: Vec<_> = fonts
         .iter()
         .filter(|f| f.state == State::Active)
         .filter_map(|f| Some((f.copy.as_deref().or(f.path.as_deref())?, f.named.as_str())))
-        .filter(|(p, _)| !shared.fonts.held(p))
-        .filter(|(p, named)| {
-            by_path || !drawn_now(view, &document.content().active, &folders, named, p)
-        })
-        .map(|(p, _)| p)
+        .filter(|(path, named)| !shared.fonts.held(path) && !now(named, path))
         .collect();
+    // The trial draws just the text face of a picked family. A style
+    // file such as Bold must never replace the sample's Regular file.
+    if !drafted.is_empty()
+        && let Some(text) = carried
+        && let Some((named, path)) = picked_file(shared, set, text)
+        && drafted.iter().any(|(_, family)| *family == named)
+        && fonts.iter().any(|f| {
+            f.named == named
+                && f.state == State::Active
+                && f.path.as_deref() == Some(path)
+                && f.copy.is_none()
+        })
+        && let Some(source) = crate::discover::source_of(path)
+        && (shared.fonts.held(path) || now(&source, path))
+    {
+        drafted.retain(|(p, family)| *family != named || !now(&source, p));
+        if !shared.fonts.held(path) && !now(named, path) {
+            *text = text.replacen(
+                &format!("\nsource={named}\n"),
+                &format!("\nsource={source}\n"),
+                1,
+            );
+        }
+    }
     drafted.sort();
-    drafted.dedup();
+    drafted.dedup_by_key(|(p, _)| *p);
     Ok(drafted.len())
+}
+
+/// A pick reads the family from the name table. The console sees only
+/// file names until the batch lists the font. The trial can carry the
+/// exact file in the set a pick made, leaving the draft unchanged.
+fn picked_file<'a>(shared: &'a Shared, set: &str, text: &'a str) -> Option<(&'a str, &'a Path)> {
+    if !crate::fontpick::set::made_by_pick(set, text) {
+        return None;
+    }
+    let (_, line) = text.split_once("\nsource=")?;
+    let (named, _) = line.split_once('\n')?;
+    let family = named.strip_prefix("font:")?;
+    let (file, face) = crate::fontpick::names::family_face(&shared.found.fonts, family)?;
+    // An outline path selects face zero. Other faces need a family lookup.
+    (file.faces().first()? == face).then_some((named, file.path()))
 }
 
 /// The font folders the console looks in for a font file the batch does

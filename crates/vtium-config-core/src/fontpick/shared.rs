@@ -66,14 +66,18 @@ pub fn named_font(
     tried: &BTreeSet<FontName>,
 ) -> Option<(FontName, Result<Made, String>)> {
     with_picker(shared, |picker| {
-        picker
-            .unpicked()
-            .into_iter()
-            .filter(|named| !tried.contains(named))
-            .find_map(|(look, value)| {
-                let made = picker.pick_named(look.as_deref(), &value)?;
-                Some(((look, value), made))
-            })
+        // A missing name stays missing for every look in this scan.
+        // A pick or a refusal ends the scan, so neither is skipped.
+        let mut seen = BTreeSet::new();
+        for named @ (look, value) in &picker.unpicked() {
+            if !tried.contains(named)
+                && seen.insert(value)
+                && let Some(made) = picker.pick_named(look.as_deref(), value)
+            {
+                return Some((named.clone(), made));
+            }
+        }
+        None
     })?
 }
 

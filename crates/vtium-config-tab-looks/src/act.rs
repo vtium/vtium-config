@@ -16,7 +16,6 @@
 
 use ratatui_core::layout::Position;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
-use vtium_config_core::fontpick::{self, own::Picked};
 use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{
     Action, Carries, Change as UiChange, Command, Message, Request, Shared,
@@ -350,7 +349,7 @@ fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command
         CardOpen::Typing(_) => typing(tab, shared, action),
         CardOpen::Cell(_) => typing_cell(tab, shared, &look, action),
         CardOpen::List { .. } => list_box(tab, shared, &look, action),
-        CardOpen::Picker(_) => picking(tab, shared, &look, action),
+        CardOpen::Picker => picking(tab, shared, &look, action),
         CardOpen::Missing { .. } => missing_view(tab, shared, action),
         CardOpen::Nothing => card_keys(tab, shared, &look, action),
     }
@@ -459,16 +458,13 @@ fn last_row(c: &Card, roles: usize) -> usize {
 /// typed, or what the look misses. A built-in look's name stays, and the
 /// message line says so.
 fn enter_card(tab: &mut Looks, shared: &Shared, look: &list::Look) -> Vec<Command> {
-    let installed = matches!(&tab.open, Open::Card(c) if c.line() == Some(Line::Font))
-        .then(|| tab.installed(shared));
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
     match c.line() {
         Some(Line::Font) => {
-            if let Some(installed) = installed {
-                c.open = CardOpen::Picker(Box::new(crate::picker::Picker::open(installed)));
-            }
+            tab.picker.get_mut().open();
+            c.open = CardOpen::Picker;
         }
         Some(Line::More) => c.more = !c.more,
         Some(Line::UsedBy) => return card::make_console_s(shared, look),
@@ -567,42 +563,29 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
-    let CardOpen::Picker(picker) = &mut c.open else {
-        return Vec::new();
-    };
     let Some(key) = pressed(action) else {
         return Vec::new();
     };
-    match picker.key(shared, &key, rows) {
+    let picker = tab.picker.get_mut();
+    picker.refresh(shared, rows);
+    match picker.key(&key, rows) {
         crate::picker::Outcome::Moved => Vec::new(),
         crate::picker::Outcome::Closed => {
             c.open = CardOpen::Nothing;
             Vec::new()
         }
         crate::picker::Outcome::Picked(family) => {
-            // Leave the picker open under the question. No returns to
-            // the same list, and Yes repeats Enter with the family's name.
-            let confirmed = matches!(&action.carries, Carries::Named(name) if name == &family.name);
-            let folder = fontpick::shared::system_fonts(shared);
-            let picked = crate::picker::with_pick(shared, &picker.installed.files, |p| {
-                fontpick::own::pick(p, &look.name, &family, folder.as_deref(), confirmed)
+            let picked = crate::picker::with_pick(shared, &picker.files, |p| {
+                p.pick(&look.name, &family, None)
             });
+            c.open = CardOpen::Nothing;
             match picked {
-                Picked::Ask(question) => vec![Command::Request(Request::Ask {
-                    question,
-                    then: Action::named(action.row, family.name),
-                })],
-                Picked::Made(made) => {
-                    c.open = CardOpen::Nothing;
-                    match made {
-                        Ok(made) => {
-                            let out = crate::forms::made(made);
-                            follow_copy(c, shared, look, &out);
-                            out
-                        }
-                        Err(why) => say(why),
-                    }
+                Ok(made) => {
+                    let out = crate::forms::made(made);
+                    follow_copy(c, shared, look, &out);
+                    out
                 }
+                Err(why) => say(why),
             }
         }
     }
