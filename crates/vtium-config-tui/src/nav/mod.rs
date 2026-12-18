@@ -762,6 +762,11 @@ impl Nav {
         });
     }
 
+    /// Closes the question that is open, with no answer.
+    pub fn drop_question(&mut self) {
+        self.question = None;
+    }
+
     /// The question that Save anyway's `[p]` or `[e]` set aside, which the
     /// shell asks again once the step it started is done.
     pub fn take_parked(&mut self) -> Option<Question> {

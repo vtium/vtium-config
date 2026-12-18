@@ -319,6 +319,9 @@ impl App {
                 if self.live.trying.is_some() {
                     return self.use_key(&key);
                 }
+                if self.take_up_draft() {
+                    return Vec::new();
+                }
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
                 self.follow(step)
             }
@@ -329,6 +332,9 @@ impl App {
                 self.shared.message = None;
                 // a click while vtium's banner asks does nothing
                 if self.live.trying.is_some() {
+                    return Vec::new();
+                }
+                if self.take_up_draft() {
                     return Vec::new();
                 }
                 let step = self.navigate(|nav, here, shown| {
@@ -1066,6 +1072,58 @@ impl App {
 impl App {
     /// Reads every open Show changes again after a change to the document,
     /// so its diff follows each change, undo and redo.
+    /// Takes in what a command did to the open document's draft since
+    /// vtium-config last read or wrote it, before a key or a click acts
+    /// ([`vtium_config_core::document::Documents::read_again`]):
+    /// the draft comes into the document, as the command's own undo step
+    /// where it kept one, or else as one change that Ctrl+Z takes back.
+    /// The screen then shows the draft as the command left it, and the
+    /// message line names the change. Returns whether the draft came in,
+    /// in which case the key or the click does nothing else, since the
+    /// person pressed it at a screen that no longer held. A quit question
+    /// that is open asks again and names the changes as they are now, and
+    /// closes where none is left.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the commands change the same draft, and each sees what the other did.
+    fn take_up_draft(&mut self) -> bool {
+        let before = self.shared.documents.stamp();
+        if let Some(draft) = self.shared.documents.read_again() {
+            let change = vtium_config_core::document::Change::new(
+                save::words::DRAFT_READ,
+                vtium_config_core::document::Edit::Draft(Box::new(draft)),
+            );
+            if self.shared.change(change).is_err() {
+                return false;
+            }
+        }
+        if self.shared.documents.stamp() == before {
+            return false;
+        }
+        self.shared.refresh_fonts();
+        self.refresh();
+        let step = self
+            .shared
+            .documents
+            .history()
+            .to_undo()
+            .map(|s| s.name.clone())
+            .unwrap_or_default();
+        if self.nav.question().map(|q| q.node) == Some(super::keep::QUIT_QUESTION) {
+            self.nav.drop_question();
+            if self.shared.document().count() > 0 {
+                let _ = self.ask_quit();
+            }
+        }
+        let said = if step == save::words::DRAFT_READ {
+            words::DRAFT_TAKEN.to_owned()
+        } else {
+            words::draft_taken(&step)
+        };
+        self.shared.say(said);
+        true
+    }
+
     pub(super) fn refresh(&mut self) {
         crate::changes::refresh(self.nav.sheets_mut(), &self.shared);
     }

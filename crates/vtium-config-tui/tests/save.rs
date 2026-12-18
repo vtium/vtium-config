@@ -1664,9 +1664,10 @@ fn quit_and_discard_reverts_to_the_installed_file_as_it_is_now() {
 }
 
 /// A command that writes the draft while the quit question is open is not
-/// discarded unseen: Quit and discard takes the draft in as one change
-/// and asks again, and the question names that change. The next Quit and
-/// discard drops it with the rest.
+/// discarded unseen: the next key takes the draft in as one change and
+/// asks again, the question naming that change, and the key does nothing
+/// else, since the person pressed it at a question that no longer held.
+/// The next Quit and discard drops the command's change with the rest.
 #[test]
 fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
     const OTHER: &str = "font-size=15\nversion = 1\n";
@@ -1678,14 +1679,8 @@ fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
     };
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
     store.write_draft(&name, OTHER).expect("the command");
-    assert_eq!(
-        press(&mut app, Key::char('q')),
-        vec![Effect::Desk(Op::Prepare)]
-    );
-    let read = privileged::read(&session).expect("the installed file");
     assert!(
-        app.event(Event::Save(Came::Read(Ok(read.clone()))))
-            .is_empty(),
+        press(&mut app, Key::char('q')).is_empty(),
         "vtium-config stays"
     );
     assert_eq!(app.node(), "any.question.quit", "and asks again");
@@ -1700,6 +1695,7 @@ fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
         "the question names the command's change:\n{}",
         text(&app)
     );
+    let read = privileged::read(&session).expect("the installed file");
     assert_eq!(
         press(&mut app, Key::char('q')),
         vec![Effect::Desk(Op::Prepare)]
@@ -1711,6 +1707,75 @@ fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
     assert_eq!(
         store.read_draft(&name).expect("read").as_deref(),
         Some(BASE)
+    );
+}
+
+/// A TUI left open sees what a command did to the draft: the person's
+/// next key takes the draft in and shows it, with the message row naming
+/// the change, and does nothing else, since the screen it was pressed at
+/// no longer held. Where the command took every change back, nothing
+/// waits to be saved, and q quits with no question naming changes that
+/// are gone.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the commands change the same draft.
+#[test]
+fn the_next_key_takes_in_the_draft_a_command_changed_and_shows_it() {
+    const OTHER: &str = "font-size=15\nversion = 1\n";
+    let (paths, store, mut app) = changed("reload-draft");
+    let name = app.shared().document().name().to_owned();
+    let before = app.node();
+    store.write_draft(&name, OTHER).expect("the command");
+    assert!(press(&mut app, plain(Code::Down)).is_empty());
+    assert_eq!(app.node(), before, "the key does nothing else");
+    assert_eq!(app.shared().document().text(), OTHER);
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.clone()),
+        Some(vtium_config_tui::app::words::DRAFT_TAKEN.to_owned())
+    );
+    // another run of vtium-config, as a command, keeps its change as an
+    // undo step: the next key takes the step up, and Ctrl+Z takes back
+    // that run's change
+    const THIRD: &str = "font-size=16\nversion = 1\n";
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let mut other = Documents::new(
+        OnDisk::open(&session).expect("opened"),
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    other
+        .change(Change::new(
+            "the other run's change",
+            Edit::Text(THIRD.to_owned()),
+        ))
+        .expect("the other run");
+    assert!(press(&mut app, plain(Code::Down)).is_empty());
+    assert_eq!(app.shared().document().text(), THIRD);
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.clone()),
+        Some(vtium_config_tui::app::words::draft_taken(
+            "the other run's change"
+        ))
+    );
+    press(&mut app, Key::ctrl('z'));
+    assert_eq!(app.shared().document().text(), OTHER);
+    // the command takes every change back
+    store.write_draft(&name, BASE).expect("the command");
+    let quit = press(&mut app, Key::char('q'));
+    assert_eq!(app.shared().document().count(), 0, "{}", text(&app));
+    assert_ne!(app.node(), "any.question.quit", "{}", text(&app));
+    assert!(
+        quit.is_empty(),
+        "the key that read the draft does nothing else"
+    );
+    assert!(
+        press(&mut app, Key::char('q')).contains(&Effect::Exit(0)),
+        "q then quits at once"
     );
 }
 

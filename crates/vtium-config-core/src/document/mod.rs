@@ -842,6 +842,27 @@ impl Documents {
         }
     }
 
+    /// Reads the open draft again, between changes, so a run left open
+    /// sees what another run did to it since this run last read or wrote
+    /// it. Where that run kept its change as its newest undo step, the
+    /// document takes the steps up and opens the draft as that run left
+    /// it, as before a change ([`Documents::stamp`] then moves). Where the
+    /// draft changed outside vtium-config, so no step holds the change,
+    /// it returns what the draft holds, for the caller to take in as a
+    /// change of its own. `None` where nothing changed, or the draft holds
+    /// what the document does.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9: the TUI and a command change the same draft, and each sees what the other did.
+    pub fn read_again(&mut self) -> Option<Content> {
+        let now = self.take_up()?;
+        if now.holds_same(&self.open.content) {
+            self.seen = Some(now);
+            return None;
+        }
+        Some(now)
+    }
+
     /// Ends the open draft's undo steps, so neither the TUI nor a command
     /// takes them back again: a quit by q ends them, as it ends the run
     /// they were made in. The history of this run starts again from the
