@@ -18,7 +18,10 @@
 //! fails closed with an error when there is none. A path elsewhere, such
 //! as a test's own stand-in or the console this workspace builds, runs as
 //! it is. So a test that forgets a stand-in gets an error, never a polkit
-//! prompt on the desktop of the person who runs the tests.
+//! prompt on the desktop of the person who runs the tests. A person who
+//! runs such a build by hand, as the vtium-config that `cargo test` leaves
+//! in the target folder, gets the same error after each change, since the
+//! check runs the host's vtium; the error says which build runs it.
 //!
 //! References:
 //! - ADR-1515: code that only tests name stays out of the shipped build.
@@ -126,7 +129,7 @@ mod guard {
         Err(std::io::Error::new(
             std::io::ErrorKind::PermissionDenied,
             format!(
-                "a test build never runs the host's {}; give the test a stand-in, or put one named {name} in the folder {} names",
+                "a test build never runs the host's {}; give the test a stand-in, or put one named {name} in the folder {} names. cargo test builds vtium-config as a test build, and cargo build -p vtium-config builds one that runs it.",
                 word.to_string_lossy(),
                 super::STAND_INS
             ),

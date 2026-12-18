@@ -77,6 +77,15 @@ pub fn told(
 /// resource, its activations and its deactivations, then one line for
 /// the files Save installs.
 fn counts(review: &Review) -> Vec<String> {
+    let mut out = activations(review);
+    out.extend(files(review));
+    out
+}
+
+/// The lines that count the activations and deactivations of `review`,
+/// one for each kind of resource and way, such as "4 font activations",
+/// as Save's review and `vtium-config diff` give them.
+pub fn activations(review: &Review) -> Vec<String> {
     let mut out = Vec::new();
     for group in review.activations() {
         let on = group
@@ -92,6 +101,14 @@ fn counts(review: &Review) -> Vec<String> {
             out.push(words::deactivations(off, group.kind.words()));
         }
     }
+    out
+}
+
+/// What follows from the changes, after the activations and
+/// deactivations of [`activations`]: one line for the files Save installs,
+/// and one for those it removes.
+fn files(review: &Review) -> Vec<String> {
+    let mut out = Vec::new();
     let removed = |files: &[(String, FritEdit)]| {
         files
             .iter()

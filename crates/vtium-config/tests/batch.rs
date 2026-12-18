@@ -717,8 +717,10 @@ fn a_line_vtium_ignores_in_root_s_batch_file_does_not_block_an_install() {
     );
 }
 
-/// `diff` shows the edit an install makes to the batch file, and `flow`'s
-/// state line counts the draft's changes to the active resources.
+/// `diff` counts the draft's changes to the active resources on one
+/// line, as Save's review does, and `diff --verbose` shows the edit an
+/// install makes to the batch file in its place; `flow`'s state line
+/// counts the changes too.
 #[test]
 fn diff_and_the_state_line_show_a_draft_s_changes_to_the_active_resources() {
     let f = fixture("diff");
@@ -728,12 +730,20 @@ fn diff_and_the_state_line_show_a_draft_s_changes_to_the_active_resources() {
     let mine = f.arg("res/mine.ttf");
     f.ok(&["activate", &mine]);
     let diff = f.ok(&["diff"]);
+    let counted = vtium_config_core::document::words::activations(1, "font");
     assert!(
-        diff.out.ends_with(
+        diff.out.ends_with(&format!("\n{counted}\n")),
+        "{}",
+        diff.out
+    );
+    assert!(!diff.out.contains("batch.conf"), "{}", diff.out);
+    let verbose = f.ok(&["diff", "--verbose"]);
+    assert!(
+        verbose.out.ends_with(
             "--- ROOT/etc/batch.conf\n+++ ROOT/etc/batch.conf (after install)\n@@ line 2\n+ROOT/res/mine.ttf\n"
         ),
         "{}",
-        diff.out
+        verbose.out
     );
     let flow = f.ok(&["flow"]);
     let first = flow.out.lines().next().unwrap_or_default();

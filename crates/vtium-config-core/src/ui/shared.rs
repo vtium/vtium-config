@@ -76,6 +76,11 @@ pub struct Shared {
     /// found them through the console's active fonts once vtium-config
     /// started.
     pub sources: BTreeMap<String, crate::specimen::Sources>,
+    /// Each `font-name` of a draft that names no font set, by its look,
+    /// `None` for the top level, and its value, that the TUI made the pick
+    /// of the font it names, or said why not, once each, so an undo of the
+    /// pick leaves the value as the person wrote it.
+    named: BTreeSet<crate::fontpick::shared::FontName>,
     /// The console's `cluster-width` rule, which decides whether a
     /// syllable with a spacing vowel sign takes one character cell or two.
     /// vtium reads the key only when it starts, so this is read once, from
@@ -106,6 +111,7 @@ impl Shared {
             check: None,
             fonts: FontStates::default(),
             sources: BTreeMap::new(),
+            named: BTreeSet::new(),
             cluster_width,
         }
     }
@@ -214,11 +220,40 @@ impl Shared {
     /// as missing, and the work would delay the first screen.
     ///
     /// [`Found::pending`]: crate::found::Found::pending
+    ///
+    /// Once they are worked out again, each `font-name` of the document
+    /// that names an installed font and no font set gets the pick of that
+    /// font, as `set font-name` makes it.
     pub fn refresh_fonts(&mut self) -> bool {
         if self.found.pending() {
             return false;
         }
-        self.fonts.refresh(&self.documents, &self.found)
+        let worked = self.fonts.refresh(&self.documents, &self.found);
+        if worked {
+            self.pick_named_fonts();
+        }
+        worked
+    }
+
+    /// Makes, as one change each, the pick of the font that each
+    /// `font-name` of the open document names where it names an installed
+    /// font and no font set, as a draft written by hand or by `set
+    /// font-name` in an older vtium-config can, and says what it did; or
+    /// says why not, as where more than one installed font has the name.
+    /// Each value gets this once while vtium-config runs.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": a name resolves as the picker resolves it, and vtium-config picks for the person only where the name matches a single family exactly.
+    fn pick_named_fonts(&mut self) {
+        while let Some((named, made)) = crate::fontpick::shared::named_font(self, &self.named) {
+            self.named.insert(named);
+            let said = made.and_then(|made| {
+                self.documents.change(made.change)?;
+                Ok(made.said)
+            });
+            self.say(said.unwrap_or_else(|why| why));
+            self.fonts.refresh(&self.documents, &self.found);
+        }
     }
 
     /// The batch the system holds, with the packages' and root's lists,

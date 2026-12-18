@@ -15,7 +15,7 @@ use std::fmt::Display;
 pub const FLOW_TAKES: &str = "flow accepts only --json";
 
 /// `diff`'s usage error.
-pub const DIFF_TAKES: &str = "diff takes no arguments";
+pub const DIFF_TAKES: &str = "diff accepts only --verbose";
 
 /// `install`'s usage error.
 pub const INSTALL_TAKES: &str = "install accepts only --force";
@@ -149,6 +149,15 @@ pub fn not_a_look_key(key: &str) -> String {
 /// set takes only --size, --dry-run and --install.
 pub fn not_with_font(option: &str) -> String {
     format!("look set --font takes only --size, --dry-run and --install, not {option}.")
+}
+
+/// Why `look add` and `look set` refuse the option `option` beside
+/// `--frit FONT`, where FONT names no font set: the command then gives the
+/// look the installed font of that name, as `look set --font` does.
+pub fn not_with_font_name(font: &str, option: &str) -> String {
+    format!(
+        "{font} names no font set, so --frit gives the look the installed font of that name. With such a font, look set takes only --size, --dry-run and --install, not {option}."
+    )
 }
 
 /// Why `look set` refuses the key `key`, which it is asked both to set
