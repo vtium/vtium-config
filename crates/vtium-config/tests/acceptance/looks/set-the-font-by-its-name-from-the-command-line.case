@@ -57,7 +57,22 @@ check draft look Big font-name cascadia-code-nf
 check draft look Big font-size 14
 
 When
-4. Run `vtium-config diff`.
+4. Run `vtium-config look add default --font "cascadia code nf"`.
+Then
+at the built-in name refused
+check command exited 1
+check said shows "default is the name of a look built into vtium"
+
+When
+5. Run `vtium-config look add Small --font "cascadia code nf" --size 10`.
+Then
+at the new look by family name
+check command exited 0
+check draft look Small font-name cascadia-code-nf
+check draft look Small font-size 10
+
+When
+6. Run `vtium-config diff`.
 note One line counts the fonts that Save activates.
 Then
 at the difference
@@ -66,15 +81,15 @@ check said shows "2 font activations"
 check said lacks "batch.conf"
 
 When
-5. Run `vtium-config diff --verbose`.
+7. Run `vtium-config diff --verbose`.
 Then
 at the difference in full
 check command exited 0
 check said shows "batch.conf (after install)"
 
 When
-6. Run `vtium-config install`.
-7. Press k on the console to keep the new configuration.
+8. Run `vtium-config install`.
+9. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed has "font-name = cascadia-code-nf"
@@ -82,7 +97,7 @@ check batch has "Cascadia-Code-NF.bdf"
 check batch has "CaskaydiaCove-NF.bdf"
 
 When
-8. Restart vtium.
+10. Restart vtium.
 Then
 at the restart
 check console draws cascadia-code-nf

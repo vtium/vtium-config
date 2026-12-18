@@ -1,4 +1,4 @@
-//! `look set NAME --font FONT [--size PT]`: gives a look the font the
+//! `look add` and `look set` with `--font FONT` give a look the font the
 //! person names, through the pick the TUI's font picker makes
 //! ([`crate::fontpick::Picker::pick`]), so both say the same words and
 //! write the same draft. `set font-name` and `look set --frit` make the
@@ -26,22 +26,27 @@ use crate::ui::shared::FontReads;
 
 use super::{Args, Command};
 
-/// The options `look set --font` takes besides `--font`: the size, and the
+/// The options a font pick accepts: the font, the size, and the
 /// options of every change.
 pub(super) const WITH_FONT: [&str; 4] = ["--font", "--size", "--dry-run", "--install"];
 
 impl Command<'_, '_> {
-    /// `look set LOOK --font TYPED [--size PT]`: the pick of the font
-    /// `typed` names for the look `look`, as one change. A name that
+    /// The pick for `look add --font` and `look set --font`: the font
+    /// `typed` names for the look, as one change. A name that
     /// matches no installed font, or more than one, changes nothing and
     /// lists the fonts to pick from, exit 1: more than one each with its
     /// file, since the path of a font's file names that font.
-    pub(super) fn look_font(&mut self, args: &Args, look: &str, typed: &str) -> Result<(), Fail> {
+    pub(super) fn look_font(
+        &mut self,
+        args: &Args,
+        whose: Named<'_>,
+        typed: &str,
+    ) -> Result<(), Fail> {
         let document = OnDisk::open(self.session)?;
         let made = self.with_picker(&document, |picker| {
             let family = one(&picker.resolve(typed), typed, &words::more_than_one(typed))?;
-            picker
-                .pick(look, &family, args.value("--size"))
+            whose
+                .pick(picker, &family, args.value("--size"))
                 .map_err(Fail::Check)
         })?;
         self.change_on(args, document, None, |_, _| Ok(Some(made)))
@@ -68,13 +73,10 @@ impl Command<'_, '_> {
         let made = self.with_picker(&document, |picker| {
             let size = args.value("--size");
             match picker.named(value) {
-                Some(Resolved::One(family)) => match whose {
-                    Named::Top => picker.pick_top(&family, size),
-                    Named::Look(look) => picker.pick(look, &family, size),
-                    Named::NewLook(look) => new_look(picker, look, &family, size),
-                }
-                .map(Some)
-                .map_err(Fail::Check),
+                Some(Resolved::One(family)) => whose
+                    .pick(picker, &family, size)
+                    .map(Some)
+                    .map_err(Fail::Check),
                 Some(several @ Resolved::Several(_)) => {
                     one(&several, value, &words::more_than_one_named(value)).map(|_| None)
                 }
@@ -132,6 +134,21 @@ pub(super) enum Named<'a> {
     NewLook(&'a str),
 }
 
+impl Named<'_> {
+    fn pick(
+        self,
+        picker: &Picker<'_>,
+        family: &Family,
+        size: Option<&str>,
+    ) -> Result<Made, String> {
+        match self {
+            Named::Top => picker.pick_top(family, size),
+            Named::Look(look) => picker.pick(look, family, size),
+            Named::NewLook(look) => new_look(picker, look, family, size),
+        }
+    }
+}
+
 /// The one change that adds the look `look` and gives it the font
 /// `family`, at `size` points where one is given: the look's section,
 /// then the pick of the font for it, as [`Picker::pick`] makes it on the
@@ -142,6 +159,9 @@ fn new_look(
     family: &Family,
     size: Option<&str>,
 ) -> Result<Made, String> {
+    if let Some(why) = crate::look::taken(picker.document.text(), look) {
+        return Err(why);
+    }
     let add = Edit::Conf(vec![ConfEdit::LookAdd {
         name: look.to_owned(),
         keys: Vec::new(),
