@@ -19,7 +19,7 @@
                                                                                 
                                                                                 
                                                                                 
- Saved etc/../etc/vtium/vtium.conf: 1 change, with no trial. The next login on a
- VT takes the change. [F1] More                                                 
+ Saved etc/../etc/vtium/vtium.conf: 1 change, with no trial. The next login on  
+ each VT takes the change. [F1] More                                            
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Set  [e] Revise this route  [Ctrl+S] Save  [.] More           [q] Quit 
