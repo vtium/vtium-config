@@ -11716,6 +11716,7 @@ ops-off looks.look(vt-console-2; undo) +unsaved	Shrink	ops-off any.too-small(und
 ops-off looks.look(vt-console-2; undo) +unsaved	n	ops-off looks.look(default; undo) +unsaved	
 ops-off looks.look(vt-console-2; undo) +unsaved	p	ops-off looks.look(big; undo) +unsaved	
 ops-off looks.look(vt-console-2; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(vt-console; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off looks.look(vt-console; undo)	?	ops-off any.find(undo)	
 ops-off looks.look(vt-console; undo)	Alt-A	ops-off any.menu.actions(item 0; undo)	

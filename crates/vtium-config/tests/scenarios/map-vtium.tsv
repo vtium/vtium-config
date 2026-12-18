@@ -11716,6 +11716,7 @@ vtium looks.look(vt-console-2; undo) +unsaved	Shrink	vtium any.too-small(undo) +
 vtium looks.look(vt-console-2; undo) +unsaved	n	vtium looks.look(default; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	p	vtium looks.look(big; undo) +unsaved	
 vtium looks.look(vt-console-2; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.look(vt-console-2; undo) +unsaved	u	vtium any.use(undo) +unsaved	change, trial
 vtium looks.look(vt-console; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium looks.look(vt-console; undo)	?	vtium any.find(undo)	
 vtium looks.look(vt-console; undo)	Alt-A	vtium any.menu.actions(item 0; undo)	
