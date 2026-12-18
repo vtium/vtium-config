@@ -452,3 +452,74 @@ fn the_question_of_a_font_in_the_home_folder_says_what_it_replaces() {
         "Install Mine for everyone when you save? It replaces the Mine.ttf already installed."
     );
 }
+
+/// The document `document` with the one change of `made`.
+fn after(document: &Document, made: &Made) -> Document {
+    let content = document
+        .content()
+        .edited(&made.change.edit, document.installed())
+        .unwrap_or_else(|e| panic!("{e}"));
+    Document::new(document.name(), content, document.installed().clone())
+}
+
+// A pick that installed a font of the home folder for everyone takes the
+// install back, with the copy's activation, when the look's font changes
+// again: Save then copies nothing.
+#[test]
+fn a_pick_s_install_leaves_when_the_look_s_font_changes_again() {
+    let t = Test::new("install-leaves");
+    let document = t.document(false);
+    let folder = t.path("local-fonts");
+    let mine = t.path("home/Mine.ttf");
+    let picked = t.with(&document, |p| {
+        own::pick_for_everyone(p, "My-Look", &family(p, "Mine"), None, &folder).unwrap()
+    });
+    let mine_picked = after(&document, &picked);
+    assert_eq!(mine_picked.content().active.installs().count(), 1);
+    let made = t.with(&mine_picked, |p| {
+        p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
+            .unwrap_or_else(|e| panic!("{e}"))
+    });
+    let edits = edits(&made);
+    assert!(
+        edits.contains(&Edit::Install {
+            source: mine,
+            target: None,
+        }),
+        "{edits:?}"
+    );
+    assert_eq!(active(edits, None), [folder.join("Mine.ttf")]);
+    let changed = after(&mine_picked, &made);
+    assert_eq!(changed.content().active.installs().count(), 0);
+}
+
+// The install stays while its copy's activation stays: here another look
+// draws the same font set, so neither leaves with My-Look's font.
+#[test]
+fn a_pick_s_install_stays_while_another_look_draws_the_font() {
+    let t = Test::new("install-stays");
+    let document = t.document(false);
+    let folder = t.path("local-fonts");
+    let picked = t.with(&document, |p| {
+        own::pick_for_everyone(p, "My-Look", &family(p, "Mine"), None, &folder).unwrap()
+    });
+    let mine_picked = after(&document, &picked);
+    let set = vtium_config_core::look::look(mine_picked.text(), "My-Look")
+        .and_then(|l| l.font_set)
+        .unwrap_or_else(|| panic!("{}", mine_picked.text()));
+    let mut content = mine_picked.content().clone();
+    content
+        .text
+        .push_str(&format!("[look Other]\nfont-name = {set}\n"));
+    let shared = Document::new(document.name(), content, document.installed().clone());
+    let made = t.with(&shared, |p| {
+        p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
+            .unwrap_or_else(|e| panic!("{e}"))
+    });
+    let edits = edits(&made);
+    assert!(
+        !edits.iter().any(|e| matches!(e, Edit::Install { .. })),
+        "{edits:?}"
+    );
+    assert_eq!(after(&shared, &made).content().active.installs().count(), 1);
+}

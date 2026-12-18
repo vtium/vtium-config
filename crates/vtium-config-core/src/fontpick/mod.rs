@@ -259,7 +259,9 @@ impl Picker<'_> {
     /// `draws`, which `activate` activates: each activation that the draft
     /// makes for a file of the old font set, which no other user of a font
     /// set of the configuration draws and the new font does not draw,
-    /// goes back to the installed batch's own; and the old set, where a
+    /// goes back to the installed batch's own, and where the file is the
+    /// system copy of a font of the person's own that the draft installs,
+    /// the install leaves with it; and the old set, where a
     /// pick made it in this draft and no other line of vtium.conf names
     /// it, leaves the draft. An activation the installed batch holds is
     /// no change of the draft's, so it stays.
@@ -299,6 +301,15 @@ impl Picker<'_> {
                     path: path.clone(),
                     change: None,
                 });
+                // a pick that installed a font of the person's own for
+                // everyone activated the installed copy, and the install
+                // leaves with that activation, so Save copies nothing
+                if let Some((source, _)) = changes.installs().find(|(_, target)| *target == path) {
+                    out.push(Edit::Install {
+                        source: source.to_path_buf(),
+                        target: None,
+                    });
+                }
             }
         }
         let sets = &self.document.content().font_sets;
