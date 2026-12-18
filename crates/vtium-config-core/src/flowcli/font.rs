@@ -48,12 +48,15 @@ impl Command<'_, '_> {
         describe(&mut fonts, &paths.helper);
         let files = names::named_files(&fonts, &names::name_table_families);
         let frits = paths.frits.as_deref().ok();
+        let console =
+            crate::using::console_head_in(document.text(), crate::using::named_head().as_deref());
         let made = with_machine(&reads, &fonts, &Copies::default(), |machine| {
             let picker = Picker {
                 document: &document,
                 frits,
                 machine,
                 files: &files,
+                console: console.as_deref(),
             };
             match picker.resolve(typed) {
                 Resolved::One(family) => picker

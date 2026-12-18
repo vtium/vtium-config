@@ -299,7 +299,7 @@ fn a_key_set_on_a_built_in_look_goes_into_a_copy() {
     let change = one_change(&made);
     assert!(
         matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-        [ConfEdit::BuiltInLookKey { name, key: "font-size", value: Some(_) }]
+        [ConfEdit::BuiltInLookKey { name, key: "font-size", value: Some(_), .. }]
             if name == "builtin")),
         "{change:?}"
     );

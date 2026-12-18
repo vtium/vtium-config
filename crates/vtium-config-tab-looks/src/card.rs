@@ -635,12 +635,30 @@ pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
 /// The change that sets `line`'s key of `look` to `value`, or unsets it
 /// with `None`, through vtium-config-core's
 /// [`vtium_config_core::look::key_change`], which `look set --unset`
-/// runs too.
-pub fn pick(look: &Look, line: Line, value: Option<String>) -> Vec<Command> {
+/// runs too. A change to the built-in look the console draws gives the
+/// console's display group the copy it goes into.
+pub fn pick(shared: &Shared, look: &Look, line: Line, value: Option<String>) -> Vec<Command> {
+    let console = vtium_config_core::using::console_head(shared);
     line.key()
-        .and_then(|key| vtium_config_core::look::key_change(look, key, value))
+        .and_then(|key| vtium_config_core::look::key_change(look, key, value, console.as_deref()))
         .map(|change| vec![Command::Change(UiChange::Document(change))])
         .unwrap_or_default()
+}
+
+/// The copy of the person's own that a change to the built-in look
+/// `look` goes into ([`vtium_config_core::look::copy_for`]), which the
+/// card then shows; `None` for a look the person wrote.
+pub fn copy_of(shared: &Shared, look: &Look) -> Option<String> {
+    let document = shared.document();
+    vtium_config_core::look::copy_for(
+        document.text(),
+        document.content().base.text.as_deref(),
+        &look.name,
+        None,
+    )
+    .ok()
+    .flatten()
+    .map(|c| c.name)
 }
 
 /// Left or Right on `line`: the change that steps it `by` one choice, or
@@ -657,7 +675,7 @@ pub fn step(shared: &Shared, look: &Look, line: Line, by: isize) -> Vec<Command>
     if Some(to) == c.current {
         return Vec::new();
     }
-    pick(look, line, c.keep(to))
+    pick(shared, look, line, c.keep(to))
 }
 
 /// The change that renames the look `old` to the typed `text`, with every

@@ -56,9 +56,18 @@ pub fn look_uses(look: &str, font: &str, size: Option<&str>) -> String {
 }
 
 /// What the message row says when a change to the built-in look `from`
-/// goes into the copy `copy` of the person's own.
-pub fn built_in_copied(from: &str, copy: &str) -> String {
-    format!("The look {from} is built into vtium, so the change went into a copy, {copy}.")
+/// goes into the copy `copy` of the person's own; `console` names the
+/// console's display group where it drew `from` and the same change gives
+/// it the copy.
+pub fn built_in_copied(from: &str, copy: &str, console: Option<&str>) -> String {
+    match console {
+        Some(head) => format!(
+            "The look {from} is built into vtium, so the change went into a copy, {copy}, and display group {head} uses it."
+        ),
+        None => {
+            format!("The look {from} is built into vtium, so the change went into a copy, {copy}.")
+        }
+    }
 }
 
 /// Why a pick does not take a font that is installed for this user alone:

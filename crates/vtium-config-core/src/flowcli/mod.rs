@@ -1126,10 +1126,10 @@ impl Command<'_, '_> {
                     return Err(Fail::Usage(words::LOOK_SET_NEEDS.to_owned()));
                 }
                 let copy = self.built_in_copy(name)?;
-                let target = copy.as_ref().map_or(name.as_str(), |(c, _)| c.as_str());
+                let target = copy.as_ref().map_or(name.as_str(), |c| c.name.as_str());
                 let changed = self.change(&args, |t| {
                     let start = match &copy {
-                        Some((_, edits)) => crate::document::conf::apply_all(t, edits)?,
+                        Some(c) => crate::document::conf::apply_all(t, &c.edits)?,
                         None => t.to_owned(),
                     };
                     let set = ops::section_keys(&start, Of::Look(target), &keys)?;
@@ -1140,9 +1140,13 @@ impl Command<'_, '_> {
                     }
                 });
                 if changed.is_ok()
-                    && let Some((copy, _)) = &copy
+                    && let Some(copy) = &copy
                 {
-                    self.say(&crate::fontpick::words::built_in_copied(name, copy));
+                    self.say(&crate::fontpick::words::built_in_copied(
+                        name,
+                        &copy.name,
+                        copy.console.as_deref(),
+                    ));
                 }
                 changed
             }
@@ -1540,18 +1544,18 @@ impl Command<'_, '_> {
     ///
     /// References:
     /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 10: the first change to a built-in look copies it under a name of the person's own.
-    fn built_in_copy(
-        &self,
-        name: &str,
-    ) -> Result<Option<(String, Vec<crate::document::ConfEdit>)>, Fail> {
+    fn built_in_copy(&self, name: &str) -> Result<Option<crate::look::Copy>, Fail> {
         if crate::look::builtin(name).is_none() {
             return Ok(None);
         }
         let document = crate::document::OnDisk::open(self.session)?;
+        let console =
+            crate::using::console_head_in(document.text(), crate::using::named_head().as_deref());
         crate::look::copy_for(
             document.text(),
             document.content().base.text.as_deref(),
             name,
+            console.as_deref(),
         )
         .map_err(Fail::Check)
     }

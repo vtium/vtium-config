@@ -339,7 +339,7 @@ fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command
     };
     match &c.open {
         CardOpen::Typing(_) => typing(tab, shared, action),
-        CardOpen::Cell(_) => typing_cell(tab, &look, action),
+        CardOpen::Cell(_) => typing_cell(tab, shared, &look, action),
         CardOpen::List { .. } => list_box(tab, shared, &look, action),
         CardOpen::Picker(_) => picking(tab, shared, &look, action),
         CardOpen::Missing { .. } => missing_view(tab, shared, action),
@@ -369,10 +369,12 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
             } else {
                 1
             };
-            return c
+            let out = c
                 .line()
                 .map(|line| card::step(shared, look, line, by))
                 .unwrap_or_default();
+            follow_copy(c, shared, look, &out);
+            return out;
         }
         "esc.layer.look" => {
             let name = c.name.clone();
@@ -525,7 +527,9 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
     match outcome {
         BoxOutcome::Kept(value) => {
             c.open = CardOpen::Nothing;
-            card::pick(look, line, value)
+            let out = card::pick(shared, look, line, value);
+            follow_copy(c, shared, look, &out);
+            out
         }
         BoxOutcome::Closed => {
             c.open = CardOpen::Nothing;
@@ -567,10 +571,7 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
         crate::picker::Outcome::Picked(family) => {
             let files = std::rc::Rc::clone(&picker.installed);
             c.open = CardOpen::Nothing;
-            let text = shared.document().text();
-            let copy = look
-                .builtin
-                .map(|_| vtium_config_core::look::free(text, &look.name));
+            let copy = card::copy_of(shared, look);
             let made = crate::picker::with_pick(shared, &files.files, |p| {
                 p.pick(&look.name, &family, None)
             });
@@ -584,6 +585,18 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
                 Err(why) => say(why),
             }
         }
+    }
+}
+
+/// Where `out`, a change to the built-in look `look`, goes into a copy of
+/// the person's own, the card `c` shows the copy, as it does after a pick
+/// of a font: the built-in look stays as it was, and its card would show
+/// none of the change.
+fn follow_copy(c: &mut Card, shared: &Shared, look: &list::Look, out: &[Command]) {
+    if !out.is_empty()
+        && let Some(copy) = card::copy_of(shared, look)
+    {
+        c.name = copy;
     }
 }
 
@@ -643,7 +656,12 @@ fn typing(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
 ///
 /// References:
 /// - ADR-1304 D7: `min-cell` is `any`, or a width and a height in pixels.
-fn typing_cell(tab: &mut Looks, look: &list::Look, action: &Action) -> Vec<Command> {
+fn typing_cell(
+    tab: &mut Looks,
+    shared: &Shared,
+    look: &list::Look,
+    action: &Action,
+) -> Vec<Command> {
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
@@ -657,7 +675,9 @@ fn typing_cell(tab: &mut Looks, look: &list::Look, action: &Action) -> Vec<Comma
                 if value == look.min_cell {
                     return Vec::new();
                 }
-                card::pick(look, Line::MinCell, value)
+                let out = card::pick(shared, look, Line::MinCell, value);
+                follow_copy(c, shared, look, &out);
+                out
             }
             Err(why) => say(why),
         },

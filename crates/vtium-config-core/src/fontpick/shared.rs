@@ -29,6 +29,7 @@ pub fn with_picker<R>(shared: &Shared, f: impl FnOnce(&Picker<'_>) -> R) -> Opti
     let reads = shared.fonts.reads()?;
     let fonts = &shared.found.fonts;
     let files = names::named_files(fonts, &|_| Vec::new());
+    let console = crate::using::console_head(shared);
     Some(with_machine(
         reads,
         fonts,
@@ -39,6 +40,7 @@ pub fn with_picker<R>(shared: &Shared, f: impl FnOnce(&Picker<'_>) -> R) -> Opti
                 frits: reads.frits.as_deref(),
                 machine,
                 files: &files,
+                console: console.as_deref(),
             })
         },
     ))
