@@ -569,7 +569,7 @@ fn the_card_s_keys_open_the_next_and_the_previous_look() {
         assert!(act(&mut tab, &shared, "previous.layer.look").is_empty());
         let card = tab.card().unwrap();
         assert_eq!(card.name, looks[at - 1], "{machine}");
-        assert_eq!(card.row, 3, "{machine}");
+        assert_eq!(card.row, Line::NAME_AT + 3, "{machine}");
         assert_eq!(tab.node(), "looks.look", "{machine}");
         assert!(act(&mut tab, &shared, "next.layer.look").is_empty());
         assert_eq!(tab.card().unwrap().name, first, "{machine}");

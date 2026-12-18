@@ -53,6 +53,9 @@ use crate::{sizes, words};
 /// The card's lines, in order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Line {
+    /// The display groups that use the look. Enter makes the look the
+    /// console's look, in the draft.
+    UsedBy,
     Name,
     /// The look's font, by its family's name, which the font picker sets.
     Font,
@@ -69,7 +72,8 @@ pub enum Line {
 impl Line {
     /// Every line, in the card's order: those the card always shows,
     /// then [`Line::More`], then those it shows once More details is open.
-    pub const ALL: [Line; 9] = [
+    pub const ALL: [Line; 10] = [
+        Line::UsedBy,
         Line::Name,
         Line::Font,
         Line::Size,
@@ -93,7 +97,10 @@ impl Line {
     }
 
     /// The place of [`Line::More`] among [`Line::ALL`].
-    const MORE_AT: usize = 5;
+    const MORE_AT: usize = 6;
+
+    /// The place of [`Line::Name`] among [`Line::ALL`], where a card opens.
+    pub const NAME_AT: usize = 1;
 
     /// The look's key the line sets, for a line with choices.
     pub fn key(self) -> Option<&'static str> {
@@ -104,13 +111,14 @@ impl Line {
             Line::Vtlook => Some("vtlook"),
             Line::Pointer => Some("pointer-theme"),
             Line::MinCell => Some(vtium_settings::keys::MIN_CELL.name),
-            Line::Name | Line::Font | Line::More => None,
+            Line::UsedBy | Line::Name | Line::Font | Line::More => None,
         }
     }
 
     /// The line's label on the card.
     pub fn label(self) -> &'static str {
         match self {
+            Line::UsedBy => words::USED_BY,
             Line::Name => words::LINE_NAME,
             Line::Font => words::LINE_FONT,
             Line::Size => words::LINE_SIZE,
@@ -257,7 +265,7 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
             .filter(|v| v != vtium_settings::vtlook::DEFAULT || top_vtlook(shared).is_some()),
         Line::Pointer => look.pointer.clone(),
         Line::MinCell => look.min_cell.clone(),
-        Line::Name | Line::Font | Line::More => None,
+        Line::UsedBy | Line::Name | Line::Font | Line::More => None,
     }
 }
 
@@ -265,7 +273,7 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
 /// look's own value among them.
 pub fn choices(shared: &Shared, look: &Look, line: Line) -> LineChoices {
     let mut out = match line {
-        Line::Name | Line::Font | Line::More => Vec::new(),
+        Line::UsedBy | Line::Name | Line::Font | Line::More => Vec::new(),
         Line::FontSet => font_set_choices(shared, look),
         Line::Size => size_choices(shared, look),
         Line::Palette => palette_choices(shared),
@@ -588,6 +596,7 @@ fn family_of(shared: &Shared, spelling: &str) -> Option<String> {
 /// look leaves the key unset.
 pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
     match line {
+        Line::UsedBy => words::display_groups(&list::users(shared.document().text(), &look.name)),
         Line::Name => look.name.clone(),
         Line::Font => font_name(shared, look),
         Line::More => String::new(),
@@ -629,6 +638,47 @@ pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
                     .map_or_else(|| words::POINTER_OWN.to_owned(), pointer_value_name),
             ),
         },
+    }
+}
+
+/// The key the line Used by offers after its value, where the console
+/// draws another look than `look`: Enter makes `look` the console's look.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W1b: the card offers a plain action that makes the look the console's look in the draft, beside Use.
+pub fn used_by_key(shared: &Shared, look: &Look) -> Option<&'static str> {
+    (list::console_look(shared).as_deref() != Some(look.name.as_str()))
+        .then_some(words::MAKE_CONSOLE_S)
+}
+
+/// What the card's title row says of Use after the look's name: `[u]`
+/// tries the look now where vtium can draw the trial, and in a terminal
+/// that is no vtium console, that trying needs one.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W1b: Use stays "try it now" and is offered only where vtium can draw it; elsewhere the card says in one line that trying needs vtium's console.
+pub fn try_line(shared: &Shared) -> &'static str {
+    match shared.console.live {
+        live if vtium_config_core::using::words::off(live).is_none() => words::TRY_NOW,
+        vtium_config_core::ui::Live::NotVtium => words::TRY_NEEDS_CONSOLE,
+        _ => "",
+    }
+}
+
+/// Enter on the line Used by: the change that makes `look` the look of
+/// the console's display group, in the draft, which Save installs; or why
+/// not, on the message line: the console's display group already uses it,
+/// or no display group is known to be the console's.
+pub fn make_console_s(shared: &Shared, look: &Look) -> Vec<Command> {
+    let Some(head) = vtium_config_core::using::console_head(shared) else {
+        return crate::forms::say(words::NO_CONSOLE_GROUP);
+    };
+    match vtium_config_core::using::change(shared.document().text(), &look.name, &head) {
+        Some(change) => crate::forms::made(vtium_config_core::document::Made {
+            change,
+            said: words::made_console_s(&look.name, &head),
+        }),
+        None => crate::forms::say(words::console_s_already(&look.name)),
     }
 }
 

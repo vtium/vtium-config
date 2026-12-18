@@ -462,6 +462,7 @@ fn enter_card(tab: &mut Looks, shared: &Shared, look: &list::Look) -> Vec<Comman
             }
         }
         Some(Line::More) => c.more = !c.more,
+        Some(Line::UsedBy) => return card::make_console_s(shared, look),
         Some(Line::Name) if look.builtin.is_some() => {
             return say(words::cannot_rename_built_in(&look.name));
         }

@@ -138,12 +138,12 @@ pub struct Card {
 }
 
 impl Card {
-    /// The card of the look `name`, on its first line, with More details
+    /// The card of the look `name`, on its name, with More details
     /// closed and nothing open.
     pub fn new(name: String) -> Card {
         Card {
             name,
-            row: 0,
+            row: Line::NAME_AT,
             more: false,
             open: CardOpen::Nothing,
         }
@@ -439,6 +439,11 @@ impl Tab<Shared, Action, Command> for Looks {
             .is_some_and(|c| missing::counts(shared.fonts.used(), &c.name).not_active > 0);
         if !activates {
             rows.retain(|r| r.id != "shift-a.layer.look");
+        }
+        // a card offers Use only where vtium can draw the look's trial,
+        // and its line Used by says why elsewhere
+        if vtium_config_core::using::words::off(shared.console.live).is_some() {
+            rows.retain(|r| r.id != "u.layer.look");
         }
         match highlighted {
             Some(Item::FontSet(_)) => {}
