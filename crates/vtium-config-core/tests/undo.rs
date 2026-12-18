@@ -289,6 +289,30 @@ fn a_configuration_opened_again_after_another_s_save_undoes_against_the_saved_sy
     assert_eq!(content.base, Base::of(Some(INSTALLED)));
 }
 
+/// Two sources of the same name cannot both reach the system folder.
+/// A rejected change leaves the earlier choice intact.
+#[test]
+fn two_personal_fonts_cannot_claim_the_same_system_file() {
+    let mut docs = open();
+    let install = |source: &str| Edit::Install {
+        source: PathBuf::from(source),
+        target: Some(PathBuf::from("/usr/local/share/fonts/Mine.ttf")),
+    };
+    let a = install("/home/user/.fonts/Mine.ttf");
+    let b = install("/home/user/.local/share/fonts/Mine.ttf");
+    let both = Change::new("Both", Edit::All(vec![a.clone(), b.clone()]));
+    assert!(docs.change(both).unwrap_err().contains("Mine.ttf"));
+    assert_eq!(docs.document().count(), 0);
+    docs.change(Change::new("Mine", a)).expect("first copy");
+    let before = docs.document().content().clone();
+    assert!(
+        docs.change(Change::new("Other", b))
+            .unwrap_err()
+            .contains("Mine.ttf")
+    );
+    assert_eq!(docs.document().content(), &before);
+}
+
 /// The install of a font of the person's own and the activation of its
 /// copy are one step, which Undo takes back whole before a save. After
 /// the save the font stays installed, so undoing past the save takes back

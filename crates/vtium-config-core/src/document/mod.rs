@@ -703,6 +703,14 @@ impl Content {
             }
             Edit::Picked(paths) => self.picked.extend(paths.iter().cloned()),
             Edit::Install { source, target } => {
+                if let Some(path) = target
+                    && self
+                        .active
+                        .installs()
+                        .any(|(s, t)| t == path && s != source)
+                {
+                    return Err(words::copy_conflict(path));
+                }
                 self.picked.remove(source);
                 self.active.set_install(source.clone(), target.clone());
             }

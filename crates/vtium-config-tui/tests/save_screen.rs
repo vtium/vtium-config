@@ -330,7 +330,20 @@ fn the_last_screen_counts_the_fonts_of_your_own_the_save_installed() {
                 ],
             })));
             assert!(press(&mut app, Key::char(key)).is_empty(), "{key}");
-            review_and_save(&mut app);
+            assert_eq!(
+                press(&mut app, Key::ctrl('s')),
+                vec![Effect::Desk(Op::Prepare)]
+            );
+            app.event(Event::Save(Came::Read(Ok(installed(&app)))));
+            let review = text(&app);
+            for file in ["Mine-Regular.ttf", "Mine-Bold.ttf"] {
+                assert!(
+                    review.contains(&format!("/usr/local/share/fonts/{file}")),
+                    "{review}"
+                );
+            }
+            press(&mut app, Key::ctrl('s'));
+
             app.event(asks(&app));
             press(&mut app, Key::char('y'));
             app.event(restarted(&app, vec![3, 4, 5, 6, 12]));

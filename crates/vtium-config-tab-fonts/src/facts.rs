@@ -85,7 +85,7 @@ pub fn lines(
         && let Sel::Node(id) = sel
         && let Some(row) = known.text_row(id)
     {
-        return text_family(known, shared, row, space);
+        return text_family(known, shared, row, space, width);
     }
     match sel {
         Sel::Filter => {
@@ -120,6 +120,7 @@ fn text_family(
     shared: &Shared,
     row: &crate::text::TextRow,
     space: &Space,
+    width: usize,
 ) -> Vec<FactLine> {
     let mut out: Vec<FactLine> = vec![vec![(row.family.name.clone(), Role::Heading)], Vec::new()];
     if let Some(n) = known.node(row.entry)
@@ -149,12 +150,15 @@ fn text_family(
     }
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
+        _ if row.pending_copy(shared) => words::AFTER_ACTIVATION.to_owned(),
+        Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
         Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
-        Space::Install { paths, .. } => words::install_hint(paths.len()),
         Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
     out.push(Vec::new());
-    out.push(vec![(hint, Role::Dim)]);
+    for part in canvas::wrap(&hint, width.max(8), usize::MAX) {
+        out.push(vec![(part, Role::Dim)]);
+    }
     out.push(vec![(words::CARD_HINT.to_owned(), Role::Dim)]);
     out
 }
@@ -237,7 +241,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     };
     // a family in the home folder is no trust problem: it needs an
     // install for everyone, which Space's hint below offers
-    if matches!(space, Space::Install { .. }) && untrusted == 0 {
+    if matches!(space, Space::Changes(files) if !files.home.is_empty()) && untrusted == 0 {
         out.push(more(
             vtium_config_core::fontuse::words::HOME_DRAWS,
             Role::Row,
@@ -262,8 +266,8 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     }
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
+        Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
         Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
-        Space::Install { paths, .. } => words::install_hint(paths.len()),
         Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
     out.push(Vec::new());
@@ -435,7 +439,7 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                 return out;
             }
             let hint = match state {
-                Some(State::FailsTrust { own: true, .. }) => Some(words::install_hint(1)),
+                Some(State::FailsTrust { own: true, .. }) => Some(words::INSTALL_HINT.to_owned()),
                 Some(State::NotActive) if !users.is_empty() => {
                     Some(words::ACTIVATE_HINT.to_owned())
                 }

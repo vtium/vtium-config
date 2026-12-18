@@ -11,7 +11,7 @@
 //!
 //! References:
 //! - ADR-1206 D2, its note of 2026-11-28: `shared` holds the font states, one step of update recomputes them, and no tab keeps a copy.
-//! - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own offers to activate it, as one change.
+//! - ADR-1205 D5: Space activates the family and queues its missing system copies in one change.
 
 use std::path::{Path, PathBuf};
 
@@ -415,8 +415,7 @@ fn look_all_active(row: &str, fonts: &str) -> bool {
 
 /// The family of the person's own fonts, two of whose styles have a copy
 /// with the same bytes in the system fonts folder already, as an earlier
-/// install left them, installed and activated as one change from the
-/// install's question: every style shows active in the Fonts tab's tree,
+/// install left them. One Space activates every style in the Fonts tree,
 /// under Active fonts and on the card of the look whose font set names
 /// the family. The install copies only the two styles with no copy, and
 /// activates all four copies.
@@ -424,24 +423,24 @@ fn look_all_active(row: &str, fonts: &str) -> bool {
 fn a_family_installed_where_some_copies_exist_shows_every_style_active() {
     let dirs = Disk::new("copies");
     let mut bench = Bench::new(machine(&dirs, Family::Own, true));
-    let fonts = STYLES
-        .iter()
-        .map(|(_, name)| Ready {
-            source: dirs.own(name),
-            target: dirs.system(name),
-            placement: if COPIED.contains(name) {
-                Placement::Identical
-            } else {
-                Placement::New
-            },
-        })
-        .collect();
-    bench.event(Event::FontReady(Ok(Readied {
-        name: FAMILY.to_owned(),
-        fonts,
-    })));
-    assert_eq!(bench.app.node(), "any.question.system-font");
-    bench.keys("y");
+    bench.keys("1 Home ?");
+    bench.typing("Test Cove");
+    bench.keys("Enter");
+    let original = bench.shared().document().content().active.clone();
+    bench.keys("Space");
+    assert_eq!(bench.app.node(), "fonts");
+    let active = &bench.shared().document().content().active;
+    assert_eq!(active.installs().count(), 2, "{}", bench.screen());
+    for (_, name) in STYLES {
+        assert_eq!(
+            active.install_of(&dirs.own(name)).is_none(),
+            COPIED.contains(&name)
+        );
+    }
+    // The draft already uses this font. Deactivation asks first.
+    bench.keys("Space y");
+    assert_eq!(bench.shared().document().content().active, original);
+    bench.keys("Ctrl-Z");
     for (_, name) in STYLES {
         assert_eq!(
             bench.shared().font_state(&dirs.own(name)),

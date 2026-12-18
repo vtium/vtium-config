@@ -437,18 +437,11 @@ pub const ACTIVATE_HINT: &str = "[Space] or [A] Activate";
 /// The hint under the facts of any other font that is not active.
 pub const SPACE_HINT: &str = "[Space] Activate";
 
-/// The hint under the facts of a font of your own, or of a family whose
-/// `n` fonts are your own, which Space installs and activates.
-pub fn install_hint(n: usize) -> String {
-    match n {
-        1 => "[Space] Install and activate".to_owned(),
-        n => format!("[Space] Install and activate {n} fonts"),
-    }
-}
+/// Activating a personal font queues the system copy for Save.
+pub const INSTALL_HINT: &str = "[Space] Activate. Save copies the font for everyone.";
 
-/// Space's button in the action bar while the list highlights a font or a
-/// family of your own, which Space installs.
-pub const INSTALL: &str = "Install";
+/// A family already active in the draft still needs its system copy.
+pub const AFTER_ACTIVATION: &str = "Available in Looks. Save copies the font for everyone.";
 
 /// The hint under the facts of a font that is not installed: what is
 /// missing, then what to do, with the package that installs the font

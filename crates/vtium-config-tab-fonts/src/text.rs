@@ -39,6 +39,20 @@ pub struct TextRow {
     pub items: Vec<usize>,
 }
 
+impl TextRow {
+    /// The family is available to a look in this draft, but Save still
+    /// has to copy a style for the console to use it.
+    pub(super) fn pending_copy(&self, shared: &Shared) -> bool {
+        let changes = &shared.document().content().active;
+        self.state == FontState::Ready
+            && self
+                .family
+                .files
+                .iter()
+                .any(|p| changes.install_of(p).is_some())
+    }
+}
+
 /// The fonts for text that `known` holds for `shared`: each family a face
 /// of which holds every printable ASCII character, the monospaced ones
 /// first, then by name. A family the tree does not place stays out.

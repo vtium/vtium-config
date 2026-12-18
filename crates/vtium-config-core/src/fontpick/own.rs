@@ -2,15 +2,11 @@
 //! vtium does not draw until it is installed for everyone, in the system
 //! fonts folder. vtium draws only fonts that root installed.
 //!
-//! The install starts in two ways. A pick of such a font for a look asks
-//! one question, "Install CaskaydiaCove Nerd Font for everyone when you
-//! save?", and its yes makes the pick, the install and the activation of
-//! the font's files one change ([`pick_for_everyone`]). The install
-//! alone, from the Fonts tab's Space, a font's detail, or Actions ›
-//! Install as a system font…, hands the desk the files, which checks them
-//! and readies the question of a system font ([`install`]). That question
-//! offers to activate the fonts too. Either way, Save copies the files
-//! with sudo, and Undo takes the change back before then.
+//! Space in Fonts queues a system copy with the activation. A pick from
+//! the card queues it with the look. Both use the same destination and
+//! check which files they would replace. An explicit install from a font's
+//! detail or the Actions menu also offers to leave the font inactive.
+//! Save copies the files with sudo, and Undo takes the change back.
 //!
 //! References:
 //! - ADR-1205 D4: vtium takes a font only from a root-owned folder, so a font in the home folder is not drawn.
@@ -110,13 +106,28 @@ pub fn in_home(picker: &Picker<'_>, family: &Family) -> Vec<PathBuf> {
 /// bytes is no file to replace, since the font then stands as that system
 /// copy and is not in the home folder.
 pub fn question(picker: &Picker<'_>, family: &Family, folder: &Path) -> String {
-    let replaces: Vec<String> = in_home(picker, family)
-        .iter()
+    let replaces = replacements(&in_home(picker, family), folder);
+    words::install_for_everyone(&family.name, &replaces)
+}
+
+/// The names of existing files that Save would replace. The font states
+/// already treat identical copies as system fonts.
+pub fn replacements(home: &[PathBuf], folder: &Path) -> Vec<String> {
+    home.iter()
         .filter_map(|source| source.file_name())
         .filter(|name| std::fs::symlink_metadata(folder.join(name)).is_ok())
         .map(|name| name.to_string_lossy().into_owned())
-        .collect();
-    words::install_for_everyone(&family.name, &replaces)
+        .collect()
+}
+
+/// Where Save can install a personal font under its own file name.
+pub fn destination(source: &Path, folder: &Path) -> Result<PathBuf, String> {
+    let name = source
+        .file_name()
+        .and_then(|n| n.to_str())
+        .filter(|n| crate::apply::valid_font_name(n))
+        .ok_or_else(|| words::not_installable(&source.display().to_string()))?;
+    Ok(folder.join(name))
 }
 
 /// The one change that gives the look `look` the font `family`, at
@@ -140,14 +151,9 @@ pub fn pick_for_everyone(
     }
     let mut edits: Vec<Edit> = Vec::new();
     for source in &home {
-        let name = source
-            .file_name()
-            .and_then(|n| n.to_str())
-            .filter(|n| crate::apply::valid_font_name(n))
-            .ok_or_else(|| words::not_installable(&source.display().to_string()))?;
         edits.push(Edit::Install {
             source: source.clone(),
-            target: Some(folder.join(name)),
+            target: Some(destination(source, folder)?),
         });
     }
     edits.push(Edit::Picked(home));
