@@ -144,24 +144,20 @@ pub(super) fn edited(frit: &NewFrit, old: &Original, name: &str) -> String {
             }
         }
         let Some(place) = field.place() else { continue };
-        let before = parts
+        let before: Vec<_> = parts
             .blocks
             .iter()
             .zip(&old.places)
             .filter(|(_, p)| **p == place)
-            .flat_map(|(block, _)| match block {
+            .map(|(block, _)| match block {
                 Block::Source { lines, .. } => lines.clone(),
                 Block::Layer(layer) => vec![format!("layer={layer}")],
-            });
-        let now = frit
-            .picks(field)
-            .iter()
-            .flat_map(|p| p.lines.iter().cloned());
-        if before.ne(now.clone()) {
-            blocks.push((place, now.collect()));
-        }
+            })
+            .collect();
+        let now: Vec<_> = frit.picks(field).iter().map(|p| p.lines.clone()).collect();
+        blocks.extend(roles::block_edits(place, &before, &now));
     }
-    roles::edited_blocks(&old.text, &parts, &old.places, &blocks, &choices)
+    roles::edited_blocks(&old.text, &parts, &old.places, blocks, &choices)
 }
 
 /// The font sent by the Fonts tab, as its role's list offers it.

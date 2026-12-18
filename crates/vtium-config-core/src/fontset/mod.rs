@@ -6,7 +6,7 @@
 //! write it back. [`change`] copies, renames and edits a font set, for
 //! the Looks tab and the commands alike.
 //!
-//! The text font comes first, followed by its styles. Each further source takes the role its face suggests unless a comment names a different role. The form and the command line use the same source blocks to keep the lines of each unedited source together.
+//! The text font comes first, followed by its styles. Each further source takes the role its comment names, or the role its face suggests when the comment is absent. The form and the command line use the same source blocks to keep the lines of each unedited source together.
 //!
 //! References:
 //! - ADR-1205 D6: the roles and their order, and, in its note of 2026-11-29, a proportional face in the text role.
@@ -214,11 +214,9 @@ const TAGS: [(SetRole, &str); 4] = [
     (SetRole::Fallback, "role=fallback"),
 ];
 
-/// A source line for the form and the command line. Write the role only when the face suggests a different one. The first regular source always gives the text font.
-pub fn tagged_source(spelling: &str, role: SetRole, face: Option<&Face>) -> String {
-    if role != role_of(face)
-        && let Some((_, tag)) = TAGS.iter().find(|(r, _)| *r == role)
-    {
+/// The first regular source gives the text font. Each further source names its role so that a new description of its face cannot change the choice.
+pub fn tagged_source(spelling: &str, role: SetRole) -> String {
+    if let Some((_, tag)) = TAGS.iter().find(|(r, _)| *r == role) {
         return format!("source={spelling} # {tag}");
     }
     format!("source={spelling}")
@@ -281,7 +279,7 @@ pub enum Block {
     Source {
         /// What the `source=` line names, as in `font:Nimbus Roman`.
         spelling: String,
-        /// The role the person chooses when it differs from what the face suggests.
+        /// The role the source line names, if any.
         role: Option<SetRole>,
         /// Whether a `style=` line gives the source a style other than
         /// regular, so it is a bold or italic face of the text font.

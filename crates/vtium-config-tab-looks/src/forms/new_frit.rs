@@ -206,7 +206,7 @@ pub struct Pick {
 impl Pick {
     fn source(field: Field, shown: String, spelling: &str, face: Option<&Face>) -> Pick {
         let lines = match field.place() {
-            Some(Place::Role(role)) => vec![fontset::tagged_source(spelling, role, face)],
+            Some(Place::Role(role)) => vec![fontset::tagged_source(spelling, role)],
             Some(Place::Styled(style)) => vec![
                 format!("source={spelling}"),
                 format!("style={}", style.name()),
