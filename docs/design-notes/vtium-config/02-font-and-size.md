@@ -229,12 +229,12 @@ Alt+L opens Looks. My-Look, the look this console uses, heads the list. Enter op
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More    [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
 
-Down moves from Name to Font set, and Enter opens its list box. Its first line leaves the font set to vtium.conf's own `font-name`, and padnoir's vtium.conf names none. The font sets that vtium can read follow, then `vtium-builtin`, the font built into vtium, and ● marks the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
+Down moves from Name to Font set. Enter lists the choices. The first choice follows the top-level `font-name` in vtium.conf. Padnoir sets none, so `built in` uses the default chain, Cullet Mono followed by Terminus. The named font sets follow. The last choice, `vtium-builtin`, uses the embedded font alone. The ● marks the set My-Look uses now. Esc keeps `cullet-mono`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -243,14 +243,14 @@ Down moves from Name to Font set, and Enter opens its list box. Its first line l
    Used by        console
    Name           My-Look
    Font set       cullet-mono
-                 ┌────────────────────────────┐
-                 │ ○ same as every look: none │
-                 │ ● cullet-mono              │
-                 │ ○ minspec-16               │
-                 │ ○ proof                    │
-                 │ ○ tiny5                    │
-                 │ ○ vtium-builtin, built in  │
-                 └────────────────────────────┘
+                 ┌───────────────────────────┐
+                 │ ○ built in                │
+                 │ ● cullet-mono             │
+                 │ ○ minspec-16              │
+                 │ ○ proof                   │
+                 │ ○ tiny5                   │
+                 │ ○ vtium-builtin, built in │
+                 └───────────────────────────┘
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
  │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │
@@ -340,7 +340,7 @@ Enter keeps 11 pt and closes the list box. The top row marks padnoir with ● an
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More    [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Size  11 pt  ◂ ▸`.*

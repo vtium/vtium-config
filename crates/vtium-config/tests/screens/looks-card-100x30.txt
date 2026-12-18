@@ -27,4 +27,4 @@
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More        [q] Quit

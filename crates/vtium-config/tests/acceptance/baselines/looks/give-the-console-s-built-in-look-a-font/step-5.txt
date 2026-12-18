@@ -22,4 +22,4 @@
  The look default-2 uses Cascadia-Code-NF. The look default is built into vtium,
  so the change went into a copy, default-2, and display group console uses it.  
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 
+ [Enter] Pick  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More       [q] Quit 
