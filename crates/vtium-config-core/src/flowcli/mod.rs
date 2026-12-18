@@ -12,6 +12,7 @@
 //! route and before it starts and restarts vtium after the install
 //! ([`crate::vts`]). The exit codes are [`Fail`]'s.
 
+mod font;
 pub(crate) mod live;
 mod restore;
 mod undo;
@@ -121,6 +122,9 @@ const EDIT_FRIT_ROLES: [(&str, crate::fontset::roles::Place); 8] = {
 
 /// The options every command that changes the configuration takes.
 const CHANGE: [&str; 2] = ["--dry-run", "--install"];
+
+/// The option of `look set` that gives a look a font by its name.
+const FONT_OPTION: &str = "--font";
 
 /// The word that names a display group in the commands: the command
 /// `display-group`, and the kind that `library add`, `take` and `rm`
@@ -1061,7 +1065,11 @@ impl Command<'_, '_> {
     /// key it names through [`crate::look::unset`], the change of the
     /// first choice of the key's line on the look's card. `look set`
     /// refuses a key that it is asked both to set and to unset, exit 2.
-    /// `look use` is the Looks tab's `u` ([`crate::using::command`]).
+    /// `look set --font` gives the look a font by its name through the
+    /// font picker's pick ([`font`]), and takes only `--size` with it. A
+    /// change to a built-in look goes into a copy of the person's own
+    /// ([`Command::built_in_copy`]). `look use` is the Looks tab's `u`
+    /// ([`crate::using::command`]).
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -1085,12 +1093,22 @@ impl Command<'_, '_> {
                 let valued: Vec<&str> = ops::LOOK_KEYS
                     .iter()
                     .map(|(_, o)| *o)
-                    .chain([VTLOOK_OPTION, "--name", UNSET_OPTION])
+                    .chain([VTLOOK_OPTION, "--name", UNSET_OPTION, FONT_OPTION])
                     .collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_SET_TAKES.to_owned()));
                 };
+                if let Some(font) = args.value(FONT_OPTION) {
+                    if let Some(other) = args
+                        .options
+                        .keys()
+                        .find(|o| !font::WITH_FONT.contains(&o.as_str()))
+                    {
+                        return Err(Fail::Usage(words::not_with_font(other)));
+                    }
+                    return self.look_font(&args, name, font);
+                }
                 let keys = look_keys(&args);
                 let unset = args
                     .values(UNSET_OPTION)
@@ -1107,14 +1125,26 @@ impl Command<'_, '_> {
                 if keys.is_empty() && unset.is_empty() && rename.is_none() {
                     return Err(Fail::Usage(words::LOOK_SET_NEEDS.to_owned()));
                 }
-                self.change(&args, |t| {
-                    let set = ops::section_keys(t, Of::Look(name), &keys)?;
-                    let set = crate::look::unset(&set, name, &unset).map_err(Fail::Check)?;
+                let copy = self.built_in_copy(name)?;
+                let target = copy.as_ref().map_or(name.as_str(), |(c, _)| c.as_str());
+                let changed = self.change(&args, |t| {
+                    let start = match &copy {
+                        Some((_, edits)) => crate::document::conf::apply_all(t, edits)?,
+                        None => t.to_owned(),
+                    };
+                    let set = ops::section_keys(&start, Of::Look(target), &keys)?;
+                    let set = crate::look::unset(&set, target, &unset).map_err(Fail::Check)?;
                     match &rename {
-                        Some(new) => ops::rename(&set, Of::Look(name), new),
+                        Some(new) => ops::rename(&set, Of::Look(target), new),
                         None => Ok(set),
                     }
-                })
+                });
+                if changed.is_ok()
+                    && let Some((copy, _)) = &copy
+                {
+                    self.say(&crate::fontpick::words::built_in_copied(name, copy));
+                }
+                changed
             }
             "copy" => {
                 let args = Args::parse(rest, &CHANGE, &[])?;
@@ -1500,6 +1530,30 @@ impl Command<'_, '_> {
         }
         let new = documents.document().text().to_owned();
         self.after_write(&name, &new, args.has("--install"))
+    }
+
+    /// The copy of the built-in look `name` that a change to it goes into,
+    /// with the edits that make it, from the current draft, as the TUI's
+    /// card and a font pick find it ([`crate::look::copy_for`]): the copy a
+    /// change made in this draft, or the first of `name-2`, `name-3` and on
+    /// that no look has. `None` for a look the person wrote.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 10: the first change to a built-in look copies it under a name of the person's own.
+    fn built_in_copy(
+        &self,
+        name: &str,
+    ) -> Result<Option<(String, Vec<crate::document::ConfEdit>)>, Fail> {
+        if crate::look::builtin(name).is_none() {
+            return Ok(None);
+        }
+        let document = crate::document::OnDisk::open(self.session)?;
+        crate::look::copy_for(
+            document.text(),
+            document.content().base.text.as_deref(),
+            name,
+        )
+        .map_err(Fail::Check)
     }
 
     /// Refuses the `--frit` of `args` for the look `look` where it names no

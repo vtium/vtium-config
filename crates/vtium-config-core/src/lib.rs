@@ -35,7 +35,9 @@
 //! configuration uses, and the document's versions; [`fontset`] is what
 //! the Looks and Fonts tabs share about a font set's roles, with the copy,
 //! rename and edit of a font set, [`look`] the looks and a look's copy,
-//! [`using`] Use of a look, which the TUI's `u` and `look use` share, and
+//! [`using`] Use of a look, which the TUI's `u` and `look use` share,
+//! [`fontpick`] a look's font picked by its name, with the state of a
+//! font, which the font picker and `look set --font` share, and
 //! [`names`] a name being typed and the check of a look's name.
 //!
 //! vtium-config re-exports each module that its own code used before the
@@ -60,6 +62,7 @@ pub mod flow;
 pub mod flowcli;
 pub mod flowmodel;
 pub mod fontlist;
+pub mod fontpick;
 pub mod fontset;
 pub mod fontuse;
 pub mod found;

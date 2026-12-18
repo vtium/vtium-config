@@ -282,20 +282,25 @@ fn copy_of_a_look_keeps_its_own_keys() {
     );
 }
 
+// A key set on a built-in look goes into a copy of the person's own, as
+// `look set` does (fonts-and-looks.md, decision 10), and the built-in look
+// stays listed once, as it was.
 #[test]
-fn a_key_set_on_a_built_in_look_writes_the_section_that_adjusts_it() {
+fn a_key_set_on_a_built_in_look_goes_into_a_copy() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let mut tab = card_of(&shared, "builtin", Line::Size);
     let made = act(&mut tab, &shared, "right.layer.look");
     let change = one_change(&made);
     assert!(
         matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-        [ConfEdit::LookAdd { name, keys, vtlook: None },
-         ConfEdit::LookKey { name: n2, key: "font-size", value: Some(_) }]
-            if name == "builtin" && n2 == "builtin" && keys.is_empty())),
+        [ConfEdit::BuiltInLookKey { name, key: "font-size", value: Some(_) }]
+            if name == "builtin")),
         "{change:?}"
     );
     apply(&mut shared, &made);
+    let text = shared.document().text().to_owned();
+    assert!(text.contains("[look builtin-2]"), "{text}");
+    assert!(!text.contains("[look builtin]"), "{text}");
     let items = list::items(&shared);
     assert_eq!(
         items

@@ -96,6 +96,9 @@ fn content(out: &mut String, c: &Content, draft: &str) {
     if !c.active.is_empty() {
         record(out, "active", &c.active.text(draft));
     }
+    for path in &c.picked {
+        record(out, "picked", &path.to_string_lossy());
+    }
     if let Some(hash) = &c.base.hash {
         record(out, "base", hash);
     }
@@ -184,6 +187,9 @@ fn fill(c: &mut Content, key: &str, payload: &str) -> Option<()> {
         }
         "scheme-problem" => c.schemes.problems.push(payload.to_owned()),
         "active" => c.active = Changes::parse(payload, Path::new("")).ok()?,
+        "picked" => {
+            c.picked.insert(payload.into());
+        }
         "base" => {
             c.base = Base {
                 hash: Some(payload.to_owned()),
@@ -222,6 +228,8 @@ mod tests {
             PathBuf::from("/usr/share/fonts/Terminus.otb"),
             Some(Change::Activate),
         );
+        c.picked
+            .insert(PathBuf::from("/usr/share/fonts/Terminus.otb"));
         c
     }
 

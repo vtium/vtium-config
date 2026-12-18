@@ -767,17 +767,20 @@ In the TUI: [n] New, on the Looks tab
 .PP
 See also: look set, display-group set, fonts
 .SS "look set"
-\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-unset\fR \fIKEY\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-font\fR \fIFONT\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-unset\fR \fIKEY\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a look's settings.
 .PP
-Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load.
+Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load. \-\-font names an installed font as you know it, with case, blanks, \- and _ ignored. vtium-config then uses a font set that holds the font, or makes one named for the font. The same change activates the font's files. When no installed font has the name, look set lists the closest names and changes nothing. With \-\-font, look set takes only \-\-size. A change to a built-in look, such as default, goes into a copy of your own, such as default-2.
 .TP
 \fINAME\fR
 the look's name in the draft
 .TP
 \fB\-\-name\fR \fINEW\fR
 rename the look to NEW, with every display group that uses it
+.TP
+\fB\-\-font\fR \fIFONT\fR
+give the look the installed font FONT, by its name, such as "Cascadia Code NF". vtium-config finds or makes a font set for FONT, and activates its files
 .TP
 \fB\-\-frit\fR \fIF\fR
 set font-name: the font set, kbd console font or font file the look draws with
@@ -852,7 +855,7 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config look set big \-\-palette nord \-\-vtlook amber
+vtium\-config look set big \-\-font "Cascadia Code NF" \-\-size 14
 .fi
 .RE
 .PP
