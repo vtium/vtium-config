@@ -71,9 +71,10 @@ pub struct Readied {
 /// What the loop reads and does on the machine for the Actions menu and
 /// for Save.
 pub trait Machine {
-    /// Whether sudo can validate this session without prompting.
-    fn sudo_available(&self) -> bool {
-        false
+    /// Report whether sudo validates this session without prompting.
+    /// The loop can keep reading input until the reply arrives.
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        reply(false);
     }
     /// Invalidates this session's sudo timestamp.
     fn forget_sudo(&mut self) -> bool {
@@ -315,12 +316,12 @@ impl System {
 
     /// Only sudo holds the credential. Its validation and reset commands
     /// use the terminal and policy of the privileged step.
-    fn sudo(&self, options: &[&str]) -> bool {
+    fn sudo(paths: &Paths, options: &[&str]) -> bool {
         use std::process::{Command, Stdio};
-        if rustix::process::geteuid().is_root() || !self.paths.targets().is_system() {
+        if rustix::process::geteuid().is_root() || !paths.targets().is_system() {
             return false;
         }
-        vtium_config_core::host::program(&self.paths.sudo)
+        vtium_config_core::host::program(&paths.sudo)
             .and_then(|program| {
                 Command::new(program)
                     .args(options)
@@ -334,13 +335,15 @@ impl System {
 }
 
 impl Machine for System {
-    fn sudo_available(&self) -> bool {
-        // -N leaves the timestamp alone and -n forbids a prompt.
-        self.sudo(&["-n", "-N", "-v"])
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        // -N leaves the timestamp alone and -n forbids a prompt. The
+        // policy lookup itself can still take time.
+        let paths = self.paths.clone();
+        std::thread::spawn(move || reply(Self::sudo(&paths, &["-n", "-N", "-v"])));
     }
 
     fn forget_sudo(&mut self) -> bool {
-        self.sudo(&["-k"])
+        Self::sudo(&self.paths, &["-k"])
     }
 
     fn devices(&mut self) -> Option<Present> {
@@ -401,11 +404,7 @@ impl Machine for System {
         };
         let asks = crate::save::privileged::line_mode();
         let mut run = |argv: &[std::ffi::OsString]| {
-            crate::save::privileged::run_watched(
-                &crate::port::signals::released(argv),
-                asks,
-                &mut *watch,
-            )
+            crate::save::privileged::run_watched(argv, asks, &mut *watch)
         };
         let sudo = if asks {
             crate::save::privileged::Sudo::Asks

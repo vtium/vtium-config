@@ -118,8 +118,7 @@ pub fn save(
     let store = Store::system().map_err(|f| f.text().to_owned())?;
     let session = Session { store, paths };
     let asks = line_mode();
-    let mut run =
-        |argv: &[OsString]| run_watched(&crate::port::signals::released(argv), asks, watch);
+    let mut run = |argv: &[OsString]| run_watched(argv, asks, watch);
     let sudo = if asks { Sudo::Asks } else { Sudo::Quiet };
     step_logged(&session, name, plan, sudo, &mut run, before)
 }
@@ -172,7 +171,8 @@ pub(crate) fn run_watched(
 ) -> std::io::Result<(bool, String)> {
     use std::io::BufRead;
     use std::sync::mpsc::RecvTimeoutError;
-    let argv = vtium_config_core::host::argv(argv)?;
+    let quiet = !asks && argv.get(1).is_some_and(|arg| arg == QUIET);
+    let argv = vtium_config_core::host::argv(&crate::port::signals::released(argv))?;
     let Some((program, args)) = argv.split_first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
@@ -181,6 +181,11 @@ pub(crate) fn run_watched(
     };
     let (read, write) = std::io::pipe()?;
     let mut command = std::process::Command::new(program);
+    if quiet {
+        // wants_password reads sudo's diagnostic. The interactive
+        // password prompt still uses the person's locale.
+        command.env("LC_ALL", "C");
+    }
     command
         .args(args)
         .stdin(if asks {
