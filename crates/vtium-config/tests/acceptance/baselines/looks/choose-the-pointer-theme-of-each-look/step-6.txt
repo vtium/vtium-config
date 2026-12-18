@@ -14,7 +14,7 @@
  Save gives the consoles a new size at once.                                                        
    Fonts          ● all active                                                                      
  Fonts by role                                                                                      
-   Text  vtium's built-in font vtium-builtin  ● always active                                       
+   Regular  vtium's built-in font vtium-builtin  ● always active                                    
                                                                                                     
                                                                                                     
                                                                                                     

@@ -1,15 +1,17 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  New font set
-
-   Text font          Choose a font
+ Text font
+   Regular            Choose a font
    Bold               Synthetic (from regular)
    Italic             Synthetic (from regular)
    Bold italic        Synthetic (from regular)
+ Additional fonts     Each font adds characters the ones above lack.
    Scripts            Other fonts in this set
    Symbols and icons  Other fonts in this set
    Emoji              Other fonts in this set
    Fallback           None
+ Drawing
    Box drawing        Inherit the default
    Block elements     Inherit the default
    Braille            Inherit the default
@@ -17,8 +19,6 @@
    Octants            Inherit the default
    Legacy computing   Inherit the default
    Name               new-font-set
-   Add this font set
-
  Type a name in its place, or press [Enter] to keep it: up to 64 letters,
  digits, '.', '_', '+' or '-'.
 ────────────────────────────────────────────────────────────────────────────────

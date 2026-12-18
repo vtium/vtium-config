@@ -121,7 +121,7 @@
    The console reads this font set without errors.                                                  
                                                                                                     
    Fonts by role                                                                                    
-     Text          unifont                                                                          
+     Regular       unifont                                                                          
      vtium-config does not check these fonts. No look uses this font set.                           
                                                                                                     
                                                                                                     
@@ -183,7 +183,7 @@
    The console reads this font set without errors.                              
                                                                                 
    Fonts by role                                                                
-     Text          unifont                                                      
+     Regular       unifont                                                      
      vtium-config does not check these fonts. No look uses this font set.       
                                                                                 
                                                                                 

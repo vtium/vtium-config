@@ -121,7 +121,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
    card3           1 font missing │ The console reads this font set without errors.                 
      13 pt proof                  │                                                                 
    card4           1 font missing │ Fonts by role                                                   
-     14 pt proof                  │   Text          unifont                                         
+     14 pt proof                  │   Regular       unifont                                         
    card5           1 font missing │   vtium-config does not check these fonts. No look uses this    
      10 pt proof                  │   font set.                                                     
    card6           1 font missing │                                                                 
@@ -184,7 +184,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card6         1 font missing │ errors.                                       
      11 pt proof                │                                               
    card7         1 font missing │ Fonts by role                                 
-     12 pt proof                │   Text          unifont                       
+     12 pt proof                │   Regular       unifont                       
    card8         1 font missing │   vtium-config does not check these fonts. No 
      13 pt proof                │   look uses this font set.                    
    card9         1 font missing │ ┌ drawn in the console's current font ──────┐ 
