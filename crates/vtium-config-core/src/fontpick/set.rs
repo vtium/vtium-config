@@ -21,18 +21,6 @@ use super::words;
 /// arrow, which every Nerd Fonts build holds.
 pub const NERD_CHECK: &str = "U+E0B0";
 
-/// The layers a set made from one font takes, in a set's order: the
-/// symbols, unless the font holds Nerd Fonts' icons itself, then the
-/// emoji and the fallback.
-pub fn layers_for(family: &Family) -> Vec<&'static str> {
-    let mut out = Vec::new();
-    if !family.nerd {
-        out.push("nerd-symbols");
-    }
-    out.extend(["noto-emoji", "unifont"]);
-    out
-}
-
 /// The `source=` spelling of each source of the font set or layer
 /// `text`, in its order.
 pub fn sources(text: &str) -> Vec<String> {
@@ -193,13 +181,13 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    fn cascadia(nerd: bool) -> Family {
+    fn cascadia() -> Family {
         Family {
             name: "Cascadia Code NF".to_owned(),
             font: "Cascadia Code NF".to_owned(),
             files: vec![PathBuf::from("/f/CascadiaCodeNF.ttf")],
             keys: vec![family_key("Cascadia Code NF")],
-            nerd,
+            nerd: false,
             kbd: false,
             variants: Vec::new(),
         }
@@ -212,27 +200,9 @@ mod tests {
         assert_eq!(slug("…"), "font");
     }
 
-    // A Nerd Fonts build takes no symbols layer and gets a check= line;
-    // another font takes the symbols layer and no check= line.
-    #[test]
-    fn a_nerd_fonts_build_takes_a_check_line_and_no_symbols_layer() {
-        let nerd = cascadia(true);
-        let text = made_text("c", &nerd, "font:Cascadia Code NF", &layers_for(&nerd));
-        assert!(text.contains("check=U+E0B0\n"), "{text}");
-        assert!(!text.contains("nerd-symbols"), "{text}");
-        assert!(made_by_pick("c", &text));
-        let plain = cascadia(false);
-        let text = made_text("c", &plain, "font:Cascadia Code NF", &layers_for(&plain));
-        assert!(!text.contains("check="), "{text}");
-        assert!(
-            text.contains("layer=nerd-symbols\nlayer=noto-emoji\nlayer=unifont\n"),
-            "{text}"
-        );
-    }
-
     #[test]
     fn a_source_names_the_family_by_its_name_or_its_file() {
-        let family = cascadia(false);
+        let family = cascadia();
         assert!(names_family("font:cascadia code nf", &family));
         assert!(names_family("outline:/f/CascadiaCodeNF.ttf", &family));
         assert!(!names_family("font:Cascadia Mono NF", &family));
@@ -241,7 +211,7 @@ mod tests {
 
     #[test]
     fn an_outline_font_is_named_by_its_family_and_a_bitmap_font_by_its_file() {
-        let family = cascadia(false);
+        let family = cascadia();
         assert_eq!(
             spelling(&family, &PathBuf::from("/f/CascadiaCodeNF.ttf")).as_deref(),
             Some("font:Cascadia Code NF")
