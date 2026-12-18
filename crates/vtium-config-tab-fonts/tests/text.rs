@@ -69,6 +69,12 @@ fn the_tab_groups_families_inline_and_switches_to_writing_systems() {
     assert!(!rows.contains("Liberation Mono"));
     act(&mut tab, &shared, "enter.view.fonts");
     assert_eq!(tab.node(), "fonts");
+    let compact = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
+    assert!(
+        compact.contains("writing system")
+            && !compact.contains(vtium_config_tab_fonts::words::SAMPLE),
+        "{compact}"
+    );
     let rows = draw(&tab);
     assert!(
         rows.contains("Writing system") && rows.contains("▸ Latin"),

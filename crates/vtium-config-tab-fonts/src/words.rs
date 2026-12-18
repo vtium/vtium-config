@@ -72,6 +72,8 @@ pub fn show(filter: Filter) -> &'static str {
 
 /// The header while families are grouped by writing system.
 pub const BY_SCRIPT: &str = " Organize by: Writing system";
+/// The short header when the full one would run into the count.
+pub const SHORT_SCRIPT: &str = " By writing system";
 /// The Enter action on an open group.
 pub const COLLAPSE: &str = "Collapse";
 /// Beside the entry for individual files.

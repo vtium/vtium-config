@@ -36,7 +36,6 @@ use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::Acted;
 
-use crate::layout::Panes;
 use crate::list::{self, Sel};
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
@@ -190,7 +189,7 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
 
 /// The rows a page holds in the list's body.
 fn page(tab: &Fonts, shared: &Shared) -> isize {
-    let rows = usize::from(Panes::of(tab.seen.get()).list.height)
+    let rows = usize::from(tab.panes(tab.seen.get()).list.height)
         .saturating_sub(list::header(&tab.known(shared)).len());
     isize::try_from(rows.max(1)).unwrap_or(1)
 }
@@ -822,7 +821,7 @@ pub fn settle(tab: &mut Fonts, shared: &Shared) {
     }
     let sel = tab.settled_sel(&known, shared);
     let body = tab.pane(&known, shared).body();
-    let rows = usize::from(Panes::of(tab.seen.get()).list.height)
+    let rows = usize::from(tab.panes(tab.seen.get()).list.height)
         .saturating_sub(list::header(&known).len());
     let top = list::settled(&body, &known, sel, tab.top, rows);
     tab.sel = sel;

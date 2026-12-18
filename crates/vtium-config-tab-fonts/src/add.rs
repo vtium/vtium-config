@@ -32,7 +32,6 @@ use vtium_config_widgets::tab::Choices;
 use vtium_font_helper::describe::Face;
 
 use crate::facts::FactLine;
-use crate::layout::Panes;
 use crate::list::Sel;
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
@@ -335,7 +334,7 @@ pub fn start(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
 /// Where the question's list box goes: under the highlighted row of the
 /// list, or under the filter line where the row is not in sight.
 pub fn rect(tab: &Fonts, shared: &Shared, adding: &Adding) -> Rect {
-    let panes = Panes::of(tab.seen.get());
+    let panes = tab.panes(tab.seen.get());
     let area = Rect::new(
         panes.list.x,
         panes.list.y,

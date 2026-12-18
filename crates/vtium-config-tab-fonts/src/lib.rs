@@ -59,7 +59,7 @@
 //! - ADR-1201 D4: the Fonts tab previews a font as a picture of the
 //!   console.
 //! - ADR-1205 D2: the tree, and Space at a family or a single style.
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7 and "The screens": the fonts for text first, the tree by file type as a filter, and a font's card.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7 and "The screens": the family groups, the file tree, and a font’s card.
 
 pub mod active;
 pub mod add;
@@ -197,7 +197,7 @@ impl Fonts {
         }
     }
 
-    /// The tab on the filter line, showing all fonts by file type, as
+    /// The tab on the header, showing all fonts by file type, as
     /// the tests of the tree start it.
     #[cfg(any(test, feature = "test-hooks"))]
     pub fn by_file_type(color: bool) -> Fonts {
@@ -241,6 +241,22 @@ impl Fonts {
         } else {
             Some(Filter::Text)
         };
+    }
+
+    /// Give the list the full height while browsing closed groups.
+    /// Opening a group reserves space for its samples so the list stays
+    /// still as the highlight moves among families.
+    fn panes(&self, area: Rect) -> Panes {
+        let mut panes = Panes::of(area);
+        if self.filter == Filter::Text
+            && self.group.is_none()
+            && self.search.is_none()
+            && !matches!(self.open, Open::Card(_))
+        {
+            panes.list.height = area.height;
+            panes.picture = Rect::default();
+        }
+        panes
     }
 
     /// Which nodes of the tree are open.
@@ -333,7 +349,7 @@ impl Fonts {
 
     /// The highlight, kept where it stands while the list still shows
     /// it, else on the nearest node over it that the list shows, else on
-    /// the filter line. Where its row left the tree, as a font
+    /// the header. Where its row left the tree, as a font
     /// deactivated under Active fonts leaves it, the highlight takes the
     /// row now at the place it stood.
     fn settled_sel(&self, known: &Known, shared: &Shared) -> Sel {
@@ -417,7 +433,7 @@ impl Fonts {
 
     /// The font the picture under the list shows while the list
     /// highlights a font or a family: the font's file's path or its name,
-    /// or the family's first file. `None` on the filter line, the
+    /// or the family's first file. `None` on the header, the
     /// configuration's row, a group, a font no file is installed for, and
     /// while a level is open over the list.
     fn previewed_font(&self, shared: &Shared) -> Option<String> {
@@ -467,7 +483,7 @@ impl Fonts {
 
     /// The node's buttons: without Activate needed fonts while no font waits,
     /// without Space where it acts on nothing, as on a group of the tree,
-    /// without Add to set where `a` adds no font, as on the filter line,
+    /// without Add to set where `a` adds no font, as on the header,
     /// without the install as a system font in the detail of a font that
     /// is not your own.
     fn rows_for(&self, shared: &Shared) -> Vec<&'static Row> {
@@ -533,7 +549,7 @@ impl Fonts {
             .map(|row| card::lines(known, shared, row, usize::from(area.width)))
             .unwrap_or_default();
         card::draw(&lines, buf, rect, color);
-        let panes = Panes::of(area);
+        let panes = self.panes(area);
         if panes.picture.height > 2 {
             cards::draw(
                 &self.laid_cards(shared, panes.picture),
@@ -574,7 +590,7 @@ impl Fonts {
     /// drawn: each row of the list the highlight can stand on, and the
     /// list box's parts while it is open.
     pub fn places(&self, shared: &Shared) -> Places {
-        let panes = Panes::of(self.seen.get());
+        let panes = self.panes(self.seen.get());
         let known = self.known(shared);
         let rows = match self.open {
             Open::Detail { .. } => Vec::new(),
@@ -646,7 +662,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             return Reading::default();
         }
         Reading {
-            lists: vec![Panes::of(area).list],
+            lists: vec![self.panes(area).list],
             ..Reading::default()
         }
     }
@@ -660,7 +676,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             detail::draw(&rows, top, buf, area, color);
             return;
         }
-        let panes = Panes::of(area);
+        let panes = self.panes(area);
         if let Open::Card(c) = &self.open {
             self.draw_card(&known, shared, c, frame, area);
             return;
@@ -780,8 +796,11 @@ impl Tab<Shared, Action, Command> for Fonts {
     fn filtered(&mut self, shared: &Shared, search: Option<&Search>) {
         // Closing a search should leave the selected family in reach,
         // including after an action that clears the search.
-        if search.is_none() && self.filter == Filter::Text && let Sel::Node(id) = self.sel
-            && let Some(row) = self.known(shared).text_row(id) && !row.hidden(shared)
+        if search.is_none()
+            && self.filter == Filter::Text
+            && let Sel::Node(id) = self.sel
+            && let Some(row) = self.known(shared).text_row(id)
+            && !row.hidden(shared)
         {
             self.reveal(row);
         }
@@ -796,7 +815,7 @@ impl Tab<Shared, Action, Command> for Fonts {
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
         let font = self.previewed_font(shared)?;
         let place = self
-            .laid_cards(shared, Panes::of(self.seen.get()).picture)
+            .laid_cards(shared, self.panes(self.seen.get()).picture)
             .everyday;
         Some(Previewed {
             font: Some(font),
@@ -816,7 +835,7 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// beyond Latin, Greek and Cyrillic that fits beside the sample
     /// characters, and none while the picture shows the console.
     fn cards(&self, shared: &Shared) -> Vec<vtium_config_core::preview::Card> {
-        let region = Panes::of(self.seen.get()).picture;
+        let region = self.panes(self.seen.get()).picture;
         if region.height <= 2 {
             return Vec::new();
         }
@@ -840,7 +859,7 @@ impl Tab<Shared, Action, Command> for Fonts {
         }
         let known = self.known(shared);
         let sel = self.settled_sel(&known, shared);
-        let width = usize::from(Panes::of(self.seen.get()).facts.width);
+        let width = usize::from(self.panes(self.seen.get()).facts.width);
         let space = act::space_on(self, shared, &known);
         let lines = facts::lines(
             &known,

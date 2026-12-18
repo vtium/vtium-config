@@ -490,7 +490,11 @@ impl ListPane<'_> {
                     words::text_count(shown, active)
                 }
             };
-            let mut left = if self.opened.scripts {
+            let mut left = if self.opened.scripts
+                && width < canvas::cells(words::BY_SCRIPT) + canvas::cells(&right) + 2
+            {
+                words::SHORT_SCRIPT
+            } else if self.opened.scripts {
                 words::BY_SCRIPT
             } else {
                 words::show(self.filter)
