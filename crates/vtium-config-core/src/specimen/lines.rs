@@ -152,3 +152,79 @@ pub(super) fn plain(lines: &[&str]) -> Vec<Vec<(char, Script)>> {
         .map(|l| l.chars().map(|c| (c, Script::Baseline)).collect())
         .collect()
 }
+
+/// A few letters from each additional alphabet give a script font a
+/// sample even when the pane has no room for its sentence card.
+pub(super) fn extra_letters() -> impl Iterator<Item = char> {
+    vtium_font_helper::describe::SCRIPTS
+        .iter()
+        .filter(|s| !crate::preview::cards::EVERYDAY.contains(&s.name))
+        .flat_map(|s| s.letters.iter().flat_map(|&(a, b)| a..=b).take(8))
+        .filter_map(char::from_u32)
+}
+
+/// Start with a shell prompt and characters that look alike. Keep a word
+/// whole or leave it out. For the character lists, keep each glyph the
+/// font supplies, packing the groups into the available columns.
+pub(super) fn for_fonts(
+    faces: &[vtium_font::set::SetFace],
+    lines: &[&str],
+    width: u32,
+) -> Vec<Vec<(char, Script)>> {
+    use vtium_font::Face;
+    let Some(face) = faces.first() else {
+        return Vec::new();
+    };
+    let cols = usize::try_from(width.checked_div(face.cell().width).unwrap_or(0)).unwrap_or(0);
+    let has = |c| faces.iter().any(|f| f.has_glyph(c));
+    let mut rows = Vec::new();
+    let mut add = |text: &str| {
+        rows.extend(super::card::wrap(
+            text,
+            cols,
+            usize::MAX,
+            vtium_term::ClusterWidth::Double,
+        ));
+    };
+    let full = |line: &str| line.chars().all(|c| c == ' ' || has(c));
+    use super::words;
+    if let Some(&(prompt, output)) = words::SHELL
+        .iter()
+        .find(|&&(prompt, output)| output.len() <= cols && full(prompt) && full(output))
+    {
+        add(prompt);
+        add(output);
+    }
+    let keep = |line: &str| {
+        line.chars()
+            .filter(|&c| c == ' ' || has(c))
+            .collect::<String>()
+    };
+    add(&keep(words::COMPARE));
+    add(&keep(words::SYMBOLS));
+    for &line in lines.iter().skip(DETAIL.len()) {
+        if full(line) {
+            add(line);
+        }
+    }
+    if full(words::SENTENCE) {
+        add(words::SENTENCE);
+    }
+    if !has('a') {
+        add(&extra_letters().filter(|&c| has(c)).collect::<String>());
+    }
+    add(&keep(words::ALPHABET));
+    add(&keep(DETAIL.first().copied().unwrap_or_default()));
+    let other = DETAIL
+        .iter()
+        .skip(3)
+        .map(|l| keep(l))
+        .collect::<Vec<_>>()
+        .join(" ");
+    add(&other);
+    let mut lines = plain(&rows.iter().map(String::as_str).collect::<Vec<_>>());
+    if script_line().iter().all(|&(c, _)| c == ' ' || has(c)) {
+        lines.push(script_line());
+    }
+    lines
+}

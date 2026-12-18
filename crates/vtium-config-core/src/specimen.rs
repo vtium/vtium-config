@@ -26,6 +26,7 @@ pub mod pointers;
 mod sample;
 mod shot;
 mod sources;
+mod words;
 
 use std::time::Duration;
 
@@ -36,7 +37,9 @@ pub use gpu::GlAt;
 pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};
-pub use sample::{Sample, Summary, detail, draw, drawn_cell, own_cell, sample, screen};
+pub use sample::{
+    Sample, Summary, detail, draw, drawn_cell, font_sample, own_cell, sample, screen,
+};
 pub use shot::{Filter, Filtered, Outcome, SchemeColors, Shot, shown, through, through_at};
 pub use sources::{Found, Sources, found_of, sources_through, warnings_of};
 
@@ -103,6 +106,24 @@ impl Picture {
         let px = self.rgba.get(at..at.checked_add(3)?)?;
         Some([*px.first()?, *px.get(1)?, *px.get(2)?])
     }
+}
+
+/// The largest whole multiple that leaves 32 columns and five rows for
+/// the sample. In a shallow pane, four rows still show a command and
+/// its output, the digit comparisons, and common symbols at twice the size.
+pub(crate) fn sample_scale(cell: vtium_font::Cell, max: (u32, u32)) -> u32 {
+    let cols = max
+        .0
+        .min(PICTURE_MAX.0)
+        .checked_div(cell.width)
+        .unwrap_or(0);
+    let rows = max
+        .1
+        .min(PICTURE_MAX.1)
+        .checked_div(cell.height)
+        .unwrap_or(0);
+    let down = (rows / 5).max((rows / 4).min(2));
+    (cols / 32).min(down).clamp(1, 4)
 }
 
 /// The pixel height `points` gives at `dpi` dots per inch, to the nearest

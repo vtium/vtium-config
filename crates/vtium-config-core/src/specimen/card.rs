@@ -124,7 +124,7 @@ pub struct LaidCell {
 /// console's rule `rule`, broken between words; a word of wide characters
 /// broken between any two of them, and a word wider than `cols` cut
 /// between its clusters; as many lines as `rows` holds.
-fn wrap(text: &str, cols: usize, rows: usize, rule: ClusterWidth) -> Vec<String> {
+pub(super) fn wrap(text: &str, cols: usize, rows: usize, rule: ClusterWidth) -> Vec<String> {
     let width = |s: &str| -> usize {
         vtium_term::clusters(s, rule)
             .map(|(_, w)| usize::from(w))
@@ -297,6 +297,28 @@ pub fn draw_laid(
     laid: &Laid,
     braille: Source,
 ) -> Result<Picture, String> {
+    draw_card(faces, own, laid, braille, false)
+}
+
+/// The fitted sample uses only the font's own glyphs. Keep the original
+/// cell positions so a missing letter never changes a cluster's placement.
+pub(super) fn draw_card(
+    faces: &[SetFace],
+    own: usize,
+    laid: &Laid,
+    braille: Source,
+    fitted: bool,
+) -> Result<Picture, String> {
+    let faces = if fitted {
+        faces.get(..own).unwrap_or_default()
+    } else {
+        faces
+    };
+    let (foreground, paper) = if fitted {
+        ([255; 3], [0; 3])
+    } else {
+        (INK, PAPER)
+    };
     let cell = faces
         .first()
         .map(Face::cell)
@@ -309,7 +331,7 @@ pub fn draw_laid(
     let mut picture = Picture {
         width,
         height,
-        rgba: std::iter::repeat_n([PAPER[0], PAPER[1], PAPER[2], 255], {
+        rgba: std::iter::repeat_n([paper[0], paper[1], paper[2], 255], {
             usize::try_from(u64::from(width).saturating_mul(u64::from(height))).unwrap_or(0)
         })
         .flatten()
@@ -340,12 +362,13 @@ pub fn draw_laid(
             if let Some(glyph) =
                 sprite::draw(first, span.0, span.1, sprite::light_line(cell.height))
             {
-                paint(&mut picture, &glyph, (left, top), span, INK);
+                paint(&mut picture, &glyph, (left, top), span, foreground);
             }
             continue;
         }
         let ink = match from {
-            Origin::Font => INK,
+            Origin::Font => foreground,
+            _ if fitted => continue,
             Origin::BuiltIn => MARK,
             Origin::Missing => {
                 outline(&mut picture.rgba, stride, MARK, (left, top), span);
