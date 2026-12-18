@@ -156,7 +156,12 @@ fn a_macro_plays_headless_and_every_step_passes() {
         said(&out)
     );
     let screen = step_words(&dir, 5);
-    for shown in ["│ 2 fonts found", "▾ 3 fonts · 1 active"] {
+    // the filter line counts the two font files once, and the facts beside
+    // it say that the font helper still reads them
+    for shown in [
+        "File types ▾ 2 files · 0 active",
+        "│ vtium-config is still reading 2",
+    ] {
         assert!(screen.contains(shown), "{shown:?} in {screen}");
     }
     // the scratch copy, made under TMPDIR, goes with the run
