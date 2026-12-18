@@ -306,6 +306,9 @@ pub fn build(text: &str, present: &Present, draft: Option<Draft>) -> Flow {
                 let vts: Vec<String> = h.vts.iter().map(u16::to_string).collect();
                 keys.push(("vt".to_owned(), vts.join(" ")));
             }
+            if let Some(dpi) = h.settings.iter().find(|s| s.key.name == "display-dpi") {
+                keys.push((dpi.key.name.to_owned(), dpi.value.clone()));
+            }
             Head {
                 name: h.name.clone(),
                 consoles: h.consoles,

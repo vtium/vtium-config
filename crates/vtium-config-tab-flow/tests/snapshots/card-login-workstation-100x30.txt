@@ -10,6 +10,7 @@
    Login                          ● Default: /bin/login -p   ○ Other…                               
    If its display is unplugged    keep the sessions                                                 
    Switch on Enter                off                                                               
+   Pixel density (DPI)            96 (inherited)                                                    
                                                                                                     
    Login: the program that each console of this display group starts.                               
    Press [e] to edit this route.                                                                    
@@ -17,7 +18,6 @@
  WHAT THIS DISPLAY GROUP DRAWS                                                                      
    proof → big → All displays                                                                       
    Effects: No filter, the built-in vtlook, which changes no color.                                 
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     

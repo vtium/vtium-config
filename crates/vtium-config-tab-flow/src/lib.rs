@@ -506,7 +506,7 @@ impl Tab<Shared, Action, Command> for FlowTab {
             }
             Level::Others => Some(inputs::others_text(&model.flow)),
             Level::Label { .. } | Level::Policy(_) => None,
-            Level::Card(card) => edit::card::full_text(&model, &self.state.new, card),
+            Level::Card(card) => edit::card::full_text(shared, &model, &self.state.new, card),
             Level::Maker(maker) => edit::makers::full_text(&model, maker),
         }
     }
