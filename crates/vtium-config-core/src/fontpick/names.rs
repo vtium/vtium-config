@@ -19,8 +19,11 @@ use std::path::{Path, PathBuf};
 use crate::describe::Face;
 use crate::discover::Place;
 use crate::found::Fonts;
-use crate::found::fonts::FontFile;
+use crate::found::fonts::{FontFile, holds_text};
 use crate::outline::family_key;
+use crate::ui::Shared;
+
+use super::{FontState, state_of};
 
 /// One installed font file, with every family name it carries.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -46,8 +49,7 @@ pub struct Family {
     /// once, by the name of its plain variant.
     pub name: String,
     /// The family's full name, as the font gives it, of the variant a pick
-    /// takes, which a font set made for it records: the Mono variant of a
-    /// Nerd Fonts family where it is installed.
+    /// takes. A new font set records this exact name.
     pub font: String,
     /// The files of that variant.
     pub files: Vec<PathBuf>,
@@ -216,6 +218,47 @@ pub fn families(files: &[NamedFile]) -> Vec<Family> {
             .then(a.name.cmp(&b.name))
     });
     out
+}
+
+/// The text families of this scan's [`named_files`], with the state of
+/// the styles each pick takes. Both tabs prefer a ready variant, in Mono, plain, Propo
+/// order. Fonts can still offer activation when no variant is ready.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": the picker offers active text fonts, and Fonts manages the rest.
+pub fn text_families<'a>(
+    shared: &'a Shared,
+    files: &'a [NamedFile],
+) -> impl Iterator<Item = (Family, FontState)> + 'a {
+    let fonts = &shared.found.fonts;
+    families(files).into_iter().filter_map(move |mut family| {
+        let name = std::mem::take(&mut family.name);
+        let keys = std::mem::take(&mut family.keys);
+        let variants = std::mem::take(&mut family.variants);
+        let (mut chosen, state) = std::iter::once(family)
+            .chain(variants)
+            .filter_map(|variant| {
+                // named_files keeps scan order. Use the scan's index instead
+                // of searching every file for each style of every family.
+                let picked = pick_styles(variant.files.iter().filter_map(|path| {
+                    let file = files.get(fonts.position(path)?)?;
+                    Some((path.as_path(), file.style.as_str()))
+                }));
+                let regular = fonts.file(picked.first()?)?.faces().first()?;
+                if !holds_text(regular) {
+                    return None;
+                }
+                let states = picked
+                    .iter()
+                    .map(|p| shared.font_state(p).cloned())
+                    .collect::<Option<Vec<_>>>()?;
+                Some((variant, state_of(&states)))
+            })
+            .min_by_key(|(_, state)| *state != FontState::Ready)?;
+        chosen.name = name;
+        chosen.keys = keys;
+        Some((chosen, state))
+    })
 }
 
 /// The family of the group `name`, whose files are `members`: the variant

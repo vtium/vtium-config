@@ -15,9 +15,7 @@
 
 use std::collections::BTreeMap;
 
-use vtium_config_core::fontpick::{Family, FontState, names, state_of};
-use vtium_config_core::fontuse::State;
-use vtium_config_core::found::fonts::holds_text;
+use vtium_config_core::fontpick::{Family, FontState, names};
 use vtium_config_core::ui::Shared;
 
 use crate::states::{Item, Known};
@@ -39,9 +37,9 @@ pub struct TextRow {
     pub items: Vec<usize>,
 }
 
-/// The fonts for text that `known` holds for `shared`: each family a face
-/// of which holds every printable ASCII character, the monospaced ones
-/// first, then by name. A family the tree does not place stays out.
+/// The fonts for text that `known` holds for `shared`: each family's text face
+/// covers printable ASCII. Monospaced families come first, then the rest
+/// in order by name. A family the tree does not place stays out.
 pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
     let fonts = &shared.found.fonts;
     let named = names::named_files(fonts, &|_| Vec::new());
@@ -61,29 +59,20 @@ pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
             .and_then(|i| at_of.get(&i).copied().map(|at| (i, at)))
     };
     let mut out: Vec<TextRow> = Vec::new();
-    for family in names::families(&named) {
+    for (family, state) in names::text_families(shared, &named) {
         let placed: Vec<(usize, usize)> = family.files.iter().filter_map(|p| place(p)).collect();
-        let faces = || {
-            placed
-                .iter()
-                .filter_map(|(i, _)| fonts.files().get(*i))
-                .flat_map(|f| f.faces().iter())
-        };
-        if !faces().any(holds_text) {
-            continue;
-        }
+        let monospaced = placed
+            .iter()
+            .filter_map(|(i, _)| fonts.files().get(*i))
+            .flat_map(|f| f.faces())
+            .any(|f| f.monospaced);
         let Some(entry) = placed.first().and_then(|(_, at)| family_node(known, *at)) else {
             continue;
         };
-        let states: Vec<State> = names::pick_files(&family, &named)
-            .iter()
-            .filter_map(|p| place(p))
-            .filter_map(|(_, at)| known.state(at).cloned())
-            .collect();
         out.push(TextRow {
             entry,
-            state: state_of(&states),
-            monospaced: faces().any(|f| f.monospaced),
+            state,
+            monospaced,
             items: placed.iter().map(|(_, at)| *at).collect(),
             family,
         });
