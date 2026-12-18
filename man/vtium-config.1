@@ -40,11 +40,14 @@ vtium\-config flow \-\-json
 .PP
 See also: diff, rule add, display-group add
 .SS diff
-\fBvtium\-config\fR \fBdiff\fR
+\fBvtium\-config\fR \fBdiff\fR [\fB\-\-verbose\fR]
 .PP
 Show how the draft differs from the installed vtium.conf.
 .PP
-Shows each line that the current draft changes from the installed /etc/vtium/vtium.conf, with its line number in the draft. When the draft changes the active resources, diff then shows each line that an install of the draft changes in /etc/vtium/batch.conf. diff changes nothing.
+Shows each line that the current draft changes from the installed /etc/vtium/vtium.conf, with its line number in the draft. When the draft changes the active resources, diff then shows one line for each kind of change that an install of the draft makes to /etc/vtium/batch.conf, with its count, such as 4 font activations, as Save's review counts them. \-\-verbose shows each line of batch.conf that the install changes in place of the counts. diff changes nothing.
+.TP
+\fB\-\-verbose\fR
+show each line of batch.conf that an install of the draft changes, in place of the counts
 .PP
 For example:
 .PP
@@ -107,7 +110,7 @@ See also: set
 .PP
 Change a setting in the draft.
 .PP
-Changes a setting at the top of the draft, where the setting applies to every display group. set leaves the rest of the file exactly as it was. \-\-unset comments out the line that sets the key. Like every command that changes the draft, set saves the change even when the check finds problems. set then prints what the check finds. \-\-dry\-run shows the change and saves nothing, and \-\-install installs the draft afterwards.
+Changes a setting at the top of the draft, where the setting applies to every display group. set leaves the rest of the file exactly as it was. A value of font-name that names an installed font and no font set gives the top level that font, as look set \-\-font gives a look its font: vtium-config uses a font set that holds the font, or makes one, and activates the font's files in the same change. \-\-unset comments out the line that sets the key. Like every command that changes the draft, set saves the change even when the check finds problems. set then prints what the check finds. \-\-dry\-run shows the change and saves nothing, and \-\-install installs the draft afterwards.
 .TP
 \fIKEY\fR
 the setting name as it appears in vtium.conf
@@ -684,7 +687,7 @@ See also: display-group, fonts
 .PP
 Add a look.
 .PP
-Adds a [look NAME] section to the draft, with one line for each setting that its options give. vtium-config refuses a \-\-frit that names no font set or font that the console can load. A display group draws with the look once display-group set \-\-look names it.
+Adds a [look NAME] section to the draft, with one line for each setting that its options give. A \-\-frit that names an installed font and no font set gives the look that font, as \-\-font does, and then takes only the options that \-\-font takes. vtium-config refuses a \-\-frit that names neither a font set the console can load nor an installed font. A display group draws with the look once display-group set \-\-look names it.
 .TP
 \fINAME\fR
 the new look's name
@@ -771,7 +774,7 @@ See also: look set, display-group set, fonts
 .PP
 Change a look's settings.
 .PP
-Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load. \-\-font names an installed font as you know it, with case, blanks, \- and _ ignored. vtium-config then uses a font set that holds the font, or makes one named for the font. The same change activates the font's files. When no installed font has the name, look set lists the closest names and changes nothing. With \-\-font, look set takes only \-\-size. A change to a built-in look, such as default, goes into a copy of your own, such as default-2.
+Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. A \-\-frit that names an installed font and no font set gives the look that font, as \-\-font does, and then takes only the options that \-\-font takes. vtium-config refuses a \-\-frit that names neither a font set the console can load nor an installed font. \-\-font names an installed font as you know it, with case, blanks, \- and _ ignored. vtium-config then uses a font set that holds the font, or makes one named for the font. The same change activates the font's files. When no installed font has the name, look set lists the closest names and changes nothing. With \-\-font, look set takes only \-\-size. A change to a built-in look, such as default, goes into a copy of your own, such as default-2.
 .TP
 \fINAME\fR
 the look's name in the draft

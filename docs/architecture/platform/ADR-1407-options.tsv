@@ -1,5 +1,6 @@
 node	option	value	kind	form	means
 flow	--json	-	-	-	output a single JSON object with the version field set to 1 instead of plain text
+diff	--verbose	-	-	-	show each line of batch.conf that an install of the draft changes, in place of the counts
 install	--force	-	-	-	install the draft with the problems that the check finds, and ask nothing
 install	--overwrite	-	-	-	overwrite changes to the installed file made since the draft was created
 set	--unset	KEY	key	own	reset a setting to its default value
