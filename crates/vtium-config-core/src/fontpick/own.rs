@@ -150,6 +150,7 @@ pub fn pick_for_everyone(
             target: Some(folder.join(name)),
         });
     }
+    edits.push(Edit::Picked(home));
     let document = picker.document;
     let installed = Edit::All(edits.clone());
     let content = document

@@ -376,7 +376,9 @@ impl Store {
         let before = self.batch_changes(name)?;
         let mut picked = self.picked(name)?;
         let kept = picked.len();
-        picked.retain(|p| before.get(p) == changes.get(p));
+        picked.retain(|p| {
+            before.get(p) == changes.get(p) && before.install_of(p) == changes.install_of(p)
+        });
         if picked.len() != kept {
             self.set_picked(name, &picked)?;
         }
@@ -388,13 +390,13 @@ impl Store {
     }
 
     /// The file beside the draft `name` that records which of its
-    /// activations a font pick made, `NAME.picked`: one path a line.
+    /// activations and installs a font pick made, `NAME.picked`: one path a line.
     /// vtium reads none of it.
     pub fn picked_path(&self, name: &str) -> Result<PathBuf, Fail> {
         Ok(self.drafts_dir().join(format!("{}.picked", named(name)?)))
     }
 
-    /// The activations of the draft `name` that a font pick made, none
+    /// The activations and installs a font pick made in draft `name`, none
     /// when it has no file of them.
     ///
     /// References:
@@ -408,7 +410,7 @@ impl Store {
             .collect())
     }
 
-    /// Keeps `picked` as the activations of the draft `name` that a font
+    /// Keeps `picked` as the activations and installs in draft `name` that a font
     /// pick made, and removes the file when there are none. A path a line
     /// cannot hold, one with a newline in it, is left out, so its
     /// activation stays as one the person made.

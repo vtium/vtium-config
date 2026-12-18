@@ -105,11 +105,10 @@ pub struct Content {
     /// The draft's changes to the active resources, the active fonts among
     /// them, as `NAME.batch` keeps them.
     pub active: Changes,
-    /// The activations of [`Content::active`] that a font pick made, which
-    /// a later pick of another font for the look takes back, as
-    /// `NAME.picked` keeps them. An activation the person made with Space,
-    /// or that the installed batch holds, is not among them. The record
-    /// stays out of vtium.conf and out of the batch vtium reads.
+    /// `NAME.picked` records the changes a font pick can take back. It
+    /// lists the target of each activation and the source of each install.
+    /// A pick can activate a file the person already asked to install,
+    /// so changing the font then undoes only the activation.
     ///
     /// References:
     /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 5: the activations a pick made leave with the look's old font, and the person's own and the installed ones stay.
@@ -166,8 +165,7 @@ pub enum Edit {
         path: PathBuf,
         change: Option<batch::Change>,
     },
-    /// Records the activations at these paths, which the same change
-    /// makes, as ones a font pick made ([`Content::picked`]).
+    /// Records the paths a font pick activates or installs ([`Content::picked`]).
     Picked(Vec<PathBuf>),
     /// Makes the document install the font of the person's own at
     /// `source` as a system font at `target`, or takes that install back
@@ -705,6 +703,7 @@ impl Content {
             }
             Edit::Picked(paths) => self.picked.extend(paths.iter().cloned()),
             Edit::Install { source, target } => {
+                self.picked.remove(source);
                 self.active.set_install(source.clone(), target.clone());
             }
             Edit::Drop => {
