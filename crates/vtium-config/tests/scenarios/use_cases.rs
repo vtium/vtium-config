@@ -2416,7 +2416,7 @@ fn a_press_plays_its_key_only_when_the_screen_offers_it_with_its_label() {
 
 /// The steps of a case of the runner's own that makes the look big, of
 /// the font set mono, and leaves its card open: lines 15 to 20.
-const MAKES_A_LOOK: &str = "When\n1. Go to the Looks tab.\n2. Choose New look.\n3. Erase the name.\n4. Type big.\n5. Press Enter.\n6. Set Font set to mono.\n";
+const MAKES_A_LOOK: &str = "When\n1. Go to the Looks tab.\n2. Choose New look.\n3. Erase the name.\n4. Type big.\n5. Press Enter.\n6. Set Font to mono.\n";
 
 /// A field check reads the value of the field its label names, from the
 /// fields file the player wrote beside the latest screen. A value the
@@ -2427,17 +2427,17 @@ const MAKES_A_LOOK: &str = "When\n1. Go to the Looks tab.\n2. Choose New look.\n
 fn a_field_check_reads_the_field_its_label_names() {
     own(
         "field",
-        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font set\" shows \"mono\"\ncheck field \"Name\" shows \"big\"\n"),
+        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font\" shows \"mono\"\ncheck field \"Name\" shows \"big\"\n"),
     )
     .unwrap_or_else(|e| panic!("the fields hold: {e}"));
     let e = own(
         "field-value",
-        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font set\" shows \"wide\"\n"),
+        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font\" shows \"wide\"\n"),
     )
-    .expect_err("Font set shows mono");
+    .expect_err("Font shows mono");
     assert!(e.starts_with("planted/field-value:22, "), "{e}");
     assert!(
-        e.contains("check field \"Font set\" shows \"wide\": the field \"Font set\" shows \"mono"),
+        e.contains("check field \"Font\" shows \"wide\": the field \"Font\" shows \"mono"),
         "{e}"
     );
     assert!(e.contains(", not \"wide\""), "{e}");
@@ -2451,7 +2451,7 @@ fn a_field_check_reads_the_field_its_label_names() {
         e.contains("the screen has no field \"Font sets\"; its fields are "),
         "{e}"
     );
-    assert!(e.contains("\"Name\", \"Font set\", \"Size\""), "{e}");
+    assert!(e.contains("\"Name\", \"Font\", \"Size\""), "{e}");
 }
 
 /// The top row counts the changes not saved: an edit leaves one waiting,

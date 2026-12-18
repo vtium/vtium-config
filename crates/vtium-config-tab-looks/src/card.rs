@@ -1,6 +1,9 @@
-//! A look's card: its name, font set, size, color scheme, vtlook,
-//! pointer theme and smallest character cell, one line each, and below
-//! them its fonts by role, each with its mark. Beside the list the card is
+//! A look's card: its name, font, size, color scheme and vtlook, one
+//! line each, then the line More details, which opens the rest: the font
+//! set, the pointer theme and the smallest character cell, and below them
+//! the look's fonts by role, each with its mark. The font is the text
+//! font of the look's font set, by its family's name, and Enter on it
+//! opens the font picker ([`crate::picker`]). Beside the list the card is
 //! a summary of the highlighted look; Enter opens it over the viewer to
 //! edit it.
 //!
@@ -23,6 +26,8 @@
 //! a size such as `8x16`.
 //!
 //! References:
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens", a look's card: the name, Font as the font's name, Size, Colors, Effect and the line of who uses the look, and the font set, the pointer theme and the minimum cell behind More.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 20: enough to decide, details on request.
 //! - ADR-1205 D6: a look is assembled by role, and picks its effects through its vtlook and one active pointer theme.
 //! - ADR-1205 D7: a look offers the sizes its fonts supply.
 //! - ADR-1205 D10: a look picks its own color scheme, a built-in one or an active scheme file.
@@ -49,24 +54,46 @@ use crate::{sizes, words};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Line {
     Name,
-    FontSet,
+    /// The look's font, by its family's name, which the font picker sets.
+    Font,
     Size,
     Palette,
     Vtlook,
+    /// The line that opens and closes the lines after it.
+    More,
+    FontSet,
     Pointer,
     MinCell,
 }
 
 impl Line {
-    pub const ALL: [Line; 7] = [
+    /// Every line, in the card's order: those the card always shows,
+    /// then [`Line::More`], then those it shows once More details is open.
+    pub const ALL: [Line; 9] = [
         Line::Name,
-        Line::FontSet,
+        Line::Font,
         Line::Size,
         Line::Palette,
         Line::Vtlook,
+        Line::More,
+        Line::FontSet,
         Line::Pointer,
         Line::MinCell,
     ];
+
+    /// The lines the card shows, with More details open where `more` is
+    /// set.
+    pub fn shown(more: bool) -> &'static [Line] {
+        let end = if more {
+            Line::ALL.len()
+        } else {
+            Line::MORE_AT.saturating_add(1)
+        };
+        Line::ALL.get(..end).unwrap_or(&Line::ALL)
+    }
+
+    /// The place of [`Line::More`] among [`Line::ALL`].
+    const MORE_AT: usize = 5;
 
     /// The look's key the line sets, for a line with choices.
     pub fn key(self) -> Option<&'static str> {
@@ -77,7 +104,7 @@ impl Line {
             Line::Vtlook => Some("vtlook"),
             Line::Pointer => Some("pointer-theme"),
             Line::MinCell => Some(vtium_settings::keys::MIN_CELL.name),
-            Line::Name => None,
+            Line::Name | Line::Font | Line::More => None,
         }
     }
 
@@ -85,10 +112,12 @@ impl Line {
     pub fn label(self) -> &'static str {
         match self {
             Line::Name => words::LINE_NAME,
-            Line::FontSet => words::LINE_FONT_SET,
+            Line::Font => words::LINE_FONT,
             Line::Size => words::LINE_SIZE,
             Line::Palette => words::LINE_PALETTE,
             Line::Vtlook => words::LINE_VTLOOK,
+            Line::More => words::MORE_DETAILS,
+            Line::FontSet => words::LINE_FONT_SET,
             Line::Pointer => words::LINE_POINTER,
             Line::MinCell => words::LINE_MIN_CELL,
         }
@@ -228,7 +257,7 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
             .filter(|v| v != vtium_settings::vtlook::DEFAULT || top_vtlook(shared).is_some()),
         Line::Pointer => look.pointer.clone(),
         Line::MinCell => look.min_cell.clone(),
-        Line::Name => None,
+        Line::Name | Line::Font | Line::More => None,
     }
 }
 
@@ -236,7 +265,7 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
 /// look's own value among them.
 pub fn choices(shared: &Shared, look: &Look, line: Line) -> LineChoices {
     let mut out = match line {
-        Line::Name => Vec::new(),
+        Line::Name | Line::Font | Line::More => Vec::new(),
         Line::FontSet => font_set_choices(shared, look),
         Line::Size => size_choices(shared, look),
         Line::Palette => palette_choices(shared),
@@ -247,7 +276,7 @@ pub fn choices(shared: &Shared, look: &Look, line: Line) -> LineChoices {
     let now = value(shared, look, line);
     let mut current = out.iter().position(|c| c.value == now);
     if current.is_none()
-        && line != Line::Name
+        && line.key().is_some()
         && let Some(own) = &now
     {
         current = Some(out.len());
@@ -500,11 +529,68 @@ fn pointer_value_name(value: &str) -> String {
     list::pointer_name(&file)
 }
 
+/// The look's font as a person names it: the family of its font set's
+/// text font, the first source the set names, as the fonts found name
+/// it. A built-in look that draws its own chain names the chain, a font
+/// built into vtium is named so, and a font set that names no source, or
+/// that the document does not hold, is named by the set's own name.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": a set that vtium-config makes names the font by the family's full name.
+pub fn font_name(shared: &Shared, look: &Look) -> String {
+    if let Some(chain) = compiled(shared, look) {
+        return chain;
+    }
+    let Some(set) = font_set(shared, look) else {
+        return words::from_conf(words::NONE);
+    };
+    if vtium_font_helper::frit::RESERVED.contains(&set.as_str()) {
+        return words::built_in_font(&set);
+    }
+    let first = sizes::font_set_text(shared, &set).and_then(|text| {
+        vtium_config_core::fontpick::set::sources(&String::from_utf8_lossy(text))
+            .into_iter()
+            .next()
+    });
+    first
+        .and_then(|spelling| family_of(shared, &spelling))
+        .unwrap_or(set)
+}
+
+/// The family the source spelled `spelling` draws: the family a `font:`
+/// source or a kbd console font names, and a font file's first family as
+/// the font helper described it, else its file's name less its
+/// extensions and a `-Regular`.
+fn family_of(shared: &Shared, spelling: &str) -> Option<String> {
+    let (kind, rest) = spelling.split_once(':')?;
+    match kind {
+        "font" | "kbd" => Some(rest.to_owned()),
+        "file" | "bdf" | "hex" | "outline" => {
+            let path = std::path::Path::new(rest);
+            let described = shared
+                .found
+                .fonts
+                .file(path)
+                .and_then(|f| f.faces().first().map(|face| face.family.clone()))
+                .filter(|f| !f.is_empty());
+            described.or_else(|| {
+                let name = path.file_name()?.to_str()?;
+                let stem = name.split('.').next().unwrap_or(name);
+                let stem = stem.strip_suffix("-Regular").unwrap_or(stem); // not on screen: a font file's style in its name
+                (!stem.is_empty()).then(|| stem.to_owned())
+            })
+        }
+        _ => None,
+    }
+}
+
 /// What `line` shows for `look`: its value, or vtium.conf's where the
 /// look leaves the key unset.
 pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
     match line {
         Line::Name => look.name.clone(),
+        Line::Font => font_name(shared, look),
+        Line::More => String::new(),
         Line::FontSet => match (&look.font_set, compiled(shared, look)) {
             (Some(name), _) => name.clone(),
             (None, Some(chain)) => chain,

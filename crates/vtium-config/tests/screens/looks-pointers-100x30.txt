@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin               built in │ Pointer theme Adwaita
-   big             1 font missing │
+     12 pt vtium-builtin, built … │ Pointer theme Adwaita
+ ▾ Font sets and pointer themes   │
  Font sets                        │ Folder    /usr/share/icons/Adwaita
    broken                         │           each file in the folder is active while the folder is
    latin1                         │           active

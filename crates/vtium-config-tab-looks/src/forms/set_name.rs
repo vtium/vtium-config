@@ -45,7 +45,7 @@ use vtium_config_widgets::roles::Role;
 
 use super::{pressed, say, set_read, words};
 use crate::draw::{Panes, put};
-use crate::{Card, CardOpen, Looks, Open, list, view};
+use crate::{Card, Looks, Open, list, view};
 
 /// The row of Copy on a font set.
 pub const COPY: &str = "c.view.looks";
@@ -270,11 +270,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     tab.naming = None;
     match &act {
         Act::CopyLook { .. } => {
-            tab.open = Open::Card(Card {
-                name: name.clone(),
-                row: 0,
-                open: CardOpen::Nothing,
-            });
+            tab.open = Open::Card(Card::new(name.clone()));
         }
         Act::Copy { .. } | Act::Rename { .. } => {
             tab.highlight.set(place_after(shared, &name, &act));
@@ -286,12 +282,13 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
 }
 
 /// The place in the list the font set `name` takes once the document
-/// adds it: after the looks, among the font sets in the order of their
-/// names, without the set a rename takes away where it leaves the list.
+/// adds it: after the looks and the section's line, among the font sets
+/// in the order of their names, without the set a rename takes away where
+/// it leaves the list.
 fn place_after(shared: &Shared, name: &str, act: &Act) -> usize {
     let looks = list::items(shared)
         .iter()
-        .filter(|i| matches!(i, list::Item::Look(_)))
+        .filter(|i| matches!(i, list::Item::Look(_) | list::Item::Section))
         .count();
     let gone = match act {
         Act::Rename { old } if !shared.document().installed().frits.contains_key(old) => {

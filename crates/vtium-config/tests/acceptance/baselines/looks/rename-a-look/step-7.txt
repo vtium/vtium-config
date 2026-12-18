@@ -1,25 +1,25 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ large                                               
-   default       built in │ Used by        console                              
-   vt-console    built in │ Font set       mono                                 
-   builtin       built in │ Size           24 pt                                
-   large                  │ Color scheme   legacy, from vtium.conf              
-   small                  │ Effects        No filter                            
- Font sets                │ Pointer theme  vtium's own pictures, from vtium.co… 
-   mono                   │ Smallest cell  any                                  
- Color schemes            │ Fonts          ● all active                         
-   legacy                 │                                                     
-   vga                    │ ┌ drawn in the console's current font ────────────┐ 
-   nord                   │ │user@desk:~/notes$ ls -l                         │ 
-   solarized              │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │ 
-   solarized-black        │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│ 
-   solarized-white        │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│ 
-   soft-black             │ │user@desk:~/notes$ colors                        │ 
-   base16-dark            │ │red green yellow magenta cyan white              │ 
-   base16-light           │ │grey red green yellow magenta cyan white         │ 
- Pointer themes           │ │Bold text and italic text beside plain text.     │ 
-   vtium's own pictures   │ └─────────────────────────────────────────────────┘ 
-                          │ Pictures need a terminal with kitty graphics.       
+ Looks                          │ large                                         
+   large           this console │ Used by        console                        
+     24 pt mono                 │ Font           mono                           
+   small                        │ Size           24 pt                          
+     automatic size, mono       │ Color scheme   legacy, from vtium.conf        
+   default             built in │ Effects        No filter                      
+     automatic size, vtium-bui… │                                               
+   vt-console          built in │                                               
+     automatic size, terminus,… │                                               
+   builtin             built in │                                               
+     automatic size, vtium-bui… │ ┌ drawn in the console's current font ──────┐ 
+ ▸ Font sets and pointer themes │ │user@desk:~/notes$ ls -l                   │ 
+                                │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
+                                │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 
+                                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│ 
+                                │ │user@desk:~/notes$ colors                  │ 
+                                │ │red green yellow magenta cyan white        │ 
+                                │ │grey red green yellow magenta cyan white   │ 
+                                │ │Bold text and italic text beside plain text│ 
+                                │ └───────────────────────────────────────────┘ 
+                                │ Pictures need a terminal with kitty graphics. 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

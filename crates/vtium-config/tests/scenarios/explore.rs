@@ -138,13 +138,19 @@ pub fn name_of(name: &str) -> Option<&'static str> {
 /// from, because the abstract state does not tell their highlighted item
 /// apart from another of its group: each reaches an item whose Enter or
 /// Space opens a node that the group's first item does not.
-pub const SEEDS: [&[&str]; 9] = [
-    // a look card's Font set line, whose Enter opens its list
+pub const SEEDS: [&[&str]; 10] = [
+    // a look card's Font line, whose Enter opens the font picker
     &["3", "Enter", "Down"],
+    // a look card's Size line, whose Enter opens its list
+    &["3", "Enter", "Down", "Down"],
     // a color scheme, whose Enter opens its detail
-    &["3", "Down", "Down", "Down", "Down", "Down", "Down"],
+    &[
+        "3", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Down",
+    ],
     // the new font set form's Name line, whose Enter types it
-    &["3", "Down", "n", "End", "Up"],
+    &[
+        "3", "Down", "Down", "Down", "Down", "Down", "n", "End", "Up",
+    ],
     // the detail of a font in the person's own folders, on the Fonts tab:
     // Sans serif opened, then the family Mine and its one style
     &[

@@ -31,6 +31,7 @@ use ratatui_core::terminal::Terminal;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::card::Line;
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_widgets::backend::console_width;
 use vtium_config_widgets::canvas;
@@ -93,6 +94,29 @@ pub fn repeat(tab: &mut Looks, shared: &Shared, row: &'static str, n: usize) {
         let made = act(tab, shared, row);
         assert!(made.is_empty(), "{row} made {made:?}");
     }
+}
+
+/// Moves the highlight of the open card from its first line down to
+/// `line`, opening More details on the way where the line waits behind
+/// it.
+pub fn card_line(tab: &mut Looks, shared: &Shared, line: Line) {
+    let closed = Line::shown(false);
+    let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
+    if at < closed.len() {
+        repeat(tab, shared, "down.layer.look", at);
+        return;
+    }
+    let more = closed.len().saturating_sub(1);
+    repeat(tab, shared, "down.layer.look", more);
+    act(tab, shared, "enter.layer.look");
+    repeat(tab, shared, "down.layer.look", at.saturating_sub(more));
+}
+
+/// Moves the highlight of the open card from its first line down to its
+/// first row of the look's fonts by role, opening More details on the way.
+pub fn card_roles(tab: &mut Looks, shared: &Shared) {
+    card_line(tab, shared, Line::MinCell);
+    act(tab, shared, "down.layer.look");
 }
 
 /// The characters of `text` typed through the row `row`, each carrying

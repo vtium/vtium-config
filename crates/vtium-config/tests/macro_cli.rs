@@ -442,19 +442,19 @@ fn debug_mode_writes_the_first_screen_and_each_step_s_fields() {
     };
     assert_eq!(screen(0).lines().count(), 30);
     assert_ne!(screen(0), screen(1));
-    // the look's card: the fields file gives Font set the value its line
+    // the look's card: the fields file gives Size the value its line
     // shows on the step's screen
-    let label = vtium_config_tab_looks::words::LINE_FONT_SET;
+    let label = vtium_config_tab_looks::words::LINE_SIZE;
     let fields = fields_file(&dir, 3);
-    let font_set = fields
+    let size = fields
         .iter()
         .find(|(l, _)| l == label)
         .map(|(_, v)| v.as_str());
-    assert_eq!(font_set, Some("unifont, from vtium.conf"), "{fields:?}");
+    assert_eq!(size, Some("automatic, from vtium.conf"), "{fields:?}");
     let shown = screen(3)
         .lines()
         .find_map(|l| l.trim_start().strip_prefix(label))
         .map(str::trim)
         .map(str::to_owned);
-    assert_eq!(font_set.map(str::to_owned), shown, "{}", screen(3));
+    assert_eq!(size.map(str::to_owned), shown, "{}", screen(3));
 }

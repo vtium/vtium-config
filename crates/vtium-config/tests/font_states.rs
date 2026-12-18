@@ -341,9 +341,12 @@ fn file_rows(screen: &str) -> Vec<String> {
 }
 
 /// The Looks tab's row of the look `cove`, with its mark where its fonts
-/// are not all active, and the side card's line of its fonts.
+/// are not all active, and the side card's line of its fonts, empty where
+/// the card shows none, as it shows none while every font is active. The
+/// list starts with the look big, so one Down from Home highlights cove.
+/// The menu bar's row is passed over, since its tabs start with Fonts.
 fn look_rows(bench: &mut Bench) -> (String, String) {
-    bench.keys("3 Home Down Down Down Down");
+    bench.keys("3 Home Down");
     let screen = bench.screen();
     let row = screen
         .lines()
@@ -352,13 +355,14 @@ fn look_rows(bench: &mut Bench) -> (String, String) {
         .unwrap_or_else(|| panic!("no row of the look cove:\n{screen}"));
     let fonts = screen
         .lines()
+        .skip(1)
         .find_map(|l| {
             l.split('│')
                 .nth(1)
                 .filter(|c| c.trim_start().starts_with("Fonts"))
         })
         .map(|c| c.trim().to_owned())
-        .unwrap_or_else(|| panic!("no line of the card's fonts:\n{screen}"));
+        .unwrap_or_default();
     (row, fonts)
 }
 
@@ -443,7 +447,7 @@ fn a_change_and_its_undo_reach_both_tabs() {
     let mut bench = Bench::new(machine(&dirs, Family::System, true));
     let (tree, _) = family_rows(&mut bench);
     assert!(none_active(&tree), "{tree:#?}");
-    bench.keys("3 Home Down Down Down Down Enter");
+    bench.keys("3 Home Down Enter");
     bench.keys("A");
     bench.keys("Esc");
     let (row, fonts) = look_rows(&mut bench);

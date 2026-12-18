@@ -2,9 +2,9 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  big                                                                                                
-   Used by        desk                                                                              
+   Used by        desk  [u] Use on this console                                                     
    Name           big                                                                               
-   Font set       proof                                                                             
+   Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
                  ┌──────────────────────────┐                                                       
                  │ ○ 12 pt, from vtium.conf │                                                       
@@ -64,9 +64,9 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  big                                                                            
-   Used by        desk                                                          
+   Used by        desk  [u] Use on this console                                 
    Name           big                                                           
-   Font set       proof                                                         
+   Font           JetBrains Mono                                                
    Size           11 pt                                                         
                  ┌────────────────────────────┐                                 
                  │ ○ 12 pt, from vtium.conf   │                                 
@@ -116,9 +116,9 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  card0                                                                                              
-   Used by        gpu0                                                                              
+   Used by        gpu0  [u] Use on this console                                                     
    Name           card0                                                                             
-   Font set       proof                                                                             
+   Font           proof                                                                             
    Size           11 pt                                                                             
                  ┌──────────────────────────┐                                                       
                  │ ○ 12 pt, from vtium.conf │                                                       
@@ -178,9 +178,9 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  card0                                                                          
-   Used by        gpu0                                                          
+   Used by        gpu0  [u] Use on this console                                 
    Name           card0                                                         
-   Font set       proof                                                         
+   Font           proof                                                         
    Size           11 pt                                                         
                  ┌────────────────────────────┐                                 
                  │ ○ 12 pt, from vtium.conf   │                                 

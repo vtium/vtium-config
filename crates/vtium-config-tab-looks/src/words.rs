@@ -21,6 +21,7 @@ pub const LOOKS: &str = "Looks";
 pub fn group(g: Group) -> &'static str {
     match g {
         Group::Looks => "Looks",
+        Group::Section => PARTS,
         Group::FontSets => "Font sets",
         Group::Schemes => "Color schemes",
         Group::Pointers => "Pointer themes",
@@ -53,8 +54,69 @@ pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
 /// The label of the card's line that names the look.
 pub const LINE_NAME: &str = "Name";
 
-/// The label of the card's line that picks the look's font set.
+/// The label of the card's line that picks the look's font set, behind
+/// More details.
 pub const LINE_FONT_SET: &str = "Font set";
+
+/// The label of the card's line that names the look's font, and opens
+/// the font picker.
+pub const LINE_FONT: &str = "Font";
+
+/// The card's line that opens the font set, the pointer theme, the
+/// smallest cell and the fonts by role, and closes them again.
+pub const MORE_DETAILS: &str = "More details";
+
+/// The mark before More details while the lines after it are closed.
+pub const CLOSED_MARK: &str = "▸";
+
+/// The mark before More details, and before the closed section of the
+/// list, while the lines after it are open.
+pub const OPEN_MARK: &str = "▾";
+
+/// The closed section at the end of the list, which holds the font sets,
+/// the color schemes and the pointer themes, the parts a look is made of.
+pub const PARTS: &str = "Font sets and pointer themes";
+
+/// The mark beside the look that this console draws, in the list.
+pub const THIS_CONSOLE: &str = "this console";
+
+/// A look's size and font, under its name in the list, as `16 pt mono`.
+/// The size comes first, so the line never begins with a font's name,
+/// which a font set's row may also have.
+pub fn size_and_font(points: u32, font: &str) -> String {
+    match points {
+        0 => format!("automatic size, {font}"),
+        n => format!("{n} pt {font}"),
+    }
+}
+
+/// The font picker's title, over its search line.
+pub fn picker_title(look: &str) -> String {
+    format!("Font of {look}")
+}
+
+/// The label of the font picker's search line, before the name typed.
+pub const PICKER_SEARCH: &str = "Name";
+
+/// The highlighted font's state, beside the font picker's list.
+pub fn picker_state(state: &str) -> String {
+    format!("State: {state}")
+}
+
+/// The keys of the font picker, beside its list.
+pub const PICKER_KEYS: &str =
+    "Type a font's name. [Enter] picks the highlighted font, and [Esc] goes back.";
+
+/// The title of the box beside the font picker's list, over the sample
+/// of the highlighted font where this terminal shows pictures.
+pub const FONT_PICTURE_TITLE: &str = "drawn with this font";
+
+/// What the section's line is, in Find's list.
+pub const KIND_SECTION: &str = "section";
+
+/// The hint at the end of the line Used by on a look's card, the key that
+/// gives the look to this console's display group.
+pub const USE_ON_THIS_CONSOLE: &str = "[u] Use on this console";
 
 /// The label of the card's line that picks the look's font size.
 pub const LINE_SIZE: &str = "Size";
@@ -82,7 +144,7 @@ pub const STEPS: &str = "◂ ▸";
 
 /// The line under the card about when a size applies: a Save reloads the
 /// running consoles, which take a new size at once.
-pub const SIZE_APPLIES: &str = "Save applies a new size to the consoles at once.";
+pub const SIZE_APPLIES: &str = "Save gives the consoles a new size at once.";
 
 /// The heading of a look's fonts.
 pub const FONTS_BY_ROLE: &str = "Fonts by role";

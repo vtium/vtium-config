@@ -50,10 +50,7 @@ fn card_on(shared: &Shared, line: Line) -> Looks {
         |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
     );
     act(&mut tab, shared, "enter.view.looks");
-    let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
-    for _ in 0..at {
-        act(&mut tab, shared, "down.layer.look");
-    }
+    common::card_line(&mut tab, shared, line);
     screen(&tab, shared, 100, 30, true);
     tab
 }

@@ -11,15 +11,17 @@
 )]
 //! vtium-config-tab-looks: the Looks tab of vtium-config's TUI.
 //!
-//! The tab's list holds the looks of the open configuration, then the
-//! font sets, the color schemes and the pointer themes. Beside the list
-//! sits the highlighted look's card, a summary of its font set, size,
-//! color scheme, vtlook, pointer theme and fonts, above the preview: a
+//! The tab's list holds the looks of the open configuration, the one this
+//! console draws first, then a closed section of the font sets, the color
+//! schemes and the pointer themes. Beside the list sits the highlighted
+//! look's card, a summary of its font, size, color scheme and vtlook,
+//! above the preview: a
 //! picture of the sample drawn with the look where this terminal shows
 //! pictures, and how the console draws it where it shows none. On a font set, a color scheme or a pointer
 //! theme, the same place shows the facts its detail lists, and under a
 //! pointer theme's, a picture of its pointers. Enter opens a look's card to edit it, and each line of the card opens its choices in
-//! the list box under the line. A look whose fonts are not all active
+//! the list box under the line, the Font line the font picker
+//! ([`picker`]), and More details the lines behind it. A look whose fonts are not all active
 //! says so in its row and on its card, which offers `[A] Activate`. A
 //! card or a font set's detail that shows a problem with its fonts offers
 //! `[f] Fix`, the fix of that problem from vtium-config-core's fixes table.
@@ -28,6 +30,7 @@
 //! shared state only. Each change is one command, which the shell's one
 //! change function makes and records as one step that Undo takes back.
 //! [`list`] holds the list, [`card`] a look's lines and their choices,
+//! [`picker`] the font picker,
 //! [`drawn`] the colors and the vtlook its preview draws a look with,
 //! [`sizes`] the sizes a look's fonts supply, [`resources`] the font
 //! sets', color schemes' and pointer themes' facts, [`missing`] the fonts
@@ -54,6 +57,7 @@ pub mod drawn;
 pub mod forms;
 pub mod list;
 pub mod missing;
+pub mod picker;
 pub mod resources;
 pub mod schemes;
 pub mod sizes;
@@ -64,12 +68,13 @@ mod act;
 
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::Fix;
 use vtium_config_core::names::Typed;
-use vtium_config_core::preview::{Place, Previewed, Shows};
+use vtium_config_core::preview::{Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
@@ -115,23 +120,43 @@ pub enum CardOpen {
     List { list: Box<ListBox>, line: Line },
     /// What the look still misses, scrolled down `top` lines.
     Missing { top: usize },
+    /// The font picker, which the Font line opens.
+    Picker(Box<picker::Picker>),
 }
 
 /// A look's card, open over the viewer: the look, the highlighted row,
-/// and what is open over the rows. The first rows are the card's lines,
-/// one for each of [`Line::ALL`], and the rows after them are the look's
-/// fonts by role.
+/// whether More details is open, and what is open over the rows. The
+/// first rows are the card's lines, one for each of [`Line::shown`], and
+/// while More details is open, the rows after them are the look's fonts
+/// by role.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Card {
     pub name: String,
     pub row: usize,
+    pub more: bool,
     pub open: CardOpen,
 }
 
 impl Card {
+    /// The card of the look `name`, on its first line, with More details
+    /// closed and nothing open.
+    pub fn new(name: String) -> Card {
+        Card {
+            name,
+            row: 0,
+            more: false,
+            open: CardOpen::Nothing,
+        }
+    }
+
+    /// The lines the card shows.
+    pub fn lines(&self) -> &'static [Line] {
+        Line::shown(self.more)
+    }
+
     /// The highlighted line, while the highlight is on one of the lines.
     pub fn line(&self) -> Option<Line> {
-        Line::ALL.get(self.row).copied()
+        self.lines().get(self.row).copied()
     }
 }
 
@@ -188,6 +213,12 @@ pub struct Looks {
     /// only the change it returns adds, so the list the update reads does
     /// not hold it yet.
     placed: Option<bool>,
+    /// Whether the section of font sets, color schemes and pointer themes
+    /// is open.
+    parts: bool,
+    /// The installed fonts as the font picker lists them, with the stamp
+    /// of the fonts found they were read from.
+    installed: RefCell<Option<(vtium_config_core::stamp::Stamp, Rc<picker::Installed>)>>,
 }
 
 /// Where each part of the tab is drawn, for clicks.
@@ -224,6 +255,44 @@ impl Looks {
             scheme: None,
             naming: None,
             placed: None,
+            parts: false,
+            installed: RefCell::new(None),
+        }
+    }
+
+    /// The installed fonts as the font picker lists them, read once for
+    /// the fonts found and kept until those change.
+    pub fn installed(&self, shared: &Shared) -> Rc<picker::Installed> {
+        let stamp = shared.found.fonts.stamp();
+        let mut kept = self.installed.borrow_mut();
+        match kept.as_ref() {
+            Some((at, fonts)) if *at == stamp => Rc::clone(fonts),
+            _ => {
+                let fonts = Rc::new(picker::Installed::read(shared));
+                *kept = Some((stamp, Rc::clone(&fonts)));
+                fonts
+            }
+        }
+    }
+
+    /// Whether the section of font sets, color schemes and pointer themes
+    /// is open.
+    pub fn parts(&self) -> bool {
+        self.parts
+    }
+
+    /// Opens the section once the highlight is on its line or on an item
+    /// inside it, so a line inside the closed section opens it.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13: a line inside a closed group opens the group.
+    fn open_parts(&mut self, shared: &Shared) {
+        let items = list::items(shared);
+        if items
+            .get(self.highlight.get())
+            .is_some_and(|i| i.in_section() || *i == Item::Section)
+        {
+            self.parts = true;
         }
     }
 
@@ -234,12 +303,18 @@ impl Looks {
     }
 
     /// Places the first highlight, once, before the tab first reads it: on
-    /// the configuration's first look of its own, below the built-in looks
-    /// the list shows first, so the tab opens on the look a person most
-    /// likely came to change. A configuration with no look of its own
-    /// opens on `default`.
+    /// the look this console draws, which the list shows first, else on
+    /// the configuration's first look of its own, so the tab opens on the
+    /// look a person most likely came to change. A configuration with no
+    /// look of its own opens on its first built-in look.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, step 1: the highlight starts on the look the console draws.
     fn start(&self, shared: &Shared) {
         if self.started.replace(true) || self.highlight.get() != 0 {
+            return;
+        }
+        if list::console_look(shared).is_some() {
             return;
         }
         let own = list::items(shared)
@@ -424,6 +499,7 @@ impl Tab<Shared, Action, Command> for Looks {
                     NODE_SEARCH
                 }
                 CardOpen::List { .. } => NODE_CARD_LIST,
+                CardOpen::Picker(_) => NODE_SEARCH,
                 CardOpen::Nothing | CardOpen::Missing { .. } => NODE_CARD,
             },
             Open::Detail { item, .. } => match item {
@@ -548,6 +624,7 @@ impl Tab<Shared, Action, Command> for Looks {
         };
         self.highlight.set(at);
         self.open = Open::Nothing;
+        self.open_parts(shared);
         if let Some(filter) = self.filter.as_mut() {
             filter.highlight(at);
         }
@@ -558,7 +635,8 @@ impl Tab<Shared, Action, Command> for Looks {
     /// The list of looks, font sets, color schemes and pointer themes
     /// holds no field, and neither does the preview's box under the card
     /// beside it, which lists a scheme's colors or a theme's pointers. The
-    /// card beside the list does. A scheme's detail lists its colors side
+    /// card beside the list does. The font picker's list of fonts holds
+    /// no field either. A scheme's detail lists its colors side
     /// by side, a row at a time, and those rows hold no field either.
     fn reading(&self, shared: &Shared, area: Rect) -> Reading {
         if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
@@ -572,6 +650,10 @@ impl Tab<Shared, Action, Command> for Looks {
             Open::Detail { item, top } => resources::detail(shared, item, shared.fonts.used())
                 .map(|d| view::detail_swatches(&d, *top, area))
                 .unwrap_or_default(),
+            Open::Card(Card {
+                open: CardOpen::Picker(_),
+                ..
+            }) => vec![picker::panes(area).list],
             Open::Card(_) => Vec::new(),
         };
         Reading {
@@ -682,12 +764,14 @@ fn only_in_document(shared: &Shared, font: Option<&str>) -> Option<String> {
 /// the size list while it is open, else at the look's own size, in a
 /// place at the card's line under its lines that holds no picture, so
 /// the line beside the preview names the cell and the grid that size
-/// gives on the display. The screen of what the look still misses
-/// previews nothing.
+/// gives on the display. While the font picker is open, the highlighted
+/// font at the look's size, in the box beside the picker's list. The
+/// screen of what the look still misses previews nothing.
 ///
 /// References:
 /// - ADR-1201 D4, "Sizes, live on a vtium console": the preview follows the highlight in a look card's size list.
 /// - ADR-1205 D7: a look offers the sizes its fonts supply.
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": a look's card draws a sample in the look's font and colors, and the font picker a sample of the highlighted font.
 fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewed<'a>> {
     let text = shared.document().text();
     let look = list::look(text, &c.name)?;
@@ -696,26 +780,38 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
             list,
             line: Line::Size,
         } => card::choices(shared, &look, Line::Size).keep(list.highlight()),
-        CardOpen::Nothing | CardOpen::Typing(_) | CardOpen::Cell(_) | CardOpen::List { .. } => {
-            look.size.clone()
-        }
+        CardOpen::Nothing
+        | CardOpen::Typing(_)
+        | CardOpen::Cell(_)
+        | CardOpen::List { .. }
+        | CardOpen::Picker(_) => look.size.clone(),
         CardOpen::Missing { .. } => return None,
     };
     let points = size
         .or_else(|| vtium_settings::setting(text, "font-size"))
         .and_then(|s| s.parse::<u32>().ok())
         .unwrap_or(0);
-    let font = card::font_set(shared, &look);
-    let at = view::card_caption_at(area);
+    let (font, in_document) = match &c.open {
+        CardOpen::Picker(p) => (
+            p.sample_file(shared)
+                .map(|f| f.to_string_lossy().into_owned()),
+            None,
+        ),
+        _ => {
+            let font = card::font_set(shared, &look);
+            let only = only_in_document(shared, font.as_deref());
+            (font, only)
+        }
+    };
     Some(Previewed {
-        in_document: only_in_document(shared, font.as_deref()),
+        in_document,
         font,
         shows: Shows::Size {
             points,
             colors: drawn::colors(shared, Some(&look)),
             effect: drawn::effect(shared, Some(&look)),
         },
-        place: Some(Place::new(at.0, at.1, 0, 0)),
+        place: Some(view::card_place(c, area)),
     })
 }
 

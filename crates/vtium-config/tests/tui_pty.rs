@@ -559,6 +559,18 @@ fn to_looks(c: &mut Console) {
     c.until("showed the looks", |s| s.screen.contains(" Font sets"));
 }
 
+/// The Down arrow, which moves the list's highlight to the next item.
+const DOWN: &[u8] = b"\x1b[B";
+
+/// Moves the Looks tab's highlight from the look this console draws,
+/// `default`, which the list shows first and highlights at start, down to
+/// the fixture's look eight, and waits until the card names it.
+fn to_eight(c: &mut Console) {
+    highlighted(c, "default");
+    c.key(DOWN);
+    highlighted(c, "eight");
+}
+
 /// Waits until the card beside the Looks tab's list names the look `look`
 /// at its top, which says the highlight is on it.
 fn highlighted(c: &Console, look: &str) {
@@ -590,15 +602,16 @@ fn keep_then_discard(c: &mut Console) {
     c.key(b"q");
 }
 
-/// Starts the TUI against a console of `kind` and goes to the Looks tab,
-/// by when the console's answers to the requests at start are ahead of
-/// any key the test types (see [`to_looks`]).
+/// Starts the TUI against a console of `kind`, goes to the Looks tab, by
+/// when the console's answers to the requests at start are ahead of any
+/// key the test types (see [`to_looks`]), and highlights eight there.
 fn started(name: &str, kind: Kind, cols: u16, rows: u16) -> (Console, Child, File) {
     let (master, slave) = pair(cols, rows);
     let (root, fonts) = looks_fixture(name);
     let mut console = Console::start(master, cols.into(), rows.into(), kind, TAKES);
     let child = tui(&slave, &root, &fonts);
     to_looks(&mut console);
+    to_eight(&mut console);
     (console, child, slave)
 }
 
@@ -974,6 +987,11 @@ fn the_screen_fits_80x25_and_100x30() {
             cols,
             rows,
         );
+        // Down from eight past vt-console and builtin reaches the line of
+        // the font sets and pointer themes, which opens their section
+        c.key(DOWN);
+        c.key(DOWN);
+        c.key(DOWN);
         // the menus and the tabs on the top row, the fixture's font sets
         // in the list, and the action bar on the last row of the grid
         c.until("drew the looks tab in the grid", |s| {
@@ -1080,7 +1098,7 @@ mod look_picture {
         let mut c = Console::start(master, 100, 30, Kind::Pictures, TAKES);
         let child = tui(&slave, &root, &fonts);
         to_looks(&mut c);
-        highlighted(&c, "eight");
+        to_eight(&mut c);
         let screen = c.until("showed the look's picture", |s| {
             last_picture(&s.written).is_some() && s.screen.contains("vtium-builtin at 12 pt")
         });
@@ -1374,7 +1392,7 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
         ],
     );
     to_looks(&mut c);
-    highlighted(&c, "eight");
+    to_eight(&mut c);
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
     keep_then_discard(&mut c);
@@ -2214,7 +2232,8 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
         fds.iter().all(|(_, to)| !to.starts_with("/dev/pts")),
         "no terminal: {fds:?}"
     );
-    // a key reaches the TUI while the helper is silent
+    // keys reach the TUI while the helper is silent
+    to_eight(&mut c);
     c.key(b"u");
     c.until("switched", |s| s.font == "unscii-8");
     keep_then_discard(&mut c);

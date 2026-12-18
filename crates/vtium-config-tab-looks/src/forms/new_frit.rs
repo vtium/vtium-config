@@ -925,12 +925,12 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
 }
 
 /// The place in the list the font set `name` takes once the document
-/// adds it: after the looks, among the font sets in the order of their
-/// names.
+/// adds it: after the looks and the section's line, among the font sets
+/// in the order of their names.
 pub(crate) fn place_after_add(shared: &Shared, name: &str) -> usize {
     let looks = list::items(shared)
         .iter()
-        .filter(|i| matches!(i, list::Item::Look(_)))
+        .filter(|i| matches!(i, list::Item::Look(_) | list::Item::Section))
         .count();
     let before = list::font_sets(shared)
         .iter()

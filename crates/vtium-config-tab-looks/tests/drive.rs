@@ -13,8 +13,8 @@
 mod common;
 
 use common::{
-    act, apply, click, go_to, machines, one_change, open_search, screen, search_key, search_type,
-    type_in,
+    act, apply, click, go_to, machines, one_change, open_search, repeat, screen, search_key,
+    search_type, type_in,
 };
 use std::path::PathBuf;
 
@@ -145,8 +145,17 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
                 Box::new(|t: &mut Looks| {
                     go_to(t, &shared, a_look);
                     act(t, &shared, "enter.view.looks");
+                    repeat(t, &shared, "down.layer.look", 2);
+                    act(t, &shared, "list.font-sizes");
+                }),
+            ),
+            (
+                "any.search.list",
+                Box::new(|t: &mut Looks| {
+                    go_to(t, &shared, a_look);
+                    act(t, &shared, "enter.view.looks");
                     act(t, &shared, "down.layer.look");
-                    act(t, &shared, "list.font-sets");
+                    act(t, &shared, "enter.layer.look");
                 }),
             ),
             (
@@ -265,8 +274,8 @@ fn each_card_line_s_list_box_keeps_a_pick_as_one_change() {
             Line::Pointer,
         ] {
             let mut shared = build();
-            let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
-            let mut tab = card_on(&shared, at);
+            let mut tab = card_on(&shared, 0);
+            common::card_line(&mut tab, &shared, line);
             let row = match line {
                 Line::FontSet => "list.font-sets",
                 Line::Size => "list.font-sizes",
@@ -551,9 +560,12 @@ fn the_card_s_keys_open_the_next_and_the_previous_look() {
             })
             .collect();
         let mut tab = card_on(&shared, 3);
+        // the look this console draws comes first, so the card goes on to
+        // the next look first
+        assert!(act(&mut tab, &shared, "next.layer.look").is_empty());
         let first = shown_look(&tab, &shared).name;
         let at = looks.iter().position(|n| *n == first).unwrap();
-        assert!(at > 0, "{machine}: a built-in look comes before {first}");
+        assert!(at > 0, "{machine}: a look comes before {first}");
         assert!(act(&mut tab, &shared, "previous.layer.look").is_empty());
         let card = tab.card().unwrap();
         assert_eq!(card.name, looks[at - 1], "{machine}");
@@ -682,6 +694,7 @@ fn a_typed_name_renames_the_look_as_one_change_or_says_why_not() {
 fn a_look_whose_fonts_are_not_all_active_says_so_and_activates_them_as_one_change() {
     let (mut shared, look) = bitmap_machine();
     let mut tab = card_on(&shared, 0);
+    common::card_line(&mut tab, &shared, Line::FontSet);
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(all.contains("1 font not active · [A] Activate"), "{all}");
     assert!(
@@ -726,7 +739,8 @@ fn a_look_whose_fonts_are_not_all_active_says_so_and_activates_them_as_one_chang
 #[test]
 fn a_look_s_fonts_are_judged_against_the_batch_the_shared_state_holds() {
     let (mut shared, _) = bitmap_machine();
-    let tab = card_on(&shared, 0);
+    let mut tab = card_on(&shared, 0);
+    common::card_line(&mut tab, &shared, Line::FontSet);
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(all.contains("1 font not active · [A] Activate"), "{all}");
     // the loop reads the batch again, which now activates the Terminus
@@ -753,7 +767,8 @@ fn a_look_s_fonts_are_judged_against_the_batch_the_shared_state_holds() {
 #[test]
 fn what_a_look_misses_says_why_for_each_font() {
     let (shared, _) = bitmap_machine();
-    let mut tab = card_on(&shared, Line::ALL.len());
+    let mut tab = card_on(&shared, 0);
+    common::card_roles(&mut tab, &shared);
     act(&mut tab, &shared, "enter.layer.look");
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(

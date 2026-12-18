@@ -144,7 +144,7 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Acted<Command> {
         ("end", ..) => step(tab, shared, FAR),
         ("pgup", ..) => step(tab, shared, -page(tab)),
         ("pgdn", ..) => step(tab, shared, page(tab)),
-        ("enter", ..) => return Acted::on_line(open(tab, item)),
+        ("enter", ..) => return Acted::on_line(open(tab, shared, item)),
         (_, "space.view.resources", Some(i)) => {
             return Acted::on_line(resources::space(shared, i));
         }
@@ -166,7 +166,9 @@ fn page(tab: &Looks) -> isize {
 }
 
 /// Moves the highlight `by` items, among those the filter keeps where
-/// there is one, and stops at the ends.
+/// there is one, and stops at the ends. A highlight that reaches the
+/// section's line or goes past it opens the section, so Down onto the
+/// line shows what it holds and End goes to the last pointer theme.
 fn step(tab: &mut Looks, shared: &Shared, by: isize) {
     if let Some(filter) = tab.filter.as_mut() {
         filter.step(by);
@@ -178,17 +180,27 @@ fn step(tab: &mut Looks, shared: &Shared, by: isize) {
     let last = list::items(shared).len().saturating_sub(1);
     tab.highlight
         .set(tab.highlight.get().saturating_add_signed(by).min(last));
+    tab.open_parts(shared);
 }
 
-/// Enter on `item`: a look's card, or a detail.
-fn open(tab: &mut Looks, item: Option<Item>) -> Vec<Command> {
+/// Enter on `item`: a look's card, the section opened or closed, or a
+/// detail.
+fn open(tab: &mut Looks, shared: &Shared, item: Option<Item>) -> Vec<Command> {
     match item {
         Some(Item::Look(name)) => {
-            tab.open = Open::Card(Card {
-                name,
-                row: 0,
-                open: CardOpen::Nothing,
-            });
+            tab.open = Open::Card(Card::new(name));
+            Vec::new()
+        }
+        Some(Item::Section) => {
+            tab.parts = !tab.parts;
+            if !tab.parts {
+                tab.highlight.set(
+                    list::items(shared)
+                        .iter()
+                        .position(|i| *i == Item::Section)
+                        .unwrap_or_default(),
+                );
+            }
             Vec::new()
         }
         Some(item) => {
@@ -207,9 +219,11 @@ fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Acted<Command
         return Acted::elsewhere(Vec::new());
     };
     if i == tab.highlight.get() {
-        return Acted::on_line(open(tab, tab.highlighted(shared)));
+        let item = tab.highlighted(shared);
+        return Acted::on_line(open(tab, shared, item));
     }
     tab.highlight.set(i);
+    tab.open_parts(shared);
     if let Some(filter) = tab.filter.as_mut() {
         let place = |x: usize| filter.matches().iter().position(|&m| m == x);
         if let (Some(from), Some(to)) = (filter.highlighted().and_then(place), place(i)) {
@@ -229,9 +243,10 @@ pub(crate) fn found(action: &Action) -> Option<usize> {
 }
 
 /// Find's Enter on an item: the item is highlighted in the list, with
-/// nothing open over it and the filter cleared so the item shows. A form,
-/// a color scheme's screens or a name being typed close as Esc closes
-/// them, so none of them reads Find's Enter as its own.
+/// nothing open over it, the filter cleared and the section that holds
+/// it open, so the item shows. A form, a color scheme's screens or a name
+/// being typed close as Esc closes them, so none of them reads Find's
+/// Enter as its own.
 pub(crate) fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
     if at < list::items(shared).len() {
         tab.form = None;
@@ -240,6 +255,7 @@ pub(crate) fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
         tab.highlight.set(at);
         tab.open = Open::Nothing;
         tab.filter = None;
+        tab.open_parts(shared);
     }
 }
 
@@ -325,6 +341,7 @@ fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command
         CardOpen::Typing(_) => typing(tab, shared, action),
         CardOpen::Cell(_) => typing_cell(tab, &look, action),
         CardOpen::List { .. } => list_box(tab, shared, &look, action),
+        CardOpen::Picker(_) => picking(tab, shared, &look, action),
         CardOpen::Missing { .. } => missing_view(tab, shared, action),
         CardOpen::Nothing => card_keys(tab, shared, &look, action),
     }
@@ -342,7 +359,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
-    let last = Line::ALL.len().saturating_add(roles).saturating_sub(1);
+    let last = last_row(c, roles);
     match action.row {
         "up.layer.look" => c.row = c.row.saturating_sub(1),
         "down.layer.look" => c.row = c.row.saturating_add(1).min(last),
@@ -414,20 +431,35 @@ fn next_look(tab: &mut Looks, shared: &Shared, by: isize) {
         return;
     };
     let roles = missing::roles(shared.fonts.used(), name).len();
-    let last = Line::ALL.len().saturating_add(roles).saturating_sub(1);
     c.name = name.clone();
-    c.row = c.row.min(last);
+    c.row = c.row.min(last_row(c, roles));
     tab.highlight.set(at);
 }
 
-/// Enter on the card's highlighted row: a line's list box, or the name
-/// or the smallest cell typed, or what the look misses. A built-in look's
-/// name stays, and the message line says so.
+/// The card's last row: its last line, or while More details is open,
+/// the last of the look's `roles` role rows.
+fn last_row(c: &Card, roles: usize) -> usize {
+    let rows = if c.more { roles } else { 0 };
+    c.lines().len().saturating_add(rows).saturating_sub(1)
+}
+
+/// Enter on the card's highlighted row: a line's list box, the font
+/// picker, More details opened or closed, the name or the smallest cell
+/// typed, or what the look misses. A built-in look's name stays, and the
+/// message line says so.
 fn enter_card(tab: &mut Looks, shared: &Shared, look: &list::Look) -> Vec<Command> {
+    let installed = matches!(&tab.open, Open::Card(c) if c.line() == Some(Line::Font))
+        .then(|| tab.installed(shared));
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
     match c.line() {
+        Some(Line::Font) => {
+            if let Some(installed) = installed {
+                c.open = CardOpen::Picker(Box::new(crate::picker::Picker::open(installed)));
+            }
+        }
+        Some(Line::More) => c.more = !c.more,
         Some(Line::Name) if look.builtin.is_some() => {
             return say(words::cannot_rename_built_in(&look.name));
         }
@@ -481,6 +513,7 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
     let probe = Card {
         name: c.name.clone(),
         row: c.row,
+        more: c.more,
         open: CardOpen::Nothing,
     };
     let rect = view::list_box_rect(&probe, list, &choices, area);
@@ -500,6 +533,56 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
         }
         BoxOutcome::Moved | BoxOutcome::Searched | BoxOutcome::Ignored | BoxOutcome::Outside => {
             Vec::new()
+        }
+    }
+}
+
+/// The keys of the font picker: a character or Backspace changes the name
+/// typed, Up and Down move the highlight, Esc goes back to the card, and
+/// Enter gives the look the highlighted font through vtium-config-core's
+/// pick, as one change, with the message line saying what changed. A
+/// change to a built-in look goes into a copy of the person's own, whose
+/// card then shows. Where the pick cannot take the font, the card shows
+/// again and the message line says why.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 10: the first change to a built-in look copies it under a name of the person's own.
+fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action) -> Vec<Command> {
+    let rows = crate::picker::rows(tab.seen.get());
+    let Open::Card(c) = &mut tab.open else {
+        return Vec::new();
+    };
+    let CardOpen::Picker(picker) = &mut c.open else {
+        return Vec::new();
+    };
+    let Some(key) = pressed(action) else {
+        return Vec::new();
+    };
+    match picker.key(shared, &key, rows) {
+        crate::picker::Outcome::Moved => Vec::new(),
+        crate::picker::Outcome::Closed => {
+            c.open = CardOpen::Nothing;
+            Vec::new()
+        }
+        crate::picker::Outcome::Picked(family) => {
+            let files = std::rc::Rc::clone(&picker.installed);
+            c.open = CardOpen::Nothing;
+            let text = shared.document().text();
+            let copy = look
+                .builtin
+                .map(|_| vtium_config_core::look::free(text, &look.name));
+            let made = crate::picker::with_pick(shared, &files.files, |p| {
+                p.pick(&look.name, &family, None)
+            });
+            match made {
+                Ok(made) => {
+                    if let Some(copy) = copy {
+                        c.name = copy;
+                    }
+                    crate::forms::made(made)
+                }
+                Err(why) => say(why),
+            }
         }
     }
 }

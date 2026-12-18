@@ -69,9 +69,8 @@ fn open_typed(
         return super::say(why);
     }
     tab.open = Open::Card(Card {
-        name: name.clone(),
-        row: 0,
-        open: CardOpen::Typing(Typed::offer(name)),
+        open: CardOpen::Typing(Typed::offer(name.clone())),
+        ..Card::new(name)
     });
     vec![
         Command::Change(UiChange::Say(Message {

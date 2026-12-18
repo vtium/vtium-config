@@ -56,10 +56,7 @@ fn on_look(shared: &Shared, name: &str) -> Looks {
 fn card_of(shared: &Shared, name: &str, line: Line) -> Looks {
     let mut tab = on_look(shared, name);
     act(&mut tab, shared, "enter.view.looks");
-    let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
-    for _ in 0..at {
-        act(&mut tab, shared, "down.layer.look");
-    }
+    common::card_line(&mut tab, shared, line);
     tab
 }
 
@@ -85,20 +82,30 @@ fn row_of(tab: &Looks, shared: &Shared, name: &str) -> String {
         .unwrap_or_default()
 }
 
+// The look this console draws comes first, then the configuration's own
+// looks, then the built-in looks, each marked built in, and the section's
+// line ends the looks.
 #[test]
-fn the_built_in_looks_come_first_in_the_list_marked_built_in() {
+fn the_built_in_looks_come_after_the_own_looks_marked_built_in() {
     for (machine, build) in machines() {
         let shared = build();
         let items = list::items(&shared);
-        let first: Vec<Item> = items.iter().take(3).cloned().collect();
+        let section = items
+            .iter()
+            .position(|i| *i == Item::Section)
+            .expect("the section's line");
+        let last: Vec<Item> = items
+            .get(section.saturating_sub(3)..section)
+            .unwrap_or_default()
+            .to_vec();
         let want: Vec<Item> = BUILTIN_LOOKS
             .iter()
             .map(|n| Item::Look((*n).to_owned()))
             .collect();
-        assert_eq!(first, want, "{machine}");
-        // the configuration's own looks follow them
+        assert_eq!(last, want, "{machine}");
+        // the configuration's own looks come before them
         assert!(
-            matches!(items.get(3), Some(Item::Look(n)) if list::builtin(n).is_none()),
+            matches!(items.first(), Some(Item::Look(n)) if list::builtin(n).is_none()),
             "{machine}: {items:?}"
         );
         let tab = Looks::new(true);
@@ -126,7 +133,6 @@ fn a_look_default_section_adjusts_the_built_in_look() {
         .filter(|i| **i == Item::Look("default".to_owned()))
         .count();
     assert_eq!(defaults, 1, "{items:?}");
-    assert_eq!(items.first(), Some(&Item::Look("default".to_owned())));
     let look = list::look(shared.document().text(), "default").unwrap_or_default();
     assert_eq!(look.size.as_deref(), Some("9"));
     let row = row_of(&Looks::new(true), &shared, "default");
@@ -398,7 +404,7 @@ fn the_partial_mark_and_advice_name_every_cjk_layer_no_unifont_follows() {
         let shared = stacked(layers);
         // the list's column may cut the mark short, so read it whole
         let big = list::look(shared.document().text(), "big").unwrap_or_default();
-        let mark = list::look_mark(&shared, &big, None).unwrap_or_default();
+        let mark = list::look_mark(&shared, &big, None, None).unwrap_or_default();
         assert_eq!(mark, words::partial_mark(&partial), "{layers}");
         let mut tab = on_look(&shared, "big");
         act(&mut tab, &shared, "down.view");

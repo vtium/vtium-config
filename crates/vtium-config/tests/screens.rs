@@ -598,20 +598,20 @@ const SCREENS: [Script; 54] = [
     (
         "looks-card-list",
         Start::Map,
-        "3 Enter Down Enter",
+        "3 Enter Down Down Enter",
         "looks.look.list",
     ),
     (
         "looks-font-set",
         Start::Map,
-        "3 Down*4 Enter",
+        "3 Down*8 Enter",
         "looks.font-set",
     ),
-    ("looks-palettes", Start::Map, "3 Down*15", "looks-resources"),
+    ("looks-palettes", Start::Map, "3 Down*19", "looks-resources"),
     (
         "looks-palette",
         Start::Map,
-        "3 Down*15 Enter",
+        "3 Down*19 Enter",
         "looks.palette",
     ),
     ("looks-pointers", Start::Map, "3 End Up", "looks-resources"),
@@ -622,23 +622,23 @@ const SCREENS: [Script; 54] = [
         "looks.pointer",
     ),
     ("looks-remove", Start::Map, "3 r", "any.question.confirm"),
-    ("new", Start::Map, "3 Down n", "looks.new-frit"),
+    ("new", Start::Map, "3 Down*5 n", "looks.new-frit"),
     (
         "new-list",
         Start::Map,
-        "3 Down n Enter",
+        "3 Down*5 n Enter",
         "looks.new-frit.list",
     ),
     (
         "new-name",
         Start::Map,
-        "3 Down n End Up Enter",
+        "3 Down*5 n End Up Enter",
         "looks.new-frit.typing",
     ),
     (
         "new-esc",
         Start::Map,
-        "3 Down n End Up Enter x Enter Esc",
+        "3 Down*5 n End Up Enter x Enter Esc",
         "any.question.confirm",
     ),
     // the Settings tab
@@ -720,7 +720,7 @@ const SCREENS: [Script; 54] = [
     (
         "fresh-look-fix",
         Start::FreshLook,
-        "3 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter",
+        "3 Enter Down*5 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter",
         "looks.look",
     ),
     // the large machine

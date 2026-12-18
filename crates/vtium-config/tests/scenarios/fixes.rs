@@ -220,6 +220,11 @@ fn f_on_a_look_s_card_plays_the_same_fix_as_the_problems_list_and_the_card_shows
             bar.buttons.iter().any(|b| b.action == Some("f.layer.look")),
             "{cols}×{rows}"
         );
+        // the look's fonts show behind More details, the card's sixth line
+        for _ in 0..5 {
+            press(&mut sim, Key::plain(Code::Down));
+        }
+        press(&mut sim, Key::plain(Code::Enter));
         let text = sim.screen().join("\n");
         assert!(text.contains("1 font not active · [A] Activate"), "{text}");
         // the fix plays the table's macro, which comes back to the card and

@@ -23,7 +23,7 @@ When
 2. Choose New look.
 3. Type big.
 4. Press Enter.
-5. Set Font set to mono.
+5. Set Font to mono.
 6. Press u.
 7. Press k on the console to keep the look.
 Then
@@ -37,7 +37,7 @@ When
 Then
 at the quit question
 check screen shows "make the look"
-check screen shows "font-name = mono in big"
+check screen shows "the font of big to mono"
 check screen shows "The look of display group console changed to big."
 check screen shows "[s] Save now"
 check screen shows "[Esc] Go back"
