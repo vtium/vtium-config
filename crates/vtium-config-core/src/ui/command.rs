@@ -132,6 +132,8 @@ pub enum Change {
     /// A change to the open document, which the one change function makes,
     /// writes into the draft and records as one step of the undo history.
     Document(document::Change),
+    /// Hides or shows a font family in this user's Fonts list.
+    FontHidden { name: String, hidden: bool },
     /// Takes the last change to the document back.
     Undo,
     /// Makes again the change the last undo took back.

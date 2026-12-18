@@ -9,7 +9,7 @@
 //! - ADR-1403 D8, "vtium-config's store: drafts and the library": the files a draft keeps.
 //! - ADR-1208 D5: a macro plays on a scratch copy unless a live run is asked for and allowed.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::{Base, Content, Document, History, Installed};
@@ -61,6 +61,17 @@ pub trait Desk: std::fmt::Debug {
     fn set_current(&mut self, name: &str) -> Result<(), String> {
         let _ = name;
         Ok(())
+    }
+
+    /// The font families the user hid in previous runs.
+    fn hidden_fonts(&self) -> BTreeSet<String> {
+        BTreeSet::new()
+    }
+
+    /// Saves the preference for the next run. A desk in memory keeps
+    /// the choice only for this run, in Documents.
+    fn set_font_hidden(&mut self, name: &str, _hidden: bool) -> Result<(), String> {
+        check_family(name)
     }
 
     /// The undo steps kept beside the draft `name`: `None` when it keeps
@@ -370,7 +381,29 @@ impl OnDisk {
     }
 }
 
+/// A family name must fit on one settings line and read back unchanged.
+fn check_family(name: &str) -> Result<(), String> {
+    if name.is_empty() || name.trim() != name || name.contains(['\n', '\r']) {
+        return Err(words::BAD_FAMILY.to_owned());
+    }
+    Ok(())
+}
+
 impl Desk for OnDisk {
+    fn hidden_fonts(&self) -> BTreeSet<String> {
+        self.store
+            .settings()
+            .map(|s| s.hidden_fonts)
+            .unwrap_or_default()
+    }
+
+    fn set_font_hidden(&mut self, name: &str, hidden: bool) -> Result<(), String> {
+        check_family(name)?;
+        self.store
+            .set_font_hidden(name, hidden)
+            .map_err(|f| f.text().to_owned())
+    }
+
     /// Writes the draft's files that differ from `content`, so the draft
     /// holds `content` or, when a write fails, what it held before. The
     /// draft is several files, and a failure part way, such as a full
@@ -583,6 +616,42 @@ mod tests {
             state: dir.join("state"),
         };
         (paths, store)
+    }
+
+    #[test]
+    fn hidden_fonts_follow_the_user_across_drafts() {
+        let dir = Scratch::new("hidden-fonts");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let open = || {
+            Documents::new(
+                OnDisk::open(&session).unwrap(),
+                Box::new(OnDisk::new(store.clone(), session.installed_path())),
+            )
+        };
+        store.write_draft("work", INSTALLED).unwrap();
+        let settings = store.config.join(crate::store::SETTINGS);
+        let kept = "# Preferences\nhistory = 6\nother = yes\nhidden-font = Old\n";
+        std::fs::write(&settings, kept).unwrap();
+        let mut docs = open();
+        assert!(docs.hidden_fonts().contains("Old"));
+        let stamp = docs.stamp();
+        docs.set_font_hidden("Mono = Wide", true).unwrap();
+        assert_eq!(docs.stamp(), stamp);
+        assert!(docs.hidden_fonts().contains("Mono = Wide"));
+        store.set_current(Some("work")).unwrap();
+        let mut docs = open();
+        assert!(docs.hidden_fonts().contains("Mono = Wide"));
+        assert!(docs.set_font_hidden("Bad\ndraft = x", true).is_err());
+        docs.set_font_hidden("Mono = Wide", false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(settings).unwrap(),
+            format!("draft = work\n{kept}")
+        );
+        assert!(!open().hidden_fonts().contains("Mono = Wide"));
     }
 
     // The record of the activations a pick made lives beside the draft, so

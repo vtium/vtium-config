@@ -737,6 +737,11 @@ impl App {
                 let _ = self.shared.change(change);
                 self.refresh();
             }
+            Change::FontHidden { name, hidden } => {
+                if let Err(why) = self.shared.documents.set_font_hidden(&name, hidden) {
+                    self.shared.say(why);
+                }
+            }
             Change::Undo => {
                 self.shared.undo();
                 self.refresh();
