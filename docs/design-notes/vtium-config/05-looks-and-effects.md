@@ -273,7 +273,7 @@ Regular describes a style. Under Additional fonts, Scripts can hold several font
 
 When a role says `Other fonts in this set`, vtium looks for each character in the other fonts, in order. Fallback is the last font it tries.
 
-Under Drawing, six rows control how vtium draws different groups of characters. For example, Box drawing can use the fonts, vtium's own shapes, or both. Auto uses vtium's shapes where the fonts lack a character. Changing this choice leaves the font order alone.
+Under Drawing, each row covers a group of characters. An inherited row follows the font set's default. Unless the set says otherwise, vtium draws its own shapes, called sprites. Auto uses sprites only for characters the fonts lack. A setting in `vtium.conf` takes priority, and the row shows what the console uses.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
@@ -291,12 +291,12 @@ Under Drawing, six rows control how vtium draws different groups of characters. 
    Emoji              Other fonts in this set
    Fallback           None
  Drawing
-   Box drawing        Inherit the default
-   Block elements     Inherit the default
-   Braille            Inherit the default
-   Sextants           Inherit the default
-   Octants            Inherit the default
-   Legacy computing   Inherit the default
+   Box drawing        vtium sprites (inherited)
+   Block elements     vtium sprites (inherited)
+   Braille            vtium sprites (inherited)
+   Sextants           vtium sprites (inherited)
+   Octants            vtium sprites (inherited)
+   Legacy computing   vtium sprites (inherited)
 
    Name               new-font-set
    Add this font set
