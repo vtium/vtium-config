@@ -1,0 +1,58 @@
+kind how-do-i
+title How do I name a font in vtium.conf by hand?
+intro A look's font-name, or vtium.conf's own, can name a font as you know it in place of a font set, as when you edit vtium.conf by hand or a command wrote it. When vtium-config reads such a draft, it finds the installed font of that name, as the font picker does. It gives the look a font set that holds the font, with the font's files active, in one change, and the message row says so. Ctrl+Z takes the change back.
+intro When more than one installed font has the name, the message row lists them and vtium-config changes nothing, so you pick one on the look's Font line.
+see looks/set-the-font-by-its-name-from-the-command-line
+see looks/switch-the-console-to-a-font-i-name
+see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
+
+Given
+# The installed look My-Look draws mono. In the draft, its font-name names
+# the font Cascadia Code NF, which no font set has as its name.
+# Cascadia-Code-NF, 10×20, is installed for everyone and not active.
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look My-Look]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    look = My-Look
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+font fonts/Cascadia-Code-NF.bdf 10x20
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+draft
+    version = 1
+    font-name = vtium-builtin
+    [look My-Look]
+    font-name = Cascadia Code NF
+    [display-group console]
+    vt = 5
+    look = My-Look
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+
+When
+1. Start on the Looks tab.
+note vtium-config gives My-Look a font set made for the font, and activates the font's file.
+Then
+at the draft read
+check screen shows "The look My-Look uses Cascadia-Code-NF."
+check draft look My-Look font-name cascadia-code-nf
+check changes wait to be saved
+
+When
+2. Press Ctrl-S to save.
+3. Press Ctrl-S to save.
+4. Press k on the console to keep the new configuration.
+Then
+at the install
+check installed look My-Look font-name cascadia-code-nf
+check batch has "Cascadia-Code-NF.bdf"
+check console draws cascadia-code-nf
+check console fell-back no
