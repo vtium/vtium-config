@@ -132,7 +132,7 @@ fn a_family_s_card_gives_the_font_to_a_look() {
 // makes the pick with the install for everyone, as one change.
 #[test]
 fn a_font_in_the_home_folder_asks_one_question_first() {
-    let mut shared = fixture_with_system_fonts();
+    let mut shared = fixture_with_system_fonts(&system_fonts("plain"));
     let mut tab = Fonts::new(true);
     let name = {
         let known = tab.known(&shared);
@@ -148,7 +148,10 @@ fn a_font_in_the_home_folder_asks_one_question_first() {
     let [Command::Request(Request::Ask { question, then })] = asked.as_slice() else {
         panic!("{asked:?}");
     };
-    assert_eq!(*question, fontpick::own::question(&name));
+    assert_eq!(
+        *question,
+        format!("Install {name} for everyone when you save?")
+    );
     assert!(changes(&asked).is_empty());
     let made = tab.update(&shared, then.clone());
     let found = changes(&made);
@@ -190,14 +193,49 @@ fn files_shows_the_family_in_the_tree_by_file_type() {
     assert!(rows.contains("Bold  LiberationMono-Bold"), "{rows}");
 }
 
-/// The screen map's machine, with the folder a font of the person's own
-/// is installed into for everyone.
-fn fixture_with_system_fonts() -> Shared {
+// Where the system fonts folder holds another file of the font's name,
+// the one question says that the install replaces it.
+#[test]
+fn the_question_names_the_installed_file_it_replaces() {
+    let folder = system_fonts("replaces");
+    let mine = std::path::Path::new(vtium_config_core::fixture::found::OWN_FONT);
+    let Some(file) = mine.file_name() else {
+        panic!("{}", mine.display());
+    };
+    std::fs::write(folder.join(file), "another font\n").unwrap_or_else(|e| panic!("{e}"));
+    let shared = fixture_with_system_fonts(&folder);
+    let mut tab = Fonts::new(true);
+    highlight(&mut tab, &shared, "Mine");
+    act(&mut tab, &shared, "enter.view.fonts");
+    act(&mut tab, &shared, card::ROW_USE);
+    let asked = act(&mut tab, &shared, "enter.layer.list");
+    let [Command::Request(Request::Ask { question, .. })] = asked.as_slice() else {
+        panic!("{asked:?}");
+    };
+    assert_eq!(
+        question,
+        "Install Mine for everyone when you save? It replaces the Mine-Regular.ttf already installed."
+    );
+}
+
+/// A fresh, empty folder that stands for the system fonts folder in the
+/// test `name`.
+fn system_fonts(name: &str) -> std::path::PathBuf {
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("text-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
+    dir
+}
+
+/// The screen map's machine, with `folder` as the folder a font of the
+/// person's own is installed into for everyone.
+fn fixture_with_system_fonts(folder: &std::path::Path) -> Shared {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let Some(mut reads) = shared.fonts.reads().cloned() else {
         panic!("the screen map's machine has no reads");
     };
-    reads.system_fonts = Some(std::path::PathBuf::from("/usr/local/share/fonts"));
+    reads.system_fonts = Some(folder.to_path_buf());
     shared.read_fonts(reads);
     shared
 }

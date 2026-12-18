@@ -237,26 +237,31 @@ pub fn pick(shared: &Shared, row: &TextRow, choice: usize, installing: bool) -> 
         return Vec::new();
     };
     let family = &row.family;
+    let folder = fontpick::shared::system_fonts(shared);
     let made = fontpick::shared::with_picker(shared, |picker| {
         if own::in_home(picker, family).is_empty() {
-            return Some(picker.pick(look, family, None));
+            return Picked::Made(picker.pick(look, family, None));
         }
-        if !installing {
-            return None;
+        // the install needs the folder it copies into
+        let Some(folder) = folder.as_deref() else {
+            return Picked::NotRead;
+        };
+        if installing {
+            Picked::Made(own::pick_for_everyone(picker, look, family, None, folder))
+        } else {
+            Picked::Ask(own::question(picker, family, folder))
         }
-        let folder = fontpick::shared::system_fonts(shared)?;
-        Some(own::pick_for_everyone(picker, look, family, None, &folder))
     });
-    match made {
-        None => say(words::FONTS_NOT_READ),
-        Some(None) => vec![Command::Request(Request::Ask {
-            question: own::question(&family.name),
+    match made.unwrap_or(Picked::NotRead) {
+        Picked::NotRead => say(words::FONTS_NOT_READ),
+        Picked::Ask(question) => vec![Command::Request(Request::Ask {
+            question,
             then: Action::item(ROW_USE, choice),
         })],
-        Some(Some(Err(why))) => say(why),
+        Picked::Made(Err(why)) => say(why),
         // the message goes first, so a change the document refuses
         // replaces it with the reason
-        Some(Some(Ok(made))) => vec![
+        Picked::Made(Ok(made)) => vec![
             Command::Change(Change::Say(Message {
                 line: made.said,
                 more: None,
@@ -264,6 +269,15 @@ pub fn pick(shared: &Shared, row: &TextRow, choice: usize, installing: bool) -> 
             Command::Change(Change::Document(made.change)),
         ],
     }
+}
+
+/// What [`pick`] comes to: the pick made or refused, the one question of
+/// a font in the home folder, or nothing yet, before the loop has read
+/// the machine.
+enum Picked {
+    Made(Result<vtium_config_core::document::Made, String>),
+    Ask(String),
+    NotRead,
 }
 
 /// The list box of the looks' outcome: the look picked, or the box

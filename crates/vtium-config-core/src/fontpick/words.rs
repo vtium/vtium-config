@@ -75,9 +75,18 @@ pub fn made_for(name: &str, font: &str) -> String {
 }
 
 /// The one question a pick asks of a font in the person's home folder,
-/// before the pick installs it for everyone.
-pub fn install_for_everyone(font: &str) -> String {
-    format!("Install {font} for everyone when you save?")
+/// before the pick installs it for everyone; `replaces` names the files
+/// of the same names already installed, which Save replaces.
+pub fn install_for_everyone(font: &str, replaces: &[String]) -> String {
+    let ask = format!("Install {font} for everyone when you save?");
+    match replaces {
+        [] => ask,
+        [file] => format!("{ask} It replaces the {file} already installed."),
+        files => format!(
+            "{ask} It replaces the {} files of the same names already installed.",
+            files.len()
+        ),
+    }
 }
 
 /// Why a pick cannot install the font file `path` for everyone: its name

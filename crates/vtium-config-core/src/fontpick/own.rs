@@ -74,10 +74,20 @@ pub fn in_home(picker: &Picker<'_>, family: &Family) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The question a pick of `font` asks when the font is in the person's
-/// home folder.
-pub fn question(font: &str) -> String {
-    words::install_for_everyone(font)
+/// The question a pick of `family` asks when the font is in the person's
+/// home folder, whose install copies it into `folder`. Where that folder
+/// holds another file of the name of one of the font's files, the
+/// question says that the install replaces it. A file there with the same
+/// bytes is no file to replace, since the font then stands as that system
+/// copy and is not in the home folder.
+pub fn question(picker: &Picker<'_>, family: &Family, folder: &Path) -> String {
+    let replaces: Vec<String> = in_home(picker, family)
+        .iter()
+        .filter_map(|source| source.file_name())
+        .filter(|name| std::fs::symlink_metadata(folder.join(name)).is_ok())
+        .map(|name| name.to_string_lossy().into_owned())
+        .collect();
+    words::install_for_everyone(&family.name, &replaces)
 }
 
 /// The one change that gives the look `look` the font `family`, at

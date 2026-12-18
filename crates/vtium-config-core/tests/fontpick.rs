@@ -435,3 +435,20 @@ fn a_font_in_the_home_folder_is_installed_for_everyone_with_its_pick() {
     assert_eq!(state, FontState::Ready);
     assert!(t.with(&after, |p| own::in_home(p, &family(p, "Mine")).is_empty()));
 }
+
+// The one question of a font in the home folder names the file it
+// replaces, where the system fonts folder holds another file of its name,
+// since Save then overwrites that file.
+#[test]
+fn the_question_of_a_font_in_the_home_folder_says_what_it_replaces() {
+    let t = Test::new("question");
+    let document = t.document(false);
+    let folder = t.path("local-fonts");
+    let ask = || t.with(&document, |p| own::question(p, &family(p, "Mine"), &folder));
+    assert_eq!(ask(), "Install Mine for everyone when you save?");
+    put(&folder.join("Mine.ttf"), "another font\n");
+    assert_eq!(
+        ask(),
+        "Install Mine for everyone when you save? It replaces the Mine.ttf already installed."
+    );
+}
