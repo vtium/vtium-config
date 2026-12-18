@@ -17,6 +17,7 @@ use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Command, Request, Shared};
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::forms::new_frit::Field;
 use vtium_config_tab_looks::forms::set_name;
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_tab_looks::schemes::{self, Kind};
@@ -179,7 +180,7 @@ fn a_font_set_s_edit_that_the_document_refuses_says_why() {
     act(&mut tab, &shared, set_name::EDIT);
     screen(&tab, &shared, 100, 30, true);
     act(&mut tab, &shared, "home.layer.new-frit");
-    act(&mut tab, &shared, "down.layer.new-frit");
+    common::repeat(&mut tab, &shared, "down.layer.new-frit", Field::Box.row());
     act(&mut tab, &shared, "list.system-fonts");
     act(&mut tab, &shared, "end.layer.list");
     act(&mut tab, &shared, "enter.layer.list");

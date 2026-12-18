@@ -8,7 +8,7 @@
 //!
 //! References:
 //! - ADR-1206 D2: a tab's update returns commands, and the shell makes each change in one place.
-//! - ADR-1201 D3, "A new font set", and ADR-1205 D4: a role offers only the active fonts that fit it.
+//! - ADR-1201 D3, "A new font set", and ADR-1205 D4: each role offers active fonts and lists the best matches first.
 //! - ADR-1403 D8, "Every font set change is kept at once": what `r` keeps.
 
 mod common;
@@ -175,7 +175,7 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
             "name=new-font-set",
             "source=outline:/usr/share/vtium/fonts/cullet-mono.otf",
             "source=outline:/usr/share/fonts/TTF/DejaVuSansMono.ttf",
-            "source=outline:/usr/share/vtium/fonts/cullet-mono.otf",
+            "source=outline:/usr/share/vtium/fonts/cullet-mono.otf # role=fallback",
             "glyph-source-box=font",
         ]
     );
@@ -196,7 +196,7 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
 }
 
 #[test]
-fn each_role_offers_only_the_active_fonts_that_fit_it() {
+fn each_role_offers_only_active_fonts() {
     for (machine, build) in machines() {
         let shared = build();
         let frit = new_frit::NewFrit::default();
@@ -210,7 +210,7 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
                     .lines
                     .first()
                     .and_then(|l| l.split_once(':'))
-                    .map(|(_, p)| p)
+                    .map(|(_, p)| p.split('#').next().unwrap_or_default().trim())
                 else {
                     continue;
                 };
@@ -230,7 +230,7 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
             }
             // Other… comes first in every role's list, so a person who
             // types their own font never scrolls for it
-            if field != Field::Box {
+            if field != Field::Name && c.choices.iter().any(|c| matches!(c.value, Value::Pick(_))) {
                 assert_eq!(
                     c.choices.first().map(|c| &c.value),
                     Some(&Value::Other),
@@ -257,7 +257,10 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
         names(Field::Text),
         ["Other…", "DejaVu Sans Mono", "Cullet Mono", "vtium-builtin"]
     );
-    assert_eq!(names(Field::Emoji), ["Other…", "None"]);
+    assert_eq!(
+        names(Field::Emoji),
+        ["Other…", "None", "DejaVu Sans Mono", "Cullet Mono"]
+    );
     assert_eq!(
         names(Field::Symbols),
         ["Other…", "None", "DejaVu Sans Mono", "Cullet Mono"]
@@ -270,42 +273,27 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
 /// neither comes with the other as a bold or italic face.
 #[test]
 fn faces_whose_style_is_not_regular_are_offered_each_for_the_text_font() {
-    use std::path::Path;
-    use vtium_font_helper::describe::Face;
-    let face = |style: &str| Face {
-        family: "Atascii".to_owned(),
-        style: style.to_owned(),
-        version: Some("1.0".to_owned()),
-        outline: true,
-        monospaced: true,
-        scripts: vec!["Latin"],
-        groups: Vec::new(),
-        strikes: Vec::new(),
-        codepoints: 300,
-        coverage: vec![(0x20, 0x7e)],
-        coverage_cut: false,
-    };
-    let (mono, basic) = ([face("Mono")], [face("Basic")]);
-    let (mono_at, basic_at) = (
-        Path::new("/usr/share/fonts/atascii/Atascii-Mono.ttf"),
-        Path::new("/usr/share/fonts/atascii/Atascii-Basic.ttf"),
-    );
-    let fonts: Vec<(&Path, &[Face], String)> = vec![
-        (basic_at, &basic, format!("outline:{}", basic_at.display())),
-        (mono_at, &mono, format!("outline:{}", mono_at.display())),
-    ];
-    for (faces, spelling, shown) in [
-        (&mono, &fonts[1].2, "Atascii Mono"),
-        (&basic, &fonts[0].2, "Atascii Basic"),
-    ] {
-        let face = &faces[0];
-        assert!(
-            vtium_config_core::fontset::fits(face, vtium_config_core::fontset::SetRole::Text),
-            "{shown}"
-        );
-        let pick = new_frit::text_pick(&fonts, face, spelling);
-        assert_eq!(pick.shown, shown);
-        assert_eq!(pick.lines, [format!("source={spelling}")], "{shown}");
+    use vtium_config_core::discover::Described;
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut files = shared.found.fonts.files().to_vec();
+    for (file, style) in files
+        .iter_mut()
+        .filter(|f| f.resource.active(&shared.document().content().active))
+        .zip(["Basic", "Mono"])
+    {
+        let Some(Described::Font(d)) = &mut file.described else {
+            panic!("no face")
+        };
+        d.faces[0].family = "Atascii".to_owned();
+        d.faces[0].style = style.to_owned();
+    }
+    shared.found.fonts = found::Fonts::new(files);
+    for name in ["Atascii Basic", "Atascii Mono"] {
+        let mut tab = form_open(&shared);
+        keep_choice(&mut tab, &shared, Field::Text, name);
+        let frit = &tab.form().expect("form").frit;
+        assert_eq!(frit.shown(Field::Text), name);
+        assert_eq!(frit.text().matches("source=").count(), 1);
     }
 }
 
@@ -412,7 +400,8 @@ fn other_lets_the_person_type_a_font_and_the_name_is_typed() {
     type_in(&mut tab, &shared, "char.typing", "Terminus");
     act(&mut tab, &shared, "enter.typing.new-frit");
     assert_eq!(tab.node(), "looks.new-frit");
-    assert_eq!(tab.form().map(|f| f.field()), Some(Some(Field::Name)));
+    assert_eq!(tab.form().map(|f| f.field()), Some(Some(Field::Box)));
+    to_field(&mut tab, &shared, Field::Name);
     act(&mut tab, &shared, "enter.layer.new-frit");
     type_in(&mut tab, &shared, "char.typing", "mono-work");
     act(&mut tab, &shared, "enter.typing.new-frit");
@@ -899,10 +888,10 @@ fn clicks_highlight_a_row_then_open_it_and_keep_a_choice() {
         let mut tab = form_open(&shared);
         let places = tab.places(&shared);
         assert_eq!(places.form.len(), new_frit::ROWS, "{machine}");
-        let (rect, row) = places.form[5];
-        assert_eq!(row, 5);
+        let (rect, row) = places.form[Field::Fallback.row()];
+        assert_eq!(row, Field::Fallback.row());
         assert!(click(&mut tab, &shared, "click-row.view", rect.x + 3, rect.y).is_empty());
-        assert_eq!(tab.form().map(|f| f.row), Some(5));
+        assert_eq!(tab.form().map(|f| f.row), Some(row));
         assert_eq!(tab.node(), "looks.new-frit", "{machine}");
         click(&mut tab, &shared, "click-row.view", rect.x + 3, rect.y);
         assert_eq!(tab.node(), "looks.new-frit.list", "{machine}");
@@ -978,4 +967,160 @@ fn the_form_s_bar_names_enter_once_by_what_it_does_on_the_row() {
         act(&mut tab, &shared, "end.layer.new-frit");
         assert_eq!(enter(&tab), ["add"], "{machine}, on the last row");
     }
+}
+
+#[test]
+fn the_same_active_font_can_fill_each_secondary_role_and_reopens_in_that_role() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = form_open(&shared);
+    shared
+        .change(Change::new(
+            "activate Terminus",
+            Edit::Active {
+                path: "/usr/share/fonts/misc/ter-u16n.otb".into(),
+                change: Some(Batch::Activate),
+            },
+        ))
+        .expect("activate");
+    keep_choice(&mut tab, &shared, Field::Text, "Terminus");
+    let symbols = new_frit::choices(&shared, Field::Symbols, &tab.form().expect("form").frit);
+    let names: Vec<_> = symbols.choices.iter().map(|c| c.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "Other…",
+            "None",
+            "DejaVu Sans Mono",
+            "Cullet Mono",
+            "Terminus"
+        ]
+    );
+    let roles = [
+        Field::Scripts,
+        Field::Symbols,
+        Field::Emoji,
+        Field::Fallback,
+    ];
+    for field in roles {
+        keep_choice(&mut tab, &shared, field, "Cullet Mono");
+    }
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    apply(&mut shared, &made);
+    let frit = forms::set_read::read(&shared, "new-font-set").expect("the saved set");
+    assert_eq!(frit.shown(Field::Text), "Terminus");
+    for field in roles {
+        assert_eq!(frit.shown(field), "Cullet Mono", "{field:?}");
+        assert!(new_frit::choices(&shared, field, &frit).current().is_some());
+    }
+}
+
+#[test]
+fn each_text_style_has_a_separate_choice_and_keeps_its_own_source() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = form_open(&shared);
+    keep_choice(&mut tab, &shared, Field::Text, "vtium-builtin");
+    let styles = [
+        ("Bold", "bold", "Cullet Mono"),
+        ("Italic", "italic", "DejaVu Sans Mono"),
+        (
+            forms::words::FIELD_BOLD_ITALIC,
+            "bold-italic",
+            "Cullet Mono",
+        ),
+    ];
+    for (label, _, font) in styles {
+        let field = Field::ALL
+            .into_iter()
+            .find(|f| f.label() == label)
+            .expect("style row");
+        keep_choice(&mut tab, &shared, field, font);
+    }
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    apply(&mut shared, &made);
+    let frit = forms::set_read::read(&shared, "new-font-set").expect("the saved set");
+    for (label, style, font) in styles {
+        let field = Field::ALL
+            .into_iter()
+            .find(|f| f.label() == label)
+            .expect("style row");
+        assert_eq!(frit.shown(field), font);
+        assert!(frit.text().contains(&format!("style={style}\n")));
+    }
+}
+
+#[test]
+fn every_drawing_range_can_follow_the_default_or_choose_its_own_source_at_80_by_25() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = form_open(&shared);
+    keep_choice(&mut tab, &shared, Field::Text, "vtium-builtin");
+    let rows = common::rows_of(&screen(&tab, &shared, 80, 25, false));
+    assert!(rows.iter().any(|r| r.contains(forms::words::ADD)));
+    let ranges = Field::ALL
+        .into_iter()
+        .filter(|f| {
+            new_frit::choices(&shared, *f, &new_frit::NewFrit::default())
+                .choices
+                .iter()
+                .any(|c| c.name == forms::words::BOX_AUTO)
+        })
+        .collect::<Vec<_>>();
+    let keys = vtium_font_helper::frit::GLYPH_SOURCE_RANGES;
+    assert_eq!(ranges.len(), keys.len());
+    for (field, (key, _)) in ranges.iter().copied().zip(keys) {
+        assert!(rows.iter().any(|r| r.contains(field.label())));
+        to_field(&mut tab, &shared, field);
+        act(&mut tab, &shared, "list.system-fonts");
+        screen(&tab, &shared, 80, 25, false);
+        let list = tab.places(&shared).list.expect("range list");
+        assert_eq!(list.rows.len(), 4);
+        assert!(list.rect.bottom() <= 25 && list.rect.right() <= 80);
+        act(&mut tab, &shared, "esc.layer.list");
+        keep_choice(&mut tab, &shared, field, forms::words::BOX_AUTO);
+        let text = tab.form().expect("form").frit.text();
+        assert!(
+            text.contains(&format!("glyph-source-{key}=auto\n")),
+            "{text}"
+        );
+    }
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    apply(&mut shared, &made);
+    let frit = forms::set_read::read(&shared, "new-font-set").expect("the saved set");
+    for field in ranges {
+        assert_eq!(frit.shown(field), forms::words::BOX_AUTO);
+    }
+}
+
+#[test]
+fn restoring_the_default_removes_only_the_range_override() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let text = "# My set\nname=mine\nglyph-source=font\nglyph-source-box=auto\nglyph-source-braille=sprites\n\nsource=builtin:vtium-builtin\n# Keep these lines\nsource=font:Other\ncover=U+0000-U+FFFF\n";
+    shared
+        .change(Change::new(
+            "mine",
+            Edit::FontSet {
+                frit: "mine".to_owned(),
+                edit: FontSetEdit::Keep(text.to_owned()),
+            },
+        ))
+        .expect("add the set");
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 80, 25, true);
+    go_to(&mut tab, &shared, |i| {
+        *i == Item::FontSet("mine".to_owned())
+    });
+    act(&mut tab, &shared, forms::set_name::EDIT);
+    keep_choice(&mut tab, &shared, Field::Box, forms::words::BOX_DEFAULT);
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    let Edit::FontSet {
+        edit: FontSetEdit::Keep(saved),
+        ..
+    } = &one_change(&made).edit
+    else {
+        panic!("missing edit")
+    };
+    assert_eq!(*saved, text.replace("glyph-source-box=auto\n", ""));
 }

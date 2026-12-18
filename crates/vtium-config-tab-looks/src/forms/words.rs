@@ -132,6 +132,20 @@ pub const FORM_TITLE: &str = "New font set";
 /// The label of the form's row for the text font, its first.
 pub const FIELD_TEXT: &str = "Text font";
 
+/// The line under the title of the font set form opened on a look.
+pub fn for_look(look: &str) -> String {
+    format!("The look {look} will use this new font set.")
+}
+
+/// The row for the text font's bold italic face.
+pub const FIELD_BOLD_ITALIC: &str = "Bold italic";
+
+/// The row for drawing block elements.
+pub const FIELD_BLOCKS: &str = "Block elements";
+
+/// The row for drawing Symbols for Legacy Computing.
+pub const FIELD_LEGACY: &str = "Legacy computing";
+
 /// The label of the form's row for where box drawing comes from.
 pub const FIELD_BOX: &str = "Box drawing";
 
@@ -173,30 +187,17 @@ pub const BUILT_IN: &str = "built in";
 /// moment ago, so the list cannot yet say which roles it fits.
 pub const WAITING: &str = "no description from the font helper yet";
 
-/// Where box drawing comes from while the font set has no
-/// `glyph-source-box=` line, on the form's Box drawing row and in its
-/// list.
-pub const BOX_DEFAULT: &str = "vtium's own lines, unless the text font has them all";
+/// The drawing list's choice that removes the override for a range.
+pub const BOX_DEFAULT: &str = "Inherit the default";
 
-/// Where box drawing comes from with `glyph-source-box=sprites`.
-pub const BOX_OWN: &str = "vtium's own lines";
+/// The drawing choice that uses vtium's built-in shapes.
+pub const BOX_OWN: &str = "vtium sprites";
 
-/// Where box drawing comes from with `glyph-source-box=font`.
-pub const BOX_FONT: &str = "the text font's own lines";
+/// The drawing choice that uses the fonts in this set.
+pub const BOX_FONT: &str = "Font set";
 
-/// Where box drawing comes from with `glyph-source-box=auto`.
-pub const BOX_AUTO: &str = "the text font's own lines, and vtium's where the font lacks one";
-
-/// The text font's pick, with the bold and italic faces it brings, as
-/// `Mono with bold, italic`.
-pub fn with_styles(face: &str, styles: &[&str]) -> String {
-    if styles.is_empty() {
-        face.to_owned()
-    } else {
-        let styles = styles.join(", ");
-        format!("{face} with {styles}")
-    }
-}
+/// The drawing choice that lets vtium fill in missing characters.
+pub const BOX_AUTO: &str = "Auto · use sprites where the fonts lack a character";
 
 /// What the message line says while a font is typed after Other….
 pub const TYPE_FONT: &str = "Type a family, such as JetBrains Mono, or the spelling of a font set file, such as kbd:ter-v16n.";
@@ -226,17 +227,17 @@ pub fn added(name: &str) -> String {
 /// is and what each role holds. An empty line is a blank line between
 /// paragraphs.
 pub const ABOUT_FONT_SETS: [&str; 11] = [
-    "A font set names a font for each role. vtium tries the roles in row order. Each later font adds the characters that the fonts before it lack.",
+    "A font set can mix bitmap and outline fonts. Later fonts add the characters that earlier fonts lack.",
     "",
-    "Text font: the monospaced font for most text. vtium also uses the bold and italic faces of this font where they are active.",
-    "Box drawing: where the lines of boxes and tables come from.",
-    "Scripts: fonts for writing systems that the text font lacks, such as Arabic or Han. A font set can hold more than one.",
-    "Symbols and icons: a Nerd Fonts or Powerline font for the icons that shell prompts draw.",
-    "Emoji: a color emoji font.",
-    "Fallback: any font. Used last for characters missing from all other fonts.",
-    "Name: the font set name. Leave blank to use the text font's name.",
+    "Text font: the font for most text. The first choice fills in active styles from the same family. You can change or clear each style separately.",
+    "Scripts: pick one or more fonts for other writing systems, such as Arabic or Han. Pick a font again to remove it.",
+    "Symbols and icons: for example, a Nerd Fonts or Powerline font for shell prompts.",
+    "Emoji: a font for emoji, such as a color emoji font.",
+    "Fallback: the last font in the set.",
+    "Box drawing: choose how vtium draws boxes. Each of the next five rows controls another range of characters.",
+    "Inherit uses the default for the set. Sprites are shapes that vtium draws itself. Auto uses a sprite when the fonts lack the character.",
     "",
-    "A role's list shows only the active fonts that fit the role. To use another font, activate the font on the Fonts tab, or pick Other… and type the font's family. Add this font set adds the font set to the configuration as one change. Save installs the font set.",
+    "Each list puts active fonts suited to the role first. Other… lets you type a family or file. [Enter] on Name lets you name a new set. Save installs the set.",
 ];
 
 /// F1's heading over a choice's own facts.
