@@ -15,7 +15,7 @@ use std::fmt::Display;
 pub const FLOW_TAKES: &str = "flow accepts only --json";
 
 /// `diff`'s usage error.
-pub const DIFF_TAKES: &str = "diff takes no arguments";
+pub const DIFF_TAKES: &str = "diff accepts only --verbose";
 
 /// `install`'s usage error.
 pub const INSTALL_TAKES: &str = "install accepts only --force";

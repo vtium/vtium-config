@@ -333,14 +333,19 @@ impl Command<'_, '_> {
         Ok(())
     }
 
-    /// `diff`: the installed file to the draft, then the installed batch
-    /// file to the one the draft's install writes, when the draft changes
-    /// the active resources, then each font set and color scheme change.
+    /// `diff [--verbose]`: the installed file to the draft, then, when
+    /// the draft changes the active resources, one line for each kind of
+    /// resource that counts them, such as "4 font activations", as Save's
+    /// review counts them, then each font set and color scheme change.
+    /// With `--verbose`, the installed batch file to the one the draft's
+    /// install writes, in place of the counts.
     ///
     /// References:
     /// - ADR-1403 D8: `diff` shows the changes that wait beside the draft too.
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 20: one line stands for the changes that follow from an action, and `--verbose` prints the rest.
     fn diff(&mut self, words: &[String]) -> Result<(), Fail> {
-        if !words.is_empty() {
+        let args = Args::parse(words, &["--verbose"], &[])?;
+        if !args.words.is_empty() {
             return Err(Fail::Usage(words::DIFF_TAKES.to_owned()));
         }
         let (name, text) = self.session.current()?;
@@ -356,14 +361,30 @@ impl Command<'_, '_> {
             if let crate::batch::Installed::Refused(why) = self.session.installed_batch() {
                 let _ = writeln!(self.out, "{why}");
             }
-            let path = edit.path.to_string_lossy();
-            let shown = diff(
-                &path,
-                edit.old.as_deref().unwrap_or_default(),
-                &words::after_install(&path),
-                &edit.new,
-            );
-            let _ = write!(self.out, "{shown}");
+            if args.has("--verbose") {
+                let path = edit.path.to_string_lossy();
+                let shown = diff(
+                    &path,
+                    edit.old.as_deref().unwrap_or_default(),
+                    &words::after_install(&path),
+                    &edit.new,
+                );
+                let _ = write!(self.out, "{shown}");
+            } else {
+                let review = crate::document::Review {
+                    active: self
+                        .session
+                        .store
+                        .batch_changes(&name)?
+                        .iter()
+                        .map(|(path, change)| (path.to_path_buf(), change))
+                        .collect(),
+                    ..crate::document::Review::default()
+                };
+                for line in crate::document::told::activations(&review) {
+                    self.say(&line);
+                }
+            }
         }
         // each font set change, under the frit's path in the frits'
         // directory, then each color scheme change, under the scheme's path
