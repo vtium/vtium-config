@@ -16,7 +16,10 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use crate::describe::Face;
+use crate::discover::Place;
 use crate::found::Fonts;
+use crate::found::fonts::FontFile;
 use crate::outline::family_key;
 
 /// One installed font file, with every family name it carries.
@@ -466,6 +469,64 @@ pub(crate) fn pick_styles<'a>(files: impl Iterator<Item = (&'a Path, &'a str)>) 
         .flatten()
         .map(Path::to_path_buf)
         .collect()
+}
+
+/// The face a `font:` source of `family` draws from, among the font files
+/// the scan found. The font helper draws a family from one file: a
+/// console font named for it, else a file named for the family, or for
+/// the family and `Regular`, else the first file that holds a Regular
+/// face of the family, else the first that holds any face of it. In that
+/// file it draws the Regular face of the family, else its first face of
+/// it. The strikes of every other file of the family never draw, so a
+/// height two files share takes the width of this face's strike. The
+/// order is the font helper's `sources::find_outline_family` and
+/// `names::choose`, over every file the scan described; the font helper
+/// itself searches only `.ttf`, `.otf`, `.ttc` and `.otc` files.
+///
+/// References:
+/// - ADR-1200 D1: a `font:` source is a console font of that name, else an installed outline font of that family.
+pub fn family_face<'a>(fonts: &'a Fonts, family: &str) -> Option<(&'a FontFile, &'a Face)> {
+    let key = family_key(family);
+    let of_family = |face: &&Face| family_key(&face.family) == key;
+    let regular = |face: &&Face| face.style.trim().eq_ignore_ascii_case("regular");
+    let files: Vec<&FontFile> = fonts
+        .files()
+        .iter()
+        .filter(|f| f.faces().iter().any(|face| of_family(&face)))
+        .collect();
+    let stem = |f: &FontFile| {
+        let name = f.path().file_name()?.to_str()?;
+        Some(family_key(name.split('.').next().unwrap_or(name)))
+    };
+    let named = |rank: &str| {
+        files
+            .iter()
+            .find(|f| stem(f).as_deref() == Some(rank))
+            .copied()
+    };
+    let file = files
+        .iter()
+        .find(|f| f.place == Place::Console)
+        .copied()
+        .or_else(|| named(&key))
+        .or_else(|| named(&format!("{key}regular")))
+        .or_else(|| {
+            files
+                .iter()
+                .find(|f| {
+                    f.faces()
+                        .iter()
+                        .any(|face| of_family(&face) && regular(&face))
+                })
+                .copied()
+        })
+        .or_else(|| files.first().copied())?;
+    let faces = file.faces();
+    faces
+        .iter()
+        .find(|face| of_family(face) && regular(face))
+        .or_else(|| faces.iter().find(of_family))
+        .map(|face| (file, face))
 }
 
 #[cfg(test)]
