@@ -33,7 +33,7 @@ pub struct Case {
     /// The head the console runs, `console` unless the case says.
     pub head: String,
     /// Whether vtium-config runs away from the console, in a terminal that
-    /// is no console of vtium, as in tmux or over ssh: `session away`.
+    /// is no console of vtium, as over ssh: `session away`.
     /// It runs on the console unless the case says.
     pub away: bool,
     /// The machine's files, by their path under the machine's root, with

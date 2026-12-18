@@ -237,10 +237,16 @@ pub fn setting_removed(key: &str) -> String {
 }
 
 /// The same for a section of another kind, such as `rules`, whose lines
-/// change: Whole file shows them.
+/// change, or a section whose lines change in a way no key's sentence
+/// names, such as two rules swapped: Whole file shows them.
 pub fn section_changed(section: &str) -> String {
     format!("The section [{section}] changes.")
 }
+
+/// The same for the lines before the first section, where they change in
+/// a way no key's sentence names, such as a key set twice that loses a
+/// line.
+pub const TOP_CHANGED: &str = "The settings at the top of vtium.conf change.";
 
 /// Save's review and the question before quitting, the line that counts
 /// the `n` resources of the kind `kind`, such as "font", that saving
@@ -269,6 +275,12 @@ pub fn font_sets(n: usize) -> String {
         1 => "1 font set".to_owned(),
         n => format!("{n} font sets"),
     }
+}
+
+/// Save's review and the question before quitting, the line that counts
+/// the files Save removes, `files`, such as "1 font set".
+pub fn removes(files: &str) -> String {
+    format!("Removes {files}")
 }
 
 /// The same for the `n` color schemes.

@@ -54,8 +54,8 @@ pub struct Plan {
     /// longer matches it, as after a `vtium config set` while the review
     /// was open, so Save never installs a text the person did not see.
     pub reviewed: Option<String>,
-    /// Whether the person saves away from the console, as in tmux or over
-    /// ssh, where no key of theirs reaches vtium's banner
+    /// Whether the person saves away from the console, as over ssh,
+    /// where no key of theirs reaches vtium's banner
     /// ([`crate::apply::at_console`]). The draft's `MANIFEST` records it,
     /// and `apply` then installs with no trial and leaves the running
     /// sessions as they are.

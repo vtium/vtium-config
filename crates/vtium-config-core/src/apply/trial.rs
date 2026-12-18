@@ -47,7 +47,7 @@
 //! console. Each line has a sentence beside it for the person.
 //!
 //! Where the manifest says that the person saved away from the console, as
-//! in tmux or over ssh, no key of theirs reaches vtium's banner. `apply`
+//! over ssh, no key of theirs reaches vtium's banner. `apply`
 //! then tries nothing, installs, and asks no running vtium to reload, so
 //! the running sessions keep what they run and the next login on a VT
 //! takes the change.

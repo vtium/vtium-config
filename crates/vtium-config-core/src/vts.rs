@@ -310,7 +310,7 @@ pub enum Trial {
     /// No vtium with a control socket runs: the install ran without a
     /// trial.
     Nothing,
-    /// The person saved away from the console, as in tmux or over ssh:
+    /// The person saved away from the console, as over ssh:
     /// the install ran without a trial, and left the running sessions as
     /// they are, so the next login on a VT takes the change.
     Away,

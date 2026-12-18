@@ -15,7 +15,7 @@
 //! later, since the draft already keeps every change, or save anyway, and
 //! what saving anyway means for the console. Last come when each part of
 //! the change takes effect, and the command Save runs under sudo. Away
-//! from the console, as in tmux or over ssh, the review says that Save
+//! from the console, as over ssh, the review says that Save
 //! installs with no trial and that the next login on a VT takes the
 //! change. Save stays on the action bar.
 //!

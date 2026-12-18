@@ -16,11 +16,11 @@ The top row counts the changes as the person made them, one for each step that C
 
 No case covers this task yet. Its card adds `install-and-restore/see-what-save-installs.case`, and `install-and-restore/count-the-changes-a-command-left.case` for the top row's count of a draft that a command left.
 
-## How do I save from tmux or over ssh?
+## How do I save over ssh?
 
-The person runs vtium-config in tmux, or over ssh, where no key of theirs reaches vtium's banner on the console. They make a change and press Ctrl+S twice. Save installs /etc/vtium with no trial, and leaves the running sessions as they are. Save's last line says that the next login on a VT takes the change ([Fonts and looks](fonts-and-looks.md#decisions), decision 2). The person logs out of the VT and logs in again, and the console draws the change.
+The person runs vtium-config over ssh, or in a tmux they attached over ssh, where no key of theirs reaches vtium's banner on the console. They make a change and press Ctrl+S twice. Save installs /etc/vtium with no trial, and leaves the running sessions as they are. Save's last line says that the next login on a VT takes the change ([Fonts and looks](fonts-and-looks.md#decisions), decision 2). The person logs out of the VT and logs in again, and the console draws the change.
 
-vtium-config runs on a console of vtium when vtium gave its session the console, and no tmux or screen runs between them. `vtium-config install` follows the same rule.
+vtium-config runs on a console of vtium when vtium gave its session the console, and, inside tmux, the tmux client was not attached over ssh. tmux or screen on the console runs on the console, since vtium reads `k` from its own keyboards. `vtium-config install` follows the same rule.
 
 **Hero shot:** the screen after the save at 80×25, with the message row's line that the next login takes the change.
 

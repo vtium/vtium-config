@@ -51,7 +51,7 @@ check exited 0
 | `waits-for TEXT` | The defect that makes the case fail today. Both runners report the case as expected to fail until the defect is fixed. |
 | `terminal COLSxROWS` | The terminal's size, 100×30 unless a case says otherwise. |
 | `head NAME` | The head the console runs, `console` unless a case says otherwise. |
-| `session away` | vtium-config runs away from the console, in a terminal that is no console of vtium, as in tmux or over ssh. No key of the person's reaches vtium's banner, so Save installs with no trial. vtium-config runs on the console, `session console`, unless a case says otherwise. |
+| `session away` | vtium-config runs away from the console, in a terminal that is no console of vtium, as over ssh. No key of the person's reaches vtium's banner, so Save installs with no trial. vtium-config runs on the console, `session console`, unless a case says otherwise. |
 | `file PATH` | A file of the machine at PATH under its root, such as `etc/vtium.conf`, with the indented lines below as its text. |
 | `frit NAME` | The font set NAME, the file `etc/fonts/NAME.vtfrit`, with the indented lines below as its text. |
 | `font PATH WxH` | A bitmap font at PATH whose character cell is W×H pixels, 1 to 64 wide and 3 to 255 high. The plan writes it in BDF. |

@@ -164,6 +164,22 @@ pub fn naming(key: &str, name: &str, conf: Option<&str>) -> Option<String> {
     })
 }
 
+/// Whether the manifest's entry `e` writes a system font.
+fn is_system_font(e: &Entry) -> bool {
+    matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some())
+}
+
+/// Whether the draft whose manifest reads `entries` installs system fonts
+/// and nothing else: its other lines only accept problems, name the VT it
+/// was saved from, or say it was saved away from the console. Such a
+/// draft writes the fonts alone, with no check of vtium.conf and no
+/// trial.
+pub(super) fn fonts_only(entries: &[Entry]) -> bool {
+    entries.iter().all(|e| {
+        is_system_font(e) || matches!(e, Entry::Accept(_) | Entry::TrialVt(_) | Entry::Away)
+    })
+}
+
 /// Checks the draft in `dir` and installs it: `Ok(true)` when every file
 /// was written, `Ok(false)` when a write failed after the checks, and the
 /// reason when the draft was refused before anything was written. The
@@ -237,11 +253,7 @@ pub(super) fn apply(
     // the system fonts the draft writes go in before the batch file, so
     // its check counts them as there, and their trust is checked once
     // each is written
-    let is_system_font =
-        |e: &Entry| matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some());
-    let fonts_only = entries
-        .iter()
-        .all(|e| is_system_font(e) || matches!(e, Entry::Accept(_) | Entry::TrialVt(_)));
+    let fonts_only = fonts_only(&entries);
     let new_fonts: Vec<PathBuf> = entries
         .iter()
         .filter_map(|e| match e {
@@ -494,7 +506,7 @@ pub(super) fn apply(
         || !removals.is_empty()
         || !scheme_writes.is_empty()
         || !scheme_removals.is_empty();
-    // away from the console, as in tmux or over ssh, no key of the
+    // away from the console, as over ssh, no key of the
     // person's reaches vtium's banner: the install runs no trial, and the
     // running sessions keep what they run until the next login
     let away = !preview && entries.iter().any(|e| matches!(e, Entry::Away));

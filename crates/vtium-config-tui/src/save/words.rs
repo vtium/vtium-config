@@ -51,7 +51,7 @@ pub fn saved(n: usize, target: &Path) -> String {
 }
 
 /// The done line after a save of `n` changes to `target` away from the
-/// console, as in tmux or over ssh: Save installed with no trial, the
+/// console, as over ssh: Save installed with no trial, the
 /// running sessions keep what they run, and the next login on a VT takes
 /// the change.
 pub fn saved_away(n: usize, target: &Path) -> String {
@@ -546,7 +546,7 @@ pub const SCHEMES_CHANGED: &str = "Color schemes that Save changes";
 pub const NO_PROBLEMS: &str = "No problems with saved configuration.";
 
 /// The review's line on when the change takes effect where vtium-config
-/// runs away from the console, as in tmux or over ssh: Save installs with
+/// runs away from the console, as over ssh: Save installs with
 /// no trial, and the running sessions keep what they run.
 pub const AWAY: &str = "Save installs with no trial. The next login on a VT takes the change.";
 

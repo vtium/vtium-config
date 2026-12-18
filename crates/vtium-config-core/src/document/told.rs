@@ -10,8 +10,14 @@
 //! or else by the font set's own name. A display group's look makes one.
 //! Each other key of a look or a display group, and each key at the top of
 //! vtium.conf, makes one of its own, and a section of another kind, such
-//! as `[rules]`, makes one that says the section changes. The lines of
-//! vtium.conf themselves wait behind Save's Whole file.
+//! as `[rules]`, makes one that says the section changes. A section whose
+//! lines change in a way no key's sentence names, as two `[rules]` lines
+//! swapped, where the first rule that matches wins, or a key set twice
+//! that loses a line, makes that sentence too. The lines of vtium.conf
+//! themselves wait behind Save's Whole file.
+//!
+//! The files Save installs count on one line, and the font sets and color
+//! schemes it removes on one of their own.
 //!
 //! References:
 //! - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a list shows what the person picks, and one line stands for the changes that follow from an action.
@@ -20,6 +26,7 @@
 use super::Review;
 use super::words;
 use crate::batch::Change;
+use crate::drafts::FritEdit;
 
 /// What saving changes, in the person's words.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -85,23 +92,43 @@ fn counts(review: &Review) -> Vec<String> {
             out.push(words::deactivations(off, group.kind.words()));
         }
     }
-    let files = [
+    let removed = |files: &[(String, FritEdit)]| {
+        files
+            .iter()
+            .filter(|(_, edit)| *edit == FritEdit::Remove)
+            .count()
+    };
+    let (sets_gone, schemes_gone) = (removed(&review.font_sets), removed(&review.schemes));
+    let installed = [
         (
-            review.font_sets.len(),
+            review.font_sets.len() - sets_gone,
             words::font_sets as fn(usize) -> String,
         ),
-        (review.schemes.len(), words::schemes),
+        (review.schemes.len() - schemes_gone, words::schemes),
         (review.installs.len(), words::system_fonts),
     ];
-    let parts: Vec<String> = files
-        .into_iter()
-        .filter(|(n, _)| *n > 0)
-        .map(|(n, say)| say(n))
-        .collect();
-    if !parts.is_empty() {
-        out.push(parts.join(", "));
+    let gone = [
+        (sets_gone, words::font_sets as fn(usize) -> String),
+        (schemes_gone, words::schemes),
+    ];
+    if let Some(line) = files_line(&installed) {
+        out.push(line);
+    }
+    if let Some(line) = files_line(&gone) {
+        out.push(words::removes(&line));
     }
     out
+}
+
+/// The counts of `files` that are not 0, each in its words, on one line;
+/// `None` where every count is 0.
+fn files_line(files: &[(usize, fn(usize) -> String)]) -> Option<String> {
+    let parts: Vec<String> = files
+        .iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, say)| say(*n))
+        .collect();
+    (!parts.is_empty()).then(|| parts.join(", "))
 }
 
 /// One section of vtium.conf, `None` for the lines before the first: its
@@ -165,14 +192,21 @@ fn section_changes(
     all: &[Section],
     font_of: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
+    let keys = changed_keys(old, new);
+    // lines whose keys and values both sides hold, in another order or
+    // with a key set twice: the first rule that matches wins, so the
+    // order is a change, though no key's sentence names it
+    if let (Some(old), Some(new), true) = (old, new, keys.is_empty()) {
+        return match (&new.name, old.lines == new.lines) {
+            (_, true) => Vec::new(),
+            (Some(name), false) => vec![words::section_changed(name)],
+            (None, false) => vec![words::TOP_CHANGED.to_owned()],
+        };
+    }
     let Some(name) = new.or(old).and_then(|s| s.name.clone()) else {
-        return top_changes(old, new);
+        return top_changes(keys);
     };
     let (kind, item) = name.split_once(' ').unwrap_or((name.as_str(), ""));
-    let keys = changed_keys(old, new);
-    if keys.is_empty() && old.is_some() && new.is_some() {
-        return Vec::new();
-    }
     match (kind, new) {
         ("look", None) => vec![words::look_removed(item)],
         ("display-group", None) => vec![words::group_removed(item)],
@@ -219,10 +253,9 @@ fn section_changes(
 }
 
 /// The sentences of the lines before the first section: one for each key
-/// that changes.
-fn top_changes(old: Option<&Section>, new: Option<&Section>) -> Vec<String> {
-    changed_keys(old, new)
-        .into_iter()
+/// of `keys`, those that change.
+fn top_changes(keys: Vec<(String, Option<String>)>) -> Vec<String> {
+    keys.into_iter()
         .map(|(key, value)| match value {
             Some(v) if v.is_empty() => words::setting_on(&key),
             Some(v) => words::setting_is(&key, &v),
@@ -282,7 +315,6 @@ mod tests {
     use std::path::PathBuf;
 
     use super::*;
-    use crate::drafts::FritEdit;
 
     fn none(_: &str) -> Option<String> {
         None
@@ -344,6 +376,44 @@ mod tests {
                 "The section [rules] changes.",
                 "The look old is removed.",
             ]
+        );
+    }
+
+    /// A change that no sentence of a key names, such as two `[rules]`
+    /// lines swapped, where the first rule that matches wins, or a key
+    /// set twice that loses one of its lines, still says its section
+    /// changes.
+    #[test]
+    fn an_order_or_a_line_no_key_names_says_its_section_changes() {
+        let installed = "font-size = 12\nfont-size = 14\n[look big]\nfont-name = mono\nfont-name = vga\n[display-group console]\nvt = 5\n[rules]\ndisplay a -> console\ndisplay * -> off\n";
+        let text = "font-size = 14\n[look big]\nfont-name = vga\n[display-group console]\nvt = 5\n[rules]\ndisplay * -> off\ndisplay a -> console\n";
+        let told = told(installed, text, &Review::default(), &none);
+        assert_eq!(
+            told.changes,
+            [
+                "The settings at the top of vtium.conf change.",
+                "The section [look big] changes.",
+                "The section [rules] changes.",
+            ]
+        );
+    }
+
+    /// The font sets and color schemes that Save removes count on a line
+    /// of their own, after the files it installs.
+    #[test]
+    fn the_files_removed_count_on_a_line_of_their_own() {
+        let review = Review {
+            font_sets: vec![
+                ("cascadia-code-nf".to_owned(), FritEdit::Add),
+                ("old".to_owned(), FritEdit::Remove),
+            ],
+            schemes: vec![("dusk".to_owned(), FritEdit::Remove)],
+            ..Review::default()
+        };
+        let told = told(INSTALLED, INSTALLED, &review, &none);
+        assert_eq!(
+            told.counts,
+            ["1 font set", "Removes 1 font set, 1 color scheme"]
         );
     }
 

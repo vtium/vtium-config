@@ -1,6 +1,6 @@
 kind how-do-i
-title How do I save from tmux or over ssh?
-intro Where vtium-config runs away from the console, in tmux or over ssh, no key of yours reaches vtium's banner on the console. So Save installs with no trial, and leaves the running sessions as they are. The next login on a VT takes the change.
+title How do I save over ssh?
+intro Where vtium-config runs away from the console, over ssh or in a tmux attached over ssh, no key of yours reaches vtium's banner on the console. So Save installs with no trial, and leaves the running sessions as they are. The next login on a VT takes the change.
 see install-and-restore/see-what-save-installs
 
 Given

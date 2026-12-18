@@ -106,15 +106,59 @@ const AWAY: &str = "away";
 
 /// Whether vtium-config runs on a console of the running vtium, where a
 /// key of the person's reaches vtium's banner: vtium gave the session its
-/// console, `VTIUM_CONSOLE`, and no tmux or screen runs between them,
-/// which `TMUX` and `STY` name. `var` reads the environment. Over ssh, or
-/// in tmux, it runs away from the console.
+/// console, `VTIUM_CONSOLE`, and, inside tmux, `TMUX`, the tmux client was
+/// not attached over ssh, which tmux's `SSH_CONNECTION` names. `var` reads
+/// the environment and `tmux` the environment tmux keeps for its session
+/// ([`tmux_environment`]). tmux or screen on the console is at the
+/// console, since vtium reads `k` from its own keyboards whatever runs in
+/// the session. Over ssh, or in tmux attached over ssh, it runs away from
+/// the console.
 ///
 /// References:
 /// - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away from the console, Save installs with no trial and leaves the running sessions.
-pub fn at_console(var: impl Fn(&str) -> Option<String>) -> bool {
+pub fn at_console(
+    var: impl Fn(&str) -> Option<String>,
+    tmux: impl FnOnce(&str) -> Option<String>,
+) -> bool {
     let set = |name: &str| var(name).is_some_and(|v| !v.is_empty());
-    set("VTIUM_CONSOLE") && !set("TMUX") && !set("STY")
+    set("VTIUM_CONSOLE") && !(set("TMUX") && tmux(SSH_CONNECTION).is_some())
+}
+
+/// Whether this vtium-config runs on a console of the running vtium:
+/// [`at_console`] with its own environment and tmux's.
+pub fn runs_at_console() -> bool {
+    at_console(|k| std::env::var(k).ok(), tmux_environment)
+}
+
+/// The variable that names an ssh connection, which tmux updates from
+/// each client that attaches.
+const SSH_CONNECTION: &str = "SSH_CONNECTION";
+
+/// The value tmux keeps for the variable `name` in the environment of the
+/// session this program runs in, as `tmux show-environment NAME` prints
+/// it; `None` where tmux keeps none, marks it removed, or cannot be run.
+fn tmux_environment(name: &str) -> Option<String> {
+    let ran = std::process::Command::new("tmux")
+        .args(["show-environment", name])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    if !ran.status.success() {
+        return None;
+    }
+    tmux_said(name, &String::from_utf8_lossy(&ran.stdout))
+}
+
+/// The value of `name` in `printed`, what `tmux show-environment NAME`
+/// printed: `NAME=VALUE` for a variable tmux keeps, `-NAME` for one the
+/// last client to attach did not have, which gives `None`, as does an
+/// empty value.
+pub(super) fn tmux_said(name: &str, printed: &str) -> Option<String> {
+    let value = printed
+        .lines()
+        .find_map(|line| line.strip_prefix(name)?.strip_prefix('='))?;
+    (!value.is_empty()).then(|| value.to_owned())
 }
 
 /// The manifest line that says the person saved away from the console,

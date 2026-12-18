@@ -641,8 +641,8 @@ fn a_key_on_the_console_follows_the_step_it_ends_which_has_no_checks() {
     assert!(e.contains("not one key"), "{e}");
 }
 
-/// A case that runs vtium-config away from the console, as in tmux or
-/// over ssh, says `session away`, and its plan says so to each runner. A
+/// A case that runs vtium-config away from the console, as over
+/// ssh, says `session away`, and its plan says so to each runner. A
 /// case on the console writes no such record.
 #[test]
 fn a_case_away_from_the_console_says_so_in_its_plan() {

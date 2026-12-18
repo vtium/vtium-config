@@ -69,7 +69,7 @@
 //!   vtium runs the trial, and a trial that goes back installs nothing.
 //! - The UI spec's Fonts and looks, decision 2
 //!   (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away
-//!   from the console, as in tmux or over ssh, Save installs with no
+//!   from the console, as over ssh, Save installs with no
 //!   trial, leaves the running sessions, and its line says that the next
 //!   login on a VT takes the change.
 

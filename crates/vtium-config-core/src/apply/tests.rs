@@ -5,6 +5,7 @@ use crate::frit::FRIT_BYTES_MAX;
 
 use super::check::*;
 use super::held::*;
+use super::install::fonts_only;
 use super::manifest::*;
 use super::system_font::*;
 use super::*;
@@ -1246,10 +1247,11 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
     assert!(!said.contains("trial runs"), "{said}");
 }
 
-/// Save away from the console, as in tmux or over ssh: vtium gave the
-/// session no console, or tmux or screen runs between them. The draft's
-/// manifest then says `away`, and apply reads it back; on the console it
-/// says nothing.
+/// Save away from the console, as over ssh: vtium gave the session no
+/// console, or the tmux that runs it was attached over ssh. tmux or screen
+/// on the console itself is at the console, since vtium reads `k` from its
+/// own keyboards. The draft's manifest then says `away`, and apply reads it
+/// back; on the console it says nothing.
 ///
 /// References:
 /// - The UI spec's Fonts and looks, decision 2: away from the console,
@@ -1263,23 +1265,60 @@ fn a_save_away_from_the_console_says_so_in_the_manifest() {
                 .map(|(_, v)| (*v).to_owned())
         }
     };
-    assert!(at_console(env(&[("VTIUM_CONSOLE", "1")])));
-    assert!(!at_console(env(&[])), "over ssh");
-    assert!(!at_console(env(&[("VTIUM_CONSOLE", "")])));
+    let over_ssh =
+        |name: &str| (name == "SSH_CONNECTION").then(|| "10.0.0.2 5 10.0.0.1 22".to_owned());
+    let here = |_: &str| None;
+    let asked = std::cell::Cell::new(false);
+    let unasked = |_: &str| {
+        asked.set(true);
+        None
+    };
+    assert!(at_console(env(&[("VTIUM_CONSOLE", "1")]), unasked));
+    assert!(!asked.get(), "tmux is asked only inside tmux");
+    assert!(!at_console(env(&[]), here), "over ssh");
+    assert!(!at_console(env(&[("VTIUM_CONSOLE", "")]), here));
+    const TMUX: &[(&str, &str)] = &[
+        ("VTIUM_CONSOLE", "1"),
+        ("TMUX", "/tmp/tmux-1000/default,1,0"),
+    ];
+    assert!(at_console(env(TMUX), here), "in tmux on the console");
     assert!(
-        !at_console(env(&[
-            ("VTIUM_CONSOLE", "1"),
-            ("TMUX", "/tmp/tmux-1000/default,1,0")
-        ])),
-        "in tmux"
+        !at_console(env(TMUX), over_ssh),
+        "in tmux attached over ssh"
     );
     assert!(
-        !at_console(env(&[("VTIUM_CONSOLE", "1"), ("STY", "1.pts-0.host")])),
-        "in screen"
+        at_console(
+            env(&[("VTIUM_CONSOLE", "1"), ("STY", "1.pts-0.host")]),
+            here
+        ),
+        "in screen on the console"
     );
+    assert_eq!(
+        tmux_said("SSH_CONNECTION", "SSH_CONNECTION=10.0.0.2 5 10.0.0.1 22\n").as_deref(),
+        Some("10.0.0.2 5 10.0.0.1 22")
+    );
+    assert_eq!(tmux_said("SSH_CONNECTION", "-SSH_CONNECTION\n"), None);
+    assert_eq!(tmux_said("SSH_CONNECTION", ""), None);
     assert_eq!(away_line(false).as_deref(), Some("away\n"));
     assert_eq!(away_line(true), None);
     assert_eq!(entries("away\n"), Ok(vec![Entry::Away]));
+}
+
+/// A draft of system fonts alone installs the fonts alone, made on the
+/// console or away from it.
+#[test]
+fn a_save_of_system_fonts_alone_made_away_installs_the_fonts_alone() {
+    let font = Entry::Write {
+        name: format!("{SYSTEM_FONT}/Mono.ttf"),
+        was: None,
+    };
+    assert!(fonts_only(&[font.clone(), Entry::TrialVt(3)]));
+    assert!(fonts_only(&[font.clone(), Entry::Away]));
+    let conf = Entry::Write {
+        name: "vtium.conf".to_owned(),
+        was: None,
+    };
+    assert!(!fonts_only(&[font, conf, Entry::Away]));
 }
 
 /// The draft names the VT of the console the person saved from, from the

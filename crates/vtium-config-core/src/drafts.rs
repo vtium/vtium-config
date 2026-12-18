@@ -1072,8 +1072,8 @@ impl Session<'_> {
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
         // the command saves away from the console where its session runs
-        // on no console of vtium, as in tmux or over ssh
-        let away = !crate::apply::at_console(|k| std::env::var(k).ok());
+        // on no console of vtium, as over ssh
+        let away = !crate::apply::runs_at_console();
         match self.install_after(
             name,
             text,
