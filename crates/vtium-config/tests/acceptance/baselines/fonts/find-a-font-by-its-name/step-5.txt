@@ -1,17 +1,17 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾                     3 fonts · 2 ready │ wide                                
- mono                             ready                       │                                     
- tall                             not active                  │ state    ready                      
- wide                             ready                       │ used by  no look                    
+ Show: Fonts for text ▾                    3 fonts · 2 active │ wide                                
+   mono                                       active          │                                     
+   tall                                       system          │ state    active                     
+   wide                                       active          │ used by  no look                    
                                                               │                                     
                                                               │ Available in Looks                  
-                                                              │ [Enter] Open its card               
+                                                              │ [Enter] Open font card              
+                                                              │ [h] Hide from list                  
                                                               │                                     
                                                               │ This terminal shows no pictures.    
                                                               │ The font can show 37 of the 51      
                                                               │ sample characters.                  
-                                                              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     

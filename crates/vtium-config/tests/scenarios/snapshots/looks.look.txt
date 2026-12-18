@@ -28,7 +28,7 @@
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit 
+ [Enter] Pick  [e] Edit set  [Esc] Back  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More        [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbrrrrrr
 == map machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
  │┌──────────┬──────────┐                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 
+ [Enter] Pick  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More       [q] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr......bbbrrrrrr
 == large machine, 100×30: looks.look (keys: 3 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 
+ [Enter] Pick  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbrrrrrr
 == large machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
  │┌──────────┬──────────┐                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [Ctrl+S] Save  [.] More          [q] Quit 
+ [Enter] Pick  [Esc] Back  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More  [q] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.bbbrrrrrr

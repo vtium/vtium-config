@@ -728,7 +728,17 @@ pub fn group(buf: &Buffer) -> String {
         .find(|&x| buf.cell((x, y)).is_some_and(|c| c.symbol() == "│"))
         .map_or(buf.area.x, |x| x.saturating_add(1));
     let indent = |text: &str| text.chars().take_while(|c| *c == ' ').count();
-    let own = indent(&span(buf, y, left, to));
+    let selected = span(buf, y, left, to);
+    let own = indent(&selected);
+    // The text families sit under the filter, which is not a tree node.
+    // Explore each family separately, even with an activation notice above it.
+    if own == 3
+        && span(buf, buf.area.y.saturating_add(2), left, to).starts_with(
+            &vtium_config_tab_fonts::words::show(vtium_config_core::found::fonts::Filter::Text),
+        )
+    {
+        return format!("={}", first_word(&selected));
+    }
     // the nearest row in `rows` that starts further left, until a rule or
     // a box's edge; a list box's edge starts at the column of its rule,
     // and its bottom edge can begin with words, such as `↓ 3 more`, so

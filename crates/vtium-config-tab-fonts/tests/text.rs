@@ -88,7 +88,7 @@ fn the_tab_opens_on_the_fonts_for_text_monospaced_first() {
 
 // Enter on a family opens its card, and u then Enter gives the font to
 // the console's look, the first in the list of looks, as the pick makes
-// the change; the card then reads ready.
+// the change; the card then reads active.
 #[test]
 fn a_family_s_card_gives_the_font_to_a_look() {
     let mut shared = families();
@@ -98,7 +98,7 @@ fn a_family_s_card_gives_the_font_to_a_look() {
     assert_eq!(tab.node(), card::NODE);
     let rows = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
     assert!(
-        rows.contains("Not active: installed for everyone"),
+        rows.contains("System font. Use in a look activates it."),
         "{rows}"
     );
     assert!(rows.contains("[u] Use in a look"), "{rows}");
@@ -123,7 +123,7 @@ fn a_family_s_card_gives_the_font_to_a_look() {
     apply(&mut shared, made);
     let rows = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
     assert!(
-        rows.contains("Ready: installed for everyone and active."),
+        rows.contains("Active in vtium. Available in Looks."),
         "{rows}"
     );
 }

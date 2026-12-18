@@ -38,16 +38,35 @@ pub struct TextRow {
 }
 
 impl TextRow {
-    /// The family is available to a look in this draft, but Save still
-    /// has to copy a style for the console to use it.
-    pub(super) fn pending_copy(&self, shared: &Shared) -> bool {
+    /// Hiding a family changes the list only. Its files keep their states.
+    pub(super) fn hidden(&self, shared: &Shared) -> bool {
+        shared.documents.hidden_fonts().contains(&self.family.name)
+    }
+
+    /// The short label and explanation share the same pending copy.
+    pub(super) fn label(&self, shared: &Shared) -> &'static str {
+        self.pending_copy(shared)
+            .map_or_else(|| self.state.word(), |(label, _)| label)
+    }
+
+    /// Install alone leaves the font inactive. Space stages both steps.
+    pub(super) fn pending_copy(&self, shared: &Shared) -> Option<(&'static str, &'static str)> {
         let changes = &shared.document().content().active;
-        self.state == FontState::Ready
-            && self
-                .family
-                .files
-                .iter()
-                .any(|p| changes.install_of(p).is_some())
+        if !self
+            .family
+            .files
+            .iter()
+            .any(|p| changes.install_of(p).is_some())
+        {
+            return None;
+        }
+        match self.state {
+            FontState::Ready => {
+                Some((crate::words::ACTIVE_ON_SAVE, crate::words::AFTER_ACTIVATION))
+            }
+            FontState::NotActive => Some((crate::words::COPY_ON_SAVE, crate::words::AFTER_INSTALL)),
+            _ => None,
+        }
     }
 }
 

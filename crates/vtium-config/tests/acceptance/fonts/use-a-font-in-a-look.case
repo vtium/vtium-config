@@ -33,7 +33,7 @@ When
 3. Press Enter.
 Then
 at the font's card
-check screen shows "Not active: installed for everyone"
+check screen shows "System font. Use in a look activates it."
 check screen shows "No look uses it."
 check screen shows "[u] Use in a look"
 
@@ -49,8 +49,8 @@ Then
 at wide in My-Look
 check draft look My-Look font-name wide
 check screen shows "The look My-Look uses wide."
-check screen shows "Ready: installed for everyone and active."
+check screen shows "Active in vtium. Available in Looks."
 check screen shows "Used by My-Look"
 check changes wait to be saved
 check the screen matches its baseline
-look-for The font's card of wide with its sample, ready, used by My-Look, and the message row naming the change.
+look-for The font's card of wide with its sample, active, used by My-Look, and the message row naming the change.

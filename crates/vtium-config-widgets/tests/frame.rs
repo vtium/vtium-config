@@ -526,6 +526,7 @@ fn the_bar_takes_its_buttons_from_a_node_s_rows() {
         .collect();
     assert_eq!(keys.first(), Some(&("Space", "Activate", Side::Left)));
     assert!(keys.contains(&("Ctrl+S", "Save", Side::Left)));
+    assert!(keys.contains(&("h", "Hide", Side::More)));
     assert!(
         !keys.iter().any(|k| k.0 == "." || k.0 == "Ctrl+C"),
         "{keys:?}"

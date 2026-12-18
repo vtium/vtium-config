@@ -103,6 +103,7 @@ pub fn lines(
             out
         }
         Sel::Activate => activate(known),
+        Sel::Hidden => vec![vec![(words::HIDDEN_GROUP.to_owned(), Role::Dim)]],
         Sel::Node(id) => known
             .node_entry(id)
             .map_or_else(Vec::new, |e| node(known, shared, e, space, width)),
@@ -134,7 +135,7 @@ fn text_family(
             Role::Dim,
         ),
         (
-            row.state.word().to_owned(),
+            row.label(shared).to_owned(),
             crate::card::state_role(row.state),
         ),
     ]);
@@ -149,20 +150,27 @@ fn text_family(
         }
     }
     out.push(fact(words::USED_BY, words::users(&users, 3)));
-    let hint = match space {
-        _ if row.pending_copy(shared) => words::AFTER_ACTIVATION.to_owned(),
-        _ if row.state == vtium_config_core::fontpick::FontState::Ready => {
-            words::AVAILABLE.to_owned()
-        }
-        Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
-        Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
-        Space::Off(m) | Space::Why(m) => m.line.clone(),
-    };
     out.push(Vec::new());
-    for part in canvas::wrap(&hint, width.max(8), usize::MAX) {
+    if row.hidden(shared) {
+        out.push(vec![(words::SHOW_HINT.to_owned(), Role::Dim)]);
+        return out;
+    }
+    let hint = match (space, row.pending_copy(shared)) {
+        (Space::Changes(files), _) if !files.home.is_empty() => words::INSTALL_HINT,
+        (_, Some((_, hint))) => hint,
+        (Space::Changes(files), _)
+            if files.deactivate && row.state == vtium_config_core::fontpick::FontState::Ready =>
+        {
+            words::AVAILABLE
+        }
+        (Space::Changes(files), _) => words::family_hint(files.deactivate),
+        (Space::Off(m) | Space::Why(m), _) => &m.line,
+    };
+    for part in canvas::wrap(hint, width.max(8), usize::MAX) {
         out.push(vec![(part, Role::Dim)]);
     }
     out.push(vec![(words::CARD_HINT.to_owned(), Role::Dim)]);
+    out.push(vec![(words::HIDE_HINT.to_owned(), Role::Dim)]);
     out
 }
 

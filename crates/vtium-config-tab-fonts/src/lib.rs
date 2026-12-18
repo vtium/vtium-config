@@ -132,6 +132,8 @@ const NODE_SEARCH: &str = "any.search.list";
 const ROW_ACTIVATE: &str = "shift-a.view.fonts";
 /// The row of Space.
 const ROW_SPACE: &str = "space.view.fonts";
+/// Moves a family into or out of Hidden fonts.
+const ROW_HIDE: &str = "h.view.fonts";
 /// The row of Enter in a font's detail, which installs a font of your
 /// own as a system font.
 const ROW_INSTALL: &str = "enter.layer.font";
@@ -174,6 +176,8 @@ pub struct Fonts {
     /// The nodes of the tree the person opened or closed: a first-level
     /// node is open and every other node closed until then.
     toggled: BTreeSet<NodeId>,
+    /// Whether Hidden fonts is open below the text families.
+    hidden_open: bool,
     /// The tree of the fonts found, as they were when it was laid out.
     layout: RefCell<Rc<Layout>>,
     /// What the tab knows of every font, for the document and the fonts
@@ -239,6 +243,7 @@ impl Fonts {
             search: None,
             picture: false,
             toggled: BTreeSet::new(),
+            hidden_open: false,
             layout: RefCell::new(Rc::new(Layout::default())),
             known: RefCell::new(Rc::new(Known::default())),
             seen: Cell::new(Rect::default()),
@@ -278,6 +283,7 @@ impl Fonts {
     fn opened(&self) -> Opened<'_> {
         Opened {
             toggled: &self.toggled,
+            hidden: self.hidden_open,
             searching: self.search.is_some(),
         }
     }
@@ -345,7 +351,17 @@ impl Fonts {
             Sel::Node(id) => known.node_entry(id),
             Sel::Item(item) => known.item_entry(item),
             Sel::Active(item) => known.active_entry(item),
-            Sel::Filter | Sel::Activate => None,
+            Sel::Filter | Sel::Activate | Sel::Hidden => None,
+        }
+    }
+
+    /// The selected family in Fonts for text, while the list has focus.
+    fn selected_text<'a>(&self, known: &'a Known) -> Option<&'a text::TextRow> {
+        match self.sel {
+            Sel::Node(id) if self.filter == Filter::Text && self.open == Open::Nothing => {
+                known.text_row(id)
+            }
+            _ => None,
         }
     }
 
@@ -463,6 +479,12 @@ impl Fonts {
             }
             Sel::Node(id) => {
                 let known = self.known(shared);
+                if self
+                    .selected_text(&known)
+                    .is_some_and(|row| row.hidden(shared))
+                {
+                    return None;
+                }
                 let e = known.node_entry(id)?;
                 if known.node(e)?.level != Level::Family {
                     return None;
@@ -485,12 +507,20 @@ impl Fonts {
     fn rows_for(&self, shared: &Shared) -> Vec<&'static Row> {
         let known = self.known(shared);
         let missing = known.counts().not_active;
+        let family = self.selected_text(&known);
+        if family.is_some_and(|row| row.hidden(shared)) {
+            return contract::buttons(self.node())
+                .into_iter()
+                .filter(|r| r.state != "view:fonts" || r.id == "enter.view.fonts")
+                .collect();
+        }
         let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
         let adds = add::adds(self, shared, &known);
         let own = matches!(self.open, Open::Detail { own: true, .. });
         contract::buttons(self.node())
             .into_iter()
             .filter(|r| r.id != ROW_ACTIVATE || missing > 0)
+            .filter(|r| r.id != ROW_HIDE || family.is_some())
             .filter(|r| r.id != ROW_SPACE || space)
             .filter(|r| r.id != add::ROW || adds)
             .filter(|r| r.id != ROW_INSTALL || own)
@@ -761,6 +791,12 @@ impl Tab<Shared, Action, Command> for Fonts {
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         let known = self.known(shared);
         let mut labels = vec![(ROW_ACTIVATE, words::activate_row(known.counts().not_active))];
+        if self
+            .selected_text(&known)
+            .is_some_and(|row| row.hidden(shared))
+        {
+            return vec![("enter.view.fonts", words::SHOW_FONT.to_owned())];
+        }
         if self.sel == Sel::Activate {
             labels.push(("enter.view.fonts", words::ACTIVATE.to_owned()));
         }

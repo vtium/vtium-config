@@ -131,11 +131,9 @@ pub fn lines(
     } else {
         users.join(", ")
     };
-    let state = if row.pending_copy(shared) {
-        words::AFTER_ACTIVATION
-    } else {
-        words::state_sentence(row.state)
-    };
+    let state = row
+        .pending_copy(shared)
+        .map_or_else(|| words::state_sentence(row.state), |(_, hint)| hint);
     let value = width.saturating_sub(words::CARD_LABEL + 2).max(8);
     for (label, text, role) in [
         (words::CARD_STYLES, styles, Role::Row),
@@ -159,13 +157,13 @@ pub fn lines(
     out
 }
 
-/// The role a family's state shows in: ready as active, in your home
-/// folder, not trusted and not installed as a warning, the rest dim.
+/// A user font is an ordinary choice. Only a missing file or a failed
+/// trust check needs a warning.
 pub fn state_role(state: FontState) -> Role {
     match state {
         FontState::Ready => Role::Active,
-        FontState::InHome | FontState::NotTrusted | FontState::NotInstalled => Role::Warning,
-        FontState::NotActive | FontState::TurnedOff => Role::Dim,
+        FontState::NotTrusted | FontState::NotInstalled => Role::Warning,
+        FontState::InHome | FontState::NotActive | FontState::TurnedOff => Role::Dim,
     }
 }
 

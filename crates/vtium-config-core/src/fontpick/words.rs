@@ -4,15 +4,15 @@
 //! or more than one; and the sentence a pick says once it is made.
 
 /// The state of a font installed for everyone and active.
-pub const READY: &str = "ready";
+pub const ACTIVE: &str = "active";
 
 /// The state of a font installed for everyone that vtium does not draw
 /// yet. A pick activates it.
-pub const NOT_ACTIVE: &str = "not active";
+pub const SYSTEM: &str = "system";
 
 /// The state of a font installed for this user alone, which vtium does
 /// not draw.
-pub const IN_HOME: &str = "in your home folder";
+pub const USER: &str = "user";
 
 /// The state of a font that root, or the draft, turned off on purpose.
 pub const TURNED_OFF: &str = "turned off";

@@ -44,7 +44,7 @@ use vtium_config_core::fontpick::own;
 use vtium_config_core::found::fonts::Filter;
 
 use crate::card;
-use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_SPACE, no_images, words};
+use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_HIDE, ROW_SPACE, no_images, words};
 
 /// The step of Home and End: past either end of the list.
 const FAR: isize = isize::MAX / 2;
@@ -144,11 +144,28 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
         return clicked(tab, shared, at);
     }
+    let known = tab.known(shared);
+    let family = tab.selected_text(&known);
+    let hidden = family.is_some_and(|row| row.hidden(shared));
     match action.row {
+        ROW_HIDE => return Acted::on_line(visibility(tab, shared)),
+        ROW_SPACE | crate::add::ROW | "p.view.fonts" | "shift-a.view.fonts" if hidden => {}
         ROW_SPACE => return Acted::on_line(space(tab, shared, action)),
         crate::add::ROW => return Acted::elsewhere(crate::add::start(tab, shared)),
-        // the fonts for text are one level, with no group to open or close
-        "right.view.fonts" | "left.view.fonts" | "esc.view.fonts" if tab.filter == Filter::Text => {
+        "right.view.fonts" if tab.filter == Filter::Text => {
+            if tab.sel == Sel::Hidden {
+                if tab.hidden_open {
+                    step(tab, shared, 1);
+                } else {
+                    tab.hidden_open = true;
+                }
+            }
+        }
+        "left.view.fonts" | "esc.view.fonts" if tab.filter == Filter::Text => {
+            if tab.sel == Sel::Hidden || hidden {
+                tab.hidden_open = false;
+                tab.sel = Sel::Hidden;
+            }
         }
         "right.view.fonts" => right(tab, shared),
         "left.view.fonts" | "esc.view.fonts" => close(tab, shared),
@@ -250,13 +267,42 @@ fn close(tab: &mut Fonts, shared: &Shared) {
     }
 }
 
+/// Keep the next visible family in reach when hiding several in a row.
+/// Show follows the family back to its usual place.
+fn visibility(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
+    let known = tab.known(shared);
+    let Some(row) = tab.selected_text(&known) else {
+        return Vec::new();
+    };
+    let hidden = !row.hidden(shared);
+    if hidden {
+        tab.hidden_open = false;
+        let old = tab.sel;
+        step(tab, shared, 1);
+        if tab.sel == old {
+            step(tab, shared, -1);
+        }
+    }
+    vec![Command::Change(Change::FontHidden {
+        name: row.family.name.clone(),
+        hidden,
+    })]
+}
+
 /// Enter: the filters on the filter line, Activate needed fonts on the
 /// configuration's row, a node opened or closed, and a font's detail on
 /// a font.
 fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     match tab.sel {
+        Sel::Hidden => {
+            tab.hidden_open = !tab.hidden_open;
+            Vec::new()
+        }
         Sel::Node(id) if tab.filter == Filter::Text => {
-            if tab.known(shared).text_row(id).is_some() {
+            if let Some(row) = tab.known(shared).text_row(id) {
+                if row.hidden(shared) {
+                    return visibility(tab, shared);
+                }
                 tab.open = Open::Card(card::Card { id, looks: None });
             }
             Vec::new()
@@ -335,6 +381,7 @@ pub fn space_on(tab: &Fonts, shared: &Shared, known: &Known) -> Space {
         return Space::Off(message(words::SPACE_ON_FILTER));
     }
     match tab.sel {
+        Sel::Hidden => return Space::Off(message(words::HIDDEN_GROUP)),
         Sel::Filter => return Space::Off(message(words::SPACE_ON_FILTER)),
         Sel::Activate => return Space::Off(message(words::SPACE_ON_ACTIVATE)),
         Sel::Node(_) | Sel::Item(_) | Sel::Active(_) => {}
@@ -348,6 +395,9 @@ pub fn space_on(tab: &Fonts, shared: &Shared, known: &Known) -> Space {
             if tab.filter == Filter::Text
                 && let Some(row) = known.text_row(n.id)
             {
+                if row.hidden(shared) {
+                    return Space::Off(message(words::SHOW_HINT));
+                }
                 family(known, shared, e, &row.family.name, &row.items)
             } else {
                 family(
@@ -749,7 +799,17 @@ fn in_detail(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> 
 /// opens the nodes over it, so the highlight stays on it.
 pub fn settle(tab: &mut Fonts, shared: &Shared) {
     let known = tab.known(shared);
-    if !tab.order(&known, shared).contains(&tab.sel)
+    if tab.filter == Filter::Text {
+        if tab
+            .sel
+            .item()
+            .and_then(|item| known.position(item))
+            .and_then(|at| known.text_row_of(at))
+            .is_some_and(|row| row.hidden(shared))
+        {
+            tab.hidden_open = true;
+        }
+    } else if !tab.order(&known, shared).contains(&tab.sel)
         && let Some(e) = tab.sel_entry(&known)
     {
         for p in known.tree.over(&known.layout, e) {

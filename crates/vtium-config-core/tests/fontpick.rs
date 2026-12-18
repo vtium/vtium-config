@@ -283,9 +283,8 @@ fn state_of_pick(picker: &Picker<'_>, family: &fontpick::Family) -> FontState {
     fontpick::state_of(&states)
 }
 
-// Each font's state reads in one word: ready for an active font, not
-// active for an installed one vtium does not draw yet, in your home folder
-// for the person's own, and not installed for a family of no file.
+// A family available to Looks reads active. The others say whether
+// activation can use the system file or needs a copy of a user file.
 #[test]
 fn a_font_s_state_reads_in_one_word() {
     let t = Test::new("state");
@@ -295,7 +294,9 @@ fn a_font_s_state_reads_in_one_word() {
         assert_eq!(state("Plain"), FontState::Ready);
         assert_eq!(state("cascadia code nf"), FontState::NotActive);
         assert_eq!(state("Mine"), FontState::InHome);
-        assert_eq!(FontState::NotActive.word(), fontpick::words::NOT_ACTIVE);
+        assert_eq!(state("Plain").word(), "active");
+        assert_eq!(state("Mine").word(), "user");
+        assert_eq!(state("cascadia code nf").word(), "system");
         let none = fontpick::Family::default();
         assert_eq!(state_of_pick(p, &none), FontState::NotInstalled);
     });

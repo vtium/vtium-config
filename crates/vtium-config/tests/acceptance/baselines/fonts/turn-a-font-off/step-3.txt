@@ -1,18 +1,18 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾         2 fonts · 1 ready │ wide                        
- mono                     ready                   │                             
- wide                     turned off              │ state    turned off         
+ Show: Fonts for text ▾        2 fonts · 1 active │ wide                        
+   mono                           active          │                             
+   wide                           turned off      │ state    turned off         
                                                   │ used by  no look            
                                                   │                             
                                                   │ [Space] Activate this font  
-                                                  │ [Enter] Open its card       
+                                                  │ [Enter] Open font card      
+                                                  │ [h] Hide from list          
                                                   │                             
                                                   │ This terminal shows no      
                                                   │ pictures. The font can show 
                                                   │ 37 of the 51 sample         
                                                   │ characters.                 
-                                                  │                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             

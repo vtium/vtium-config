@@ -98,17 +98,17 @@ All three are about the fonts that My-Look's font set names. Terminus, in `ter-u
 
 The letters drawn bold and underlined in the top row open the menus and tabs with Alt. Alt+F opens File, Alt+A Actions, Alt+N Fonts, Alt+E Effects, Alt+L Looks, Alt+O Flow, Alt+S Settings and Alt+H Help. The digits 1 to 6 go to the tabs as well, and Tab steps through them. The person looks at each tab once.
 
-Alt+N opens Fonts. It opens on the fonts for text: one row for each family that can draw a look's text, the monospaced families first, each with its state in one word. Ready means installed for everyone and active. Not active means installed for everyone, and vtium does not draw it yet. In your home folder means installed for this user alone, so vtium may not draw it. Noto Color Emoji holds emoji alone, so it is not among the fonts for text. The tree of every font by file type stays behind the filter File types.
+Alt+N opens Fonts. The list shows one row for each family that can draw a look's text, with monospaced families first. Looks offers the families marked `active`. Space activates a family marked `system` or `user`. A `user` font also needs a system copy, which Save installs. Noto Color Emoji contains only emoji, so it appears under File types.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾                     4 fonts · 2 ready │ [Enter] lists the filters
+ Show: Fonts for text ▾                    4 fonts · 2 active │ [Enter] lists the filters
  ○ not all active · Activate needed fonts (1)                 │
- Cullet Mono                      ready                       │
- DejaVu Sans Mono                 ready                       │
- Terminus                         not active                  │
- Mine                             in your home folder         │
+   Cullet Mono                                active          │
+   DejaVu Sans Mono                           active          │
+   Terminus                                   system          │
+   Mine                                       user            │
                                                               │
                                                               │
                                                               │
@@ -135,7 +135,9 @@ Alt+N opens Fonts. It opens on the fonts for text: one row for each family that 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: Fonts for text ▾`.*
 
-The filter line at the top is highlighted, and the pane at the right describes the highlighted row. The second row belongs to the configuration itself: padnoir uses one font that is installed and trusted but not active, and `[A]` activates it. Enter on a family opens its card: a sample, its styles, its state in a sentence and the looks that use it. The sample characters box draws the highlighted font. [Chapter 2](02-font-and-size.md) opens the tree by file type.
+The pane at the right describes the highlighted row. The second row offers `[A]` to activate the one inactive font that padnoir uses. Enter on a family opens the font card with a sample, its styles, its state, and the looks that use it.
+
+On a family, `[h]` moves the row to Hidden fonts at the bottom of the list. Hiding a family leaves its activation unchanged. End reaches the group and Enter opens it. Enter on a hidden family returns it to its usual place. [Chapter 2](02-font-and-size.md) opens the tree by file type.
 
 Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters), the color maps, the shaders and the filters. Each filter's row says which drawing paths draw it. The color filters draw on both the CPU path and the GPU path. The spatial filters come from the shader files, and the GPU path draws them all, while the CPU path draws only the package's scanlines and mask. vtium ships five shaders, and padnoir has all five active. [Chapter 5](05-looks-and-effects.md) goes through them.
 
@@ -297,9 +299,9 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
         │ Read devices again                                    │
         │ Install as a system font… · on a font of your own     │
         └───────────────────────────────────────────────────────┘
- DejaVu Sans Mono                 ready                       │
- Terminus                         not active                  │
- Mine                             in your home folder         │
+   DejaVu Sans Mono                           active          │
+   Terminus                                   system          │
+   Mine                                       user            │
                                                               │
                                                               │
                                                               │

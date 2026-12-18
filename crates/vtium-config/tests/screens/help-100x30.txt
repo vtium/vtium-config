@@ -1,30 +1,30 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 77  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 64  [PgUp] [PgDn]
                      │
-  Fonts              │ The Fonts tab: a line of filters, then the fonts that can fill a look's text
-  Effects            │ role, one line for each family with its state in one word, the monospaced
-  Looks              │ families first; the filter's choice File types shows instead the fonts found
-  Flow               │ on this system as a tree of bitmap or outline, the class, the family and its
-  Settings           │ styles, each font with its active mark and trust mark, then below a divider
-  Help               │ Active fonts, every font the configuration presents to vtium by family and
-  Menus and Save     │ style, each with where its activation comes from; a preview of the
-  Mouse              │ highlighted font under the list
-  Commands           │
-  About              │   [Space]  On a family, activates every file of the family that passes the
-                     │            trust rule, as one change. Where all those files are active,
-                     │            deactivates them as one change. On a style, activates the style's
-                     │            file, or deactivates the file where it is active. A deactivation
-                     │            asks first when a look uses the font. For a font in your home
-                     │            folder, activation includes a copy for everyone when you save.
-                     │            Reversing the activation before Save cancels that copy. Under
-                     │            Active fonts, deactivates the style or the family in the same
-                     │            way, as one change, so the style or family leaves the list. On
-                     │            bitmap or outline, on a class and on Active fonts itself, does
-                     │            nothing. A whole group is too wide to activate, and the action
-                     │            bar does not offer [Space] there. On a font built into vtium,
-                     │            changes nothing and says that the font cannot be turned off. The
-                     │            bar labels [Space] as Why on built-in fonts, missing fonts and
-                     │            files that fail the trust rule and cannot be copied.
+  Fonts              │ The Fonts tab lists text fonts by family, with monospaced fonts first. The
+  Effects            │ Hidden fonts section starts closed at the bottom of the list. The File types
+  Looks              │ filter groups fonts by format, class, family, and style, with activation and
+  Flow               │ trust marks. Active fonts lists the fonts vtium can use and what activates
+  Settings           │ them. A preview of the highlighted font appears below the list.
+  Help               │
+  Menus and Save     │   [Space]  Activates the eligible files of a family together, or one style
+  Mouse              │            at a time. If all are active, deactivates them instead. A
+  Commands           │            deactivation asks first when a look uses the font. For a user
+  About              │            font, Save copies the files for everyone. Reversing the
+                     │            activation before Save cancels the copy. In Active fonts,
+                     │            deactivating a family or style removes it from that list. Groups
+                     │            and hidden families have no [Space] action. On built-in fonts,
+                     │            missing fonts, or files that fail the trust rule and cannot be
+                     │            copied, [Space] explains why.
+                     │            Activate a font, color scheme, color map, shader, or pointer
+                     │            theme.
+                     │            On the command line: vtium-config activate
+                     │            Deactivate a resource, so that vtium does not use it.
+                     │            On the command line: vtium-config deactivate
+                     │   [A]      Activates, as one change, the fonts that the configuration uses
+                     │            and that are installed and trusted but not active. Undo takes the
+                     │            change back, and Save makes it real. Says what it activated.
+                     │            Activate a font, color scheme, color map, shader, or pointer
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit

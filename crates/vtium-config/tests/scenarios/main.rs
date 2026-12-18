@@ -485,6 +485,51 @@ fn the_search_opens_on_the_item_the_tab_highlights() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// Hide and Show change the list while leaving the active font alone.
+///
+/// References:
+/// - ADR-1403's key table, `h.view.fonts`: Hide moves the family to Hidden fonts.
+#[test]
+fn hidden_fonts_only_offer_show() {
+    let mut sim = Sim::reach(
+        (Term::Vtium, sim::Machine::Map, 100, 30),
+        &["Alt-N", "Down", "Down"],
+    );
+    let press = |sim: &mut Sim, keys: &[&str]| {
+        for key in keys {
+            sim.press(explore::press_of(key));
+            let _ = sim.draw();
+        }
+        sim.screen().join("\n")
+    };
+    assert_eq!(sim::group(&sim.draw()), "=Cullet");
+    let before = sim.app.shared().document().content().clone();
+    let rows = press(&mut sim, &["h"]);
+    assert!(
+        rows.contains("▸ Hidden fonts (1)") && !rows.contains("Cullet Mono"),
+        "{rows}"
+    );
+    assert_eq!(sim.app.shared().document().content(), &before);
+    let rows = press(&mut sim, &["End", "Enter", "Down", "Space", "a"]);
+    assert!(
+        rows.contains("▾ Hidden fonts (1)")
+            && rows.contains("     Cullet Mono")
+            && rows.contains("[Enter] Show"),
+        "{rows}"
+    );
+    assert!(
+        rows.contains("[q] Quit") && !rows.contains("[Space]"),
+        "{rows}"
+    );
+    let rows = press(&mut sim, &["Enter"]);
+    assert!(!rows.contains("Hidden fonts"), "{rows}");
+    assert!(
+        rows.contains("   Cullet Mono") && rows.contains("[Space] Deactivate"),
+        "{rows}"
+    );
+    assert_eq!(sim.app.shared().document().content(), &before);
+}
+
 /// A click in the viewer lands on what it hits: in the Effects and Looks
 /// lists, a click on an item's name highlights that item, under a filter
 /// the `?` search keeps too.

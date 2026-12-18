@@ -3,7 +3,7 @@
  wide                                                                           
                                                                                 
  Styles   1 file                                                                
- State    Ready: installed for everyone and active.                             
+ State    Active in vtium. Available in Looks.                                  
  Used by  My-Look                                                               
                                                                                 
                                                                                 

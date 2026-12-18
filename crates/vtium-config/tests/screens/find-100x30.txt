@@ -1,11 +1,11 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾                     4 fonts · 2 ready │ [Enter] lists the filters
+ Show: Fonts for text ▾                    4 fonts · 2 active │ [Enter] lists the filters
  ○ not all active · workstation's fonts: 1 missing            │
- Cullet Mono                      ready                       │
- DejaVu Sans Mono                 ready                       │
- Terminus                         not active                  │
- Mine                             in your home folder         │
+   Cullet Mono                                active          │
+   DejaVu Sans Mono                           active          │
+   Terminus                                   system          │
+   Mine                                       user            │
                                                               │
                                                               │
                                                               │

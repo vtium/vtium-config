@@ -9,7 +9,7 @@
 //! References:
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the states of a font file and how each is found.
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "What vtium-config does behind the task": one function gives a font's state, and every screen and the check read it.
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "When the font is not ready": ready, not active, and in your home folder.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "When the font is not ready": active, system and user.
 
 use crate::fontuse::State;
 
@@ -39,9 +39,9 @@ impl FontState {
     /// The state in one word on the Fonts tab.
     pub const fn word(self) -> &'static str {
         match self {
-            FontState::Ready => words::READY,
-            FontState::NotActive => words::NOT_ACTIVE,
-            FontState::InHome => words::IN_HOME,
+            FontState::Ready => words::ACTIVE,
+            FontState::NotActive => words::SYSTEM,
+            FontState::InHome => words::USER,
             FontState::TurnedOff => words::TURNED_OFF,
             FontState::NotTrusted => words::NOT_TRUSTED,
             FontState::NotInstalled => words::NOT_INSTALLED,
@@ -59,10 +59,10 @@ pub fn state_of(states: &[State]) -> FontState {
         return FontState::Ready;
     }
     let any = |f: &dyn Fn(&State) -> bool| states.iter().any(f);
-    if any(&|s| *s == State::NotActive) {
-        FontState::NotActive
-    } else if any(&|s| matches!(s, State::FailsTrust { own: true, .. })) {
+    if any(&|s| matches!(s, State::FailsTrust { own: true, .. })) {
         FontState::InHome
+    } else if any(&|s| *s == State::NotActive) {
+        FontState::NotActive
     } else if any(&|s| matches!(s, State::TurnedOff(_))) {
         FontState::TurnedOff
     } else if any(&|s| matches!(s, State::FailsTrust { own: false, .. })) {
