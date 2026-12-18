@@ -2,14 +2,14 @@
 ────────────────────────────────────────────────────────────────────────────────
  New font set
 
-   Text font          none
+   Text font          Choose a font
                  ┌─────────────────────────────────────────────────────────────┐
                  │ ○ Other…                                                    │
                  │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
                  │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
                  │ ○ vtium-builtin     built in                                │
                  └─────────────────────────────────────────────────────────────┘
-   Fallback           none
+   Fallback           None
    Box drawing        Inherit the default
    Block elements     Inherit the default
    Braille            Inherit the default

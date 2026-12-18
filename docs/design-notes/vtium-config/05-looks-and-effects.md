@@ -265,7 +265,11 @@ The top row now counts five changes. Esc returns to the list, where Evening appe
 
 ## A new font set
 
-The person highlights cullet-mono under Font sets and presses `n` for New font set. The form lists each font by its job. Bold, Italic, and Bold italic supply styles of the text font. Scripts can hold several fonts. Fallback supplies characters the earlier fonts lack.
+The person highlights cullet-mono under Font sets and presses `n` for New font set. The form lists each font by its job. When the person first chooses a text font, the form fills in any active styles from the same family.
+
+A style without its own font shows `Synthetic (from regular)`. To draw bold, vtium thickens the regular letter. For italic, it slants the letter. For bold italic, it does both, even when Bold has a font of its own. If a chosen style lacks a letter, vtium draws that letter the same way.
+
+Scripts can hold several fonts for different writing systems. When no font fills this role, vtium looks for each character in the other fonts in the set. The same rule applies to symbols, icons, and emoji. Fallback supplies characters the earlier fonts lack.
 
 The next six rows choose how vtium draws groups of characters. For example, Box drawing can use the fonts, vtium's own shapes, or both. Auto uses vtium's shapes where the fonts lack a character. Changing this choice leaves the font order alone.
 
@@ -274,14 +278,14 @@ The next six rows choose how vtium draws groups of characters. For example, Box 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set
 
-   Text font          none
-   Bold               none
-   Italic             none
-   Bold italic        none
-   Scripts            none
-   Symbols and icons  none
-   Emoji              none
-   Fallback           none
+   Text font          Choose a font
+   Bold               Synthetic (from regular)
+   Italic             Synthetic (from regular)
+   Bold italic        Synthetic (from regular)
+   Scripts            Other fonts in this set
+   Symbols and icons  Other fonts in this set
+   Emoji              Other fonts in this set
+   Fallback           None
    Box drawing        Inherit the default
    Block elements     Inherit the default
    Braille            Inherit the default
@@ -302,7 +306,7 @@ The next six rows choose how vtium draws groups of characters. For example, Box 
  [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] About font sets  [Ctrl+S] Save  [.] More  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  Choose a font`.*
 
 Enter on a font role lists active fonts. Other… lets the person type a name. Enter on the last row adds the set to the draft. Here the person presses Esc to leave the form unchanged.
 
