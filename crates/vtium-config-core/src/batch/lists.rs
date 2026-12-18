@@ -20,13 +20,10 @@
 //! References:
 //! - ADR-1205 D4, as amended on 2026-11-27: where the lists live, how vtium reads them, turning a list off from /etc, turning one path off with a `-` line, how vtium-config shows and deactivates a package's font, and what `vtium config active` prints.
 
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use vtium_settings::Trust;
-use vtium_settings::batch::{
-    BATCH_MAX, Batch, Entry, Folder, LISTS_FOLDER, ListFile, ListState, Origin, Read,
-};
+use vtium_settings::batch::{Batch, Folder, LISTS_FOLDER, ListFile, Origin, Read};
 
 use crate::apply::Targets;
 
@@ -128,10 +125,6 @@ pub enum Off {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct View {
     read: Read,
-    /// Each path of a package's list that root's entry of the same name
-    /// turns off or replaces, and that nothing else activates, with root's
-    /// entry.
-    masked: BTreeMap<PathBuf, PathBuf>,
 }
 
 impl View {
@@ -150,8 +143,7 @@ impl View {
             },
         };
         read.add_lists(&start.folders.package, &start.folders.admin, &start.trust);
-        let masked = masked(&read, &start.trust);
-        View { read, masked }
+        View { read }
     }
 
     /// The active resources, and for each where its activation comes
@@ -173,37 +165,10 @@ impl View {
         if batch.turns_off(path) {
             return Some(Off::BatchFile);
         }
-        if batch.holds(path) {
-            return None;
-        }
-        let path = super::plain(path.to_str()?)?;
-        self.masked.get(&path).cloned().map(Off::List)
+        batch
+            .masked_by(path)
+            .map(|entry| Off::List(entry.to_path_buf()))
     }
-}
-
-/// Each path of a package's list that root's entry turns off or
-/// replaces, and that the batch does not hold, with root's entry. vtium
-/// reads no such list, so this reads each one as vtium would read it,
-/// under `trust` and within [`BATCH_MAX`], to find the paths root turned
-/// off. A list that does not read turns nothing off on purpose.
-fn masked(read: &Read, trust: &Trust) -> BTreeMap<PathBuf, PathBuf> {
-    let mut out = BTreeMap::new();
-    for file in &read.list_files {
-        let masked = matches!(file.state, ListState::TurnedOff | ListState::Replaced);
-        if file.folder != Folder::Package || !masked {
-            continue;
-        }
-        let Ok(Some(bytes)) = vtium_settings::read_limited(&file.path, trust, BATCH_MAX) else {
-            continue;
-        };
-        for Entry::Path(path) in Batch::parse(&bytes, &file.path).batch.entries() {
-            if !read.batch.holds(path) {
-                out.entry(path.clone())
-                    .or_insert_with(|| file.set_by.clone());
-            }
-        }
-    }
-    out
 }
 
 /// Where a resource's state comes from, as the fourth column of `vtium
