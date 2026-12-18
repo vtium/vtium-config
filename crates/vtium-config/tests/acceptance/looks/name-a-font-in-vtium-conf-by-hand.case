@@ -51,7 +51,7 @@ When
 note The font's name goes back to the way you wrote it, and vtium-config leaves it so.
 Then
 at the pick undone
-check screen shows "the font of My-Look to Cascadia-Code-NF"
+check screen shows "Undone: The look My-Look uses cascadia-code-nf."
 check draft has "font-name = Cascadia Code NF"
 
 When
