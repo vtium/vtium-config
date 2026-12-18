@@ -603,14 +603,10 @@ fn actions(step: &Step, root: &Root, macros: &[(String, String)]) -> Result<Vec<
 /// of its steps that acts, as the macro format writes it, so the plan
 /// carries the macro as it stands and the runner plays its lines as it
 /// plays any other. A runner plays live from its first line, so the
-/// macro's own `Set Live` is left out. A fix whose text holds a
-/// placeholder, such as `{look}`, is refused: vtium-config fills it from
-/// the problem the fix answers, and no case plays such a fix yet.
+/// macro's own `Set Live` is left out.
 ///
 /// References:
-/// - ADR-1518 D3: a step plays a macro file by its name, so a macro that a
-///   fix, a help page or a demonstration plays is tested as it stands.
-/// - ADR-1208 D11: a fix's placeholder, which its problem fills.
+/// - ADR-1518 D3: a step plays a macro file by its name.
 fn played(name: &str, text: &str) -> Result<Vec<Action>, String> {
     use vtium_config_macro::Step as Macro;
     let parsed = vtium_config_macro::parse(text)
@@ -620,35 +616,12 @@ fn played(name: &str, text: &str) -> Result<Vec<Action>, String> {
         if !step.acts() || matches!(step, Macro::SetLive) {
             continue;
         }
-        let line = step.to_string();
-        if let Some(at) = placeholder(&line) {
-            return Err(format!(
-                "the macro {name} holds the placeholder {at}, which vtium-config fills from the problem a fix answers; a case cannot fill it"
-            ));
-        }
-        out.push(Action::Macro(line));
+        out.push(Action::Macro(step.to_string()));
     }
     if out.is_empty() {
         return Err(format!("the macro {name} has no step that acts"));
     }
     Ok(out)
-}
-
-/// The first placeholder in a macro line, a name of lowercase letters and
-/// hyphens in braces, as a fix writes `{look}` or `{font-set}`.
-fn placeholder(line: &str) -> Option<&str> {
-    let mut rest = line;
-    while let Some(open) = rest.find('{') {
-        let after = &rest[open + 1..];
-        if let Some(close) = after.find('}') {
-            let inner = &after[..close];
-            if !inner.is_empty() && inner.chars().all(|c| c.is_ascii_lowercase() || c == '-') {
-                return Some(&rest[open..open + close + 2]);
-            }
-        }
-        rest = after;
-    }
-    None
 }
 
 /// The macro step that presses the key a case names, such as `Esc`, `y`,

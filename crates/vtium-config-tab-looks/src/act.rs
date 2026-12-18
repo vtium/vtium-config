@@ -185,7 +185,7 @@ fn step(tab: &mut Looks, shared: &Shared, by: isize) {
 
 /// Enter on `item`: a look's card, the section opened or closed, or a
 /// detail.
-fn open(tab: &mut Looks, shared: &Shared, item: Option<Item>) -> Vec<Command> {
+pub(crate) fn open(tab: &mut Looks, shared: &Shared, item: Option<Item>) -> Vec<Command> {
     match item {
         Some(Item::Look(name)) => {
             tab.open = Open::Card(Card::new(name));

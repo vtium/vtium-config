@@ -20,7 +20,7 @@
 //! type its value. The highlighted key's first sentence sits along the
 //! viewer's foot, and F1 opens its whole help. A key whose value vtium
 //! cannot take, as the check found it, is marked `problem`, the foot says
-//! the check's words, and `[f] Fix` plays the key's fix. `?` filters the keys by
+//! the check's words, and `[f] Fix` goes to that key. `?` filters the keys by
 //! their names and descriptions, so a setting is found by what it does.
 //!
 //! Below a divider after the last section, Changed settings lists every
@@ -619,6 +619,16 @@ impl Tab<Shared, Action, Command> for Settings {
 
     fn searchable(&self) -> Option<&dyn Searchable> {
         Some(self)
+    }
+
+    /// Highlight the exact key in its section, as Find does.
+    fn show_problem(&mut self, _shared: &Shared, fix: &Fix) -> Vec<Command> {
+        if let Some(name) = &fix.item
+            && let Some(at) = self.table.entries.iter().position(|e| e.key.name == name)
+        {
+            act::go_to(self, at);
+        }
+        Vec::new()
     }
 
     /// The fix of the highlighted key's value where vtium cannot take it,

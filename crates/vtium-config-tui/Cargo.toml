@@ -57,6 +57,8 @@ vtium-settings.workspace = true
 test-hooks = []
 
 [dev-dependencies]
+# Replay the keys of a failed run in the player tests.
+vtium-config-macro = { path = "../vtium-config-macro", features = ["test-hooks"] }
 # the reader of the snapshots' unapproved list
 vtium-unapproved = { path = "../../tools/unapproved" }
 # The crate's own test hooks, for its integration tests.

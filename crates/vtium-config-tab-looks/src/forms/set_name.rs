@@ -147,7 +147,7 @@ pub fn rename_look(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command>
 
 /// `e` on `name`: the form on the font set, in place for one of the
 /// person's own, under a copy's name for one that ships with vtium.
-fn edit(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
+pub(crate) fn edit(tab: &mut Looks, shared: &Shared, name: &str) -> Vec<Command> {
     if Sets::of(shared).removed(name) {
         return say(words::cannot_edit_removed_set(name));
     }

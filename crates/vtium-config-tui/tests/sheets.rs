@@ -518,7 +518,7 @@ fn the_problems_list_puts_a_stop_first_then_the_warnings_in_tab_order() {
 }
 
 #[test]
-fn f_enter_and_a_click_on_a_problem_each_play_its_fix() {
+fn f_and_enter_on_a_problem_choose_its_fix() {
     let enter = Key::plain(Code::Enter);
     let f = Key::char('f');
     for (key, id) in [(&enter, "enter.layer.problems"), (&f, "f.layer.problems")] {
@@ -540,7 +540,7 @@ fn f_enter_and_a_click_on_a_problem_each_play_its_fix() {
 }
 
 #[test]
-fn f_closes_what_is_open_and_hands_the_loop_the_fix() {
+fn f_on_a_missing_font_opens_looks() {
     let (mut app, ..) = app_over(checked(Machine::Map), (100, 30), true);
     press(&mut app, Key::alt('p'));
     let shared_problems = listed(&app);
@@ -549,9 +549,8 @@ fn f_closes_what_is_open_and_hands_the_loop_the_fix() {
         "the check found the font set's line"
     );
     press(&mut app, Key::char('f'));
-    assert!(app.nav().sheets().is_empty(), "the fix starts from a tab");
-    assert_eq!(app.take_fix(), Some(shared_problems[0].fix.clone()));
-    assert_eq!(app.take_fix(), None, "the loop takes a fix once");
+    assert!(app.nav().sheets().is_empty());
+    assert_eq!(app.node(), "looks");
 }
 
 #[test]
@@ -708,7 +707,6 @@ fn f_on_a_problem_in_another_file_shows_the_whole_problem() {
     );
     keys(&mut app, &["f"]);
     assert_eq!(app.node(), "any.about", "{}", text(&app));
-    assert_eq!(app.take_fix(), None, "no macro plays");
     let screen = text(&app);
     assert!(screen.contains("amber.vtlook"), "{screen}");
     assert!(screen.contains("The shader amber.glsl"), "{screen}");
@@ -770,13 +768,13 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
     let fixes: Vec<Kind> = problems.iter().map(|p| p.fix.kind).collect();
     assert_eq!(fixes, [Kind::FontsNotActive, Kind::FontFailsTrust]);
     keys(&mut app, &["Up", "Enter"]);
-    assert_eq!(app.take_fix(), Some(Fix::new(Kind::FontsNotActive)));
-    assert_eq!(app.node(), "fonts", "the fix starts from the tab");
-    // the font's fix names the font, which it highlights on the Fonts tab
-    keys(&mut app, &["Alt-P", "Down", "Enter"]);
+    assert!(app.shared().fonts.used().to_activate().is_empty());
+    assert_eq!(app.node(), "fonts");
+    keys(&mut app, &["Alt-P", "Enter"]);
+    assert_eq!(app.node(), "fonts");
     assert_eq!(
-        app.take_fix(),
-        Some(Fix::with(Kind::FontFailsTrust, "NotoColorEmoji.ttf"))
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(vtium_config_core::fixes::words::FAILS_TRUST)
     );
 }
 

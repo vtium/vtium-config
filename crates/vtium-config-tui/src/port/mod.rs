@@ -86,8 +86,6 @@ use vtium_config_core::preview::kitty;
 use crate::app::{App, Event, Size};
 use crate::live::helper::{Back, Waker};
 use crate::live::machine::Machine;
-use crate::player::Pace;
-use crate::player::fix::Playing;
 use crate::save::{Came, Step};
 use crate::view;
 pub use wake::Wake;
@@ -238,8 +236,6 @@ pub fn drive_with(
     let mut decoder = Decoder::new();
     // the font helper's answers come back here, from any thread
     let back = Back::new(port.waker());
-    // the fix [f] asked for, while it plays
-    let mut fix: Option<Playing> = None;
     let mut queue = app.event(Event::Resize(port.size()));
     // the reads the first screen does not need wait until it shows
     let mut first_shown = app.shared().found.pending();
@@ -508,39 +504,15 @@ pub fn drive_with(
             queue.extend(facts(machine, &mut app));
             continue;
         }
-        // a fix that [f] asked for plays ahead of the source
-        if fix.as_ref().is_none_or(Playing::over)
-            && let Some(asked) = app.take_fix()
-        {
-            match Playing::new(asked, Pace::Visible) {
-                Ok(playing) => fix = Some(playing),
-                Err(line) => {
-                    queue.extend(app.event(Event::Said(Message { line, more: None })));
-                    continue;
-                }
-            }
-        }
-        let fixing = fix.as_ref().is_some_and(|f| !f.over());
-        let playing: Option<&mut dyn Source> = match fix.as_mut() {
-            Some(f) if !f.over() => Some(f),
-            _ => source.as_deref_mut(),
-        };
         // the source plays its next step once the TUI rests: no reply of
         // the terminal is due, no trial of a look that Use asked for waits
         // for its outcome, and every question put to the font helper has
         // its answer, which a port that cannot be woken waits for here
-        if let Some(s) = playing
+        if let Some(s) = source.as_deref_mut()
             && !app.awaiting()
             && !app.trying()
         {
-            let settled = back.settled();
-            // a fix the person asked for says on the message row that it
-            // waits for the font helper, and the line goes once it starts;
-            // the screen is drawn again before the wait
-            if fixing && app.fix_waits(!settled) {
-                continue;
-            }
-            if !settled {
+            if !back.settled() {
                 if !back.wakes() {
                     back.wait();
                     continue;
@@ -555,11 +527,6 @@ pub fn drive_with(
                         if !port.arm_step(after) {
                             continue;
                         }
-                    }
-                    // a fix that ended leaves the turn to the source
-                    Next::Idle if fix.as_ref().is_some_and(Playing::over) => {
-                        fix = None;
-                        continue;
                     }
                     Next::Idle => {}
                     Next::Leave(status) => {
@@ -591,10 +558,7 @@ pub fn drive_with(
                 // a key or a click from the terminal stops the source,
                 // and the TUI does not act on it
                 if matches!(event, Event::Key(_) | Event::Mouse(_))
-                    && let Some(said) = match fix.as_mut() {
-                        Some(f) if !f.over() => f.stop(),
-                        _ => source.as_deref_mut().and_then(|s| s.stop()),
-                    }
+                    && let Some(said) = source.as_deref_mut().and_then(|s| s.stop())
                 {
                     queue.extend(app.event(Event::Said(said)));
                     continue;

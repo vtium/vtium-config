@@ -884,6 +884,23 @@ impl Tab<Shared, Action, Command> for Fonts {
         Some(text)
     }
 
+    /// Reveal the file named by the trust check even when a filter
+    /// hides it. A problem without a file name opens the list.
+    fn show_problem(
+        &mut self,
+        shared: &Shared,
+        fix: &vtium_config_core::fixes::Fix,
+    ) -> Vec<Command> {
+        self.open = Open::Nothing;
+        if let Some(path) = &fix.item
+            && let Some(i) = shared.found.fonts.position(std::path::Path::new(path))
+            && let Some(at) = self.known(shared).position(Item::File(i))
+        {
+            act::go_to(self, shared, at);
+        }
+        Vec::new()
+    }
+
     /// Every font, for Find: its file's name and its family, its group,
     /// and its mark.
     fn find_items(&self, shared: &Shared) -> Vec<FindItem> {

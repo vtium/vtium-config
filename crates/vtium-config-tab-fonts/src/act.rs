@@ -289,12 +289,7 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
 /// with why behind F1. The message goes first, so a change the document
 /// refuses replaces it with the reason.
 pub fn activate_missing(known: &Known) -> Vec<Command> {
-    let done = Activated::of(known.used());
-    let mut out = vec![Command::Change(Change::Say(done.message()))];
-    if let Some(change) = done.change() {
-        out.push(Command::Change(Change::Document(change)));
-    }
-    out
+    Activated::of(known.used()).commands()
 }
 
 /// What Space does where the highlight stands.
@@ -579,7 +574,7 @@ fn clicked(tab: &mut Fonts, shared: &Shared, at: Position) -> Acted<Command> {
 /// Find's Enter on a font: the font is highlighted, with the filter and
 /// the search cleared where they would hide it, and whatever was open
 /// over the list closed.
-fn go_to(tab: &mut Fonts, shared: &Shared, at: usize) {
+pub(crate) fn go_to(tab: &mut Fonts, shared: &Shared, at: usize) {
     let item = tab.known(shared).items.get(at).copied();
     let Some(item) = item else { return };
     tab.open = Open::Nothing;

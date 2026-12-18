@@ -56,7 +56,7 @@ mod plan;
 mod reads;
 mod step;
 
-pub use case::{CARD, Case, Device, Draft, Entry, Kind, Line, MACRO_FOLDERS, NO_PATH, read_all};
+pub use case::{CARD, Case, Device, Draft, Entry, Kind, Line, NO_PATH, read_all};
 pub use check::{Check, Fact, FileCheck, Section, Which};
 pub use guest::{Unmapped, on_guest};
 pub use judge::{Files, judge, unchanged};

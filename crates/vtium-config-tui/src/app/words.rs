@@ -1,6 +1,5 @@
 //! What the TUI's state machine says on its own: the message line of the
 //! first screen while the resources on this machine are read, the message
-//! line while a fix waits for the font helper before it starts, the message
 //! line for an Actions item that cannot act or is not built, the name of a
 //! device with no connector and no name, the question before quitting with
 //! changes not saved, the line vtium-config prints as it leaves with
@@ -40,11 +39,6 @@ pub fn install_acts(on: &str) -> String {
 pub fn not_built(what: &str) -> String {
     format!("{what} is not built yet.")
 }
-
-/// The message line while a fix that `[f] Fix` asked for waits to start,
-/// because the font helper has not answered everything the TUI asked it,
-/// such as what each font found is on a first start.
-pub const FIX_WAITS: &str = "The fix waits for the font helper to finish its work.";
 
 /// The message line of the first screen while vtium-config reads the
 /// fonts, effects, color schemes and pointer themes on this machine, which

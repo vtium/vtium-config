@@ -1,4 +1,0 @@
-# A problem in a file vtium-config does not edit: the Problems screen
-# shows the whole problem, which names the file.
-Alt+P
-Expect At any.problems

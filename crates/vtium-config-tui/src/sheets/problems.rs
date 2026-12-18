@@ -5,11 +5,8 @@
 //! Activate the font`. The problems that stop Save come first, then the
 //! warnings, and each group in the tabs' order: Fonts, Effects, Looks,
 //! Flow, Settings, then the lines of vtium.conf that no tab owns. `[f]`,
-//! Enter, or a click on a problem plays the problem's fix from the fixes
-//! table of vtium-config-core: a macro that goes to the problem's place
-//! and, where vtium-config can resolve the problem itself, makes the
-//! change, as Activate needed fonts does for the fonts the configuration
-//! uses that are not active. The key's label says which the fix does. A
+//! Enter, or a click applies the fix to the draft or takes the person
+//! to the place that needs a choice. The key's label says which. A
 //! problem in a file vtium-config does not edit has no place to go to, so
 //! its key shows the whole problem, as F1 does.
 //! The place of a problem, as its tab and item or its line of vtium.conf,
@@ -37,7 +34,7 @@
 //! - ADR-1403 D11, "The frame" and "The menus": the screen, its place in
 //!   the File menu, and its order.
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": a problem is one sentence in the person's words and the key that fixes it; its place and the check's own words wait.
-//! - ADR-1403 D11, "Problems and their fixes": `[f]` and Enter play the problem's fix,
+//! - ADR-1403 D11, "Problems and their fixes": `[f]` and Enter apply the problem's fix,
 //!   which goes to the place and makes the change where it can, and each
 //!   problem says what to do, a missing font with its package.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
@@ -66,10 +63,10 @@ use vtium_config_widgets::canvas;
 /// The sheet's title.
 pub const TITLE: &str = "Problems";
 
-/// The row of Enter and a click on a problem, which plays its fix.
+/// The row of Enter and a click on a problem, which applies its fix.
 pub const GO: &str = "enter.layer.problems";
 
-/// The row of `[f] Fix`, which plays the highlighted problem's fix.
+/// The row of `[f] Fix`, which applies the highlighted problem's fix.
 pub const FIX: &str = "f.layer.problems";
 
 /// The tabs' nodes in the order the list sorts each group by.
@@ -90,8 +87,7 @@ pub struct Problem {
     pub more: Option<String>,
     /// Where the problem is, which sorts it among the tabs.
     pub goes: Goes,
-    /// What `[f]` and Enter play: the problem's row of the fixes table,
-    /// with the item its macro needs.
+    /// What `[f]` and Enter do for this problem.
     pub fix: Fix,
     /// The label of `[f]` at the end of the problem's line: what the fix
     /// does.
@@ -146,18 +142,18 @@ pub fn inactive_fonts(n: usize) -> Problem {
 
 /// A font installed for everyone that fails the trust rule, by its name,
 /// with the check it failed.
-fn untrusted(name: &str, check: &str) -> Problem {
+fn untrusted(font: &vtium_config_core::fontuse::Font, check: &str) -> Problem {
     let kind = Kind::FontFailsTrust;
     Problem {
         stops: false,
         place: "Fonts".to_owned(),
-        line: words::fails_trust(name),
+        line: words::fails_trust(&font.name()),
         more: Some(words::fails_trust_advice(check)),
         goes: Goes::Item {
             tab: "fonts",
             item: None,
         },
-        fix: Fix::with(kind, name),
+        fix: Fix::for_file(kind, font),
         key: kind.label().to_owned(),
     }
 }
@@ -246,7 +242,7 @@ pub fn gather(shared: &Shared) -> Vec<Problem> {
     }
     for font in &used.fonts {
         if let State::FailsTrust { check, own: false } = &font.state {
-            out.push(untrusted(&font.name(), check));
+            out.push(untrusted(font, check));
         }
     }
     merged(out)
@@ -266,7 +262,7 @@ fn counted_inactive(used: &vtium_config_core::fontuse::Used, text: &str) -> bool
     })
 }
 
-/// `problems` with each problem that says the same and plays the same fix
+/// `problems` with each problem that says the same and offers the same fix
 /// as an earlier one folded into that one, whose place then counts the
 /// other places folded in, as "vtium.conf line 5 and 9 more". So a machine
 /// with dozens of looks that share one missing font lists it once. The
@@ -417,7 +413,7 @@ impl Problems {
     }
 
     /// A click on the screen's line `line`, the screen drawn in `area`:
-    /// any line of a problem highlights it and plays its fix.
+    /// any line of a problem highlights it and applies its fix.
     pub fn click(&mut self, line: usize, area: Rect) -> Act {
         let shown = self.shown(usize::from(area.width));
         let top = self.top(&shown, usize::from(area.height));
@@ -428,7 +424,7 @@ impl Problems {
         self.fix()
     }
 
-    /// Plays the highlighted problem's fix. A problem in a file
+    /// Applies the highlighted problem's fix. A problem in a file
     /// vtium-config does not edit has no place to go to, and its key
     /// shows the whole problem instead, as F1 does.
     fn fix(&self) -> Act {
@@ -707,7 +703,7 @@ mod tests {
     /// A problem found in several places, as a font set's missing font on
     /// each line that names the set, lists once, at its first place with
     /// the count of the others. A problem that says something else, or
-    /// plays another fix, stays apart.
+    /// offers another fix, stays apart.
     #[test]
     fn the_same_problem_in_several_places_lists_once() {
         let missing = |line: usize| Problem {

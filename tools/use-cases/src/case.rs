@@ -51,17 +51,8 @@ pub struct Case {
     pub macros: Vec<(String, String)>,
 }
 
-/// The folders under the top of the repository where `Play the macro
-/// NAME.` finds `NAME.vtmacro`: the fixes that vtium-config offers for a
-/// problem, and the macros of the scenario tests. A name must name a file
-/// of exactly one of them. The player's own test macros, the macro
-/// format's fuzz seeds, the review book's chapters and the how-to guide's
-/// tapes test the player, the format or a page, and are not played by a
-/// case.
-pub const MACRO_FOLDERS: [&str; 2] = [
-    "crates/vtium-config-core/src/fixes",
-    "crates/vtium-config/tests/scenarios/macros",
-];
+/// A named macro comes from the scenario tests.
+const SCENARIOS: &str = "crates/vtium-config/tests/scenarios/macros";
 
 /// The three kinds of task a case can be.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -576,10 +567,8 @@ impl Case {
         Ok(case)
     }
 
-    /// Reads the macro of each `Play the macro NAME.` step from the
-    /// checkout whose top is `repo`: the file `NAME.vtmacro` in one of
-    /// [`MACRO_FOLDERS`]. A name that no folder holds, or that two hold,
-    /// fails the case at the step's line, naming the name and the folders.
+    /// Read each named scenario macro once. A missing file is reported
+    /// at the step that first plays it.
     pub fn read_macros(&mut self, repo: &Path) -> Result<(), String> {
         for line in &self.lines {
             let Entry::Step {
@@ -592,29 +581,9 @@ impl Case {
             if self.macros.iter().any(|(n, _)| n == name) {
                 continue;
             }
-            let fail = |why: String| format!("{}:{}: {why}", self.name, line.number);
-            let found: Vec<std::path::PathBuf> = MACRO_FOLDERS
-                .iter()
-                .map(|folder| repo.join(folder).join(format!("{name}.vtmacro")))
-                .filter(|path| path.is_file())
-                .collect();
-            let path = match found.as_slice() {
-                [path] => path,
-                [] => {
-                    return Err(fail(format!(
-                        "no macro is named {name}: none of {} holds {name}.vtmacro",
-                        MACRO_FOLDERS.join(" and ")
-                    )));
-                }
-                _ => {
-                    return Err(fail(format!(
-                        "the macro {name} is ambiguous: both {} hold {name}.vtmacro",
-                        MACRO_FOLDERS.join(" and ")
-                    )));
-                }
-            };
-            let text = std::fs::read_to_string(path)
-                .map_err(|e| fail(format!("{}: {e}", path.display())))?;
+            let path = repo.join(SCENARIOS).join(format!("{name}.vtmacro"));
+            let text = std::fs::read_to_string(&path)
+                .map_err(|e| format!("{}:{}: {}: {e}", self.name, line.number, path.display()))?;
             self.macros.push((name.clone(), text));
         }
         Ok(())

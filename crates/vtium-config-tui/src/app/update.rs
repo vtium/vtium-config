@@ -111,7 +111,7 @@ pub enum Route {
     /// Enter on the question before Use of a look whose font set lacks a
     /// font: Use goes on.
     UseAnyway,
-    /// `[f]` on that question: the fix of the set's missing font plays.
+    /// `[f]` on that question: open the set on the missing role.
     GoToSet,
     /// F1: help for what is highlighted.
     About,
@@ -694,7 +694,7 @@ impl App {
     /// Applies `commands`: every change to the shared state first, in the
     /// one place, then every request to the navigation module; and returns
     /// the effects for the loop.
-    fn apply(&mut self, commands: Vec<Command>) -> Vec<Effect> {
+    pub(super) fn apply(&mut self, commands: Vec<Command>) -> Vec<Effect> {
         let mut effects = Vec::new();
         let mut requests = Vec::new();
         for command in commands {
@@ -790,7 +790,7 @@ impl App {
     /// The tab whose own node is `tab`, such as `looks`, whatever level is
     /// open in it or whichever node it is on now, such as
     /// `looks-resources`.
-    fn tab_at(&self, tab: &str) -> Option<usize> {
+    pub(super) fn tab_at(&self, tab: &str) -> Option<usize> {
         self.tabs.iter().position(|t| tab_of(t.node()) == tab)
     }
 
@@ -1139,7 +1139,7 @@ impl App {
 
     /// Opens Show changes over what is open, or, for `action` carrying a
     /// line of vtium.conf, its whole file at that line.
-    fn show_changes(&mut self, action: &Action) {
+    pub(super) fn show_changes(&mut self, action: &Action) {
         let changes = crate::changes::Changes::of_document(&self.shared);
         let changes = match action.carries {
             vtium_config_core::ui::Carries::Item(line) => changes.at_line(line),

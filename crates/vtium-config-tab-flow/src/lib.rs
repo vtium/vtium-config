@@ -319,6 +319,15 @@ impl Tab<Shared, Action, Command> for FlowTab {
         words::FLOW
     }
 
+    /// A missing route or look takes the person to the display groups.
+    fn show_problem(
+        &mut self,
+        _shared: &Shared,
+        _fix: &vtium_config_core::fixes::Fix,
+    ) -> Vec<Command> {
+        self.close_level()
+    }
+
     fn letter(&self) -> char {
         'o'
     }

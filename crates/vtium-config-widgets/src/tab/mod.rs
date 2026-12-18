@@ -241,13 +241,15 @@ pub trait Tab<S: Previews + Fixes, A, C> {
         None
     }
 
-    /// The fix of the problem the tab's screen shows on `shared`, such as
-    /// the fonts a look's card says are not active, which `[f] Fix` plays.
-    /// The action bar offers `[f] Fix` only while the tab answers one, and
-    /// the shell, not the tab, plays it, as the Problems list's line plays
-    /// its fix. A tab whose screen shows no problem answers `None`.
+    /// The fix the tab offers beside the problem it shows, if any.
     fn fix(&self, _shared: &S) -> Option<S::Fix> {
         None
+    }
+
+    /// Open the item that needs a choice, as the Problems list asks.
+    /// Some fixes need only the tab itself.
+    fn show_problem(&mut self, _shared: &S, _fix: &S::Fix) -> Vec<C> {
+        Vec::new()
     }
 
     /// What the player's field read cannot tell from the screen the tab
