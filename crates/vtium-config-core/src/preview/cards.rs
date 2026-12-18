@@ -4,9 +4,9 @@
 //!
 //! The sample characters card shows a font's everyday characters, in
 //! Latin, the person's own script. A font that covers Latin shows that
-//! card alone, whatever else it covers: many Latin fonts carry a few
-//! letters of Hebrew or Ethiopic, and a card for each tells the person
-//! nothing they choose a font by. A font that covers only other scripts
+//! card alone, whatever else it covers, because many Latin fonts carry a
+//! few letters of Hebrew or Ethiopic, and a card for each tells the
+//! person nothing they choose a font by. A font that covers only other scripts
 //! gets a card for each of them beyond Latin, Greek and Cyrillic that
 //! vtium-script-samples has sentences for, in the order the font helper's
 //! description lists the scripts. The font's own facts still list every
