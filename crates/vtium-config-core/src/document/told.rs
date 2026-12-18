@@ -86,7 +86,7 @@ const STEP_SENTENCES: usize = 3;
 /// it was made with: where the change touches a section other than a
 /// look or a display group, or lines that no key's sentence names, such
 /// as the rules; where it removes a section and adds one, as a rename
-/// does; or where it says more than [`STEP_SENTENCES`] sentences.
+/// does; or where it says more than three sentences.
 /// `font_of` names the font a font set draws its text in, as for
 /// [`told`].
 ///

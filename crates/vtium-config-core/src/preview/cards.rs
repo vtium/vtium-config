@@ -50,7 +50,7 @@ const OWN: &str = "Latin";
 
 /// The sentences of the scripts in `scripts`, a face's scripts in its
 /// description's order, that get a card: none where the face covers
-/// [`OWN`], and otherwise each beyond [`EVERYDAY`] that
+/// Latin, the person's own script, and otherwise each beyond [`EVERYDAY`] that
 /// vtium-script-samples has a sentence for.
 pub fn samples(scripts: &[&str]) -> Vec<&'static Sample> {
     if scripts.contains(&OWN) {

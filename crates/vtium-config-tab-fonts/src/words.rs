@@ -78,7 +78,7 @@ pub fn show(filter: Filter) -> String {
 }
 
 /// "1 font" or "N fonts".
-pub fn fonts(n: usize) -> String {
+fn fonts(n: usize) -> String {
     match n {
         1 => "1 font".to_owned(),
         n => format!("{n} fonts"),

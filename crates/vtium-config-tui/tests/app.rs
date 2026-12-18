@@ -667,21 +667,28 @@ fn the_file_menu_keeps_each_item_in_its_place_as_undo_and_redo_enable() {
     // columns of the box's two borders on that row
     let rows = |app: &vtium_config_tui::app::App| -> Vec<(usize, Option<(usize, usize)>)> {
         let screen = common::rows(&draw(app));
-        ["Undo", "Redo", "Save…", "Show changes", "History", "Quit"]
-            .iter()
-            .map(|item| {
-                let Some(y) = screen.iter().position(|r| r.contains(&format!("│ {item}"))) else {
-                    panic!("no {item}:\n{}", screen.join("\n"));
-                };
-                let row: Vec<char> = screen
-                    .get(y)
-                    .map(|r| r.chars().collect())
-                    .unwrap_or_default();
-                let left = row.iter().position(|&c| c == '│');
-                let right = row.iter().rposition(|&c| c == '│');
-                (y, left.zip(right))
-            })
-            .collect()
+        [
+            "Undo",
+            "Redo",
+            "Save…",
+            words::SHOW_CHANGES,
+            "History",
+            "Quit",
+        ]
+        .iter()
+        .map(|item| {
+            let Some(y) = screen.iter().position(|r| r.contains(&format!("│ {item}"))) else {
+                panic!("no {item}:\n{}", screen.join("\n"));
+            };
+            let row: Vec<char> = screen
+                .get(y)
+                .map(|r| r.chars().collect())
+                .unwrap_or_default();
+            let left = row.iter().position(|&c| c == '│');
+            let right = row.iter().rposition(|&c| c == '│');
+            (y, left.zip(right))
+        })
+        .collect()
     };
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, alt('f'));
