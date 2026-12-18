@@ -481,6 +481,9 @@ pub fn book(setup: Setup) -> (Shared, Book) {
         Documents::new(document, Box::new(desk.clone())),
         present.clone(),
     );
+    // the book's person works at padnoir's console, so Save tries the
+    // configuration there, wherever the book's test runs
+    shared.installs.away = false;
     shared.found = fixture::found::padnoir();
     install_schemes(&mut shared);
     let reads = reads(&shared.found);
