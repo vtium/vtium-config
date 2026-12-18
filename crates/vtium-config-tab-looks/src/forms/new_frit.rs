@@ -346,12 +346,7 @@ impl NewFrit {
             }
             return;
         }
-        if field == Field::Text
-            && self.text.is_none()
-            && let Some(text) = &pick
-        {
-            self.fill_styles(shared, text);
-        }
+        let first = field == Field::Text && self.text.is_none();
         if let Some(slot) = self.slot(field) {
             if let (Some(old), Some(new)) = (&slot, &pick)
                 && old.same_source(new)
@@ -360,10 +355,18 @@ impl NewFrit {
             }
             *slot = pick;
         }
+        if first {
+            self.fill_styles(shared);
+        }
     }
 
-    fn fill_styles(&mut self, shared: &Shared, text: &Pick) {
-        let Some(spelling) = text.lines.first().and_then(|l| l.strip_prefix("source=")) else {
+    pub(super) fn fill_styles(&mut self, shared: &Shared) {
+        let Some(spelling) = self
+            .text
+            .as_ref()
+            .and_then(|p| p.lines.first())
+            .and_then(|l| l.strip_prefix("source="))
+        else {
             return;
         };
         let Some(face) = super::set_read::face_of(shared, spelling) else {
@@ -372,14 +375,11 @@ impl NewFrit {
         let family = fontset::squashed(&face.family);
         for (_, faces, other) in active_fonts(shared) {
             let Some(f) = faces.first() else { continue };
-            if other == spelling || fontset::squashed(&f.family) != family {
+            if fontset::squashed(&f.family) != family {
                 continue;
             }
-            let style = match fontset::styled(f) {
-                (true, true) => Style::BoldItalic,
-                (true, false) => Style::Bold,
-                (false, true) => Style::Italic,
-                (false, false) => continue,
+            let Some(style) = Style::of_face(f) else {
+                continue;
             };
             let field = Field::Style(style);
             if let Some(slot) = self.slot(field) {

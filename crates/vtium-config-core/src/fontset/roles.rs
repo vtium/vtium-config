@@ -33,6 +33,17 @@ pub enum Style {
 }
 
 impl Style {
+    /// The same three styles the family picker activates. A weight
+    /// such as SemiBold never stands in for Bold.
+    pub fn of_face(face: &Face) -> Option<Style> {
+        match crate::fontpick::names::slot(&face.style)? {
+            1 => Some(Style::Bold),
+            2 => Some(Style::Italic),
+            3 => Some(Style::BoldItalic),
+            _ => None,
+        }
+    }
+
     /// The style as a `style=` line names it.
     pub const fn name(self) -> &'static str {
         match self {
@@ -102,19 +113,31 @@ pub fn places(
     layer_role: impl Fn(&str) -> SetRole,
 ) -> Vec<Place> {
     // The first regular source supplies text. Reserve the roles named on later sources so a missing font description cannot redirect an edit.
-    let regular = blocks.iter().filter_map(|block| match block {
-        Block::Source {
-            styled: false,
-            role,
-            ..
-        } => Some(*role),
-        _ => None,
-    });
-    let reserved: Vec<_> = regular.skip(1).flatten().collect();
+    let reserved: Vec<_> = blocks
+        .iter()
+        .filter_map(|block| match block {
+            Block::Source {
+                role,
+                styled: false,
+                ..
+            } => Some(*role),
+            _ => None,
+        })
+        .skip(1)
+        .flatten()
+        .collect();
     let mut held: Vec<SetRole> = Vec::new();
     let mut out = Vec::with_capacity(blocks.len());
     for block in blocks {
         let role = match block {
+            // A group of explicitly tagged sources can include several
+            // faces and coverage ranges, such as the default look's icons.
+            Block::Source {
+                role: Some(role), ..
+            } if held.contains(&SetRole::Text) => {
+                out.push(Place::Role(*role));
+                continue;
+            }
             Block::Source {
                 styled: true,
                 lines,
@@ -128,13 +151,10 @@ pub fn places(
                 continue;
             }
             Block::Source { .. } if !held.contains(&SetRole::Text) => SetRole::Text,
-            Block::Source { spelling, role, .. } => role.unwrap_or_else(|| role_of(spelling)),
+            Block::Source { spelling, .. } => role_of(spelling),
             Block::Layer(name) => layer_role(name),
         };
-        let tagged = matches!(block, Block::Source { role: Some(_), .. });
-        if role != SetRole::Scripts
-            && (held.contains(&role) || (!tagged && reserved.contains(&role)))
-        {
+        if role != SetRole::Scripts && (held.contains(&role) || reserved.contains(&role)) {
             out.push(Place::Extra);
         } else {
             held.push(role);

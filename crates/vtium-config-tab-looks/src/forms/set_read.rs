@@ -62,6 +62,25 @@ fn drawing(parts: &fontset::Parts, key: &str) -> Option<&'static str> {
 /// the font helper can supply any more descriptions.
 pub fn read(shared: &Shared, name: &str) -> Option<NewFrit> {
     let text = std::str::from_utf8(sizes::font_set_text(shared, name)?).ok()?;
+    Some(read_text(shared, name, text, &fontset::layer_roles(shared)))
+}
+
+pub(crate) fn compiled_form(
+    shared: &Shared,
+    name: &str,
+    look: vtium_settings::looks::BuiltinLook,
+) -> Option<Form> {
+    let text = fontset::compiled(look)?;
+    let copied = fontset::change::Sets::of(shared).copy_name(name);
+    let frit = read_text(shared, &copied, &text, &[]);
+    Some(Form {
+        opened: frit.clone(),
+        frit,
+        ..Form::default()
+    })
+}
+
+fn read_text(shared: &Shared, name: &str, text: &str, layers: &[(String, SetRole)]) -> NewFrit {
     let parts = fontset::parts(text);
     let mut frit = NewFrit {
         name: name.to_owned(),
@@ -72,7 +91,6 @@ pub fn read(shared: &Shared, name: &str) -> Option<NewFrit> {
             frit.drawing.insert(key, value);
         }
     }
-    let layers = fontset::layer_roles(shared);
     let places = roles::places(
         &parts.blocks,
         |spelling| fontset::role_of(face_of(shared, spelling)),
@@ -112,7 +130,7 @@ pub fn read(shared: &Shared, name: &str) -> Option<NewFrit> {
         };
         if let Some(slot) = frit.slot(field) {
             if let Some(first) = slot {
-                // A style can have several sources with different coverage.
+                // A role can have several sources with different coverage.
                 first.shown.push_str(", ");
                 first.shown.push_str(&pick.shown);
                 first.lines.extend(pick.lines);
@@ -125,7 +143,7 @@ pub fn read(shared: &Shared, name: &str) -> Option<NewFrit> {
         text: text.to_owned(),
         places,
     }));
-    Some(frit)
+    frit
 }
 
 /// Changes only the fields that differ from the original set. A copy
@@ -187,6 +205,16 @@ pub fn form_on(shared: &Shared, name: &str) -> Option<Form> {
     let lacks = vtium_config_core::fontuse::lacks::of_set(shared, name);
     let row = naming(&frit, &lacks).map_or(0, Field::row);
     let editing = if fontset::ships(shared, name) {
+        // A catalog family can have several styles on this machine.
+        // Only the new copy names their active files.
+        if frit
+            .text
+            .as_ref()
+            .and_then(|p| p.lines.first())
+            .is_some_and(|s| s.starts_with("source=font:"))
+        {
+            frit.fill_styles(shared);
+        }
         frit.name = vtium_config_core::fontset::change::Sets::of(shared).copy_name(name);
         None
     } else {

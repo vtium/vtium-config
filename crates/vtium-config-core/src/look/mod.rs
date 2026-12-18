@@ -134,10 +134,20 @@ pub fn font_name(font: TextFont) -> String {
     }
 }
 
+/// The chain compiled for the console that ships with vtium-config.
+/// The install targets pass the console's font order to the tool because
+/// the tool itself has none of the console's drawing features.
+///
+/// References:
+/// - ADR-1204 D16: a minspec console tries Terminus first.
+pub fn chain(look: BuiltinLook) -> &'static [vtium_settings::looks::Link] {
+    look.chain(option_env!("VTIUM_DEFAULT_FONT") == Some("terminus"))
+}
+
 /// The first font vtium compiles in for the built-in look `look`, as a
 /// look names it.
 pub fn first_font(look: BuiltinLook) -> Option<String> {
-    look.chain(false).first().map(|l| font_name(l.font))
+    chain(look).first().map(|l| font_name(l.font))
 }
 
 /// The name vtium-config offers for a copy of the look `from`: the first

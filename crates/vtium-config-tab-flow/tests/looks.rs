@@ -176,7 +176,7 @@ fn the_chain_of_a_terminal_whose_font_nothing_names_starts_with_the_default_font
     const PLAIN: &str = "version = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\n";
     let shared = machine("flow-plain", PLAIN, fixture::padnoir::present());
     let default = vtium_settings::looks::BuiltinLook::Default
-        .chain(false)
+        .chain(option_env!("VTIUM_DEFAULT_FONT") == Some("terminus"))
         .first()
         .map(|link| link.font.name())
         .expect("the default look's first font");
