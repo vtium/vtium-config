@@ -175,6 +175,15 @@ impl Facts {
     }
 }
 
+/// A display's vertical density at its configured resolution. Two
+/// graphics cards can have connectors with the same name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DisplayDpi {
+    pub connector: String,
+    pub card: Option<String>,
+    pub measured: Option<u32>,
+}
+
 /// The half of [`Facts`] that comes from the machine rather than the
 /// terminal: the density, the locale, the first display's mode and the
 /// console's terminal. The binary reads them at start, and the shared
@@ -182,6 +191,7 @@ impl Facts {
 /// terminal's size.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Machine {
+    pub densities: Vec<DisplayDpi>,
     /// The density a size in points is drawn at, in dots per inch.
     pub dpi: u32,
     /// The locale the detailed specimen's lines are chosen for.
@@ -198,6 +208,7 @@ impl Default for Machine {
     /// is drawn at where the display says nothing, 96 dots per inch.
     fn default() -> Machine {
         Machine {
+            densities: Vec::new(),
             dpi: DPI,
             locale: String::new(),
             display: None,
@@ -502,6 +513,32 @@ pub fn text_preview(console: &Console) -> bool {
     console.live == Live::On
 }
 
+/// The connected displays that the draft routes to this group. Match
+/// each connector on its own card so two GPUs can both have an HDMI-A-1.
+pub fn group_displays<'a>(shared: &'a Shared, group: &str) -> Vec<&'a DisplayDpi> {
+    let config = vtium_settings::sections(shared.document().text().as_bytes())
+        .map_or_else(vtium_settings::Config::builtin, |r| r.parsed.config);
+    let Some(index) = config.heads.iter().position(|h| h.name == group) else {
+        return Vec::new();
+    };
+    shared
+        .present
+        .devices
+        .iter()
+        .filter_map(|id| {
+            let connector = id.connector.as_deref()?;
+            if config.walk(id).place != vtium_settings::Place::Head(index) {
+                return None;
+            }
+            shared
+                .machine
+                .densities
+                .iter()
+                .find(|d| d.connector == connector && d.card == id.card)
+        })
+        .collect()
+}
+
 /// The density for a look on a display group, including a look the
 /// person is still choosing. A group keeps its own density across looks.
 ///
@@ -534,6 +571,12 @@ pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
     vtium_settings::setting(text, key.name)
         .filter(|v| vtium_settings::table_value(key, v).is_ok())
         .and_then(|v| v.parse().ok())
+        .or_else(|| {
+            group_displays(shared, head?)
+                .iter()
+                .map(|d| d.measured.unwrap_or(DPI))
+                .min()
+        })
         .unwrap_or(shared.machine.dpi)
 }
 

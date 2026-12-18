@@ -797,6 +797,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
 #[test]
 fn the_facts_join_the_terminal_to_what_the_machine_says() {
     let machine = Machine {
+        densities: Vec::new(),
         dpi: 120,
         locale: "de_DE.UTF-8".to_owned(),
         display: Some(DISPLAY),
@@ -909,4 +910,28 @@ fn the_fonts_caption_separates_the_sample_scale_from_the_console_grid() {
     assert!(caption.line.contains("320×90"), "{}", caption.line);
     assert!(caption.line.contains("6×12"), "{}", caption.line);
     assert!(caption.line.chars().count() <= 80);
+}
+
+#[test]
+fn automatic_density_uses_only_the_displays_in_that_group() {
+    use vtium_config_core::document::{Change, Edit};
+    use vtium_config_core::preview::{DisplayDpi, dpi};
+    let mut shared = padnoir::shared();
+    for (connector, value) in [("DP-8", 142), ("HDMI-A-2", 69)] {
+        shared.machine.densities.push(DisplayDpi {
+            connector: connector.into(),
+            card: Some("pci-0000:01:00.0".into()),
+            measured: Some(value),
+        });
+    }
+    assert_eq!(dpi(&shared, Some("desk"), "big"), 69);
+    let split = shared.document().text().replace(
+        "display * -> desk",
+        "display connector:*/HDMI-A-2 -> panel\ndisplay * -> desk",
+    );
+    shared
+        .change(Change::new("Separate outputs", Edit::Text(split)))
+        .expect("valid groups");
+    assert_eq!(dpi(&shared, Some("desk"), "big"), 142);
+    assert_eq!(dpi(&shared, Some("panel"), "big"), 69);
 }
