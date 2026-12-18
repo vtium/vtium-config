@@ -49,54 +49,17 @@ user@padnoir:~$ _
 
 The person copies the macro to `cullet-11-rehearse.vtmacro` without its `Set Live` line, and plays it with `vtium config tui --macro cullet-11-rehearse.vtmacro`. The player plays on a scratch copy, a copy of the open configuration in a folder that goes when the TUI leaves. It pauses 100 milliseconds between keys, so the person can follow, and any key from the terminal stops it. The top row says "scratch copy" while it plays.
 
-On a scratch copy, Save shows its review and then runs nothing. Save counts the scratch copy as saved and closes its review. The TUI stays open where the macro ended, and the message row says "cullet-11-rehearse.vtmacro ended after line 15: every step passed." Here the person has pressed F1 on Save's message, which says what a real Save would have run.
+On a scratch copy, Save checks the draft and shows the review. After a successful save, the TUI counts the copy as saved and leaves `/etc/vtium/vtium.conf` unchanged. F1 on Save's message shows the command a live run would execute and the files it would change.
 
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir · scratch copy · 2 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- ┌ The message in full ─────────────────────────────────────────────────────────────────────── × ┐e
- │ On a scratch copy, Save changes nothing. It would run sudo vtium-config apply, saving padnoir │
- │ to /etc/vtium/vtium.conf, which would change /etc/vtium/vtium.conf.                           │
- └───────────────────────────────────────────────────────────────────────────────────────────────┘
-   broken                         │ Color scheme   vga
-   cullet-mono                    │ vtlook         No filter
-   latin1                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   minspec-16                     │ Fonts          ○ 3 fonts not active
-   proof                          │                [Enter] says which and why
-   tiny5                          │
- Color schemes                    │ ┌ drawn in the console's current font ────────────────────────┐
-   legacy                         │ │                                                             │
-   vga                            │ │                                                             │
-   nord                           │ │                                                             │
-   solarized                      │ │                                                             │
-   solarized-black                │ │                                                             │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ └─────────────────────────────────────────────────────────────┘
- Pointer themes                   │ This terminal shows no pictures.
- Saved the scratch copy: 1 change. /etc/vtium/vtium.conf is unchanged. [F1] More                    
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. The machine that drew this screen starts with Terminus not active, so its counts differ from padnoir's after chapter 10.*
-
-The message row says "Saved the scratch copy: 1 change. /etc/vtium/vtium.conf is unchanged.", and F1 names the command a real Save would have run. On a scratch copy the console's check runs on the copy's own drafts, once the person pauses and again when Save saves, so a draft the check refuses is not saved there either.
-
-Quitting throws the scratch copy away and asks nothing, since nothing of the person's is lost.
+The TUI stays open on the Looks tab. The last step now falls on line 15 because the person removed `Set Live`. Quitting discards the scratch copy.
 
 ### When a step fails
 
-Had the person typed `Expect At looks` after picking the size, the step would fail, because the TUI rests on the card, `looks.look`. The macro stops there and the TUI stays open. The message row names the file, the line and what the step expected, and ends with "[F1] says more." F1 opens the rest of the failure report, with the screen as it was. The report also gives the keys from the start, written as a macro, so pasting them into a file reaches the same screen. `--macro-debug DIR` also writes the screen after every step into a folder of its own, which must not exist yet.
+If the person writes `Expect At looks` just after picking the size, the macro stops on the look's card. The message names the file, the line, and the two screens. F1 opens the full report with the keys that reached the card and the screen as it was. The option `--macro-debug DIR` writes the screen after every step to a new folder.
 
 ## Playing without a terminal
 
-`--macro -` reads the steps from standard input, so a macro can come from a test harness on another machine. With no terminal at all, as under ssh with no terminal on the far side, the player plays headless on a screen of 100×30 cells. It prints each step's line and its result, and the failure report at a failure. It exits with status 0 when every step passed, and 1 when a step failed or the run was refused. A macro that does not parse, or a wrong option, exits with 2. Here is the failing rehearsal, played headless with `ssh padnoir vtium config tui --macro cullet-11-rehearse.vtmacro`:
+`--macro -` reads the steps from standard input, so a macro can come from a test harness on another machine. With no terminal at all, as under ssh with no terminal on the far side, the player plays headless on a screen of 100×30 cells. It prints each step's line and its result, and the failure report at a failure. It exits with status 0 when every step passed, and 1 when a step failed or the run was refused. A macro that does not parse, or a wrong option, exits with 2. The person runs `ssh padnoir vtium config tui --macro cullet-11-rehearse.vtmacro`. The failing rehearsal prints these lines before the screen itself.
 
 ```text
 cullet-11-rehearse.vtmacro:3: Alt+L: ok
@@ -107,42 +70,11 @@ cullet-11-rehearse.vtmacro:7: Click "Size": ok
 cullet-11-rehearse.vtmacro:8: Enter: ok
 cullet-11-rehearse.vtmacro:9: Up: ok
 cullet-11-rehearse.vtmacro:10: Enter: ok
-cullet-11-rehearse.vtmacro:11: Expect At looks: the TUI is at looks.look.
+cullet-11-rehearse.vtmacro, line 11, expects the Looks tab. vtium-config is on a look's card.
 Keys from the start: Alt+L Enter Down Down Enter Up Enter
-The screen:
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help  scratch copy ● 1 not saved · 2 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                   The display group console uses this look
-
-   Name           My-Look
-   Font set       cullet-mono
-   Size           11 pt                                                                       ◂ ▸
-   Color scheme   vga
-   vtlook         No filter
-   Pointer theme  vtium's own pictures, from vtium.conf
-
- Save applies a new size to the consoles at once.
-
- Fonts by role                                                     1 font not active · [A] Activate
-   Text           Cullet Mono                                    ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
-
-
-
-
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [.] More                      [q] Quit
 ```
 
-*Marks: none. The output of headless play, which exits with status 1. The screen in the report is drawn with Terminus not active, as on the machine that drew this chapter's screens.*
+*Marks: none. The headless run exits with status 1.*
 
 The keys from the start show what each `Click` pressed: none for My-Look, which the list already highlighted, and Down Down for Size.
 
