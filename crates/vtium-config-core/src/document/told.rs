@@ -100,34 +100,32 @@ fn counts(review: &Review) -> Vec<String> {
     };
     let (sets_gone, schemes_gone) = (removed(&review.font_sets), removed(&review.schemes));
     let installed = [
-        (
-            review.font_sets.len() - sets_gone,
-            words::font_sets as fn(usize) -> String,
-        ),
-        (review.schemes.len() - schemes_gone, words::schemes),
-        (review.installs.len(), words::system_fonts),
+        count(review.font_sets.len() - sets_gone, words::font_sets),
+        count(review.schemes.len() - schemes_gone, words::schemes),
+        count(review.installs.len(), words::system_fonts),
     ];
     let gone = [
-        (sets_gone, words::font_sets as fn(usize) -> String),
-        (schemes_gone, words::schemes),
+        count(sets_gone, words::font_sets),
+        count(schemes_gone, words::schemes),
     ];
-    if let Some(line) = files_line(&installed) {
+    if let Some(line) = one_line(&installed) {
         out.push(line);
     }
-    if let Some(line) = files_line(&gone) {
+    if let Some(line) = one_line(&gone) {
         out.push(words::removes(&line));
     }
     out
 }
 
-/// The counts of `files` that are not 0, each in its words, on one line;
-/// `None` where every count is 0.
-fn files_line(files: &[(usize, fn(usize) -> String)]) -> Option<String> {
-    let parts: Vec<String> = files
-        .iter()
-        .filter(|(n, _)| *n > 0)
-        .map(|(n, say)| say(*n))
-        .collect();
+/// `n` files in the words `say` gives them, `None` for none.
+fn count(n: usize, say: fn(usize) -> String) -> Option<String> {
+    (n > 0).then(|| say(n))
+}
+
+/// The counts of `parts` that are some, on one line; `None` where none
+/// is.
+fn one_line(parts: &[Option<String>]) -> Option<String> {
+    let parts: Vec<&str> = parts.iter().flatten().map(String::as_str).collect();
     (!parts.is_empty()).then(|| parts.join(", "))
 }
 
