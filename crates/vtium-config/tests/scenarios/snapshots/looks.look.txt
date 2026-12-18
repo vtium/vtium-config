@@ -4,7 +4,8 @@
  big · [u] Try it now                                                                               
    Used by        desk                                                                              
    Name           big                                                                               
-   Font           JetBrains Mono                                                                    
+   Font set       proof                                                                             
+   Text font      JetBrains Mono                                                                    
    Size           11 pt                                                                             
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
@@ -25,10 +26,9 @@
  ││ plan.txt │ 1.8 KiB  │                                                                         │ 
  │└──────────┴──────────┘                                                                         │ 
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
- │user@desk:~/notes$                                                                              │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 
+ [Enter] Choose  [e] Edit set  [Esc] Back  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
@@ -59,14 +59,15 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
 == map machine, 80×25: looks.look (keys: 3 Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  big · [u] Try it now                                                           
    Used by        desk                                                          
    Name           big                                                           
-   Font           JetBrains Mono                                                
+   Font set       proof                                                         
+   Text font      JetBrains Mono                                                
    Size           11 pt                                                         
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
@@ -82,10 +83,9 @@
  │grey red green yellow magenta cyan white                                    │ 
  │Bold text and italic text beside plain text.                                │ 
  │┌──────────┬──────────┐                                                     │ 
- ││ name     │ size     │                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [Ctrl+S] Save  [.] More          [q] Quit 
+ [Enter] Choose  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
@@ -111,14 +111,15 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
 == large machine, 100×30: looks.look (keys: 3 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  card0 · [u] Try it now                                                                             
    Used by        gpu0                                                                              
    Name           card0                                                                             
-   Font           proof                                                                             
+   Font set       proof                                                                             
+   Text font      proof                                                                             
    Size           11 pt                                                                             
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
@@ -139,7 +140,6 @@
  ││ plan.txt │ 1.8 KiB  │                                                                         │ 
  │└──────────┴──────────┘                                                                         │ 
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
- │user@desk:~/notes$                                                                              │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit 
@@ -180,7 +180,8 @@
  card0 · [u] Try it now                                                         
    Used by        gpu0                                                          
    Name           card0                                                         
-   Font           proof                                                         
+   Font set       proof                                                         
+   Text font      proof                                                         
    Size           11 pt                                                         
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
@@ -196,7 +197,6 @@
  │grey red green yellow magenta cyan white                                    │ 
  │Bold text and italic text beside plain text.                                │ 
  │┌──────────┬──────────┐                                                     │ 
- ││ name     │ size     │                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Choose  [Esc] Back  [f] Fix  [Ctrl+S] Save  [.] More          [q] Quit 

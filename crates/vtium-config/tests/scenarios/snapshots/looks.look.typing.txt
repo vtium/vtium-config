@@ -4,7 +4,8 @@
  new-look · [u] Try it now                                                                          
    Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
-   Font           same as every look: none                                                          
+   Font set       same as every look: none                                                          
+   Text font      same as every look: none                                                          
    Size           same as every look: 12 pt                                                         
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
@@ -24,7 +25,6 @@
  │├──────────┼──────────┤                                                                         │ 
  ││ plan.txt │ 1.8 KiB  │                                                                         │ 
  │└──────────┴──────────┘                                                                         │ 
- │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -66,7 +66,8 @@
  new-look · [u] Try it now                                                      
    Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
-   Font           same as every look: none                                      
+   Font set       same as every look: none                                      
+   Text font      same as every look: none                                      
    Size           same as every look: 12 pt                                     
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
@@ -81,7 +82,6 @@
  │red green yellow magenta cyan white                                         │ 
  │grey red green yellow magenta cyan white                                    │ 
  │Bold text and italic text beside plain text.                                │ 
- │┌──────────┬──────────┐                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────
@@ -118,7 +118,8 @@
  new-look · [u] Try it now                                                                          
    Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
-   Font           same as every look: none                                                          
+   Font set       same as every look: none                                                          
+   Text font      same as every look: none                                                          
    Size           same as every look: 12 pt                                                         
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
@@ -138,7 +139,6 @@
  │├──────────┼──────────┤                                                                         │ 
  ││ plan.txt │ 1.8 KiB  │                                                                         │ 
  │└──────────┴──────────┘                                                                         │ 
- │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -180,7 +180,8 @@
  new-look · [u] Try it now                                                      
    Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
-   Font           same as every look: none                                      
+   Font set       same as every look: none                                      
+   Text font      same as every look: none                                      
    Size           same as every look: 12 pt                                     
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
@@ -195,7 +196,6 @@
  │red green yellow magenta cyan white                                         │ 
  │grey red green yellow magenta cyan white                                    │ 
  │Bold text and italic text beside plain text.                                │ 
- │┌──────────┬──────────┐                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────

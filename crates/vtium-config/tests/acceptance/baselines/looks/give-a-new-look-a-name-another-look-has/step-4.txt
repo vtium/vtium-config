@@ -3,7 +3,8 @@
  new-look · [u] Try it now                                                                          
    Used by        no display group  [Enter] Make it the console's look                              
    Name           big                                                                               
-   Font           vtium-builtin, built in                                                           
+   Font set       same as every look: vtium-builtin                                                 
+   Text font      vtium-builtin, built in                                                           
    Size           same as every look: automatic                                                     
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
@@ -23,7 +24,6 @@
  │├──────────┼──────────┤                                                                         │ 
  ││ plan.txt │ 1.8 KiB  │                                                                         │ 
  │└──────────┴──────────┘                                                                         │ 
- │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
  Another look is named big. Type another name, or press [Esc] to keep new-look.                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────

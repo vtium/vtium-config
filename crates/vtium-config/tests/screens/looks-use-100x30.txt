@@ -2,29 +2,29 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ big
    big  this console · 1 font mi… │ Used by        desk
-     11 pt JetBrains Mono         │ Font           JetBrains Mono
-   default               built in │ Size           11 pt
-     12 pt cullet-mono, then ter… │ Color scheme   same as every look: legacy
-   vt-console            built in │ Effects        No filter
-     12 pt terminus, built in     │ Fonts          ○ 1 font missing
-   builtin               built in │                [Enter] says which and why
-     12 pt vtium-builtin, built … │
- ▸ Font sets and pointer themes   │
-                                  │ ┌ drawn in the console's current font ────────────────────────┐
-                                  │ │user@desk:~/notes$ ls -l                                     │
-                                  │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-                                  │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-                                  │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-                                  │ │user@desk:~/notes$ colors                                    │
-                                  │ │red green yellow magenta cyan white                          │
-                                  │ │grey red green yellow magenta cyan white                     │
-                                  │ │Bold text and italic text beside plain text.                 │
-                                  │ │┌──────────┬──────────┐                                      │
-                                  │ ││ name     │ size     │                                      │
-                                  │ │├──────────┼──────────┤                                      │
-                                  │ ││ plan.txt │ 1.8 KiB  │                                      │
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ Save gives the consoles a new size at once.
+     11 pt JetBrains Mono         │ Font set       proof
+   default               built in │ Text font      JetBrains Mono
+     12 pt cullet-mono, then ter… │ Size           11 pt
+   vt-console            built in │ Color scheme   same as every look: legacy
+     12 pt terminus, built in     │ Effects        No filter
+   builtin               built in │ Fonts          ○ 1 font missing
+     12 pt vtium-builtin, built … │                [Enter] says which and why
+ ▾ Font sets and pointer themes   │
+ Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐
+   broken                         │ │user@desk:~/notes$ ls -l                                     │
+   latin1                         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   minspec-16                     │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   proof           1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   tiny5                          │ │user@desk:~/notes$ colors                                    │
+ Color schemes                    │ │red green yellow magenta cyan white                          │
+   legacy                         │ │grey red green yellow magenta cyan white                     │
+   vga                            │ │Bold text and italic text beside plain text.                 │
+   nord                           │ │┌──────────┬──────────┐                                      │
+   solarized                      │ ││ name     │ size     │                                      │
+   solarized-black                │ │├──────────┼──────────┤                                      │
+   solarized-white                │ ││ plan.txt │ 1.8 KiB  │                                      │
+   soft-black                     │ └─────────────────────────────────────────────────────────────┘
+   base16-dark                    │ Save gives the consoles a new size at once.
  The console tries the look big. [k] in vtium's banner keeps it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                       [Ctrl+C] Quit

@@ -3,7 +3,8 @@
  big · [u] Try it now
    Used by        desk
    Name           big
-   Font           JetBrains Mono
+   Font set       proof
+   Text font      JetBrains Mono
    Size           11 pt
    Color scheme   same as every look: legacy
    Effects        No filter
@@ -19,7 +20,6 @@
  │grey red green yellow magenta cyan white                                    │
  │Bold text and italic text beside plain text.                                │
  │┌──────────┬──────────┐                                                     │
- ││ name     │ size     │                                                     │
  └────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [Ctrl+S] Save  [.] More          [q] Quit
+ [Enter] Choose  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit

@@ -3,7 +3,8 @@
  default-2 · [u] Try it now                                                     
    Used by        console                                                       
    Name           default-2                                                     
-   Font           Cascadia-Code-NF                                              
+   Font set       cascadia-code                                                 
+   Text font      Cascadia-Code-NF                                              
    Size           same as every look: automatic                                 
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
@@ -17,9 +18,8 @@
  │user@desk:~/notes$ colors                                                   │ 
  │red green yellow magenta cyan white                                         │ 
  │grey red green yellow magenta cyan white                                    │ 
- │Bold text and italic text beside plain text.                                │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
  The look default-2 uses Cascadia-Code-NF. The look default is built into vtium,
  so the change went into a copy, default-2, and display group console uses it.  
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [n] Next  [Ctrl+S] Save  [.] More         [q] Quit 
+ [Enter] Choose  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 

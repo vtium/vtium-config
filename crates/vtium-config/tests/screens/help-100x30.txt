@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 76  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 77  [PgUp] [PgDn]
                      │
   Fonts              │ The Fonts tab: a line of filters, then the fonts that can fill a look's text
   Effects            │ role, one line for each family with its state in one word, the monospaced
@@ -24,7 +24,7 @@
                      │            nothing. A whole group is too wide to activate, and the action
                      │            bar does not offer [Space] there. On a font built into vtium,
                      │            changes nothing and says that the font cannot be turned off. The
-                     │            action bar offers [Space] there as Why.
-                     │            Activate a font, color scheme, color map, shader, or pointer
+                     │            bar labels [Space] as Why on built-in fonts, missing fonts and
+                     │            files that fail the trust rule and cannot be copied.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit

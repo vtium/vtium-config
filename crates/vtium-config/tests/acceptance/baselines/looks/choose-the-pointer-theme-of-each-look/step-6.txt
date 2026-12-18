@@ -3,12 +3,12 @@
  small · [u] Try it now                                                                             
    Used by        console                                                                           
    Name           small                                                                             
-   Font           vtium-builtin, built in                                                           
+   Font set       vtium-builtin                                                                     
+   Text font      vtium-builtin, built in                                                           
    Size           same as every look: automatic                                                     
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
-   Font set       vtium-builtin                                                                     
    Pointer theme  same as every look: vtium's own pictures                                    ◂ ▸   
    Smallest cell  any                                                                               
  Save gives the consoles a new size at once.                                                        

@@ -35,6 +35,9 @@ fn large_seeds() -> Vec<Vec<&'static str>> {
         vec!["Right", "Enter"],
         // a display's part in NEW PATH, opened, whose Down opens its choices
         vec!["Alt-O", "e", "Left", "Enter"],
+        // On this machine the first two looks lack fonts. Enter at
+        // the question on the first one starts the trial.
+        vec!["3", "u"],
         // the first font set, below the ten looks of the configuration,
         // the three built-in looks and the line that opens the font sets,
         // whose Enter opens it

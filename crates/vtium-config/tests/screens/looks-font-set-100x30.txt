@@ -27,4 +27,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [f] Fix  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                              [q] Quit
+ [Esc] Back  [e] Edit roles  [f] Fix  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save              [q] Quit

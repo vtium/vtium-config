@@ -2,29 +2,29 @@
 ────────────────────────────────────────────────────────────────────────────────
  Looks                          │ My-Look                                       
    My-Look         this console │ Used by        console                        
-     12 pt mono                 │ Font           mono                           
-   default             built in │ Size           12 pt                          
-     automatic size, vtium-bui… │ Color scheme   same as every look: legacy     
-   vt-console          built in │ Effects        No filter                      
-     automatic size, terminus,… │                                               
+     12 pt mono                 │ Font set       mono                           
+   default             built in │ Text font      mono                           
+     automatic size, vtium-bui… │ Size           12 pt                          
+   vt-console          built in │ Color scheme   same as every look: legacy     
+     automatic size, terminus,… │ Effects        No filter                      
    builtin             built in │                                               
      automatic size, vtium-bui… │                                               
- ▸ Font sets and pointer themes │                                               
-                                │ ┌ drawn in the console's current font ──────┐ 
-                                │ │user@desk:~/notes$ ls -l                   │ 
-                                │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
-                                │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 
-                                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│ 
-                                │ │user@desk:~/notes$ colors                  │ 
-                                │ │red green yellow magenta cyan white        │ 
-                                │ │grey red green yellow magenta cyan white   │ 
-                                │ │Bold text and italic text beside plain text│ 
-                                │ │┌──────────┬──────────┐                    │ 
-                                │ ││ name     │ size     │                    │ 
-                                │ │├──────────┼──────────┤                    │ 
-                                │ ││ plan.txt │ 1.8 KiB  │                    │ 
-                                │ │└──────────┴──────────┘                    │ 
-                                │ │Accents: café, naïve, Ångström, Straße, žlu│ 
+ ▾ Font sets and pointer themes │                                               
+ Font sets                      │ ┌ drawn in the console's current font ──────┐ 
+   cascadia-code                │ │user@desk:~/notes$ ls -l                   │ 
+   mono                         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
+ Color schemes                  │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 
+   legacy                       │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│ 
+   vga                          │ │user@desk:~/notes$ colors                  │ 
+   nord                         │ │red green yellow magenta cyan white        │ 
+   solarized                    │ │grey red green yellow magenta cyan white   │ 
+   solarized-black              │ │Bold text and italic text beside plain text│ 
+   solarized-white              │ │┌──────────┬──────────┐                    │ 
+   soft-black                   │ ││ name     │ size     │                    │ 
+   base16-dark                  │ │├──────────┼──────────┤                    │ 
+   base16-light                 │ ││ plan.txt │ 1.8 KiB  │                    │ 
+ Pointer themes                 │ │└──────────┴──────────┘                    │ 
+   vtium's own pictures         │ │Accents: café, naïve, Ångström, Straße, žlu│ 
                                 │ │user@desk:~/notes$                         │ 
                                 │ └───────────────────────────────────────────┘ 
                                 │ Pictures need a terminal with kitty graphics. 
