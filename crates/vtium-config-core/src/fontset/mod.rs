@@ -6,14 +6,7 @@
 //! write it back. [`change`] copies, renames and edits a font set, for
 //! the Looks tab and the commands alike.
 //!
-//! A font set's text names no role. The roles follow from the order of
-//! its sources and from what each font is: the text font comes first,
-//! with its bold and italic faces after it, then the scripts, the symbols
-//! and icons, the emoji and the fallback. [`parts`] keeps each source
-//! with the lines that describe it, so a source read and written again
-//! keeps its `url=`, `cover=` and `style=` lines. [`roles`] reads which
-//! role each source and layer fills, for the form and for `edit-frit`
-//! alike, and changes the fonts of the roles `edit-frit` names.
+//! The text font comes first, followed by its styles. Each further source takes the role its face suggests unless a comment names a different role. The form and the command line use the same source blocks to keep the lines of each unedited source together.
 //!
 //! References:
 //! - ADR-1205 D6: the roles and their order, and, in its note of 2026-11-29, a proportional face in the text role.
@@ -26,6 +19,7 @@ pub mod words;
 
 use std::path::{Path, PathBuf};
 
+use crate::batch::{Change, Changes};
 use crate::describe::{Face, Group};
 use crate::found::Fonts;
 use crate::ui::Shared;
@@ -39,6 +33,18 @@ pub enum SetRole {
     Symbols,
     Emoji,
     Fallback,
+}
+
+impl From<vtium_font::set::layer::Role> for SetRole {
+    fn from(role: vtium_font::set::layer::Role) -> Self {
+        use vtium_font::set::layer::Role;
+        match role {
+            Role::Script => Self::Scripts,
+            Role::Symbols => Self::Symbols,
+            Role::Emoji => Self::Emoji,
+            Role::Fallback => Self::Fallback,
+        }
+    }
 }
 
 impl SetRole {
@@ -65,18 +71,18 @@ pub fn styled(face: &Face) -> (bool, bool) {
     )
 }
 
-/// Whether a face can fill `role`: any upright face for the text, a
-/// monospaced one or a proportional one, whose characters the console
-/// draws each in its grid cell; a face that covers a script beyond Latin,
-/// Greek and Cyrillic for the scripts; a Nerd Fonts or Powerline face for
-/// the symbols; a color emoji face for the emoji; and any face for the
-/// fallback.
+/// The text font needs an upright face. Any face can help with other characters.
+pub fn fits(face: &Face, role: SetRole) -> bool {
+    role != SetRole::Text || styled(face) == (false, false)
+}
+
+/// Whether the face's style or coverage suggests it for this role. The form offers these faces first.
 ///
 /// References:
-/// - ADR-1205 D6, its note of 2026-11-29: a proportional face may fill the text role.
-pub fn fits(face: &Face, role: SetRole) -> bool {
+/// - ADR-1205 D6: the text font and the roles of the other fonts in the set.
+pub fn suitable(face: &Face, role: SetRole) -> bool {
     match role {
-        SetRole::Text => styled(face) == (false, false),
+        SetRole::Text => fits(face, role),
         SetRole::Scripts => face.scripts.iter().any(|s| !TEXT_SCRIPTS.contains(s)),
         SetRole::Symbols => face
             .groups
@@ -131,28 +137,56 @@ pub fn face_of<'a>(fonts: &'a Fonts, spelling: &str) -> Option<&'a Face> {
     }
 }
 
-/// The font files among `fonts` that a font set can use, as the font set
-/// form offers them: each passes the trust rule, lies in no person's own
-/// folder, is hidden by no administrator's file, and is active once the
-/// draft's changes `changes` are counted. Each comes with the faces the
-/// font helper described and the `source=` spelling that names the file.
+/// The file to describe before Save copies it to the path in the set.
+pub(crate) fn original<'a>(changes: &'a Changes, path: &'a Path) -> &'a Path {
+    changes
+        .installs()
+        .find_map(|(from, to)| (to == path).then_some(from))
+        .unwrap_or(path)
+}
+
+/// The face of a source in the draft, even when a home font still awaits Save.
+pub fn draft_face<'a>(fonts: &'a Fonts, changes: &Changes, spelling: &str) -> Option<&'a Face> {
+    if let Some(("file" | "bdf" | "hex" | "outline", path)) = spelling.split_once(':')
+        && let Some((source, _)) = changes
+            .installs()
+            .find(|(_, target)| *target == Path::new(path))
+    {
+        return fonts.file(source)?.faces().first();
+    }
+    face_of(fonts, spelling)
+}
+
+/// Each active font's system path, faces and source spelling. A home font enters the list only when the draft both installs and activates its system copy.
 ///
 /// References:
-/// - ADR-1205 D4: only active fonts are offered.
+/// - ADR-1205 D4 and D5: only active fonts are offered, and Save checks the destination of each copy.
 pub fn active_fonts<'a>(
     fonts: &'a Fonts,
-    changes: &crate::batch::Changes,
+    changes: &'a Changes,
 ) -> Vec<(&'a Path, &'a [Face], String)> {
     fonts
         .files()
         .iter()
-        .filter(|f| {
-            let r = &f.resource;
-            !r.own && !r.hidden && r.trust.is_ok() && r.active(changes)
-        })
         .filter_map(|f| {
-            let spelling = crate::discover::source_of(f.path())?;
-            Some((f.path(), f.faces(), spelling))
+            let r = &f.resource;
+            if r.hidden {
+                return None;
+            }
+            let path = if r.own {
+                let target = changes.install_of(f.path())?;
+                if changes.get(target) != Some(Change::Activate) || fonts.file(target).is_some() {
+                    return None;
+                }
+                target
+            } else {
+                if r.trust.is_err() || !r.active(changes) {
+                    return None;
+                }
+                f.path()
+            };
+            let file = fonts.file(original(changes, path))?;
+            Some((path, file.faces(), crate::discover::source_of(path)?))
         })
         .collect()
 }
@@ -168,8 +202,26 @@ pub fn role_of(face: Option<&Face>) -> SetRole {
     };
     [SetRole::Emoji, SetRole::Symbols, SetRole::Scripts]
         .into_iter()
-        .find(|r| fits(face, *r))
+        .find(|r| suitable(face, *r))
         .unwrap_or(SetRole::Fallback)
+}
+
+/// The console ignores these comments, so the role never changes a font's coverage.
+const TAGS: [(SetRole, &str); 4] = [
+    (SetRole::Scripts, "role=scripts"),
+    (SetRole::Symbols, "role=symbols"),
+    (SetRole::Emoji, "role=emoji"),
+    (SetRole::Fallback, "role=fallback"),
+];
+
+/// A source line for the form and the command line. Write the role only when the face suggests a different one. The first regular source always gives the text font.
+pub fn tagged_source(spelling: &str, role: SetRole, face: Option<&Face>) -> String {
+    if role != role_of(face)
+        && let Some((_, tag)) = TAGS.iter().find(|(r, _)| *r == role)
+    {
+        return format!("source={spelling} # {tag}");
+    }
+    format!("source={spelling}")
 }
 
 /// A font that one tab hands another to put into a font set: the font
@@ -215,18 +267,9 @@ pub fn layer_roles(shared: &Shared) -> Vec<(String, SetRole)> {
 /// The role each layer of the font sets' directory `frits` fills, by its
 /// name, from its `role=` line.
 pub fn layer_roles_in(frits: &Path) -> Vec<(String, SetRole)> {
-    use vtium_font::set::layer::Role;
     crate::fontlist::layers(frits)
         .into_iter()
-        .map(|(name, role)| {
-            let role = match role {
-                Role::Script => SetRole::Scripts,
-                Role::Symbols => SetRole::Symbols,
-                Role::Emoji => SetRole::Emoji,
-                Role::Fallback => SetRole::Fallback,
-            };
-            (name, role)
-        })
+        .map(|(name, role)| (name, role.into()))
         .collect()
 }
 
@@ -238,6 +281,8 @@ pub enum Block {
     Source {
         /// What the `source=` line names, as in `font:Nimbus Roman`.
         spelling: String,
+        /// The role the person chooses when it differs from what the face suggests.
+        role: Option<SetRole>,
         /// Whether a `style=` line gives the source a style other than
         /// regular, so it is a bold or italic face of the text font.
         styled: bool,
@@ -280,8 +325,8 @@ const SOURCE_KEYS: [&str; 11] = [
     "fit",
 ];
 
-/// `text`, a font set's text, read into its parts. Comments and blank
-/// lines go. A line that describes a source stays with the source above
+/// A font set's text read into its parts. Only comments that name a role stay.
+/// A line that describes a source stays with the source above
 /// it, `render=` among them; a key of the whole set goes to
 /// [`Parts::set_lines`] wherever it stands, since the set's keys apply to
 /// every source. A line before the first source that describes a source
@@ -289,7 +334,7 @@ const SOURCE_KEYS: [&str; 11] = [
 pub fn parts(text: &str) -> Parts {
     let mut out = Parts::default();
     for (at, raw) in text.lines().enumerate() {
-        let body = raw.split('#').next().unwrap_or_default().trim();
+        let (body, comment) = raw.split_once('#').unwrap_or((raw, ""));
         let Some((key, value)) = body.split_once('=') else {
             continue;
         };
@@ -302,11 +347,23 @@ pub fn parts(text: &str) -> Parts {
                 None
             }
             "layer" => Some(Block::Layer(value.to_owned())),
-            "source" => Some(Block::Source {
-                spelling: value.to_owned(),
-                styled: false,
-                lines: vec![line],
-            }),
+            "source" => {
+                let role = TAGS
+                    .iter()
+                    .find(|(_, tag)| *tag == comment.trim())
+                    .map(|(role, _)| *role);
+                let line = if role.is_some() {
+                    format!("{line} # {}", comment.trim())
+                } else {
+                    line
+                };
+                Some(Block::Source {
+                    spelling: value.to_owned(),
+                    role,
+                    styled: false,
+                    lines: vec![line],
+                })
+            }
             _ if SOURCE_KEYS.contains(&key) || key == "render" => {
                 match (out.blocks.last_mut(), out.at.last_mut()) {
                     (Some(Block::Source { styled, lines, .. }), Some(lines_at)) => {
@@ -374,6 +431,7 @@ mod tests {
             p.blocks[0],
             Block::Source {
                 spelling: "font:A".to_owned(),
+                role: None,
                 styled: false,
                 lines: vec!["source=font:A".to_owned(), "url=https://a".to_owned()],
             }

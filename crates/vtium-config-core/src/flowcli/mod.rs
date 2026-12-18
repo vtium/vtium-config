@@ -80,6 +80,33 @@ impl Args {
         Ok(out)
     }
 
+    fn edit_frit(words: &[String]) -> Result<Args, Fail> {
+        let valued: Vec<&str> = EDIT_FRIT_ROLES
+            .iter()
+            .map(|(o, _)| *o)
+            .chain(EDIT_FRIT_LINES)
+            .collect();
+        let args = Args::parse(words, &[], &valued)?;
+        for option in EDIT_FRIT_LINES {
+            if option.starts_with("--glyph-source-")
+                && let Some(value) = args.value(option)
+                && !matches!(value, "" | "font" | "sprites" | "auto")
+            {
+                return Err(Fail::Usage(
+                    vtium_font_helper::words::k_takes_font_sprites_auto(option),
+                ));
+            }
+        }
+        Ok(args)
+    }
+
+    fn frit_lines(&self) -> Vec<(&'static str, String)> {
+        EDIT_FRIT_LINES
+            .into_iter()
+            .filter_map(|option| Some((option.strip_prefix("--")?, self.value(option)?.to_owned())))
+            .collect()
+    }
+
     fn has(&self, name: &str) -> bool {
         self.options.contains_key(name)
     }
@@ -119,6 +146,18 @@ const EDIT_FRIT_ROLES: [(&str, crate::fontset::roles::Place); 8] = {
         ("--fallback", Place::Role(SetRole::Fallback)),
     ]
 };
+
+/// Options that set a key for the whole font set.
+const EDIT_FRIT_LINES: [&str; 8] = [
+    "--cell",
+    "--size",
+    "--glyph-source-box",
+    "--glyph-source-block",
+    "--glyph-source-braille",
+    "--glyph-source-sextants",
+    "--glyph-source-octants",
+    "--glyph-source-legacy",
+];
 
 /// The options every command that changes the configuration takes.
 const CHANGE: [&str; 2] = ["--dry-run", "--install"];
@@ -1380,12 +1419,7 @@ impl Command<'_, '_> {
     /// sources its role, as the form finds them.
     fn edit_frit(&mut self, words: &[String]) -> Result<(), Fail> {
         use crate::fontset::roles::{self, Place, RoleFonts};
-        let valued: Vec<&str> = EDIT_FRIT_ROLES
-            .iter()
-            .map(|(o, _)| *o)
-            .chain(["--cell", "--size"])
-            .collect();
-        let args = Args::parse(words, &[], &valued)?;
+        let args = Args::edit_frit(words)?;
         let [name] = args.words.as_slice() else {
             return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
         };
@@ -1405,10 +1439,7 @@ impl Command<'_, '_> {
                 )
             })
             .collect();
-        let lines: Vec<(&'static str, String)> = [("cell", "--cell"), ("size", "--size")]
-            .into_iter()
-            .filter_map(|(key, option)| Some((key, args.value(option)?.to_owned())))
-            .collect();
+        let lines = args.frit_lines();
         if named.is_empty() && lines.is_empty() {
             return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
         }
@@ -1436,7 +1467,7 @@ impl Command<'_, '_> {
             crate::fontset::change::Sets::new(document, frits).edit_roles(
                 name,
                 &role_fonts,
-                |spelling| crate::fontset::face_of(&fonts, spelling),
+                |spelling| crate::fontset::draft_face(&fonts, &document.content().active, spelling),
             )
         })
     }
@@ -1480,7 +1511,9 @@ impl Command<'_, '_> {
         let mut ask: Vec<PathBuf> =
             crate::fontset::active_fonts(&fonts, &document.content().active)
                 .into_iter()
-                .map(|(p, _, _)| p.to_path_buf())
+                .map(|(p, _, _)| {
+                    crate::fontset::original(&document.content().active, p).to_path_buf()
+                })
                 .collect();
         for path in named {
             if !ask.contains(&path) && fonts.file(&path).is_some() {
@@ -2088,6 +2121,24 @@ fn unused_looks(text: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edit_frit_takes_a_drawing_choice_or_an_empty_value_for_each_range() {
+        for (range, _) in crate::frit::GLYPH_SOURCE_RANGES {
+            let key = format!("glyph-source-{range}");
+            for value in ["font", "sprites", "auto", ""] {
+                let words = ["desk".to_owned(), format!("--{key}"), value.to_owned()];
+                assert_eq!(
+                    Args::edit_frit(&words).map(|args| args.frit_lines()),
+                    Ok(vec![(key.as_str(), value.to_owned())])
+                );
+            }
+            assert!(
+                Args::edit_frit(&["desk".to_owned(), format!("--{key}"), "unknown".to_owned()])
+                    .is_err()
+            );
+        }
+    }
 
     // a built-in look is vtium's, not the draft's: a section of its name
     // only adjusts it, so no head using it is no news (ADR-1204 D16)
