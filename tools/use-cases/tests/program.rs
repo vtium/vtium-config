@@ -146,20 +146,20 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:33 at the new look's card: draft look Monoid-Nerd font-name mono"
+            "ok looks/create-a-new-look:34 at the new look's card: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:35 at the new look's card: installed lacks \"Monoid-Nerd\""
+            "ok looks/create-a-new-look:36 at the new look's card: installed lacks \"Monoid-Nerd\""
         ),
         "{said}"
     );
     // a check of the screen is the runner's to read
     assert!(
         said.contains(
-            "runner looks/create-a-new-look:29 at the new look's card: screen shows \"Monoid-Nerd\""
+            "runner looks/create-a-new-look:30 at the new look's card: screen shows \"Monoid-Nerd\""
         ),
         "{said}"
     );
@@ -178,7 +178,7 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "FAIL looks/create-a-new-look:33 at the new look's card: draft look Monoid-Nerd font-name mono"
+            "FAIL looks/create-a-new-look:34 at the new look's card: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
