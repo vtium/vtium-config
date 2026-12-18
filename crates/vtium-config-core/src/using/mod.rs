@@ -143,9 +143,27 @@ fn login(key: &str) -> bool {
 /// the draft ([`guard`]); or why not, as [`section`] says it. The set
 /// goes after the look's section under its own heading
 /// ([`vtium_settings::trial`]), and the two together fit in
-/// [`vtium_term::LOOK_TRIAL_MAX`] bytes.
-pub fn request(text: &str, look: &str, carried: Option<(&str, &str)>) -> Result<Vec<u8>, String> {
-    let section = section(text, look)?;
+/// [`vtium_term::LOOK_TRIAL_MAX`] bytes. Only this copy of the look
+/// takes the display group's density.
+pub fn request(
+    text: &str,
+    look: &str,
+    carried: Option<(&str, &str)>,
+    dpi: Option<&str>,
+) -> Result<Vec<u8>, String> {
+    let mut section = section(text, look)?;
+    if let Some(dpi) = dpi {
+        section = vtium_settings::set_key(
+            &section,
+            vtium_settings::Of::Look(look),
+            "display-dpi",
+            Some(dpi),
+        )
+        .map_err(|e| e.to_string())?;
+        if section.len() > vtium_term::LOOK_TRIAL_MAX {
+            return Err(words::too_long(look, vtium_term::LOOK_TRIAL_MAX));
+        }
+    }
     let body = match carried {
         None => section,
         Some((name, lines)) => vtium_settings::trial::with_set(&section, name, lines)
@@ -315,7 +333,13 @@ pub fn ask(shared: &mut Shared, look: &str) -> Result<(Trying, Vec<u8>), Message
         .filter(|f| !f.is_empty())
         .or_else(|| vtium_settings::setting(text, "font-name"))
         .unwrap_or_default();
-    let request = guard::prepare(shared, look, &set)?;
+    let dpi = flow
+        .heads
+        .iter()
+        .find(|h| h.name == head)
+        .and_then(|h| h.keys.iter().find(|(k, _)| k == "display-dpi"))
+        .map(|(_, v)| v.as_str());
+    let request = guard::prepare(shared, look, &set, dpi)?;
     let after = match change(text, look, &head) {
         Some(change) => match shared.change(change) {
             Ok(Done::Made) => Some(shared.document().text().to_owned()),
@@ -452,7 +476,7 @@ mod tests {
         let trial = set.replace("font:Terminus", &format!("outline:{path}"));
         assert_eq!(
             bytes,
-            request(&text, "strike", Some(("strike", &trial))).unwrap()
+            request(&text, "strike", Some(("strike", &trial)), None).unwrap()
         );
         assert_eq!(
             shared
@@ -464,6 +488,23 @@ mod tests {
                 .unwrap(),
             set
         );
+    }
+
+    #[cfg(feature = "fixture")]
+    #[test]
+    fn a_trial_uses_the_groups_density_without_editing_the_look() {
+        let mut shared = crate::fixture::padnoir::shared();
+        shared.machine.head = Some("desk".to_owned());
+        let text = TEXT
+            .replace("console", "desk")
+            .replace("vt = 5", "display-dpi = 142");
+        shared
+            .change(Change::new("density", Edit::Text(text.clone())))
+            .unwrap();
+        let (_, bytes) = ask(&mut shared, "small").unwrap();
+        let expected = text.replace("[look small]", "[look small]\ndisplay-dpi = 142");
+        assert_eq!(bytes, request(&expected, "small", None, None).unwrap());
+        assert_eq!(shared.document().text(), text);
     }
 
     /// The request carries the look's section as the configuration
@@ -478,7 +519,7 @@ mod tests {
             section(TEXT, "small").unwrap(),
             "version = 1\n[look small]\nfont-size = 8\n"
         );
-        let bytes = request(TEXT, "small", None).unwrap();
+        let bytes = request(TEXT, "small", None, None).unwrap();
         let encoded = crate::preview::kitty::base64(b"version = 1\n[look small]\nfont-size = 8\n");
         assert_eq!(
             bytes,
@@ -495,7 +536,7 @@ mod tests {
     /// - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4: the console draws the look at once, though the pick made its font set in the draft.
     #[test]
     fn the_request_carries_a_draft_s_font_set_after_the_look() {
-        let bytes = request(TEXT, "small", Some(("made", "source=font:Wide\n"))).unwrap();
+        let bytes = request(TEXT, "small", Some(("made", "source=font:Wide\n")), None).unwrap();
         let encoded = crate::preview::kitty::base64(
             b"version = 1\n[look small]\nfont-size = 8\n[font-set made]\nsource=font:Wide\n",
         );
@@ -505,7 +546,7 @@ mod tests {
         );
         let long = format!("# {}\n", "x".repeat(vtium_term::LOOK_TRIAL_MAX - 48));
         assert_eq!(
-            request(TEXT, "small", Some(("made", &long))).unwrap_err(),
+            request(TEXT, "small", Some(("made", &long)), None).unwrap_err(),
             words::too_long("small", vtium_term::LOOK_TRIAL_MAX)
         );
     }

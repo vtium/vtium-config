@@ -209,8 +209,9 @@ fn switch(font: &str) -> Vec<u8> {
 /// it stands, then the trial's query, with the line a macro's live run
 /// logs before the bytes go.
 fn use_request(app: &App, look: &str) -> Effect {
-    let mut bytes = vtium_config_core::using::request(app.shared().document().text(), look, None)
-        .expect("the request");
+    let mut bytes =
+        vtium_config_core::using::request(app.shared().document().text(), look, None, None)
+            .expect("the request");
     bytes.extend_from_slice(b"\x1b]50;trial:?\x1b\\\x1b[c");
     Effect::Trial {
         command: live_words::use_command(look),

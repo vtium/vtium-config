@@ -51,7 +51,12 @@ use super::words;
 /// Make the trial request once, with the font set the console will
 /// actually draw. A set of the draft's own goes with the look. A change
 /// to an installed set or scheme waits for Save.
-pub(super) fn prepare(shared: &Shared, look: &str, set: &str) -> Result<Vec<u8>, Message> {
+pub(super) fn prepare(
+    shared: &Shared,
+    look: &str,
+    set: &str,
+    dpi: Option<&str>,
+) -> Result<Vec<u8>, Message> {
     let document = shared.document();
     let content = document.content();
     let installed = document.installed();
@@ -76,6 +81,7 @@ pub(super) fn prepare(shared: &Shared, look: &str, set: &str) -> Result<Vec<u8>,
         document.text(),
         look,
         carried.as_deref().map(|text| (set, text)),
+        dpi,
     )
     .map_err(|line| {
         if carried.is_some() {
