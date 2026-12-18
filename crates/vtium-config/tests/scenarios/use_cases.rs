@@ -2342,6 +2342,60 @@ fn the_stand_in_console_s_trial_refuses_a_font_vtium_refuses() {
     }
 }
 
+/// The look `look` that names the font set `set`, with that set's lines
+/// `lines` carried after it, as vtium-config writes the text of a trial
+/// whose set exists only in its draft.
+fn carrying(look: &str, set: &str, lines: &str) -> String {
+    let section = format!("version = 1\n[look {look}]\nfont-name = {set}\n");
+    vtium_settings::trial::with_set(&section, set, lines).expect("a set with no section")
+}
+
+/// The stand-in console's trial of a look draws the font set its request
+/// carries, which no file in the frits' directory holds, and judges the
+/// set's font as vtium does: a font that batch.conf turns off refuses the
+/// trial. A carried set the look does not name is no trial it takes.
+///
+/// References:
+/// - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): the console draws the look at once, though the pick made its font set in the draft.
+/// - ADR-1516 D9: the stand-in console refuses what the real console refuses.
+#[test]
+fn the_stand_in_console_s_trial_draws_the_font_set_its_request_carries() {
+    use vtium_use_cases::Fact;
+    let etc = console_machine(
+        "look-trial-carried",
+        "version = 1\n[display-group console]\n",
+    );
+    let wide = console_fonts(&etc).join("fonts/wide.bdf");
+    let lines = format!("source=bdf:{}\n", wide.display());
+    let mut c = Console::start(&etc, "console", (100, 30));
+    feed(&mut c, &look_request(&carrying("roomy", "made", &lines)));
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:running:roomy"));
+    assert_eq!(fact(&mut c, Fact::Draws), "made");
+    assert_eq!(fact(&mut c, Fact::Cell), "10x20");
+    c.press("k");
+    assert_eq!(fact(&mut c, Fact::Draws), "made", "k keeps it");
+
+    let mut c = Console::start(&etc, "console", (100, 30));
+    let other = vtium_settings::trial::with_set(
+        "version = 1\n[look roomy]\nfont-name = made\n",
+        "other",
+        &lines,
+    )
+    .expect("a set with no section");
+    feed(&mut c, &look_request(&other));
+    let said = feed(&mut c, "\x1b]50;trial:?\x1b\\");
+    assert!(said.contains("trial:invalid:roomy"), "{said:?}");
+
+    let batch = etc.join("batch.conf");
+    let text = std::fs::read_to_string(&batch).expect("batch.conf");
+    std::fs::write(&batch, format!("{text}-{}\n", wide.display())).expect("batch.conf");
+    let mut c = Console::start(&etc, "console", (100, 30));
+    feed(&mut c, &look_request(&carrying("roomy", "made", &lines)));
+    let said = feed(&mut c, "\x1b]50;trial:?\x1b\\");
+    assert!(said.contains("trial:inactive:roomy"), "{said:?}");
+    assert_eq!(fact(&mut c, Fact::FellBack), "no");
+}
+
 #[test]
 fn the_stand_in_console_grants_a_grid_only_while_allow_window_ops_is_on() {
     use vtium_use_cases::Fact;

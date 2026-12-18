@@ -13,7 +13,10 @@
 //! request carries the look whole, because the look may exist only in the
 //! draft: a look's keys sit over the top level's, so the section also
 //! carries each look key that the draft's top level sets and the look
-//! leaves unset, and the trial draws what Save installs. The section
+//! leaves unset, and the trial draws what Save installs. The look's font
+//! set may exist only in the draft too, such as the set a pick of a font
+//! makes, which the console cannot read from root's folders: the request
+//! then carries that set after the section ([`carried`]). The section
 //! leaves out the login picture's keys: the picture shows only at a login
 //! prompt, which a trial does not reach, and vtium refuses the trial of a
 //! look that sets `login-image`. vtium then shows its banner and counts down, and a person at
@@ -40,6 +43,7 @@
 //! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks through the terminal with OSC 50's trial form and needs no sudo, vtium's banner confirms it, and the configuration gives the look to the console's display group as one change that is not saved.
 //! - The UI spec's rules on every screen, rule 5: vtium reports the outcome only when asked, and the client takes its change back when the trial goes back or times out.
 //! - The UI spec's rules on every screen, rule 9: the TUI and the command line run the same code and say the same words, so Use's code and words live in the core.
+//! - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): the console draws the look at once when the person presses u, though the pick made the look's font set in the draft.
 //! - ADR-1403 D5: a look's keys sit over the top level's.
 //! - ADR-1204 D16: `vt-console` and `builtin` name a font of their own, which wins over the top level's `font-name`.
 
@@ -134,12 +138,33 @@ fn login(key: &str) -> bool {
 }
 
 /// The bytes that ask vtium for the trial of the look `look` of the
-/// configuration `text`, `OSC 50 ; trial:look:TEXT ST`, or why not, as
-/// [`section`] says it.
-pub fn request(text: &str, look: &str) -> Result<Vec<u8>, String> {
+/// configuration `text`, `OSC 50 ; trial:look:TEXT ST`, carrying the font
+/// set `carried`, its name and lines, where the look's set exists only in
+/// the draft ([`carried`]); or why not, as [`section`] says it. The set
+/// goes after the look's section under its own heading
+/// ([`vtium_settings::trial`]), and the two together fit in
+/// [`vtium_term::LOOK_TRIAL_MAX`] bytes.
+pub fn request(text: &str, look: &str, carried: Option<(&str, &str)>) -> Result<Vec<u8>, String> {
     let section = section(text, look)?;
-    let encoded = crate::preview::kitty::base64(section.as_bytes());
+    let body = match carried {
+        None => section,
+        Some((name, lines)) => vtium_settings::trial::with_set(&section, name, lines)
+            .filter(|body| body.len() <= vtium_term::LOOK_TRIAL_MAX)
+            .ok_or_else(|| words::too_long(look, vtium_term::LOOK_TRIAL_MAX))?,
+    };
+    let encoded = crate::preview::kitty::base64(body.as_bytes());
     Ok(format!("\x1b]50;trial:look:{encoded}\x1b\\").into_bytes())
+}
+
+/// The name and lines of the font set `set`, where the open document
+/// holds it and no installed font set of its name does: the draft's own
+/// set, such as the one a pick of a font makes, which Use's request
+/// carries to the console, since the console reads font sets only from
+/// root's folders.
+pub fn carried<'a>(shared: &'a Shared, set: &'a str) -> Option<(&'a str, &'a str)> {
+    let document = shared.document();
+    let text = document.content().font_sets.kept.get(set)?;
+    (!document.installed().frits.contains_key(set)).then_some((set, text.as_str()))
 }
 
 /// The change that gives the look `look` to the display group `head` of
@@ -291,7 +316,7 @@ pub fn ask(shared: &mut Shared, look: &str) -> Result<(Trying, Vec<u8>), Message
         guard::Guard::Refused(why) | guard::Guard::SaveFirst(why) => return Err(why),
         guard::Guard::Go => {}
     }
-    let request = request(text, look).map_err(said)?;
+    let request = request(text, look, carried(shared, &set)).map_err(said)?;
     let after = match change(text, look, &head) {
         Some(change) => match shared.change(change) {
             Ok(Done::Made) => Some(shared.document().text().to_owned()),
@@ -393,11 +418,35 @@ mod tests {
             section(TEXT, "small").unwrap(),
             "version = 1\n[look small]\nfont-size = 8\n"
         );
-        let bytes = request(TEXT, "small").unwrap();
+        let bytes = request(TEXT, "small", None).unwrap();
         let encoded = crate::preview::kitty::base64(b"version = 1\n[look small]\nfont-size = 8\n");
         assert_eq!(
             bytes,
             format!("\x1b]50;trial:look:{encoded}\x1b\\").into_bytes()
+        );
+    }
+
+    /// A font set that only the draft holds goes after the look's section
+    /// under its own heading, and a set that would take the request past
+    /// the bound vtium takes is refused before anything goes to the
+    /// console.
+    ///
+    /// References:
+    /// - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4: the console draws the look at once, though the pick made its font set in the draft.
+    #[test]
+    fn the_request_carries_a_draft_s_font_set_after_the_look() {
+        let bytes = request(TEXT, "small", Some(("made", "source=font:Wide\n"))).unwrap();
+        let encoded = crate::preview::kitty::base64(
+            b"version = 1\n[look small]\nfont-size = 8\n[font-set made]\nsource=font:Wide\n",
+        );
+        assert_eq!(
+            bytes,
+            format!("\x1b]50;trial:look:{encoded}\x1b\\").into_bytes()
+        );
+        let long = format!("# {}\n", "x".repeat(vtium_term::LOOK_TRIAL_MAX - 48));
+        assert_eq!(
+            request(TEXT, "small", Some(("made", &long))).unwrap_err(),
+            words::too_long("small", vtium_term::LOOK_TRIAL_MAX)
         );
     }
 

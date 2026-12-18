@@ -907,10 +907,12 @@ pub fn outcome(after: After) -> Option<Outcome> {
 
 /// The look whose trial the request's base64 `text` asks for, and the
 /// font set its section names, `None` where it names none: the request
-/// carries one `[look NAME]` section of vtium.conf. `None` where the text
+/// carries one `[look NAME]` section of vtium.conf, and the font set it
+/// names where that set exists only in the draft. `None` where the text
 /// holds no look.
 fn look_of(text: &str) -> Option<(String, Option<String>)> {
     let decoded = String::from_utf8(base64_decode(text)?).ok()?;
+    let (decoded, _) = vtium_settings::trial::split(&decoded)?;
     let config = vtium_settings::sections(decoded.as_bytes())?.parsed.config;
     let look = config.looks.into_iter().next()?;
     let font = look
@@ -987,6 +989,9 @@ struct LookTrial {
     /// The look's section as the request gave it, which a kept look lays
     /// over each vtium.conf the console reads.
     text: String,
+    /// The font set the request carried, its name and lines, which the
+    /// trial and the kept look draw in place of the frits' directory's.
+    carried: Option<(String, String)>,
     /// When its countdown started.
     started: std::time::Instant,
     /// The font, its size in points and the palette the console drew
@@ -1012,6 +1017,9 @@ struct LookTrial {
 ///   folders, where root has not turned it off: no `-` line names it or
 ///   a folder above it, and no list root turned off names it. Every font
 ///   file of the stand-in machine is installed for everyone.
+/// - The trial of a look draws the font set its request carries, where
+///   the look names it, in place of the set of that name in the frits'
+///   directory, and judges that set's fonts by the same rule.
 /// - The cell is the cell of the font set it draws, its first bitmap
 ///   font's as the font helper's own reader reads it, taken at the
 ///   largest whole multiple that the size in points reaches, at the
@@ -1197,7 +1205,9 @@ impl Console {
     /// built-in font where the set cannot be drawn, in its cell.
     fn switch_to(&mut self, name: &str, why: &str) {
         self.asked = name.to_owned();
-        let (drawn, own) = drawable(&self.etc, name, self.trial.is_some());
+        let carried = self.trial.as_ref().and_then(|t| t.carried.as_ref());
+        let carried = carried.map(|(n, lines)| (n.as_str(), lines.as_str()));
+        let (drawn, own) = drawable(&self.etc, name, self.trial.is_some(), carried);
         let factor = if self.points == 0 {
             1
         } else {
@@ -1257,13 +1267,18 @@ impl Console {
         self.grid = self.fits();
     }
 
-    /// A program asked for the trial of the look in the vtium.conf `text`.
-    /// The console refuses it while another trial runs, where `text`
-    /// holds no look, and where it cannot draw the look's font set or
-    /// effect from the installed files. Otherwise it draws the look at
-    /// once and the trial runs.
+    /// A program asked for the trial of the look in the vtium.conf `text`,
+    /// with the font set the text carries after it. The console refuses
+    /// it while another trial runs, where `text` holds no look or carries
+    /// a set the look does not name, and where it cannot draw the look's
+    /// font set or effect from the installed files and the carried set.
+    /// Otherwise it draws the look at once and the trial runs.
     fn look_trial(&mut self, text: &str) {
         use vtium_term::TrialOutcome;
+        let Some((text, carried)) = vtium_settings::trial::split(text) else {
+            self.told(TrialOutcome::Invalid, "", "a font set with no name");
+            return;
+        };
         let look = vtium_settings::sections(text.as_bytes())
             .and_then(|r| r.parsed.config.looks.into_iter().next());
         let Some(look) = look else {
@@ -1282,8 +1297,21 @@ impl Console {
                 .map(|s| s.value.clone())
         };
         let font = key("font-name");
+        let named = |c: &vtium_settings::trial::Carried<'_>| {
+            font.as_deref() == Some(c.name) && vtium_font_helper::frit::valid_name(c.name)
+        };
+        if carried.as_ref().is_some_and(|c| !named(c)) {
+            self.told(
+                TrialOutcome::Invalid,
+                &name,
+                "a font set the look does not name",
+            );
+            return;
+        }
+        let carried = carried.map(|c| (c.name.to_owned(), c.text.to_owned()));
+        let lines = carried.as_ref().map(|(n, t)| (n.as_str(), t.as_str()));
         if let Some(font) = &font
-            && let (Drawn::Fallback(why), _) = drawable(&self.etc, font, true)
+            && let (Drawn::Fallback(why), _) = drawable(&self.etc, font, true, lines)
         {
             self.told(TrialOutcome::Inactive, &name, &why);
             return;
@@ -1305,6 +1333,7 @@ impl Console {
         self.trial = Some(LookTrial {
             look: name.clone(),
             text: text.to_owned(),
+            carried,
             started: trial_started(),
             before: (self.asked.clone(), self.points, self.palette.clone()),
             kept: false,
@@ -1542,10 +1571,13 @@ fn points_to_pixels(points: u32, dpi: f64) -> u32 {
 
 /// What a console on the machine whose configuration lies in `etc` draws
 /// for the font `name`, and the cell its font has of its own: a built-in
-/// font by its name; else the font set `etc/fonts/NAME.vtfrit` whose
-/// every font file exists and is active, or for the trial of a look,
-/// `tried`, is one vtium's trial draws though the batch does not list it;
-/// else the built-in font, with the reason.
+/// font by its name; else the font set `carried`, its name and lines, that
+/// the trial of a look carries, where it bears the name, or else the font
+/// set `etc/fonts/NAME.vtfrit`, whose every font file exists and is
+/// active, or for the trial of a look, `tried`, is one vtium's trial draws
+/// though the batch does not list it; else the built-in font, with the
+/// reason. A carried set is read as a set file, with its layers from the
+/// frits' directory: the console writes it to `etc/run/trial` to read it.
 ///
 /// The batch is read as vtium reads it, batch.conf with the packages' and
 /// root's lists ([`machine_batch`]). A trial draws a file the batch does
@@ -1558,13 +1590,31 @@ fn points_to_pixels(points: u32, dpi: f64) -> u32 {
 /// References:
 /// - The UI spec's fonts and looks page, decision 1 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): Use draws a font that is installed for everyone and trusted but not active yet.
 /// - ADR-1205 D4: a `-` line turns a file and the folders below it off, and a list root turned off is turned off on purpose.
-fn drawable(etc: &Path, name: &str, tried: bool) -> (Drawn, (u32, u32)) {
+fn drawable(
+    etc: &Path,
+    name: &str,
+    tried: bool,
+    carried: Option<(&str, &str)>,
+) -> (Drawn, (u32, u32)) {
     if let Some((_, cell)) = BUILT_IN.iter().find(|(n, _)| *n == name) {
         return (Drawn::Set(name.to_owned()), *cell);
     }
     let fallback = |why: String| (Drawn::Fallback(why), (8, 16));
-    let path = etc.join("fonts").join(format!("{name}.vtfrit"));
-    let frit = match vtium_font_helper::frit::Frit::load(&path) {
+    let file = format!("{name}.vtfrit");
+    let path = match carried.filter(|(n, _)| *n == name) {
+        Some((_, lines)) => {
+            let dir = etc.join("run/trial");
+            let written =
+                std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(dir.join(&file), lines));
+            if let Err(e) = written {
+                return fallback(format!("the carried set {name}: {e}"));
+            }
+            dir.join(&file)
+        }
+        None => etc.join("fonts").join(&file),
+    };
+    let layers = etc.join("fonts").join("layers");
+    let frit = match vtium_font_helper::frit::Frit::load_in(&path, &layers) {
         Ok(frit) => frit,
         Err(e) => return fallback(format!("{}: {e}", path.display())),
     };

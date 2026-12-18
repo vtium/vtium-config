@@ -15,14 +15,17 @@
 //! names, the trial draws only the files named for the family, as the
 //! font helper finds a family's file by its name; a file that holds the
 //! family under another name draws once Save activates it. Save then
-//! makes the font active at every login. The trial reads font
-//! sets only from the installed folder, and color schemes only from the
+//! makes the font active at every login. A font set that the draft adds,
+//! which no installed set of its name stands for, goes to the console
+//! with Use's request ([`super::carried`]), and the console judges each
+//! font it names by the same rule. The trial reads every other font set
+//! only from the installed folder, and color schemes only from the
 //! installed palette folder. So a look that needs a font that only Save
 //! puts on the system, such as the system copy of a font in the person's
 //! home folder, or one that root turned off, a font set that the draft
-//! adds or replaces, or a color scheme that the draft adds or changes,
-//! waits for Save: Use says so and offers Save first
-//! ([`Guard::SaveFirst`]). What the console draws now
+//! replaces, or one too long for the request, or a color scheme that the
+//! draft adds or changes, waits for Save: Use says so and offers Save
+//! first ([`Guard::SaveFirst`]). What the console draws now
 //! refuses nothing: Use of the font set it draws, at the same size or
 //! another, runs as any other.
 //!
@@ -30,6 +33,7 @@
 //! - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration or by the console's own limits.
 //! - ADR-1205 D4: a look uses only active fonts, the trust rule, and a font root turned off stays off.
 //! - The UI spec's fonts and looks page, decision 1 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): Use draws a font that is installed for everyone and trusted but not active yet, and Save installs its activation.
+//! - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4: the console draws the look at once when the person presses u, though the pick made the look's font set in the draft.
 //! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use offers Save first for what only Save puts on the system.
 //! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
 //! - ADR-1403 D5: a look's keys sit over the top level's, so a look that sets no `palette` draws the top level's.
@@ -68,7 +72,12 @@ pub fn judge(shared: &Shared, look: &str, set: &str) -> Guard {
     let drafted = |kept: Option<&String>, there: Option<&Vec<u8>>| {
         kept.is_some_and(|text| there.map(Vec::as_slice) != Some(text.as_bytes()))
     };
-    if drafted(content.font_sets.kept.get(set), installed.frits.get(set)) {
+    // the draft's own set goes with the request where it fits there
+    let carries = || {
+        super::carried(shared, set)
+            .is_some_and(|c| super::request(document.text(), look, Some(c)).is_ok())
+    };
+    if drafted(content.font_sets.kept.get(set), installed.frits.get(set)) && !carries() {
         return Guard::SaveFirst(words::use_after_save(set));
     }
     if let Some(scheme) = palette(document.text(), look)
