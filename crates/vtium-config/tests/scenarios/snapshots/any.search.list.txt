@@ -3,12 +3,12 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Font of big                                      │ Cullet Mono                                     
  Name                                             │                                                 
-                                                  │ State: ready                                    
-   Cullet Mono                              ready │                                                 
-   DejaVu Sans Mono                         ready │ Type a font's name. [Enter] picks the           
-   Mine                       in your home folder │ highlighted font, and [Esc] goes back.          
-   Noto Color Emoji                   not trusted │                                                 
-   Terminus                            not active │                                                 
+                                                  │ Type a name to search. [Enter] picks the font.  
+   Cullet Mono                                    │ To activate more fonts, open Fonts.             
+   DejaVu Sans Mono                               │                                                 
+                                                  │                                                 
+                                                  │                                                 
+                                                  │                                                 
                                                   │                                                 
                                                   │                                                 
                                                   │ ┌ drawn in the console's current font ────────┐ 
@@ -65,12 +65,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ────────────────────────────────────────────────────────────────────────────────
  Font of big                            │ Cullet Mono                           
  Name                                   │                                       
-                                        │ State: ready                          
-   Cullet Mono                    ready │                                       
-   DejaVu Sans Mono               ready │ Type a font's name. [Enter] picks the 
-   Mine             in your home folder │ highlighted font, and [Esc] goes      
-   Noto Color Emoji         not trusted │ back.                                 
-   Terminus                  not active │                                       
+                                        │ Type a name to search. [Enter] picks  
+   Cullet Mono                          │ the font. To activate more fonts,     
+   DejaVu Sans Mono                     │ open Fonts.                           
+                                        │                                       
+                                        │                                       
+                                        │                                       
                                         │                                       
                                         │                                       
                                         │ ┌ drawn in the console's current fon┐ 
@@ -117,30 +117,30 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr........................................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Font of card0                                    │ Family 0000                                     
  Name                                             │                                                 
-                                                  │ State: ready                                    
-   Family 0000                              ready │                                                 
-   Family 0001                              ready │ Type a font's name. [Enter] picks the           
-   Family 0002                in your home folder │ highlighted font, and [Esc] goes back.          
-   Family 0003                         not active │                                                 
-   Family 0004                              ready │                                                 
-   Family 0005                         not active │                                                 
-   Family 0006                         not active │                                                 
-   Family 0007                         not active │ ┌ drawn in the console's current font ────────┐ 
-   Family 0008                              ready │ │user@desk:~/notes$ ls -l                     │ 
-   Family 0009                         not active │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 dra│ 
-   Family 0010                         not active │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 pla│ 
-   Family 0011                              ready │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 bui│ 
-   Family 0012                in your home folder │ │user@desk:~/notes$ colors                    │ 
-   Family 0013                        not trusted │ │red green yellow magenta cyan white          │ 
-   Family 0014                         not active │ │grey red green yellow magenta cyan white     │ 
-   Family 0015                         not active │ │Bold text and italic text beside plain text. │ 
-   Family 0016                              ready │ │┌──────────┬──────────┐                      │ 
-   Family 0017                         not active │ ││ name     │ size     │                      │ 
-   Family 0018                         not active │ │├──────────┼──────────┤                      │ 
-   Family 0019                         not active │ ││ plan.txt │ 1.8 KiB  │                      │ 
-   Family 0020                              ready │ │└──────────┴──────────┘                      │ 
-   Family 0021                              ready │ └─────────────────────────────────────────────┘ 
-   Family 0022                in your home folder │                                                 
+                                                  │ Type a name to search. [Enter] picks the font.  
+   Family 0000                                    │ To activate more fonts, open Fonts.             
+   Family 0001                                    │                                                 
+   Family 0004                                    │                                                 
+   Family 0008                                    │                                                 
+   Family 0011                                    │                                                 
+   Family 0016                                    │                                                 
+   Family 0020                                    │                                                 
+   Family 0021                                    │ ┌ drawn in the console's current font ────────┐ 
+   Family 0024                                    │ │user@desk:~/notes$ ls -l                     │ 
+   Family 0028                                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 dra│ 
+   Family 0031                                    │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 pla│ 
+   Family 0036                                    │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 bui│ 
+   Family 0040                                    │ │user@desk:~/notes$ colors                    │ 
+   Family 0041                                    │ │red green yellow magenta cyan white          │ 
+   Family 0044                                    │ │grey red green yellow magenta cyan white     │ 
+   Family 0048                                    │ │Bold text and italic text beside plain text. │ 
+   Family 0051                                    │ │┌──────────┬──────────┐                      │ 
+   Family 0056                                    │ ││ name     │ size     │                      │ 
+   Family 0060                                    │ │├──────────┼──────────┤                      │ 
+   Family 0061                                    │ ││ plan.txt │ 1.8 KiB  │                      │ 
+   Family 0064                                    │ │└──────────┴──────────┘                      │ 
+   Family 0068                                    │ └─────────────────────────────────────────────┘ 
+   Family 0071                                    │                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Close  [Ctrl+F] Find                                             [Ctrl+C] Quit 
 -- attributes without color --
@@ -179,25 +179,25 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ────────────────────────────────────────────────────────────────────────────────
  Font of card0                          │ Family 0000                           
  Name                                   │                                       
-                                        │ State: ready                          
-   Family 0000                    ready │                                       
-   Family 0001                    ready │ Type a font's name. [Enter] picks the 
-   Family 0002      in your home folder │ highlighted font, and [Esc] goes      
-   Family 0003               not active │ back.                                 
-   Family 0004                    ready │                                       
-   Family 0005               not active │                                       
-   Family 0006               not active │                                       
-   Family 0007               not active │ ┌ drawn in the console's current fon┐ 
-   Family 0008                    ready │ │user@desk:~/notes$ ls -l           │ 
-   Family 0009               not active │ │drwxr-xr-x  2 user user 4096 Nov 10│ 
-   Family 0010               not active │ │-rw-r--r--  1 user user 1823 Nov 10│ 
-   Family 0011                    ready │ │-rwxr-xr-x  1 user user  512 Nov  9│ 
-   Family 0012      in your home folder │ │user@desk:~/notes$ colors          │ 
-   Family 0013              not trusted │ │red green yellow magenta cyan white│ 
-   Family 0014               not active │ │grey red green yellow magenta cyan │ 
-   Family 0015               not active │ │Bold text and italic text beside pl│ 
-   Family 0016                    ready │ └───────────────────────────────────┘ 
-   Family 0017               not active │                                       
+                                        │ Type a name to search. [Enter] picks  
+   Family 0000                          │ the font. To activate more fonts,     
+   Family 0001                          │ open Fonts.                           
+   Family 0004                          │                                       
+   Family 0008                          │                                       
+   Family 0011                          │                                       
+   Family 0016                          │                                       
+   Family 0020                          │                                       
+   Family 0021                          │ ┌ drawn in the console's current fon┐ 
+   Family 0024                          │ │user@desk:~/notes$ ls -l           │ 
+   Family 0028                          │ │drwxr-xr-x  2 user user 4096 Nov 10│ 
+   Family 0031                          │ │-rw-r--r--  1 user user 1823 Nov 10│ 
+   Family 0036                          │ │-rwxr-xr-x  1 user user  512 Nov  9│ 
+   Family 0040                          │ │user@desk:~/notes$ colors          │ 
+   Family 0041                          │ │red green yellow magenta cyan white│ 
+   Family 0044                          │ │grey red green yellow magenta cyan │ 
+   Family 0048                          │ │Bold text and italic text beside pl│ 
+   Family 0051                          │ └───────────────────────────────────┘ 
+   Family 0056                          │                                       
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Close  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
