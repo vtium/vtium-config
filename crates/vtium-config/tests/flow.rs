@@ -1236,6 +1236,11 @@ fn look_set_on_a_built_in_look_edits_one_copy_per_draft() {
     assert_eq!(desk.as_deref(), Some("default-2"), "{draft}");
     assert!(!draft.contains("[look default-3]"), "{draft}");
     assert!(!draft.contains("[look default]"), "{draft}");
+    let renamed = f.run(&["look", "set", "default", "--name", "Mine"]);
+    assert_eq!(renamed.status, 0, "{}", renamed.err);
+    assert!(renamed.out.contains("Mine"), "{}", renamed.out);
+    assert!(!renamed.out.contains("default-2"), "{}", renamed.out);
+    assert!(f.draft().contains("look = Mine"));
 }
 
 #[test]

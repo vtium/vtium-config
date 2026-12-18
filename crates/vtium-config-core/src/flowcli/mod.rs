@@ -1179,7 +1179,7 @@ impl Command<'_, '_> {
                 {
                     self.say(&crate::fontpick::words::built_in_copied(
                         name,
-                        &copy.name,
+                        rename.as_deref().unwrap_or(&copy.name),
                         copy.console.as_deref(),
                     ));
                 }
