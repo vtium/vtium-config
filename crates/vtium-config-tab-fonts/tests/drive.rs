@@ -1,7 +1,7 @@
 //! The Fonts tab driven through its `Tab` methods on the screen map's
 //! machine and on the large one: every row of the tab's nodes, Space and
-//! Activate needed fonts and the changes they return, the action bar's
-//! button and its count, that `t` sends nothing, the picture's switch and
+//! Activate needed fonts and the changes they return, the More menu
+//! item and its count, that `t` sends nothing, the picture's switch and
 //! the preview, the filters, the shell's search handed to the tab, the
 //! detail and the install of a font of your own, the clicks on the places
 //! the tab returns, F1's text and Find's items, and that a key that
@@ -38,7 +38,6 @@ use vtium_config_tab_fonts::states::{self, Item};
 use vtium_config_tab_fonts::{Fonts, words};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
-use vtium_config_widgets::menu::Entry;
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::{Searchable, Tab};
 
@@ -259,11 +258,6 @@ fn space_installs_a_style_of_your_own_or_every_file_of_a_family_and_never_a_clas
     let made = act(&mut tab, &shared, "space.view.fonts");
     assert!(edits(&made).is_empty(), "{made:?}");
     assert_eq!(installs(&made), Some(vec![PathBuf::from(OWN)]));
-    assert!(
-        tab.bar_labels(&shared)
-            .contains(&("space.view.fonts", words::INSTALL.to_owned())),
-        "the bar says [Space] Install"
-    );
     // Left goes to the family, whose Space installs both of its files
     act(&mut tab, &shared, "left.view.fonts");
     let made = act(&mut tab, &shared, "space.view.fonts");
@@ -382,6 +376,9 @@ fn enter_on_the_configuration_s_row_does_what_a_does() {
     screen(&tab, &shared, 100, 30, true);
     act(&mut tab, &shared, "down.view");
     assert_eq!(tab.sel(), Sel::Activate);
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
+    let bar = rows.last().unwrap();
+    assert!(bar.contains("[Enter] Activate"), "{bar}");
     let by_enter = act(&mut tab, &shared, "enter.view.fonts");
     let by_a = act(&mut tab, &shared, "shift-a.view.fonts");
     assert_eq!(by_enter, by_a);
@@ -389,98 +386,23 @@ fn enter_on_the_configuration_s_row_does_what_a_does() {
 }
 
 #[test]
-fn the_bar_counts_activate_needed_fonts_while_a_font_waits_and_drops_it_otherwise() {
+fn more_offers_activate_needed_fonts_only_while_a_font_waits() {
     let mut shared = map();
     let tab = Fonts::by_file_type(true);
-    screen(&tab, &shared, 100, 30, true);
-    let labels = |tab: &Fonts, shared: &Shared| -> Vec<String> {
-        bar(tab, shared)
+    let activate = |shared: &Shared| {
+        bar(&tab, shared)
             .buttons
-            .iter()
-            .map(|b| format!("[{}] {}", b.key, b.label))
-            .collect()
+            .into_iter()
+            .find(|b| b.action == Some("shift-a.view.fonts"))
     };
-    assert!(
-        !labels(&tab, &shared).iter().any(|l| l.starts_with("[A]")),
-        "{:?}",
-        labels(&tab, &shared)
-    );
-    assert!(
-        !tab.bar(&shared)
-            .iter()
-            .any(|r| r.id == "shift-a.view.fonts")
-    );
-    // the change counts at once, before the tab is drawn again
+    assert!(activate(&shared).is_none());
     every_state(&mut shared);
-    assert!(
-        tab.bar(&shared)
-            .iter()
-            .any(|r| r.id == "shift-a.view.fonts")
-    );
-    let short = activate::words::bar(1);
-    assert!(
-        tab.bar_labels(&shared)
-            .contains(&("shift-a.view.fonts", short.clone())),
-        "{:?}",
-        tab.bar_labels(&shared)
-    );
-    let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
-    let button = format!("[A] {short}");
-    assert!(labels(&tab, &shared).contains(&button));
-    let last = rows.last().cloned().unwrap_or_default();
-    assert!(last.contains(&button), "{last}");
-    // at 80 columns the bar moves it behind More, so it stays reachable,
-    // and More names it in full
-    let rows = rows_of(&screen(&tab, &shared, 80, 25, true));
-    let last = rows.last().cloned().unwrap_or_default();
-    assert!(last.contains("[.] More"), "{last}");
-    let bar = bar(&tab, &shared);
-    let at = bar
-        .buttons
-        .iter()
-        .position(|b| b.action == Some("shift-a.view.fonts"))
-        .expect("the bar has the button");
-    let more = bar.more_menu(&[at]);
-    assert_eq!(
-        more.first().and_then(|e| match e {
-            Entry::Item(item) => Some(item.label.clone()),
-            Entry::Separator => None,
-        }),
-        Some(activate::words::button(1))
-    );
-}
-
-#[test]
-fn the_bar_shows_search_and_activate_needed_together_at_100_by_30_and_more_holds_open() {
-    for (machine, build) in machines() {
-        let mut shared = build();
-        let mut tab = Fonts::by_file_type(true);
-        every_state(&mut shared);
-        screen(&tab, &shared, 100, 30, true);
-        // the configuration's own row, as the book's laptop shows it
-        act(&mut tab, &shared, "down.view");
-        let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
-        let last = rows.last().cloned().unwrap_or_default();
-        let n = tab.known(&shared).counts().not_active;
-        let search = vtium_config_widgets::contract::row("ctrl-f.view.search")
-            .map(|r| format!("[{}] {}", r.bar_key, r.label))
-            .expect("the key table's Search");
-        for button in [search, format!("[A] {}", activate::words::bar(n))] {
-            assert!(
-                last.contains(&button),
-                "{machine}: {button} is not on {last}"
-            );
-        }
-        // Ctrl+F is wider than `?` was, so Open goes behind More, which
-        // keeps it in reach
-        assert!(last.contains("[.] More"), "{machine}: {last}");
-        assert!(
-            bar(&tab, &shared)
-                .buttons
-                .iter()
-                .any(|b| b.action == Some("enter.view.fonts")),
-            "{machine}: the bar holds Open"
-        );
+    let button = activate(&shared).expect("the change counts before the next frame");
+    assert_eq!(button.label, activate::words::button(1));
+    for width in [80, 100, 160] {
+        let rows = rows_of(&screen(&tab, &shared, width, 30, true));
+        let last = rows.last().unwrap();
+        assert!(last.contains("[.] More") && !last.contains("[A]"), "{last}");
     }
 }
 

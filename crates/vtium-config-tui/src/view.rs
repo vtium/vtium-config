@@ -63,7 +63,7 @@ pub struct Layout {
     pub bar: Bar,
     /// The frame's regions and the places a click hits.
     pub frame: FrameLayout,
-    /// The lines of More's menu: the buttons the bar has no room for.
+    /// The actions behind [.] More, including any that do not fit.
     pub more: Vec<Line>,
     /// The open menu: its lines, its submenu's lines, and where it is
     /// drawn.
@@ -94,13 +94,12 @@ fn layout_at(app: &App, size: Size) -> Layout {
         node_at(app, size)
     };
     let tab_node = nav.tab_node(app.tabs());
-    // More's menu opens over the bar of the screen under it, and lists
-    // what that bar has no room for
+    // More opens over the bar of the screen under it.
     let bar_node = match nav.menu() {
         Some(m) if m.which == Which::More => nav.under_menu(app.tabs(), size.too_small()),
         _ => node,
     };
-    let bar = bar_of(app, bar_node, tab_node);
+    let bar = buttons_of(app, bar_node, tab_node);
     let names: Vec<TabName<'_>> = app
         .tabs()
         .iter()
@@ -517,13 +516,6 @@ fn joined(parts: impl Iterator<Item = String>, gap: &str, width: usize) -> Vec<S
 /// References:
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
-    buttons_of(app, node, tab_node)
-}
-
-/// The buttons of the action bar on `node`, as the sheet on top, the open
-/// tab or the tables give them. Undo shows only while there is a step to
-/// undo, and Redo only while there is one to redo, on a sheet's bar too.
 fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     let shared = app.shared();
     let history = shared.documents.history();
@@ -550,12 +542,6 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     for (row, label) in tab.map(|t| t.bar_labels(shared)).unwrap_or_default() {
         if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {
             button.label = label;
-        }
-    }
-    // the More menu names in full a button the bar shortens
-    for (row, name) in tab.map(|t| t.more_labels(shared)).unwrap_or_default() {
-        if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {
-            button.more = Some(name);
         }
     }
     with_save(bar, node)
