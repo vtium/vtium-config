@@ -1352,10 +1352,12 @@ fn every_row_of_each_editing_node_does_what_the_key_table_says() {
             .collect();
         assert!(!rows.is_empty(), "{node}");
         for name in ["workstation", "large"] {
+            // Each key gets a fresh tab. The test checks the commands
+            // without applying them, so the machine stays the same.
+            let mut shared = machine_named(name);
+            let before = shared.document().text().to_owned();
             for row in &rows {
-                let mut shared = machine_named(name);
                 let mut t = on_node(&mut shared, node);
-                let before = shared.document().text().to_owned();
                 let out = t.update(&shared, Action::of(row));
                 if shell_row(row) {
                     assert!(out.is_empty(), "{name} {node}: {row} returned {out:?}");
