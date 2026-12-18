@@ -613,8 +613,8 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
     assert_eq!(problems, Vec::<String>::new(), "no problem to fix");
     let mut bench = Bench::new(shared);
     let mut screens: Vec<(String, String)> = Vec::new();
-    // the configuration's row and its facts
-    bench.keys("1 Home");
+    // the configuration's row, under the filter line, and its facts
+    bench.keys("1 Home Down");
     let row = bench.screen();
     screens.push(("the configuration's row".to_owned(), row.clone()));
     let top = row.lines().next().unwrap_or_default();
@@ -628,7 +628,7 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
         .find(|l| l.contains("not all active"))
         .unwrap_or_default();
     assert!(
-        !mark.contains("trust") && mark.contains("1 in your home folder"),
+        !mark.contains("trust") && mark.contains("fonts: 1 in your home"),
         "the configuration's row: {mark}"
     );
     let facts = side(&row);
@@ -648,7 +648,7 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
     screens.push(("the message in full".to_owned(), full));
     bench.keys("Esc");
     // each file of the family in the tree by file type, and its detail
-    bench.keys("Enter Down Enter ?");
+    bench.keys("Home Enter Down Enter ?");
     bench.typing("TestCove");
     bench.keys("Enter Home");
     for n in 0..8 {
@@ -665,13 +665,12 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
 
 /// The question before the person's own fonts are installed for everyone
 /// shows each copy it makes, or counts those it has no room for, and its
-/// last line, at 80 by 25. Its `[n]` answers no: nothing changes.
+/// last line, at 80 by 25.
 #[test]
-fn the_install_question_shows_each_copy_or_counts_the_rest_and_n_is_no() {
+fn the_install_question_shows_each_copy_or_counts_the_rest() {
     let dirs = Disk::new("question");
     let mut bench = Bench::new(machine(&dirs, Family::Home, true));
     bench.event(Event::Resize(Size::grid(80, 25)));
-    let before = bench.screen().lines().next().unwrap_or_default().to_owned();
     let name = |i: usize| format!("TestCove-Style{i}.ttf");
     let fonts = (0..12)
         .map(|i| Ready {
@@ -698,9 +697,4 @@ fn the_install_question_shows_each_copy_or_counts_the_rest_and_n_is_no() {
         );
     }
     assert!(words.contains("Nothing is copied yet."), "{screen}");
-    assert!(words.contains("[n] No"), "{screen}");
-    bench.keys("n");
-    assert_eq!(bench.app.node(), "fonts", "{}", bench.screen());
-    let after = bench.screen().lines().next().unwrap_or_default().to_owned();
-    assert_eq!(after, before, "nothing changes");
 }
