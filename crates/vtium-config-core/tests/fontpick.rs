@@ -514,6 +514,8 @@ fn a_pick_for_a_built_in_look_copies_it_first() {
         .edited(&made.change.edit, second.installed())
         .unwrap_or_else(|e| panic!("{e}"));
     assert!(!again.text.contains("[look default-3]"), "{}", again.text);
+    assert_eq!(again.active, document.content().active);
+    assert!(!again.font_sets.kept.contains_key("cascadia-code-nf"));
     assert!(
         made.said.contains(&fontpick::words::built_in_copied(
             "default",
@@ -743,6 +745,27 @@ fn a_font_name_names_a_font_only_where_it_names_no_font_set() {
         );
         assert_eq!(p.pick_named(None, "No Such Font"), None);
     });
+}
+
+// A family written into a built-in look's section belongs to that
+// section. Opening the draft must leave a later choice in its copy alone.
+#[test]
+fn a_hand_written_font_name_resolves_in_its_own_section() {
+    let t = Test::new("named-builtin");
+    let document = retexted(
+        &t.document(false),
+        "[look My-Look]",
+        "[look default]\nfont-name = Cascadia Code NF\n[look default-2]",
+    );
+    let made = t.with(&document, |p| {
+        p.pick_named(Some("default"), "Cascadia Code NF")
+            .unwrap()
+            .unwrap()
+    });
+    let resolved = after(&document, &made);
+    let copy = vtium_config_core::look::look(resolved.text(), "default-2").unwrap();
+    assert_eq!(copy.font_set.as_deref(), Some("old-set"));
+    t.with(&resolved, |p| assert!(p.unpicked().is_empty()));
 }
 
 // A name that more than one installed font carries gets no pick, and the

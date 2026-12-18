@@ -160,7 +160,22 @@ impl Picker<'_> {
     /// the font is in the person's home folder, or no font set can name
     /// the font. See the module's comment for what the change holds.
     pub fn pick(&self, look: &str, family: &Family, size: Option<&str>) -> Result<Made, String> {
-        self.pick_for(Whose::Look(look), family, size)
+        let text = self.document.text();
+        if crate::look::look(text, look).is_none() {
+            return Err(crate::look::words::no_such_look(look));
+        }
+        let base = self.document.content().base.text.as_deref();
+        let Some(copy) = crate::look::copy_for(text, base, look, self.console)? else {
+            return self.pick_for(Whose::Look(look), Vec::new(), family, size);
+        };
+        let mut made = self.pick_for(Whose::Look(&copy.name), copy.edits, family, size)?;
+        made.said.push(' ');
+        made.said.push_str(&words::built_in_copied(
+            look,
+            &copy.name,
+            copy.console.as_deref(),
+        ));
+        Ok(made)
     }
 
     /// The one change that gives the top level of vtium.conf the font
@@ -168,7 +183,7 @@ impl Picker<'_> {
     /// `size` points where one is given, as [`Picker::pick`] gives a look
     /// its font; or why not.
     pub fn pick_top(&self, family: &Family, size: Option<&str>) -> Result<Made, String> {
-        self.pick_for(Whose::Top, family, size)
+        self.pick_for(Whose::Top, Vec::new(), family, size)
     }
 
     /// Whether the value `value` of a `font-name` names a font set that
@@ -219,7 +234,10 @@ impl Picker<'_> {
     pub fn pick_named(&self, look: Option<&str>, value: &str) -> Option<Result<Made, String>> {
         match self.named(value)? {
             Resolved::One(family) => Some(match look {
-                Some(look) => self.pick(look, &family, None),
+                // Resolve a name already written in this section. Making
+                // a copy here would leave the name unresolved and overwrite
+                // the copy's font each time the draft opens.
+                Some(look) => self.pick_for(Whose::Look(look), Vec::new(), &family, None),
                 None => self.pick_top(&family, None),
             }),
             Resolved::Several(families) => {
@@ -230,40 +248,17 @@ impl Picker<'_> {
         }
     }
 
-    /// [`Picker::pick`] and [`Picker::pick_top`], for the look or the top
-    /// level that `whose` names.
+    /// Sets the font on the target that receives the change. For a
+    /// built-in look, `conf` holds the edits that prepare its copy.
     fn pick_for(
         &self,
-        whose: Whose<'_>,
+        target: Whose<'_>,
+        mut conf: Vec<ConfEdit>,
         family: &Family,
         size: Option<&str>,
     ) -> Result<Made, String> {
         let text = self.document.text();
         let changes = &self.document.content().active;
-        let mut conf: Vec<ConfEdit> = Vec::new();
-        let mut said: Vec<String> = Vec::new();
-        // the look the change goes into, `None` for the top level
-        let target: Option<String> = match whose {
-            Whose::Look(look) => {
-                if crate::look::look(text, look).is_none() {
-                    return Err(crate::look::words::no_such_look(look));
-                }
-                let base = self.document.content().base.text.as_deref();
-                match crate::look::copy_for(text, base, look, self.console)? {
-                    Some(copy) => {
-                        conf.extend(copy.edits);
-                        said.push(words::built_in_copied(
-                            look,
-                            &copy.name,
-                            copy.console.as_deref(),
-                        ));
-                        Some(copy.name)
-                    }
-                    None => Some(look.to_owned()),
-                }
-            }
-            Whose::Top => None,
-        };
         let picked = self.pick_files(family);
         let states: Vec<(PathBuf, State)> = picked
             .iter()
@@ -330,30 +325,22 @@ impl Picker<'_> {
         let keys = std::iter::once((vtium_settings::keys::FONT_NAME.name, set_name.clone()))
             .chain(size.map(|s| (vtium_settings::keys::FONT_SIZE.name, s.to_owned())));
         for (key, value) in keys {
-            conf.push(match &target {
-                Some(look) => ConfEdit::LookKey {
-                    name: look.clone(),
+            conf.push(match target {
+                Whose::Look(look) => ConfEdit::LookKey {
+                    name: look.to_owned(),
                     key,
                     value: Some(value),
                 },
-                None => ConfEdit::Top {
+                Whose::Top => ConfEdit::Top {
                     key,
                     value: Some(value),
                 },
             });
         }
         edits.push(Edit::Conf(conf));
-        // a copy of a built-in look draws no old font of its own
-        if target.as_deref()
-            == match whose {
-                Whose::Look(look) => Some(look),
-                Whose::Top => None,
-            }
-        {
-            edits.extend(self.old_font_leaves(whose, &set_name, &draws, &activate));
-        }
-        let (said_first, change_name) = match &target {
-            Some(look) => {
+        edits.extend(self.old_font_leaves(target, &set_name, &draws, &activate));
+        let (said, change_name) = match target {
+            Whose::Look(look) => {
                 let size = size
                     .map(str::to_owned)
                     .or_else(|| crate::look::look(text, look).and_then(|l| l.size));
@@ -362,15 +349,14 @@ impl Picker<'_> {
                     words::font_of_look(look, &family.name),
                 )
             }
-            None => (
+            Whose::Top => (
                 words::looks_use(&family.name, size),
                 words::font_of_looks(&family.name),
             ),
         };
-        said.insert(0, said_first);
         Ok(Made {
             change: crate::document::Change::new(change_name, Edit::All(edits)),
-            said: said.join(" "),
+            said,
         })
     }
 
