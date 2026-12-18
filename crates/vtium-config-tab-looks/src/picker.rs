@@ -131,9 +131,11 @@ fn score(key: &str, family: &Family) -> Option<usize> {
 }
 
 /// The places among `families` of those the typed name `typed` matches,
-/// closest first, as [`score`] ranks them, and those of a name alike by
-/// name; every family, in its order, where nothing is typed. The second
-/// value says whether a name holds the typed name.
+/// closest first: a family with a name that is the typed name, then one
+/// whose name starts with it, then one whose name holds it, then one
+/// whose name is alike by spelling. Every family, in its order, where
+/// nothing is typed. The second value says whether a name holds the
+/// typed name.
 pub fn ranked(typed: &str, families: &[Family]) -> (Vec<usize>, bool) {
     let key = family_key(typed);
     if key.is_empty() {
