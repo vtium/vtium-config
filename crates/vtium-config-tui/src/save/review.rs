@@ -73,6 +73,9 @@ pub struct Review {
     whole: bool,
     /// When each part of the change takes effect, a line each.
     when: Vec<String>,
+    /// Whether vtium-config runs away from the console, so Save installs
+    /// with no trial.
+    pub away: bool,
     /// Whether the save writes the system's vtium.conf, which the vtium on
     /// each VT reads.
     system: bool,
@@ -99,6 +102,7 @@ fn when(installed: &str, text: &str, parts: Parts, away: bool) -> Vec<String> {
         .collect();
     if parts.system && away {
         out.push(words::AWAY.to_owned());
+        out.push(words::AWAY_NEXT_LOGIN.to_owned());
     } else {
         out.extend(vtium_config_core::effect::words::takes_effect(Parts {
             sudo: false,
@@ -165,6 +169,7 @@ impl Review {
             problems,
             whole: false,
             when: when(&installed_text, document.text(), parts, away),
+            away: parts.system && away,
             system: parts.system,
         }
     }

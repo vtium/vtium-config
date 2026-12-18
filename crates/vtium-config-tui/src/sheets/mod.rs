@@ -182,6 +182,16 @@ impl Sheet {
         }
     }
 
+    /// What the key of the row `row` does on the sheet, where the sheet
+    /// says it in words of its own for F1's list of its keys, as Save's
+    /// review away from the console does.
+    pub fn means(&self, row: &str) -> Option<String> {
+        match self {
+            Sheet::Save(s) => s.means(row),
+            _ => None,
+        }
+    }
+
     /// Find's search row, while the sheet is Find.
     pub fn search(&self) -> Option<&Search> {
         match self {

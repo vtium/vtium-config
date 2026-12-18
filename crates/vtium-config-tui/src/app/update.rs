@@ -907,7 +907,7 @@ impl App {
         } else if let Some(sheet) = top {
             match sheet.full_text() {
                 Some((title, text)) => sheets::About::text(title, &text, cols),
-                None => sheets::About::keys(&sheet.title(), under, cols),
+                None => sheets::About::keys(&sheet.title(), under, cols, &|row| sheet.means(row)),
             }
         } else {
             let name = tab.map_or("", |t| t.name());
@@ -916,7 +916,7 @@ impl App {
                 Some(text) => sheets::About::text(name, &text, cols),
                 None => match topic() {
                     Some(lines) => sheets::About::topic(name, lines),
-                    None => sheets::About::keys(name, under, cols),
+                    None => sheets::About::keys(name, under, cols, &|_| None),
                 },
             }
         };

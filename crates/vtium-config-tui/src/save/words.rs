@@ -559,11 +559,26 @@ pub const SCHEMES_CHANGED: &str = "Color schemes that Save changes";
 /// maintainer's words.
 pub const NO_PROBLEMS: &str = "No problems with saved configuration.";
 
-/// The review's line on when the change takes effect where vtium-config
-/// runs away from the console, as over ssh: Save installs with no trial,
-/// the running sessions keep their configuration, and each VT takes the
-/// change when someone logs out there and logs in again.
-pub const AWAY: &str = "Save installs with no trial. The running sessions keep their configuration, and the next login on each VT takes the change.";
+/// The review's line on what Save does where vtium-config runs away from
+/// the console, as over ssh: it installs with no trial, and the running
+/// sessions keep their configuration. Short, so it fits the review's row
+/// at 80 columns.
+pub const AWAY: &str = "Save installs with no trial. The running sessions stay as they are.";
+
+/// The review's line after [`AWAY`]: each VT takes the change when
+/// someone logs out there and logs in again.
+pub const AWAY_NEXT_LOGIN: &str = "The next login on each VT takes the change.";
+
+/// What `[Ctrl+S]` does in F1's list of the keys of Save's review where
+/// vtium-config runs away from the console, as over ssh, and Save writes
+/// `target`: what this Save does, in place of the key table's words for a
+/// Save at the console, which runs a live trial.
+pub fn save_away_key(target: &Path) -> String {
+    let target = shown(target);
+    format!(
+        "Saves. vtium-config checks the configuration. Where vtium check-config refuses the file, vtium-config first asks whether to save anyway. sudo then asks for your password once, before the save writes {target}. vtium-config runs away from the console, so Save installs with no trial. The running sessions stay as they are, and the next login on each VT takes the change."
+    )
+}
 
 /// The review's last line: the command Save runs under sudo, which asks
 /// for the password once.
