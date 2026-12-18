@@ -5,7 +5,9 @@ intro [w] Whole file shows the rest: vtium.conf whole, with each line Save adds 
 see install-and-restore/count-the-changes-a-command-left
 
 Given
-terminal 80x25
+# 160×50 cells of 8×16 leave 80×25 cells of 16×32 once the console draws
+# mono at 24 pt, which vtium-config needs after the save.
+terminal 160x50
 # The machine: vtium runs one head, console, on VT 5, in the built-in
 # font. The font set mono draws mono.bdf, which is active, and wide.bdf
 # is installed but not active.

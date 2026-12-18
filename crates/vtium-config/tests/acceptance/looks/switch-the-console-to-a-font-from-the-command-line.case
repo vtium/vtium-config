@@ -8,7 +8,9 @@ see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
 
 Given
 # The console's look My-Look draws mono. Two more fonts are installed for
-# everyone and not active: Cascadia-Code-NF, 10×20, and CaskaydiaCove-NF.
+# everyone and not active: Cascadia-Code-NF, 8×20, and CaskaydiaCove-NF.
+# vtium draws a bitmap font at a size in points in the built-in font's
+# width, 8 pixels at 20 pixels high, so Cascadia-Code-NF is no wider.
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
@@ -22,7 +24,7 @@ file etc/vtium.conf
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
-font fonts/Cascadia-Code-NF.bdf 10x20
+font fonts/Cascadia-Code-NF.bdf 8x20
 font fonts/CaskaydiaCove-NF.bdf 8x16
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
@@ -57,7 +59,7 @@ check command exited 0
 check said shows "The console keeps the look My-Look, which display group console has already."
 check said lacks "Save first"
 check console draws cascadia-code-nf
-check console cell 10x20
+check console cell 8x20
 check batch lacks "Cascadia-Code-NF.bdf"
 
 When
