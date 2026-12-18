@@ -65,7 +65,7 @@ impl KeyRow {
     /// - ADR-1403 D11, "The action bar": the keys that move the highlight
     ///   stay off the bar.
     pub fn on_bar(&self) -> bool {
-        const MOVES: [&str; 18] = [
+        const MOVES: [&str; 10] = [
             "Up",
             "Down",
             "Left",
@@ -74,14 +74,6 @@ impl KeyRow {
             "End",
             "PgUp",
             "PgDn",
-            "j",
-            "k",
-            "h",
-            "l",
-            "g",
-            "G",
-            "Ctrl-D",
-            "Ctrl-U",
             "Tab",
             "Shift-Tab",
         ];

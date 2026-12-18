@@ -1250,7 +1250,7 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 
 ## `fonts`
 
-The Fonts tab: a line of filters, then the fonts that can fill a look's text role, one line for each family with its state in one word, the monospaced families first; the filter's choice File types shows instead the fonts found on this system as a tree of bitmap or outline, the class, the family and its styles, each font with its active mark and trust mark, then below a divider Active fonts, every font the configuration presents to vtium by family and style, each with where its activation comes from; a preview of the highlighted font under the list.
+The Fonts tab lists text fonts by family, with monospaced fonts first. The Hidden fonts section starts closed at the bottom of the list. The File types filter groups fonts by format, class, family, and style, with activation and trust marks. Active fonts lists the fonts vtium can use and what activates them. A preview of the highlighted font appears below the list.
 
 **Open it:** Tab from help, Shift-Tab from effects; 1 from any tab with nothing open.
 
@@ -1258,18 +1258,19 @@ The Fonts tab: a line of filters, then the fonts that can fill a look's text rol
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. For a font in your home folder, activation includes a copy for everyone when you save. Reversing the activation before Save cancels that copy. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. On a font built into vtium, changes nothing and says that the font cannot be turned off. The bar labels [Space] as Why on built-in fonts, missing fonts and files that fail the trust rule and cannot be copied. |
+| Space | activate | Activates the eligible files of a family together, or one style at a time. If all are active, deactivates them instead. A deactivation asks first when a look uses the font. For a user font, Save copies the files for everyone. Reversing the activation before Save cancels the copy. In Active fonts, deactivating a family or style removes it from that list. Groups and hidden families have no [Space] action. On built-in fonts, missing fonts, or files that fail the trust rule and cannot be copied, [Space] explains why. |
 | A | Activate needed fonts | Activates, as one change, the fonts that the configuration uses and that are installed and trusted but not active. Undo takes the change back, and Save makes it real. Says what it activated. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
-| Enter | open | On the filter line, shows the filters as a list. On a family among the fonts for text, opens the family's card. The card shows a sample, the family's styles, its state in one sentence, the looks that use it, and [u] Use in a look. Among the file types, on bitmap or outline, a class, a family or Active fonts, opens the group to show what is in it. Where the group is open, closes it. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
-| Right | open | Opens the highlighted bitmap or outline, class, family or Active fonts, and on an open one moves to its first row. |
-| Left | close | Closes the highlighted bitmap or outline, class, family or Active fonts, where that group is open. Otherwise closes the group that holds the highlighted row, and moves to that group. |
+| Enter | open | On the filter line, lists the filters. In Fonts for text, opens the font card. On Hidden fonts, opens or closes the group. On a hidden family, returns it to the list. In File types, opens or closes a group or opens a font's details. On Activate needed fonts, activates them as [A] does. |
+| Right | open | Opens Hidden fonts or the highlighted group in File types. On an open group, moves to its first row. |
+| Left | close | Closes Hidden fonts or the highlighted group in File types. On a row inside a group, closes its parent and moves to it. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it, or reports that there is nothing to undo. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
-| a | Add to set | On an active family or style, asks which font set to add the font to: one that exists or a new one. Then asks which role the font fills, from the roles that the font fits and always the text font. Then opens that font set's form in the Looks tab at that role, with the font chosen. vtium-config copies a font set that ships with vtium first. On bitmap or outline, a class or Active fonts itself, says that [a] acts on a family or a style. On a font that is not active, says to activate the font first. Shows on the bar only where [a] adds a font. |
-| Esc | - | Closes the highlighted bitmap or outline, class, family or Active fonts, where that group is open. Otherwise closes the group that holds the highlighted row, and moves to that group, as [Left] does. |
+| a | Add to set | Adds an active family or style to a new or existing font set. Choose the set and the role for the font. The Looks tab opens the set at that role with the font selected. vtium-config first copies any set that ships with vtium. Activate an inactive font first. Show a hidden family before adding it. |
+| h | Hide | In Fonts for text, moves the family to Hidden fonts at the bottom of the list. On a hidden family, shows it again. vtium-config records this preference in vtium-config.conf right away. Activation stays the same. |
+| Esc | - | Closes Hidden fonts or the highlighted group in File types. On a row inside a group, closes its parent and moves to it. |
 | Tab | next tab | Moves to the next tab. |
 | Shift-Tab | tab before | Moves to the tab before. |
 | 2 | go to tab | Opens the Effects tab. |
@@ -1287,7 +1288,7 @@ The Fonts tab: a line of filters, then the fonts that can fill a look's text rol
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| p | preview | Switches the preview between the sample characters and the picture of the console. In a terminal that does not support images, says that the terminal cannot show the picture. |
+| p | preview | Switches between sample characters and a picture of the console. If the terminal cannot display images, explains why the preview is unavailable. Show a hidden family before switching its preview. |
 | n | - | Unavailable here. Make new font sets in the Looks tab. |
 | r | - | Unavailable here. Remove font sets in the Looks tab. |
 | F5 | read fonts | Reads the font folders again, so a font installed or removed since vtium-config started shows in the list. The font helper describes only the new and changed font files. |
