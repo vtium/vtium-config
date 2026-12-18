@@ -389,9 +389,9 @@ mod tests {
         assert_eq!(
             told.changes,
             [
-                "The settings at the top of vtium.conf change.",
-                "The section [look big] changes.",
-                "The section [rules] changes.",
+                words::TOP_CHANGED.to_owned(),
+                words::section_changed("look big"),
+                words::section_changed("rules"),
             ]
         );
     }

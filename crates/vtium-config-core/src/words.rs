@@ -854,7 +854,7 @@ fn waits_said(vt: u16, answer: Option<&vtium_settings::control::Answer>) -> Stri
             "vtium on VT {vt} is older than vtium-config, so it takes the new files only when it starts again. Its sessions keep running as they are."
         ),
         _ => format!(
-            "vtium on VT {vt} did not say that the next login there takes the new files, so it may take them only when it starts again. vtium's log says what happened."
+            "vtium on VT {vt} did not say that the next login there takes the new files. That vtium may take them only when it starts again. vtium's log says what happened."
         ),
     }
 }
