@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- small                                                                                              
-   Used by        console  [u] Use on this console                                                  
+ small · [u] Try it now                                                                             
+   Used by        console                                                                           
    Name           small                                                                             
    Font           vtium-builtin, built in                                                           
    Size           automatic, from vtium.conf                                                        

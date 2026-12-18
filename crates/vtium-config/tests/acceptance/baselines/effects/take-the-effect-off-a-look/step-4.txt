@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- plain                                                                          
-   Used by        console  [u] Use on this console                              
+ plain · [u] Try it now                                                         
+   Used by        console                                                       
    Name           plain                                                         
    Font           vtium-builtin, built in                                       
    Size           automatic, from vtium.conf                                    

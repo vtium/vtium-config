@@ -59,4 +59,11 @@ Then
 at the install
 check installed head console look default-2
 check installed look default-2 font-name cascadia-code
+
+When
+9. Press q to quit.
+10. Restart vtium.
+note vtium reads the installed files again, and the console draws the font of the copy.
+Then
+at the restart
 check console draws cascadia-code

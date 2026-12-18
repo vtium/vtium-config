@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
 ────────────────────────────────────────────────────────────────────────────────
- big                                                                            
-   Used by        no display group  [u] Use on this console                     
+ big · [u] Try it now                                                           
+   Used by        no display group  [Enter] Make it the console's look          
    Name           big                                                           
    Font           mono                                                          
    Size           automatic, from vtium.conf                              ◂ ▸   

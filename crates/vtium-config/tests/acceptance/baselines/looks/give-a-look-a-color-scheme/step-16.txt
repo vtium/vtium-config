@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 6 not saved
 ────────────────────────────────────────────────────────────────────────────────
- plain                                                                          
-   Used by        console  [u] Use on this console                              
+ plain · [u] Try it now                                                         
+   Used by        console                                                       
    Name           plain                                                         
    Font           mono                                                          
    Size           automatic, from vtium.conf                                    

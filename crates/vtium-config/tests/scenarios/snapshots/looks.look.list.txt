@@ -1,8 +1,8 @@
 == map machine, 100×30: looks.look.list (keys: 3 Enter Down Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                                                
-   Used by        desk  [u] Use on this console                                                     
+ big · [u] Try it now                                                                               
+   Used by        desk                                                                              
    Name           big                                                                               
    Font           JetBrains Mono                                                                    
    Size           11 pt                                                                             
@@ -63,8 +63,8 @@
 == map machine, 80×25: looks.look.list (keys: 3 Enter Down Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- big                                                                            
-   Used by        desk  [u] Use on this console                                 
+ big · [u] Try it now                                                           
+   Used by        desk                                                          
    Name           big                                                           
    Font           JetBrains Mono                                                
    Size           11 pt                                                         
@@ -115,8 +115,8 @@
 == large machine, 100×30: looks.look.list (keys: 3 Enter Down Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0                                                                                              
-   Used by        gpu0  [u] Use on this console                                                     
+ card0 · [u] Try it now                                                                             
+   Used by        gpu0                                                                              
    Name           card0                                                                             
    Font           proof                                                                             
    Size           11 pt                                                                             
@@ -177,8 +177,8 @@
 == large machine, 80×25: looks.look.list (keys: 3 Enter Down Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- card0                                                                          
-   Used by        gpu0  [u] Use on this console                                 
+ card0 · [u] Try it now                                                         
+   Used by        gpu0                                                          
    Name           card0                                                         
    Font           proof                                                         
    Size           11 pt                                                         

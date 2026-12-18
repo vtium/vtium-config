@@ -11335,7 +11335,7 @@ ops-off looks.look(builtin)	Ctrl-S	ops-off any.save	prepare
 ops-off looks.look(builtin)	Enter	ops-off looks.look.list(=12)	
 ops-off looks.look(builtin)	Esc	ops-off looks(Looks)	
 ops-off looks.look(builtin)	F1	ops-off any.about	
-ops-off looks.look(builtin)	Right	ops-off looks.look(builtin; undo) +unsaved	change
+ops-off looks.look(builtin)	Right	ops-off looks.look(builtin-2; undo) +unsaved	change
 ops-off looks.look(builtin)	Shrink	ops-off any.too-small	
 ops-off looks.look(builtin)	p	ops-off looks.look(vt-console)	
 ops-off looks.look(builtin)	q	ops-off left	exit 0
@@ -11364,6 +11364,34 @@ ops-off looks.look(builtin) +unsaved	Shrink	ops-off any.too-small +unsaved
 ops-off looks.look(builtin) +unsaved	p	ops-off looks.look(vt-console) +unsaved	
 ops-off looks.look(builtin) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.look(builtin) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(builtin-2; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Click button	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(builtin-2; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look(builtin-2; undo) +unsaved	Ctrl-Z	ops-off looks.look(builtin; undo) +unsaved	change
+ops-off looks.look(builtin-2; undo) +unsaved	Enter	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Esc	ops-off looks(Looks; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	Left	ops-off looks.look(builtin-2; undo) +unsaved	change
+ops-off looks.look(builtin-2; undo) +unsaved	Right	ops-off looks.look(builtin-2; undo) +unsaved	change
+ops-off looks.look(builtin-2; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	n	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	p	ops-off looks.look(big; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(builtin-2; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(builtin; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off looks.look(builtin; undo)	?	ops-off any.find(undo)	
 ops-off looks.look(builtin; undo)	Alt-A	ops-off any.menu.actions(item 0; undo)	
@@ -11384,7 +11412,7 @@ ops-off looks.look(builtin; undo)	Ctrl-Z	ops-off looks.look(builtin; undo) +unsa
 ops-off looks.look(builtin; undo)	Enter	ops-off looks.look.list(=12; undo)	
 ops-off looks.look(builtin; undo)	Esc	ops-off looks(Looks; undo)	
 ops-off looks.look(builtin; undo)	F1	ops-off any.about(undo)	
-ops-off looks.look(builtin; undo)	Right	ops-off looks.look(builtin; undo) +unsaved	change
+ops-off looks.look(builtin; undo)	Right	ops-off looks.look(builtin-2; undo) +unsaved	change
 ops-off looks.look(builtin; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.look(builtin; undo)	p	ops-off looks.look(vt-console; undo)	
 ops-off looks.look(builtin; undo)	q	ops-off left	exit 0
@@ -11410,7 +11438,7 @@ ops-off looks.look(builtin; undo) +unsaved	Ctrl-Z	ops-off looks.look(builtin) +u
 ops-off looks.look(builtin; undo) +unsaved	Enter	ops-off looks.look.list(=12; undo) +unsaved	
 ops-off looks.look(builtin; undo) +unsaved	Esc	ops-off looks(Looks; undo) +unsaved	
 ops-off looks.look(builtin; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off looks.look(builtin; undo) +unsaved	Right	ops-off looks.look(builtin; undo) +unsaved	change
+ops-off looks.look(builtin; undo) +unsaved	Right	ops-off looks.look(builtin-2; undo) +unsaved	change
 ops-off looks.look(builtin; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(builtin; undo) +unsaved	p	ops-off looks.look(vt-console; undo) +unsaved	
 ops-off looks.look(builtin; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
@@ -11434,7 +11462,7 @@ ops-off looks.look(default)	Ctrl-S	ops-off any.save	prepare
 ops-off looks.look(default)	Enter	ops-off looks.look.list(=12)	
 ops-off looks.look(default)	Esc	ops-off looks(Looks)	
 ops-off looks.look(default)	F1	ops-off any.about	
-ops-off looks.look(default)	Right	ops-off looks.look(default; undo) +unsaved	change
+ops-off looks.look(default)	Right	ops-off looks.look(default-2; undo) +unsaved	change
 ops-off looks.look(default)	Shrink	ops-off any.too-small	
 ops-off looks.look(default)	n	ops-off looks.look(vt-console)	
 ops-off looks.look(default)	p	ops-off looks.look(big)	
@@ -11465,6 +11493,34 @@ ops-off looks.look(default) +unsaved	n	ops-off looks.look(vt-console) +unsaved
 ops-off looks.look(default) +unsaved	p	ops-off looks.look(big) +unsaved	
 ops-off looks.look(default) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.look(default) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(default-2; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Click button	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(default-2; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look(default-2; undo) +unsaved	Ctrl-Z	ops-off looks.look(default; undo) +unsaved	change
+ops-off looks.look(default-2; undo) +unsaved	Enter	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Esc	ops-off looks(Looks; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	Left	ops-off looks.look(default-2; undo) +unsaved	change
+ops-off looks.look(default-2; undo) +unsaved	Right	ops-off looks.look(default-2; undo) +unsaved	change
+ops-off looks.look(default-2; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	n	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	p	ops-off looks.look(big; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(default-2; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(default; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off looks.look(default; undo)	?	ops-off any.find(undo)	
 ops-off looks.look(default; undo)	Alt-A	ops-off any.menu.actions(item 0; undo)	
@@ -11485,7 +11541,7 @@ ops-off looks.look(default; undo)	Ctrl-Z	ops-off looks.look(default; undo) +unsa
 ops-off looks.look(default; undo)	Enter	ops-off looks.look.list(=12; undo)	
 ops-off looks.look(default; undo)	Esc	ops-off looks(Looks; undo)	
 ops-off looks.look(default; undo)	F1	ops-off any.about(undo)	
-ops-off looks.look(default; undo)	Right	ops-off looks.look(default; undo) +unsaved	change
+ops-off looks.look(default; undo)	Right	ops-off looks.look(default-2; undo) +unsaved	change
 ops-off looks.look(default; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.look(default; undo)	n	ops-off looks.look(vt-console; undo)	
 ops-off looks.look(default; undo)	p	ops-off looks.look(big; undo)	
@@ -11512,7 +11568,7 @@ ops-off looks.look(default; undo) +unsaved	Ctrl-Z	ops-off looks.look(default) +u
 ops-off looks.look(default; undo) +unsaved	Enter	ops-off looks.look.list(=12; undo) +unsaved	
 ops-off looks.look(default; undo) +unsaved	Esc	ops-off looks(Looks; undo) +unsaved	
 ops-off looks.look(default; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off looks.look(default; undo) +unsaved	Right	ops-off looks.look(default; undo) +unsaved	change
+ops-off looks.look(default; undo) +unsaved	Right	ops-off looks.look(default-2; undo) +unsaved	change
 ops-off looks.look(default; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(default; undo) +unsaved	n	ops-off looks.look(vt-console; undo) +unsaved	
 ops-off looks.look(default; undo) +unsaved	p	ops-off looks.look(big; undo) +unsaved	
@@ -11597,7 +11653,7 @@ ops-off looks.look(vt-console)	Ctrl-S	ops-off any.save	prepare
 ops-off looks.look(vt-console)	Enter	ops-off looks.look.list(=12)	
 ops-off looks.look(vt-console)	Esc	ops-off looks(Looks)	
 ops-off looks.look(vt-console)	F1	ops-off any.about	
-ops-off looks.look(vt-console)	Right	ops-off looks.look(vt-console; undo) +unsaved	change
+ops-off looks.look(vt-console)	Right	ops-off looks.look(vt-console-2; undo) +unsaved	change
 ops-off looks.look(vt-console)	Shrink	ops-off any.too-small	
 ops-off looks.look(vt-console)	n	ops-off looks.look(builtin)	
 ops-off looks.look(vt-console)	p	ops-off looks.look(default)	
@@ -11628,6 +11684,35 @@ ops-off looks.look(vt-console) +unsaved	n	ops-off looks.look(builtin) +unsaved
 ops-off looks.look(vt-console) +unsaved	p	ops-off looks.look(default) +unsaved	
 ops-off looks.look(vt-console) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.look(vt-console) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look(vt-console-2; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Click button	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look(vt-console-2; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look(vt-console-2; undo) +unsaved	Ctrl-Z	ops-off looks.look(vt-console; undo) +unsaved	change
+ops-off looks.look(vt-console-2; undo) +unsaved	Enter	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Esc	ops-off looks(Looks; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	Left	ops-off looks.look(vt-console-2; undo) +unsaved	change
+ops-off looks.look(vt-console-2; undo) +unsaved	Right	ops-off looks.look(vt-console-2; undo) +unsaved	change
+ops-off looks.look(vt-console-2; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	f	ops-off looks.new-frit(Used; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	n	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	p	ops-off looks.look(big; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look(vt-console-2; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
 ops-off looks.look(vt-console; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off looks.look(vt-console; undo)	?	ops-off any.find(undo)	
 ops-off looks.look(vt-console; undo)	Alt-A	ops-off any.menu.actions(item 0; undo)	
@@ -11648,7 +11733,7 @@ ops-off looks.look(vt-console; undo)	Ctrl-Z	ops-off looks.look(vt-console; undo)
 ops-off looks.look(vt-console; undo)	Enter	ops-off looks.look.list(=12; undo)	
 ops-off looks.look(vt-console; undo)	Esc	ops-off looks(Looks; undo)	
 ops-off looks.look(vt-console; undo)	F1	ops-off any.about(undo)	
-ops-off looks.look(vt-console; undo)	Right	ops-off looks.look(vt-console; undo) +unsaved	change
+ops-off looks.look(vt-console; undo)	Right	ops-off looks.look(vt-console-2; undo) +unsaved	change
 ops-off looks.look(vt-console; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.look(vt-console; undo)	n	ops-off looks.look(builtin; undo)	
 ops-off looks.look(vt-console; undo)	p	ops-off looks.look(default; undo)	
@@ -11675,12 +11760,43 @@ ops-off looks.look(vt-console; undo) +unsaved	Ctrl-Z	ops-off looks.look(vt-conso
 ops-off looks.look(vt-console; undo) +unsaved	Enter	ops-off looks.look.list(=12; undo) +unsaved	
 ops-off looks.look(vt-console; undo) +unsaved	Esc	ops-off looks(Looks; undo) +unsaved	
 ops-off looks.look(vt-console; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off looks.look(vt-console; undo) +unsaved	Right	ops-off looks.look(vt-console; undo) +unsaved	change
+ops-off looks.look(vt-console; undo) +unsaved	Right	ops-off looks.look(vt-console-2; undo) +unsaved	change
 ops-off looks.look(vt-console; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look(vt-console; undo) +unsaved	n	ops-off looks.look(builtin; undo) +unsaved	
 ops-off looks.look(vt-console; undo) +unsaved	p	ops-off looks.look(default; undo) +unsaved	
 ops-off looks.look(vt-console; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look(vt-console; undo) +unsaved	u	ops-off any.use(undo) +unsaved	change, trial
+ops-off looks.look.list +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off looks.look.list +unsaved	?	ops-off any.search.list +unsaved	
+ops-off looks.look.list +unsaved	Alt-A	ops-off any.menu.actions(item 0) +unsaved	
+ops-off looks.look.list +unsaved	Alt-E	ops-off effects(=Show:) +unsaved	
+ops-off looks.look.list +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved	
+ops-off looks.look.list +unsaved	Alt-H	ops-off help(Help) +unsaved	
+ops-off looks.look.list +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved	
+ops-off looks.look.list +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved	
+ops-off looks.look.list +unsaved	Alt-P	ops-off any.problems +unsaved	
+ops-off looks.look.list +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
+ops-off looks.look.list +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off looks.look.list +unsaved	Click button	ops-off looks.look(default-2; undo) +unsaved	change
+ops-off looks.look.list +unsaved	Click facts	ops-off any.changes +unsaved	
+ops-off looks.look.list +unsaved	Click outside	ops-off looks.look.list(=automatic) +unsaved	
+ops-off looks.look.list +unsaved	Click row	ops-off looks.look.list(=automatic) +unsaved	
+ops-off looks.look.list +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look.list +unsaved	Ctrl-F	ops-off any.search.list +unsaved	
+ops-off looks.look.list +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
+ops-off looks.look.list +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off looks.look.list +unsaved	Ctrl-Y	ops-off looks.look.list(undo) +unsaved	change
+ops-off looks.look.list +unsaved	Down	ops-off looks.look.list(=6) +unsaved	
+ops-off looks.look.list +unsaved	End	ops-off looks.look.list(=32) +unsaved	
+ops-off looks.look.list +unsaved	Enter	ops-off looks.look(default-2; undo) +unsaved	change
+ops-off looks.look.list +unsaved	Esc	ops-off looks.look(default) +unsaved	
+ops-off looks.look.list +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.look.list +unsaved	Home	ops-off looks.look.list(=12) +unsaved	
+ops-off looks.look.list +unsaved	PgDn	ops-off looks.look.list(=7) +unsaved	
+ops-off looks.look.list +unsaved	PgUp	ops-off looks.look.list(=12) +unsaved	
+ops-off looks.look.list +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.look.list +unsaved	Up	ops-off looks.look.list(=12) +unsaved	
+ops-off looks.look.list +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.look.list(=10)	?	ops-off any.search.list	
 ops-off looks.look.list(=10)	Alt-A	ops-off any.menu.actions(item 0)	
 ops-off looks.look.list(=10)	Alt-E	ops-off effects(=Show:)	
@@ -13403,17 +13519,17 @@ ops-off looks.look.list(=automatic; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; 
 ops-off looks.look.list(=automatic; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
-ops-off looks.look.list(=automatic; undo) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	change
+ops-off looks.look.list(=automatic; undo) +unsaved	Click button	ops-off looks.look(default-2; undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off looks.look.list(=automatic; undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
-ops-off looks.look.list(=automatic; undo) +unsaved	Ctrl-Z	ops-off looks.look.list(=automatic) +unsaved	change
+ops-off looks.look.list(=automatic; undo) +unsaved	Ctrl-Z	ops-off looks.look.list(undo) +unsaved	change
 ops-off looks.look.list(=automatic; undo) +unsaved	Down	ops-off looks.look.list(=6; undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	End	ops-off looks.look.list(=32; undo) +unsaved	
-ops-off looks.look.list(=automatic; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved	change
-ops-off looks.look.list(=automatic; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
+ops-off looks.look.list(=automatic; undo) +unsaved	Enter	ops-off looks.look(default-2; undo) +unsaved	
+ops-off looks.look.list(=automatic; undo) +unsaved	Esc	ops-off looks.look(default-2; undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Home	ops-off looks.look.list(=12; undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	PgDn	ops-off looks.look.list(=7; undo) +unsaved	
@@ -13421,6 +13537,38 @@ ops-off looks.look.list(=automatic; undo) +unsaved	PgUp	ops-off looks.look.list(
 ops-off looks.look.list(=automatic; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	Up	ops-off looks.look.list(=12; undo) +unsaved	
 ops-off looks.look.list(=automatic; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	?	ops-off any.search.list(undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-A	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Click button	ops-off looks.look(default-2; undo) +unsaved	change
+ops-off looks.look.list(undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Click outside	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Click row	ops-off looks.look.list(=automatic; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Ctrl-C	ops-off left	exit 130
+ops-off looks.look.list(undo) +unsaved	Ctrl-F	ops-off any.search.list(undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off looks.look.list(undo) +unsaved	Ctrl-Y	ops-off looks.look.list(=automatic; undo) +unsaved	change
+ops-off looks.look.list(undo) +unsaved	Ctrl-Z	ops-off looks.look.list +unsaved	change
+ops-off looks.look.list(undo) +unsaved	Down	ops-off looks.look.list(=6; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	End	ops-off looks.look.list(=32; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Enter	ops-off looks.look(default-2; undo) +unsaved	change
+ops-off looks.look.list(undo) +unsaved	Esc	ops-off looks.look(default; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Home	ops-off looks.look.list(=12; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	PgDn	ops-off looks.look.list(=7; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	PgUp	ops-off looks.look.list(=12; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	Up	ops-off looks.look.list(=12; undo) +unsaved	
+ops-off looks.look.list(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.look.typing(big-copy; undo) +unsaved	Click button	ops-off looks.look(big-copy; undo) +unsaved	
 ops-off looks.look.typing(big-copy; undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off looks.look.typing(big-copy; undo) +unsaved	Enter	ops-off looks.look(big-copy; undo) +unsaved	
