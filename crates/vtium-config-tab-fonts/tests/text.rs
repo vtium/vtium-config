@@ -218,6 +218,17 @@ fn the_question_names_the_installed_file_it_replaces() {
     );
 }
 
+// Noto Color Emoji holds emoji alone, so it is not among the fonts for
+// text, though the tree by file type lists it.
+#[test]
+fn an_emoji_font_is_not_among_the_fonts_for_text() {
+    let shared = families();
+    let known = Fonts::new(true).known(&shared);
+    let names: Vec<&str> = known.text.iter().map(|r| r.family.name.as_str()).collect();
+    assert!(names.contains(&"DejaVu Sans Mono"), "{names:?}");
+    assert!(!names.contains(&"Noto Color Emoji"), "{names:?}");
+}
+
 /// A fresh, empty folder that stands for the system fonts folder in the
 /// test `name`.
 fn system_fonts(name: &str) -> std::path::PathBuf {
