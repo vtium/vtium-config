@@ -41,8 +41,8 @@ When
 11. Press q to quit.
 Then
 at the quit question
-check screen shows "make the look"
-check screen shows "palette = vga in big"
+check screen shows "The look big uses the color scheme vga."
+check screen shows "Display group console uses big."
 
 When
 12. Press s to save now.
