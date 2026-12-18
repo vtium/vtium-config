@@ -1,7 +1,9 @@
 //! `look set NAME --font FONT [--size PT]`: gives a look the font the
 //! person names, through the pick the TUI's font picker makes
 //! ([`crate::fontpick::Picker::pick`]), so both say the same words and
-//! write the same draft.
+//! write the same draft. `set font-name` and `look set --frit` make the
+//! same pick where their value names an installed font and no font set,
+//! as the TUI does when it reads such a value in a draft.
 //!
 //! The command reads what the picker reads: the draft as a document, the
 //! font files the scan finds, each described by the font helper or by
@@ -15,7 +17,7 @@
 use std::path::PathBuf;
 
 use crate::discover::Described;
-use crate::document::OnDisk;
+use crate::document::{Change, ConfEdit, Document, Edit, Made, OnDisk};
 use crate::fontpick::{Family, Picker, Resolved, names, words};
 use crate::fontuse::{Copies, table::with_machine};
 use crate::found::{Fonts, Places};
@@ -35,8 +37,67 @@ impl Command<'_, '_> {
     /// lists the fonts to pick from, exit 1: more than one each with its
     /// file, since the path of a font's file names that font.
     pub(super) fn look_font(&mut self, args: &Args, look: &str, typed: &str) -> Result<(), Fail> {
-        let paths = self.session.paths;
         let document = OnDisk::open(self.session)?;
+        let made = self.with_picker(&document, |picker| {
+            let family = one(&picker.resolve(typed), typed, &words::more_than_one(typed))?;
+            picker
+                .pick(look, &family, args.value("--size"))
+                .map_err(Fail::Check)
+        })?;
+        self.change_on(args, document, None, |_, _| Ok(Some(made)))
+    }
+
+    /// `set font-name VALUE`, `look set LOOK --frit VALUE` and `look add
+    /// LOOK --frit VALUE`, where VALUE names no font set the console loads:
+    /// where it names one installed font, the pick of that font for the
+    /// top level or the look that `whose` names, as `look set --font`
+    /// makes it, as one change, and
+    /// `Ok(true)`. Where it names more than one, nothing changes and the
+    /// fonts are listed, exit 1. `Ok(false)` where it names a font set or
+    /// no installed font, for the command to set the value as it is.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": a name resolves as the picker resolves it, and vtium-config picks for the person only where the name matches a single family exactly.
+    pub(super) fn font_name(
+        &mut self,
+        args: &Args,
+        whose: Named<'_>,
+        value: &str,
+    ) -> Result<bool, Fail> {
+        let document = OnDisk::open(self.session)?;
+        let made = self.with_picker(&document, |picker| {
+            let size = args.value("--size");
+            match picker.named(value) {
+                Some(Resolved::One(family)) => match whose {
+                    Named::Top => picker.pick_top(&family, size),
+                    Named::Look(look) => picker.pick(look, &family, size),
+                    Named::NewLook(look) => new_look(picker, look, &family, size),
+                }
+                .map(Some)
+                .map_err(Fail::Check),
+                Some(several @ Resolved::Several(_)) => {
+                    one(&several, value, &words::more_than_one_named(value)).map(|_| None)
+                }
+                Some(Resolved::Closest(_)) | None => Ok(None),
+            }
+        })?;
+        let Some(made) = made else {
+            return Ok(false);
+        };
+        self.change_on(args, document, None, |_, _| Ok(Some(made)))?;
+        Ok(true)
+    }
+
+    /// Runs `f` with the picker that the TUI's font picker is, over
+    /// `document`: the font files the scan finds, each described by the
+    /// font helper or by the description cache, with the family names
+    /// each file's name table holds, and the machine they are judged on.
+    fn with_picker<R>(
+        &self,
+        document: &Document,
+        f: impl FnOnce(&Picker<'_>) -> Result<R, Fail>,
+    ) -> Result<R, Fail> {
+        let paths = self.session.paths;
         let targets = paths.targets();
         let places = Places::system(
             Some(document.text()),
@@ -48,33 +109,76 @@ impl Command<'_, '_> {
         describe(&mut fonts, &paths.helper);
         let files = names::named_files(&fonts, &names::name_table_families);
         let frits = paths.frits.as_deref().ok();
-        let made = with_machine(&reads, &fonts, &Copies::default(), |machine| {
-            let picker = Picker {
-                document: &document,
+        with_machine(&reads, &fonts, &Copies::default(), |machine| {
+            f(&Picker {
+                document,
                 frits,
                 machine,
                 files: &files,
-            };
-            match picker.resolve(typed) {
-                Resolved::One(family) => picker
-                    .pick(look, &family, args.value("--size"))
-                    .map_err(Fail::Check),
-                Resolved::Several(families) => Err(Fail::Check(listed(
-                    &words::more_than_one(typed),
-                    &families,
-                    true,
-                ))),
-                Resolved::Closest(families) => {
-                    let none = words::no_font_named(typed);
-                    Err(Fail::Check(if families.is_empty() {
-                        none
-                    } else {
-                        listed(&format!("{none}\n{}", words::CLOSEST), &families, false)
-                    }))
-                }
-            }
-        })?;
-        self.change_on(args, document, None, |_, _| Ok(Some(made)))
+            })
+        })
+    }
+}
+
+/// Whose `font-name` a command gives a value: the top level's, a look's,
+/// or the look that `look add` adds.
+#[derive(Clone, Copy)]
+pub(super) enum Named<'a> {
+    Top,
+    Look(&'a str),
+    NewLook(&'a str),
+}
+
+/// The one change that adds the look `look` and gives it the font
+/// `family`, at `size` points where one is given: the look's section,
+/// then the pick of the font for it, as [`Picker::pick`] makes it on the
+/// document with the look added.
+fn new_look(
+    picker: &Picker<'_>,
+    look: &str,
+    family: &Family,
+    size: Option<&str>,
+) -> Result<Made, String> {
+    let add = Edit::Conf(vec![ConfEdit::LookAdd {
+        name: look.to_owned(),
+        keys: Vec::new(),
+        vtlook: None,
+    }]);
+    let document = picker.document;
+    let content = document.content().edited(&add, document.installed())?;
+    let after = Document::new(document.name(), content, document.installed().clone());
+    let made = Picker {
+        document: &after,
+        ..*picker
+    }
+    .pick(look, family, size)?;
+    let mut edits = vec![add];
+    match made.change.edit {
+        Edit::All(pick) => edits.extend(pick),
+        one => edits.push(one),
+    }
+    Ok(Made {
+        change: Change::new(made.change.name, Edit::All(edits)),
+        said: made.said,
+    })
+}
+
+/// The one family `resolved` gives for the name `typed`; or the refusal,
+/// exit 1, that lists the fonts to pick from: more than one after the line
+/// `several`, each with its file, since the path of a font's file names
+/// that font, or the closest where none has the name.
+fn one(resolved: &Resolved, typed: &str, several: &str) -> Result<Family, Fail> {
+    match resolved {
+        Resolved::One(family) => Ok(family.clone()),
+        Resolved::Several(families) => Err(Fail::Check(listed(several, families, true))),
+        Resolved::Closest(families) => {
+            let none = words::no_font_named(typed);
+            Err(Fail::Check(if families.is_empty() {
+                none
+            } else {
+                listed(&format!("{none}\n{}", words::CLOSEST), families, false)
+            }))
+        }
     }
 }
 

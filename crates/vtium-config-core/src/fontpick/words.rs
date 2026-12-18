@@ -40,6 +40,26 @@ pub fn more_than_one(typed: &str) -> String {
     format!("More than one installed font is named {typed}. Give the file of one as --font:")
 }
 
+/// What `set font-name`, `look set --frit` and the TUI say when the font
+/// name `typed`, which a `font-name` gives and which names no font set,
+/// matches more than one installed font, before they list each with its
+/// file. vtium-config changes nothing, since it cannot tell which one the
+/// person means.
+pub fn more_than_one_named(typed: &str) -> String {
+    format!(
+        "More than one installed font is named {typed}, so vtium-config changed nothing. Give a look one of them with look set LOOK --font and its file:"
+    )
+}
+
+/// What the TUI's message row says when it reads a `font-name` of the
+/// draft, `typed`, which names no font set and more than one installed
+/// font, `names`; vtium-config leaves the value as it is.
+pub fn more_than_one_in_draft(typed: &str, names: &str) -> String {
+    format!(
+        "More than one installed font is named {typed}: {names}. Pick one on the look's Font line."
+    )
+}
+
 /// The name of the change that gives the look `look` the font `font`,
 /// which the quit question and History list.
 pub fn font_of_look(look: &str, font: &str) -> String {
@@ -105,3 +125,20 @@ pub const CHECKING_FONT: &str = "vtium-config checks the fonts before the instal
 
 /// Why the Fonts tab has no font of your own to install now.
 pub const NO_OWN_FONT: &str = "Highlight a font in Your own fonts to install it as a system font.";
+
+/// The name of the change that gives the top level of vtium.conf the font
+/// `font`, which each look that names no font of its own draws, as the
+/// quit question and History list it.
+pub fn font_of_looks(font: &str) -> String {
+    format!("the font of the looks with no font of their own to {font}")
+}
+
+/// What the message row and `set font-name` say once the top level of
+/// vtium.conf has the font `font`, with the size where the change sets
+/// one.
+pub fn looks_use(font: &str, size: Option<&str>) -> String {
+    match size {
+        Some(size) => format!("The looks with no font of their own use {font} at {size} pt."),
+        None => format!("The looks with no font of their own use {font}."),
+    }
+}

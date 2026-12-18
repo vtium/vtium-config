@@ -492,7 +492,15 @@ impl Command<'_, '_> {
         let args = Args::parse(words, &[&CHANGE[..], &["--unset"]].concat(), &[])?;
         match (args.has("--unset"), args.words.as_slice()) {
             (true, [key]) => self.change(&args, |t| ops::unset_top(t, key)),
-            (false, [key, value]) => self.change(&args, |t| ops::set_top(t, key, value)),
+            (false, [key, value]) => {
+                if key == vtium_settings::keys::FONT_NAME.name
+                    && !self.names_a_set(value)?
+                    && self.font_name(&args, font::Named::Top, value)?
+                {
+                    return Ok(());
+                }
+                self.change(&args, |t| ops::set_top(t, key, value))
+            }
             _ => Err(Fail::Usage(words::SET_TAKES.to_owned())),
         }
     }
@@ -1106,6 +1114,9 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_ADD_TAKES.to_owned()));
                 };
+                if self.frit_font(&args, font::Named::NewLook(name))? {
+                    return Ok(());
+                }
                 self.font_found(name, &args)?;
                 let keys = look_keys(&args);
                 self.change(&args, |t| ops::look_add(t, name, &keys))
@@ -1140,6 +1151,9 @@ impl Command<'_, '_> {
                 if let Some((key, _)) = keys.iter().find(|(k, _)| unset.contains(k)) {
                     let option = ops::look_option(key).unwrap_or(VTLOOK_OPTION);
                     return Err(Fail::Usage(words::given_and_unset(key, option)));
+                }
+                if self.frit_font(&args, font::Named::Look(name))? {
+                    return Ok(());
                 }
                 self.font_found(name, &args)?;
                 let rename = args.value("--name").map(str::to_owned);
@@ -1577,6 +1591,38 @@ impl Command<'_, '_> {
         .map_err(Fail::Check)
     }
 
+    /// Whether the value `value` of a `font-name` names a font that the
+    /// console loads with the current draft's font set changes
+    /// ([`crate::switch::font_found`]).
+    fn names_a_set(&self, value: &str) -> Result<bool, Fail> {
+        let (name, _) = self.session.current()?;
+        let draft = self.session.store.frit_changes(&name)?;
+        let frits = self.session.paths.frits.as_deref().ok();
+        let kbd = crate::places::system_batch_places().console_font_folders;
+        Ok(crate::switch::font_found(value, frits, &draft, &kbd))
+    }
+
+    /// `look add` and `look set` with `--frit FONT`, where FONT names no
+    /// font set the console loads and names an installed font: the pick
+    /// of that font for the look `whose` names, as `look set --font` makes
+    /// it, and `Ok(true)`. FONT then takes only the options that `--font`
+    /// takes, and any other is refused, exit 2. `Ok(false)` where `--frit`
+    /// is not given, names a font set, or names no installed font, for the
+    /// command to go on as it does.
+    fn frit_font(&mut self, args: &Args, whose: font::Named<'_>) -> Result<bool, Fail> {
+        let Some(value) = args.value("--frit") else {
+            return Ok(false);
+        };
+        if self.names_a_set(value)? {
+            return Ok(false);
+        }
+        let takes = |o: &str| o == "--frit" || font::WITH_FONT.contains(&o);
+        if let Some(other) = args.options.keys().find(|o| !takes(o)) {
+            return Err(Fail::Usage(words::not_with_font_name(value, other)));
+        }
+        self.font_name(args, whose, value)
+    }
+
     /// Refuses the `--frit` of `args` for the look `look` where it names no
     /// font that the console loads with the current draft's font set
     /// changes ([`crate::switch::font_found`]): `vtium check-config` warns
@@ -1587,13 +1633,11 @@ impl Command<'_, '_> {
         let Some(font) = args.value("--frit") else {
             return Ok(());
         };
-        let (name, _) = self.session.current()?;
-        let draft = self.session.store.frit_changes(&name)?;
-        let frits = self.session.paths.frits.as_deref().ok();
-        let kbd = crate::places::system_batch_places().console_font_folders;
-        if crate::switch::font_found(font, frits, &draft, &kbd) {
+        if self.names_a_set(font)? {
             return Ok(());
         }
+        let frits = self.session.paths.frits.as_deref().ok();
+        let kbd = crate::places::system_batch_places().console_font_folders;
         let kbd: Vec<String> = kbd.iter().map(|f| f.display().to_string()).collect();
         Err(Fail::Usage(words::no_such_font(
             look,

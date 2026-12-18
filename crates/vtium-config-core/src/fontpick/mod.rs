@@ -45,6 +45,14 @@ use crate::outline::family_key;
 pub use names::{Family, NamedFile, Resolved, resolve};
 pub use state::{FontState, font_state, state_of};
 
+/// Where a `font-name` is: the top level of vtium.conf, which each look
+/// that names no font of its own draws, or the look of this name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Whose<'a> {
+    Top,
+    Look(&'a str),
+}
+
 /// What a pick reads: the open document, the font sets' directory, the
 /// machine the font states are judged on, and the installed fonts by
 /// their names.
@@ -146,21 +154,105 @@ impl Picker<'_> {
     /// the font is in the person's home folder, or no font set can name
     /// the font. See the module's comment for what the change holds.
     pub fn pick(&self, look: &str, family: &Family, size: Option<&str>) -> Result<Made, String> {
+        self.pick_for(Whose::Look(look), family, size)
+    }
+
+    /// The one change that gives the top level of vtium.conf the font
+    /// `family`, which each look that names no font of its own draws, at
+    /// `size` points where one is given, as [`Picker::pick`] gives a look
+    /// its font; or why not.
+    pub fn pick_top(&self, family: &Family, size: Option<&str>) -> Result<Made, String> {
+        self.pick_for(Whose::Top, family, size)
+    }
+
+    /// Whether the value `value` of a `font-name` names a font set that
+    /// the console loads with the document's font set changes: a reserved
+    /// name, a font set file by its path, a font set the document sees,
+    /// one that ships with vtium and the document does not remove, or a
+    /// kbd console font, which the console makes a font set of on the fly.
+    pub fn names_a_set(&self, value: &str) -> bool {
+        let sets = Sets::new(self.document, self.frits);
+        value.starts_with('/')
+            || crate::frit::RESERVED.contains(&value)
+            || sets.text(value).is_some()
+            || (sets.ships(value) && !sets.removed(value))
+            || self.kbd(value).is_some()
+    }
+
+    /// What the value `value` of a `font-name` names, where it names no
+    /// font set ([`Picker::names_a_set`]): the installed font of that
+    /// name, the fonts of that name where it names more than one, or the
+    /// closest. `None` where it names a font set.
+    pub fn named(&self, value: &str) -> Option<Resolved> {
+        (!self.names_a_set(value)).then(|| self.resolve(value))
+    }
+
+    /// Each `font-name` of the document that names no font set, by the
+    /// look it is for, `None` for the top level's, with its value, in the
+    /// file's order: the top level's, then each look's own.
+    pub fn unpicked(&self) -> Vec<(Option<String>, String)> {
+        let text = self.document.text();
+        let top = vtium_settings::setting(text, vtium_settings::keys::FONT_NAME.name)
+            .map(|value| (None, value));
+        let looks = crate::look::looks(text)
+            .into_iter()
+            .filter(|l| l.section)
+            .filter_map(|l| Some((Some(l.name), l.font_set?)));
+        top.into_iter()
+            .chain(looks)
+            .filter(|(_, value)| !self.names_a_set(value))
+            .collect()
+    }
+
+    /// The pick of the font that `value`, the `font-name` of the look
+    /// `look`, or of the top level for `None`, names, where it names one
+    /// installed font and no font set ([`Picker::named`]). `Some(Err)`
+    /// says why not: the pick refuses, or more than one installed font has
+    /// the name. `None` where the value names a font set or no installed
+    /// font.
+    pub fn pick_named(&self, look: Option<&str>, value: &str) -> Option<Result<Made, String>> {
+        match self.named(value)? {
+            Resolved::One(family) => Some(match look {
+                Some(look) => self.pick(look, &family, None),
+                None => self.pick_top(&family, None),
+            }),
+            Resolved::Several(families) => {
+                let names: Vec<&str> = families.iter().map(|f| f.name.as_str()).collect();
+                Some(Err(words::more_than_one_in_draft(value, &names.join(", "))))
+            }
+            Resolved::Closest(_) => None,
+        }
+    }
+
+    /// [`Picker::pick`] and [`Picker::pick_top`], for the look or the top
+    /// level that `whose` names.
+    fn pick_for(
+        &self,
+        whose: Whose<'_>,
+        family: &Family,
+        size: Option<&str>,
+    ) -> Result<Made, String> {
         let text = self.document.text();
         let changes = &self.document.content().active;
         let mut conf: Vec<ConfEdit> = Vec::new();
         let mut said: Vec<String> = Vec::new();
-        if crate::look::look(text, look).is_none() {
-            return Err(crate::look::words::no_such_look(look));
-        }
-        let base = self.document.content().base.text.as_deref();
-        let target = match crate::look::copy_for(text, base, look)? {
-            Some((copy, edits)) => {
-                conf.extend(edits);
-                said.push(words::built_in_copied(look, &copy));
-                copy
+        // the look the change goes into, `None` for the top level
+        let target: Option<String> = match whose {
+            Whose::Look(look) => {
+                if crate::look::look(text, look).is_none() {
+                    return Err(crate::look::words::no_such_look(look));
+                }
+                let base = self.document.content().base.text.as_deref();
+                match crate::look::copy_for(text, base, look)? {
+                    Some((copy, edits)) => {
+                        conf.extend(edits);
+                        said.push(words::built_in_copied(look, &copy));
+                        Some(copy)
+                    }
+                    None => Some(look.to_owned()),
+                }
             }
-            None => look.to_owned(),
+            Whose::Top => None,
         };
         let picked = self.pick_files(family);
         let states: Vec<(PathBuf, State)> = picked
@@ -225,37 +317,55 @@ impl Picker<'_> {
         if !activate.is_empty() {
             edits.push(Edit::Picked(activate.clone()));
         }
-        conf.push(ConfEdit::LookKey {
-            name: target.clone(),
-            key: vtium_settings::keys::FONT_NAME.name,
-            value: Some(set_name.clone()),
-        });
-        if let Some(size) = size {
-            conf.push(ConfEdit::LookKey {
-                name: target.clone(),
-                key: vtium_settings::keys::FONT_SIZE.name,
-                value: Some(size.to_owned()),
+        let keys = std::iter::once((vtium_settings::keys::FONT_NAME.name, set_name.clone()))
+            .chain(size.map(|s| (vtium_settings::keys::FONT_SIZE.name, s.to_owned())));
+        for (key, value) in keys {
+            conf.push(match &target {
+                Some(look) => ConfEdit::LookKey {
+                    name: look.clone(),
+                    key,
+                    value: Some(value),
+                },
+                None => ConfEdit::Top {
+                    key,
+                    value: Some(value),
+                },
             });
         }
         edits.push(Edit::Conf(conf));
-        if target == look {
-            edits.extend(self.old_font_leaves(look, &set_name, &draws, &activate));
+        // a copy of a built-in look draws no old font of its own
+        if target.as_deref()
+            == match whose {
+                Whose::Look(look) => Some(look),
+                Whose::Top => None,
+            }
+        {
+            edits.extend(self.old_font_leaves(whose, &set_name, &draws, &activate));
         }
-        let size = size
-            .map(str::to_owned)
-            .or_else(|| crate::look::look(text, look).and_then(|l| l.size));
-        said.insert(0, words::look_uses(&target, &family.name, size.as_deref()));
-        Ok(Made {
-            change: crate::document::Change::new(
-                words::font_of_look(&target, &family.name),
-                Edit::All(edits),
+        let (said_first, change_name) = match &target {
+            Some(look) => {
+                let size = size
+                    .map(str::to_owned)
+                    .or_else(|| crate::look::look(text, look).and_then(|l| l.size));
+                (
+                    words::look_uses(look, &family.name, size.as_deref()),
+                    words::font_of_look(look, &family.name),
+                )
+            }
+            None => (
+                words::looks_use(&family.name, size),
+                words::font_of_looks(&family.name),
             ),
+        };
+        said.insert(0, said_first);
+        Ok(Made {
+            change: crate::document::Change::new(change_name, Edit::All(edits)),
             said: said.join(" "),
         })
     }
 
-    /// The edits that take the old font of the look `look` out of the
-    /// draft, once the look draws the font set `new` from the files
+    /// The edits that take the old font of the look `look`, or of the top
+    /// level, out of the draft, once it draws the font set `new` from the files
     /// `draws`, which `activate` activates: each activation that a pick
     /// made in this draft ([`crate::document::Content::picked`]) for a file
     /// of the old font set, which no other user of a font set of the
@@ -268,14 +378,30 @@ impl Picker<'_> {
     /// holds, stay.
     fn old_font_leaves(
         &self,
-        look: &str,
+        whose: Whose<'_>,
         new: &str,
         draws: &[PathBuf],
         activate: &[PathBuf],
     ) -> Vec<Edit> {
         let text = self.document.text();
-        let Some(old) = crate::look::look(text, look).and_then(|l| l.font_set) else {
+        let font_name = vtium_settings::keys::FONT_NAME.name;
+        let old = match whose {
+            Whose::Look(look) => crate::look::look(text, look).and_then(|l| l.font_set),
+            Whose::Top => vtium_settings::setting(text, font_name),
+        };
+        let Some(old) = old else {
             return Vec::new();
+        };
+        // whether a user of a font draws it through this font-name: the
+        // look itself, or for the top level, the top level and each look
+        // that names no font of its own
+        let through = |user: &crate::fontuse::User| match (whose, user.look.as_deref()) {
+            (Whose::Look(look), Some(l)) => l == look,
+            (Whose::Look(_), None) => false,
+            (Whose::Top, None) => true,
+            (Whose::Top, Some(l)) => {
+                crate::look::look(text, l).is_some_and(|l| l.font_set.is_none())
+            }
         };
         if old == new {
             return Vec::new();
@@ -286,10 +412,8 @@ impl Picker<'_> {
         let mut out: Vec<Edit> = Vec::new();
         for font in &used.fonts {
             let users = &font.users;
-            let only_this = !users.is_empty()
-                && users
-                    .iter()
-                    .all(|u| u.look.as_deref() == Some(look) && u.font_set == old);
+            let only_this =
+                !users.is_empty() && users.iter().all(|u| through(u) && u.font_set == old);
             let Some(path) = font.copy.as_ref().or(font.path.as_ref()) else {
                 continue;
             };
@@ -317,11 +441,14 @@ impl Picker<'_> {
         }
         let sets = &self.document.content().font_sets;
         let (top, looks) = Sets::new(self.document, self.frits).named_by(&old);
+        let only_here = match whose {
+            Whose::Look(look) => !top && looks.iter().all(|l| l == look),
+            Whose::Top => top && looks.is_empty(),
+        };
         if let Some(old_text) = sets.kept.get(&old)
             && !self.document.installed().frits.contains_key(&old)
             && set::made_by_pick(&old, old_text)
-            && !top
-            && looks.iter().all(|l| l == look)
+            && only_here
         {
             out.push(Edit::FontSet {
                 frit: old,

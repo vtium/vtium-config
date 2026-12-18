@@ -206,6 +206,17 @@ impl Test {
 
     /// Runs `f` with a picker over `document` on this machine.
     fn with<R>(&self, document: &Document, f: impl FnOnce(&Picker<'_>) -> R) -> R {
+        self.with_names(document, &|_| Vec::new(), f)
+    }
+
+    /// [`Test::with`], where each file's name table holds the families
+    /// `names` gives for its path.
+    fn with_names<R>(
+        &self,
+        document: &Document,
+        names: &dyn Fn(&Path) -> Vec<String>,
+        f: impl FnOnce(&Picker<'_>) -> R,
+    ) -> R {
         let judge = |_: &Path| Ok(());
         let layers = self.root.join("frits/layers");
         let machine = Machine {
@@ -216,7 +227,7 @@ impl Test {
             judge: &judge,
             copy: &|_| None,
         };
-        let files = fontpick::names::named_files(&self.fonts, &|_| Vec::new());
+        let files = fontpick::names::named_files(&self.fonts, names);
         let picker = Picker {
             document,
             frits: None,
@@ -642,4 +653,112 @@ fn a_pick_s_install_stays_while_another_look_draws_the_font() {
         "{edits:?}"
     );
     assert_eq!(after(&shared, &made).content().active.installs().count(), 1);
+}
+
+/// The document of [`Test::document`] with its text changed: `from` in
+/// place of `to`.
+fn retexted(document: &Document, from: &str, to: &str) -> Document {
+    let mut content = document.content().clone();
+    assert!(content.text.contains(from), "{}", content.text);
+    content.text = content.text.replace(from, to);
+    Document::new(document.name(), content, document.installed().clone())
+}
+
+// A pick for the top level of vtium.conf sets its own font-name and size,
+// which every look that names no font of its own draws; and the old font
+// that the top level and those looks drew leaves with its activation and
+// the set a pick made for it.
+#[test]
+fn a_pick_for_the_top_level_gives_vtium_conf_the_font() {
+    let t = Test::new("top");
+    let document = retexted(
+        &t.document(false),
+        "font-name = vtium-builtin\n[look My-Look]\nfont-name = old-set\n",
+        "font-name = old-set\n[look My-Look]\n",
+    );
+    let made = t.with(&document, |p| {
+        p.pick_top(&family(p, "Cascadia Code NF"), Some("14"))
+            .unwrap_or_else(|e| panic!("{e}"))
+    });
+    assert_eq!(
+        made.said,
+        fontpick::words::looks_use("Cascadia Code NF", Some("14"))
+    );
+    let edits = edits(&made);
+    assert_eq!(active(edits, None), [t.path("fonts/Old.ttf")]);
+    let after = after(&document, &made);
+    let text = after.text();
+    assert!(
+        text.starts_with("version = 1\nfont-name = cascadia-code-nf\n"),
+        "{text}"
+    );
+    assert_eq!(
+        vtium_settings::setting(text, "font-size").as_deref(),
+        Some("14"),
+        "{text}"
+    );
+    let my_look = vtium_config_core::look::look(text, "My-Look");
+    assert_eq!(my_look.and_then(|l| l.font_set), None, "{text}");
+    assert!(!after.content().font_sets.kept.contains_key("old-set"));
+}
+
+// A font-name names a font only where it names no font set: a reserved
+// name, a set the draft keeps and a kbd console font each name a set, and
+// a font's name names the font, whose pick a value written by hand gets.
+#[test]
+fn a_font_name_names_a_font_only_where_it_names_no_font_set() {
+    let t = Test::new("named");
+    put(&t.path("kbd/consolefonts/ter-v16n.psf"), "a console font\n");
+    let document = retexted(
+        &t.document(false),
+        "[look My-Look]\nfont-name = old-set\n",
+        "[look My-Look]\nfont-name = Cascadia Code NF\n",
+    );
+    t.with(&document, |p| {
+        for set in ["vtium-builtin", "old-set", "ter-v16n"] {
+            assert_eq!(p.named(set), None, "{set}");
+        }
+        assert!(matches!(
+            p.named("Cascadia Code NF"),
+            Some(Resolved::One(f)) if f.name == "Cascadia Code NF"
+        ));
+        assert_eq!(
+            p.unpicked(),
+            [(Some("My-Look".to_owned()), "Cascadia Code NF".to_owned())]
+        );
+        let made = p
+            .pick_named(Some("My-Look"), "Cascadia Code NF")
+            .unwrap_or_else(|| panic!("no pick"))
+            .unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(
+            made.said,
+            fontpick::words::look_uses("My-Look", "Cascadia Code NF", None)
+        );
+        assert_eq!(p.pick_named(None, "No Such Font"), None);
+    });
+}
+
+// A name that more than one installed font carries gets no pick, and the
+// refusal names each of them.
+#[test]
+fn a_font_name_that_more_than_one_font_carries_gets_no_pick() {
+    let t = Test::new("several");
+    let document = t.document(false);
+    let twin = |path: &Path| {
+        let name = path.file_name().and_then(|n| n.to_str());
+        if matches!(name, Some("Plain.ttf" | "Old.ttf")) {
+            vec!["Twin".to_owned()]
+        } else {
+            Vec::new()
+        }
+    };
+    let refused = t.with_names(&document, &twin, |p| p.pick_named(None, "twin"));
+    let Some(Err(why)) = refused else {
+        panic!("{refused:?}");
+    };
+    assert!(
+        why.starts_with("More than one installed font is named twin: "),
+        "{why}"
+    );
+    assert!(why.contains("Plain") && why.contains("Old"), "{why}");
 }
