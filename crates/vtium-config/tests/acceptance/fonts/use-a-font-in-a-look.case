@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I use a font I find on the Fonts tab?
-intro The Fonts tab opens on the fonts that can draw text, one line for each family, with its state in one word. Enter on a family opens the font's card: a sample, the family's styles, its state in one sentence, and the looks that use it.
+intro Open a group on the Fonts tab to see each family and its state. Press Enter on a family to see a sample, the styles, and the looks that use it.
 intro [u] Use in a look gives the font to a look, the console's look unless you pick another. vtium-config uses a font set that holds the font, or makes one, and activates the font's files, as one change that is not saved.
 see fonts/activate-a-font-file-and-install-it
 see looks/switch-the-console-to-a-font-from-the-command-line
@@ -29,8 +29,8 @@ frit wide
 
 When
 1. Go to the Fonts tab.
-2. Highlight wide.
-3. Press Enter.
+2. Choose All families.
+3. Choose wide.
 Then
 at the font's card
 check screen shows "System font. Use in a look activates it."

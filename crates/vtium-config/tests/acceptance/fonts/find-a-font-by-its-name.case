@@ -22,10 +22,10 @@ frit mono
 
 When
 1. Go to the Fonts tab.
-note The filter line counts the fonts once, in words: each font is one family, and "active" counts those the open configuration can use. The facts beside the filter line count nothing again.
+note The first line counts each family once, even if it belongs to several groups. The active count tells you how many families the configuration can use.
 Then
 at the Fonts tab
-check screen shows "3 fonts · 1 active"
+check screen shows "3 families · 1 active"
 check screen lacks "found"
 check screen lacks "font helper"
 

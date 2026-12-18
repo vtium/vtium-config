@@ -463,7 +463,7 @@ fn the_search_opens_on_the_item_the_tab_highlights() {
     let mut failures = Vec::new();
     for machine in sim::Machine::BOTH {
         for keys in [
-            &["Alt-N", "Down", "Down"][..],
+            &["Alt-N", "Down", "Down", "Right", "Down"][..],
             &["Alt-E", "Down", "Down"][..],
             &["Alt-L", "Down", "Down"][..],
             &["Alt-S", "Enter", "Down", "Down"][..],
@@ -494,7 +494,7 @@ fn hidden_fonts_only_offer_show() {
     let mut sim = Sim::reach(
         (Term::Vtium, sim::Machine::Map, 100, 30),
         &[
-            "Alt-N", "Down", "Down", "Down", "Enter", "u", "Enter", "Esc",
+            "Alt-N", "Down", "Down", "Right", "Down", "Down", "Enter", "u", "Enter", "Esc",
         ],
     );
     let press = |sim: &mut Sim, keys: &[&str]| {
@@ -559,7 +559,10 @@ fn hidden_fonts_only_offer_show() {
         "{rows}"
     );
     let rows = press(&mut sim, &["Enter"]);
-    assert!(!rows.contains("Hidden fonts"), "{rows}");
+    assert!(
+        !rows.contains(vtium_config_tab_fonts::words::HIDDEN),
+        "{rows}"
+    );
     assert!(
         rows.contains("   DejaVu Sans Mono") && rows.contains("[Space] Deactivate"),
         "{rows}"

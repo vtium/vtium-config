@@ -730,14 +730,28 @@ pub fn group(buf: &Buffer) -> String {
     let indent = |text: &str| text.chars().take_while(|c| *c == ' ').count();
     let selected = span(buf, y, left, to);
     let own = indent(&selected);
-    // The text families sit under the filter, which is not a tree node.
-    // Explore each family separately, even with an activation notice above it.
-    if own == 3
-        && span(buf, buf.area.y.saturating_add(2), left, to).starts_with(
-            &vtium_config_tab_fonts::words::show(vtium_config_core::found::fonts::Filter::Text),
-        )
-    {
-        return format!("={}", first_word(&selected));
+    // The two headers otherwise share a first word. Explore each family
+    // in either organization, including hidden families. Search places
+    // matches one level higher than the families under a group.
+    if matches!(own, 1 | 3 | 5) {
+        use vtium_config_core::found::fonts::Filter;
+        use vtium_config_tab_fonts::words;
+        let top = buf.area.y.saturating_add(2);
+        let header = span(buf, top, left, to);
+        let scripts =
+            header.starts_with(words::BY_SCRIPT) || header.starts_with(words::SHORT_SCRIPT);
+        if scripts && y == top {
+            return "=Writing".to_owned();
+        }
+        if scripts || header.starts_with(words::show(Filter::Text)) {
+            if own > 1 {
+                return format!("={}", first_word(&selected));
+            }
+            // Right reaches a child only after the group opens.
+            if selected.starts_with(" ▾") {
+                return format!("=▾{}", first_word(&selected));
+            }
+        }
     }
     // the nearest row in `rows` that starts further left, until a rule or
     // a box's edge; a list box's edge starts at the column of its rule,

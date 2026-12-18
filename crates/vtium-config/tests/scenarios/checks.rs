@@ -340,9 +340,10 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   such a font.
 /// - ADR-1205 D2: Space acts on a family or a single style, and the
 ///   action bar does not offer it on bitmap, outline or a class.
-/// - ADR-1403's key table, `h.view.fonts`: Hide and Show act on a family
-///   in Fonts for text. Hidden families offer only Show, so the bar
-///   leaves out Preview (`p.view.fonts`) there.
+/// - ADR-1403's key table, `h.view.fonts`: Hide acts on an unreserved
+///   family. Hidden families offer only Show.
+/// - ADR-1403's key table, `u.layer.font-card`: Use in a look appears
+///   only on families that the look picker can use.
 /// - ADR-1403's key table, `a.view.fonts`: `a` adds an active family or
 ///   style to a font set, and shows on the bar only where it does.
 /// - ADR-1403's interface tree, `fonts.font`: Enter on a font from your own
@@ -354,7 +355,8 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   Rename act on a font set, so the bar leaves them out on a look.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-const CONDITIONAL: [&str; 21] = [
+const CONDITIONAL: [&str; 22] = [
+    "u.layer.font-card",
     "shift-a.view.fonts",
     "space.view.fonts",
     "a.view.fonts",
