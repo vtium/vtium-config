@@ -2,7 +2,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                            DISPLAY GROUPS                                INPUTS
- vtium's built-in default: all displays and input devices go to the console.
+ All displays share one console. Change the font and size in [3] Looks.
  ┏━━━━━━━━━━━━━━━━━━━━━━━┓           ┌──────────────────────────────┐
  ┃ All displays          ┃━━━━━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄┄┄┄┄┄roaming inputs
  ┃ every display         ┃           │ default look · every VT      │
