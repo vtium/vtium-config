@@ -3,30 +3,30 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ default                                                         
    big             1 font missing │ Used by        panel                                            
-     11 pt JetBrains Mono         │ Font           cullet-mono, then terminus, built in             
-   default               built in │ Size           same as every look: 12 pt                        
-     12 pt cullet-mono, then ter… │ Color scheme   same as every look: legacy                       
-   vt-console            built in │ Effects        No filter                                        
-     12 pt terminus, built in     │                                                                 
+     11 pt JetBrains Mono         │ Font set       built in                                         
+   default               built in │ Text font      cullet-mono, then terminus, built in             
+     12 pt cullet-mono, then ter… │ Size           same as every look: 12 pt                        
+   vt-console            built in │ Color scheme   same as every look: legacy                       
+     12 pt terminus, built in     │ Effects        No filter                                        
    builtin               built in │                                                                 
      12 pt vtium-builtin, built … │                                                                 
- ▸ Font sets and pointer themes   │                                                                 
-                                  │ ┌ drawn in the console's current font ────────────────────────┐ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ │                                                             │ 
-                                  │ └─────────────────────────────────────────────────────────────┘ 
-                                  │ Save gives the consoles a new size at once.                     
+ ▾ Font sets and pointer themes   │                                                                 
+ Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐ 
+   broken                         │ │                                                             │ 
+   latin1                         │ │                                                             │ 
+   minspec-16                     │ │                                                             │ 
+   proof           1 font missing │ │                                                             │ 
+   tiny5                          │ │                                                             │ 
+ Color schemes                    │ │                                                             │ 
+   legacy                         │ │                                                             │ 
+   vga                            │ │                                                             │ 
+   nord                           │ │                                                             │ 
+   solarized                      │ │                                                             │ 
+   solarized-black                │ │                                                             │ 
+   solarized-white                │ │                                                             │ 
+   soft-black                     │ │                                                             │ 
+   base16-dark                    │ └─────────────────────────────────────────────────────────────┘ 
+   base16-light                   │ Save gives the consoles a new size at once.                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -42,13 +42,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 ....................................................................................................
 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................................
+.bbbbbbbbb..........................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
+.bbbbbbbbbbbbb......................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -65,25 +65,25 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
 ────────────────────────────────────────────────────────────────────────────────
  Looks                          │ default                                       
    big           1 font missing │ Used by        panel                          
-     11 pt JetBrains Mono       │ Font           cullet-mono, then terminus, b… 
-   default             built in │ Size           same as every look: 12 pt      
-     12 pt cullet-mono, then t… │ Color scheme   same as every look: legacy     
-   vt-console          built in │ Effects        No filter                      
-     12 pt terminus, built in   │                                               
+     11 pt JetBrains Mono       │ Font set       built in                       
+   default             built in │ Text font      cullet-mono, then terminus, b… 
+     12 pt cullet-mono, then t… │ Size           same as every look: 12 pt      
+   vt-console          built in │ Color scheme   same as every look: legacy     
+     12 pt terminus, built in   │ Effects        No filter                      
    builtin             built in │                                               
      12 pt vtium-builtin, buil… │                                               
- ▸ Font sets and pointer themes │                                               
-                                │ ┌ drawn in the console's current font ──────┐ 
-                                │ │                                           │ 
-                                │ │                                           │ 
-                                │ │                                           │ 
-                                │ │                                           │ 
-                                │ │                                           │ 
-                                │ │                                           │ 
-                                │ │                                           │ 
-                                │ │                                           │ 
-                                │ └───────────────────────────────────────────┘ 
-                                │ Save gives the consoles a new size at once.   
+ ▾ Font sets and pointer themes │                                               
+ Font sets                      │ ┌ drawn in the console's current font ──────┐ 
+   broken                       │ │                                           │ 
+   latin1                       │ │                                           │ 
+   minspec-16                   │ │                                           │ 
+   proof         1 font missing │ │                                           │ 
+   tiny5                        │ │                                           │ 
+ Color schemes                  │ │                                           │ 
+   legacy                       │ │                                           │ 
+   vga                          │ │                                           │ 
+   nord                         │ └───────────────────────────────────────────┘ 
+   solarized                    │ Save gives the consoles a new size at once.   
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -99,13 +99,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
+.bbbbbbbbb......................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
+.bbbbbbbbbbbbb..................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -117,11 +117,11 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ default                                                         
    card0           1 font missing │ Used by        no display group                                 
-     11 pt proof                  │ Font           cullet-mono, then terminus, built in             
-   card1           1 font missing │ Size           same as every look: 12 pt                        
-     11 pt proof                  │ Color scheme   same as every look: legacy                       
-   card2           1 font missing │ Effects        No filter                                        
-     12 pt proof                  │                                                                 
+     11 pt proof                  │ Font set       built in                                         
+   card1           1 font missing │ Text font      cullet-mono, then terminus, built in             
+     11 pt proof                  │ Size           same as every look: 12 pt                        
+   card2           1 font missing │ Color scheme   same as every look: legacy                       
+     12 pt proof                  │ Effects        No filter                                        
    card3           1 font missing │                                                                 
      13 pt proof                  │                                                                 
    card4           1 font missing │                                                                 
@@ -179,11 +179,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ────────────────────────────────────────────────────────────────────────────────
      11 pt proof                │ default                                       
    card1         1 font missing │ Used by        no display group               
-     11 pt proof                │ Font           cullet-mono, then terminus, b… 
-   card2         1 font missing │ Size           same as every look: 12 pt      
-     12 pt proof                │ Color scheme   same as every look: legacy     
-   card3         1 font missing │ Effects        No filter                      
-     13 pt proof                │                                               
+     11 pt proof                │ Font set       built in                       
+   card2         1 font missing │ Text font      cullet-mono, then terminus, b… 
+     12 pt proof                │ Size           same as every look: 12 pt      
+   card3         1 font missing │ Color scheme   same as every look: legacy     
+     13 pt proof                │ Effects        No filter                      
    card4         1 font missing │                                               
      14 pt proof                │                                               
    card5         1 font missing │                                               

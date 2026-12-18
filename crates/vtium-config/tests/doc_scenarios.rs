@@ -243,7 +243,11 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Before::Nothing,
         &[
             after(13, "Enter", Then::Shows("jetbrains-mono")),
-            after(13, "Enter", Then::Shows("Font set")),
+            after(
+                13,
+                "Enter",
+                Then::Shows(vtium_config_tab_looks::words::LINE_FONT_SET),
+            ),
             after(
                 14,
                 "f",

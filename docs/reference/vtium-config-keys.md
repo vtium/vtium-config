@@ -1131,7 +1131,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 
 **Open it:** N among the font sets or e on the set or its look.
 
-**Leave it:** Esc to looks, or, once the form holds a change, to any.question.confirm, which asks whether to throw the change away, and its y goes to looks; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row adds the font set and goes to looks.
+**Leave it:** Esc to looks or looks.look or looks.font-set, whichever opened the form. With changes, any.question.confirm asks whether to throw them away before going back; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row keeps the set and returns to the screen that opened the form.
 
 | Key | Shown as | What it does |
 |---|---|---|

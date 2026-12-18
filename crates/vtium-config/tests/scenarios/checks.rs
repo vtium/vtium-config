@@ -351,12 +351,13 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   Rename act on a font set, so the bar leaves them out on a look.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-const CONDITIONAL: [&str; 18] = [
+const CONDITIONAL: [&str; 19] = [
     "shift-a.view.fonts",
     "space.view.fonts",
     "a.view.fonts",
     "space.view.resources",
     "shift-a.layer.look",
+    "e.layer.look",
     // a look's card offers Use only where vtium can draw the trial
     "u.layer.look",
     "enter.layer.font",

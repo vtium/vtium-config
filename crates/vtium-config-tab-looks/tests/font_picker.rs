@@ -1,6 +1,6 @@
 //! The Looks tab of the fonts and looks page: the font sets wait in a
 //! closed section at the end of the list, which the highlight opens; a
-//! look's card shows the font set behind More details; and the card's
+//! look's card shows its font set when it opens; and the card's
 //! Font line opens the font picker, whose Enter gives the look the font
 //! as one change.
 //!

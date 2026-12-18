@@ -199,14 +199,14 @@ fn a_pointer_theme_s_facts_sit_beside_the_list() {
 }
 
 #[test]
-fn a_look_s_card_shows_its_lines_and_its_fonts_by_role() {
+fn a_look_s_card_shows_the_set_and_its_text_font() {
     check_screen(
         "looks-card",
         &[
             "Name",
             words::LINE_FONT_SET,
-            words::LINE_POINTER,
-            words::FONTS_BY_ROLE,
+            words::LINE_FONT,
+            words::MORE_DETAILS,
         ],
         true,
         |tab, shared, _, _| {
