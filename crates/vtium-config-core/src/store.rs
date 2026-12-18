@@ -9,7 +9,7 @@
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.palettes/` | each draft's color scheme changes, when it has any ([`crate::schemes::store`]) |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.undo` | each draft's undo steps, when it keeps any ([`crate::document::steps`]) |
 //! | `$XDG_CONFIG_HOME/vtium/library.conf` | the library, in vtium.conf's section syntax |
-//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, `history = N` and one `hidden-font = FAMILY` per hidden font |
+//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, `history = N`, `hidden-font`, and `always-show-font` for font visibility |
 //! | `$XDG_CONFIG_HOME/vtium/installed/DRAFT-N.conf` | each installed file an install replaced |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.base` | each draft's base: the SHA-256 of the installed file it was made from or installed as, or `none` |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.conf` | the base's text beside its hash, which Update merges from; absent when no file was installed |

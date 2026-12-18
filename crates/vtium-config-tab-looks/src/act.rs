@@ -621,11 +621,15 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
+    let picker = tab.picker.get_mut();
+    picker.refresh(shared, rows);
+    if action.is(crate::picker::VISIBILITY) {
+        picker.toggle_visibility();
+        return Vec::new();
+    }
     let Some(key) = pressed(action) else {
         return Vec::new();
     };
-    let picker = tab.picker.get_mut();
-    picker.refresh(shared, rows);
     match picker.key(&key, rows) {
         crate::picker::Outcome::Moved => Vec::new(),
         crate::picker::Outcome::Closed => {

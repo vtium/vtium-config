@@ -110,6 +110,14 @@ impl Search {
         Search::over(Prompt::Search, list.haystack(), list.help(), highlighted)
     }
 
+    /// Keep the query when the list offers a different set of choices.
+    /// Indexes and matches in the old list no longer identify the same rows.
+    pub(crate) fn replace_list(&mut self, list: &dyn Searchable) {
+        self.haystack = Rc::new(list.haystack());
+        self.matches = self.pattern.filter(&self.haystack);
+        self.at = (!self.matches.is_empty()).then_some(0);
+    }
+
     /// Opens Find over `items`, the items every tab answers for, matched
     /// on each one's name and description.
     pub fn find(items: &[FindItem]) -> Search {

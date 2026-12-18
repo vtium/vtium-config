@@ -46,7 +46,7 @@ The card for this task rewrites `fonts/use-a-font-file-that-is-not-active.case`,
 
 In Fonts for text, the person presses h on a family. The family moves to Hidden fonts, a closed group below the list. End reaches the group. Enter opens it. On a family in the group, h or Enter shows the family in its usual place again. Show is the only action on a hidden family.
 
-Each hidden family has a `hidden-font = FAMILY` line in the person's `vtium-config.conf`. The choice applies at once across drafts. The font's activation, the font sets and the file tree stay as they were.
+Each hidden family has a `hidden-font = FAMILY` line in the person's `vtium-config.conf`. The choice applies at once across drafts. A reserved family stays visible and its facts explain where to edit the reservation. By default, `always-show-font = @shipped` reserves the families of the files that a fresh installation activates. Each additional line names one family. An empty value on its own reserves none. Without the key, the shipped families stay visible. The font's activation, the font sets and the file tree stay as they were.
 
 ## How do I turn a font off?
 

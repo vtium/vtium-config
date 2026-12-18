@@ -115,10 +115,7 @@ pub fn named_files(fonts: &Fonts, more: &dyn Fn(&Path) -> Vec<String>) -> Vec<Na
                 path: f.path().to_path_buf(),
                 families,
                 style: face.map(|f| f.style.clone()).unwrap_or_default(),
-                nerd: f
-                    .faces()
-                    .iter()
-                    .any(|f| f.groups.contains(&crate::describe::Group::NerdFonts)),
+                nerd: nerd_faces(f.faces()),
             }
         })
         .collect()
@@ -187,6 +184,24 @@ fn variant_rank(family: &str) -> u8 {
     }
 }
 
+fn nerd_faces(faces: &[Face]) -> bool {
+    faces
+        .iter()
+        .any(|face| face.groups.contains(&crate::describe::Group::NerdFonts))
+}
+
+/// The family under which Fonts lists the file, including its Nerd Font variants.
+pub fn listed_family(faces: &[Face]) -> Option<String> {
+    Some(group_name(&faces.first()?.family, nerd_faces(faces)))
+}
+
+fn group_name(first: &str, nerd: bool) -> String {
+    match nerd_base(first) {
+        Some(base) if nerd || first.contains(NERD_FONT) => base,
+        _ => first.to_owned(),
+    }
+}
+
 /// The installed families of `files`, by name: each family once, a Nerd
 /// Fonts family once with the files of the variant a pick takes, and its
 /// other variants under it. A file's first family places it.
@@ -198,10 +213,7 @@ pub fn families(files: &[NamedFile]) -> Vec<Family> {
         let Some(first) = file.families.first() else {
             continue;
         };
-        let group = match nerd_base(first) {
-            Some(base) if file.nerd || first.contains(NERD_FONT) => base,
-            _ => first.clone(),
-        };
+        let group = group_name(first, file.nerd);
         let (_, members) = groups
             .entry(family_key(&group))
             .or_insert_with(|| (group, Vec::new()));

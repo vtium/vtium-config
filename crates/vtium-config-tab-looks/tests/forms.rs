@@ -401,6 +401,27 @@ fn adding_a_script_keeps_the_other_scripts_in_place_with_their_comments() {
 }
 
 #[test]
+fn a_role_search_can_include_a_hidden_family_without_unhiding_it() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let family = "DejaVu Sans Mono";
+    shared.documents.set_font_hidden(family, true).unwrap();
+    let mut tab = form_open(&shared);
+    act(&mut tab, &shared, "list.system-fonts");
+    let rows = common::rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
+    assert!(
+        !rows.contains(family) && rows.contains("[Ctrl+A]"),
+        "{rows}"
+    );
+    act(&mut tab, &shared, "ctrl-f.layer.list");
+    type_in(&mut tab, &shared, "char.typing", "DejaVu");
+    act(&mut tab, &shared, "ctrl-a.layer.list");
+    assert_eq!(tab.search().map(|s| s.entry()), Some("DejaVu"));
+    act(&mut tab, &shared, "enter.typing.search.list");
+    assert_eq!(tab.form().unwrap().frit.shown(Field::Text), family);
+    assert!(shared.documents.hidden_fonts().contains(family));
+}
+
+#[test]
 fn a_role_s_long_list_offers_the_search_and_enter_picks_a_match() {
     let shared = vtium_config_core::fixture::large::shared();
     let mut tab = form_open(&shared);

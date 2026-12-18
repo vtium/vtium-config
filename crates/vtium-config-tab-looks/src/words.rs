@@ -110,6 +110,18 @@ pub const READING_FONTS: &str = "Reading fonts…";
 /// Where to find fonts the look cannot use yet.
 pub const NO_READY_FONT: &str = "No match. Activate a font in Fonts.";
 
+/// The visibility switch in the font picker and the role lists.
+pub fn visibility(show_all: bool) -> &'static str {
+    if show_all {
+        "[Ctrl+A] Exclude hidden"
+    } else {
+        "[Ctrl+A] Show all"
+    }
+}
+
+/// No visible family matches while some active fonts are hidden.
+pub const NO_VISIBLE_FONT: &str = "No visible match.";
+
 /// The keys of the font picker, beside its list.
 pub const PICKER_KEYS: &str = "Type a name to search. [Enter] selects a matching set. To change one role, press [Esc] then [e].";
 

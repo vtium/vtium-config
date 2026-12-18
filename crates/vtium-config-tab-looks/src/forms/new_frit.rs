@@ -487,6 +487,8 @@ pub struct RoleChoices {
     pub field: Field,
     pub choices: Vec<Choice>,
     pub current: Option<usize>,
+    /// Whether this role has any eligible files from hidden families.
+    has_hidden: bool,
     /// Each choice's text, its name padded to the widest name, then its
     /// note.
     texts: Vec<String>,
@@ -516,6 +518,7 @@ impl RoleChoices {
             field,
             choices,
             current,
+            has_hidden: false,
             texts,
         }
     }
@@ -604,6 +607,10 @@ fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
 /// References:
 /// - ADR-1403 D11, its note of 2026-12-03: Other… comes first in each role's list.
 pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
+    role_choices(shared, field, frit, false)
+}
+
+fn role_choices(shared: &Shared, field: Field, frit: &NewFrit, show_all: bool) -> RoleChoices {
     let choice = |name: String, note: String, value| Choice { name, note, value };
     if field == Field::Name {
         return RoleChoices::new(field, Vec::new(), frit);
@@ -635,10 +642,20 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
     if field != Field::Text {
         fonts.sort_by_key(|(_, faces, _)| !faces.first().is_some_and(|f| preferred(f, field)));
     }
+    let mut has_hidden = false;
     for (path, faces, spelling) in &fonts {
         let Some(pick) = file_pick(field, faces, spelling) else {
             continue;
         };
+        if !shared.documents.hidden_fonts().is_empty()
+            && let Some(name) = vtium_config_core::fontpick::names::listed_family(faces)
+            && shared.font_hidden(&name)
+        {
+            has_hidden = true;
+            if !show_all {
+                continue;
+            }
+        }
         let note = canvas::printable(&path.display().to_string());
         let note = if field == Field::Text && pick.proportional {
             words::proportional_note(&note)
@@ -668,7 +685,9 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
             )
         }));
     }
-    RoleChoices::new(field, out, frit)
+    let mut result = RoleChoices::new(field, out, frit);
+    result.has_hidden = has_hidden;
+    result
 }
 
 /// What is open over the form's rows.
@@ -677,7 +696,11 @@ pub enum FormOpen {
     /// Nothing: Up and Down move between the rows.
     Nothing,
     /// The highlighted role's choices, in the list box under its line.
-    List { list: Box<ListBox>, field: Field },
+    List {
+        list: Box<ListBox>,
+        field: Field,
+        show_all: bool,
+    },
     /// The name, or a font typed after Other… for a role.
     Typing { field: Field, text: Typed },
 }
@@ -870,6 +893,7 @@ fn enter(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
             form.open = FormOpen::List {
                 list: Box::new(ListBox::open(NODE_LIST, &c)),
                 field,
+                show_all: false,
             };
             Vec::new()
         }
@@ -881,11 +905,21 @@ fn enter(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
 /// or lets the person type a font after Other…; Esc closes the box and
 /// changes nothing.
 fn list_keys(form: &mut Form, shared: &Shared, action: &Action, area: Rect) -> Vec<Command> {
-    let FormOpen::List { list, field } = &mut form.open else {
+    let FormOpen::List {
+        list,
+        field,
+        show_all,
+    } = &mut form.open
+    else {
         return Vec::new();
     };
     let field = *field;
-    let c = choices(shared, field, &form.frit);
+    let c = role_choices(shared, field, &form.frit, *show_all);
+    if action.is(crate::picker::VISIBILITY) && c.has_hidden {
+        *show_all = !*show_all;
+        list.replace_choices(&role_choices(shared, field, &form.frit, *show_all));
+        return Vec::new();
+    }
     let rect = list_rect(list, &c, form.row, area);
     let outcome = match (click(action), pressed(action)) {
         (Some(at), _) => list.click(at, &c, rect),
@@ -1162,9 +1196,9 @@ pub fn draw(form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
         };
         put(buf, x, y, &context, dim, r);
     }
-    let rows = rows(area);
+    let fields = rows(area);
     for (field, label) in SECTIONS {
-        let Some((rect, _)) = rows.get(field.row()) else {
+        let Some((rect, _)) = fields.get(field.row()) else {
             continue;
         };
         let y = rect.y.saturating_sub(1);
@@ -1182,14 +1216,36 @@ pub fn draw(form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
             );
         }
     }
+    let open = match &form.open {
+        FormOpen::List {
+            list,
+            field,
+            show_all,
+        } => Some((
+            list,
+            role_choices(shared, *field, &form.frit, *show_all),
+            *show_all,
+        )),
+        _ => None,
+    };
     let mut cursor = None;
-    for (rect, i) in rows {
-        let lit = i == form.row && !matches!(form.open, FormOpen::List { .. });
+    for (mut rect, i) in fields {
+        let lit = i == form.row && open.is_none();
+        if i == form.row
+            && let Some((_, c, all)) = &open
+            && c.has_hidden
+        {
+            let hint = crate::words::visibility(*all);
+            let x = rect
+                .right()
+                .saturating_sub(u16::try_from(hint.len()).unwrap_or_default());
+            put(buf, x, rect.y, hint, heading, rect);
+            rect.width = x.saturating_sub(rect.x).saturating_sub(1);
+        }
         let cursor_here = draw_row(form, buf, rect, i, lit, color);
         cursor = cursor.or(cursor_here);
     }
-    if let FormOpen::List { list, field } = &form.open {
-        let c = choices(shared, *field, &form.frit);
+    if let Some((list, c, _)) = open {
         list.draw(&c, buf, list_rect(list, &c, form.row, area), color);
     }
     if let Some(at) = cursor {
@@ -1262,8 +1318,12 @@ pub fn places(
     area: Rect,
 ) -> (Vec<(Rect, usize)>, Option<list_box::Places>) {
     let list = match &form.open {
-        FormOpen::List { list, field } => {
-            let c = choices(shared, *field, &form.frit);
+        FormOpen::List {
+            list,
+            field,
+            show_all,
+        } => {
+            let c = role_choices(shared, *field, &form.frit, *show_all);
             Some(list.places(&c, list_rect(list, &c, form.row, area)))
         }
         _ => None,
@@ -1278,8 +1338,12 @@ pub fn full_text(form: &Form, shared: &Shared) -> Option<String> {
     let mut out = words::ABOUT_FONT_SETS.join("\n");
     match &form.open {
         FormOpen::Typing { .. } => return None,
-        FormOpen::List { list, field } => {
-            let c = choices(shared, *field, &form.frit);
+        FormOpen::List {
+            list,
+            field,
+            show_all,
+        } => {
+            let c = role_choices(shared, *field, &form.frit, *show_all);
             if let Some(choice) = c.choices.get(list.highlight()) {
                 out.push_str("\n\n");
                 out.push_str(words::THIS_CHOICE);
