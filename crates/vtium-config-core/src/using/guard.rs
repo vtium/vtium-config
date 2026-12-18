@@ -147,6 +147,11 @@ fn refused(
     // once where it is on the system and root has not turned it off, and
     // the look draws it through a font set: a look that names a font file
     // by its path draws only a file the installed batch lists.
+    let held = |path: &Path| {
+        shared
+            .fonts
+            .held_for_trial(path, &document.content().active)
+    };
     let view = shared.fonts.batch();
     let by_path = set.contains('/');
     let folders = vtium_folders(document.installed().text.as_deref());
@@ -157,7 +162,7 @@ fn refused(
         .iter()
         .filter(|f| f.state == State::Active)
         .filter_map(|f| Some((f.copy.as_deref().or(f.path.as_deref())?, f.named.as_str())))
-        .filter(|(path, named)| !shared.fonts.held(path) && !now(named, path))
+        .filter(|(path, named)| !held(path) && !now(named, path))
         .collect();
     // The trial draws just the text face of a picked family. A style
     // file such as Bold must never replace the sample's Regular file.
@@ -172,10 +177,10 @@ fn refused(
                 && f.copy.is_none()
         })
         && let Some(source) = crate::discover::source_of(path)
-        && (shared.fonts.held(path) || now(&source, path))
+        && (held(path) || now(&source, path))
     {
         drafted.retain(|(p, family)| *family != named || !now(&source, p));
-        if !shared.fonts.held(path) && !now(named, path) {
+        if !held(path) && !now(named, path) {
             *text = text.replacen(
                 &format!("\nsource={named}\n"),
                 &format!("\nsource={source}\n"),

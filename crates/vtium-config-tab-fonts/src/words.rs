@@ -828,13 +828,6 @@ pub fn add_not_active(name: &str) -> String {
     format!("A font set cannot use {name} until the font is active. Press [Space] first.")
 }
 
-/// What `[a]` says on a font of your own that the changes not saved
-/// install as a system font: a font set can use the system copy only once
-/// the save has made it.
-pub fn add_after_save(name: &str) -> String {
-    format!("{name} becomes a system font at the next save. After the save, [a] can add the font.")
-}
-
 /// What `[a]` says on a font built into vtium.
 pub const ADD_BUILT_IN: &str =
     "Every font set lists the fonts built into vtium as text fonts already.";

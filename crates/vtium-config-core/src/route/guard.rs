@@ -57,7 +57,7 @@ pub fn save_first(shared: &Shared) -> Option<Message> {
         .iter()
         .filter(|f| f.state == State::Active)
         .filter_map(|f| f.copy.as_deref().or(f.path.as_deref()))
-        .filter(|p| !shared.fonts.held(p))
+        .filter(|p| !shared.fonts.held_for_trial(p, &content.active))
         .collect();
     activated.sort();
     activated.dedup();

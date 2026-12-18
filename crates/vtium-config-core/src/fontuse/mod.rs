@@ -349,9 +349,10 @@ impl Walk<'_> {
                 .find(|l| l.name == name)
                 .map_or(SetRole::Fallback, |l| l.role.into())
         };
+        let changes = &self.document.content().active;
         let places = fontset::roles::places(
             &blocks,
-            |s| fontset::role_of(fontset::face_of(self.machine.fonts, s)),
+            |s| fontset::role_of(fontset::draft_face(self.machine.fonts, changes, s)),
             role_of,
         );
         let mut direct = blocks
