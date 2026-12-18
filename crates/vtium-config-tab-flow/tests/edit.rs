@@ -225,7 +225,16 @@ fn full_text_of(shared: &Shared, t: &FlowTab) -> String {
 #[test]
 fn a_display_group_can_set_replace_and_clear_its_dpi() {
     let mut shared = fixture::padnoir::shared();
-    shared.machine.dpi = 69;
+    for (connector, measured) in [("DP-8", 142), ("HDMI-A-2", 69)] {
+        shared
+            .machine
+            .densities
+            .push(vtium_config_core::preview::DisplayDpi {
+                connector: connector.into(),
+                card: Some("pci-0000:01:00.0".into()),
+                measured: Some(measured),
+            });
+    }
     let mut tab = on_card(&shared, 80, 25);
     let before = shared.document().text().to_owned();
     for _ in 0..7 {
@@ -233,6 +242,10 @@ fn a_display_group_can_set_replace_and_clear_its_dpi() {
     }
     let inherited = full_text_of(&shared, &tab);
     assert!(inherited.contains("69"), "{inherited}");
+    assert!(
+        inherited.contains("DP-8 142 DPI") && inherited.contains("HDMI-A-2 69 DPI"),
+        "{inherited}"
+    );
     press(&shared, &mut tab, "enter.layer.flow-card");
     type_text(&shared, &mut tab, "19");
     keys(&mut shared, &mut tab, &["enter.typing"]);

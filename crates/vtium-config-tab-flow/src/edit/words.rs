@@ -117,6 +117,21 @@ pub const INHERITED: &str = "Inherited";
 pub fn inherited_dpi(dpi: u32) -> String {
     format!("{dpi} (inherited)")
 }
+/// The displays that share this grid, with their reported densities.
+pub fn densities(displays: &[&vtium_config_core::preview::DisplayDpi]) -> String {
+    displays
+        .iter()
+        .map(|d| {
+            let port = &d.connector;
+            match d.measured {
+                Some(dpi) => format!("{port} {dpi} DPI"),
+                None => format!("{port} 96 DPI (assumed)"),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
 /// Under the density field while the person chooses a value.
 pub const DPI_ABOUT: &str =
     "Set 20 to 1000 DPI for this group. Clear the field to inherit the density.";

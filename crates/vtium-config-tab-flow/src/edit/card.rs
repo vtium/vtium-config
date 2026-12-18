@@ -374,14 +374,23 @@ fn shown(shared: &Shared, model: &Model, path: &Path, line: &Line) -> String {
 /// What the highlighted line means, in one or two rows under the card:
 /// the Login line's program, a look the draft does not hold, and Switch
 /// on Enter with why it has no effect now, as vtium decides.
-fn about(model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
+fn about(shared: &Shared, model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
     match line {
         Line::Look => missing_look(model, path)
             .map(words::missing_look_about)
             .into_iter()
             .collect(),
         Line::Setting("login") => vec![words::LOGIN_ABOUT.to_owned()],
-        Line::Setting("display-dpi") => vec![words::DPI_ABOUT.to_owned()],
+        Line::Setting("display-dpi") => {
+            let mut lines = vec![words::DPI_ABOUT.to_owned()];
+            if let Some(name) = &path.name {
+                let displays = vtium_config_core::preview::group_displays(shared, name);
+                if !displays.is_empty() {
+                    lines.push(words::densities(&displays));
+                }
+            }
+            lines
+        }
         Line::Setting("switch-on-enter") => {
             let vts = path.vts();
             let why = if model.flow.policy == "closed" {
@@ -877,7 +886,7 @@ pub fn draw(
     }
     let mut y = TOP.saturating_add(count).saturating_add(1);
     if let Some(line) = all.get(card.line) {
-        for a in about(model, &path, line, editor) {
+        for a in about(shared, model, &path, line, editor) {
             s.put(3, y, &fit(&a, width.saturating_sub(4)), Role::Dim);
             y = y.saturating_add(1);
         }
@@ -1020,7 +1029,7 @@ pub fn full_text(shared: &Shared, model: &Model, new: &Path, card: &Card) -> Opt
         label(model, &line),
         shown(shared, model, &path, &line)
     );
-    for a in about(model, &path, &line, card.editor()) {
+    for a in about(shared, model, &path, &line, card.editor()) {
         text.push(' ');
         text.push_str(&a);
     }
