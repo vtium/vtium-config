@@ -160,7 +160,10 @@ fn the_card_of_a_terminal_on_a_built_in_look_names_the_look_and_its_font() {
             text.contains("builtin \u{2192} builtin \u{2192} "),
             "{cols}×{rows}:\n{text}"
         );
-        assert!(!text.contains("same as every look"), "{cols}×{rows}:\n{text}");
+        assert!(
+            !text.contains("same as every look"),
+            "{cols}×{rows}:\n{text}"
+        );
     }
 }
 
@@ -199,7 +202,10 @@ fn the_chain_of_a_terminal_whose_font_nothing_names_starts_with_the_default_font
             text.contains(&format!("{default} \u{2192} {}", edit_words::DEFAULT_LOOK)),
             "{cols}×{rows}:\n{text}"
         );
-        assert!(!text.contains("same as every look"), "{cols}×{rows}:\n{text}");
+        assert!(
+            !text.contains("same as every look"),
+            "{cols}×{rows}:\n{text}"
+        );
     }
 }
 
