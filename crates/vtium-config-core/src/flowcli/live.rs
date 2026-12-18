@@ -147,6 +147,46 @@ const INSTALL_SIGNALS: &[Signal] = &[Signal::SIGINT, Signal::SIGTERM, Signal::SI
 /// program it ran has the terminal ([`Held`]).
 pub(super) const EDITOR_SIGNALS: &[Signal] = &[Signal::SIGINT, Signal::SIGQUIT];
 
+/// The signals vtium-config holds back while the edit copy it gave the
+/// person's editor exists: SIGTERM and SIGHUP, which end it, and which a
+/// hangup of the terminal sends ([`Deferred`]).
+pub(super) const COPY_SIGNALS: &[nix::sys::signal::Signal] = &[
+    nix::sys::signal::Signal::SIGTERM,
+    nix::sys::signal::Signal::SIGHUP,
+];
+
+/// Signals blocked in this thread until it is dropped, when one that came
+/// meanwhile acts as it would have: the command holds back
+/// [`COPY_SIGNALS`] while the edit copy exists, so a SIGTERM or a SIGHUP
+/// ends it only once the copy is removed. It blocks them once the editor
+/// has started, since a child inherits the signals its parent blocks, and
+/// the editor must hear them itself. Where they cannot be blocked, the
+/// command runs all the same, as it did before it blocked them.
+pub(super) struct Deferred {
+    /// The thread's signal mask before it blocked the signals.
+    before: SigSet,
+}
+
+impl Deferred {
+    /// Blocks `signals` in this thread until it is dropped.
+    pub(super) fn new(signals: &[nix::sys::signal::Signal]) -> Option<Deferred> {
+        let mut blocked = SigSet::empty();
+        for signal in signals {
+            blocked.add(*signal);
+        }
+        let before = blocked
+            .thread_swap_mask(nix::sys::signal::SigmaskHow::SIG_BLOCK)
+            .ok()?;
+        Some(Deferred { before })
+    }
+}
+
+impl Drop for Deferred {
+    fn drop(&mut self) {
+        let _ = self.before.thread_set_mask();
+    }
+}
+
 /// Signals held in this thread while a child runs, so that a Ctrl-C at
 /// the terminal, which reaches vtium-config as well as the child, does not
 /// end vtium-config while the child goes on. While a child of the install

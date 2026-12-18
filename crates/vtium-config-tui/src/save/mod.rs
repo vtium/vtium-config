@@ -86,7 +86,7 @@ use std::path::{Path, PathBuf};
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::Change;
-use vtium_config_core::document::{self, Installed};
+use vtium_config_core::document::{self, Content, Installed};
 use vtium_config_core::draft::After;
 use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::ui::{Action, Effect, Message, Op, Shared};
@@ -242,9 +242,9 @@ pub struct Save {
     /// What the person accepted from the check when they saved, which the
     /// restart question keeps for the save it starts.
     accepts: Accepts,
-    /// The hash of the draft's vtium.conf that the review showed, which
-    /// the save's plan carries, so the step installs only that text.
-    reviewed: Option<String>,
+    /// The draft the review showed, which the save's plan carries, so
+    /// the step installs only that draft.
+    reviewed: Option<Box<Content>>,
     /// The first line in view.
     top: usize,
     /// The rows the sheet drew its lines in last, 0 before it drew, so
@@ -723,38 +723,40 @@ fn draft_again(shared: &mut Shared) -> Result<(), ()> {
 /// What reading the open document's draft again found.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Draft {
-    /// The draft holds the document's text.
+    /// The draft holds what the document holds.
     Same,
     /// The draft is gone.
     Gone,
-    /// A command changed the draft's text, which came into the document
-    /// as one change.
+    /// A command changed the draft, which came into the document as one
+    /// change.
     Taken,
 }
 
-/// Reads the open document's draft again: where a command changed its
-/// text since the document last wrote it, the text comes into the
-/// document as one change, which Ctrl+Z takes back. Save's review and
-/// Quit and discard read it so that neither acts on a document that
-/// leaves out a command's change. `Err` where the draft cannot be read,
-/// or the change cannot be made; the message row then says why.
+/// Reads the open document's draft again: where a command changed it
+/// since the document last wrote it, whether its vtium.conf, its font
+/// sets, its color schemes or its changes to the active resources, the
+/// draft comes into the document whole as one change, which Ctrl+Z takes
+/// back. Save's review and Quit and discard read it so that neither acts
+/// on a document that leaves out a command's change. `Err` where the
+/// draft cannot be read, or the change cannot be made; the message row
+/// then says why.
 pub(crate) fn take_draft(shared: &mut Shared) -> Result<Draft, ()> {
     let name = shared.document().name().to_owned();
-    let text = match shared.documents.desk().read(&name) {
-        Ok(Some(content)) => content.text,
+    let draft = match shared.documents.desk().read(&name) {
+        Ok(Some(content)) => content,
         Ok(None) => return Ok(Draft::Gone),
         Err(why) => {
             shared.say(why);
             return Err(());
         }
     };
-    if text == shared.document().text() {
+    if draft.holds_same(shared.document().content()) {
         return Ok(Draft::Same);
     }
     shared
         .change(document::Change::new(
             words::DRAFT_READ,
-            document::Edit::Text(text),
+            document::Edit::Draft(Box::new(draft)),
         ))
         .map(|_| Draft::Taken)
         .map_err(|_| ())
@@ -833,9 +835,7 @@ fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
     let screen = reviewed(shared);
     let target = shared.installs.target.clone();
     let mut save = Save::new(screen, installed, target);
-    save.reviewed = Some(vtium_config_core::store::hash(
-        shared.document().text().as_bytes(),
-    ));
+    save.reviewed = Some(Box::new(shared.document().content().clone()));
     nav.open_sheet(Sheet::Save(Box::new(save)));
 }
 
@@ -906,9 +906,7 @@ pub(crate) fn go_on(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
         && matches!(s.screen, Screen::Review(_))
     {
         s.screen = Screen::Review(review::Review::of(shared));
-        s.reviewed = Some(vtium_config_core::store::hash(
-            shared.document().text().as_bytes(),
-        ));
+        s.reviewed = Some(Box::new(shared.document().content().clone()));
         s.top = 0;
     }
     install(shared, nav, Accepts::Nothing, After::Caller)
