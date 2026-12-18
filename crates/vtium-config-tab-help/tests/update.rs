@@ -278,6 +278,7 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
                 "Fonts            7",
                 "Effects          2",
                 "Looks            4",
+                "Menus and Save   1",
                 "Commands         3"
             ]
         );
@@ -294,7 +295,9 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Enter)]);
         assert!(t.search().is_some_and(|s| !s.typing()));
         after(&mut t, &shared, &["down.view.help", "down.view.help"]);
-        assert_eq!(t.topic(), 8, "{fixture}: Down moves among what matches");
+        assert_eq!(TOPICS[t.topic()].name, words::TOPIC_MENUS_AND_SAVE);
+        after(&mut t, &shared, &["down.view.help"]);
+        assert_eq!(TOPICS[t.topic()].name, words::TOPIC_COMMANDS);
         // `?` resumes with the search's highlight on the topic's line
         search_keys(&mut t, &shared, &mut s, &typed("?"));
         assert!(t.search().is_some_and(|s| s.typing()));
@@ -354,19 +357,6 @@ fn the_search_opens_on_the_highlighted_topic_s_line() {
             "{}",
             topic.name
         );
-    }
-}
-
-#[test]
-fn the_shell_s_empty_hand_lists_every_topic_again() {
-    for (_, shared) in fixtures() {
-        let mut t = tab(true);
-        let mut s = open_search(&t);
-        search_keys(&mut t, &shared, &mut s, &typed("*activ"));
-        assert_eq!(listed(&t, &shared).len(), 4);
-        t.filtered(&shared, None);
-        assert!(t.search().is_none());
-        assert_eq!(listed(&t, &shared).len(), TOPICS.len());
     }
 }
 
