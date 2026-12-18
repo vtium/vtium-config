@@ -109,7 +109,7 @@ const AWAY: &str = "away";
 /// console, `VTIUM_CONSOLE`, and, inside tmux, `TMUX`, the tmux client was
 /// not attached over ssh, which tmux's `SSH_CONNECTION` names. `var` reads
 /// the environment and `tmux` the environment tmux keeps for its session
-/// ([`tmux_environment`]). tmux or screen on the console is at the
+/// (`tmux show-environment`). tmux or screen on the console is at the
 /// console, since vtium reads `k` from its own keyboards whatever runs in
 /// the session. Over ssh, or in tmux attached over ssh, it runs away from
 /// the console.
