@@ -516,7 +516,10 @@ fn hidden_fonts_only_offer_show() {
             && rows.contains("[Enter] Show"),
         "{rows}"
     );
-    assert!(!rows.contains("[Space]"), "{rows}");
+    assert!(
+        rows.contains("[q] Quit") && !rows.contains("[Space]"),
+        "{rows}"
+    );
     let rows = press(&mut sim, &["Enter"]);
     assert!(!rows.contains("Hidden fonts"), "{rows}");
     assert!(

@@ -505,7 +505,7 @@ impl Fonts {
         if family.is_some_and(|row| row.hidden(shared)) {
             return contract::buttons(self.node())
                 .into_iter()
-                .filter(|r| matches!(r.id, "enter.view.fonts" | ROW_HIDE))
+                .filter(|r| r.state != "view:fonts" || r.id == "enter.view.fonts")
                 .collect();
         }
         let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
@@ -789,10 +789,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             .selected_text(&known)
             .is_some_and(|row| row.hidden(shared))
         {
-            return vec![
-                ("enter.view.fonts", words::SHOW_FONT.to_owned()),
-                (ROW_HIDE, words::SHOW_FONT.to_owned()),
-            ];
+            return vec![("enter.view.fonts", words::SHOW_FONT.to_owned())];
         }
         if self.sel == Sel::Activate {
             labels.push(("enter.view.fonts", words::ACTIVATE.to_owned()));
