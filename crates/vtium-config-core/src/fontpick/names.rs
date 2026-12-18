@@ -13,6 +13,7 @@
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": every name a file carries, a console font by its kbd name, a Nerd Fonts family and its variants, two families of a similar name, a name that matches no family, and what the font set records.
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 6: a Nerd Fonts family shows once, and a pick takes its Mono variant where it is installed.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::found::Fonts;
@@ -187,7 +188,7 @@ fn variant_rank(family: &str) -> u8 {
 pub fn families(files: &[NamedFile]) -> Vec<Family> {
     // each file under its group, the name a Nerd Fonts variant belongs
     // under or else its own first family
-    let mut groups: Vec<(String, Vec<&NamedFile>)> = Vec::new();
+    let mut groups = BTreeMap::new();
     for file in files {
         let Some(first) = file.families.first() else {
             continue;
@@ -196,14 +197,13 @@ pub fn families(files: &[NamedFile]) -> Vec<Family> {
             Some(base) if file.nerd || first.contains(NERD_FONT) => base,
             _ => first.clone(),
         };
-        let key = family_key(&group);
-        match groups.iter_mut().find(|(g, _)| family_key(g) == key) {
-            Some((_, members)) => members.push(file),
-            None => groups.push((group, vec![file])),
-        }
+        let (_, members) = groups
+            .entry(family_key(&group))
+            .or_insert_with(|| (group, Vec::new()));
+        members.push(file);
     }
     let mut out: Vec<Family> = groups
-        .into_iter()
+        .into_values()
         .map(|(name, members)| group_family(name, &members))
         .collect();
     out.sort_by(|a, b| {
@@ -301,6 +301,17 @@ pub fn resolve(
     families: &[Family],
     kbd: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Resolved {
+    resolve_with(typed, families, kbd, closest)
+}
+
+/// A draft takes only exact matches. Only a person typing a name sees
+/// suggestions, so the caller chooses what to list when the name is absent.
+pub(super) fn resolve_with(
+    typed: &str,
+    families: &[Family],
+    kbd: &dyn Fn(&str) -> Option<PathBuf>,
+    suggestions: impl FnOnce(&str, &[Family]) -> Vec<Family>,
+) -> Resolved {
     let path = Path::new(typed);
     for family in families {
         if family.files.iter().any(|p| p == path) {
@@ -339,7 +350,7 @@ pub fn resolve(
         .collect();
     match exact.len() {
         1 => Resolved::One(exact.remove(0)),
-        0 => Resolved::Closest(closest(&key, families)),
+        0 => Resolved::Closest(suggestions(&key, families)),
         _ => Resolved::Several(exact),
     }
 }
