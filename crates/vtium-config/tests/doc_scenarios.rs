@@ -151,14 +151,14 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Start::Mine,
         Before::Nothing,
         &[
-            after(15, "Enter", Then::Shows("cullet-mono")),
-            after(19, "Enter", Then::Shows("11 pt")),
+            after(17, "Enter", Then::Shows("cullet-mono")),
+            after(21, "Enter", Then::Shows("11 pt")),
             after(
-                22,
+                24,
                 "Expect At any.save",
                 Then::Shows("The look my-look uses cullet-mono at 11 pt."),
             ),
-            after(23, "Ctrl+S", Then::Saved),
+            after(25, "Ctrl+S", Then::Saved),
         ],
     ),
     (
@@ -242,20 +242,20 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Start::Mine,
         Before::Nothing,
         &[
-            after(13, "Enter", Then::Shows("jetbrains-mono")),
-            after(13, "Enter", Then::Shows("3 fonts not active")),
+            after(15, "Enter", Then::Shows("jetbrains-mono")),
+            after(15, "Enter", Then::Shows("3 fonts not active")),
             after(
-                14,
+                16,
                 "f",
                 Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::activated(3)),
             ),
             after(
-                17,
+                19,
                 "Expect At any.save",
                 Then::Shows("The look my-look uses JetBrains Mono."),
             ),
-            after(17, "Expect At any.save", Then::Shows("3 font activations")),
-            after(18, "Ctrl+S", Then::Saved),
+            after(19, "Expect At any.save", Then::Shows("3 font activations")),
+            after(20, "Ctrl+S", Then::Saved),
         ],
     ),
     (

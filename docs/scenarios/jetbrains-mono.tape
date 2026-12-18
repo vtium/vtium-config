@@ -6,6 +6,8 @@
 Alt+L
 Expect At looks
 Enter
+Down 5
+Enter
 Down
 Enter
 Ctrl+F
