@@ -1,21 +1,21 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾                3000 fonts · 900 ready │ [Enter] lists the filters
+ Show: Fonts for text ▾               3000 fonts · 900 active │ [Enter] lists the filters
  ○ not all active · lab's fonts: 1 missing                    │
- Family 0000                      ready                       │
- Family 0002                      in your home folder         │
- Family 0004                      ready                       │
- Family 0006                      not active                  │
- Family 0008                      ready                       │
- Family 0010                      not active                  │
- Family 0012                      in your home folder         │
- Family 0014                      not active                  │
- Family 0016                      ready                       │
- Family 0018                      not active                  │
- Family 0020                      ready                       │
- Family 0022                      in your home folder         │
- Family 0024                      ready                       │
- Family 0026                      not active                  │
+   Family 0000                                active          │
+   Family 0002                                user            │
+   Family 0004                                active          │
+   Family 0006                                system          │
+   Family 0008                                active          │
+   Family 0010                                system          │
+   Family 0012                                user            │
+   Family 0014                                system          │
+   Family 0016                                active          │
+   Family 0018                                system          │
+   Family 0020                                active          │
+   Family 0022                                user            │
+   Family 0024                                active          │
+   Family 0026                                system          │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │

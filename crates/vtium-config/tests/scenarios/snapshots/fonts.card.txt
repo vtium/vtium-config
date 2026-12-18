@@ -4,9 +4,9 @@
  Mine                                                                                               
                                                                                                     
  Styles   Regular                                                                                   
- State    In your home folder: vtium draws only fonts installed for everyone. A pick offers to      
-          install it for everyone when you save.                                                    
+ State    User font. Save copies the font for everyone if you use it in a look.                     
  Used by  No look uses it.                                                                          
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -66,9 +66,9 @@ bbbbb...........................................................................
  Mine                                                                           
                                                                                 
  Styles   Regular                                                               
- State    In your home folder: vtium draws only fonts installed for everyone. A 
-          pick offers to install it for everyone when you save.                 
+ State    User font. Save copies the font for everyone if you use it in a look. 
  Used by  No look uses it.                                                      
+                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -118,9 +118,9 @@ bbbbb...........................................................................
  Family 2999                                                                                        
                                                                                                     
  Styles   Regular                                                                                   
- State    Not active: installed for everyone, and vtium does not draw it yet. [u] Use in a look     
-          activates it.                                                                             
+ State    System font. Use in a look activates it.                                                  
  Used by  No look uses it.                                                                          
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -180,9 +180,9 @@ bbbbbbbbbbbb....................................................................
  Family 2999                                                                    
                                                                                 
  Styles   Regular                                                               
- State    Not active: installed for everyone, and vtium does not draw it yet.   
-          [u] Use in a look activates it.                                       
+ State    System font. Use in a look activates it.                              
  Used by  No look uses it.                                                      
+                                                                                
                                                                                 
                                                                                 
                                                                                 

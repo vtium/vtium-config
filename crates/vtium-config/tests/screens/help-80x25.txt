@@ -1,25 +1,25 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 100  [PgUp] [PgDn]
+ Help             │ Fonts  lines 1 to 19 of 82  [PgUp] [PgDn]
                   │
-  Fonts           │ The Fonts tab: a line of filters, then the fonts that can
-  Effects         │ fill a look's text role, one line for each family with its
-  Looks           │ state in one word, the monospaced families first; the
-  Flow            │ filter's choice File types shows instead the fonts found on
-  Settings        │ this system as a tree of bitmap or outline, the class, the
-  Help            │ family and its styles, each font with its active mark and
-  Menus and Save  │ trust mark, then below a divider Active fonts, every font
-  Mouse           │ the configuration presents to vtium by family and style,
-  Commands        │ each with where its activation comes from; a preview of the
-  About           │ highlighted font under the list
-                  │
-                  │   [Space]  On a family, activates every file of the family
-                  │            that passes the trust rule, as one change. Where
-                  │            all those files are active, deactivates them as
-                  │            one change. On a style, activates the style's
-                  │            file, or deactivates the file where it is
-                  │            active. A deactivation asks first when a look
-                  │            uses the font. For a font in your home folder,
-                  │            activation includes a copy for everyone when you
+  Fonts           │ The Fonts tab lists text fonts by family, with monospaced
+  Effects         │ fonts first. The Hidden fonts section starts closed at the
+  Looks           │ bottom of the list. The File types filter groups fonts by
+  Flow            │ format, class, family, and style, with activation and trust
+  Settings        │ marks. Active fonts lists the fonts vtium can use and what
+  Help            │ activates them. A preview of the highlighted font appears
+  Menus and Save  │ below the list.
+  Mouse           │
+  Commands        │   [Space]  Activates the eligible files of a family
+  About           │            together, or one style at a time. If all are
+                  │            active, deactivates them instead. A deactivation
+                  │            asks first when a look uses the font. For a user
+                  │            font, Save copies the files for everyone.
+                  │            Reversing the activation before Save cancels the
+                  │            copy. In Active fonts, deactivating a family or
+                  │            style removes it from that list. Groups and
+                  │            hidden families have no [Space] action. On
+                  │            built-in fonts, missing fonts, or files that
+                  │            fail the trust rule and cannot be copied,
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit
