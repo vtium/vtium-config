@@ -122,8 +122,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
    Covers      3000 characters: Kannada                                                             
    Sizes       10×20                                                                                
    State       not usable yet                                                                       
-               This font is in your own folder. vtium uses the font only after you install it as a  
-               system font.                                                                         
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.                                                                       
    Used by     no look                                                                              
                                                                                                     
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐   
@@ -184,8 +184,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................
    Covers      3000 characters: Kannada                                         
    Sizes       10×20                                                            
    State       not usable yet                                                   
-               This font is in your own folder. vtium uses the font only after  
-               you install it as a system font.                                 
+               vtium draws only fonts installed for everyone. [Enter] installs  
+               this one for everyone when you save.                             
    Used by     no look                                                          
                                                                                 
   ┌ Install as a system font ────────────────────────────────────────────────┐  
