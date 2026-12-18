@@ -121,6 +121,15 @@ impl Font {
             && self.users.iter().all(|u| u.layer.is_some())
     }
 
+    /// The font as its font set names it, without the kind of source
+    /// before it: `CaskaydiaCove Nerd Font Mono` for
+    /// `font:CaskaydiaCove Nerd Font Mono`, or a file's path.
+    pub fn family(&self) -> String {
+        self.named
+            .split_once(':')
+            .map_or_else(|| self.named.clone(), |(_, name)| name.to_owned())
+    }
+
     /// The font's file name, or how the font set names it where no file
     /// is installed, as a list shows the font.
     pub fn name(&self) -> String {
@@ -165,12 +174,29 @@ impl Used {
                 State::Active => continue,
                 State::NotActive => &mut counts.not_active,
                 State::TurnedOff(_) => &mut counts.turned_off,
-                State::FailsTrust { .. } => &mut counts.fails_trust,
+                State::FailsTrust { own: true, .. } => &mut counts.home,
+                State::FailsTrust { own: false, .. } => &mut counts.fails_trust,
                 State::Missing => &mut counts.missing,
             };
             *n = n.saturating_add(1);
         }
         counts
+    }
+
+    /// The fonts in the person's home folder, each once by the name its
+    /// font set gives it, such as `CaskaydiaCove Nerd Font Mono`, however
+    /// many files it has, in the walk's order.
+    pub fn in_home(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for font in &self.fonts {
+            if matches!(font.state, State::FailsTrust { own: true, .. }) {
+                let name = font.family();
+                if !out.contains(&name) {
+                    out.push(name);
+                }
+            }
+        }
+        out
     }
 
     /// The fonts that `look` uses, the top level's for `None`.

@@ -9,8 +9,8 @@
    Covers      3000 characters: Latin
    Sizes       any size because the font has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses the font only after you install it as a
-               system font.
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.
    Used by     no look
 
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐

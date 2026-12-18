@@ -43,6 +43,9 @@ pub struct Activated {
     /// Each font it cannot activate, by name, with the reason: the check
     /// it failed, or that it is not installed.
     pub cannot: Vec<(String, String)>,
+    /// Each font in the person's home folder, once by name, which an
+    /// install for everyone activates and no trust rule refuses.
+    pub home: Vec<String>,
 }
 
 /// Activates in the open document every font in `used`, within `scope`,
@@ -77,16 +80,19 @@ impl Activated {
     /// What Activate needed fonts does with the fonts `used`: it activates each
     /// font that is installed and trusted but not active, leaves each font
     /// turned off on purpose off, and cannot activate a font that fails
-    /// the trust rule or is missing. A font the font sets draw without by
+    /// the trust rule or is missing, nor a font in the home folder, which
+    /// it names once however many files it has. A font the font sets draw without by
     /// design ([`super::Font::optional_absent`]) counts as none of these.
     pub fn of(used: &Used) -> Activated {
         let mut done = Activated {
             activated: used.to_activate(),
+            home: used.in_home(),
             ..Activated::default()
         };
         for font in used.fonts.iter().filter(|f| !f.optional_absent()) {
             match &font.state {
                 State::TurnedOff(_) => done.turned_off = done.turned_off.saturating_add(1),
+                State::FailsTrust { own: true, .. } => {}
                 state => {
                     if let Some(why) = state.reason() {
                         done.cannot.push((font.name(), why.to_owned()));
@@ -121,11 +127,14 @@ impl Activated {
     /// the fonts it cannot activate and why behind `[F1]`, where there
     /// are any. The line names the fonts it activated, then those turned
     /// off on purpose and those it cannot activate, each counted apart.
+    /// The fonts in the home folder count among those it cannot activate,
+    /// and `[F1]` names them in one line, with what installs them.
     /// Where the line would name both, it says so in fewer words, and the
     /// hint that Undo takes the change back goes, as the action bar shows
     /// `[Ctrl+Z] Undo` beside it.
     pub fn message(&self) -> Message {
-        let (n, off, cannot) = (self.activated.len(), self.turned_off, self.cannot.len());
+        let cannot = self.cannot.len().saturating_add(self.home.len());
+        let (n, off) = (self.activated.len(), self.turned_off);
         let lead = match n {
             0 => words::NOTHING.to_owned(),
             n => words::activated(n),
@@ -138,11 +147,15 @@ impl Activated {
             (off, cannot) => words::both(n, off, cannot),
         };
         let more = (cannot > 0).then(|| {
-            self.cannot
+            let mut lines: Vec<String> = self
+                .cannot
                 .iter()
                 .map(|(font, why)| format!("{font}: {why}"))
-                .collect::<Vec<_>>()
-                .join("\n")
+                .collect();
+            if !self.home.is_empty() {
+                lines.push(words::in_home(&self.home.join(", ")));
+            }
+            lines.join("\n")
         });
         Message { line, more }
     }

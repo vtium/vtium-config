@@ -499,7 +499,12 @@ impl ListPane<'_> {
             out.push((words::activate_row(n), Role::Heading));
         } else {
             out.push((
-                words::not_all_row(name, counts.fails_trust, counts.missing),
+                words::not_all_row(
+                    name,
+                    counts.fails_trust,
+                    self.known.used().in_home().len(),
+                    counts.missing,
+                ),
                 Role::Dim,
             ));
         }

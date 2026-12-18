@@ -455,14 +455,19 @@ pub fn activate_row(n: usize) -> String {
 }
 
 /// The configuration's row where no font waits to be activated but some
-/// cannot be: those that fail the trust rule and those that are missing.
-pub fn not_all_row(name: &str, fails_trust: usize, missing: usize) -> String {
+/// cannot be: those that fail the trust rule, the fonts in the person's
+/// home folder, each counted once however many files it has, and those
+/// that are missing.
+pub fn not_all_row(name: &str, fails_trust: usize, home: usize, missing: usize) -> String {
     let mut parts = Vec::new();
     if fails_trust > 0 {
         parts.push(match fails_trust {
             1 => "1 fails trust".to_owned(),
             n => format!("{n} fail trust"),
         });
+    }
+    if home > 0 {
+        parts.push(format!("{home} in your home folder"));
     }
     if missing > 0 {
         parts.push(format!("{missing} missing"));
@@ -528,6 +533,14 @@ pub const STAYS_OFF: &str = "Stays off on purpose:";
 /// The heading in the first item's facts over the fonts that Activate
 /// needed fonts cannot activate.
 pub const CANNOT: &str = "Cannot be activated:";
+
+/// The heading in the first item's facts over the fonts in the person's
+/// home folder, each named once.
+pub const IN_HOME: &str = "In your home folder:";
+
+/// The first item's facts under the fonts in the home folder: why vtium
+/// does not draw them, and what Space does, once.
+pub const HOME_LIST: &str = "vtium draws only fonts installed for everyone. [Space] on a font installs it for everyone when you save.";
 
 /// The foot of the first item's facts: what A and Enter do there.
 pub const ACTIVATE_FOOT: &str = "[A] or [Enter] Activate all as one change";
@@ -669,8 +682,13 @@ pub fn deactivate_question(name: &str, users: &str) -> String {
     )
 }
 
-/// A font of your own, under its state line in the facts and the detail.
-pub const OWN_STATE: &str = "This font is in your own folder. vtium uses the font only after you install it as a system font.";
+/// A font of your own, under its state line in the facts beside the list:
+/// why vtium does not draw it, and what Space does, once.
+pub const OWN_STATE: &str = vtium_config_core::fontuse::words::HOME_ONE;
+
+/// A font of your own, under its state line in its detail, where Enter
+/// asks to install it: why vtium does not draw it, and what Enter does.
+pub const OWN_DETAIL: &str = "vtium draws only fonts installed for everyone. [Enter] installs this one for everyone when you save.";
 
 /// Where a font's folder is, as its detail says after the path.
 pub fn place_words(place: Place) -> &'static str {

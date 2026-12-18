@@ -266,7 +266,8 @@ fn a_font_of_your_own_says_why_vtium_cannot_use_it_yet() {
         &[
             "Mine-Regular.ttf · Mine Regular",
             vtium_config_core::fontuse::words::NOT_USABLE_YET,
-            "in your own folder",
+            // why, once, with what Space does, and no trust words
+            "vtium draws only fonts installed for everyone",
             vtium_config_core::words::YOUR_FOLDER,
         ],
         false,

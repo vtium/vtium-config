@@ -82,14 +82,12 @@ pub fn no_head_uses(look: &str, head: Option<&str>) -> String {
 /// replaced a vtium.conf yet.
 pub const NO_HISTORY: &str = "Nothing to restore: History has no snapshot yet. Each install keeps the vtium.conf that it replaces as a snapshot.";
 
-/// The check a font of the person's own fails, where the Fonts tab, the
-/// font's detail, `[F1]` and `vtium config active` give why vtium does not
-/// use the font: `path` is the font's file.
-pub fn own_folder(path: &str) -> String {
-    format!(
-        "{path} is in your own folder. vtium uses a font from that folder only after you install the font as a system font."
-    )
-}
+/// Why vtium does not draw a font in the person's home folder, in place
+/// of the trust rule's words, which would advise giving the home folder
+/// to root: `fonts --files`' trust column, the font's state behind
+/// `[F1]`, and `vtium config activate --needed`.
+pub const OWN_FOLDER: &str =
+    "The font is in your home folder. vtium draws only fonts installed for everyone.";
 
 /// Why Save installs nothing when a font of the person's own that the
 /// draft installs as a system font cannot be installed now: `why` is the

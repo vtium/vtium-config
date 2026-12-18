@@ -83,11 +83,18 @@ impl Drop for Disk {
 /// A font file the scan found at `path`, trusted, in the person's own
 /// folder where `own` holds and else in the system's.
 fn file(path: &Path, own: bool) -> FontFile {
+    file_judged(path, own, Ok(()))
+}
+
+/// A font file the scan found at `path`, with the trust rule's verdict
+/// `trust`, in the person's own folder where `own` holds and else in the
+/// system's.
+fn file_judged(path: &Path, own: bool, trust: Result<(), String>) -> FontFile {
     FontFile {
         resource: Resource {
             path: path.to_path_buf(),
             kind: Kind::Font,
-            trust: Ok(()),
+            trust,
             own,
             hidden: false,
             origin: Origin::Nothing,
@@ -157,6 +164,10 @@ enum Family {
     Own,
     /// In the system fonts folder, trusted, none of them active.
     System,
+    /// In the person's home folder, with no system copy, each file
+    /// judged by the trust rule as the scan judged a font there before:
+    /// the home folder belongs to the person, not to root.
+    Home,
 }
 
 /// The screen map's machine with the family on disk as `family` says,
@@ -182,6 +193,12 @@ fn machine(dirs: &Disk, family: Family, described_too: bool) -> Shared {
                     answers.push((copy, described(style)));
                 }
                 files.push(file(&own, true));
+                own
+            }
+            Family::Home => {
+                let own = dirs.own(name);
+                std::fs::write(&own, &bytes).unwrap_or_else(|e| panic!("{name}: {e}"));
+                files.push(file_judged(&own, true, Err(home_refusal(dirs, &own))));
                 own
             }
             Family::System => {
@@ -546,4 +563,139 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
     );
     let (tree, _) = family_rows(&mut bench);
     assert!(bold(&tree).contains("cove"), "{tree:#?}");
+}
+
+/// What the trust rule says of the font file `path` in the person's home
+/// folder `dirs`, which the person owns: the words of `vtium
+/// check-config`, with the command that would give the home folder to
+/// root.
+fn home_refusal(dirs: &Disk, path: &Path) -> String {
+    let home = dirs.root.display();
+    format!(
+        "{}: vtium treats this file as missing because \"{home}\" belongs to user 1000, not to root. Run `chown root:root {home}` to make root the owner.",
+        path.display()
+    )
+}
+
+/// The words of `screen`'s side pane, right of the list's divider, one
+/// space apart, so a sentence the pane wraps reads whole.
+fn side(screen: &str) -> String {
+    screen
+        .lines()
+        .skip(2)
+        .filter_map(|l| l.split('│').nth(1))
+        .flat_map(str::split_whitespace)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The words of `screen`, one space apart.
+fn flat(screen: &str) -> String {
+    screen.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// A font in the person's home folder is no trust problem. The home
+/// folder belongs to the person, so the trust rule refuses each file
+/// there and names `chown root:root` on the home folder, which would give
+/// the person's home to root. vtium-config says instead, once, that vtium
+/// draws only fonts installed for everyone and that Space installs the
+/// font for everyone when the person saves; the top row counts no problem
+/// for it, and no screen gives the chown advice.
+#[test]
+fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
+    let dirs = Disk::new("home");
+    let shared = machine(&dirs, Family::Home, true);
+    let problems: Vec<String> = vtium_config_tui::sheets::problems::gather(&shared)
+        .into_iter()
+        .map(|p| format!("{} {}", p.line, p.more.unwrap_or_default()))
+        .filter(|p| p.contains("TestCove"))
+        .collect();
+    assert_eq!(problems, Vec::<String>::new(), "no problem to fix");
+    let mut bench = Bench::new(shared);
+    let mut screens: Vec<(String, String)> = Vec::new();
+    // the configuration's row, under the filter line, and its facts
+    bench.keys("1 Home Down");
+    let row = bench.screen();
+    screens.push(("the configuration's row".to_owned(), row.clone()));
+    let top = row.lines().next().unwrap_or_default();
+    assert!(
+        !top.contains("problem"),
+        "the top row counts no problem: {top}"
+    );
+    let mark = row
+        .lines()
+        .map(|l| l.split('│').next().unwrap_or_default())
+        .find(|l| l.contains("not all active"))
+        .unwrap_or_default();
+    assert!(
+        !mark.contains("trust") && mark.contains("fonts: 1 in your home"),
+        "the configuration's row: {mark}"
+    );
+    let facts = side(&row);
+    let once = vtium_config_core::fontuse::words::HOME_DRAWS;
+    assert_eq!(facts.matches(once).count(), 1, "{facts}");
+    assert_eq!(
+        facts.matches("Test Cove").count(),
+        1,
+        "the font once: {facts}"
+    );
+    // Activate needed fonts' message, and the message in full
+    bench.keys("A");
+    screens.push(("Activate needed fonts".to_owned(), bench.screen()));
+    bench.keys("F1");
+    let full = bench.screen();
+    assert_eq!(flat(&full).matches(once).count(), 1, "{full}");
+    screens.push(("the message in full".to_owned(), full));
+    bench.keys("Esc");
+    // each file of the family in the tree by file type, and its detail
+    bench.keys("Home Enter Down Enter ?");
+    bench.typing("TestCove");
+    bench.keys("Enter Home");
+    for n in 0..8 {
+        bench.keys("Down");
+        screens.push((format!("the tree, {n} down"), bench.screen()));
+    }
+    for (at, screen) in &screens {
+        let words = flat(screen);
+        assert!(!words.contains("chown"), "{at}:\n{screen}");
+        let fails = vtium_config_core::fontuse::words::FAILS_TRUST;
+        assert!(!words.contains(fails), "{at}:\n{screen}");
+        assert!(!words.contains("fail trust"), "{at}:\n{screen}");
+    }
+}
+
+/// The question before the person's own fonts are installed for everyone
+/// shows each copy it makes, or counts those it has no room for, and its
+/// last line, at 80 by 25.
+#[test]
+fn the_install_question_shows_each_copy_or_counts_the_rest() {
+    let dirs = Disk::new("question");
+    let mut bench = Bench::new(machine(&dirs, Family::Home, true));
+    bench.event(Event::Resize(Size::grid(80, 25)));
+    let name = |i: usize| format!("TestCove-Style{i}.ttf");
+    let fonts = (0..12)
+        .map(|i| Ready {
+            source: dirs.own(&name(i)),
+            target: dirs.system(&name(i)),
+            placement: Placement::New,
+        })
+        .collect();
+    bench.event(Event::FontReady(Ok(Readied {
+        name: FAMILY.to_owned(),
+        fonts,
+    })));
+    let screen = bench.screen();
+    let words = flat(&screen);
+    let shown = (0..12)
+        .filter(|&i| words.contains(&format!("Copy {} to", name(i))))
+        .count();
+    assert!(shown > 0, "{screen}");
+    if shown < 12 {
+        let more = format!("{} more fonts.", 12 - shown);
+        assert!(
+            words.contains(&more),
+            "{shown} of 12 shown, and no {more:?}:\n{screen}"
+        );
+    }
+    assert!(words.contains("Nothing is copied yet."), "{screen}");
 }

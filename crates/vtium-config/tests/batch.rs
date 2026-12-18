@@ -1139,6 +1139,7 @@ fn check_fix_activates_the_needed_fonts_and_lists_the_problems_left() {
         activated: vec![std::path::PathBuf::from(&mine)],
         turned_off: 1,
         cannot: vec![("gone".to_owned(), w::NOT_INSTALLED.to_owned())],
+        home: Vec::new(),
     }
     .message()
     .line;
