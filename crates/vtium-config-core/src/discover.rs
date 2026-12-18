@@ -834,13 +834,7 @@ mod tests {
         // advice to give the folder to root, and the reason in a
         // person's words
         assert!(!row.contains("chown"), "{row}");
-        assert_eq!(
-            got[0].trust,
-            Err(
-                "The font is in your home folder. vtium draws only fonts installed for everyone."
-                    .to_owned()
-            )
-        );
+        assert_eq!(got[0].trust, Err(crate::words::OWN_FOLDER.to_owned()));
     }
 
     #[test]

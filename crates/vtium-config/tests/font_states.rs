@@ -632,7 +632,7 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
         "the configuration's row: {mark}"
     );
     let facts = side(&row);
-    let once = "vtium draws only fonts installed for everyone.";
+    let once = vtium_config_core::fontuse::words::HOME_DRAWS;
     assert_eq!(facts.matches(once).count(), 1, "{facts}");
     assert_eq!(
         facts.matches("Test Cove").count(),
@@ -658,7 +658,8 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
     for (at, screen) in &screens {
         let words = flat(screen);
         assert!(!words.contains("chown"), "{at}:\n{screen}");
-        assert!(!words.contains("fails trust"), "{at}:\n{screen}");
+        let fails = vtium_config_core::fontuse::words::FAILS_TRUST;
+        assert!(!words.contains(fails), "{at}:\n{screen}");
         assert!(!words.contains("fail trust"), "{at}:\n{screen}");
     }
 }

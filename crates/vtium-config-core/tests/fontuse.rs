@@ -293,7 +293,7 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
             (
                 "Mine.ttf".to_owned(),
                 State::FailsTrust {
-                    check: "The font is in your home folder. vtium draws only fonts installed for everyone.".to_owned(),
+                    check: vtium_config_core::words::OWN_FOLDER.to_owned(),
                     own: true
                 }
             ),
