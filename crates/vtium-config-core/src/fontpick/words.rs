@@ -90,12 +90,10 @@ pub fn built_in_copied(from: &str, copy: &str, console: Option<&str>) -> String 
     }
 }
 
-/// Why a pick does not take a font that is installed for this user alone:
-/// vtium draws only fonts that root installed.
+/// Why the picker cannot use a font from the person's home folder.
 pub fn in_home_folder(font: &str) -> String {
-    format!(
-        "{font} is in your home folder, so vtium cannot draw it. vtium draws only fonts that root installed."
-    )
+    let reason = crate::words::OWN_FOLDER;
+    format!("{font} — {reason}")
 }
 
 /// The first line of a font set that a pick makes for the font `font`,
