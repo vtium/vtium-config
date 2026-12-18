@@ -66,9 +66,9 @@ use queue::{Answer, Batch};
 /// install's sheet is drawn for.
 pub const INSTALL_FONT: &str = "y.question.system-font";
 
-/// The action that the question's `[n]` hands the shell, which installs
-/// the fonts and leaves them not active.
-pub const INSTALL_ONLY: &str = "n.question.system-font";
+/// The action that the question's `[i]` hands the shell, which installs
+/// the fonts and leaves them not active. The question's `[n]` answers no.
+pub const INSTALL_ONLY: &str = "i.question.system-font";
 
 /// The action that Enter on the question before Use of a look whose font
 /// set lacks a font hands the shell: Use goes on as if nothing lacked.

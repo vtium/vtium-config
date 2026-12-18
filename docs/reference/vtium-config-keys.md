@@ -813,11 +813,11 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 |---|---|---|
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
-| Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. |
+| Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. On Used by, makes this look the console's look in the draft, and Save installs it. |
 | Esc | back | Returns to the list with the look highlighted. Each change goes into the draft as soon as you make it. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Plays the fix of the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
-| u | use | Asks vtium to try this look on this console, as [u] in the list does. |
+| u | Try it now | Asks vtium to try this look on this console, as [u] in the list does. Shows only on a vtium console. |
 | n | next | Opens the card of the next look in the list, with the same line highlighted. You go from one look to the next without the list. On the last look, does nothing. |
 | p | previous | Opens the card of the look before this one in the list, with the same line highlighted. On the first look, does nothing. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
@@ -1841,12 +1841,13 @@ The question before fonts from your own folders are installed as system fonts, w
 
 **Open it:** Space on a family or a style of your own in fonts; Enter in the detail of a font from your own folders; Actions › Install as a system font….
 
-**Leave it:** Y installs the fonts and activates them, and n installs them only, each as one change that Save makes real; Esc goes back without acting, and Ctrl-C quits at once; every other key does nothing.
+**Leave it:** Y installs the fonts and activates them, and i installs them only, each as one change that Save makes real; n answers no and Esc goes back, both without acting, and Ctrl-C quits at once; every other key does nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
 | y | install and activate | Installs the fonts as system fonts and activates them, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
-| n | install only | Installs the fonts as system fonts and leaves them not active, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
+| i | install only | Installs the fonts as system fonts and leaves them not active, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
+| n | no | Answers no. Nothing changes. |
 | Esc | cancel | Cancels the question. Nothing changes. |
 | Ctrl-C | - | Immediately quits vtium-config without prompting and restores the console font, at a question as on every other screen. The draft retains all changes. |
 | q | - | Unavailable until you answer or cancel the prompt. |

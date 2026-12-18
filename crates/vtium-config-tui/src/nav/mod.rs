@@ -328,9 +328,9 @@ impl Nav {
                     None => Step::Nothing,
                 }
             }
-            // a question whose `[n]` acts, as the install of a system font
-            // that leaves the font not active
-            "n.question.system-font" | crate::live::GO_TO_SET => {
+            // a question's second answer that acts, as the install of a
+            // system font that leaves the font not active
+            crate::live::INSTALL_ONLY | crate::live::GO_TO_SET => {
                 match self.question.take().and_then(|q| q.no) {
                     Some(no) => self.row_of_item(no),
                     None => Step::Nothing,

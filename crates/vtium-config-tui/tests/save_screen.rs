@@ -299,7 +299,8 @@ fn the_last_screen_says_what_the_save_did_and_o_shows_everything_it_printed() {
 
 /// A save that installs fonts of the person's own as system fonts says on
 /// its last screen how many it installed and how many of them it
-/// activated: all of them after the install's yes, none after its no.
+/// activated: all of them after the install's yes, none after its
+/// Install only.
 ///
 /// References:
 /// - ADR-1205 D5, its note of 2026-11-28: the install travels with the draft, and Save makes it real.
@@ -313,7 +314,7 @@ fn the_last_screen_counts_the_fonts_of_your_own_the_save_installed() {
         placement: Placement::New,
     };
     for size in SIZES {
-        for (key, activated) in [('y', 2), ('n', 0)] {
+        for (key, activated) in [('y', 2), ('i', 0)] {
             let (mut app, ..) = app(Machine::Map, size);
             app.event(Event::FontReady(Ok(Readied {
                 name: "Mine".to_owned(),
