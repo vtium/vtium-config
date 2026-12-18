@@ -561,6 +561,8 @@ fn esc_leaves_the_form_and_makes_nothing() {
     for (machine, build) in machines() {
         let shared = build();
         let mut tab = form_open(&shared);
+        let initial = tab.form().unwrap().frit.clone();
+        assert_eq!(initial.name, vtium_config_core::words::NEW_FONT_SET_NAME);
         let before = tab.highlighted(&shared);
         keep_choice(&mut tab, &shared, Field::Fallback, "Other…");
         act(&mut tab, &shared, "esc.typing");
@@ -569,13 +571,7 @@ fn esc_leaves_the_form_and_makes_nothing() {
         assert_eq!(tab.node(), "looks", "{machine}");
         assert_eq!(tab.highlighted(&shared), before, "{machine}");
         act(&mut tab, &shared, "n.view.looks");
-        assert_eq!(
-            tab.form().map(|f| f.frit.clone()),
-            Some(new_frit::NewFrit {
-                name: vtium_config_core::words::NEW_FONT_SET_NAME.to_owned(),
-                ..new_frit::NewFrit::default()
-            })
-        );
+        assert_eq!(tab.form().unwrap().frit, initial);
     }
 }
 
@@ -1122,7 +1118,11 @@ fn every_drawing_range_can_follow_the_default_or_choose_its_own_source_at_80_by_
     let keys = vtium_font_helper::frit::GLYPH_SOURCE_RANGES;
     assert_eq!(ranges.len(), keys.len());
     for (field, (key, _)) in ranges.iter().copied().zip(keys) {
-        assert!(rows.iter().any(|r| r.contains(field.label())));
+        let row = &rows[usize::from(places.form[field.row()].0.y)];
+        assert!(
+            row.contains(field.label()) && row.contains("vtium sprites (inherited)"),
+            "{row}"
+        );
         to_field(&mut tab, &shared, field);
         act(&mut tab, &shared, "list.system-fonts");
         screen(&tab, &shared, 80, 25, false);
@@ -1165,7 +1165,11 @@ fn restoring_the_default_removes_only_the_range_override() {
         *i == Item::FontSet("mine".to_owned())
     });
     act(&mut tab, &shared, forms::set_name::EDIT);
-    keep_choice(&mut tab, &shared, Field::Box, forms::words::BOX_DEFAULT);
+    keep_choice(&mut tab, &shared, Field::Box, "Font set (inherited)");
+    assert_eq!(
+        tab.form().unwrap().frit.shown(Field::Box),
+        "Font set (inherited)"
+    );
     act(&mut tab, &shared, "end.layer.new-frit");
     let made = act(&mut tab, &shared, "enter.layer.new-frit");
     let Edit::FontSet {
@@ -1200,4 +1204,26 @@ fn a_collection_offers_the_face_the_console_opens_by_path() {
     let choices = new_frit::choices(&shared, Field::Style(Style::Bold), &Default::default());
     assert!(choices.choices.iter().any(|c| c.name == "Collection"));
     assert!(!choices.choices.iter().any(|c| c.name == "Collection Bold"));
+}
+
+#[test]
+fn the_drawing_rows_show_what_the_console_uses_when_settings_override_the_set() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    shared
+        .change(Change::new(
+            "drawing",
+            Edit::Text("version = 1\nglyph-source=font\nglyph-source-box=auto\n".into()),
+        ))
+        .unwrap();
+    let mut tab = form_open(&shared);
+    let frit = &tab.form().unwrap().frit;
+    assert_eq!(frit.shown(Field::Box), "Auto (from vtium.conf)");
+    assert_eq!(frit.shown(Field::Blocks), "Font set (from vtium.conf)");
+    keep_choice(&mut tab, &shared, Field::Box, forms::words::BOX_OWN);
+    let set = &tab.form().unwrap().frit;
+    assert_eq!(
+        set.shown(Field::Box),
+        "vtium sprites · vtium.conf uses Auto"
+    );
+    assert!(set.text().contains("glyph-source-box=sprites"));
 }

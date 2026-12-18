@@ -48,14 +48,12 @@ fn drawing(parts: &fontset::Parts, key: &str) -> Option<&'static str> {
     let value = if key == "glyph-source-box" {
         parts.boxes.as_deref()?
     } else {
-        parts.set_lines.iter().find_map(|l| {
+        parts.set_lines.iter().rev().find_map(|l| {
             let (k, v) = l.split_once('=')?;
             (k == key).then_some(v)
         })?
     };
-    ["sprites", "font", "auto"]
-        .into_iter()
-        .find(|v| *v == value)
+    fontset::drawing_value(value)
 }
 
 /// Reads the set and records which sources belong to each field before
@@ -82,10 +80,8 @@ pub(crate) fn compiled_form(
 
 fn read_text(shared: &Shared, name: &str, text: &str, layers: &[(String, SetRole)]) -> NewFrit {
     let parts = fontset::parts(text);
-    let mut frit = NewFrit {
-        name: name.to_owned(),
-        ..NewFrit::default()
-    };
+    let mut frit = NewFrit::named(shared, name.to_owned());
+    frit.default_drawing = drawing(&parts, "glyph-source");
     for key in Field::ALL.into_iter().filter_map(Field::key) {
         if let Some(value) = drawing(&parts, key) {
             frit.drawing.insert(key, value);
