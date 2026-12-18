@@ -317,6 +317,43 @@ fn the_details_of_a_font_set_a_scheme_and_a_pointer_theme() {
     }
 }
 
+#[test]
+fn an_unused_font_set_shows_styles_explicit_roles_and_roles_from_faces() {
+    use vtium_config_core::document::{Change, Edit, FontSetEdit};
+    use vtium_config_core::fontset::{
+        SetRole,
+        roles::{Place, Style},
+    };
+
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let text = "source=font:Regular\nsource=font:Heavy\nstyle=bold\nlayer=other\nsource=font:Icons # role=symbols\nsource=font:Noto Color Emoji\n";
+    let edit = Edit::FontSet {
+        frit: "unused".to_owned(),
+        edit: FontSetEdit::Keep(text.to_owned()),
+    };
+    shared.change(Change::new("unused set", edit)).unwrap();
+    let item = Item::FontSet("unused".to_owned());
+    let detail = vtium_config_tab_looks::resources::detail(&shared, &item, shared.fonts.used())
+        .unwrap()
+        .text();
+    assert!(detail.contains(words::NOT_CHECKED), "{detail}");
+    for (place, font) in [
+        (Place::Role(SetRole::Text), "Regular"),
+        (Place::Styled(Style::Bold), "Heavy"),
+        (Place::Role(SetRole::Symbols), "Icons"),
+        (Place::Role(SetRole::Emoji), "Noto Color Emoji"),
+    ] {
+        let role = words::role(place);
+        assert!(
+            detail.lines().any(|line| line
+                .trim_start()
+                .strip_prefix(role)
+                .is_some_and(|rest| rest.trim() == font)),
+            "{role} {font} missing from {detail}"
+        );
+    }
+}
+
 /// A font set's detail cuts a font's path before the column of marks, so
 /// the mark stays in its column with a blank before it, and the path keeps
 /// its file name. The font set proof, which the look big uses, names a

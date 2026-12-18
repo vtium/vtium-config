@@ -40,7 +40,7 @@ pub mod words;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use crate::batch::View;
+use crate::batch::{Changes, View};
 use crate::document::Document;
 use crate::fontset::{self, SetRole, roles::Place};
 use crate::found::Fonts;
@@ -248,6 +248,25 @@ fn font_names(conf: &str) -> Vec<(Option<String>, String)> {
     out
 }
 
+/// The roles of the set's own sources in file order. Layers take their
+/// places among the roles, but their fonts appear only after expansion.
+pub fn direct_roles(
+    blocks: &[fontset::Block],
+    fonts: &Fonts,
+    changes: &Changes,
+    layer_role: impl Fn(&str) -> SetRole,
+) -> impl Iterator<Item = Place> {
+    let places = fontset::roles::places(
+        blocks,
+        |s| fontset::role_of(fontset::draft_face(fonts, changes, s)),
+        layer_role,
+    );
+    blocks
+        .iter()
+        .zip(places)
+        .filter_map(|(b, p)| matches!(b, fontset::Block::Source { .. }).then_some(p))
+}
+
 /// What a source names: a file by its path, a kbd console font by name,
 /// or a font by its family.
 enum Named<'a> {
@@ -350,15 +369,7 @@ impl Walk<'_> {
                 .map_or(SetRole::Fallback, |l| l.role.into())
         };
         let changes = &self.document.content().active;
-        let places = fontset::roles::places(
-            &blocks,
-            |s| fontset::role_of(fontset::draft_face(self.machine.fonts, changes, s)),
-            role_of,
-        );
-        let mut direct = blocks
-            .iter()
-            .zip(places)
-            .filter_map(|(b, p)| matches!(b, fontset::Block::Source { .. }).then_some(p));
+        let mut direct = direct_roles(&blocks, self.machine.fonts, changes, role_of);
         let roles = frit
             .sources
             .iter()
