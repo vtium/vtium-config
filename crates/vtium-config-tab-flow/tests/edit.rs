@@ -223,6 +223,61 @@ fn full_text_of(shared: &Shared, t: &FlowTab) -> String {
 }
 
 #[test]
+fn a_display_group_can_set_replace_and_clear_its_dpi() {
+    let mut shared = fixture::padnoir::shared();
+    for (connector, measured) in [("DP-8", 142), ("HDMI-A-2", 69)] {
+        shared
+            .machine
+            .densities
+            .push(vtium_config_core::preview::DisplayDpi {
+                connector: connector.into(),
+                card: Some("pci-0000:01:00.0".into()),
+                measured: Some(measured),
+            });
+    }
+    let mut tab = on_card(&shared, 80, 25);
+    let before = shared.document().text().to_owned();
+    for _ in 0..7 {
+        press(&shared, &mut tab, "down.layer.flow-card");
+    }
+    let inherited = full_text_of(&shared, &tab);
+    assert!(inherited.contains("69"), "{inherited}");
+    assert!(
+        inherited.contains("DP-8 142 DPI") && inherited.contains("HDMI-A-2 69 DPI"),
+        "{inherited}"
+    );
+    press(&shared, &mut tab, "enter.layer.flow-card");
+    type_text(&shared, &mut tab, "19");
+    keys(&mut shared, &mut tab, &["enter.typing"]);
+    assert_eq!(shared.document().text(), before);
+    assert_eq!(tab.node(), "flow.card.typing");
+
+    for dpi in ["142", "96"] {
+        type_text(&shared, &mut tab, dpi);
+        let changes = press(&shared, &mut tab, "enter.typing");
+        assert_eq!(apply(&mut shared, &changes), 1);
+        let text = shared.document().text();
+        assert!(text.contains(&format!("[display-group desk]\ndisplay-dpi = {dpi}\n")));
+        assert!(full_text_of(&shared, &tab).contains(dpi));
+        press(&shared, &mut tab, "enter.layer.flow-card");
+    }
+
+    keys(
+        &mut shared,
+        &mut tab,
+        &["backspace.typing", "backspace.typing", "enter.typing"],
+    );
+    assert!(
+        !shared
+            .document()
+            .text()
+            .lines()
+            .any(|s| s.starts_with("display-dpi"))
+    );
+    assert_eq!(full_text_of(&shared, &tab), inherited);
+}
+
+#[test]
 fn a_card_s_name_is_typed_and_a_taken_name_is_refused() {
     for (name, mut shared) in machines() {
         for (cols, rows) in SIZES {

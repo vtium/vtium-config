@@ -383,7 +383,7 @@ fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
     let supplied = sizes::supplied(
         shared,
         font_set(shared, look).as_deref(),
-        sizes::dpi(shared),
+        sizes::dpi(shared, &look.name),
     );
     let needs = font_needs(shared, look);
     let points = supplied.points();

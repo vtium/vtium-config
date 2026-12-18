@@ -480,3 +480,27 @@ fn the_open_card_draws_the_font_just_picked() {
         assert_eq!(shot(&tab, &mut shared).font, file, "{family}");
     }
 }
+
+#[test]
+fn the_highlighted_look_uses_the_console_groups_density_before_its_own() {
+    use vtium_config_core::document::{Change, Edit};
+    let (tab, mut shared) = on_the_look(Live::On, true);
+    shared.machine.head = Some("desk".into());
+    shared.machine.dpi = 69;
+    let text = shared
+        .document()
+        .text()
+        .replace("font-size = 11", "font-size = 13\ndisplay-dpi = 142");
+    for (group, pixels) in [("", 26), ("display-dpi = 96\n", 17)] {
+        let draft = text.replace("look = big", &format!("{group}look = big"));
+        shared
+            .change(Change::new("Density", Edit::Text(draft)))
+            .expect("a draft");
+        shared.pictures = Default::default();
+        let effects = ask(&tab, &mut shared);
+        assert!(
+            matches!(effects.as_slice(), [Effect::Cell { height, .. }] if *height == pixels),
+            "{effects:?}"
+        );
+    }
+}

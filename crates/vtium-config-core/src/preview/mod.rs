@@ -175,6 +175,15 @@ impl Facts {
     }
 }
 
+/// A display's vertical density at its configured resolution. Two
+/// graphics cards can have connectors with the same name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DisplayDpi {
+    pub connector: String,
+    pub card: Option<String>,
+    pub measured: Option<u32>,
+}
+
 /// The half of [`Facts`] that comes from the machine rather than the
 /// terminal: the density, the locale, the first display's mode and the
 /// console's terminal. The binary reads them at start, and the shared
@@ -182,6 +191,7 @@ impl Facts {
 /// terminal's size.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Machine {
+    pub densities: Vec<DisplayDpi>,
     /// The density a size in points is drawn at, in dots per inch.
     pub dpi: u32,
     /// The locale the detailed specimen's lines are chosen for.
@@ -198,6 +208,7 @@ impl Default for Machine {
     /// is drawn at where the display says nothing, 96 dots per inch.
     fn default() -> Machine {
         Machine {
+            densities: Vec::new(),
             dpi: DPI,
             locale: String::new(),
             display: None,
@@ -239,6 +250,7 @@ pub enum Shows<'a> {
     /// `effect`: a look as the Looks tab previews it.
     Size {
         points: u32,
+        dpi: u32,
         colors: SchemeColors,
         effect: Applied<'a>,
     },
@@ -258,11 +270,13 @@ impl Previewed<'_> {
             Shows::Font { detail } => Source::Font { font, detail },
             Shows::Size {
                 points,
+                dpi,
                 colors,
                 effect,
             } => Source::Size {
                 font,
                 points,
+                dpi,
                 colors,
                 effect,
             },
@@ -321,6 +335,7 @@ pub enum Source<'a> {
     Size {
         font: Option<&'a str>,
         points: u32,
+        dpi: u32,
         colors: SchemeColors,
         effect: Applied<'a>,
     },
@@ -459,6 +474,7 @@ fn unusable(shared: &Shared, r: &Resource) -> Option<&'static str> {
 pub struct Wanted {
     pub font: String,
     pub points: u32,
+    pub dpi: u32,
     pub detail: bool,
     pub filter: Option<Filtered>,
     pub colors: Option<SchemeColors>,
@@ -497,6 +513,101 @@ pub fn text_preview(console: &Console) -> bool {
     console.live == Live::On
 }
 
+/// The connected displays that the draft routes to this group. Match
+/// each connector on its own card so two GPUs can both have an HDMI-A-1.
+pub fn group_displays<'a>(shared: &'a Shared, group: &str) -> Vec<&'a DisplayDpi> {
+    let config =
+        vtium_settings::sections(shared.document().text().as_bytes()).map(|r| r.parsed.config);
+    routed(shared, config.as_ref(), group)
+}
+
+fn routed<'a>(
+    shared: &'a Shared,
+    config: Option<&vtium_settings::Config>,
+    group: &str,
+) -> Vec<&'a DisplayDpi> {
+    let builtin;
+    let config = match config {
+        Some(c) if !c.uses_builtin() => c,
+        _ => {
+            builtin = vtium_settings::Config::builtin();
+            &builtin
+        }
+    };
+    let Some((index, head)) = config
+        .heads
+        .iter()
+        .enumerate()
+        .find(|(_, h)| h.name == group)
+    else {
+        return Vec::new();
+    };
+    let target = vtium_settings::Place::Head(index);
+    let vts = &head.vts;
+    shared
+        .present
+        .devices
+        .iter()
+        .filter_map(|id| {
+            let connector = id.connector.as_deref()?;
+            let here = if vts.is_empty() {
+                config.walk(id).place == target
+            } else {
+                vts.iter().any(|&vt| config.walk_on(id, vt).place == target)
+            };
+            if !here {
+                return None;
+            }
+            shared
+                .machine
+                .densities
+                .iter()
+                .find(|d| d.connector == connector && d.card == id.card)
+        })
+        .collect()
+}
+
+/// The density for a look on a display group, including a look the
+/// person is still choosing. A group keeps its own density across looks.
+///
+/// References:
+/// - ADR-1403 D5: a display group's settings override its look's.
+/// - ADR-1200 D17: the configured density overrides the measured one.
+pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
+    let text = shared.document().text();
+    let key = &vtium_settings::keys::DISPLAY_DPI;
+    let config = vtium_settings::sections(text.as_bytes()).map(|r| r.parsed.config);
+    let density = |settings: &[vtium_settings::Setting]| {
+        settings
+            .iter()
+            .rev()
+            .find(|s| s.key.name == key.name)?
+            .value
+            .parse()
+            .ok()
+    };
+    if let Some(c) = &config {
+        let group = head.and_then(|h| c.head(h));
+        let selected = c.looks.iter().find(|l| l.name == look);
+        if let Some(value) = group
+            .and_then(|h| density(&h.settings))
+            .or_else(|| selected.and_then(|l| density(&l.settings)))
+        {
+            return value;
+        }
+    }
+    vtium_settings::setting(text, key.name)
+        .filter(|v| vtium_settings::table_value(key, v).is_ok())
+        .and_then(|v| v.parse().ok())
+        .or_else(|| {
+            routed(shared, config.as_ref(), head?)
+                .iter()
+                .map(|d| d.measured.unwrap_or(DPI))
+                .min()
+        })
+        .unwrap_or(shared.machine.dpi)
+}
+
 /// The open document's `font-size`, else [`POINTS`] for an automatic size
 /// or none.
 pub fn document_points(shared: &Shared) -> u32 {
@@ -514,11 +625,11 @@ pub fn document_points(shared: &Shared) -> u32 {
 /// - ADR-1201 D4: the sample uses 12 points when the display is unknown.
 pub fn height_of(facts: &Facts, wanted: &Wanted) -> u32 {
     if wanted.points != 0 {
-        return crate::specimen::pixel_height(wanted.points, facts.dpi);
+        return crate::specimen::pixel_height(wanted.points, wanted.dpi);
     }
     match display(facts) {
         ((width, height), false) => vtium_font::auto_size(width, height, vtium_font::FALLBACK_SIZE),
-        (_, true) => crate::specimen::pixel_height(POINTS, facts.dpi),
+        (_, true) => crate::specimen::pixel_height(POINTS, wanted.dpi),
     }
 }
 
@@ -670,18 +781,21 @@ impl<'a> Preview<'a> {
             Source::Font { detail, .. } => Some(Wanted {
                 font,
                 points: document_points(self.shared),
+                dpi: self.facts.dpi,
                 detail,
                 filter: None,
                 colors: None,
             }),
             Source::Size {
                 points,
+                dpi,
                 colors,
                 effect,
                 ..
             } => (points > 0 || self.shared.console.graphics && !self.line_only).then(|| Wanted {
                 font,
                 points,
+                dpi,
                 detail: false,
                 // a vtlook vtium cannot use leaves the picture plain, as
                 // the console draws the look without it
@@ -691,6 +805,7 @@ impl<'a> Preview<'a> {
             Source::Effect { effect, .. } => Some(Wanted {
                 font,
                 points: document_points(self.shared),
+                dpi: self.facts.dpi,
                 detail: false,
                 // an effect vtium cannot use leaves the picture plain
                 filter: effect.filter(self.shared).ok().flatten(),

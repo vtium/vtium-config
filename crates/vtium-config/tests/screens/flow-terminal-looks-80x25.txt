@@ -11,12 +11,12 @@
                                │ ○ vt-console   │
                                │ ○ builtin      │
                                └────────────────┘
+
    Press [e] to edit this route.
 
  WHAT THIS DISPLAY GROUP DRAWS
    proof → big → All displays
    Effects: No filter, the built-in vtlook, which changes no color.
-
 
 
 

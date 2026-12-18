@@ -107,6 +107,14 @@ pub fn machine(
     head: Option<&str>,
 ) -> preview::Machine {
     preview::Machine {
+        densities: displays
+            .iter()
+            .map(|d| preview::DisplayDpi {
+                connector: d.connector.clone(),
+                card: d.card.clone(),
+                measured: d.dpi_at(d.runs_at(Some(conf))),
+            })
+            .collect(),
         dpi: density(Some(conf), displays).0,
         locale: locale.to_owned(),
         display: displays.first().map(|d| d.runs_at(Some(conf))),

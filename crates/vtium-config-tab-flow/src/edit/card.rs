@@ -1,18 +1,17 @@
 //! A terminal's card. Enter on the terminal of a path in CONFIGURATION
 //! opens its card, which changes in place what allocates no display or
 //! input: the terminal's name, its look, its consoles, its login, what
-//! happens when its screen is unplugged, and Switch on Enter. Each change
-//! there is one change to the document. Enter on NEW PATH's terminal opens
-//! the same card for the path being built, which also sets its VTs and
-//! takes its parts out, and changes NEW PATH alone.
+//! happens when its screen is unplugged, Switch on Enter, and its pixel
+//! density. Each edit is one change to the document. While the person
+//! builds a new route, the card edits its parts and VTs. They can set
+//! the density once they add the route.
 //!
 //! Up and Down move between the lines. A line with two choices shows them
 //! in place, Left and Right step between them, and Enter sets the one
-//! under the cursor. A line with more choices opens the list box under
-//! itself, and a kept pick is one change. Enter on the name, or on the
-//! login's Other…, types a value. The name opens on the name the terminal
-//! has, which the first character typed replaces whole, and Enter with
-//! nothing typed keeps it. Under the lines, the card shows what the
+//! under the cursor. A line with more choices opens a list. Enter on
+//! the name, density, or login's Other… lets the person type a value.
+//! Typing replaces the existing name or density. Clearing the density
+//! restores the inherited value. Under the lines, the card shows what the
 //! highlighted line means, how the rest of the path changes, and what the
 //! terminal draws: its font set, its look and its displays, and its
 //! effects.
@@ -72,8 +71,7 @@ const TOP: usize = 3;
 /// that ([`note_rows`]).
 const UNDER: usize = 9;
 
-/// The most characters a typed value holds: a terminal's name, or a login
-/// command.
+/// The most characters a name, login command, or density can hold.
 const TYPED_MAX: usize = 200;
 
 /// One line of a terminal's card.
@@ -97,8 +95,8 @@ pub enum Open {
     Nothing,
     /// The list box of the line's choices.
     List(ListBox),
-    /// The terminal's name being typed, which opens on the name it has.
-    Naming(Name),
+    /// The first character typed replaces the current name or density.
+    Replace(Name),
     /// A login command being typed.
     Typing(String),
 }
@@ -134,7 +132,7 @@ impl Card {
         match (&self.open, self.editor()) {
             (Open::List(list), _) if list.filter().is_some_and(|f| f.typing()) => SEARCH_NODE,
             (Open::List(_), _) => LIST_NODE,
-            (Open::Naming(_) | Open::Typing(_), _) => "flow.card.typing",
+            (Open::Replace(_) | Open::Typing(_), _) => "flow.card.typing",
             (Open::Nothing, true) => "flow.new-card",
             (Open::Nothing, false) => "flow.card",
         }
@@ -193,6 +191,8 @@ pub fn lines(path: &Path, editor: bool) -> Vec<Line> {
         if path.no_input {
             out.push(Line::Part(Piece::NoInput));
         }
+    } else {
+        out.push(Line::Setting("display-dpi"));
     }
     out
 }
@@ -330,6 +330,7 @@ fn label(model: &Model, line: &Line) -> String {
         Line::Vts => words::VTS.to_owned(),
         Line::Setting("consoles") => words::CONSOLES.to_owned(),
         Line::Setting("login") => words::LOGIN.to_owned(),
+        Line::Setting("display-dpi") => words::DPI.to_owned(),
         Line::Setting("when-display-lost") => words::WHEN_UNPLUGGED.to_owned(),
         Line::Setting("switch-on-enter") => words::SWITCH.to_owned(),
         Line::Setting(k) => (*k).to_owned(),
@@ -348,9 +349,16 @@ fn label(model: &Model, line: &Line) -> String {
 }
 
 /// A line's value in a reader's words.
-fn shown(model: &Model, path: &Path, line: &Line) -> String {
+fn shown(shared: &Shared, model: &Model, path: &Path, line: &Line) -> String {
     match line {
         Line::Name => value(path, line),
+        Line::Setting("display-dpi") if path.setting("display-dpi").is_empty() => {
+            words::inherited_dpi(vtium_config_core::preview::dpi(
+                shared,
+                path.name.as_deref(),
+                path.look.as_deref().unwrap_or("default"),
+            ))
+        }
         Line::Setting("login") if !path.setting("login").is_empty() => path.setting("login"),
         Line::Part(p) if parts::connected(&model.flow, p) => words::CONNECTED.to_owned(),
         Line::Part(_) => route::words::NOT_PLUGGED.to_owned(),
@@ -366,13 +374,23 @@ fn shown(model: &Model, path: &Path, line: &Line) -> String {
 /// What the highlighted line means, in one or two rows under the card:
 /// the Login line's program, a look the draft does not hold, and Switch
 /// on Enter with why it has no effect now, as vtium decides.
-fn about(model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
+fn about(shared: &Shared, model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
     match line {
         Line::Look => missing_look(model, path)
             .map(words::missing_look_about)
             .into_iter()
             .collect(),
         Line::Setting("login") => vec![words::LOGIN_ABOUT.to_owned()],
+        Line::Setting("display-dpi") => {
+            let mut lines = vec![words::DPI_ABOUT.to_owned()];
+            if let Some(name) = &path.name {
+                let displays = vtium_config_core::preview::group_displays(shared, name);
+                if !displays.is_empty() {
+                    lines.push(words::densities(&displays));
+                }
+            }
+            lines
+        }
         Line::Setting("switch-on-enter") => {
             let vts = path.vts();
             let why = if model.flow.policy == "closed" {
@@ -467,15 +485,15 @@ impl FlowTab {
         };
         let area = self.viewer();
         match std::mem::replace(&mut card.open, Open::Nothing) {
-            Open::Naming(mut name) => match naming(&mut name, action, TYPED_MAX) {
+            Open::Replace(mut entry) => match naming(&mut entry, action, TYPED_MAX) {
                 Typed::Edited | Typed::Ignored => {
-                    card.open = Open::Naming(name);
+                    card.open = Open::Replace(entry);
                     self.level = Level::Card(Box::new(card));
                     Vec::new()
                 }
-                Typed::Keep if !name.text().trim().is_empty() => {
-                    let name = name.text().trim().to_owned();
-                    self.card_set(shared, model, card, &path, &line, name)
+                Typed::Keep if line != Line::Name || !entry.text().trim().is_empty() => {
+                    let value = entry.text().trim().to_owned();
+                    self.card_set(shared, model, card, &path, &line, value)
                 }
                 Typed::Keep | Typed::Cancel => {
                     self.level = Level::Card(Box::new(card));
@@ -492,7 +510,7 @@ impl FlowTab {
                     self.level = Level::Card(Box::new(card));
                     vec![Command::Change(Change::Quiet)]
                 }
-                Typed::Keep if line == Line::Setting("login") => match plan::check_login(&typed) {
+                Typed::Keep => match plan::check_login(&typed) {
                     Ok(command) => self.card_set(shared, model, card, &path, &line, command),
                     Err(why) => {
                         card.open = Open::Typing(typed);
@@ -500,10 +518,6 @@ impl FlowTab {
                         say(why)
                     }
                 },
-                Typed::Keep => {
-                    let value = typed.trim().to_owned();
-                    self.card_set(shared, model, card, &path, &line, value)
-                }
             },
             Open::List(mut list) => {
                 let c = choices(model, &path, &line);
@@ -632,8 +646,8 @@ impl FlowTab {
     ) -> Vec<Command> {
         let c = choices(model, path, line);
         let out = match line {
-            Line::Name => {
-                card.open = Open::Naming(Name::offer(value(path, line)));
+            Line::Name | Line::Setting("display-dpi") => {
+                card.open = Open::Replace(Name::offer(value(path, line)));
                 vec![Command::Change(Change::Quiet)]
             }
             Line::Vts if !card.editor() => say(words::VTS_READ_ONLY),
@@ -675,21 +689,30 @@ impl FlowTab {
         value: String,
     ) -> Vec<Command> {
         let own = path.name.clone().unwrap_or_default();
-        if *line == Line::Name && value != own {
-            let taken = model.full.path(&value).is_some()
-                || model.flow.heads.iter().any(|h| h.name == value);
-            let why = if !plan::valid_name(&value) {
+        let why = match line {
+            Line::Name if value != own && !plan::valid_name(&value) => {
                 Some(route::words::name_invalid(&value))
-            } else if taken {
-                Some(route::words::name_taken(&value))
-            } else {
-                None
-            };
-            if let Some(why) = why {
-                card.open = Open::Naming(Name::offer(value));
-                self.level = Level::Card(Box::new(card));
-                return say(why);
             }
+            Line::Name
+                if value != own
+                    && (model.full.path(&value).is_some()
+                        || model.flow.heads.iter().any(|h| h.name == value)) =>
+            {
+                Some(route::words::name_taken(&value))
+            }
+            Line::Setting("display-dpi")
+                if !value.is_empty()
+                    && vtium_settings::table_value(&vtium_settings::keys::DISPLAY_DPI, &value)
+                        .is_err() =>
+            {
+                Some(words::DPI_INVALID.to_owned())
+            }
+            _ => None,
+        };
+        if let Some(why) = why {
+            card.open = Open::Replace(Name::offer(value));
+            self.level = Level::Card(Box::new(card));
+            return say(why);
         }
         let mut changed = path.clone();
         match line {
@@ -714,7 +737,12 @@ impl FlowTab {
         {
             *slot = changed.clone();
         }
-        let shown_value = shown(model, &changed, line);
+        let shown_value = if *line == Line::Setting("display-dpi") && value.is_empty() {
+            // The draft still contains the old value until the shell applies the edit.
+            words::INHERITED.to_owned()
+        } else {
+            shown(shared, model, &changed, line)
+        };
         let name = changed.name.clone().unwrap_or_else(|| own.clone());
         let line_label = label(model, line);
         let edits = plan::plan_with_rename(&model.flow, &doc, &own, &name);
@@ -809,9 +837,9 @@ pub fn draw(
             dim,
         );
         match (&card.open, here) {
-            (Open::Naming(_) | Open::Typing(_), true) => {
+            (Open::Replace(_) | Open::Typing(_), true) => {
                 let t = match &card.open {
-                    Open::Naming(name) => name.text(),
+                    Open::Replace(entry) => entry.text(),
                     Open::Typing(t) => t.as_str(),
                     _ => "",
                 };
@@ -836,7 +864,7 @@ pub fn draw(
                 let x = s.put(
                     VALUE_X,
                     y,
-                    &fit(&shown(model, &path, line), value_room),
+                    &fit(&shown(shared, model, &path, line), value_room),
                     row,
                 );
                 s.put(
@@ -850,7 +878,7 @@ pub fn draw(
                 s.put(
                     VALUE_X,
                     y,
-                    &fit(&shown(model, &path, line), value_room),
+                    &fit(&shown(shared, model, &path, line), value_room),
                     row,
                 );
             }
@@ -858,7 +886,7 @@ pub fn draw(
     }
     let mut y = TOP.saturating_add(count).saturating_add(1);
     if let Some(line) = all.get(card.line) {
-        for a in about(model, &path, line, editor) {
+        for a in about(shared, model, &path, line, editor) {
             s.put(3, y, &fit(&a, width.saturating_sub(4)), Role::Dim);
             y = y.saturating_add(1);
         }
@@ -993,11 +1021,15 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
 
 /// The full text behind the card's highlighted line, for F1: its label,
 /// its value, and what it means.
-pub fn full_text(model: &Model, new: &Path, card: &Card) -> Option<String> {
+pub fn full_text(shared: &Shared, model: &Model, new: &Path, card: &Card) -> Option<String> {
     let path = path_of(card, new, model)?;
     let line = lines(&path, card.editor()).into_iter().nth(card.line)?;
-    let mut text = format!("{}: {}.", label(model, &line), shown(model, &path, &line));
-    for a in about(model, &path, &line, card.editor()) {
+    let mut text = format!(
+        "{}: {}.",
+        label(model, &line),
+        shown(shared, model, &path, &line)
+    );
+    for a in about(shared, model, &path, &line, card.editor()) {
         text.push(' ');
         text.push_str(&a);
     }

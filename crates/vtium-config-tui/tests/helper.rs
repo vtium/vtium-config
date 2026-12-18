@@ -728,6 +728,7 @@ fn a_vtium_console_s_text_area_and_the_machine_s_facts_reach_the_previews() {
         })
     );
     let machine = preview::Machine {
+        densities: Vec::new(),
         dpi: 150,
         locale: "ta_IN.UTF-8".to_owned(),
         display: Some((1280, 720)),

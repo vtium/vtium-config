@@ -28,10 +28,6 @@ use vtium_font_helper::frit::{Frit, Origin};
 /// size offers.
 pub const USUAL: [u32; 15] = [6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32];
 
-/// The density sizes are worked out at where vtium.conf sets none: the
-/// console's own default.
-pub const DPI: u32 = 96;
-
 /// The sizes a text font supplies.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Supplied {
@@ -73,13 +69,10 @@ impl Supplied {
     }
 }
 
-/// The density the document gives sizes at: its `display-dpi`, else
-/// [`DPI`].
-pub fn dpi(shared: &Shared) -> u32 {
-    vtium_settings::setting(shared.document().text(), "display-dpi")
-        .and_then(|v| v.parse::<u32>().ok())
-        .filter(|d| *d > 0)
-        .unwrap_or(DPI)
+/// The density the console uses when it tries this look.
+pub fn dpi(shared: &Shared, look: &str) -> u32 {
+    let head = vtium_config_core::using::console_head(shared);
+    vtium_config_core::preview::dpi(shared, head.as_deref(), look)
 }
 
 /// The font set `name`'s text, as the document holds it: the document's

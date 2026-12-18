@@ -15,8 +15,8 @@
                                │ ○ 5 │                                                              
                                │ ○ 6 │                                                              
                                └─────┘                                                              
+   proof → big → All displays                                                                       
    Effects: No filter, the built-in vtlook, which changes no color.                                 
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     

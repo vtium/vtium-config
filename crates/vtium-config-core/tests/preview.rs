@@ -180,6 +180,7 @@ fn a_bitmap_sample_has_room_for_the_whole_scaled_glyph() {
         &shared,
         &facts,
         Source::Size {
+            dpi: 96,
             font: Some("proof"),
             points: 20,
             colors: scheme("solarized"),
@@ -222,6 +223,7 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
             &shared,
             &facts,
             Source::Size {
+                dpi: 96,
                 font: Some("proof"),
                 points: 11,
                 colors: scheme("solarized"),
@@ -657,6 +659,7 @@ fn a_vtium_console_draws_its_own_preview_lines_in_the_place() {
             let facts = facts(grid);
             let place = place(grid);
             let source = Source::Size {
+                dpi: 96,
                 font: Some(font),
                 points: 11,
                 colors: scheme("legacy"),
@@ -753,6 +756,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     );
     assert_eq!(
         read(&looks(Shows::Size {
+            dpi: 96,
             points: 14,
             colors: scheme("vga"),
             effect: Applied::Vtlook(effect)
@@ -760,6 +764,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
         format!(
             "{:?}",
             Source::Size {
+                dpi: 96,
                 font: Some("proof"),
                 points: 14,
                 colors: scheme("vga"),
@@ -779,6 +784,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     );
     let facts = facts((100, 30));
     let size = looks(Shows::Size {
+        dpi: 96,
         points: 14,
         colors: scheme("vga"),
         effect: Applied::Nothing,
@@ -791,6 +797,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
 #[test]
 fn the_facts_join_the_terminal_to_what_the_machine_says() {
     let machine = Machine {
+        densities: Vec::new(),
         dpi: 120,
         locale: "de_DE.UTF-8".to_owned(),
         display: Some(DISPLAY),
@@ -903,4 +910,42 @@ fn the_fonts_caption_separates_the_sample_scale_from_the_console_grid() {
     assert!(caption.line.contains("320×90"), "{}", caption.line);
     assert!(caption.line.contains("6×12"), "{}", caption.line);
     assert!(caption.line.chars().count() <= 80);
+}
+
+#[test]
+fn automatic_density_uses_only_the_displays_in_that_group() {
+    use vtium_config_core::document::{Change, Edit};
+    use vtium_config_core::preview::{DisplayDpi, dpi};
+    let mut shared = padnoir::shared();
+    for (connector, value) in [("DP-8", 142), ("HDMI-A-2", 69)] {
+        shared.machine.densities.push(DisplayDpi {
+            connector: connector.into(),
+            card: Some("pci-0000:01:00.0".into()),
+            measured: Some(value),
+        });
+    }
+    assert_eq!(dpi(&shared, Some("desk"), "big"), 69);
+    for (conf, group) in [
+        ("version = 1\n[look big]\nfont-size = 13\n", "console"),
+        (
+            "version = 1\n[display-group a]\nvt = 3\n[display-group b]\nvt = 5\n[rules]\ndisplay * -> a\ndisplay * -> b\n",
+            "b",
+        ),
+    ] {
+        let mut routed = padnoir::shared();
+        routed.machine = shared.machine.clone();
+        routed
+            .change(Change::new("Route", Edit::Text(conf.into())))
+            .expect("a route");
+        assert_eq!(dpi(&routed, Some(group), "big"), 69, "{group}");
+    }
+    let split = shared.document().text().replace(
+        "display * -> desk",
+        "display connector:*/HDMI-A-2 -> panel\ndisplay * -> desk",
+    );
+    shared
+        .change(Change::new("Separate outputs", Edit::Text(split)))
+        .expect("valid groups");
+    assert_eq!(dpi(&shared, Some("desk"), "big"), 142);
+    assert_eq!(dpi(&shared, Some("panel"), "big"), 69);
 }

@@ -1103,6 +1103,29 @@ fn head_set_turns_switch_on_enter_on_and_off() {
 }
 
 #[test]
+fn display_group_dpi_overrides_only_that_group_until_it_inherits_again() {
+    let f = fixture("group-dpi");
+    f.desk();
+    let before = f.draft();
+    let set = |dpi| f.run(&["display-group", "set", "desk", "--display-dpi", dpi]);
+    let on = set("142");
+    assert_eq!(on.status, 0, "{}", on.err);
+    let changed = before.replace(
+        "[display-group desk]\n",
+        "[display-group desk]\ndisplay-dpi = 142\n",
+    );
+    assert_eq!(f.draft(), changed);
+    for invalid in ["19", "1001", "unknown"] {
+        let refused = set(invalid);
+        assert_eq!(refused.status, 2, "{}", refused.err);
+        assert_eq!(f.draft(), changed);
+    }
+    let off = set("inherit");
+    assert_eq!(off.status, 0, "{}", off.err);
+    assert_eq!(f.draft(), before);
+}
+
+#[test]
 fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
     let f = fixture("head-rm");
     f.desk();
