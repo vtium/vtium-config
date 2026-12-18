@@ -244,13 +244,17 @@ fn the_fonts_tab_s_caption_says_how_the_font_makes_superscripts() {
             .iter()
             .map(|r| r.rsplit_once('│').map_or("", |(_, p)| p).trim().to_owned())
             .collect();
+        // the pane says what the font can show, and keeps the character
+        // cell and the grid behind F1
+        let joined = pane.join(" ");
         assert!(
-            pane.join(" ")
-                .contains("This terminal shows no pictures: 8×16 px character cells"),
+            joined.contains("This terminal shows no pictures. The font can show 40 of the 51"),
             "{}",
             pane.join("\n")
         );
+        assert!(!joined.contains("8×16"), "{}", pane.join("\n"));
         let text = tab.full_text(&shared).expect("F1's text");
+        assert!(text.contains("8×16 pixels, 240×67 characters"), "{text}");
         let covers = text.find("40 of the 51").expect("what the font covers");
         match script {
             Some(_) => {

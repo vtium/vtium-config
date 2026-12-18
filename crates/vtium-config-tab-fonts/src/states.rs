@@ -183,8 +183,10 @@ impl Known {
         self.fonts.counts
     }
 
-    /// How many fonts are under each entry, and how many of them are
-    /// active, from one walk of the tree's fonts.
+    /// How many font files are under each entry, and how many of them are
+    /// active, from one walk of the tree's fonts. The built-in font has no
+    /// file, so it counts nowhere, and the File types filter's count of
+    /// files is the same number as the files its groups count.
     fn count_nodes(&self) -> Vec<(usize, usize)> {
         let mut out = vec![(0usize, 0usize); self.tree.len()];
         let listed = self.tree.active_of.iter().enumerate();
@@ -196,6 +198,9 @@ impl Known {
             .enumerate()
             .chain(listed.filter_map(|(at, e)| e.map(|e| (at, e))));
         for (at, e) in entries {
+            if matches!(self.items.get(at), Some(Item::BuiltIn(_))) {
+                continue;
+            }
             let active = usize::from(self.active(at));
             let mut up = Some(e);
             while let Some(x) = up {

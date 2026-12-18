@@ -449,14 +449,16 @@ impl ListPane<'_> {
             return line_ends(left, right, width);
         }
         let shown = shown(self.known, self.shared, self.filter, self.search);
-        let fonts = |at: &usize| !matches!(self.known.items.get(*at), Some(Item::Named(_)) | None);
+        // the files the list shows: a font a set names with no file, and
+        // the built-in font, have none
+        let fonts = |at: &usize| matches!(self.known.items.get(*at), Some(Item::File(_)));
         let n = shown.iter().filter(|a| fonts(a)).count();
         let mut left = words::show(self.filter);
         let right = match self.search {
             Some(s) => {
                 left.push_str(&words::matching(s.entry()));
                 let all = (0..self.known.items.len()).filter(|a| fonts(a)).count();
-                words::count_of(n, all)
+                words::files_of(n, all)
             }
             None => {
                 let active = shown
@@ -545,11 +547,14 @@ impl ListPane<'_> {
             }
             Level::Top(Top::Active) => {
                 let (fonts, _) = self.kept_counts(e).unwrap_or((fonts, active));
-                out.push((words::fonts(fonts), Role::Dim));
+                out.push((words::files(fonts), Role::Dim));
             }
+            // the built-in font's class holds no file to count
             Level::Top(Top::Kind(_)) | Level::Class(_) => {
                 let (fonts, active) = self.kept_counts(e).unwrap_or((fonts, active));
-                out.push((words::count(fonts, active), Role::Dim));
+                if fonts > 0 {
+                    out.push((words::count(fonts, active), Role::Dim));
+                }
             }
         }
         out
@@ -567,6 +572,7 @@ impl ListPane<'_> {
             .tree
             .under(&self.known.layout, e)
             .into_iter()
+            .filter(|&at| !matches!(self.known.items.get(at), Some(Item::BuiltIn(_))))
             .filter(|&at| kept(self.known, self.shared, self.filter, self.search, at))
             .collect();
         let active = kept.iter().filter(|&&at| self.known.active(at)).count();
