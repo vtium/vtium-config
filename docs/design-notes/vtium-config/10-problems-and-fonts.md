@@ -1,14 +1,14 @@
 # Problems and fonts not yet active
 
-Where this chapter starts: padnoir is the file of 2026-11-28 11:30, with two terminals: `padnoir · 4 problems`. The person keeps padnoir and travel, and travel holds one change not saved, My-Look at 14 pt. History lists four versions.
+Where this chapter starts: padnoir is the file of 2026-11-28 11:30, with two terminals: `padnoir · 3 problems`. The person keeps padnoir and travel, and travel holds one change not saved, My-Look at 14 pt. History lists four versions.
 
-The four problems have been in the top row since [chapter 1](01-first-run.md). They are warnings, so Save has worked with them all along, but each one is something padnoir draws without. All four concern the fonts of the font set cullet-mono, which My-Look and Evening use. This chapter goes through them.
+The three problems have been in the top row since [chapter 1](01-first-run.md). They are warnings, so Save has worked with them all along, but each one is something padnoir draws without. All three concern the fonts of the font set cullet-mono, which My-Look uses. This chapter goes through them.
 
 ## The Problems screen
 
-Alt+P, File › Problems, or a click on "4 problems" opens the Problems screen over the whole viewer. Each problem shows where it is, as the tab or the file and its line number, then its whole text, wrapped to the screen. Problems that stop Save come first, then the warnings, each group in the tabs' order. Each problem says what is wrong and what to do, and its first line ends with `[f] Fix`. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets the screen.
+Alt+P, File › Problems, or a click on "3 problems" opens the Problems screen over the whole viewer. Each problem says in one sentence what is wrong, wrapped to the screen, and its first line ends with the key that fixes it, such as `[f] Activate the font`. Problems that stop Save come first, then the warnings, each group in the tabs' order. F1 opens the rest of the highlighted problem: where it is, as the tab or the file and its line number, and what to do. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets the screen.
 
-Two of padnoir's four problems come from `vtium check-config`, the console's own check. The font ter-u16n.otb is not active, and the font set names Symbols Nerd Font Mono, which is not installed. The TUI adds two problems of its own from the fonts it finds: one font the configuration uses is not active, and NotoColorEmoji.ttf fails the trust rule. The first and third are the same font, Terminus, seen from two sides.
+One of padnoir's three problems comes from `vtium check-config`, the console's own check: the font set names Symbols Nerd Font Mono, which is not installed. The TUI adds two problems of its own from the fonts it finds: a font that the configuration uses is not active, and NotoColorEmoji.ttf fails the trust rule. The check also says that ter-u16n.otb is not active. The screen leaves that line out, because the TUI's own line about Terminus covers it.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -45,11 +45,11 @@ Two of padnoir's four problems come from `vtium check-config`, the console's own
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font the configuration uses is not active`. On padnoir itself the check names line 2 of cullet-mono.vtfrit, the line that names ter-u16n.otb; the machine that drew this screen always writes line 1.*
 
-Nothing is cut at the screen's edge. Where the check's words say what is missing but not what to do, the screen adds it. For Symbols Nerd Font Mono it reads "To resolve the problem, make the font files available on this machine.", and names the package that installs the font, since vtium's catalog knows it: ttf-nerd-fonts-symbols-mono. The order's note sits under the last problem, out of view here, and PgDn shows it.
+Nothing is cut at the screen's edge. Where the check's words say what is missing but not what to do, F1 adds it. For Symbols Nerd Font Mono, F1 reads "To resolve the problem, make the font files available on this machine." It names the package that installs the font, since vtium's catalog knows it: ttf-nerd-fonts-symbols-mono.
 
-## `[f] Fix`
+## The fixes
 
-Every problem offers its fix. `[f] Fix` on the action bar, Enter, or a click on the line plays the fix of the highlighted problem. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps one table from each kind of problem to its fix. Each fix is a short macro in the format of [chapter 11](11-macros.md): a few keys that go to the place where the problem is solved. Where vtium-config can make the change itself, the macro makes it too. Each fix ends with `Expect At` at the place it promises, so a fix that leaves the TUI anywhere else stops with a failure. The fix for fonts that are installed but not active reads:
+Every problem offers its fix, and the key at the end of its line says what the fix does. `f`, Enter, or a click on the line plays the fix of the highlighted problem. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps one table from each kind of problem to its fix. Each fix is a short macro in the format of [chapter 11](11-macros.md): a few keys that go to the place where the problem is solved. Where vtium-config can make the change itself, the macro makes it too. Each fix ends with `Expect At` at the place it promises, so a fix that leaves the TUI anywhere else stops with a failure. The fix for fonts that are installed but not active reads:
 
 ```text
 # Fonts the configuration uses that are not active: the Fonts tab's
@@ -64,7 +64,7 @@ Expect At fonts
 
 [ADR-1208](../../architecture/font/ADR-1208-vtium-config-s-tui-plays-macros-short-scripts-of-keys-and-checks-in-a-subset-of-vhs-s-tape-format-on-a-scratch-copy-unless-a-live-run-is-asked-for-and-allowed.md) D11 says how a fix plays. vtium-config closes what is open over the tab, then plays the macro in the open session, on the open document. A fix plays no scratch copy and no live run, so the top row stays as it is. No fix presses Save, so Undo takes the change back and Save makes it real, as with any other change. A key from the terminal stops a fix the way it stops any macro.
 
-Some problems have no fix that vtium-config can make. Their macro only goes to the place, and the message row then says what is left to do. `[f]` on the Symbols Nerd Font Mono line opens the Looks tab on the font set cullet-mono, with the search kept so the set stays in view.
+Some problems have no fix that vtium-config can make. Their macro only goes to the place, and the message row then says what is left to do. `[f] Edit the font set` on the Symbols Nerd Font Mono line opens the Looks tab on the font set cullet-mono, with the search kept so the set stays in view.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -101,9 +101,9 @@ Some problems have no fix that vtium-config can make. Their macro only goes to t
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and row 4, `cullet-mono`.*
 
-Root installs that font from a package, so the person leaves it, and Esc clears the search. `[f]` on the NotoColorEmoji.ttf line goes to the Fonts tab and says "No automatic fix: the font's owner or mode must change ([F1] on the font says how)." Root has to own the file before vtium trusts it, so the person leaves that one too.
+Root installs that font from a package, so the person leaves it, and Esc clears the search. `[f] Go to the font` on the NotoColorEmoji.ttf line goes to the Fonts tab and says "No automatic fix: the font's owner or mode must change ([F1] on the font says how)." Root has to own the file before vtium trusts it, so the person leaves that one too.
 
-A problem also offers its fix where it shows on its own screen: on a look's card, on a font set's detail, and on a setting's row in Settings. My-Look's card lists the font set's fonts with their marks, and its action bar offers `[f] Fix` beside `[A] Activate`.
+A problem also offers its fix where it shows on its own screen: on a look's card, on a font set's detail, and on a setting's row in Settings. Enter on My-Look in the Looks tab opens its card, with Name highlighted. The card keeps the font set's fonts with their marks under `▸ More details`, and its action bar offers `[f] Fix` beside `[A] Activate`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -138,9 +138,9 @@ A problem also offers its fix where it shows on its own screen: on a look's card
  [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
 
-Enter on the Fonts by role line opens what the look still misses, with the reason for each font. Only Terminus is installed and trusted, and only waits to be activated.
+Under More details, Enter on the Fonts by role line opens what the look still misses, with the reason for each font. Only Terminus is installed and trusted, and only waits to be activated.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -255,7 +255,7 @@ The person goes back to the Problems screen and presses `[f]` on its first probl
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ● active`.*
 
-The top row now counts two problems. The document itself activates Terminus, so both of its problems leave the screen: the TUI's own and the check's about ter-u16n.otb. On My-Look's card, `[f] Fix` does the same through the card's own `[A]`, and on the font set's detail through Activate needed fonts.
+The top row now counts two problems. The document itself activates Terminus, so its problem leaves the screen. On My-Look's card, `[f] Fix` does the same through the card's own `[A]`, and on the font set's detail through Activate needed fonts.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
@@ -372,7 +372,7 @@ Warnings never stop a save, but an error makes `vtium check-config` refuse the f
 
 ## Saving the font
 
-The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and lists ter-u16n.otb among the fonts it activates. It lists the two warnings that stay.
+The person presses Ctrl+S. Under "What saving changes:", Save's review counts one font activation, and it says that activations and deactivations apply at once. The two problems that stay follow: the missing Symbols Nerd Font Mono with its choice, and the warning about NotoColorEmoji.ttf.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
@@ -409,7 +409,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-Ctrl+S on the review saves, and sudo asks for the password once. The save only activates a font, and a reload applies the list of active fonts at once, so Save asks nothing about a restart. Save's last screen says "Saved /etc/vtium/vtium.conf: 1 change." and that VT 1 reloaded the new files. Esc goes back to the tab with the same words on the message row, and Terminus draws in My-Look from then on, in the sessions that already run.
+Ctrl+S on the review saves, and sudo asks for the password once. The save only activates a font, and a reload applies the list of active fonts at once, so Save asks nothing about a restart. The save has nothing more to say, so Save closes its review and goes back to the Fonts tab, where the message row starts "Saved /etc/vtium/vtium.conf: 1 change." Terminus draws in My-Look from then on, in the sessions that already run.
 
 After the save, vtium-config reads the batch again, because the save activated a font. So the Fonts tab shows Terminus as active, and the top row counts `padnoir · 2 problems`.
 

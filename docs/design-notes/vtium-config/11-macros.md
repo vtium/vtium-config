@@ -26,12 +26,12 @@ Expect At looks.look
 Escape
 Ctrl+S
 Ctrl+S
-Expect At any.save.done
+Expect At looks
 ```
 
 *Marks: none. The macro file.*
 
-`Click "My-Look"` highlights the look in the list, and Enter opens its card. `Click "Size"` moves to the Size line, and Enter opens its list of sizes. A click cannot reach an item inside an open list box, so `Up` moves from 12 pt to 11 pt, and Enter picks it. `Expect At looks` makes sure the TUI rests on the Looks tab's list, by a node of ADR-1403's tree of screens. `Expect At looks.look` makes sure the list box has closed on the card. The card has no Save of its own, so Escape goes back to the list. The first Ctrl+S opens Save's review, and the second saves. `Expect At any.save.done` makes sure the macro ends on Save's last screen.
+`Click "My-Look"` highlights the look in the list, and Enter opens its card. `Click "Size"` moves to the Size line, and Enter opens its list of sizes. A click cannot reach an item inside an open list box, so `Up` moves from 12 pt to 11 pt, and Enter picks it. `Expect At looks` makes sure the TUI rests on the Looks tab's list, by a node of ADR-1403's tree of screens. `Expect At looks.look` makes sure the list box has closed on the card. The card has no Save of its own, so Escape goes back to the list. The first Ctrl+S opens Save's review, and the second saves. Save then closes its review, and `Expect At looks` makes sure the macro ends on the Looks tab's list.
 
 A key step takes any Ctrl or Alt chord, and every other key, Esc included. `Ctrl` and `Alt` mean the left-hand key. A macro can name the side outright: `RCtrl+S` presses the right-hand Ctrl, and `LCtrl`, `LAlt`, `RAlt`, `LShift` and `RShift` work the same way. A terminal sends the same bytes for a chord from either side, so the side matters only where an input path can tell the sides apart. A chord holds each modifier once, so `RCtrl+Ctrl+S` does not parse.
 
@@ -49,7 +49,7 @@ user@padnoir:~$ _
 
 The person copies the macro to `cullet-11-rehearse.vtmacro` without its `Set Live` line, and plays it with `vtium config tui --macro cullet-11-rehearse.vtmacro`. The player plays on a scratch copy, a copy of the open configuration in a folder that goes when the TUI leaves. It pauses 100 milliseconds between keys, so the person can follow, and any key from the terminal stops it. The top row says "scratch copy" while it plays.
 
-On a scratch copy, Save shows its review and then runs nothing. Save counts the scratch copy as saved, and its last screen says so. The TUI stays open where the macro ended, and the message row says "cullet-11-rehearse.vtmacro ended after line 15: every step passed." Here the person has pressed Enter on Save's last screen, then F1 on Save's message, which says what a real Save would have run.
+On a scratch copy, Save shows its review and then runs nothing. Save counts the scratch copy as saved and closes its review. The TUI stays open where the macro ended, and the message row says "cullet-11-rehearse.vtmacro ended after line 15: every step passed." Here the person has pressed F1 on Save's message, which says what a real Save would have run.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir · scratch copy · 2 problems
@@ -183,11 +183,11 @@ A live run starts only from a saved configuration, so its Save installs only wha
  [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. The machine that drew this screen plays the run on a configuration in memory, and its top row leaves LIVE out. A real live run's top row also shows LIVE. It starts with Terminus not active, so it lists four warnings where padnoir lists two.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. The machine that drew this screen plays the run on a configuration in memory, and its top row leaves LIVE out. A real live run's top row also shows LIVE. It starts with Terminus not active, so its top row counts 3 problems and its review two warnings, where padnoir has 2 problems and one warning.*
 
 Ctrl+S at line 15 saves. A size takes effect in place, so Save asks nothing about a restart, as in [chapter 3](03-saving.md). A live run runs the real commands, and it changes nothing about privilege. sudo asks for the password as it always does, and the player waits while sudo reads the terminal. Before vtium-config runs a real command, it logs one line that names the macro, the step's line and the command. Here the line for the install starts "live macro cullet-11.vtmacro line 15 runs:", followed by the sudo command with the folder of the install bundle. The line goes to the system journal, where sudo writes its own line for the same command. On a machine with no journal it goes to standard error. vtium-config never runs a command it could not log.
 
-`Expect At any.save.done` at line 16 passes: the macro ends on Save's last screen, which says that VT 1 reloaded the new file and that its sessions keep running. Enter there goes back to the Looks tab, My-Look at 11 pt.
+`Expect At looks` at line 16 passes: the save has nothing more to say, so Save closes its review, and the macro ends on the Looks tab with My-Look at 11 pt.
 
 ### Who may run live
 

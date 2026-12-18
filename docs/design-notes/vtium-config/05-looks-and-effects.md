@@ -1,12 +1,12 @@
 # Looks and effects
 
-Where this chapter starts: the save of 2026-11-28 at 10:20 holds `osd = full` and My-Look at 12 pt, and the console draws 12 pt: `padnoir · 4 problems`. History lists two versions: root's file of 10:05, listed at 10:20, and the file of 2026-11-12 08:53, listed at 09:40.
+Where this chapter starts: the save of 2026-11-28 at 10:20 holds My-Look at 12 pt without root's `osd = full`, and the console draws 12 pt: `padnoir · 3 problems`. History lists two versions: root's file of 10:05, listed at 10:20, and the file of 2026-11-12 08:53, listed at 09:40.
 
 A look puts together what the console draws with: a font set and its size, a color scheme, a vtlook that holds the frame's filters, and a pointer theme. The pieces are resources. A look can use a resource only while it is active: root trusts it, and the batch, the list of active resources, holds it. [ADR-1205](../../architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) decides how a look is assembled. The person wants a second look for the evening, with darker colors.
 
 ## The Looks tab's lists
 
-Alt+L opens the Looks tab. Its list holds the looks, then the font sets, the color schemes and the pointer themes, and the card beside it shows the highlighted entry. The looks start with vtium's three built-in looks, default, vt-console and builtin. My-Look's row counts 1 font missing and 2 not active, and its card says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
+Alt+L opens the Looks tab. Its list holds the looks first: My-Look, which this console draws, then vtium's three built-in looks, default, vt-console and builtin. A line under each look gives its size and font. The font sets, the color schemes and the pointer themes wait in a closed section at the end, `▸ Font sets and pointer themes`, which opens when the highlight reaches it. The card beside the list shows the highlighted entry. My-Look's card counts 1 font missing and 2 not active, and says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
 
 With a color scheme highlighted, the card shows where the scheme comes from, its state and the looks that use it. Below that come its 16 colors and a line of text in its own foreground and background. vga is built in, so it is always active.
 
@@ -251,7 +251,7 @@ The person leaves nord-dark's colors as they are for now, and Esc goes back to t
 
 ## Removing a font set
 
-The font set broken does not read: its card says "Not readable: broken.vtfrit:2: antialias= takes auto or no". No look uses it. `r` on it marks it for removal at the next save, without a question, and `r` again takes the mark back. The mark is one change.
+The font set broken does not read: its card says "Not readable: broken.vtfrit:2: antialias= takes auto or no". No look uses it. `r` on it marks it for removal at the next save, without a question, as the screen shows, and `r` again takes the mark back. The mark is one change. The person leaves broken in place for now.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
@@ -290,7 +290,7 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
 
 ## A new look
 
-`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening. The top row counts the steps since the last save, so it shows 2 not saved while the name is typed: the removal of broken and the new look. Enter keeps the name, which is the third step. Each choice starts as what vtium.conf gives a look that sets nothing: no font set, the automatic size, and legacy's colors. `c` (Copy) would instead start from the highlighted look, a built-in one included, with every key that look sets.
+`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening. The top row counts the steps since the last save, so it shows 1 not saved while the name is typed: the new look. Enter keeps the name, which is the second step. Each choice starts as what vtium.conf gives a look that sets nothing: no font, the automatic size, and legacy's colors. `c` (Copy) would instead start from the highlighted look, a built-in one included, with every key that look sets.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
@@ -327,7 +327,7 @@ The font set broken does not read: its card says "Not readable: broken.vtfrit:2:
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  Evening`.*
 
-Enter on Font set opens a list box of the font sets, and the person picks cullet-mono. Once the look has a font set, the card lists its fonts by role. The person leaves the size automatic. Enter on Color scheme opens the schemes, and the person picks nord.
+Enter on Font opens the font picker over the installed families, and the person picks DejaVu Sans Mono. vtium-config makes a font set from the family for the look, dejavu-sans-mono, which Save writes with the look. The person leaves the size automatic. Enter on Color scheme opens the schemes, and the person picks nord.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 3 not saved · 3 problems
@@ -364,7 +364,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  legacy, from vtium.conf`, row 13, `○ nord`.*
 
-The vtlook line lists the vtlooks, and the box marks the one that does not read. The person picks sepia, the administrator's vtlook, for the third choice. The Pointer theme line lists only the active themes, so Adwaita is not in it, and the person keeps vtium's own pictures with Esc.
+The Effects line lists the vtlooks, and the box marks the one that does not read. The person picks sepia, the administrator's vtlook, for the third choice. The Pointer theme line, under More details, lists only the active themes, so Adwaita is not in it, and the person leaves it at vtium's own pictures.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 4 not saved · 3 problems
@@ -399,9 +399,9 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `Effects  No filter`, row 15, `○ sepia`.*
 
-Each choice adds a line to the look, so the top row counts 6 not saved. Esc leaves the card and keeps its changes, and the list now holds Evening below My-Look, after the three built-in looks. The Flow tab gives a look to a terminal, and Evening has none yet. [Chapter 6](06-flow.md) wires the terminals.
+Each choice adds a line to the look, so the top row counts 5 not saved. Esc leaves the card and keeps its changes, and the list now holds Evening below My-Look, above the three built-in looks. Its line reads `automatic size, DejaVu Sans…`, and the message row says that the font set dejavu-sans-mono is unsaved. The Flow tab gives a look to a terminal, and Evening has none yet. [Chapter 6](06-flow.md) wires the terminals.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
@@ -436,7 +436,7 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Evening · 1 font missing, 2 n…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 6, `Evening`.*
 
 ## A new font set
 
@@ -683,7 +683,7 @@ The Effects tab reads vtlooks and shaders and does not yet make or change them. 
 
 ## Saving the evening look
 
-The person presses Ctrl+S. Save's review counts the six changes, shows the new look's lines, and lists the font set it removes. The check's four warnings stay, since none of them stops a save. [Chapter 3](03-saving.md) walks through the review.
+The person presses Ctrl+S. Save's review says in words what saving changes: Evening uses DejaVu Sans Mono, sets its vtlook to sepia, and uses the color scheme nord. A line under them counts the one font set that the save writes. The check's three warnings stay, since none of them stops a save. [Chapter 3](03-saving.md) walks through the review.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
@@ -720,6 +720,6 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-Ctrl+S again saves through sudo, as in [chapter 3](03-saving.md). A new look, a font set that goes and a color scheme all take effect when vtium reloads, so Save asks nothing about a restart. Save's last screen says that VT 1 reloaded the new file, and that its sessions keep running. Enter goes back to the tab, where the line above the bar starts "Saved /etc/vtium/vtium.conf: 6 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
+Ctrl+S again saves through sudo, as in [chapter 3](03-saving.md). A new look, a new font set and a color scheme all take effect when vtium reloads, so Save asks nothing about a restart. The save has nothing more to say, so Save closes its review and goes back to the Effects tab, where the line above the bar starts "Saved /etc/vtium/vtium.conf: 5 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
 
-Where it leaves you: the save of 2026-11-28 at 11:00 holds the look Evening, with cullet-mono, nord and the vtlook sepia. It no longer holds the font set broken: `padnoir · 4 problems`. No terminal uses Evening yet. History lists three versions, listed at 11:00, 10:20 and 09:40 on 2026-11-28.
+Where it leaves you: the save of 2026-11-28 at 11:00 holds the look Evening, with DejaVu Sans Mono in the new font set dejavu-sans-mono, nord and the vtlook sepia: `padnoir · 3 problems`. No terminal uses Evening yet. History lists three versions, listed at 11:00, 10:20 and 09:40 on 2026-11-28.

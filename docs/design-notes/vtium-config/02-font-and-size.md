@@ -1,6 +1,6 @@
 # Choosing a font and its size
 
-Where this chapter starts: padnoir is open on the Fonts tab, the same as the installed file: `padnoir · 4 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.
+Where this chapter starts: padnoir is open on the Fonts tab, the same as the installed file: `padnoir · 3 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.
 
 The person finds 10 pt small on padnoir's display and wants Cullet Mono one size larger. Before changing the size, they look at the fonts the machine has.
 
@@ -195,7 +195,7 @@ The question lists what the install copies where, and the install waits for Save
 
 ## Changing My-Look's size
 
-Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter on My-Look opens its card. Each line of the card holds one choice, down to `Smallest cell`, the look's `min-cell`, which My-Look leaves at any. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. The lines under the card name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate`, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[f] Fix` for the card's problem, and `[u] Use`.
+Alt+L opens Looks, where My-Look, the look this console draws, heads the list, and Enter on My-Look opens its card with Name highlighted. Each line of the card holds one choice: Used by, Name, Font, Size, Color scheme and Effects. The `Font` line opens a font picker over the installed families. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. `▸ More details` holds the rest: the font set, the pointer theme, `Smallest cell`, and the fonts by role. `Smallest cell` is the look's `min-cell`, which My-Look leaves at any. The fonts by role name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate` there, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[A] Activate` and `[f] Fix` for the card's problem, and `[u] Use`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -232,7 +232,7 @@ Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
 
-Down moves to Font set, and Enter opens its list box. Its first line leaves the font set to vtium.conf's own `font-name`, and padnoir's vtium.conf names none. The font sets that vtium can read follow, then `vtium-builtin`, the font built into vtium, and ● marks the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
+Down moves through the card to `▸ More details`, and Enter opens it. Down once more moves to Font set, and Enter opens its list box. Its first line leaves the font set to vtium.conf's own `font-name`, and padnoir's vtium.conf names none. The font sets that vtium can read follow, then `vtium-builtin`, the font built into vtium, and ● marks the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -267,9 +267,9 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `● cullet-mono`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 14, `● cullet-mono`.*
 
-Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An outline font offers vtium-config's usual sizes, from 6 pt to 32 pt. The person moves down to 11 pt.
+Up moves back to Size, and Enter opens the sizes that My-Look's fonts can draw. An outline font offers vtium-config's usual sizes, from 6 pt to 32 pt. The person moves down to 11 pt.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -306,7 +306,7 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 16, `○ 11 pt`.*
 
-Enter keeps 11 pt and closes the list box. That is one change. The top row now marks padnoir with ● and counts one change not saved. The line under the card says when the size applies: a Save applies it to the running consoles at once, and until then the console still draws 10 pt.
+Enter keeps 11 pt and closes the list box. That is one change. The top row now marks padnoir with ● and counts one change not saved. More details is still open. The line under its choices says when the size applies: a Save applies it to the running consoles at once, and until then the console still draws 10 pt.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
@@ -343,7 +343,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*
 
-Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● · 4 problems`. Each count opens what it counts: a click on "1 not saved" in the full row opens Show changes, and a click on "4 problems" the Problems screen.
+Esc goes back to the list and keeps the change, and My-Look's line in the list reads `11 pt Cullet Mono`. In a terminal of 80×25, the top row gets tighter: the menus lose their ▾, the tabs sit closer, and the facts get shorter. The name goes first, so the row ends `1 not saved, 3 problems`. Each count opens what it counts: a click on "1 not saved" opens Show changes, and a click on "3 problems" the Problems screen.
 
 ```text
  File  Actions │ Fonts Effects Looks Flow Settings Help  1 not saved, 3 problems
@@ -373,7 +373,7 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
  [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font miss…`. Drawn at 80×25.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look  this console · 1 f…`. Drawn at 80×25.*
 
 ## Undo and Redo
 
@@ -449,7 +449,7 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look  this console · 1 fon…`.*
 
 The File menu now offers "Redo font-size = 11 in My-Look", and Ctrl+Y puts 11 pt back. The message line says "Redid font-size = 11 in My-Look. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
 
@@ -475,4 +475,4 @@ Use needs a vtium console with `allow-font-ops` on, and padnoir's console is one
 
 `vtium-config: padnoir has 1 unsaved change. Run vtium config tui to reopen padnoir.`
 
-Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 4 problems`. The console draws cullet-mono at 10 pt, and History is empty.
+Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 3 problems`. The console draws cullet-mono at 10 pt, and History is empty.

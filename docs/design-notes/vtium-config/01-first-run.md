@@ -47,7 +47,7 @@ vtium-config opens on the Flow tab. Every screen has the same three regions: the
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-The top row holds the File and Actions menus, each marked ▾, then a bar and the six tabs. At its right are the open configuration's facts: its name, padnoir, and the count of problems that `vtium check-config` finds. No ● follows the name, because padnoir is still the installed file's text. Each count opens what it counts, so a click on "4 problems", or Alt+P, opens the Problems screen. The four problems were already in the installed file.
+The top row holds the File and Actions menus, each marked ▾, then a bar and the six tabs. At its right are the open configuration's facts: its name, padnoir, and the count of problems that `vtium check-config` finds. No ● follows the name, because padnoir is still the installed file's text. Each count opens what it counts, so a click on "3 problems", or Alt+P, opens the Problems screen. The three problems were already in the installed file.
 
 The viewer shows the open tab. On the Flow tab it draws the configuration as paths. The display eDP-1 sends its picture to the terminal console, and the keyboard AT Translated Set 2 types into it. The mice and touchpads roam: they type into the active terminal, whichever one is on screen. A line says that one keyboard and one display are in no path yet, the ThinkPad Extra Buttons and HDMI-A-1. NEW PATH below builds a path, and PARTS lists the displays and inputs the machine has. [Chapter 6](06-flow.md) wires them.
 
@@ -55,7 +55,7 @@ The bottom row is the action bar. Each button names its key in brackets and then
 
 ## The problems
 
-Alt+P, or Problems in the File menu, opens the Problems screen over the whole viewer. Each problem names where it is, then says in full what is wrong and what to do. None of the four stops Save, so each is a warning.
+Alt+P, or Problems in the File menu, opens the Problems screen over the whole viewer. Each problem says in one sentence what is wrong, and the key that fixes it sits at the end of its line. None of the three stops Save, so each is a warning.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -90,9 +90,9 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
  [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                                      [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font that the configuration uses is not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem, row 7, `A font that the configuration uses is not active.`*
 
-All four are about the fonts that My-Look's font set names. Terminus, in `ter-u16n.otb`, is installed and trusted but not active. Two problems name it: the first, which counts the fonts that can be activated as they stand, and the font set file's own. Noto Color Emoji fails the trust rule, and Symbols Nerd Font Mono is not installed at all. `[f] Fix` on a problem plays its fix. A fix goes to the place where the problem can be mended and, where it can, makes the change on the open document. It never saves, so Undo takes the change back. The person only looks today, and Esc closes the screen. [Chapter 10](10-problems-and-fonts.md) fixes them.
+All three are about the fonts that My-Look's font set names. Terminus, in `ter-u16n.otb`, is installed and trusted but not active, and the first problem says so. Noto Color Emoji fails the trust rule, and Symbols Nerd Font Mono is not installed at all. `f`, Enter or a click on a problem plays its fix, and the key's label says what the fix does: `[f] Activate the font`, `[f] Go to the font` or `[f] Edit the font set`. F1 opens the rest of the highlighted problem, such as where it is and the package that installs a missing font. A fix goes to the place where the problem can be mended and, where it can, makes the change on the open document. It never saves, so Undo takes the change back. The person only looks today, and Esc closes the screen. [Chapter 10](10-problems-and-fonts.md) fixes them.
 
 ## The tabs
 
@@ -174,7 +174,7 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 3, `Show: All ▾`.*
 
-Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. The list starts with vtium's three built-in looks, default, vt-console and builtin, which load with the vtium binary alone. They cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. My-Look's row says that one of its fonts is missing and two are not active: the three that the Problems screen named. The card's `Smallest cell` is the look's `min-cell`, which My-Look leaves at any.
+Alt+L opens Looks. Its list holds the looks first, each with a line under its name that gives its size and font. My-Look, which this console draws, is on top and marked `this console`, and its line reads `10 pt Cullet Mono`. vtium's three built-in looks follow: default, vt-console and builtin, which load with the vtium binary alone. They cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. The font sets, color schemes and pointer themes wait in a closed section at the end, `▸ Font sets and pointer themes`, which opens when the highlight reaches it. The highlighted look's card sits beside the list, above a preview. Its Fonts line says that one of My-Look's fonts is missing and two are not active: the three that the Problems screen named.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -209,7 +209,7 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look  this console · 1 fon…`.*
 
 Alt+S opens Settings, with the sections at the left and the keys of the highlighted section at the right. Each key shows its value, and whether the configuration changes it from vtium's default. The installed file sets its font in My-Look, not at the top of the file, so `font-name` reads unset here. Below a divider, Changed settings lists each key whose value differs from the configuration as vtium-config last loaded it. Nothing has changed yet, so it counts 0. The foot of the viewer describes the highlighted section in one line.
 
@@ -252,7 +252,7 @@ Alt+H opens Help, which [chapter 8](08-finding-things.md) reads with the other w
 
 ## The menus
 
-F10 or Alt+F opens File, which holds what a person does with the configuration as a document. Each item has a letter of its own, drawn bold and underlined, which picks the item while the menu is open, and its shortcut sits in the right-hand column. An item that cannot act is greyed out, with its reason after a dot. Nothing has changed yet, so Undo, Redo, Save, Show changes and Revert to saved have nothing to act on. History lists the versions that a save replaced, and no save has replaced one yet.
+F10 or Alt+F opens File, which holds what a person does with the configuration as a document. Each item has a letter of its own, drawn bold and underlined, which picks the item while the menu is open, and its shortcut sits in the right-hand column. An item that cannot act is greyed out, with its reason after a dot. Nothing has changed yet, so Undo, Redo, Show changes and Revert to saved have nothing to act on. Save… opens Save's review even so. History lists the versions that a save replaced, and no save has replaced one yet.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
@@ -287,7 +287,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, P of Problems, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, row 3, `New…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, S of Save…, P of Problems, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, row 3, `New…`.*
 
 Alt+A opens Actions. Read devices again acts at once, outside the document. It never waits for Save, and it never counts as a change. Install as a system font asks first, and its answer is a change to the document, which Save makes real. A look reaches the console through Use, `u` in the Looks tab, which [chapter 2](02-font-and-size.md) shows. Install as a system font is greyed out here, because the highlighted row is no font of the person's own.
 
@@ -393,4 +393,4 @@ vtium-config needs 80×25. This screen is 79×24. [q] Quit
 
 *Marks: none. Drawn at 79×24, the size of a terminal too small for the frame.*
 
-Where it leaves you: padnoir is open on the Fonts tab, a copy of the installed file with no change: `padnoir · 4 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.
+Where it leaves you: padnoir is open on the Fonts tab, a copy of the installed file with no change: `padnoir · 3 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.

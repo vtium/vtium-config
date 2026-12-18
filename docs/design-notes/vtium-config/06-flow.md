@@ -1,6 +1,6 @@
 # Wiring displays and inputs in Flow
 
-Where this chapter starts: the save of 2026-11-28 at 11:00 holds the look Evening, with cullet-mono, nord and the vtlook sepia. It no longer holds the font set broken: `padnoir · 4 problems`. No terminal uses Evening yet. History lists three versions.
+Where this chapter starts: the save of 2026-11-28 at 11:00 holds the look Evening, with DejaVu Sans Mono in the new font set dejavu-sans-mono, nord and the vtlook sepia: `padnoir · 3 problems`. No terminal uses Evening yet. History lists three versions.
 
 vtium's configuration is one flow from the displays to the input devices. A path joins displays and inputs to a terminal, the group of consoles that vtium draws on those displays and that those inputs type into. The Flow tab draws the paths on one page in three sections. CONFIGURATION holds the paths of the file and the inputs that roam. NEW PATH builds a path, and PARTS lists the displays, terminals, inputs and looks to build it from. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D7 decides the page. The person wants a second terminal, work, on VT 2, which draws with Evening on the same display and keyboard.
 
@@ -955,4 +955,4 @@ The same page draws other kinds of machines. A lab machine can give each of thre
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the box DP-1.*
 
-Where it leaves you: the save of 2026-11-28 at 11:30 holds two terminals on eDP-1 and the keyboard's label Laptop keys: `padnoir · 4 problems`. console runs on VT 1 with My-Look, and work on VT 2 with Evening. History lists four versions.
+Where it leaves you: the save of 2026-11-28 at 11:30 holds two terminals on eDP-1 and the keyboard's label Laptop keys: `padnoir · 3 problems`. console runs on VT 1 with My-Look, and work on VT 2 with Evening. History lists four versions.

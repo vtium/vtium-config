@@ -1,6 +1,6 @@
 # History and several configurations
 
-Where this chapter starts: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 4 problems`. History lists four versions, each at the time a save replaced it: 11:30, 11:00, 10:20 and 09:40 on 2026-11-28.
+Where this chapter starts: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 3 problems`. History lists four versions, each at the time a save replaced it: 11:30, 11:00, 10:20 and 09:40 on 2026-11-28.
 
 ## History
 
@@ -431,4 +431,4 @@ The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with two terminals: `padnoir · 4 problems`. The person keeps two configurations, padnoir and travel, and travel holds one change not saved, My-Look at 14 pt. History lists four versions.
+Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with two terminals: `padnoir · 3 problems`. The person keeps two configurations, padnoir and travel, and travel holds one change not saved, My-Look at 14 pt. History lists four versions.
