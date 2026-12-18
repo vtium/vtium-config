@@ -67,6 +67,15 @@ pub enum ConfEdit {
         key: &'static str,
         value: Option<String>,
     },
+    /// Sets a key of the built-in look `name`, or unsets it with `None`, in
+    /// the copy of the person's own that a change to a built-in look goes
+    /// into ([`crate::look::copy_for`]): the draft's copy where a change
+    /// made one, or else a new copy, which this edit makes first.
+    BuiltInLookKey {
+        name: String,
+        key: &'static str,
+        value: Option<String>,
+    },
     LookRename {
         name: String,
         new: String,
@@ -88,19 +97,33 @@ pub enum ConfEdit {
 /// first, since the changes were worked out from the flow the view shows
 /// ([`ops::with_flow`]).
 pub fn apply_all(text: &str, changes: &[ConfEdit]) -> Result<String, Fail> {
+    apply_all_on(text, changes, None)
+}
+
+/// What [`apply_all`] does, to the draft `text` made from the installed
+/// file `base`, which tells the copy a change to a built-in look made in
+/// this draft ([`ConfEdit::BuiltInLookKey`]). With no base, nothing is
+/// installed, so each look of the draft is the draft's own.
+pub fn apply_all_on(text: &str, changes: &[ConfEdit], base: Option<&str>) -> Result<String, Fail> {
     let sections = changes.iter().any(|c| !matches!(c, ConfEdit::Top { .. }));
     let start = if sections {
         ops::with_flow(text)
     } else {
         text.to_owned()
     };
-    changes.iter().try_fold(start, |t, c| c.apply(&t))
+    changes.iter().try_fold(start, |t, c| c.apply_on(&t, base))
 }
 
 impl ConfEdit {
     /// The draft `text` with the change made, through the operations the
     /// commands call.
     pub fn apply(&self, text: &str) -> Result<String, Fail> {
+        self.apply_on(text, None)
+    }
+
+    /// What [`ConfEdit::apply`] does, to the draft `text` made from the
+    /// installed file `base`, as [`apply_all_on`] reads it.
+    pub fn apply_on(&self, text: &str, base: Option<&str>) -> Result<String, Fail> {
         match self {
             ConfEdit::RuleAdd(line) => ops::rule_add(text, line, None),
             ConfEdit::RuleAddBefore { line, before } => ops::rule_add(text, line, Some(*before)),
@@ -142,6 +165,13 @@ impl ConfEdit {
             }
             ConfEdit::LookKey { name, key, value } => {
                 ops::section_keys(text, Of::Look(name), &[(key, value.as_deref())])
+            }
+            ConfEdit::BuiltInLookKey { name, key, value } => {
+                let (copy, edits) = crate::look::copy_for(text, base, name)
+                    .map_err(Fail::Check)?
+                    .unwrap_or_else(|| (name.clone(), Vec::new()));
+                let text = edits.iter().try_fold(text.to_owned(), |t, e| e.apply(&t))?;
+                ops::section_keys(&text, Of::Look(&copy), &[(key, value.as_deref())])
             }
             ConfEdit::LookRename { name, new } => ops::rename(text, Of::Look(name), new),
             ConfEdit::LookRm(name) => ops::look_rm(text, name, true),
@@ -217,7 +247,8 @@ impl ConfEdit {
                     .as_deref()
                     .map(|v| super::words::wrote_vtlook(v, name));
             }
-            ConfEdit::LookKey { name, key, value } => {
+            ConfEdit::LookKey { name, key, value }
+            | ConfEdit::BuiltInLookKey { name, key, value } => {
                 let option = ops::look_option(key).unwrap_or(key);
                 say(&[
                     "look",

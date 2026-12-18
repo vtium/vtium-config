@@ -267,6 +267,7 @@ impl OnDisk {
             font_sets: store.frit_changes(&name)?,
             schemes: store.scheme_changes(&name)?,
             active: store.batch_changes(&name)?,
+            picked: store.picked(&name)?,
             base,
         };
         Ok(Document::new(name, content, now))
@@ -319,7 +320,7 @@ pub(crate) fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
 
 impl OnDisk {
     /// Writes the draft's files that differ from `content`, one after
-    /// another: vtium.conf, `NAME.batch`, each font set change in
+    /// another: vtium.conf, `NAME.batch`, `NAME.picked`, each font set change in
     /// `NAME.frits/`, each color scheme change in `NAME.palettes/`, and
     /// the base. Each file is written whole, but a failure part way leaves
     /// the files before it written, which [`Desk::write`] puts back.
@@ -330,6 +331,7 @@ impl OnDisk {
         store
             .set_batch_changes(name, &content.active)
             .map_err(fail)?;
+        store.set_picked(name, &content.picked).map_err(fail)?;
         let now = store.frit_changes(name).map_err(fail)?;
         let sets = &content.font_sets;
         for frit in now.kept.keys().chain(&now.removed) {
@@ -412,6 +414,7 @@ impl Desk for OnDisk {
             font_sets: store.frit_changes(name).map_err(fail)?,
             schemes: store.scheme_changes(name).map_err(fail)?,
             active: store.batch_changes(name).map_err(fail)?,
+            picked: store.picked(name).map_err(fail)?,
             base: Base {
                 hash: store.base(name).map_err(fail)?.flatten(),
                 text: store.base_text(name).map_err(fail)?,
@@ -580,6 +583,98 @@ mod tests {
             state: dir.join("state"),
         };
         (paths, store)
+    }
+
+    // The record of the activations a pick made lives beside the draft, so
+    // the next command, which opens the draft again, reads it; undo and
+    // redo take it back and bring it again; Space on the path ends it; and
+    // a rename takes it along.
+    #[test]
+    fn the_activations_a_pick_made_are_kept_beside_the_draft_across_commands() {
+        let dir = Scratch::new("document-desk-picked");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let desk = || OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"));
+        let open = || Documents::new(OnDisk::open(&session).unwrap(), Box::new(desk()));
+        let font = std::path::PathBuf::from("/usr/share/fonts/Cascadia.ttf");
+        let activate = |path: &std::path::Path| Edit::Active {
+            path: path.to_path_buf(),
+            change: Some(crate::batch::Change::Activate),
+        };
+        let mut first = open();
+        let name = first.document().name().to_owned();
+        first
+            .change(Change::new(
+                "pick".to_owned(),
+                Edit::All(vec![activate(&font), Edit::Picked(vec![font.clone()])]),
+            ))
+            .unwrap();
+        assert!(store.picked(&name).unwrap().contains(&font));
+        assert!(
+            !store
+                .read_draft(&name)
+                .unwrap()
+                .unwrap_or_default()
+                .contains("Cascadia"),
+            "the record stays out of vtium.conf"
+        );
+        // the next command
+        let mut second = open();
+        assert!(second.document().content().picked.contains(&font));
+        second.undo().unwrap();
+        assert!(open().document().content().picked.is_empty());
+        let mut third = open();
+        third.redo().unwrap();
+        assert!(open().document().content().picked.contains(&font));
+        // Space on the path, here off and on again, ends the record
+        let mut fourth = open();
+        for change in [None, Some(crate::batch::Change::Activate)] {
+            fourth
+                .change(Change::new(
+                    "space".to_owned(),
+                    Edit::Active {
+                        path: font.clone(),
+                        change,
+                    },
+                ))
+                .unwrap();
+        }
+        assert!(open().document().content().picked.is_empty());
+        fourth.undo().unwrap();
+        fourth.undo().unwrap();
+        assert!(store.picked(&name).unwrap().contains(&font));
+        store.rename_draft(&name, "renamed").unwrap();
+        assert!(store.picked("renamed").unwrap().contains(&font));
+        assert!(store.picked(&name).unwrap().is_empty());
+        store.remove_draft("renamed").unwrap();
+        assert!(!store.picked_path("renamed").unwrap().exists());
+    }
+
+    // The activate and deactivate commands, and an install that settles the
+    // draft's changes, write NAME.batch straight; a path whose change they
+    // change leaves the record, and the other paths stay in it.
+    #[test]
+    fn a_change_written_straight_to_the_batch_ends_that_path_s_record() {
+        let dir = Scratch::new("document-desk-picked-batch");
+        let (_, store) = machine(&dir);
+        let (a, b) = (
+            std::path::PathBuf::from("/f/a.ttf"),
+            std::path::PathBuf::from("/f/b.ttf"),
+        );
+        let mut changes = crate::batch::Changes::default();
+        changes.set(a.clone(), Some(crate::batch::Change::Activate));
+        changes.set(b.clone(), Some(crate::batch::Change::Activate));
+        store.write_draft("desk", "version = 1\n").unwrap();
+        store.set_batch_changes("desk", &changes).unwrap();
+        store
+            .set_picked("desk", &[a.clone(), b.clone()].into_iter().collect())
+            .unwrap();
+        changes.set(a.clone(), None);
+        store.set_batch_changes("desk", &changes).unwrap();
+        assert_eq!(store.picked("desk").unwrap(), [b].into_iter().collect());
     }
 
     #[test]

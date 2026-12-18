@@ -210,12 +210,25 @@ pub fn copy(text: &str, from: &str, name: &str) -> Result<Made, String> {
 /// The change that sets the key `key` of the look `look` to `value`, or
 /// unsets it with `None`, as a line of the look's card makes it: the
 /// line's first choice unsets the key, so the look takes vtium.conf's
-/// value, and `look set --unset` makes the same change. A built-in look
-/// with no section gets the section that adjusts it, with the key, in the
-/// same change. A key unset on such a look gives no change, since nothing
-/// sets it.
+/// value, and `look set --unset` makes the same change. A change to a
+/// built-in look goes into a copy of the person's own
+/// ([`ConfEdit::BuiltInLookKey`]), as `look set` and a font pick do. A key
+/// unset on a built-in look with no section gives no change, since
+/// nothing sets it.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 10: the first change to a built-in look copies it under a name of the person's own.
 pub fn key_change(look: &Look, key: &'static str, value: Option<String>) -> Option<Change> {
-    let name = &look.name;
+    let name = look.name.clone();
+    if look.builtin.is_some() {
+        if !look.section {
+            value.as_ref()?;
+        }
+        return Some(Change::new(
+            words::change_name(key, value.as_deref(), &name),
+            Edit::Conf(vec![ConfEdit::BuiltInLookKey { name, key, value }]),
+        ));
+    }
     let mut edits = Vec::new();
     if !look.section {
         value.as_ref()?;
@@ -231,9 +244,50 @@ pub fn key_change(look: &Look, key: &'static str, value: Option<String>) -> Opti
         value: value.clone(),
     });
     Some(Change::new(
-        words::change_name(key, value.as_deref(), name),
+        words::change_name(key, value.as_deref(), &name),
         Edit::Conf(edits),
     ))
+}
+
+/// The look of the person's own that a change to the built-in look `name`
+/// goes into, in the draft `text` made from the installed file `base`:
+/// the copy a change to the look made in this draft, the first look of
+/// `name-2`, `name-3` and on that `text` has and `base` does not, with no
+/// edit; or else the first of those names that no look has, with the
+/// edits that copy the look to it. `None` for a look the person wrote.
+/// With no base, nothing is installed, so a look of the draft by one of
+/// those names is the draft's copy.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 10: the first change to a built-in look copies it under a name of the person's own, such as `default-2`.
+pub fn copy_for(
+    text: &str,
+    base: Option<&str>,
+    name: &str,
+) -> Result<Option<(String, Vec<ConfEdit>)>, String> {
+    if builtin(name).is_none() {
+        return Ok(None);
+    }
+    let installed: Vec<String> = base
+        .map(|b| looks(b).into_iter().map(|l| l.name).collect())
+        .unwrap_or_default();
+    let copy_name = |n: &str| {
+        n.strip_prefix(name)
+            .and_then(|r| r.strip_prefix('-'))
+            .and_then(|r| r.parse::<u32>().ok())
+            .is_some_and(|n| n >= 2)
+    };
+    if let Some(made) = looks(text)
+        .into_iter()
+        .find(|l| copy_name(&l.name) && !installed.contains(&l.name))
+    {
+        return Ok(Some((made.name, Vec::new())));
+    }
+    let new = free(text, name);
+    match copy(text, name, &new)?.change.edit {
+        Edit::Conf(edits) => Ok(Some((new, edits))),
+        _ => Ok(Some((new, Vec::new()))),
+    }
 }
 
 /// The text `text` with each key of `keys` of the look `name` unset, each
@@ -346,9 +400,46 @@ mod tests {
     fn a_key_unset_on_a_built_in_look_with_no_section_is_no_change() {
         let default = look(TEXT, "default").unwrap();
         assert!(key_change(&default, "vtlook", None).is_none());
-        let set = key_change(&default, "vtlook", Some("amber".to_owned())).unwrap();
-        assert!(
-            matches!(&set.edit, Edit::Conf(e) if matches!(e.first(), Some(ConfEdit::LookAdd { .. })))
+    }
+
+    // A change to a built-in look from its card goes into a copy of the
+    // person's own, as `look set` does; a later change to the same built-in
+    // look in the draft edits that copy, and once the copy is saved, the
+    // next change makes another.
+    #[test]
+    fn a_change_to_a_built_in_look_goes_into_one_copy_per_draft() {
+        use crate::document::{Base, Content, Installed};
+        let change = |text: &str, key: &'static str, value: &str| {
+            let default = look(text, "default").unwrap();
+            key_change(&default, key, Some(value.to_owned())).unwrap()
+        };
+        let draft = |text: &str, base: &str| Content {
+            text: text.to_owned(),
+            base: Base::of(Some(base)),
+            ..Content::default()
+        };
+        let edited = |content: &Content, change: Change| {
+            content
+                .edited(&change.edit, &Installed::default())
+                .unwrap()
+                .text
+        };
+        let once = edited(&draft(TEXT, TEXT), change(TEXT, "font-size", "14"));
+        assert!(!once.contains("[look default]"), "{once}");
+        assert_eq!(
+            look(&once, "default-2").unwrap().size.as_deref(),
+            Some("14")
+        );
+        let twice = edited(&draft(&once, TEXT), change(&once, "palette", "nord"));
+        assert!(!twice.contains("default-3"), "{twice}");
+        let copy = look(&twice, "default-2").unwrap();
+        assert_eq!(copy.size.as_deref(), Some("14"));
+        assert_eq!(copy.palette.as_deref(), Some("nord"));
+        let saved = edited(&draft(&once, &once), change(&once, "palette", "nord"));
+        assert_eq!(
+            look(&saved, "default-3").unwrap().palette.as_deref(),
+            Some("nord"),
+            "{saved}"
         );
     }
 
