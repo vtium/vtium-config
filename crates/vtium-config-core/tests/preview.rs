@@ -373,6 +373,7 @@ fn the_detailed_specimen_is_one_step_and_a_failure_says_why() {
                 height: 16,
                 max: place.max(Some(CELL_PX)),
                 display: DISPLAY,
+                extra: String::new(),
                 cards: Vec::new(),
             }
         );
@@ -434,6 +435,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
             height: 16,
             max: place.max(Some(CELL_PX)),
             display: DISPLAY,
+            extra: String::new(),
             cards: vec![vtium_config_core::specimen::CardAsk {
                 sentences: &AMHARIC,
                 after: vtium_script_samples::After::Nothing,

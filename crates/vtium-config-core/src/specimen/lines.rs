@@ -153,14 +153,20 @@ pub(super) fn plain(lines: &[&str]) -> Vec<Vec<(char, Script)>> {
         .collect()
 }
 
-/// A few letters from each additional alphabet give a script font a
-/// sample even when the pane has no room for its sentence card.
-pub(super) fn extra_letters() -> impl Iterator<Item = char> {
-    vtium_font_helper::describe::SCRIPTS
+/// A font without the Latin alphabet may cover a script the sample
+/// omits. Take up to 32 spacing characters from the face itself.
+pub(crate) fn extra_letters(face: &crate::describe::Face) -> String {
+    if face.scripts.contains(&"Latin") {
+        return String::new();
+    }
+    face.coverage
         .iter()
-        .filter(|s| !crate::preview::cards::EVERYDAY.contains(&s.name))
-        .flat_map(|s| s.letters.iter().flat_map(|&(a, b)| a..=b).take(8))
+        .flat_map(|&(lo, hi)| lo..=hi)
         .filter_map(char::from_u32)
+        .filter(|&c| !c.is_control() && !c.is_whitespace() && vtium_term::cluster_width(&[c]) > 0)
+        .filter(|&c| !DETAIL.iter().any(|line| line.contains(c)))
+        .take(32)
+        .collect()
 }
 
 /// Start with a shell prompt and characters that look alike. Keep a word
@@ -169,6 +175,7 @@ pub(super) fn extra_letters() -> impl Iterator<Item = char> {
 pub(super) fn for_fonts(
     faces: &[vtium_font::set::SetFace],
     lines: &[&str],
+    extra: &str,
     width: u32,
 ) -> Vec<Vec<(char, Script)>> {
     use vtium_font::Face;
@@ -210,9 +217,7 @@ pub(super) fn for_fonts(
     if full(words::SENTENCE) {
         add(words::SENTENCE);
     }
-    if !has('a') {
-        add(&extra_letters().filter(|&c| has(c)).collect::<String>());
-    }
+    add(&keep(extra));
     add(&keep(words::ALPHABET));
     add(&keep(DETAIL.first().copied().unwrap_or_default()));
     let other = DETAIL

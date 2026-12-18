@@ -108,7 +108,7 @@ impl Tools {
         font: String,
         height: u32,
         (max, display): ((u32, u32), (u32, u32)),
-        cards: Vec<crate::specimen::CardAsk>,
+        (extra, cards): (String, Vec<crate::specimen::CardAsk>),
         back: &Back,
     ) {
         let tools = self.clone();
@@ -126,7 +126,7 @@ impl Tools {
                     height,
                     &tools.locale,
                     limit(max),
-                    cards,
+                    (extra, cards),
                 )
             });
             let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();

@@ -48,6 +48,9 @@ pub struct Asked {
     /// The script cards asked for with the detailed specimen, and their
     /// places, so a card that comes, goes or moves asks again.
     pub cards: Vec<super::Card>,
+    /// A font file's description may arrive after the first picture.
+    /// Ask again when it adds characters to the sample.
+    pub extra: String,
     /// Where the open document has the console take Braille from, which
     /// the Braille card draws by, so a change to it asks again.
     pub braille: Option<vtium_font::Source>,
@@ -261,6 +264,17 @@ impl Pictures {
             } else {
                 Vec::new()
             },
+            extra: if wanted.detail && console.graphics {
+                shared
+                    .found
+                    .fonts
+                    .file(std::path::Path::new(&wanted.font))
+                    .and_then(|file| file.faces().first())
+                    .map(crate::specimen::extra_letters)
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            },
             wanted,
             grid: preview.facts.grid,
             cell_px: preview.facts.cell_px,
@@ -333,6 +347,7 @@ impl Pictures {
                 height,
                 max,
                 display: display(preview.facts).0,
+                extra: asked.extra,
                 cards,
             }
         } else {
