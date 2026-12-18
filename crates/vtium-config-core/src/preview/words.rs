@@ -54,14 +54,17 @@ pub fn caption(
     let display = display_words(display, assumed);
     let (w, h) = (cell.width, cell.height);
     let (cols, rows) = grid;
+    let size = if points == 0 {
+        "automatic size".to_owned()
+    } else {
+        format!("{points} pt")
+    };
     let full = format!(
-        "{font} at {points} pt on {display}: {w}×{h} px character cells, {cols}×{rows} characters."
+        "{font} at {size} on {display}: {w}×{h} px character cells, {cols}×{rows} characters."
     );
     if super::is_file(font) {
         with_more(
-            format!(
-                "Sample at {points} pt · {w}×{h} px cells · {cols}×{rows} characters on {display}"
-            ),
+            format!("Sample at {size} · {w}×{h} px cells · {cols}×{rows} characters on {display}"),
             full,
         )
     } else {
@@ -252,9 +255,7 @@ pub fn console_font_caption(font: Option<&str>) -> Message {
     ))
 }
 
-/// The line beside the console's own preview at an automatic size, which
-/// has no picture: the look card's own sentence, so it fits the row at 80
-/// columns.
+/// The line beside the console's text when the helper cannot read the font.
 pub const CONSOLE_SIZE_CAPTION: &str = "Save applies a size to the consoles at once.";
 
 /// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does

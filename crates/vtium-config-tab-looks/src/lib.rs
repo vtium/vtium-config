@@ -736,7 +736,7 @@ impl Tab<Shared, Action, Command> for Looks {
             Shows::Font { detail: false }
         } else {
             Shows::Size {
-                points: sample_points(shared, points),
+                points,
                 colors: drawn::colors(shared, look.as_ref()),
                 effect: drawn::effect(shared, look.as_ref()),
             }
@@ -767,15 +767,6 @@ fn sample_font(shared: &Shared, font: Option<String>) -> (Option<String>, Option
     (font, None)
 }
 
-/// Automatic stays in the document. Only the picture needs a point size.
-fn sample_points(shared: &Shared, points: u32) -> u32 {
-    if points == 0 && shared.console.graphics {
-        shared.machine.sample_points()
-    } else {
-        points
-    }
-}
-
 /// The open card previews the look, or the highlighted font in the
 /// picker. A size list asks for the cell and grid beside its highlight.
 ///
@@ -804,11 +795,6 @@ fn card_preview<'a>(tab: &Looks, shared: &'a Shared, c: &Card) -> Option<Preview
         .and_then(|s| s.parse::<u32>().ok())
         .unwrap_or(0);
     let place = view::card_place(c, area, shared.console.graphics);
-    let points = if place.area() == (0, 0) {
-        points
-    } else {
-        sample_points(shared, points)
-    };
     let (font, in_document) = match &c.open {
         CardOpen::Picker => {
             let file = tab.picker(shared).sample_file()?;

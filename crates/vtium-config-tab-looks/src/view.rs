@@ -220,7 +220,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
 /// The preview's box under the card: where this terminal shows
 /// pictures, the place the picture of the sample drawn with the look goes,
 /// titled `drawn`, which the shell draws there, in a vtium console too.
-/// Where it shows none, or the look's size is automatic, the console's
+/// Where it shows none, the console's
 /// own text in its font in a vtium console, and elsewhere an empty box,
 /// whose line says why. With `p`, the picture of the console, as the
 /// console's own text in a vtium console.

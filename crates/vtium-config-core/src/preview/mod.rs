@@ -193,26 +193,6 @@ pub struct Machine {
     pub head: Option<String>,
 }
 
-impl Machine {
-    /// The whole point size nearest the console's automatic height.
-    /// The helper chooses a bitmap strike when it draws the sample.
-    ///
-    /// References:
-    /// - ADR-1200 D17: automatic size follows the display dimensions.
-    pub fn sample_points(&self) -> u32 {
-        let Some((width, height)) = self.display else {
-            return POINTS;
-        };
-        let pixels = vtium_font::auto_size(width, height, vtium_font::FALLBACK_SIZE);
-        pixels
-            .saturating_mul(72)
-            .saturating_add(self.dpi / 2)
-            .checked_div(self.dpi)
-            .unwrap_or(POINTS)
-            .max(1)
-    }
-}
-
 impl Default for Machine {
     /// A machine with no display known, at the density a size in points
     /// is drawn at where the display says nothing, 96 dots per inch.
@@ -306,22 +286,21 @@ impl Previewed<'_> {
     /// look, in a vtium console too ([`look_pictured`]).
     pub fn pictured(&self, shared: &Shared) -> bool {
         match self.shows {
-            Shows::Size { points, .. } => look_pictured(shared, self.font.as_deref(), points),
+            Shows::Size { .. } => look_pictured(shared, self.font.as_deref()),
             Shows::Font { .. } | Shows::Effect(_) | Shows::Pointers { .. } => false,
         }
     }
 }
 
-/// Whether the Looks tab's sample of `font` at `points` shows as a
+/// Whether the Looks tab's sample of `font` shows as a
 /// picture drawn with the look, in a vtium console too: where this
-/// terminal shows pictures, for a font the font helper can draw, at a
-/// size other than automatic. Otherwise a vtium console draws the sample
+/// terminal shows pictures, for a font the font helper can draw. Otherwise a vtium console draws the sample
 /// as its own text.
 ///
 /// References:
 /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the Looks tab's preview is a picture drawn with the look.
-pub fn look_pictured(shared: &Shared, font: Option<&str>, points: u32) -> bool {
-    shared.console.graphics && points > 0 && font.is_some_and(|f| readable(shared, f))
+fn look_pictured(shared: &Shared, font: Option<&str>) -> bool {
+    shared.console.graphics && font.is_some_and(|f| readable(shared, f))
 }
 
 /// What a tab previews, and in which font: a font set's or a built-in
@@ -336,7 +315,7 @@ pub enum Source<'a> {
     Font { font: Option<&'a str>, detail: bool },
     /// `font` at `points` on the sample screen of [`PREVIEW_SCREEN`]
     /// pixels, in `colors` and drawn through `effect`, as a look draws it.
-    /// A size of 0 is automatic, which has no preview. Where this terminal
+    /// A size of 0 is automatic. Where this terminal
     /// shows pictures, the picture fills the preview's place in the
     /// colors' background, in a vtium console too.
     Size {
@@ -527,10 +506,20 @@ pub fn document_points(shared: &Shared) -> u32 {
         .unwrap_or(POINTS)
 }
 
-/// The pixel height `wanted` asks the font for: its size at the density
-/// the facts hold.
+/// Automatic uses the display's pixel size directly. A round trip
+/// through whole points can move a bitmap font to the next strike.
+///
+/// References:
+/// - ADR-1200 D17: automatic size follows the display dimensions.
+/// - ADR-1201 D4: the sample uses 12 points when the display is unknown.
 pub fn height_of(facts: &Facts, wanted: &Wanted) -> u32 {
-    crate::specimen::pixel_height(wanted.points, facts.dpi)
+    if wanted.points != 0 {
+        return crate::specimen::pixel_height(wanted.points, facts.dpi);
+    }
+    match display(facts) {
+        ((width, height), false) => vtium_font::auto_size(width, height, vtium_font::FALLBACK_SIZE),
+        (_, true) => crate::specimen::pixel_height(POINTS, facts.dpi),
+    }
 }
 
 /// The display a picture's grid is counted on, and whether it is assumed.
@@ -650,8 +639,8 @@ impl<'a> Preview<'a> {
     pub fn pictured_in_console(&self) -> bool {
         matches!(self.source, Source::Effect { .. } | Source::Pointers { .. })
             || self.font().is_some_and(is_file)
-            || matches!(self.source, Source::Size { font, points, .. }
-                if look_pictured(self.shared, font, points))
+            || matches!(self.source, Source::Size { font, .. }
+                if look_pictured(self.shared, font))
     }
 
     /// Whether the preview is the console's own text: in a vtium console
@@ -667,8 +656,7 @@ impl<'a> Preview<'a> {
     }
 
     /// The change the tab previews now, if any: a font the font helper
-    /// can draw, at the document's size or at a size, automatic having
-    /// none.
+    /// can draw, at the document's size or the size of the look.
     pub fn wanted(&self) -> Option<Wanted> {
         if self.too_small() {
             return None;
@@ -691,7 +679,7 @@ impl<'a> Preview<'a> {
                 colors,
                 effect,
                 ..
-            } => (points > 0).then(|| Wanted {
+            } => (points > 0 || self.shared.console.graphics && !self.line_only).then(|| Wanted {
                 font,
                 points,
                 detail: false,
@@ -737,8 +725,7 @@ impl<'a> Preview<'a> {
                 (Source::Font { .. }, None) => Some(words::console_font_caption(
                     self.shared.console.shown_font.as_deref(),
                 )),
-                // a console that shows pictures draws a size as its own
-                // text only where it is automatic
+                // The helper cannot read the font for this look.
                 (Source::Size { .. }, None) if self.shared.console.graphics => Some(Message {
                     line: words::CONSOLE_SIZE_CAPTION.to_owned(),
                     more: Some(words::CONSOLE_SIZE_MORE.to_owned()),
