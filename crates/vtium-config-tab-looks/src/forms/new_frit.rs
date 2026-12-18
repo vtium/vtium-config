@@ -517,16 +517,12 @@ fn preferred(face: &Face, field: Field) -> bool {
 
 /// The same pick for a font chosen here or on the Fonts tab.
 pub(super) fn file_pick(field: Field, faces: &[Face], spelling: &str) -> Option<Pick> {
-    let face = faces.iter().find(|f| preferred(f, field)).or_else(|| {
-        if field == Field::Text {
-            None
-        } else {
-            faces.first()
-        }
-    })?;
-    let mut pick = Pick::source(field, face_name(face), spelling, faces.first());
-    pick.proportional = fontset::proportional(face);
-    Some(pick)
+    // A path in a font set opens the first face of a collection.
+    let face = faces.first()?;
+    if field == Field::Text && !preferred(face, field) {
+        return None;
+    }
+    Some(Pick::source(field, face_name(face), spelling, Some(face)))
 }
 
 /// The active font files vtium can use, each with the faces the font
@@ -587,7 +583,7 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
     }
     let mut fonts = active_fonts(shared);
     if field != Field::Text {
-        fonts.sort_by_key(|(_, faces, _)| !faces.iter().any(|f| preferred(f, field)));
+        fonts.sort_by_key(|(_, faces, _)| !faces.first().is_some_and(|f| preferred(f, field)));
     }
     for (path, faces, spelling) in &fonts {
         let Some(pick) = file_pick(field, faces, spelling) else {

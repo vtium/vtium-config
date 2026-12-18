@@ -1152,3 +1152,27 @@ fn restoring_the_default_removes_only_the_range_override() {
     };
     assert_eq!(*saved, text.replace("glyph-source-box=auto\n", ""));
 }
+
+#[test]
+fn a_collection_offers_the_face_the_console_opens_by_path() {
+    use vtium_config_core::discover::Described;
+    use vtium_config_core::fontset::roles::Style;
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut files = shared.found.fonts.files().to_vec();
+    let file = files
+        .iter_mut()
+        .find(|f| f.resource.active(&shared.document().content().active))
+        .expect("active font");
+    let Some(Described::Font(d)) = &mut file.described else {
+        panic!("no face")
+    };
+    d.faces[0].family = "Collection".into();
+    d.faces[0].style = "Regular".into();
+    let mut bold = d.faces[0].clone();
+    bold.style = "Bold".into();
+    d.faces.push(bold);
+    shared.found.fonts = found::Fonts::new(files);
+    let choices = new_frit::choices(&shared, Field::Style(Style::Bold), &Default::default());
+    assert!(choices.choices.iter().any(|c| c.name == "Collection"));
+    assert!(!choices.choices.iter().any(|c| c.name == "Collection Bold"));
+}

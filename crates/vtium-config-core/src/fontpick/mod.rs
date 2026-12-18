@@ -379,7 +379,9 @@ impl Picker<'_> {
                 crate::look::look(text, l).is_some_and(|l| l.font_set.is_none())
             }
         };
-        if old == new {
+        // An edited set still needs its fonts when this look moves on.
+        let kept = self.document.content().font_sets.kept.get(&old);
+        if old == new || kept.is_some_and(|text| !set::made_by_pick(&old, text)) {
             return Vec::new();
         }
         let changes = &self.document.content().active;
@@ -422,17 +424,12 @@ impl Picker<'_> {
                 });
             }
         }
-        let sets = &self.document.content().font_sets;
         let (top, looks) = Sets::new(self.document, self.frits).named_by(&old);
         let only_here = match whose {
             Whose::Look(look) => !top && looks.iter().all(|l| l == look),
             Whose::Top => top && looks.is_empty(),
         };
-        if let Some(old_text) = sets.kept.get(&old)
-            && !self.document.installed().frits.contains_key(&old)
-            && set::made_by_pick(&old, old_text)
-            && only_here
-        {
+        if kept.is_some() && !self.document.installed().frits.contains_key(&old) && only_here {
             out.push(Edit::FontSet {
                 frit: old,
                 edit: FontSetEdit::Forget,

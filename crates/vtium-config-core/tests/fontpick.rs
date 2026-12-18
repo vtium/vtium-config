@@ -865,3 +865,26 @@ fn a_font_name_that_more_than_one_font_carries_gets_no_pick() {
     );
     assert!(why.contains("Plain") && why.contains("Old"), "{why}");
 }
+
+#[test]
+fn a_manual_edit_keeps_the_generated_set_when_the_look_changes_font() {
+    use vtium_config_core::fontset::change::Sets;
+    let t = Test::new("keep-edited");
+    let doc = t.document(false);
+    let old = &doc.content().font_sets.kept["old-set"];
+    let text = format!("{old}glyph-source-box=sprites\n");
+    let edit = Sets::new(&doc, None).edit("old-set", &text).expect("edit");
+    let doc = after(&doc, &edit);
+    let next = t.with(&doc, |p| {
+        p.pick("My-Look", &family(p, "Plain"), None).expect("pick")
+    });
+    let doc = after(&doc, &next);
+    assert!(active(edits(&next), None).is_empty());
+    assert!(
+        doc.content()
+            .font_sets
+            .kept
+            .get("old-set")
+            .is_some_and(|s| s.contains("glyph-source-box=sprites"))
+    );
+}

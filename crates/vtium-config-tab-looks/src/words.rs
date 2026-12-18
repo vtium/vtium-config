@@ -191,7 +191,7 @@ pub const SIZE_NEXT_LOGIN: &str = "The next login on each VT takes a new size.";
 pub const FONTS_BY_ROLE: &str = "Fonts by role";
 
 /// The role of a font set's first regular source.
-pub const ROLE_TEXT: &str = "Text";
+const ROLE_TEXT: &str = "Text";
 
 /// A source's job, independent of its file name and layer name.
 pub fn role(place: vtium_config_core::fontset::roles::Place) -> &'static str {
