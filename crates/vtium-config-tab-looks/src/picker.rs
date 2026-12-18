@@ -200,9 +200,6 @@ impl Picker {
 
     /// Each batch of descriptions can add matches or move a family in the list. Keep the highlight on the same family if it still matches.
     pub(super) fn refresh(&mut self, shared: &Shared, rows: usize) {
-        use vtium_config_core::fontuse::State;
-        use vtium_config_core::found::fonts::holds_text;
-
         let fonts = &shared.found.fonts;
         if self.stamp != fonts.stamp() {
             self.stamp = fonts.stamp();
@@ -218,20 +215,8 @@ impl Picker {
         self.revision = shared.fonts.revision();
         let selected = self.highlighted().map(|f| f.name.clone());
         let top = self.top;
-        let active = |p: &PathBuf| shared.font_state(p) == Some(&State::Active);
-        self.ready = fontpick::names::families(&self.files)
-            .into_iter()
-            // Looking up every style searches the scan. Skip families with no active file.
-            .filter(|family| family.files.iter().any(active))
-            .filter(|family| {
-                let files = fontpick::names::pick_files(family, &self.files);
-                files.iter().all(active)
-                    && files
-                        .first()
-                        .and_then(|p| shared.found.fonts.file(p))
-                        .and_then(|file| file.faces().first())
-                        .is_some_and(holds_text)
-            })
+        self.ready = fontpick::names::text_families(shared, &self.files)
+            .filter_map(|(family, state)| (state == fontpick::FontState::Ready).then_some(family))
             .collect();
         self.retyped();
         if let Some(name) = selected

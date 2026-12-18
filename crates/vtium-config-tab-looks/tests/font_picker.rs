@@ -194,3 +194,44 @@ fn the_picker_keeps_the_search_as_the_font_helper_answers() {
     );
     assert!(waiting.contains(words::READING_FONTS), "{waiting}");
 }
+
+/// Only the plain variant is active. The sample and the font set must
+/// use that variant even though the scan also found Mono.
+#[test]
+fn an_inactive_mono_variant_does_not_hide_the_active_family() {
+    use vtium_config_core::discover::Described;
+    use vtium_config_core::fixture;
+    let mut shared = fixture::padnoir::shared();
+    let plain = std::path::PathBuf::from("/usr/share/fonts/TTF/DejaVuSansMono.ttf");
+    let inactive = std::path::PathBuf::from("/usr/share/fonts/misc/ter-u16n.otb");
+    let variant = |name: &str| {
+        let Described::Font(mut details) = fixture::found::described(&plain) else {
+            panic!("the fixture holds an outline font");
+        };
+        details.faces.first_mut().unwrap().family = name.to_owned();
+        Described::Font(details)
+    };
+    let family = "Monoid Nerd Font";
+    shared.found.fonts.describe(vec![
+        (plain.clone(), variant(family)),
+        (inactive, variant("Monoid Nerd Font Mono")),
+    ]);
+    shared.refresh_fonts();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    go_to(&mut tab, &shared, a_look);
+    act(&mut tab, &shared, "enter.view.looks");
+    common::card_line(&mut tab, &shared, Line::Font);
+    act(&mut tab, &shared, "enter.layer.look");
+    type_in(&mut tab, &shared, "char.typing.search", family);
+    let sample = tab.preview(&shared).and_then(|p| p.font);
+    assert_eq!(sample.as_deref(), plain.to_str());
+    let made = act(&mut tab, &shared, "enter.typing.search.list");
+    common::apply(&mut shared, &made);
+    let sets = &shared.document().content().font_sets.kept;
+    assert!(
+        sets.values()
+            .any(|text| text.lines().any(|l| l == "source=font:Monoid Nerd Font")),
+        "{sets:?}"
+    );
+}
