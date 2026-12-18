@@ -831,8 +831,9 @@ impl Command<'_, '_> {
                 self.change(&args, |t| ops::head_add(t, name, look.as_deref()))
             }
             "set" => {
-                const KEYS: [(&str, &str); 6] = [
+                const KEYS: [(&str, &str); 7] = [
                     ("--look", "look"),
+                    ("--display-dpi", "display-dpi"),
                     ("--consoles", "consoles"),
                     ("--login", "login"),
                     ("--when-display-lost", "when-display-lost"),
@@ -844,24 +845,25 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::HEAD_SET_TAKES.to_owned()));
                 };
-                let mut keys: Vec<(&str, Option<&str>)> = KEYS
-                    .iter()
-                    .filter_map(|(o, k)| args.value(o).map(|v| (*k, Some(v))))
-                    .collect();
-                // `switch-on-enter` is `no` when unset, so no takes its
-                // line out and the draft holds only what is set
-                for (key, value) in &mut keys {
-                    if *key == "switch-on-enter" {
-                        *value = match *value {
-                            Some("yes") => Some("yes"),
-                            Some("no") => None,
-                            other => {
-                                return Err(Fail::Usage(words::yes_or_no(
-                                    other.unwrap_or_default(),
-                                )));
-                            }
-                        };
-                    }
+                let mut keys = Vec::new();
+                for (option, key) in KEYS {
+                    let Some(value) = args.value(option) else {
+                        continue;
+                    };
+                    let setting = match (key, value) {
+                        ("display-dpi", "inherit") | ("switch-on-enter", "no") => None,
+                        ("display-dpi", dpi) => {
+                            vtium_settings::table_value(&vtium_settings::keys::DISPLAY_DPI, dpi)
+                                .map_err(|problem| Fail::Usage(problem.to_string()))?;
+                            Some(dpi)
+                        }
+                        ("switch-on-enter", "yes") => Some("yes"),
+                        ("switch-on-enter", other) => {
+                            return Err(Fail::Usage(words::yes_or_no(other)));
+                        }
+                        _ => Some(value),
+                    };
+                    keys.push((key, setting));
                 }
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && rename.is_none() {

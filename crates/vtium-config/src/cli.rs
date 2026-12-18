@@ -798,8 +798,8 @@ mod tests {
             "display-group.add",
         ),
         (
-            "display-group set NAME [--name NEW] [--look L] [--consoles N] [--login CMD] [--when-display-lost V] [--isolated yes|no] [--switch-on-enter yes|no]",
-            "display-group set main --name m --look L --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
+            "display-group set NAME [--name NEW] [--look L] [--display-dpi DPI|inherit] [--consoles N] [--login CMD] [--when-display-lost V] [--isolated yes|no] [--switch-on-enter yes|no]",
+            "display-group set main --name m --look L --display-dpi 142 --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
             "display-group.set",
         ),
         (
