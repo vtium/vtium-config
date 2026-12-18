@@ -268,11 +268,37 @@ pub struct NewFrit {
     pub emoji: Option<Pick>,
     pub fallback: Option<Pick>,
     pub drawing: BTreeMap<&'static str, &'static str>,
+    pub(super) default_drawing: Option<&'static str>,
+    overrides: BTreeMap<&'static str, &'static str>,
     pub name: String,
     pub original: Option<Arc<Original>>,
 }
 
 impl NewFrit {
+    /// Read the console overrides once when the form opens. Only the
+    /// choices in the font set itself go into its file.
+    pub(super) fn named(shared: &Shared, name: String) -> Self {
+        let conf = shared.document().text();
+        let overrides = Field::ALL
+            .into_iter()
+            .filter_map(Field::key)
+            .filter_map(|key| Some((key, fontset::drawing_override(conf, key)?)))
+            .collect();
+        Self {
+            name,
+            overrides,
+            ..Self::default()
+        }
+    }
+
+    /// The form and the list name the same source for a cleared row.
+    fn inherited(&self, key: &str) -> String {
+        if let Some(value) = self.overrides.get(key) {
+            return words::configured(drawing_shown(value));
+        }
+        words::inherited(drawing_shown(self.default_drawing.unwrap_or("sprites")))
+    }
+
     /// The font set's name.
     pub fn name(&self) -> String {
         self.name.trim().to_owned()
@@ -307,7 +333,14 @@ impl NewFrit {
             return self.name.clone();
         }
         if let Some(key) = field.key() {
-            return drawing_shown(self.drawing.get(key).copied()).to_owned();
+            let Some(value) = self.drawing.get(key) else {
+                return self.inherited(key);
+            };
+            let shown = drawing_shown(value);
+            return match self.overrides.get(key) {
+                Some(actual) => words::overridden(shown, drawing_shown(actual)),
+                None => shown.to_owned(),
+            };
         }
         let picks = self.picks(field);
         if picks.is_empty() {
@@ -417,12 +450,11 @@ impl NewFrit {
 }
 
 /// The drawing choice shown for one range of characters.
-fn drawing_shown(value: Option<&str>) -> &'static str {
+fn drawing_shown(value: &str) -> &'static str {
     match value {
-        Some("sprites") => words::BOX_OWN,
-        Some("font") => words::BOX_FONT,
-        Some("auto") => words::BOX_AUTO,
-        _ => words::BOX_DEFAULT,
+        "font" => words::BOX_FONT,
+        "auto" => words::BOX_AUTO,
+        _ => words::BOX_OWN,
     }
 }
 
@@ -576,12 +608,12 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
     if field == Field::Name {
         return RoleChoices::new(field, Vec::new(), frit);
     }
-    if field.key().is_some() {
+    if let Some(key) = field.key() {
         let out = [None, Some("sprites"), Some("font"), Some("auto")]
             .into_iter()
             .map(|v| {
                 choice(
-                    drawing_shown(v).to_owned(),
+                    v.map_or_else(|| frit.inherited(key), |s| drawing_shown(s).to_owned()),
                     String::new(),
                     Value::Drawing(v),
                 )
@@ -684,10 +716,7 @@ impl Form {
     /// The form for a new font set, named the first free one of
     /// `new-font-set`, `new-font-set-2` and on.
     pub fn new(shared: &Shared) -> Form {
-        let frit = NewFrit {
-            name: Sets::of(shared).new_name(),
-            ..NewFrit::default()
-        };
+        let frit = NewFrit::named(shared, Sets::of(shared).new_name());
         Form {
             frit: frit.clone(),
             opened: frit,

@@ -58,6 +58,26 @@ impl SetRole {
     ];
 }
 
+/// A drawing source as the console's key table spells it.
+pub fn drawing_value(value: &str) -> Option<&'static str> {
+    use vtium_settings::keys::{GLYPH_SOURCE, Kind};
+    let Kind::Choice(values) = GLYPH_SOURCE.kind else {
+        return None;
+    };
+    values.iter().copied().find(|&v| v == value.trim())
+}
+
+/// A range's setting in vtium.conf takes precedence over the setting
+/// for all six ranges. Either one overrides the font set.
+pub fn drawing_override(conf: &str, key: &str) -> Option<&'static str> {
+    let named = |key| {
+        vtium_settings::setting(conf, key)
+            .as_deref()
+            .and_then(drawing_value)
+    };
+    named(key).or_else(|| named(vtium_settings::keys::GLYPH_SOURCE.name))
+}
+
 /// The scripts a text font usually covers itself, so a font that covers
 /// only these does not count as a font for the scripts.
 pub const TEXT_SCRIPTS: [&str; 3] = ["Latin", "Greek", "Cyrillic"];

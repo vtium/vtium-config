@@ -78,12 +78,7 @@ fn source(text: &str) -> Option<Source> {
 /// top level: `glyph-source-braille`, else `glyph-source`; `None` where
 /// neither names a source, which leaves it to the font set.
 pub fn braille_source(conf: &str) -> Option<Source> {
-    let named = |key: &str| {
-        vtium_settings::setting(conf, key)
-            .as_deref()
-            .and_then(source)
-    };
-    named(GLYPH_SOURCE_BRAILLE.name).or_else(|| named(GLYPH_SOURCE.name))
+    crate::fontset::drawing_override(conf, GLYPH_SOURCE_BRAILLE.name).and_then(source)
 }
 
 /// Where the font set of `text` has the console take Braille from: its

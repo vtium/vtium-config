@@ -187,8 +187,20 @@ pub const BUILT_IN: &str = "built in";
 /// moment ago, so the list cannot yet say which roles it fits.
 pub const WAITING: &str = "no description from the font helper yet";
 
-/// The drawing list's choice that removes the override for a range.
-pub const BOX_DEFAULT: &str = "Inherit the default";
+/// The drawing row and its list when the range follows the set.
+pub fn inherited(source: &str) -> String {
+    format!("{source} (inherited)")
+}
+
+/// A range left to the console configuration.
+pub fn configured(source: &str) -> String {
+    format!("{source} (from vtium.conf)")
+}
+
+/// A choice the set keeps even when the configuration overrides it.
+pub fn overridden(choice: &str, actual: &str) -> String {
+    format!("{choice} · vtium.conf uses {actual}")
+}
 
 /// The drawing choice that uses vtium's built-in shapes.
 pub const BOX_OWN: &str = "vtium sprites";
@@ -197,7 +209,7 @@ pub const BOX_OWN: &str = "vtium sprites";
 pub const BOX_FONT: &str = "Font set";
 
 /// The drawing choice that lets vtium fill in missing characters.
-pub const BOX_AUTO: &str = "Auto · use sprites where the fonts lack a character";
+pub const BOX_AUTO: &str = "Auto";
 
 /// What the message line says while a font is typed after Other….
 pub const TYPE_FONT: &str = "Type a family, such as JetBrains Mono, or the spelling of a font set file, such as kbd:ter-v16n.";
@@ -236,7 +248,7 @@ pub const ABOUT_FONT_SETS: [&str; 12] = [
     "Emoji: a font for emoji, such as a color emoji font.",
     "Fallback: the last font in the set.",
     "Box drawing: choose how vtium draws boxes. Each of the next five rows controls another range of characters.",
-    "Inherit uses the default for the set. Sprites are shapes that vtium draws itself. Auto uses a sprite when the fonts lack the character.",
+    "An inherited range follows the font set. By default, vtium draws its own shapes (sprites). Auto uses sprites only for missing characters. A setting in vtium.conf takes priority.",
     "",
     "Each list puts active fonts suited to the role first. Other… lets you type a family or file. [Enter] on Name lets you name a new set. Save installs the set.",
 ];

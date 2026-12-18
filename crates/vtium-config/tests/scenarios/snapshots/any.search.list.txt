@@ -14,12 +14,12 @@
    Emoji              Other fonts in this set                                                       
    Fallback           None                                                                          
  Drawing                                                                                            
-   Box drawing        Inherit the default                                                           
-   Block elements     Inherit the default                                                           
-   Braille            Inherit the default                                                           
-   Sextants           Inherit the default                                                           
-   Octants            Inherit the default                                                           
-   Legacy computing   Inherit the default                                                           
+   Box drawing        vtium sprites (inherited)                                                     
+   Block elements     vtium sprites (inherited)                                                     
+   Braille            vtium sprites (inherited)                                                     
+   Sextants           vtium sprites (inherited)                                                     
+   Octants            vtium sprites (inherited)                                                     
+   Legacy computing   vtium sprites (inherited)                                                     
                                                                                                     
    Name               proof                                                                         
    Keep the changes                                                                                 
@@ -75,12 +75,12 @@
    Emoji              Other fonts in this set                                   
    Fallback           None                                                      
  Drawing                                                                        
-   Box drawing        Inherit the default                                       
-   Block elements     Inherit the default                                       
-   Braille            Inherit the default                                       
-   Sextants           Inherit the default                                       
-   Octants            Inherit the default                                       
-   Legacy computing   Inherit the default                                       
+   Box drawing        vtium sprites (inherited)                                 
+   Block elements     vtium sprites (inherited)                                 
+   Braille            vtium sprites (inherited)                                 
+   Sextants           vtium sprites (inherited)                                 
+   Octants            vtium sprites (inherited)                                 
+   Legacy computing   vtium sprites (inherited)                                 
    Name               proof                                                     
    Keep the changes                                                             
  ? _                            ^start  $end  *anywhere · case ignored · choice 
