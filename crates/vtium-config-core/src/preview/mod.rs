@@ -516,18 +516,46 @@ pub fn text_preview(console: &Console) -> bool {
 /// The connected displays that the draft routes to this group. Match
 /// each connector on its own card so two GPUs can both have an HDMI-A-1.
 pub fn group_displays<'a>(shared: &'a Shared, group: &str) -> Vec<&'a DisplayDpi> {
-    let config = vtium_settings::sections(shared.document().text().as_bytes())
-        .map_or_else(vtium_settings::Config::builtin, |r| r.parsed.config);
-    let Some(index) = config.heads.iter().position(|h| h.name == group) else {
+    let config =
+        vtium_settings::sections(shared.document().text().as_bytes()).map(|r| r.parsed.config);
+    routed(shared, config.as_ref(), group)
+}
+
+fn routed<'a>(
+    shared: &'a Shared,
+    config: Option<&vtium_settings::Config>,
+    group: &str,
+) -> Vec<&'a DisplayDpi> {
+    let builtin;
+    let config = match config {
+        Some(c) if !c.uses_builtin() => c,
+        _ => {
+            builtin = vtium_settings::Config::builtin();
+            &builtin
+        }
+    };
+    let Some((index, head)) = config
+        .heads
+        .iter()
+        .enumerate()
+        .find(|(_, h)| h.name == group)
+    else {
         return Vec::new();
     };
+    let target = vtium_settings::Place::Head(index);
+    let vts = &head.vts;
     shared
         .present
         .devices
         .iter()
         .filter_map(|id| {
             let connector = id.connector.as_deref()?;
-            if config.walk(id).place != vtium_settings::Place::Head(index) {
+            let here = if vts.is_empty() {
+                config.walk(id).place == target
+            } else {
+                vts.iter().any(|&vt| config.walk_on(id, vt).place == target)
+            };
+            if !here {
                 return None;
             }
             shared
@@ -572,7 +600,7 @@ pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
         .filter(|v| vtium_settings::table_value(key, v).is_ok())
         .and_then(|v| v.parse().ok())
         .or_else(|| {
-            group_displays(shared, head?)
+            routed(shared, config.as_ref(), head?)
                 .iter()
                 .map(|d| d.measured.unwrap_or(DPI))
                 .min()

@@ -925,6 +925,20 @@ fn automatic_density_uses_only_the_displays_in_that_group() {
         });
     }
     assert_eq!(dpi(&shared, Some("desk"), "big"), 69);
+    for (conf, group) in [
+        ("version = 1\n[look big]\nfont-size = 13\n", "console"),
+        (
+            "version = 1\n[display-group a]\nvt = 3\n[display-group b]\nvt = 5\n[rules]\ndisplay * -> a\ndisplay * -> b\n",
+            "b",
+        ),
+    ] {
+        let mut routed = padnoir::shared();
+        routed.machine = shared.machine.clone();
+        routed
+            .change(Change::new("Route", Edit::Text(conf.into())))
+            .expect("a route");
+        assert_eq!(dpi(&routed, Some(group), "big"), 69, "{group}");
+    }
     let split = shared.document().text().replace(
         "display * -> desk",
         "display connector:*/HDMI-A-2 -> panel\ndisplay * -> desk",
