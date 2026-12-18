@@ -101,23 +101,25 @@ fn rows_where(used: &Used, keep: impl Fn(&User) -> bool) -> Vec<RoleRow> {
     let mut out: Vec<RoleRow> = Vec::new();
     for font in &used.fonts {
         for user in font.users.iter().filter(|u| keep(u)) {
-        let role = words::role(user.role).to_owned();
-        let shown = words::named(&font.named);
-        match out.iter_mut().find(|r| r.role == role && r.font == shown) {
-            Some(row) => {
-                if severity(&font.state) > row.state.as_ref().map_or(0, severity) {
-                    row.state = Some(font.state.clone());
+            let role = words::role(user.role).to_owned();
+            let shown = words::named(&font.named);
+            match out.iter_mut().find(|r| r.role == role && r.font == shown) {
+                Some(row) => {
+                    if severity(&font.state) > row.state.as_ref().map_or(0, severity) {
+                        row.state = Some(font.state.clone());
+                    }
+                    if !row.files.contains(font) {
+                        row.files.push(font.clone());
+                    }
                 }
-                if !row.files.contains(font) { row.files.push(font.clone()); }
+                None => out.push(RoleRow {
+                    role,
+                    font: shown,
+                    state: Some(font.state.clone()),
+                    files: vec![font.clone()],
+                }),
             }
-            None => out.push(RoleRow {
-                role,
-                font: shown,
-                state: Some(font.state.clone()),
-                files: vec![font.clone()],
-            }),
         }
-    }
     }
     out
 }
@@ -265,7 +267,9 @@ mod tests {
                 look: Some("big".to_owned()),
                 font_set: "jetbrains-mono".to_owned(),
                 layer: None,
-                role: vtium_config_core::fontset::roles::Place::Role(vtium_config_core::fontset::SetRole::Text),
+                role: vtium_config_core::fontset::roles::Place::Role(
+                    vtium_config_core::fontset::SetRole::Text,
+                ),
             }],
             copy: None,
         };

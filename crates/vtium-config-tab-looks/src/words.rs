@@ -59,7 +59,7 @@ pub const LINE_FONT_SET: &str = "Font set";
 
 /// The label of the card's line that names the look's font, and opens
 /// the font picker.
-pub const LINE_FONT: &str = "Set by font";
+pub const LINE_FONT: &str = "Text font";
 
 /// The card's line that opens the font set, the pointer theme, the
 /// smallest cell and the fonts by role, and closes them again.
@@ -195,7 +195,10 @@ pub const ROLE_TEXT: &str = "Text";
 
 /// A source's job, independent of its file name and layer name.
 pub fn role(place: vtium_config_core::fontset::roles::Place) -> &'static str {
-    use vtium_config_core::fontset::{SetRole,roles::{Place,Style}};
+    use vtium_config_core::fontset::{
+        SetRole,
+        roles::{Place, Style},
+    };
     match place {
         Place::Role(SetRole::Text) => ROLE_TEXT,
         Place::Styled(Style::Bold) => "Bold",

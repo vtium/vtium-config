@@ -42,6 +42,7 @@ use std::path::{Path, PathBuf};
 
 use crate::batch::View;
 use crate::document::Document;
+use crate::fontset::{self, SetRole, roles::Place};
 use crate::found::Fonts;
 use crate::frit::{Frit, Origin};
 
@@ -85,6 +86,7 @@ pub struct User {
     pub look: Option<String>,
     pub font_set: String,
     pub layer: Option<String>,
+    pub role: Place,
 }
 
 /// One font the configuration uses.
@@ -271,20 +273,29 @@ impl Walk<'_> {
         if crate::batch::builtin(value) {
             return;
         }
-        let user = |layer: Option<String>| User {
+        let user = |layer: Option<String>, role| User {
             look: look.clone(),
             font_set: value.to_owned(),
             layer,
+            role,
         };
         if Path::new(value).is_absolute() {
-            self.add(Named::File(Path::new(value)), value, user(None));
+            self.add(
+                Named::File(Path::new(value)),
+                value,
+                user(None, Place::Role(SetRole::Text)),
+            );
             return;
         }
-        let Some(frit) = self.font_set(value) else {
-            self.add(Named::Kbd(value), value, user(None));
+        let Some((frit, roles)) = self.font_set(value) else {
+            self.add(
+                Named::Kbd(value),
+                value,
+                user(None, Place::Role(SetRole::Text)),
+            );
             return;
         };
-        for source in &frit.sources {
+        for (source, role) in frit.sources.iter().zip(roles) {
             let mut origins = vec![(&source.origin, source.spelling.as_str())];
             for more in source.script_sources.iter().chain(&source.strikes) {
                 origins.push((&more.origin, more.spelling.as_str()));
@@ -300,7 +311,7 @@ impl Walk<'_> {
                     // kernel's own name no file of the batch
                     Origin::Builtin(_) | Origin::Vconsole | Origin::Console(_) => continue,
                 };
-                self.add(named, spelling, user(source.layer.clone()));
+                self.add(named, spelling, user(source.layer.clone(), role));
             }
         }
     }
@@ -310,7 +321,7 @@ impl Walk<'_> {
     /// own text where it adds or changes the set, else the installed set
     /// unless the document removes it. `None` for a name no set has, and
     /// for a set that does not read, which the check reports.
-    fn font_set(&self, name: &str) -> Option<Frit> {
+    fn font_set(&self, name: &str) -> Option<(Frit, Vec<Place>)> {
         let sets = &self.document.content().font_sets;
         let bytes = match sets.kept.get(name) {
             Some(text) => text.as_bytes(),
@@ -319,13 +330,43 @@ impl Walk<'_> {
         };
         let file = PathBuf::from(format!("{name}.vtfrit"));
         let own = Frit::parse(bytes, &file, name).ok()?;
-        let Some(layers) = self.machine.layers.filter(|_| !own.layers.is_empty()) else {
-            return Some(own);
+        // Resolve roles once when the draft changes. A layer can
+        // supply several files, all of which do the same job.
+        let blocks = fontset::parts(&own.text).blocks;
+        let (frit, layers) = match self.machine.layers.filter(|_| !own.layers.is_empty()) {
+            None => (own, Vec::new()),
+            Some(dir) => {
+                let expanded = vtium_font::set::layer::expand(&own.text, &mut |layer| {
+                    crate::frit::read_layer(dir, layer)
+                });
+                let frit = Frit::parse_spliced(expanded.text.as_bytes(), &file, name, dir).ok()?;
+                (frit, expanded.placed)
+            }
         };
-        let expanded = vtium_font::set::layer::expand(&own.text, &mut |layer| {
-            crate::frit::read_layer(layers, layer)
-        });
-        Frit::parse_spliced(expanded.text.as_bytes(), &file, name, layers).ok()
+        let role_of = |name: &str| {
+            layers
+                .iter()
+                .find(|l| l.name == name)
+                .map_or(SetRole::Fallback, |l| l.role.into())
+        };
+        let places = fontset::roles::places(
+            &blocks,
+            |s| fontset::role_of(fontset::face_of(self.machine.fonts, s)),
+            role_of,
+        );
+        let mut direct = blocks
+            .iter()
+            .zip(places)
+            .filter_map(|(b, p)| matches!(b, fontset::Block::Source { .. }).then_some(p));
+        let roles = frit
+            .sources
+            .iter()
+            .map(|s| match &s.layer {
+                Some(name) => Place::Role(role_of(name)),
+                None => direct.next().unwrap_or(Place::Extra),
+            })
+            .collect();
+        Some((frit, roles))
     }
 
     /// Adds the files `named` stands for, or the missing font where it

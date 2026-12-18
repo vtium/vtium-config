@@ -13,8 +13,8 @@
 mod common;
 
 use common::{
-    act, apply, click, go_to, machines, one_change, open_search, repeat, screen, search_key,
-    search_type, type_in,
+    act, apply, click, go_to, machines, one_change, open_search, screen, search_key, search_type,
+    type_in,
 };
 use std::path::PathBuf;
 
