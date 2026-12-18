@@ -233,7 +233,11 @@ impl Picker<'_> {
     /// the name. `None` where the value names a font set or no installed
     /// font.
     pub fn pick_named(&self, look: Option<&str>, value: &str) -> Option<Result<Made, String>> {
-        match self.named(value)? {
+        if self.names_a_set(value) {
+            return None;
+        }
+        let kbd = |name: &str| self.kbd(name);
+        match names::resolve_with(value, &self.families(), &kbd, |_, _| Vec::new()) {
             Resolved::One(family) => Some(match look {
                 // Resolve a name already written in this section. Making
                 // a copy here would leave the name unresolved and overwrite
