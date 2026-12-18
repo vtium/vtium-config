@@ -2081,21 +2081,25 @@ fn every_use_case_does_what_the_person_asked() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
 }
 
-/// A machine for the stand-in console's own tests: `vtium.conf` with
-/// `conf` as its text, the font sets mono, of an 8×16 font that
-/// batch.conf lists as active, and wide, of a 10×20 font it does not.
+/// A machine for the stand-in console's own tests, laid out as the use
+/// cases' machine is: `etc/vtium/vtium.conf` with `conf` as its text, and
+/// the font sets mono, of an 8×16 font that batch.conf lists as active,
+/// and wide, of a 10×20 font it does not, both under the system font
+/// folder `usr/local/share/fonts` ([`console_fonts`]). Returns the
+/// configuration folder.
 fn console_machine(name: &str, conf: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join("use-case-console")
         .join(name);
     let _ = std::fs::remove_dir_all(&dir);
-    let etc = dir.join("etc");
+    let etc = dir.join("machine/etc/vtium");
     std::fs::create_dir_all(etc.join("fonts")).expect("etc");
+    let rest = console_fonts(&etc);
     let text = "kind how-do-i\ntitle How do I draw?\nGiven\nfont fonts/mono.bdf 8x16\nfont fonts/wide.bdf 10x20\nWhen\n1. Press q.\n";
     let case = Case::parse("console/fonts", text).expect("the fonts' case");
     let root = Root {
         etc: etc.to_str().expect("a path").to_owned(),
-        rest: dir.to_str().expect("a path").to_owned(),
+        rest: rest.to_str().expect("a path").to_owned(),
     };
     let plan = Plan::of(&case, &root).expect("the fonts' plan");
     for (path, bdf) in &plan.files {
@@ -2105,17 +2109,26 @@ fn console_machine(name: &str, conf: &str) -> PathBuf {
     for set in ["mono", "wide"] {
         std::fs::write(
             etc.join(format!("fonts/{set}.vtfrit")),
-            format!("source=bdf:{}/fonts/{set}.bdf\n", dir.display()),
+            format!("source=bdf:{}/fonts/{set}.bdf\n", rest.display()),
         )
         .expect("a font set");
     }
     std::fs::write(
         etc.join("batch.conf"),
-        format!("{}/fonts/mono.bdf\n", dir.display()),
+        format!("{}/fonts/mono.bdf\n", rest.display()),
     )
     .expect("batch.conf");
     std::fs::write(etc.join("vtium.conf"), conf).expect("vtium.conf");
     etc
+}
+
+/// The folder of the fonts of the machine whose configuration folder is
+/// `etc` ([`console_machine`]), as the use cases' `ROOT`.
+fn console_fonts(etc: &Path) -> PathBuf {
+    etc.parent()
+        .and_then(Path::parent)
+        .expect("the machine")
+        .join("usr/local/share/fonts/vtium-use-cases")
 }
 
 /// What the console answers and does for the bytes `bytes`.
@@ -2213,8 +2226,8 @@ fn the_stand_in_console_draws_a_bitmap_font_at_the_whole_multiple_its_size_reach
 
 /// The stand-in console takes the trial of a look with font operations
 /// off, as vtium does, and refuses one whose font set it cannot draw from
-/// the installed files, one while another trial runs, and a text that
-/// holds no look.
+/// the installed files, here a font that batch.conf turns off, one while
+/// another trial runs, and a text that holds no look.
 #[test]
 fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_vtium_refuses() {
     use vtium_use_cases::Fact;
@@ -2222,6 +2235,10 @@ fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_
         "look-trial",
         "version = 1\nno-allow-font-ops\n[display-group console]\n",
     );
+    let batch = etc.join("batch.conf");
+    let wide = console_fonts(&etc).join("fonts/wide.bdf");
+    let text = std::fs::read_to_string(&batch).expect("batch.conf");
+    std::fs::write(&batch, format!("{text}-{}\n", wide.display())).expect("batch.conf");
     let mut c = Console::start(&etc, "console", (100, 30));
     assert_eq!(
         feed(&mut c, "\x1b]50;trial:?\x1b\\"),
@@ -2250,6 +2267,79 @@ fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_
     feed(&mut c, &look_request("version = 1\n"));
     assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:invalid:"));
     assert_eq!(fact(&mut c, Fact::Draws), "mono", "the kept look stays");
+}
+
+/// The stand-in console's trial of a look draws a font that batch.conf
+/// neither lists nor turns off, as vtium draws a font installed for
+/// everyone that is not active yet, and `k` keeps it.
+///
+/// References:
+/// - The UI spec's fonts and looks page, decision 1 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): Use draws a font that is installed for everyone and trusted but not active yet.
+#[test]
+fn the_stand_in_console_s_trial_draws_a_font_that_is_not_active_yet() {
+    use vtium_use_cases::Fact;
+    let etc = console_machine(
+        "look-trial-not-active",
+        "version = 1\n[display-group console]\n",
+    );
+    let mut c = Console::start(&etc, "console", (100, 30));
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look roomy]\nfont-name = wide\n"),
+    );
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:running:roomy"));
+    assert_eq!(fact(&mut c, Fact::Draws), "wide");
+    c.press("k");
+    assert_eq!(fact(&mut c, Fact::Draws), "wide", "k keeps it");
+}
+
+/// The stand-in console's trial of a look refuses a font that batch.conf
+/// does not list where vtium refuses it: a `-` line turns off a folder
+/// above the font, root's empty list of the same name turns off a
+/// package's list that names it, or `font-paths` leaves its folder out of
+/// the font folders.
+///
+/// References:
+/// - ADR-1205 D4: a `-` line turns a folder off, and a list root turned off is turned off on purpose.
+/// - ADR-1200 D25: `font-paths` replaces the system font folders.
+#[test]
+fn the_stand_in_console_s_trial_refuses_a_font_vtium_refuses() {
+    let conf = "version = 1\n[display-group console]\n";
+    let outside = "version = 1\nfont-paths = /nonexistent/vtium-fonts\n[display-group console]\n";
+    for (name, conf) in [
+        ("folder-off", conf),
+        ("list-off", conf),
+        ("outside", outside),
+    ] {
+        let etc = console_machine(&format!("look-trial-refused-{name}"), conf);
+        let fonts = console_fonts(&etc).join("fonts");
+        let wide = fonts.join("wide.bdf");
+        match name {
+            "folder-off" => {
+                let batch = etc.join("batch.conf");
+                let text = std::fs::read_to_string(&batch).expect("batch.conf");
+                std::fs::write(&batch, format!("{text}-{}\n", fonts.display()))
+                    .expect("batch.conf");
+            }
+            "list-off" => {
+                let machine = etc.parent().and_then(Path::parent).expect("the machine");
+                let package = machine.join("usr/share/vtium/batch.d");
+                std::fs::create_dir_all(&package).expect("the package's lists");
+                std::fs::create_dir_all(etc.join("batch.d")).expect("root's lists");
+                std::fs::write(package.join("extra.conf"), format!("{}\n", wide.display()))
+                    .expect("the package's list");
+                std::fs::write(etc.join("batch.d/extra.conf"), "").expect("root's list");
+            }
+            _ => {}
+        }
+        let mut c = Console::start(&etc, "console", (100, 30));
+        feed(
+            &mut c,
+            &look_request("version = 1\n[look roomy]\nfont-name = wide\n"),
+        );
+        let said = feed(&mut c, "\x1b]50;trial:?\x1b\\");
+        assert!(said.contains("trial:inactive:roomy"), "{name}: {said:?}");
+    }
 }
 
 #[test]
