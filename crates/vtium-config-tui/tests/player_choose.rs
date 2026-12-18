@@ -2,7 +2,7 @@
 //! `Choose … For` and `Erase`. Each macro plays against two tabs of this
 //! file's own. Looks lists the looks, offers `[n] New`, and opens a
 //! look's card. The card's Font set opens a list box that scrolls, its
-//! Size opens a list of lines marked ● and ○, and its Wrap and Join show their
+//! Size opens a list of lines marked ● and ○ that scrolls, and its Wrap and Join show their
 //! choices marked ● and ○: Right and Left move Wrap's ●, and move a
 //! cursor among Join's choices, where Enter sets the one under it. Its
 //! Display opens a list box that shows a grey row under each choice, the
@@ -70,8 +70,14 @@ const FONT_SETS: [&str; 6] = [
 /// The rows Font set's list box shows at once.
 const SHOWN: usize = 3;
 
-/// The sizes Size offers, as lines of the viewer.
-const SIZES_PT: [&str; 4] = ["8 pt", "10 pt", "11 pt", "16 pt"];
+/// The sizes Size offers, as lines of the viewer, more than it shows at
+/// once.
+const SIZES_PT: [&str; 8] = [
+    "8 pt", "10 pt", "11 pt", "16 pt", "20 pt", "24 pt", "32 pt", "48 pt",
+];
+
+/// The lines of sizes the viewer shows at once, the highlight among them.
+const SIZES_SHOWN: usize = 4;
 
 /// The choices of Wrap, a line that shows them marked ● and ○, where
 /// Right and Left move ● itself.
@@ -166,9 +172,11 @@ impl Tab<Shared, Action, Command> for Looks {
             return;
         };
         if let Some((1, at)) = card.list {
-            for (i, size) in SIZES_PT.iter().enumerate() {
-                let mark = if i == card.size { '●' } else { '○' };
-                row(frame, area, i, &format!("  {mark} {size:<20}"), i == at);
+            let top = at.saturating_sub(SIZES_SHOWN - 1);
+            for (i, n) in (top..top + SIZES_SHOWN).enumerate() {
+                let mark = if n == card.size { '●' } else { '○' };
+                let text = format!("  {mark} {:<20}", SIZES_PT[n]);
+                row(frame, area, i, &text, n == at);
             }
             return;
         }
@@ -706,6 +714,18 @@ fn choose_for_picks_among_lines_where_enter_opens_no_list_box() {
         &[("Size", "10 pt")],
     )]);
     assert_eq!(keys, "Alt+L Down Enter Down Down Enter Up Up Enter");
+}
+
+#[test]
+fn choose_for_scrolls_lines_that_enter_opens_to_a_value_out_of_sight() {
+    let keys = passes_through(&[(
+        "Alt+L\nChoose \"big\"\nChoose \"48 pt\" For \"Size\"\nExpect At looks.look\n",
+        &[("Size", "48 pt")],
+    )]);
+    assert_eq!(
+        keys,
+        "Alt+L Down Enter Down Down Enter PageDown Down Down Down Down Enter"
+    );
 }
 
 #[test]

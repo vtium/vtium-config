@@ -19,6 +19,13 @@
                                 │ │red green yellow magenta cyan white        │ 
                                 │ │grey red green yellow magenta cyan white   │ 
                                 │ │Bold text and italic text beside plain text│ 
+                                │ │┌──────────┬──────────┐                    │ 
+                                │ ││ name     │ size     │                    │ 
+                                │ │├──────────┼──────────┤                    │ 
+                                │ ││ plan.txt │ 1.8 KiB  │                    │ 
+                                │ │└──────────┴──────────┘                    │ 
+                                │ │Accents: café, naïve, Ångström, Straße, žlu│ 
+                                │ │user@desk:~/notes$                         │ 
                                 │ └───────────────────────────────────────────┘ 
                                 │ Pictures need a terminal with kitty graphics. 
 ────────────────────────────────────────────────────────────────────────────────

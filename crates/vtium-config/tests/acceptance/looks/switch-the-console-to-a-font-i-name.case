@@ -6,11 +6,14 @@ see looks/switch-the-console-to-a-font-from-the-command-line
 see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
 
 Given
-# The console's look My-Look draws mono at 12 pt. Cascadia-Code-NF, a
-# 10×20 bitmap font, is installed for everyone and active, and the font
-# set cascadia-code draws it. CaskaydiaCove-NF is installed for everyone
-# and not active.
-terminal 80x25
+# The console's look My-Look draws mono at 12 pt, in 8×16 cells, 80×32
+# of them, which leaves 80×25 cells of 8×20 once the look draws
+# Cascadia-Code-NF at 15 pt. Cascadia-Code-NF, an 8×20 bitmap font, is
+# installed for everyone and active, and the font set cascadia-code draws
+# it. vtium draws a bitmap font at a size in points in the built-in
+# font's width, 8 pixels at 20 pixels high, so the font is no wider.
+# CaskaydiaCove-NF is installed for everyone and not active.
+terminal 80x32
 file etc/vtium.conf
     version = 1
     display-dpi = 96
@@ -27,7 +30,7 @@ file etc/batch.conf
     ROOT/fonts/mono.bdf
     ROOT/fonts/Cascadia-Code-NF.bdf
 font fonts/mono.bdf 8x16
-font fonts/Cascadia-Code-NF.bdf 10x20
+font fonts/Cascadia-Code-NF.bdf 8x20
 font fonts/CaskaydiaCove-NF.bdf 8x16
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
@@ -43,7 +46,7 @@ check screen shows "this console"
 check screen shows "12 pt mono"
 check screen lacks "Color schemes"
 check the screen matches its baseline
-look-for The Looks tab at 80×25: My-Look first and highlighted, marked this console, with 12 pt mono under its name, and the closed section Font sets and pointer themes at the end of the list.
+look-for The Looks tab at 80×32: My-Look first and highlighted, marked this console, with 12 pt mono under its name, and the closed section Font sets and pointer themes at the end of the list.
 
 When
 2. Choose My-Look.
