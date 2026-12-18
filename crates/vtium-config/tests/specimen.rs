@@ -726,7 +726,7 @@ fn the_fonts_card_fits_the_pane_and_keeps_the_grid() {
     let tools = tools(PathBuf::new(), PathBuf::new(), 0);
     let card = |max, display| {
         let name = path.to_string_lossy().into_owned();
-        match answer(|back| tools.specimen(name, 16, (max, display), Vec::new(), back)) {
+        match answer(|back| tools.specimen(name, 16, (max, display), Default::default(), back)) {
             Helped::Detailed { result, .. } => result.expect("a sample"),
             other => panic!("a sample: {other:?}"),
         }
@@ -781,9 +781,9 @@ fn the_fonts_card_uses_only_the_outline_letters_that_exist() {
         cluster_width: vtium_term::ClusterWidth::Double,
         braille: None,
     };
+    let text = (String::new(), vec![card]);
     let ((sample, summary), other) =
-        match answer(|back| tools.specimen(name, 16, ((920, 198), (1920, 1080)), vec![card], back))
-        {
+        match answer(|back| tools.specimen(name, 16, ((920, 198), (1920, 1080)), text, back)) {
             Helped::Detailed {
                 result, mut cards, ..
             } => (result.expect("a sample"), cards.remove(0).expect("a card")),
@@ -799,4 +799,78 @@ fn the_fonts_card_uses_only_the_outline_letters_that_exist() {
         assert!(line[16..].iter().all(|p| *p == [0, 0, 0, 255]));
     }
     assert!(sample.rgba.as_chunks::<4>().0.contains(&[255; 4]));
+}
+
+/// A face with only spaces and Carian letters has no character in the
+/// standard sample. Its description can arrive after the first preview.
+#[test]
+fn the_fonts_card_uses_the_faces_own_coverage() {
+    use vtium_config_core::fixture::padnoir;
+    use vtium_config_core::found::Fonts;
+    use vtium_config_core::preview::{Facts, Machine, Pictures, Place, Preview, Source};
+    use vtium_config_core::ui::{Effect, Live, Shared};
+
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-carian-{}.ttf", std::process::id()));
+    let mut face = vtium_testfont::ttf::test_mono();
+    face.cmap = vec![(0x20, 1), (0xa0, 1)];
+    face.cmap.extend((0x102a0..=0x102d0).map(|c| (c, 2)));
+    std::fs::write(&path, face.build()).expect("write the outline font");
+
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    let mut shared = padnoir::shared();
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = true;
+    let mut file = shared.found.fonts.files()[0].clone();
+    file.resource.path = path.clone();
+    file.described = None;
+    shared.found.fonts = Fonts::new(vec![file]);
+    let facts = Facts::of(&Machine::default(), (100, 30), Some((8, 16)), true, None);
+    let ask = |shared: &Shared, pictures: &mut Pictures| {
+        let preview = Preview::of(
+            shared,
+            &facts,
+            Source::Font {
+                font: path.to_str(),
+                detail: true,
+            },
+        );
+        let asked = pictures.ask(&preview, Place::new(1, 10, 60, 8));
+        pictures.unanswered();
+        asked.effects
+    };
+    let mut pictures = Pictures::default();
+    assert_eq!(ask(&shared, &mut pictures).len(), 1);
+    shared
+        .found
+        .fonts
+        .describe(described(&tools, vec![path.clone()]));
+    let Some(Effect::Specimen {
+        font,
+        height,
+        max,
+        display,
+        extra,
+        cards,
+    }) = ask(&shared, &mut pictures).pop()
+    else {
+        panic!("the description refreshes the preview");
+    };
+    assert_eq!(extra.chars().count(), 32);
+    assert!(
+        extra
+            .chars()
+            .all(|c| (0x102a0..=0x102d0).contains(&u32::from(c)))
+    );
+    let got = answer(|back| tools.specimen(font, height, (max, display), (extra, cards), back));
+    std::fs::remove_file(path).expect("remove the outline font");
+    let Helped::Detailed { result, .. } = got else {
+        panic!("a sample")
+    };
+    let (picture, summary) = result.expect("a sample of Carian");
+    assert_eq!(summary.covered, 0);
+    assert!(picture.rgba.as_chunks::<4>().0.contains(&[255; 4]));
 }

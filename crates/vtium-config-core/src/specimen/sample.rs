@@ -34,6 +34,8 @@ use super::{Origin, draw::origin};
 pub struct Sample {
     /// The specimen's lines.
     pub lines: Vec<&'static str>,
+    /// Additional characters from the font file, outside the coverage count.
+    pub(super) extra: String,
     /// The console cell at the size asked for, before any enlargement on the Fonts tab.
     pub cell: Cell,
     /// The height the faces are drawn at.
@@ -99,7 +101,7 @@ pub fn sample(
         frit,
         height,
         (lines(locale), View::Plain),
-        Vec::new(),
+        (String::new(), Vec::new()),
     )
 }
 
@@ -125,7 +127,7 @@ pub fn detail(
         frit,
         height,
         (detail_lines(locale), View::Marked),
-        cards,
+        (String::new(), cards),
     )
 }
 
@@ -138,14 +140,14 @@ pub fn font_sample(
     height: u32,
     locale: &str,
     max: (u32, u32),
-    cards: Vec<CardAsk>,
+    text: (String, Vec<CardAsk>),
 ) -> Result<Sample, String> {
     sample_of(
         helper,
         frit,
         height,
         (detail_lines(locale), View::Fonts(max)),
-        cards,
+        text,
     )
 }
 
@@ -165,12 +167,13 @@ fn sample_of(
     frit: &FritText,
     height: u32,
     (lines, view): (Vec<&'static str>, View),
-    cards: Vec<CardAsk>,
+    (extra, cards): (String, Vec<CardAsk>),
 ) -> Result<Sample, String> {
-    let mut codepoints: Vec<u32> = characters(&lines).into_iter().map(u32::from).collect();
-    if matches!(view, View::Fonts(_)) {
-        codepoints.extend(super::lines::extra_letters().map(u32::from));
-    }
+    let codepoints = characters(&lines)
+        .into_iter()
+        .chain(extra.chars())
+        .map(u32::from)
+        .collect();
     let card_braille = cards
         .first()
         .and_then(|c| c.braille)
@@ -235,6 +238,7 @@ fn sample_of(
         })?;
     Ok(Sample {
         lines,
+        extra,
         cell,
         face_height,
         sets,
@@ -288,6 +292,7 @@ pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, 
     })?;
     let sample = Sample {
         lines: Vec::new(),
+        extra: String::new(),
         cell,
         face_height: shot.face_height,
         sets,
@@ -401,7 +406,7 @@ impl Sample {
         if let View::Fonts(limit) = self.view {
             let faces = self.frit_faces();
             let max = (max.0.min(limit.0), max.1.min(limit.1));
-            let lines = super::lines::for_fonts(&faces, &self.lines, max.0);
+            let lines = super::lines::for_fonts(&faces, &self.lines, &self.extra, max.0);
             return lay_out(
                 &faces,
                 (faces.len(), self.view),
