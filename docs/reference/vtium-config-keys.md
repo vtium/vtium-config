@@ -1212,6 +1212,7 @@ The list box under a role, with the active fonts that can fill it.
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
 | Ctrl-F, ? | Search | Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open. |
+| Ctrl-A | - | In Looks, shows hidden families among the active fonts you can choose for a look or a role. Press [Ctrl+A] again to filter them out. Your choices in Fonts stay the same. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
@@ -2064,6 +2065,7 @@ The search row over a list box's choices: the entry after a `?` prompt, and the 
 | Ctrl-Y | - | Unavailable while typing. |
 | F1 | - | Unavailable while typing. |
 | Ctrl-F | Find | Opens Find over every tab with what you typed, its matches listed above the search row. [Esc] from Find comes back to the search row. |
+| Ctrl-A | - | In Looks, shows hidden families among the active fonts you can choose for a look or a role. Press [Ctrl+A] again to filter them out. Your choices in Fonts stay the same. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
 
 ## `any.filter`

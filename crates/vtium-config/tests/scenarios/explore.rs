@@ -43,6 +43,7 @@ pub const ALPHABET: &[(&str, Press)] = &[
     ("Esc", Press::Key(Key::ESCAPE)),
     ("F1", Press::Key(Key::plain(Code::F(1)))),
     ("F10", Press::Key(Key::plain(Code::F(10)))),
+    ("Ctrl-A", Press::Key(Key::ctrl('a'))),
     ("Ctrl-C", Press::Key(Key::ctrl('c'))),
     ("Ctrl-D", Press::Key(Key::ctrl('d'))),
     ("Ctrl-U", Press::Key(Key::ctrl('u'))),

@@ -197,6 +197,10 @@ mod tests {
     fn a_key_chooses_the_row_its_node_lists_for_it() {
         let id = |node, key| row_for(node, &key).map(|r| r.id);
         assert_eq!(id("fonts", Key::ctrl('z')), Some("ctrl-z.view"));
+        for node in ["looks.new-frit.list", "any.search.list"] {
+            assert_eq!(id(node, Key::ctrl('a')), Some("ctrl-a.layer.list"));
+        }
+        assert_eq!(id("looks.look.list", Key::ctrl('a')), None);
         assert_eq!(id("fonts.font", Key::ctrl('z')), Some("ctrl-z.layer"));
         assert_eq!(
             id("any.menu.file", Key::ctrl('z')),
