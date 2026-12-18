@@ -682,9 +682,13 @@ pub fn deactivate_question(name: &str, users: &str) -> String {
     )
 }
 
-/// A font of your own, under its state line in the facts and the detail:
+/// A font of your own, under its state line in the facts beside the list:
 /// why vtium does not draw it, and what Space does, once.
 pub const OWN_STATE: &str = vtium_config_core::fontuse::words::HOME_ONE;
+
+/// A font of your own, under its state line in its detail, where Enter
+/// asks to install it: why vtium does not draw it, and what Enter does.
+pub const OWN_DETAIL: &str = "vtium draws only fonts installed for everyone. [Enter] installs this one for everyone when you save.";
 
 /// Where a font's folder is, as its detail says after the path.
 pub fn place_words(place: Place) -> &'static str {

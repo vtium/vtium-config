@@ -116,7 +116,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                 out.push(entry(words::D_STATE, state.words()));
                 match state {
                     State::FailsTrust { own: true, .. } => {
-                        out.push(entry("", words::OWN_STATE));
+                        out.push(entry("", words::OWN_DETAIL));
                     }
                     State::FailsTrust { check, .. } => {
                         out.push(entry(words::D_TRUST, words::fails(check)));
