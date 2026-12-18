@@ -932,8 +932,12 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// is reached on that row, and its family stays as it is. Fonts in the
     /// same nodes count once, such as a family's styles. A font listed
     /// under Active fonts counts at its place in the tree above the
-    /// divider alone.
+    /// divider alone. The fonts for text are one level, so there no node
+    /// stands over a font.
     fn closed_over(&self, shared: &Shared, name: &str) -> Vec<Vec<Group>> {
+        if self.filter == Filter::Text {
+            return Vec::new();
+        }
         let known = self.known(shared);
         let opened = self.opened();
         let mut lines: Vec<Vec<Group>> = Vec::new();
