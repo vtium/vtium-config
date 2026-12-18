@@ -457,3 +457,54 @@ fn edit_the_font_set_from_its_detail_or_the_look_that_uses_it() {
         assert_eq!(tab.node(), here);
     }
 }
+
+#[test]
+fn changing_a_shared_set_from_a_look_and_undoing_it_leaves_the_other_look_alone() {
+    let mut shared = fixture::padnoir::shared();
+    changed(
+        &mut shared,
+        Edit::Conf(vec![ConfEdit::LookKey {
+            name: "second".to_owned(),
+            key: "font-name",
+            value: Some("proof".to_owned()),
+        }]),
+    );
+    let before = shared.document().content().clone();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    go_to(
+        &mut tab,
+        &shared,
+        |i| matches!(i, Item::Look(s) if s == "big"),
+    );
+    act(&mut tab, &shared, "enter.view.looks");
+    act(&mut tab, &shared, "e.layer.look");
+    let form = tab.form().unwrap();
+    assert_eq!(form.for_look.as_deref(), Some("big"));
+    let name = form.frit.name();
+    assert_ne!(name, "proof");
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    one_change(&made);
+    apply(&mut shared, &made);
+    let text = shared.document().text();
+    assert_eq!(
+        list::look(text, "big").unwrap().font_set,
+        Some(name.clone())
+    );
+    assert_eq!(
+        list::look(text, "second").unwrap().font_set.as_deref(),
+        Some("proof")
+    );
+    assert!(
+        shared
+            .document()
+            .content()
+            .font_sets
+            .kept
+            .contains_key(&name)
+    );
+    assert_eq!(tab.card().unwrap().name, "big");
+    shared.undo();
+    assert_eq!(shared.document().content(), &before);
+}

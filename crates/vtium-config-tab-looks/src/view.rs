@@ -358,7 +358,13 @@ const SWATCH_CELLS: usize = 15;
 
 /// The lines of the highlighted look's card beside the list: those that
 /// decide what the look draws.
-const SIDE_LINES: [Line; 4] = [Line::FontSet, Line::Size, Line::Palette, Line::Vtlook];
+const SIDE_LINES: [Line; 5] = [
+    Line::FontSet,
+    Line::Font,
+    Line::Size,
+    Line::Palette,
+    Line::Vtlook,
+];
 
 /// The highlighted look's card beside the list: its name, the display
 /// groups that use it, its font, size, color scheme and effects, and its

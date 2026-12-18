@@ -379,12 +379,11 @@ fn edit_for_look(tab: &mut Looks, shared: &Shared, look: &str) -> Vec<Command> {
         return say(words::CHOOSE_SET);
     };
     let out = crate::forms::set_name::edit(tab, shared, &name);
-    if let Some(form) = &mut tab.form
-        && form.editing.is_some()
-    {
+    if let Some(form) = &mut tab.form {
+        form.for_look = Some(look.to_owned());
         let sets = vtium_config_core::fontset::change::Sets::of(shared);
         let (top, users) = sets.named_by(&name);
-        if top || users.iter().any(|l| l != look) {
+        if form.editing.is_some() && (top || users.iter().any(|l| l != look)) {
             form.editing = None;
             form.frit.name = sets.copy_name(&name);
             form.opened = form.frit.clone();
