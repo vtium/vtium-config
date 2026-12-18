@@ -109,17 +109,10 @@ fn the_font_line_opens_the_picker_and_enter_gives_the_look_the_font() {
     assert!(act(&mut tab, &shared, "esc.typing.search.list").is_empty());
     assert_eq!(tab.node(), "looks.look");
     act(&mut tab, &shared, "enter.layer.look");
-    let installed = tab.installed(&shared);
-    let family = installed
-        .families
-        .iter()
-        .find(|f| !f.files.is_empty() && !f.kbd)
-        .unwrap()
-        .name
-        .clone();
-    type_in(&mut tab, &shared, "char.typing.search", &family);
+    let family = "Cullet Mono";
+    type_in(&mut tab, &shared, "char.typing.search", family);
     let drawn = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
-    assert!(drawn.contains(&family), "{drawn}");
+    assert!(drawn.contains(family), "{drawn}");
     let made = act(&mut tab, &shared, "enter.typing.search.list");
     assert_eq!(tab.node(), "looks.look");
     let said: Vec<&str> = made
@@ -129,10 +122,10 @@ fn the_font_line_opens_the_picker_and_enter_gives_the_look_the_font() {
             _ => None,
         })
         .collect();
-    assert!(said.iter().any(|s| s.contains(&family)), "{look}: {made:?}");
+    assert!(said.iter().any(|s| s.contains(family)), "{look}: {made:?}");
     assert_eq!(
         one_change(&made).name,
-        vtium_config_core::fontpick::words::font_of_look(&look, &family)
+        vtium_config_core::fontpick::words::font_of_look(&look, family)
     );
 }
 
@@ -155,6 +148,37 @@ fn looks_offers_ready_text_fonts_and_leaves_activation_to_fonts() {
     );
     type_in(&mut tab, &shared, "char.typing.search", "Mine");
     let drawn = rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
-    assert!(drawn.contains("Fonts"), "{drawn}");
+    assert!(drawn.contains(words::NO_READY_FONT), "{drawn}");
+    assert!(!drawn.contains(words::SAMPLE_TITLE), "{drawn}");
+    assert!(tab.preview(&shared).is_none());
     assert!(act(&mut tab, &shared, "enter.typing.search.list").is_empty());
+}
+
+#[test]
+fn the_picker_keeps_the_search_as_the_font_helper_answers() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let fonts = std::mem::replace(
+        &mut shared.found.fonts,
+        vtium_config_core::fixture::found::padnoir_fonts(),
+    );
+    shared.refresh_fonts();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 80, 25, true);
+    go_to(&mut tab, &shared, a_look);
+    act(&mut tab, &shared, "enter.view.looks");
+    common::card_line(&mut tab, &shared, Line::Font);
+    act(&mut tab, &shared, "enter.layer.look");
+    type_in(&mut tab, &shared, "char.typing.search", "Cullet");
+    let waiting = rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
+
+    shared.found.fonts = fonts;
+    shared.refresh_fonts();
+    let file = tab.preview(&shared).unwrap().font.unwrap();
+    assert!(file.ends_with("/cullet-mono.otf"), "{file}");
+    let drawn = rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
+    assert!(
+        drawn.contains("Cullet Mono") && !drawn.contains("DejaVu"),
+        "{drawn}"
+    );
+    assert!(waiting.contains(words::READING_FONTS), "{waiting}");
 }
