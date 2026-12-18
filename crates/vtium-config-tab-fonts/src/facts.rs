@@ -139,6 +139,10 @@ fn text_family(
             crate::card::state_role(row.state),
         ),
     ]);
+    let reserved = row.reserved(shared);
+    if reserved {
+        out.push(vec![(words::RESERVED_FONT.to_owned(), Role::Dim)]);
+    }
     let mut users = Vec::new();
     for &at in &row.items {
         if let Some(&item) = known.items.get(at) {
@@ -170,7 +174,9 @@ fn text_family(
         out.push(vec![(part, Role::Dim)]);
     }
     out.push(vec![(words::CARD_HINT.to_owned(), Role::Dim)]);
-    out.push(vec![(words::HIDE_HINT.to_owned(), Role::Dim)]);
+    if !reserved {
+        out.push(vec![(words::HIDE_HINT.to_owned(), Role::Dim)]);
+    }
     out
 }
 

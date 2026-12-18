@@ -79,6 +79,9 @@ pub struct Fonts {
     /// Where each file sits in `files`, so a description finds its file
     /// without a search of the list.
     at: BTreeMap<PathBuf, usize>,
+    /// Index the package files once. Their family names arrive as the
+    /// font helper answers.
+    shipped: Vec<usize>,
     /// New each time the list or a description in it changes
     /// ([`crate::stamp`]).
     stamp: crate::stamp::Stamp,
@@ -97,18 +100,33 @@ impl Eq for Fonts {}
 impl Fonts {
     /// The list of `files`, with the built-in fonts and nothing described.
     pub fn new(files: Vec<FontFile>) -> Fonts {
-        let at = files
+        use vtium_settings::batch::{FRESH_FONTS, PACKAGE_FONTS};
+
+        let at: BTreeMap<_, _> = files
             .iter()
             .enumerate()
             .map(|(i, f)| (f.path().to_path_buf(), i))
             .collect();
+        let package = Path::new(PACKAGE_FONTS);
+        let shipped = FRESH_FONTS
+            .iter()
+            .filter_map(|file| at.get(&package.join(file)).copied())
+            .collect();
         Fonts {
+            shipped,
             files,
             built_in: built_in(),
             note: None,
             at,
             stamp: crate::stamp::next(),
         }
+    }
+
+    /// Whether a file a fresh installation activates belongs to this family.
+    pub(crate) fn shipped_family(&self, name: &str) -> bool {
+        self.shipped
+            .iter()
+            .any(|&i| self.files.get(i).and_then(FontFile::family) == Some(name))
     }
 
     /// A number that is new each time the list changes or the font helper

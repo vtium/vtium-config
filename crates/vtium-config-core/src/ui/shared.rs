@@ -95,6 +95,19 @@ pub struct Shared {
 }
 
 impl Shared {
+    /// A reserved family stays visible even if the user hid it earlier.
+    pub fn font_reserved(&self, name: &str) -> bool {
+        let families = self.documents.font_visibility.always_show.as_ref();
+        families.is_some_and(|f| f.contains(name))
+            || (families.is_none_or(|f| f.contains("@shipped"))
+                && self.found.fonts.shipped_family(name))
+    }
+
+    /// Whether to hide a family in Fonts and in the font picker.
+    pub fn font_hidden(&self, name: &str) -> bool {
+        self.documents.hidden_fonts().contains(name) && !self.font_reserved(name)
+    }
+
     /// The shared state at start: `documents`, with the devices `present`,
     /// and the terminal not yet asked what it is.
     pub fn new(documents: Documents, present: crate::flowmodel::Present) -> Shared {

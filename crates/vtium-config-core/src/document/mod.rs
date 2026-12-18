@@ -781,7 +781,7 @@ pub struct Documents {
     /// [`Documents::take_up`] reads the draft back against once it opens
     /// again.
     kept: BTreeMap<String, (History, Option<Content>)>,
-    hidden_fonts: BTreeSet<String>,
+    pub(crate) font_visibility: crate::store::FontVisibility,
     desk: Box<dyn Desk>,
     /// New each time the open document changes in any way, or another
     /// document opens ([`crate::stamp`]).
@@ -800,7 +800,7 @@ impl Documents {
             seen: desk.read(open.name()).ok().flatten(),
             open,
             kept: BTreeMap::new(),
-            hidden_fonts: desk.hidden_fonts(),
+            font_visibility: desk.font_visibility(),
             desk,
             stamp: crate::stamp::next(),
         }
@@ -900,9 +900,9 @@ impl Documents {
         &self.history
     }
 
-    /// The families hidden from the main list in Fonts across all drafts.
+    /// The saved choices, before reservations take effect.
     pub fn hidden_fonts(&self) -> &BTreeSet<String> {
-        &self.hidden_fonts
+        &self.font_visibility.hidden
     }
 
     /// Hide and Show take effect once the settings file is written.
@@ -910,9 +910,9 @@ impl Documents {
     pub fn set_font_hidden(&mut self, name: &str, hidden: bool) -> Result<(), String> {
         self.desk.set_font_hidden(name, hidden)?;
         if hidden {
-            self.hidden_fonts.insert(name.to_owned());
+            self.font_visibility.hidden.insert(name.to_owned());
         } else {
-            self.hidden_fonts.remove(name);
+            self.font_visibility.hidden.remove(name);
         }
         Ok(())
     }

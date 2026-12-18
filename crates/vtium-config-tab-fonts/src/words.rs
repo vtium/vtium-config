@@ -860,6 +860,9 @@ pub const SHOW_FONT: &str = "Show";
 /// The hint on a hidden family.
 pub const SHOW_HINT: &str = "[h] Show in the list";
 
+/// Why this family has no Hide action.
+pub const RESERVED_FONT: &str = "Reserved font. Edit always-show-font in vtium-config.conf.";
+
 /// How to move the highlighted family out of the list.
 pub const HIDE_HINT: &str = "[h] Hide from list";
 
