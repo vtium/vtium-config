@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I name a font in vtium.conf by hand?
-intro A look's font-name, or vtium.conf's own, can name a font as you know it in place of a font set, as when you edit vtium.conf by hand or a command wrote it. When vtium-config reads such a draft, it finds the installed font of that name, as the font picker does. It gives the look a font set that holds the font, with the font's files active, in one change, and the message row says so. Ctrl+Z takes the change back.
+intro A look's font-name, or vtium.conf's own, can name a font as you know it in place of a font set, as when you edit vtium.conf by hand or a command wrote it. When vtium-config reads such a draft, it finds the installed font of that name, as the font picker does. It gives the look a font set that holds the font, with the font's files active, in one change, and the message row says so. Ctrl+Z takes the change back, and vtium-config then leaves the name as you wrote it.
 intro When more than one installed font has the name, the message row lists them and vtium-config changes nothing, so you pick one on the look's Font line.
 see looks/set-the-font-by-its-name-from-the-command-line
 see looks/switch-the-console-to-a-font-i-name
@@ -39,20 +39,34 @@ draft
 
 When
 1. Start on the Looks tab.
-note vtium-config gives My-Look a font set made for the font, and activates the font's file.
+note vtium-config gives My-Look a font set made for the font, and activates the font's file. The look's line and its card name the font.
 Then
 at the draft read
-check screen shows "The look My-Look uses Cascadia-Code-NF."
+check screen shows "Font Cascadia-Code-NF"
 check draft look My-Look font-name cascadia-code-nf
 check changes wait to be saved
 
 When
-2. Press Ctrl-S to save.
-3. Press Ctrl-S to save.
-4. Press k on the console to keep the new configuration.
+2. Press Ctrl-Z.
+note The font's name goes back to the way you wrote it, and vtium-config leaves it so.
+Then
+at the pick undone
+check screen shows "the font of My-Look to Cascadia-Code-NF"
+check draft has "font-name = Cascadia Code NF"
+
+When
+3. Press Ctrl-Y.
+4. Press Ctrl-S to save.
+5. Press Ctrl-S to save.
+6. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed look My-Look font-name cascadia-code-nf
 check batch has "Cascadia-Code-NF.bdf"
+
+When
+7. Restart vtium.
+Then
+at the restart
 check console draws cascadia-code-nf
 check console fell-back no
