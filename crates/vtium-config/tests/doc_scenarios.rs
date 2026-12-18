@@ -136,7 +136,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Start::Fresh,
         Before::Nothing,
         &[
-            after(10, "Enter", Then::Shows("Show: File types")),
+            after(10, "Enter", Then::Shows("▾ File types")),
             after(11, "Down 6", Then::Shows("Monospace")),
             after(13, "Down 3", Then::Shows("JetBrains Mono")),
             after(14, "Space", Then::Shows("● active")),

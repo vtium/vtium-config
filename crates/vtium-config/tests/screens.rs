@@ -545,11 +545,10 @@ const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 /// The keys from the Fonts tab's filter line to DejaVu Sans Mono's
 /// Regular: down to Monospace, opened, down past Cullet Mono to DejaVu
 /// Sans Mono, opened, and Right to its first style.
-/// The keys that set the Fonts tab's Show to File types, the tree by
-/// file type, from the filter line where the tab opens.
-const FILE_TYPES: &str = "Enter Down Enter";
+/// With no hidden families, File types is the last row.
+const FILE_TYPES: &str = "End Enter";
 
-const FONTS_DEJAVU: &str = "Enter Down Enter Down*6 Right Down*2 Right Right";
+const FONTS_DEJAVU: &str = "End Enter Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
@@ -557,17 +556,17 @@ const SCREENS: [Script; 54] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
-    ("fonts-filter", Start::Map, "Enter", "fonts.filter"),
+    ("fonts-filter", Start::Map, "Enter", "fonts"),
     (
         "fonts-detail",
         Start::Map,
-        "Enter Down Enter Down*8 Right Down Right Right Enter",
+        "End Enter Down*8 Right Down Right Right Enter",
         "fonts.font",
     ),
     (
         "fonts-system-font",
         Start::Map,
-        "Enter Down Enter Down*7 Right Down Right Right Enter Enter",
+        "End Enter Down*7 Right Down Right Right Enter Enter",
         "any.question.system-font",
     ),
     // the Effects tab

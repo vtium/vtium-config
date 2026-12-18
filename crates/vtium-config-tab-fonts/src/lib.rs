@@ -778,6 +778,13 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// The tab keeps the search it is handed, lists only the fonts that
     /// match, and puts its highlight on the search's.
     fn filtered(&mut self, shared: &Shared, search: Option<&Search>) {
+        // Closing a search should leave the selected family in reach,
+        // including after an action that clears the search.
+        if search.is_none() && self.filter == Filter::Text && let Sel::Node(id) = self.sel
+            && let Some(row) = self.known(shared).text_row(id) && !row.hidden(shared)
+        {
+            self.reveal(row);
+        }
         self.search = search.cloned();
         act::follow(self, shared);
         act::settle(self, shared);
