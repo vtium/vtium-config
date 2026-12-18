@@ -49,6 +49,7 @@ fn automatic_replaces_a_fixed_size_with_the_display_size() {
         &shared,
         &facts,
         Source::Size {
+            dpi: 96,
             font: Some("proof"),
             points: 11,
             colors: SchemeColors::of(&vtium_term::Palette::default()),
@@ -79,6 +80,7 @@ fn automatic_replaces_a_fixed_size_with_the_display_size() {
         &shared,
         &facts,
         Source::Size {
+            dpi: 96,
             font: Some("proof"),
             points: 0,
             colors: SchemeColors::of(&vtium_term::Palette::default()),

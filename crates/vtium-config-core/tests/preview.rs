@@ -180,6 +180,7 @@ fn a_bitmap_sample_has_room_for_the_whole_scaled_glyph() {
         &shared,
         &facts,
         Source::Size {
+            dpi: 96,
             font: Some("proof"),
             points: 20,
             colors: scheme("solarized"),
@@ -222,6 +223,7 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
             &shared,
             &facts,
             Source::Size {
+                dpi: 96,
                 font: Some("proof"),
                 points: 11,
                 colors: scheme("solarized"),
@@ -657,6 +659,7 @@ fn a_vtium_console_draws_its_own_preview_lines_in_the_place() {
             let facts = facts(grid);
             let place = place(grid);
             let source = Source::Size {
+                dpi: 96,
                 font: Some(font),
                 points: 11,
                 colors: scheme("legacy"),
@@ -753,6 +756,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     );
     assert_eq!(
         read(&looks(Shows::Size {
+            dpi: 96,
             points: 14,
             colors: scheme("vga"),
             effect: Applied::Vtlook(effect)
@@ -760,6 +764,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
         format!(
             "{:?}",
             Source::Size {
+                dpi: 96,
                 font: Some("proof"),
                 points: 14,
                 colors: scheme("vga"),
@@ -779,6 +784,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     );
     let facts = facts((100, 30));
     let size = looks(Shows::Size {
+        dpi: 96,
         points: 14,
         colors: scheme("vga"),
         effect: Applied::Nothing,

@@ -766,6 +766,9 @@ impl Tab<Shared, Action, Command> for Looks {
         } else {
             Shows::Size {
                 points,
+                dpi: look
+                    .as_ref()
+                    .map_or(shared.machine.dpi, |l| sizes::dpi(shared, &l.name)),
                 colors: drawn::colors(shared, look.as_ref()),
                 effect: drawn::effect(shared, look.as_ref()),
             }
@@ -836,6 +839,7 @@ fn card_preview<'a>(tab: &Looks, shared: &'a Shared, c: &Card) -> Option<Preview
         font,
         shows: Shows::Size {
             points,
+            dpi: sizes::dpi(shared, &look.name),
             colors: drawn::colors(shared, Some(&look)),
             effect: drawn::effect(shared, Some(&look)),
         },

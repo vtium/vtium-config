@@ -239,6 +239,7 @@ pub enum Shows<'a> {
     /// `effect`: a look as the Looks tab previews it.
     Size {
         points: u32,
+        dpi: u32,
         colors: SchemeColors,
         effect: Applied<'a>,
     },
@@ -258,11 +259,13 @@ impl Previewed<'_> {
             Shows::Font { detail } => Source::Font { font, detail },
             Shows::Size {
                 points,
+                dpi,
                 colors,
                 effect,
             } => Source::Size {
                 font,
                 points,
+                dpi,
                 colors,
                 effect,
             },
@@ -321,6 +324,7 @@ pub enum Source<'a> {
     Size {
         font: Option<&'a str>,
         points: u32,
+        dpi: u32,
         colors: SchemeColors,
         effect: Applied<'a>,
     },
@@ -459,6 +463,7 @@ fn unusable(shared: &Shared, r: &Resource) -> Option<&'static str> {
 pub struct Wanted {
     pub font: String,
     pub points: u32,
+    pub dpi: u32,
     pub detail: bool,
     pub filter: Option<Filtered>,
     pub colors: Option<SchemeColors>,
@@ -549,11 +554,11 @@ pub fn document_points(shared: &Shared) -> u32 {
 /// - ADR-1201 D4: the sample uses 12 points when the display is unknown.
 pub fn height_of(facts: &Facts, wanted: &Wanted) -> u32 {
     if wanted.points != 0 {
-        return crate::specimen::pixel_height(wanted.points, facts.dpi);
+        return crate::specimen::pixel_height(wanted.points, wanted.dpi);
     }
     match display(facts) {
         ((width, height), false) => vtium_font::auto_size(width, height, vtium_font::FALLBACK_SIZE),
-        (_, true) => crate::specimen::pixel_height(POINTS, facts.dpi),
+        (_, true) => crate::specimen::pixel_height(POINTS, wanted.dpi),
     }
 }
 
@@ -705,18 +710,21 @@ impl<'a> Preview<'a> {
             Source::Font { detail, .. } => Some(Wanted {
                 font,
                 points: document_points(self.shared),
+                dpi: self.facts.dpi,
                 detail,
                 filter: None,
                 colors: None,
             }),
             Source::Size {
                 points,
+                dpi,
                 colors,
                 effect,
                 ..
             } => (points > 0 || self.shared.console.graphics && !self.line_only).then(|| Wanted {
                 font,
                 points,
+                dpi,
                 detail: false,
                 // a vtlook vtium cannot use leaves the picture plain, as
                 // the console draws the look without it
@@ -726,6 +734,7 @@ impl<'a> Preview<'a> {
             Source::Effect { effect, .. } => Some(Wanted {
                 font,
                 points: document_points(self.shared),
+                dpi: self.facts.dpi,
                 detail: false,
                 // an effect vtium cannot use leaves the picture plain
                 filter: effect.filter(self.shared).ok().flatten(),
