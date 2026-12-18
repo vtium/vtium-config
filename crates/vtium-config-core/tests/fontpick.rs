@@ -449,7 +449,7 @@ fn the_question_of_a_font_in_the_home_folder_says_what_it_replaces() {
     put(&folder.join("Mine.ttf"), "another font\n");
     assert_eq!(
         ask(),
-        "Install Mine for everyone when you save? It replaces the Mine.ttf already installed."
+        "Install Mine for everyone when you save? Save replaces the Mine.ttf already installed."
     );
 }
 

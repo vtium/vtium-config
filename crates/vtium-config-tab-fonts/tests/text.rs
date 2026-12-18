@@ -214,7 +214,7 @@ fn the_question_names_the_installed_file_it_replaces() {
     };
     assert_eq!(
         question,
-        "Install Mine for everyone when you save? It replaces the Mine-Regular.ttf already installed."
+        "Install Mine for everyone when you save? Save replaces the Mine-Regular.ttf already installed."
     );
 }
 

@@ -81,11 +81,11 @@ pub fn install_for_everyone(font: &str, replaces: &[String]) -> String {
     let ask = format!("Install {font} for everyone when you save?");
     match replaces {
         [] => ask,
-        [file] => format!("{ask} It replaces the {file} already installed."),
-        files => format!(
-            "{ask} It replaces the {} files of the same names already installed.",
-            files.len()
-        ),
+        [file] => format!("{ask} Save replaces the {file} already installed."),
+        files => {
+            let n = files.len();
+            format!("{ask} Save replaces the {n} files of the same names already installed.")
+        }
     }
 }
 
