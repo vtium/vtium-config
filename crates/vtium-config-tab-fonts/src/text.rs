@@ -37,6 +37,20 @@ pub struct TextRow {
 }
 
 impl TextRow {
+    /// A family can span several branches of the file tree.
+    pub(super) fn styles(&self, known: &Known) -> String {
+        let mut styles: Vec<_> = self
+            .items
+            .iter()
+            .filter_map(|&at| known.layout.fonts.get(at))
+            .map(|(_, spot)| spot.style.as_str())
+            .filter(|s| !s.is_empty())
+            .collect();
+        styles.sort_by_key(|&s| (vtium_config_core::found::families::style_order(s), s));
+        styles.dedup();
+        styles.join(", ")
+    }
+
     /// Hiding a family changes the list only. Its files keep their states.
     pub(super) fn hidden(&self, shared: &Shared) -> bool {
         shared.font_hidden(&self.family.name)

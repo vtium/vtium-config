@@ -135,10 +135,9 @@ fn text_family(
     width: usize,
 ) -> Vec<FactLine> {
     let mut out: Vec<FactLine> = vec![vec![(row.family.name.clone(), Role::Heading)], Vec::new()];
-    if let Some(n) = known.node(row.entry)
-        && !n.styles.is_empty()
-    {
-        out.push(fact(words::STYLES, n.styles.join(", ")));
+    let styles = row.styles(known);
+    if !styles.is_empty() {
+        out.push(fact(words::STYLES, styles));
     }
     out.push(vec![
         (

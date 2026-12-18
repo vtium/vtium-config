@@ -647,7 +647,7 @@ fn role_choices(shared: &Shared, field: Field, frit: &NewFrit, show_all: bool) -
         let Some(pick) = file_pick(field, faces, spelling) else {
             continue;
         };
-        if !shared.documents.hidden_fonts().is_empty()
+        if !shared.documents.hidden_font_keys().is_empty()
             && let Some(name) = vtium_config_core::fontpick::names::listed_family(faces)
             && shared.font_hidden(&name)
         {

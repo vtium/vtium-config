@@ -404,7 +404,10 @@ fn adding_a_script_keeps_the_other_scripts_in_place_with_their_comments() {
 fn a_role_search_can_include_a_hidden_family_without_unhiding_it() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let family = "DejaVu Sans Mono";
-    shared.documents.set_font_hidden(family, true).unwrap();
+    shared
+        .documents
+        .set_font_hidden("dejavu-sans_mono", true)
+        .unwrap();
     let mut tab = form_open(&shared);
     act(&mut tab, &shared, "list.system-fonts");
     let rows = common::rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
@@ -418,7 +421,7 @@ fn a_role_search_can_include_a_hidden_family_without_unhiding_it() {
     assert_eq!(tab.search().map(|s| s.entry()), Some("DejaVu"));
     act(&mut tab, &shared, "enter.typing.search.list");
     assert_eq!(tab.form().unwrap().frit.shown(Field::Text), family);
-    assert!(shared.documents.hidden_fonts().contains(family));
+    assert!(shared.font_hidden(family));
 }
 
 #[test]

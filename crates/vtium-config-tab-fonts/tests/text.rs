@@ -269,6 +269,7 @@ fn space_activates_a_mixed_family_in_one_change() {
         }
         let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
         assert!(rows.contains("Save copies"), "{rows}");
+        assert!(rows.contains("Regular, Bold"), "{rows}");
         assert!(!rows.contains("Ready: installed"), "{rows}");
     }
     act(&mut tab, &shared, "esc.view.fonts");

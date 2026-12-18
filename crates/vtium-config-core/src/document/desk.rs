@@ -645,23 +645,23 @@ mod tests {
         std::fs::write(&settings, kept).unwrap();
         let shared = crate::ui::Shared::new(open(), Default::default());
         assert!(!shared.font_hidden("Old"));
-        assert!(shared.font_reserved("Other"));
+        assert!(shared.font_reserved("other"));
         let mut docs = shared.documents;
-        assert!(docs.hidden_fonts().contains("Old"));
+        assert!(docs.hidden_font_keys().contains("old"));
         let stamp = docs.stamp();
         docs.set_font_hidden("Mono = Wide", true).unwrap();
         assert_eq!(docs.stamp(), stamp);
-        assert!(docs.hidden_fonts().contains("Mono = Wide"));
+        assert!(docs.hidden_font_keys().contains("mono=wide"));
         store.set_current(Some("work")).unwrap();
         let mut docs = open();
-        assert!(docs.hidden_fonts().contains("Mono = Wide"));
+        assert!(docs.hidden_font_keys().contains("mono=wide"));
         assert!(docs.set_font_hidden("Bad\ndraft = x", true).is_err());
         docs.set_font_hidden("Mono = Wide", false).unwrap();
         assert_eq!(
             std::fs::read_to_string(settings).unwrap(),
             format!("draft = work\n{kept}")
         );
-        assert!(!open().hidden_fonts().contains("Mono = Wide"));
+        assert!(!open().hidden_font_keys().contains("mono=wide"));
     }
 
     // The record of the activations a pick made lives beside the draft, so

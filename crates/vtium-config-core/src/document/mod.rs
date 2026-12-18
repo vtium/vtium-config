@@ -39,6 +39,7 @@ pub mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use vtium_font_helper::outline::family_key;
 
 pub use conf::ConfEdit;
 pub use desk::{Desk, InMemory, OnDisk, Version};
@@ -901,7 +902,7 @@ impl Documents {
     }
 
     /// The saved choices, before reservations take effect.
-    pub fn hidden_fonts(&self) -> &BTreeSet<String> {
+    pub fn hidden_font_keys(&self) -> &BTreeSet<String> {
         &self.font_visibility.hidden
     }
 
@@ -910,9 +911,9 @@ impl Documents {
     pub fn set_font_hidden(&mut self, name: &str, hidden: bool) -> Result<(), String> {
         self.desk.set_font_hidden(name, hidden)?;
         if hidden {
-            self.font_visibility.hidden.insert(name.to_owned());
+            self.font_visibility.hidden.insert(family_key(name));
         } else {
-            self.font_visibility.hidden.remove(name);
+            self.font_visibility.hidden.remove(&family_key(name));
         }
         Ok(())
     }

@@ -15,8 +15,9 @@
 //! - ADR-1205 D3: the folders, a font in a user's folder listed as not usable, and the font helper as the one reader of a font's family, coverage and sizes.
 //! - ADR-1205 D5: a font in the administrator's folder that a package also installed carries a duplicate mark.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use vtium_font_helper::outline::family_key;
 
 use crate::describe::{Face, Group, SCRIPTS};
 use crate::discover::{Described, Duplicate, Place};
@@ -79,9 +80,8 @@ pub struct Fonts {
     /// Where each file sits in `files`, so a description finds its file
     /// without a search of the list.
     at: BTreeMap<PathBuf, usize>,
-    /// Index the package files once. Their family names arrive as the
-    /// font helper answers.
-    shipped: Vec<usize>,
+    /// Family keys of the package files the helper has described.
+    shipped: BTreeSet<String>,
     /// New each time the list or a description in it changes
     /// ([`crate::stamp`]).
     stamp: crate::stamp::Stamp,
@@ -100,33 +100,37 @@ impl Eq for Fonts {}
 impl Fonts {
     /// The list of `files`, with the built-in fonts and nothing described.
     pub fn new(files: Vec<FontFile>) -> Fonts {
-        use vtium_settings::batch::{FRESH_FONTS, PACKAGE_FONTS};
-
         let at: BTreeMap<_, _> = files
             .iter()
             .enumerate()
             .map(|(i, f)| (f.path().to_path_buf(), i))
             .collect();
-        let package = Path::new(PACKAGE_FONTS);
-        let shipped = FRESH_FONTS
-            .iter()
-            .filter_map(|file| at.get(&package.join(file)).copied())
-            .collect();
-        Fonts {
-            shipped,
+        let mut fonts = Fonts {
+            shipped: BTreeSet::new(),
             files,
             built_in: built_in(),
             note: None,
             at,
             stamp: crate::stamp::next(),
-        }
+        };
+        fonts.update_shipped();
+        fonts
     }
 
-    /// Whether a file a fresh installation activates belongs to this family.
-    pub(crate) fn shipped_family(&self, name: &str) -> bool {
-        self.shipped
+    /// Derive the reservations from the same files a fresh installation activates.
+    fn update_shipped(&mut self) {
+        use vtium_settings::batch::{FRESH_FONTS, PACKAGE_FONTS};
+        self.shipped = FRESH_FONTS
             .iter()
-            .any(|&i| self.files.get(i).and_then(FontFile::family) == Some(name))
+            .filter_map(|file| {
+                let font = self.file(&Path::new(PACKAGE_FONTS).join(file))?;
+                crate::fontpick::names::listed_family(font.faces()).map(|name| family_key(&name))
+            })
+            .collect();
+    }
+
+    pub(crate) fn shipped_family(&self, key: &str) -> bool {
+        self.shipped.contains(key)
     }
 
     /// A number that is new each time the list changes or the font helper
@@ -162,6 +166,7 @@ impl Fonts {
                 f.asked = true;
             }
         }
+        self.update_shipped();
     }
 
     /// The files the font helper has not been asked to describe yet, in
@@ -204,6 +209,7 @@ impl Fonts {
             f.described = None;
             f.asked = false;
         }
+        self.update_shipped();
     }
 
     /// Takes over from `old`, the list before a new scan, what the font
@@ -216,6 +222,7 @@ impl Fonts {
                 f.asked = was.asked;
             }
         }
+        self.update_shipped();
     }
 
     /// The files that `filter` keeps, in the list's order.

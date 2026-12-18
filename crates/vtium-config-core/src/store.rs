@@ -22,6 +22,7 @@
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use vtium_font_helper::outline::family_key;
 
 use vtium_font::{Sha256, sha256_hex};
 
@@ -141,6 +142,7 @@ pub struct Settings {
 /// without erasing the user's earlier choice to hide a family.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FontVisibility {
+    /// Family keys match all the spellings grouped into one row.
     pub hidden: BTreeSet<String>,
     /// With no always-show-font key, reserve the shipped families.
     /// A single empty value reserves none.
@@ -624,12 +626,12 @@ impl Store {
             match key.trim() {
                 "draft" if valid_name(value) => settings.draft = Some(value.to_owned()),
                 "hidden-font" if !value.is_empty() => {
-                    settings.fonts.hidden.insert(value.to_owned());
+                    settings.fonts.hidden.insert(family_key(value));
                 }
                 "always-show-font" => {
                     let families = settings.fonts.always_show.get_or_insert_default();
                     if !value.is_empty() {
-                        families.insert(value.to_owned());
+                        families.insert(family_key(value));
                     }
                 }
                 "history" => {
@@ -655,8 +657,9 @@ impl Store {
 
     /// Changes one family, keeping any others another run has hidden.
     pub(crate) fn set_font_hidden(&self, name: &str, hidden: bool) -> Result<(), Fail> {
+        let wanted = family_key(name);
         self.update_settings(
-            |key, value| key == "hidden-font" && value == name,
+            |key, value| key == "hidden-font" && family_key(value) == wanted,
             hidden.then(|| format!("hidden-font = {name}")), // not on screen: a vtium-config.conf line
         )
     }
