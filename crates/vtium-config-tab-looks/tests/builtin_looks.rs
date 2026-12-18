@@ -534,3 +534,27 @@ fn a_look_of_your_own_cannot_take_a_built_in_look_s_name() {
     assert_eq!(said(&made), [words::name_is_built_in("vt-console")]);
     assert_eq!(tab.node(), "looks.look.typing");
 }
+
+#[test]
+fn editing_the_inherited_set_of_default_copies_the_look_and_set_together() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let text = format!("font-name = proof\n{}", shared.document().text());
+    shared = changed(shared, "use proof", Edit::Text(text));
+    let before = shared.document().content().clone();
+    let mut tab = card_of(&shared, "default", Line::FontSet);
+    act(&mut tab, &shared, "e.layer.look");
+    let name = tab.form().unwrap().frit.name();
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    one_change(&made);
+    apply(&mut shared, &made);
+    assert_eq!(tab.card().unwrap().name, "default-2");
+    assert_eq!(
+        list::look(shared.document().text(), "default-2")
+            .unwrap()
+            .font_set,
+        Some(name)
+    );
+    shared.undo();
+    assert_eq!(shared.document().content(), &before);
+}

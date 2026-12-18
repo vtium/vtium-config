@@ -61,6 +61,7 @@ pub enum Effect {
         height: u32,
         max: (u32, u32),
         display: (u32, u32),
+        extra: String,
         cards: Vec<crate::specimen::CardAsk>,
     },
     /// Asks the font helper for the font set `font`'s character cell at

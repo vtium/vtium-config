@@ -3,7 +3,8 @@
  plain · [u] Try it now                                                         
    Used by        console                                                       
    Name           plain                                                         
-   Font           mono                                                          
+   Font set       mono                                                          
+   Text font      mono                                                          
    Size           same as every look: automatic                                 
    Color scheme   warm                                                    ◂ ▸   
    Effects        No filter                                                     
@@ -19,7 +20,6 @@
  │grey red green yellow magenta cyan white                                    │ 
  │Bold text and italic text beside plain text.                                │ 
  │┌──────────┬──────────┐                                                     │ 
- ││ name     │ size     │                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [n] Next  [Ctrl+S] Save  [.] More         [q] Quit 
+ [Enter] Choose  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 

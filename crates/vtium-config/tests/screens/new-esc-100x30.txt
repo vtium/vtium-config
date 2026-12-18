@@ -3,23 +3,23 @@
  New font set
 
    Text font          none
-   Box drawing        vtium's own lines, unless the text font has them all
+   Bold               none
+   Italic             none
+   Bold italic        none
    Scripts            none
    Symbols and icons  none
    Emoji              none
    Fallback           none
+   Box drawing        Inherit the default
+   Block elements     Inherit the default
+   Braille            Inherit the default
+   Sextants           Inherit the default
+   Octants            Inherit the default
+   Legacy computing   Inherit the default
    Name               x
    Add this font set
 
  Fonts in lower rows add the characters that the rows above lack.
-
-
-
-
-
-
-
-
 
 
 

@@ -3,23 +3,23 @@
  Edit the font set mine                                                         
  Used by 1 look: big.                                                           
    Text font          tall                                                      
-   Box drawing        vtium's own lines, unless the text font has them all      
+   Bold               none                                                      
+   Italic             none                                                      
+   Bold italic        none                                                      
    Scripts            none                                                      
    Symbols and icons  none                                                      
    Emoji              none                                                      
    Fallback           mono                                                      
+   Box drawing        Inherit the default                                       
+   Block elements     Inherit the default                                       
+   Braille            Inherit the default                                       
+   Sextants           Inherit the default                                       
+   Octants            Inherit the default                                       
+   Legacy computing   Inherit the default                                       
    Name               mine                                                      
    Keep the changes                                                             
                                                                                 
  Fonts in lower rows add the characters that the rows above lack.               
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More    [q] Quit 

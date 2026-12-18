@@ -26,11 +26,11 @@ When
 2. Choose New look.
 3. Type big.
 4. Press Enter.
-5. Set Font to mono.
+5. Set Text font to mono.
 6. Set Size to 24 pt.
 Then
 at the look's font and size
-check field "Font" shows "mono"
+check field "Text font" shows "mono"
 check field "Size" shows "24 pt"
 
 When

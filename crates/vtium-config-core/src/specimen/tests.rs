@@ -79,10 +79,11 @@ fn any_request() -> ServeRequest {
 fn builtin_only(cell: Cell) -> Sample {
     Sample {
         lines: Vec::new(),
+        extra: String::new(),
         cell,
         face_height: cell.height,
         sets: Vec::new(),
-        script_line: false,
+        view: View::Plain,
         scripts: Vec::new(),
         made: Vec::new(),
         cards: Vec::new(),
@@ -590,10 +591,11 @@ fn the_script_line_draws_the_glyphs_the_engine_made() {
     }
     let sample = Sample {
         lines: Vec::new(),
+        extra: String::new(),
         cell,
         face_height: 16,
         sets: vec![Arc::new(Set::from_bytes(normal).expect("reads"))],
-        script_line: true,
+        view: View::Marked,
         scripts: scripts.clone(),
         made,
         cards: Vec::new(),

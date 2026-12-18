@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+Z] Undo  [.] More      [q] Quit 
+ [Enter] Choose  [e] Edit set  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [.] More       [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrrrrrr.bbbrrrrrr......bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [.] More               [q] Quit 
+ [Enter] Choose  [e] Edit set  [Esc] Back  [f] Fix  [.] More           [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr..............bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbrrrrr.bbbrrrrrr..........bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────

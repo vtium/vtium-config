@@ -247,7 +247,7 @@ pub trait Machine {
         _font: String,
         _height: u32,
         (_max, _display): ((u32, u32), (u32, u32)),
-        _cards: Vec<vtium_config_core::specimen::CardAsk>,
+        (_extra, _cards): (String, Vec<vtium_config_core::specimen::CardAsk>),
         back: &Back,
     ) {
         back.send(Helped::Nothing);

@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_config_core::batch::{self, Change as Batch};
 use vtium_config_core::document::{Change, Edit};
+use vtium_config_core::fontset::{self, SetRole};
 use vtium_config_core::fontuse::{self, Used};
 use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::{Change as UiChange, Command, Message, Shared};
@@ -227,11 +228,17 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     let roles = missing::set_roles(used, name);
     if roles.is_empty() {
         if let Some(Ok(frit)) = &reads {
-            for source in &frit.sources {
-                let role = source
-                    .layer
-                    .as_deref()
-                    .map_or_else(|| words::ROLE_TEXT.to_owned(), words::layer_role);
+            // An unused set has no expanded layers. Use the same default
+            // as the font walk for a layer whose role is unknown.
+            let blocks = fontset::parts(&frit.text).blocks;
+            let direct = fontuse::direct_roles(
+                &blocks,
+                &shared.found.fonts,
+                &shared.document().content().active,
+                |_| SetRole::Fallback,
+            );
+            for (source, place) in frit.sources.iter().zip(direct) {
+                let role = words::role(place);
                 rows.push(Row::plain(format!(
                     "  {role:<14}{}",
                     words::named(&source.spelling)

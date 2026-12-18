@@ -21,7 +21,7 @@
 //! preview as pictures, since the console's text can show none of them
 //! ([`pointers`] holds the card). The Looks tab previews a look as a
 //! picture drawn with the look, its font set, size, colors and vtlook,
-//! wherever this terminal shows pictures ([`look_pictured`]), and as the
+//! wherever this terminal shows pictures, and as the
 //! console's own text in a vtium console that shows none. Where this
 //! terminal shows no pictures, the preview is a line that describes the
 //! font at its size.
@@ -283,7 +283,7 @@ impl Previewed<'_> {
     }
 
     /// Whether this is the Looks tab's sample drawn as a picture with the
-    /// look, in a vtium console too ([`look_pictured`]).
+    /// look, in a vtium console too.
     pub fn pictured(&self, shared: &Shared) -> bool {
         match self.shows {
             Shows::Size { .. } => look_pictured(shared, self.font.as_deref()),
@@ -634,7 +634,7 @@ impl<'a> Preview<'a> {
     /// and so do a font file, which the console cannot draw its own text
     /// in, and a pointer theme's card. So does the Looks tab's picture of
     /// a look, drawn in the look's font set, size and colors, where this
-    /// terminal shows pictures ([`look_pictured`]); where it shows none,
+    /// terminal shows pictures. Where it shows none,
     /// the console's own text stands in.
     pub fn pictured_in_console(&self) -> bool {
         matches!(self.source, Source::Effect { .. } | Source::Pointers { .. })
@@ -747,10 +747,17 @@ impl<'a> Preview<'a> {
                 .as_ref()
                 .filter(|(f, h, _)| *f == wanted.font && *h == height)
                 .map(|(_, _, s)| s);
+            let scale = summary
+                .zip(pictures.asked.as_ref())
+                .map_or(1, |(s, request)| {
+                    let (w, h) = request.place.max(request.cell_px);
+                    crate::specimen::sample_scale(s.cell, (w.min(display.0), h.min(display.1)))
+                });
             return Some(words::detail_caption(
                 &wanted.font,
                 wanted.points,
                 summary,
+                scale,
                 display,
                 assumed,
             ));

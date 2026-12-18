@@ -3,7 +3,8 @@
  big · [u] Try it now
    Used by        desk
    Name           big
-   Font           JetBrains Mono
+   Font set       proof
+   Text font      JetBrains Mono
    Size           11 pt
                  ┌─────────────────────────────┐
                  │ ○ same as every look: 12 pt │
@@ -19,7 +20,6 @@
                  │ ○ 14 pt                     │
                  │ ○ 16 pt                     │
                  │ ○ 18 pt                     │
-                 │ ○ 20 pt                     │
-                 └ ↓ 3 more ───[Ctrl+F] Search─┘
+                 └ ↓ 4 more ───[Ctrl+F] Search─┘
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save   [q] Quit

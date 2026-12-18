@@ -258,7 +258,7 @@ impl Looks {
             scheme: None,
             naming: None,
             placed: None,
-            parts: false,
+            parts: true,
             picker: RefCell::default(),
         }
     }
@@ -423,6 +423,11 @@ impl Tab<Shared, Action, Command> for Looks {
     ///   installed and trusted but not active.
     fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
         let mut rows = contract::buttons(self.node());
+        if let Some(c) = self.card()
+            && act::editable_set(shared, &c.name).is_none()
+        {
+            rows.retain(|r| r.id != "e.layer.look");
+        }
         let highlighted = self.highlighted(shared);
         if matches!(highlighted, Some(Item::Pointer(_))) {
             rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));

@@ -268,6 +268,13 @@ impl<'a> Sets<'a> {
         if let Some(why) = self.unreadable(name, text) {
             return Err(why);
         }
+        // A set the person edits belongs to them. A later font pick
+        // may discard only the temporary sets the picker still owns.
+        let text = if crate::fontpick::set::made_by_pick(name, text) {
+            text.split_once('\n').map_or(text, |(_, body)| body)
+        } else {
+            text
+        };
         Ok(Made {
             change: Change::new(
                 words::edited(name),

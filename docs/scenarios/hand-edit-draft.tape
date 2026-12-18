@@ -5,7 +5,7 @@
 # and Save installs the draft over it, asking nothing about the edit.
 Alt+L
 Enter
-Down 2
+Down 3
 Enter
 Down 6
 Enter

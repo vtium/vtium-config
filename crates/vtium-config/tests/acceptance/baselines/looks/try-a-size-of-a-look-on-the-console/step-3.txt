@@ -3,7 +3,8 @@
  big · [u] Try it now                                                                               
    Used by        no display group  [Enter] Make it the console's look                              
    Name           big                                                                               
-   Font           mono                                                                              
+   Font set       mono                                                                              
+   Text font      mono                                                                              
    Size           same as every look: automatic                                                     
                  ┌───────────────────────────────────┐                                              
                  │ ● same as every look: automatic   │                                              
@@ -24,7 +25,6 @@
  ││ plan.txt │ 1.8 KiB  │                                                                         │ 
  │└──────────┴──────────┘                                                                         │ 
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
- │user@desk:~/notes$                                                                              │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit 

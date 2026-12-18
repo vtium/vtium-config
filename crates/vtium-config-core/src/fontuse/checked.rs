@@ -75,6 +75,7 @@ mod tests {
             look: None,
             font_set: "cullet-mono".to_owned(),
             layer: layer.map(str::to_owned),
+            role: crate::fontset::roles::Place::Role(crate::fontset::SetRole::Text),
         }
     }
 

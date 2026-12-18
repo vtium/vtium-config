@@ -7,15 +7,13 @@ Alt+L
 Expect At looks
 Enter
 Expect At looks.look
-Down 5
-Enter
 Down
 Enter
 Expect At looks.look.list
 Ctrl+F
 Type "cullet"
 Enter
-Up 4
+Down 2
 Enter
 Down 7
 Enter

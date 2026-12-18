@@ -814,6 +814,7 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
 | Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. On Used by, makes this look the console's look in the draft, and Save installs it. |
+| e | Edit set | Edits the roles in this look’s font set. For a shipped or shared set, the look gets its own copy when you keep the changes. |
 | Esc | back | Returns to the list with the look highlighted. Each change goes into the draft as soon as you make it. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Applies the fix for the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
@@ -908,7 +909,7 @@ The look's name, or its smallest character cell, being typed.
 
 ## `looks.font-set`
 
-A font set's detail, read-only: its fonts by role, what it still misses by role, and the looks that use it.
+A font set's detail, with [e] to edit its roles and its fonts by role, what it still misses by role, and the looks that use it.
 
 **Open it:** Enter on a font set.
 
@@ -918,6 +919,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
+| e | Edit roles | Edits this set for the looks that use it. A set that ships with vtium opens as a copy. |
 | f | Fix | Applies the fix for the problem that the font set's detail shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is Activate needed fonts on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
 | Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
@@ -1127,9 +1129,9 @@ A color of the color scheme editor being typed, in the color's place, as # and s
 
 The form for a new font set: a field for each role, from the text font to the fallback, then the font set's name (the views table's new-frit).
 
-**Open it:** N among the font sets.
+**Open it:** N among the font sets or e on the set or its look.
 
-**Leave it:** Esc to looks, or, once the form holds a change, to any.question.confirm, which asks whether to throw the change away, and its y goes to looks; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row adds the font set and goes to looks.
+**Leave it:** Esc to looks or looks.look or looks.font-set, whichever opened the form. With changes, any.question.confirm asks whether to throw them away before going back; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row keeps the set and returns to the screen that opened the form.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1147,7 +1149,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | End | last | Goes to the last row. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. Other… comes first, to type a font, then the layers of the role and the active fonts that fit it. |
+| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. The list offers active fonts and the layers for that role. A drawing range lets you choose the font set or vtium’s own shapes. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | About font sets | Opens what a font set is and what each role holds. |
@@ -1256,7 +1258,7 @@ The Fonts tab: a line of filters, then the fonts that can fill a look's text rol
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. For a font in your home folder, activation includes a copy for everyone when you save. Reversing the activation before Save cancels that copy. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. On a font built into vtium, changes nothing and says that the font cannot be turned off. The bar labels Space as Why on built-in fonts, missing fonts and files that fail the trust rule and cannot be copied. |
+| Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. For a font in your home folder, activation includes a copy for everyone when you save. Reversing the activation before Save cancels that copy. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. On a font built into vtium, changes nothing and says that the font cannot be turned off. The bar labels [Space] as Why on built-in fonts, missing fonts and files that fail the trust rule and cannot be copied. |
 | A | Activate needed fonts | Activates, as one change, the fonts that the configuration uses and that are installed and trusted but not active. Undo takes the change back, and Save makes it real. Says what it activated. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Enter | open | On the filter line, shows the filters as a list. On a family among the fonts for text, opens the family's card. The card shows a sample, the family's styles, its state in one sentence, the looks that use it, and [u] Use in a look. Among the file types, on bitmap or outline, a class, a family or Active fonts, opens the group to show what is in it. Where the group is open, closes it. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |

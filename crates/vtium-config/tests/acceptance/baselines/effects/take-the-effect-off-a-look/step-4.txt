@@ -3,7 +3,8 @@
  plain · [u] Try it now                                                         
    Used by        console                                                       
    Name           plain                                                         
-   Font           vtium-builtin, built in                                       
+   Font set       same as every look: vtium-builtin                             
+   Text font      vtium-builtin, built in                                       
    Size           same as every look: automatic                                 
    Color scheme   legacy                                                        
    Effects        No filter                                               ◂ ▸   
@@ -19,7 +20,6 @@
  │grey red green yellow magenta cyan white                                    │ 
  │Bold text and italic text beside plain text.                                │ 
  │┌──────────┬──────────┐                                                     │ 
- ││ name     │ size     │                                                     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Choose  [Esc] Back  [n] Next  [Ctrl+S] Save  [.] More         [q] Quit 

@@ -42,7 +42,7 @@ When
 note vtium-config gives My-Look a font set made for the font, and activates the font's file. The look's line and its card name the font.
 Then
 at the draft read
-check screen shows "Font Cascadia-Code-NF"
+check field "Text font" shows "Cascadia-Code-NF"
 check draft look My-Look font-name cascadia-code-nf
 check changes wait to be saved
 

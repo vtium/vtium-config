@@ -373,6 +373,7 @@ fn the_detailed_specimen_is_one_step_and_a_failure_says_why() {
                 height: 16,
                 max: place.max(Some(CELL_PX)),
                 display: DISPLAY,
+                extra: String::new(),
                 cards: Vec::new(),
             }
         );
@@ -434,6 +435,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
             height: 16,
             max: place.max(Some(CELL_PX)),
             display: DISPLAY,
+            extra: String::new(),
             cards: vec![vtium_config_core::specimen::CardAsk {
                 sentences: &AMHARIC,
                 after: vtium_script_samples::After::Nothing,
@@ -861,4 +863,44 @@ fn a_script_card_is_asked_for_under_the_console_s_cluster_width_rule() {
     };
     let rules: Vec<_> = cards.iter().map(|c| c.cluster_width).collect();
     assert_eq!(rules, [vtium_term::ClusterWidth::Single]);
+}
+
+/// The enlarged preview labels its scale separately from the console grid.
+#[test]
+fn the_fonts_caption_separates_the_sample_scale_from_the_console_grid() {
+    let shared = showing(padnoir::shared());
+    let facts = facts((160, 40));
+    let place = Place::new(1, 20, 92, 10);
+    let preview = Preview::of(
+        &shared,
+        &facts,
+        Source::Font {
+            font: Some("proof"),
+            detail: true,
+        },
+    );
+    let mut pictures = Pictures::default();
+    pictures.ask(&preview, place);
+    let summary = vtium_config_core::specimen::Summary {
+        cell: Cell {
+            width: 6,
+            height: 12,
+        },
+        grid: Some((320, 90)),
+        covered: 279,
+        of: 323,
+        script: None,
+    };
+    pictures.detailed(
+        &preview,
+        place,
+        ("proof".into(), 16),
+        Ok((picture(918, 180), summary)),
+        Vec::new(),
+    );
+    let caption = preview.line(&pictures).expect("the caption");
+    assert!(caption.line.contains("3×"), "{}", caption.line);
+    assert!(caption.line.contains("320×90"), "{}", caption.line);
+    assert!(caption.line.contains("6×12"), "{}", caption.line);
+    assert!(caption.line.chars().count() <= 80);
 }

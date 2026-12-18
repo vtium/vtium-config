@@ -3,7 +3,8 @@
  big · [u] Try it now
    Used by        desk
    Name           big
-   Font           JetBrains Mono
+   Font set       proof
+   Text font      JetBrains Mono
    Size           11 pt
    Color scheme   same as every look: legacy
    Effects        No filter
@@ -24,7 +25,6 @@
  ││ plan.txt │ 1.8 KiB  │                                                                         │
  │└──────────┴──────────┘                                                                         │
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
- │user@desk:~/notes$                                                                              │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [f] Fix  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More      [q] Quit
+ [Enter] Choose  [e] Edit set  [Esc] Back  [f] Fix  [n] Next  [Ctrl+S] Save  [.] More      [q] Quit

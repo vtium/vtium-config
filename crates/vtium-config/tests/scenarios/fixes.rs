@@ -195,8 +195,8 @@ fn f_on_the_card_activates_the_look_s_fonts_and_shows_what_is_left() {
             bar.buttons.iter().any(|b| b.action == Some("f.layer.look")),
             "{cols}×{rows}"
         );
-        // the look's fonts show behind More details, the card's sixth line
-        for _ in 0..5 {
+        // the look's fonts show behind More details, the last line on the card
+        for _ in 0..6 {
             press(&mut sim, Key::plain(Code::Down));
         }
         press(&mut sim, Key::plain(Code::Enter));

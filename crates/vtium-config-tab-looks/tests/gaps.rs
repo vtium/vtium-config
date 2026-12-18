@@ -429,3 +429,79 @@ fn r_s_refusal_of_each_set_of_the_catalog_fits_the_message_line_at_80_columns() 
         path.display()
     );
 }
+
+#[test]
+fn edit_the_font_set_from_its_detail_or_the_look_that_uses_it() {
+    use vtium_config_widgets::tab::Tab;
+    let shared = fixture::padnoir::shared();
+    for (item, edit) in [
+        (Item::FontSet("proof".into()), "e.layer.font-set"),
+        (Item::Look("big".into()), "e.layer.look"),
+    ] {
+        let mut tab = Looks::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        assert!(tab.parts());
+        go_to(&mut tab, &shared, |i| *i == item);
+        act(&mut tab, &shared, "enter.view.looks");
+        let here = tab.node();
+        let rows = drawn(&tab, &shared);
+        assert!(
+            rows.iter()
+                .any(|r| r.contains(words::LINE_FONT_SET) && r.contains("proof")),
+            "{rows:?}"
+        );
+        assert!(tab.bar(&shared).iter().any(|r| r.id == edit));
+        act(&mut tab, &shared, edit);
+        assert_eq!(tab.form().unwrap().editing.as_deref(), Some("proof"));
+        act(&mut tab, &shared, "esc.layer.new-frit");
+        assert_eq!(tab.node(), here);
+    }
+}
+
+#[test]
+fn changing_a_shared_set_from_a_look_and_undoing_it_leaves_the_other_look_alone() {
+    let mut shared = fixture::padnoir::shared();
+    let text = shared
+        .document()
+        .text()
+        .replace("[look big]", "[look second]\nfont-name = proof\n[look big]");
+    changed(&mut shared, Edit::Text(text));
+    let before = shared.document().content().clone();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    go_to(
+        &mut tab,
+        &shared,
+        |i| matches!(i, Item::Look(s) if s == "big"),
+    );
+    act(&mut tab, &shared, "enter.view.looks");
+    act(&mut tab, &shared, "e.layer.look");
+    let form = tab.form().unwrap();
+    assert_eq!(form.for_look.as_deref(), Some("big"));
+    let name = form.frit.name();
+    assert_ne!(name, "proof");
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    one_change(&made);
+    apply(&mut shared, &made);
+    let text = shared.document().text();
+    assert_eq!(
+        list::look(text, "big").unwrap().font_set,
+        Some(name.clone())
+    );
+    assert_eq!(
+        list::look(text, "second").unwrap().font_set.as_deref(),
+        Some("proof")
+    );
+    assert!(
+        shared
+            .document()
+            .content()
+            .font_sets
+            .kept
+            .contains_key(&name)
+    );
+    assert_eq!(tab.card().unwrap().name, "big");
+    shared.undo();
+    assert_eq!(shared.document().content(), &before);
+}

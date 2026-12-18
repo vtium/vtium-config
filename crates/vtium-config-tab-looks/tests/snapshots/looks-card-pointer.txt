@@ -4,12 +4,12 @@
  big                                                                                                
    Used by        desk  [Enter] Make it the console's look                                          
    Name           big                                                                               
-   Font           JetBrains Mono                                                                    
+   Font set       proof                                                                             
+   Text font      JetBrains Mono                                                                    
    Size           11 pt                                                                             
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
-   Font set       proof                                                                             
    Pointer theme  same as every look: vtium's own pictures                                          
                  ┌────────────────────────────────────────────┐                                     
                  │ ● same as every look: vtium's own pictures │                                     
@@ -66,12 +66,12 @@
  big                                                                            
    Used by        desk  [Enter] Make it the console's look                      
    Name           big                                                           
-   Font           JetBrains Mono                                                
+   Font set       proof                                                         
+   Text font      JetBrains Mono                                                
    Size           11 pt                                                         
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
-   Font set       proof                                                         
    Pointer theme  same as every look: vtium's own pictures                      
                  ┌────────────────────────────────────────────┐                 
                  │ ● same as every look: vtium's own pictures │                 
@@ -118,12 +118,12 @@
  card0                                                                                              
    Used by        gpu0  [Enter] Make it the console's look                                          
    Name           card0                                                                             
-   Font           proof                                                                             
+   Font set       proof                                                                             
+   Text font      proof                                                                             
    Size           11 pt                                                                             
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
-   Font set       proof                                                                             
    Pointer theme  same as every look: vtium's own pictures                                          
                  ┌────────────────────────────────────────────┐                                     
                  │ ● same as every look: vtium's own pictures │                                     
@@ -180,12 +180,12 @@
  card0                                                                          
    Used by        gpu0  [Enter] Make it the console's look                      
    Name           card0                                                         
-   Font           proof                                                         
+   Font set       proof                                                         
+   Text font      proof                                                         
    Size           11 pt                                                         
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
-   Font set       proof                                                         
    Pointer theme  same as every look: vtium's own pictures                      
                  ┌────────────────────────────────────────────┐                 
                  │ ● same as every look: vtium's own pictures │                 

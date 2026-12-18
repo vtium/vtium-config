@@ -148,14 +148,14 @@ fn edit_opens_the_form_on_a_set_of_your_own_and_its_last_row_writes_it_back() {
     assert_eq!(tab.node(), "looks.new-frit");
     // box drawing from the font, then the last row writes the set back
     act(&mut tab, &shared, "home.layer.new-frit");
-    act(&mut tab, &shared, "down.layer.new-frit");
+    common::repeat(&mut tab, &shared, "down.layer.new-frit", Field::Box.row());
     act(&mut tab, &shared, "list.system-fonts");
     let frit = tab.form().map(|f| f.frit.clone()).unwrap_or_default();
     let c = new_frit::choices(&shared, Field::Box, &frit);
     let at = c
         .choices
         .iter()
-        .position(|c| c.value == Value::Box(Some("font")))
+        .position(|c| c.value == Value::Drawing(Some("font")))
         .expect("the font's own lines");
     act(&mut tab, &shared, "home.layer.list");
     for _ in 0..at {

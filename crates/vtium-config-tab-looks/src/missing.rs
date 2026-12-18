@@ -82,8 +82,8 @@ pub struct RoleRow {
 }
 
 /// The rows of "Fonts by role" for `look` in `used`: one for each way a
-/// font set names a font, in the walk's order, the set's own sources as
-/// Text and a layer's under the layer's name. A row of several files, such
+/// font set names a font, in the walk's order, with the roles the set editor
+/// uses. A row of several files, such
 /// as a family's faces, shows the state of the one furthest from active.
 pub fn roles(used: &Used, look: &str) -> Vec<RoleRow> {
     rows_where(used, |u| u.look.as_deref() == Some(look))
@@ -96,31 +96,29 @@ pub fn set_roles(used: &Used, set: &str) -> Vec<RoleRow> {
     rows_where(used, |u| u.font_set == set)
 }
 
-/// The rows of the fonts whose first user `keep` keeps.
+/// The rows of the fonts whose user `keep` keeps.
 fn rows_where(used: &Used, keep: impl Fn(&User) -> bool) -> Vec<RoleRow> {
     let mut out: Vec<RoleRow> = Vec::new();
     for font in &used.fonts {
-        let Some(user) = font.users.iter().find(|u| keep(u)) else {
-            continue;
-        };
-        let role = user
-            .layer
-            .as_deref()
-            .map_or_else(|| words::ROLE_TEXT.to_owned(), words::layer_role);
-        let shown = words::named(&font.named);
-        match out.iter_mut().find(|r| r.role == role && r.font == shown) {
-            Some(row) => {
-                if severity(&font.state) > row.state.as_ref().map_or(0, severity) {
-                    row.state = Some(font.state.clone());
+        for user in font.users.iter().filter(|u| keep(u)) {
+            let role = words::role(user.role).to_owned();
+            let shown = words::named(&font.named);
+            match out.iter_mut().find(|r| r.role == role && r.font == shown) {
+                Some(row) => {
+                    if severity(&font.state) > row.state.as_ref().map_or(0, severity) {
+                        row.state = Some(font.state.clone());
+                    }
+                    if !row.files.contains(font) {
+                        row.files.push(font.clone());
+                    }
                 }
-                row.files.push(font.clone());
+                None => out.push(RoleRow {
+                    role,
+                    font: shown,
+                    state: Some(font.state.clone()),
+                    files: vec![font.clone()],
+                }),
             }
-            None => out.push(RoleRow {
-                role,
-                font: shown,
-                state: Some(font.state.clone()),
-                files: vec![font.clone()],
-            }),
         }
     }
     out
@@ -269,6 +267,9 @@ mod tests {
                 look: Some("big".to_owned()),
                 font_set: "jetbrains-mono".to_owned(),
                 layer: None,
+                role: vtium_config_core::fontset::roles::Place::Role(
+                    vtium_config_core::fontset::SetRole::Text,
+                ),
             }],
             copy: None,
         };
@@ -310,6 +311,8 @@ mod tests {
             .expect("the change");
         let used = shared.fonts.used().clone();
         let waiting = used.to_activate();
+        let rows = super::roles(&used, "console");
+        assert!(rows.iter().any(|r| r.role == "Emoji"), "{rows:?}");
         assert!(!waiting.is_empty(), "the emoji layer's font waits");
         for command in activate(&used, "console") {
             if let Command::Change(UiChange::Document(change)) = command {

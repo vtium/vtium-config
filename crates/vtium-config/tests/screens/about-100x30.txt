@@ -18,13 +18,13 @@
  │            bitmap or outline, on a class and on Active fonts itself, does nothing. A whole     │
  │            group is too wide to activate, and the action bar does not offer [Space] there. On  │
  │            a font built into vtium, changes nothing and says that the font cannot be turned    │
- │            off. The action bar offers [Space] there as Why.                                    │
+ │            off. The bar labels [Space] as Why on built-in fonts, missing fonts and files that  │
+ │            fail the trust rule and cannot be copied.                                           │
  │            Activate a font, color scheme, color map, shader, or pointer theme.                 │
  │            On the command line: vtium-config activate                                          │
  │            Deactivate a resource, so that vtium does not use it.                               │
  │            On the command line: vtium-config deactivate                                        │
  │   [A]      Activates, as one change, the fonts that the configuration uses and that are        │
- │            installed and trusted but not active. Undo takes the change back, and Save makes it │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                                                 [q] Quit

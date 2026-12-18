@@ -11,8 +11,8 @@
 
 use ratatui_core::layout::Rect;
 
-/// The rows the picture takes at most, as the approved figure draws it.
-const PICTURE_MAX: u16 = 13;
+/// Allow six lines at four times the cell height, plus the border.
+const PICTURE_MAX: u16 = 26;
 
 /// The viewer's height under which the picture gives its rows to the list.
 const PICTURE_FROM: u16 = 16;
@@ -21,7 +21,7 @@ const PICTURE_FROM: u16 = 16;
 const FACTS_MIN: u16 = 26;
 
 /// The widest the facts get on a wide screen.
-const FACTS_MAX: u16 = 40;
+const FACTS_MAX: u16 = 80;
 
 /// The tab's regions in the viewer.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -91,6 +91,13 @@ mod tests {
         assert_eq!(p.facts.width, 27);
         assert_eq!(p.list.height, 13);
         assert_eq!(p.picture.height, 8);
+    }
+
+    #[test]
+    fn a_tall_terminal_can_show_five_lines_of_a_fourfold_sample() {
+        let p = Panes::of(Rect::new(0, 2, 320, 86));
+        assert!(p.picture.height >= 2 + 5 * 4);
+        assert!(p.list.height > p.picture.height);
     }
 
     #[test]

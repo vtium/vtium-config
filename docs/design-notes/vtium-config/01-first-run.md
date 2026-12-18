@@ -174,37 +174,37 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 3, `Show: All ▾`.*
 
-Alt+L opens Looks. Its list holds the looks first, each with a line under its name that gives its size and font. My-Look, which this console draws, is on top and marked `this console`, and its line reads `10 pt Cullet Mono`. vtium's three built-in looks follow: default, vt-console and builtin, which load with the vtium binary alone. They cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. The font sets, color schemes and pointer themes wait in a closed section at the end, `▸ Font sets and pointer themes`, which opens when the highlight reaches it. The highlighted look's card sits beside the list, above a preview. Its Fonts line says that one of My-Look's fonts is missing and two are not active: the three that the Problems screen named.
+Alt+L opens Looks. Its list holds the looks first, each with a line under its name that gives its size and font. My-Look, which this console draws, is on top and marked `this console`, and its line reads `10 pt Cullet Mono`. vtium's three built-in looks follow: default, vt-console and builtin, which load with the vtium binary alone. They cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. The section `▾ Font sets and pointer themes` starts open below the looks. It lists the font sets, color schemes, and pointer themes. The highlighted look's card sits beside the list, above a preview. Its Fonts line says that one of My-Look's fonts is missing and two are not active: the three that the Problems screen named.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look
    My-Look  this console · 1 fon… │ Used by        console
-     10 pt Cullet Mono            │ Font           Cullet Mono
-   default               built in │ Size           10 pt
-     automatic size, cullet-mono… │ Color scheme   vga
-   vt-console            built in │ Effects        No filter
-     automatic size, terminus, b… │ Fonts          ○ 1 font missing, 2 not active
-   builtin               built in │                [Enter] says which and why
-     automatic size, vtium-built… │
- ▸ Font sets and pointer themes   │
-                                  │ ┌ drawn in the console's current font ────────────────────────┐
-                                  │ │user@desk:~/notes$ ls -l                                     │
-                                  │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-                                  │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-                                  │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-                                  │ │user@desk:~/notes$ colors                                    │
-                                  │ │red green yellow magenta cyan white                          │
-                                  │ │grey red green yellow magenta cyan white                     │
-                                  │ │Bold text and italic text beside plain text.                 │
-                                  │ │┌──────────┬──────────┐                                      │
-                                  │ ││ name     │ size     │                                      │
-                                  │ │├──────────┼──────────┤                                      │
-                                  │ ││ plan.txt │ 1.8 KiB  │                                      │
-                                  │ │└──────────┴──────────┘                                      │
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ Pictures need a terminal with kitty graphics.
+     10 pt Cullet Mono            │ Font set       cullet-mono
+   default               built in │ Text font      Cullet Mono
+     automatic size, cullet-mono… │ Size           10 pt
+   vt-console            built in │ Color scheme   vga
+     automatic size, terminus, b… │ Effects        No filter
+   builtin               built in │ Fonts          ○ 1 font missing, 2 not active
+     automatic size, vtium-built… │                [Enter] says which and why
+ ▾ Font sets and pointer themes   │
+ Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐
+   broken                         │ │user@desk:~/notes$ ls -l                                     │
+   cullet-mono     1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   latin1                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   minspec-16                     │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   proof                          │ │user@desk:~/notes$ colors                                    │
+   tiny5                          │ │red green yellow magenta cyan white                          │
+ Color schemes                    │ │grey red green yellow magenta cyan white                     │
+   legacy                         │ │Bold text and italic text beside plain text.                 │
+   vga                            │ │┌──────────┬──────────┐                                      │
+   nord                           │ ││ name     │ size     │                                      │
+   solarized                      │ │├──────────┼──────────┤                                      │
+   solarized-black                │ ││ plan.txt │ 1.8 KiB  │                                      │
+   solarized-white                │ │└──────────┴──────────┘                                      │
+   soft-black                     │ └─────────────────────────────────────────────────────────────┘
+   base16-dark                    │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
@@ -333,34 +333,34 @@ Esc closes the menu, and the Fonts tab is open again.
 vtium-config is designed for a terminal of 100×30, the size of most screens in this book. It runs at 80×25 too. There each screen is shorter, the top row's facts get shorter, and the action bar moves more of its actions under `[.] More`. On Looks at 80×25, `.` opens a menu of the rest, from Remove and Copy to Help.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help      4 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ My-Look    The display group console uses this look
-   default · built in     │
-   vt-console · built in  │ Font set       cullet-mono
-   builtin · built in     │ Size           10 pt
-   My-Look · 1 font miss… │ Color scheme   vga
- Font sets                │ vtlook         No filter
-   broken                 │ Pointer theme  vtium's own pictures, from vtium.co…
-   cullet-mono · 1 font … │ Smallest cell  any
-   latin1                 │ Fonts          ○ 1 font missing, 2 not active
-   minspec-16             │                [Enter] says which and why
-   proof                  │ ┌ drawn in the console's current font ────────────┐
-   tiny5                  │ │user@desk:~/notes$ ls -l                         │
- Color schemes            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
-   legacy                 │ │-rw-r--┌──────────────────────────────────────────┐
-   vga                    │ │-rwxr-x│ Remove                               r   │
-   nord                   │ │user@de│ Copy                                 c   │
-   solarized              │ │red gre│ Search                          Ctrl+F   │
-   solarized-black        │ │grey re│ Use                                  u   │
-   solarized-white        │ │Bold te│ Picture | sample                     p   │
-   soft-black             │ └───────│ Text area size set by programs       w   │
-   base16-dark            │ Pictures│ Help                                F1   │
+ Looks                          │ My-Look
+   My-Look  this console · 1 f… │ Used by        console
+     10 pt Cullet Mono          │ Font set       cullet-mono
+   default             built in │ Text font      Cullet Mono
+     automatic size, cullet-mo… │ Size           10 pt
+   vt-console          built in │ Color scheme   vga
+     automatic size, terminus,… │ Effects        No filter
+   builtin             built in │ Fonts          ○ 1 font missing, 2 not active
+     automatic size, vtium-bui… │                [Enter] says which and why
+ ▾ Font sets and pointer themes │
+ Font sets                      │ ┌ drawn in the console's current font ──────┐
+   broken                       │ │user@desk:~/notes$ ls -l                   │
+                                    ┌──────────────────────────────────────────┐
+                                    │ Remove                               r   │
+                                    │ Copy                                 c   │
+                                    │ Rename                              F2   │
+                                    │ Search                          Ctrl+F   │
+                                    │ Use                                  u   │
+                                    │ Picture | sample                     p   │
+                                    │ Text area size set by programs       w   │
+                                    │ Help                                F1   │
 ────────────────────────────────────└──────────────────────────────────────────┘
- [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font miss…`. Drawn at 80×25.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look  this console · 1 f…`. Drawn at 80×25.*
 
 Below 80×25 no frame fits. The screen says what it needs in one line, and `q` quits. The commands, such as `vtium-config set` and `vtium-config fonts`, work in a terminal of any size. A machine whose own console is smaller can still be configured over ssh, from a larger terminal.
 

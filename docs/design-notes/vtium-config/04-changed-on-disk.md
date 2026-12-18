@@ -72,16 +72,16 @@ The undo history survives the save, so File's first step still names the step th
 ├───────────────────────────────────┤│ 2026-11-28 09:40                        │
 │ Quit                          q   │└─────────────────────────────────────────┘
 └───────────────────────────────────┘
-                                  │ │red green yellow magenta cyan white                          │
-                                  │ │grey red green yellow magenta cyan white                     │
-                                  │ │Bold text and italic text beside plain text.                 │
-                                  │ │┌──────────┬──────────┐                                      │
-                                  │ ││ name     │ size     │                                      │
-                                  │ │├──────────┼──────────┤                                      │
-                                  │ ││ plan.txt │ 1.8 KiB  │                                      │
-                                  │ │└──────────┴──────────┘                                      │
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ Pictures need a terminal with kitty graphics.
+   tiny5                          │ │red green yellow magenta cyan white                          │
+ Color schemes                    │ │grey red green yellow magenta cyan white                     │
+   legacy                         │ │Bold text and italic text beside plain text.                 │
+   vga                            │ │┌──────────┬──────────┐                                      │
+   nord                           │ ││ name     │ size     │                                      │
+   solarized                      │ │├──────────┼──────────┤                                      │
+   solarized-black                │ ││ plan.txt │ 1.8 KiB  │                                      │
+   solarized-white                │ │└──────────┴──────────┘                                      │
+   soft-black                     │ └─────────────────────────────────────────────────────────────┘
+   base16-dark                    │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```

@@ -1,6 +1,6 @@
-//! A look's card: its name, font, size, color scheme and vtlook, one
-//! line each, then the line More details, which opens the rest: the font
-//! set, the pointer theme and the smallest character cell, and below them
+//! A look's card: its name, font set, text font, size, color scheme and vtlook, one
+//! line each, then the line More details, which opens the rest: the
+//! pointer theme and the smallest character cell, and below them
 //! the look's fonts by role, each with its mark. The font is the text
 //! font of the look's font set, by its family's name, and Enter on it
 //! opens the font picker ([`crate::picker`]). Beside the list the card is
@@ -26,7 +26,7 @@
 //! a size such as `8x16`.
 //!
 //! References:
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens", a look's card: the name, Font as the font's name, Size, Colors, Effect and the line of who uses the look, and the font set, the pointer theme and the minimum cell behind More.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens", a look's card: the name, the font set, its text font, size, colors, effect and who uses the look, with the pointer theme and minimum cell behind More.
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 20: enough to decide, details on request.
 //! - ADR-1205 D6: a look is assembled by role, and picks its effects through its vtlook and one active pointer theme.
 //! - ADR-1205 D7: a look offers the sizes its fonts supply.
@@ -75,12 +75,12 @@ impl Line {
     pub const ALL: [Line; 10] = [
         Line::UsedBy,
         Line::Name,
+        Line::FontSet,
         Line::Font,
         Line::Size,
         Line::Palette,
         Line::Vtlook,
         Line::More,
-        Line::FontSet,
         Line::Pointer,
         Line::MinCell,
     ];
@@ -97,7 +97,7 @@ impl Line {
     }
 
     /// The place of [`Line::More`] among [`Line::ALL`].
-    const MORE_AT: usize = 6;
+    const MORE_AT: usize = 7;
 
     /// The place of [`Line::Name`] among [`Line::ALL`], where a card opens.
     pub const NAME_AT: usize = 1;
@@ -602,7 +602,7 @@ pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
         Line::More => String::new(),
         Line::FontSet => match (&look.font_set, compiled(shared, look)) {
             (Some(name), _) => name.clone(),
-            (None, Some(chain)) => chain,
+            (None, Some(_)) => words::BUILT_IN.to_owned(),
             (None, None) => words::from_conf(
                 vtium_settings::setting(shared.document().text(), "font-name")
                     .as_deref()

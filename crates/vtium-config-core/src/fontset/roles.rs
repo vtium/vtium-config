@@ -2,14 +2,7 @@
 //! font set form reads them and as `vtium-config edit-frit` reads them,
 //! and the change `edit-frit` makes to the fonts of the roles it names.
 //!
-//! A font set's text names no role, so the roles follow from its sources
-//! in order and from what each font is. The first source with no style is
-//! the text font, and each styled source after it is the text font's
-//! bold, italic or bold italic face. Every other source takes the role
-//! its face fits, as the font helper described it: the emoji, the
-//! symbols and icons, a script, or else the fallback. A layer takes the
-//! role its `role=` line names. A source whose role holds a font already,
-//! such as a second fallback, stays in the set, and no role shows it.
+//! The first regular source is the text font. Each styled source after it supplies a text style. Further sources take their roles from comments or, where the comment is absent, from the faces the font helper describes. A layer takes the role its own file names. Scripts can have several fonts. A second font in another role stays in the set even when the form has no place to show it.
 //!
 //! `edit-frit` changes only the roles it names. Each line of the set it
 //! does not change stays as it is, comments and the lines that describe
@@ -28,7 +21,7 @@
 
 use std::path::Path;
 
-use super::{Block, Parts, SetRole, fits, squashed, styled, words};
+use super::{Block, Parts, SetRole, squashed, styled, suitable, tagged_source, words};
 use crate::describe::Face;
 
 /// A style of the text font's faces besides its upright one.
@@ -60,7 +53,7 @@ impl Style {
 
     /// Whether a face of this style is bold, and whether it is italic, as
     /// [`styled`] says it of a face.
-    const fn flags(self) -> (bool, bool) {
+    pub const fn flags(self) -> (bool, bool) {
         match self {
             Style::Bold => (true, false),
             Style::Italic => (false, true),
@@ -108,6 +101,16 @@ pub fn places(
     role_of: impl Fn(&str) -> SetRole,
     layer_role: impl Fn(&str) -> SetRole,
 ) -> Vec<Place> {
+    // The first regular source supplies text. Reserve the roles named on later sources so a missing font description cannot redirect an edit.
+    let regular = blocks.iter().filter_map(|block| match block {
+        Block::Source {
+            styled: false,
+            role,
+            ..
+        } => Some(*role),
+        _ => None,
+    });
+    let reserved: Vec<_> = regular.skip(1).flatten().collect();
     let mut held: Vec<SetRole> = Vec::new();
     let mut out = Vec::with_capacity(blocks.len());
     for block in blocks {
@@ -125,10 +128,13 @@ pub fn places(
                 continue;
             }
             Block::Source { .. } if !held.contains(&SetRole::Text) => SetRole::Text,
-            Block::Source { spelling, .. } => role_of(spelling),
+            Block::Source { spelling, role, .. } => role.unwrap_or_else(|| role_of(spelling)),
             Block::Layer(name) => layer_role(name),
         };
-        if role != SetRole::Scripts && held.contains(&role) {
+        let tagged = matches!(block, Block::Source { role: Some(_), .. });
+        if role != SetRole::Scripts
+            && (held.contains(&role) || (!tagged && reserved.contains(&role)))
+        {
             out.push(Place::Extra);
         } else {
             held.push(role);
@@ -153,7 +159,78 @@ pub struct RoleFonts {
 /// The font set's text `text`, read into `parts` whose blocks stand at
 /// `places`, with the fonts and lines of `fonts` in place of the set's
 /// own for the roles and keys it names. Every other line stays as it is.
-pub fn edited(text: &str, parts: &Parts, places: &[Place], fonts: &RoleFonts) -> String {
+pub(super) fn edited(text: &str, parts: &Parts, places: &[Place], fonts: &RoleFonts) -> String {
+    let mut blocks = Vec::new();
+    for (place, spellings) in &fonts.roles {
+        let source = |s: &str| match place {
+            Place::Role(role) => vec![tagged_source(s, *role)],
+            Place::Styled(style) => {
+                vec![format!("source={s}"), format!("style={}", style.name())]
+            }
+            Place::Extra => Vec::new(),
+        };
+        // The command names only fonts. A matching spelling keeps the source's other settings.
+        let before: Vec<_> = parts
+            .blocks
+            .iter()
+            .zip(places)
+            .filter(|(_, p)| *p == place)
+            .map(|(block, _)| match block {
+                Block::Source { spelling, .. } => source(spelling),
+                Block::Layer(layer) => vec![format!("layer={layer}")],
+            })
+            .collect();
+        let now: Vec<_> = spellings.iter().map(|s| source(s)).collect();
+        blocks.extend(block_edits(*place, &before, &now));
+    }
+    edited_blocks(text, parts, places, blocks, &fonts.lines)
+}
+
+fn holding(places: &[Place], place: Place) -> Vec<usize> {
+    places
+        .iter()
+        .enumerate()
+        .filter_map(|(i, p)| (*p == place).then_some(i))
+        .collect()
+}
+
+/// The blocks to replace among those of one role, and the lines to put in their place.
+pub struct BlockEdit {
+    place: Place,
+    old: std::ops::Range<usize>,
+    lines: Vec<String>,
+}
+
+/// Each script has its own choice. A script that stays must keep its place among the other roles, since source order decides which font supplies a glyph. Other fields have one choice that can span several blocks.
+pub fn block_edits(place: Place, before: &[Vec<String>], now: &[Vec<String>]) -> Vec<BlockEdit> {
+    if before.iter().flatten().eq(now.iter().flatten()) {
+        return Vec::new();
+    }
+    if place == Place::Role(SetRole::Scripts) {
+        return crate::versions::diff::regions(before, now)
+            .into_iter()
+            .map(|change| BlockEdit {
+                place,
+                old: change.old,
+                lines: now.get(change.new).unwrap_or_default().concat(),
+            })
+            .collect();
+    }
+    vec![BlockEdit {
+        place,
+        old: 0..before.len(),
+        lines: now.concat(),
+    }]
+}
+
+/// Replace only the changed blocks and keys in the original text. An empty drawing choice restores the default for its range.
+pub fn edited_blocks(
+    text: &str,
+    parts: &Parts,
+    places: &[Place],
+    mut blocks: Vec<BlockEdit>,
+    choices: &[(&'static str, String)],
+) -> String {
     let lines: Vec<&str> = text.lines().collect();
     // what each line of the text becomes, what goes before it, and what
     // goes after the last line
@@ -165,50 +242,27 @@ pub fn edited(text: &str, parts: &Parts, places: &[Place], fonts: &RoleFonts) ->
         None => tail.extend(new),
     };
     // roles that go in at one line go in vtium's order
-    let mut roles: Vec<&(Place, Vec<String>)> = fonts.roles.iter().collect();
-    roles.sort_by_key(|(place, _)| place.rank());
-    for (place, spellings) in roles {
-        let held: Vec<usize> = places
-            .iter()
-            .enumerate()
-            .filter(|(_, p)| *p == place)
-            .map(|(b, _)| b)
-            .collect();
-        let now: Vec<&str> = held
-            .iter()
-            .filter_map(|b| match parts.blocks.get(*b) {
-                Some(Block::Source { spelling, .. }) => Some(spelling.as_str()),
-                _ => None,
+    blocks.sort_by_key(|edit| edit.place.rank());
+    for edit in blocks {
+        let held = holding(places, edit.place);
+        let at = held
+            .get(edit.old.start)
+            .and_then(|b| parts.at.get(*b)?.first().copied())
+            .or_else(|| {
+                held.last()
+                    .and_then(|b| parts.at.get(*b)?.last())
+                    .map(|last| last + 1)
             })
-            .collect();
-        if now.len() == held.len() && now == *spellings {
-            continue;
-        }
-        let new: Vec<String> = spellings
-            .iter()
-            .flat_map(|s| {
-                let source = format!("source={s}");
-                match place {
-                    Place::Styled(style) => vec![source, format!("style={}", style.name())],
-                    _ => vec![source],
-                }
-            })
-            .collect();
-        match held.first().and_then(|b| parts.at.get(*b)?.first()) {
-            Some(&first) => {
-                for line in held.iter().filter_map(|b| parts.at.get(*b)).flatten() {
-                    if let Some(k) = kept.get_mut(*line) {
-                        k.clear();
-                    }
-                }
-                if let Some(k) = kept.get_mut(first) {
-                    *k = new;
-                }
+            .unwrap_or_else(|| insert_at(parts, places, edit.place, lines.len()));
+        let removed = held.get(edit.old).unwrap_or_default();
+        for line in removed.iter().filter_map(|b| parts.at.get(*b)).flatten() {
+            if let Some(k) = kept.get_mut(*line) {
+                k.clear();
             }
-            None => put_before(insert_at(parts, places, *place, lines.len()), new),
         }
+        put_before(at, edit.lines);
     }
-    for (key, value) in &fonts.lines {
+    for (key, value) in choices {
         let in_block = |at: usize| parts.at.iter().any(|b| b.contains(&at));
         let found: Vec<(usize, &str)> = lines
             .iter()
@@ -216,6 +270,14 @@ pub fn edited(text: &str, parts: &Parts, places: &[Place], fonts: &RoleFonts) ->
             .filter(|(at, line)| !in_block(*at) && key_of(line) == Some(*key))
             .map(|(at, line)| (at, *line))
             .collect();
+        if key.starts_with("glyph-source-") && value.is_empty() {
+            for (at, _) in found {
+                if let Some(k) = kept.get_mut(at) {
+                    k.clear();
+                }
+            }
+            continue;
+        }
         let line = format!("{key}={value}");
         match found.split_last() {
             Some(((_, last), _)) if value_of(last) == Some(value.as_str()) => {}
@@ -330,7 +392,7 @@ pub fn spelling(
     let of_family = |face: &Face| squashed(&face.family) == family;
     let fit = |face: &Face| match place {
         Place::Role(SetRole::Text) => styled(face) == (false, false),
-        Place::Role(role) => fits(face, role),
+        Place::Role(role) => suitable(face, role),
         Place::Styled(style) => styled(face) == style.flags(),
         Place::Extra => true,
     };
@@ -354,7 +416,7 @@ const KINDS: [&str; 8] = [
 #[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
-    use crate::fontset::parts;
+    use crate::fontset::{fits, parts};
 
     /// The places of `text`'s blocks, where the source `font:Emoji` fits
     /// the emoji and every other source the fallback, and each layer is a
@@ -414,7 +476,7 @@ mod tests {
         let fallback = Place::Role(SetRole::Fallback);
         assert_eq!(
             edit(SET, &[(fallback, &["font:G"])], &[]),
-            "# mine\nname=mine\nsize=12\nsource=font:A\nurl=https://a\nsource=font:A Bold\nstyle=bold\n# the fallback\nsource=font:G\nlayer=unifont\n"
+            "# mine\nname=mine\nsize=12\nsource=font:A\nurl=https://a\nsource=font:A Bold\nstyle=bold\n# the fallback\nsource=font:G # role=fallback\nlayer=unifont\n"
         );
         assert_eq!(
             edit(SET, &[(Place::Styled(Style::Bold), &[])], &[]),
@@ -435,7 +497,7 @@ mod tests {
                 ],
                 &[("cell", "8x16")]
             ),
-            "# mine\nname=mine\ncell=8x16\nsize=12\nsource=font:A\nurl=https://a\nsource=font:A Bold\nstyle=bold\nsource=font:A Italic\nstyle=italic\nsource=font:Emoji\n# the fallback\nsource=font:F\ncover=U+0000-U+FFFF\nlayer=unifont\n"
+            "# mine\nname=mine\ncell=8x16\nsize=12\nsource=font:A\nurl=https://a\nsource=font:A Bold\nstyle=bold\nsource=font:A Italic\nstyle=italic\nsource=font:Emoji # role=emoji\n# the fallback\nsource=font:F\ncover=U+0000-U+FFFF\nlayer=unifont\n"
         );
         assert_eq!(
             edit(
@@ -472,6 +534,162 @@ mod tests {
             coverage: vec![(0x20, 0x7e)],
             coverage_cut: false,
         }
+    }
+
+    #[test]
+    fn every_active_face_can_fill_a_secondary_role() {
+        let plain = face("Plain", "Regular");
+        for role in SetRole::ALL {
+            assert!(fits(&plain, role), "{role:?}");
+        }
+        assert_eq!(super::super::role_of(Some(&plain)), SetRole::Fallback);
+        assert!(!fits(&face("Plain", "Bold"), SetRole::Text));
+    }
+
+    #[test]
+    fn changing_the_roles_of_plain_faces_survives_reopening() {
+        let text = "name=desk\nsource=bdf:/a.bdf\n";
+        let choices = [
+            (Place::Role(SetRole::Scripts), &["outline:/b.ttf"][..]),
+            (Place::Role(SetRole::Symbols), &["bdf:/c.bdf"]),
+            (Place::Role(SetRole::Emoji), &["outline:/d.ttf"]),
+            (Place::Role(SetRole::Fallback), &["font:Emoji"]),
+        ];
+        let new = edit(text, &choices, &[]);
+        let (parts, places) = placed(&new);
+        assert_eq!(places, SetRole::ALL.map(Place::Role));
+        assert_eq!(
+            new,
+            "name=desk\nsource=bdf:/a.bdf\nsource=outline:/b.ttf # role=scripts\nsource=bdf:/c.bdf # role=symbols\nsource=outline:/d.ttf # role=emoji\nsource=font:Emoji # role=fallback\n"
+        );
+        assert_eq!(edit(&new, &choices, &[]), new);
+        assert!(parts.blocks.iter().all(|b| matches!(b, Block::Source { spelling, lines, .. } if !spelling.contains('#') && lines.first().is_some_and(|l| new.contains(l)))));
+        crate::frit::Frit::parse(new.as_bytes(), Path::new("desk.vtfrit"), "desk").unwrap();
+    }
+
+    #[test]
+    fn a_secondary_role_survives_a_change_in_the_available_descriptions() {
+        let mut emoji = face("Emoji", "Regular");
+        emoji.groups.push(crate::describe::Group::ColorEmoji);
+        let text = "name=desk\nsource=font:Text\n";
+        for (role, spelling) in [
+            (SetRole::Fallback, "outline:/emoji.ttf"),
+            (SetRole::Emoji, "font:Emoji"),
+        ] {
+            let saved = edit(text, &[(Place::Role(role), &[spelling])], &[]);
+            for description in [None, Some(&emoji)] {
+                let reopened = places(
+                    &parts(&saved).blocks,
+                    |_| super::super::role_of(description),
+                    |_| SetRole::Fallback,
+                );
+                assert_eq!(reopened, [Place::Role(SetRole::Text), Place::Role(role)]);
+            }
+        }
+    }
+
+    #[test]
+    fn editing_a_tagged_fallback_keeps_the_earlier_emoji_font() {
+        let mut emoji = face("Emoji", "Regular");
+        emoji.groups.push(crate::describe::Group::ColorEmoji);
+        let text = "source=font:Text\nsource=font:Emoji\nsource=font:B # role=fallback\n";
+        let parts = parts(text);
+        let fallback = Place::Role(SetRole::Fallback);
+        let change = RoleFonts {
+            roles: vec![(fallback, vec!["font:C".to_owned()])],
+            lines: Vec::new(),
+        };
+        for (description, middle) in [
+            (Some(&emoji), Place::Role(SetRole::Emoji)),
+            (None, Place::Extra),
+        ] {
+            let reopened = places(
+                &parts.blocks,
+                |_| super::super::role_of(description),
+                |_| SetRole::Fallback,
+            );
+            assert_eq!(
+                edited(text, &parts, &reopened, &change),
+                text.replace("font:B", "font:C")
+            );
+            assert_eq!(reopened, [Place::Role(SetRole::Text), middle, fallback]);
+        }
+    }
+
+    #[test]
+    fn editing_scripts_keeps_existing_sources_around_the_symbols() {
+        let text = "name=desk\nsource=font:Text\nsource=font:A # role=scripts\nsource=font:S # role=symbols\nsource=font:B # role=scripts\ncover=U+0600-U+06FF # Arabic\n";
+        let scripts = Place::Role(SetRole::Scripts);
+        let added = edit(text, &[(scripts, &["font:A", "font:B", "font:C"])], &[]);
+        assert_eq!(added, format!("{text}source=font:C # role=scripts\n"));
+        let removed = edit(text, &[(scripts, &["font:B"])], &[]);
+        assert_eq!(removed, text.replace("source=font:A # role=scripts\n", ""));
+    }
+
+    #[test]
+    fn clearing_a_role_removes_its_layer() {
+        let text = "name=desk\nsource=font:Text\nlayer=unifont\n";
+        assert_eq!(
+            edit(text, &[(Place::Role(SetRole::Fallback), &[])], &[]),
+            "name=desk\nsource=font:Text\n"
+        );
+    }
+
+    #[test]
+    fn an_empty_glyph_choice_removes_only_that_override() {
+        let text =
+            "name=mine\nglyph-source-block=auto\n# keep\nsource=font:A\nglyph-source-box = font\n";
+        let without = edit(text, &[], &[("glyph-source-box", "")]);
+        assert_eq!(
+            without,
+            "name=mine\nglyph-source-block=auto\n# keep\nsource=font:A\n"
+        );
+        assert_eq!(edit(&without, &[], &[("glyph-source-box", "")]), without);
+    }
+
+    #[test]
+    fn a_staged_home_font_uses_its_destination_and_its_own_faces() {
+        use crate::batch::{Change, Changes};
+        use crate::describe::{Description, Format};
+        use crate::discover::{self, Described};
+        use crate::fontset::active_fonts;
+        use crate::found::fonts::FontFile;
+        use crate::found::{Fonts, Kind, Origin, Resource};
+        let source = Path::new("/home/user/.fonts/a.bdf");
+        let target = Path::new("/usr/local/share/fonts/a.bdf");
+        let faces = vec![face("Home", "Regular")];
+        let fonts = Fonts::new(vec![FontFile {
+            resource: Resource {
+                path: source.to_owned(),
+                kind: Kind::Font,
+                trust: Err("own".to_owned()),
+                own: true,
+                hidden: false,
+                origin: Origin::Nothing,
+            },
+            place: discover::Place::User,
+            duplicate: None,
+            described: Some(Described::Font(Description {
+                format: Format::Bdf,
+                faces: faces.clone(),
+            })),
+            asked: true,
+        }]);
+        let mut changes = Changes::default();
+        changes.set_install(source.to_owned(), Some(target.to_owned()));
+        assert!(active_fonts(&fonts, &changes).is_empty());
+        changes.set(target.to_owned(), Some(Change::Activate));
+        let spelling = "bdf:/usr/local/share/fonts/a.bdf";
+        assert_eq!(
+            active_fonts(&fonts, &changes),
+            [(target, faces.as_slice(), spelling.to_owned())]
+        );
+        assert_eq!(
+            crate::fontset::draft_face(&fonts, &changes, spelling),
+            faces.first()
+        );
+        changes.set(target.to_owned(), Some(Change::Deactivate));
+        assert!(active_fonts(&fonts, &changes).is_empty());
     }
 
     // a font is named by its path or its family among the active fonts,

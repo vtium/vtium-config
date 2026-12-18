@@ -4,12 +4,12 @@
  default                                                                                            
    Used by        panel  [Enter] Make it the console's look                                         
    Name           default                                                                           
-   Font           cullet-mono, then terminus, built in                                              
+   Font set       built in                                                                          
+   Text font      cullet-mono, then terminus, built in                                              
    Size           same as every look: 12 pt                                                         
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
-   Font set       cullet-mono, then terminus, built in                                              
    Pointer theme  same as every look: vtium's own pictures                                          
    Smallest cell  8x16, built in                                                              ◂ ▸   
  Save gives the consoles a new size at once.                                                        
@@ -66,12 +66,12 @@
  default                                                                        
    Used by        panel  [Enter] Make it the console's look                     
    Name           default                                                       
-   Font           cullet-mono, then terminus, built in                          
+   Font set       built in                                                      
+   Text font      cullet-mono, then terminus, built in                          
    Size           same as every look: 12 pt                                     
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
-   Font set       cullet-mono, then terminus, built in                          
    Pointer theme  same as every look: vtium's own pictures                      
    Smallest cell  8x16, built in                                          ◂ ▸   
  Save gives the consoles a new size at once.                                    
@@ -118,12 +118,12 @@
  default                                                                                            
    Used by        no display group  [Enter] Make it the console's look                              
    Name           default                                                                           
-   Font           cullet-mono, then terminus, built in                                              
+   Font set       built in                                                                          
+   Text font      cullet-mono, then terminus, built in                                              
    Size           same as every look: 12 pt                                                         
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
    ▾ More details                                                                                   
-   Font set       cullet-mono, then terminus, built in                                              
    Pointer theme  same as every look: vtium's own pictures                                          
    Smallest cell  8x16, built in                                                              ◂ ▸   
  Save gives the consoles a new size at once.                                                        
@@ -180,12 +180,12 @@
  default                                                                        
    Used by        no display group  [Enter] Make it the console's look          
    Name           default                                                       
-   Font           cullet-mono, then terminus, built in                          
+   Font set       built in                                                      
+   Text font      cullet-mono, then terminus, built in                          
    Size           same as every look: 12 pt                                     
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
    ▾ More details                                                               
-   Font set       cullet-mono, then terminus, built in                          
    Pointer theme  same as every look: vtium's own pictures                      
    Smallest cell  8x16, built in                                          ◂ ▸   
  Save gives the consoles a new size at once.                                    

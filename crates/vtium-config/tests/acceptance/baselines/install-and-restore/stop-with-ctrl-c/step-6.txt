@@ -2,24 +2,24 @@
 ────────────────────────────────────────────────────────────────────────────────
  Looks                          │ plain                                         
    plain           this console │ Used by        console                        
-     automatic size, mono       │ Font           mono                           
-   default             built in │ Size           same as every look: automatic  
-     automatic size, vtium-bui… │ Color scheme   vga                            
-   vt-console          built in │ Effects        No filter                      
-     automatic size, terminus,… │                                               
+     automatic size, mono       │ Font set       mono                           
+   default             built in │ Text font      mono                           
+     automatic size, vtium-bui… │ Size           same as every look: automatic  
+   vt-console          built in │ Color scheme   vga                            
+     automatic size, terminus,… │ Effects        No filter                      
    builtin             built in │                                               
      automatic size, vtium-bui… │                                               
- ▸ Font sets and pointer themes │                                               
-                                │ ┌ drawn in the console's current font ──────┐ 
-                                │ │user@desk:~/notes$ ls -l                   │ 
-                                │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
-                                │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 
-                                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│ 
-                                │ │user@desk:~/notes$ colors                  │ 
-                                │ │red green yellow magenta cyan white        │ 
-                                │ │grey red green yellow magenta cyan white   │ 
-                                │ │Bold text and italic text beside plain text│ 
-                                │ └───────────────────────────────────────────┘ 
-                                │ Pictures need a terminal with kitty graphics. 
+ ▾ Font sets and pointer themes │                                               
+ Font sets                      │ ┌ drawn in the console's current font ──────┐ 
+   mono                         │ │user@desk:~/notes$ ls -l                   │ 
+ Color schemes                  │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
+   legacy                       │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 
+   vga                          │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│ 
+   nord                         │ │user@desk:~/notes$ colors                  │ 
+   solarized                    │ │red green yellow magenta cyan white        │ 
+   solarized-black              │ │grey red green yellow magenta cyan white   │ 
+   solarized-white              │ │Bold text and italic text beside plain text│ 
+   soft-black                   │ └───────────────────────────────────────────┘ 
+   base16-dark                  │ Pictures need a terminal with kitty graphics. 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

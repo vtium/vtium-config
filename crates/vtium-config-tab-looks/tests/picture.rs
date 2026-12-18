@@ -299,8 +299,7 @@ fn a_look_s_card_names_the_cell_and_grid_of_its_size_and_of_the_size_its_list_hi
     for live in [Live::On, Live::NotVtium] {
         let (mut tab, mut shared) = on_the_look(live, true);
         act(&mut tab, &shared, "enter.view.looks");
-        act(&mut tab, &shared, "down.layer.look");
-        act(&mut tab, &shared, "down.layer.look");
+        common::card_line(&mut tab, &shared, vtium_config_tab_looks::card::Line::Size);
         screen(&tab, &shared, 100, 30, true);
         assert_eq!(points(&tab, &shared), 11);
         let cell = Cell {

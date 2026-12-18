@@ -707,3 +707,170 @@ fn the_describing_step_asks_the_font_helper_only_about_new_or_changed_files() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// This bitmap has Latin letters and no box drawing, CJK, or emoji.
+/// The Fonts tab shows only the font's own ink and keeps its actual grid
+/// when the picture grows.
+#[test]
+fn the_fonts_card_fits_the_pane_and_keeps_the_grid() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-card-{}.psf", std::process::id()));
+    let bytes = vtium_testfont::small8x16()
+        .expect("bitmap")
+        .psf1()
+        .expect("PSF");
+    std::fs::write(&path, bytes).expect("write the bitmap");
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    let card = |max, display| {
+        let name = path.to_string_lossy().into_owned();
+        match answer(|back| tools.specimen(name, 16, (max, display), Default::default(), back)) {
+            Helped::Detailed { result, .. } => result.expect("a sample"),
+            other => panic!("a sample: {other:?}"),
+        }
+    };
+    let (small, _) = card((320, 96), (1920, 1080));
+    let (large, summary) = card((920, 198), (1920, 1080));
+    let (limited, _) = card((920, 198), (320, 96));
+    std::fs::remove_file(path).expect("remove the bitmap");
+    assert_eq!(summary.grid, Some((240, 67)));
+    assert!(summary.covered < summary.of);
+    assert!(small == limited);
+    assert!(small.width <= 320 && small.height <= 96);
+    assert!((640..=920).contains(&large.width), "{}", large.width);
+    assert!((144..=198).contains(&large.height), "{}", large.height);
+    let pixels = large.rgba.as_chunks::<4>().0;
+    assert!(pixels.contains(&[255; 4]));
+    assert!(
+        pixels
+            .iter()
+            .all(|p| *p == [0, 0, 0, 255] || *p == [255; 4])
+    );
+    let rows = pixels.chunks_exact(large.width as usize);
+    for pair in rows.collect::<Vec<_>>().as_chunks::<2>().0 {
+        assert_eq!(pair[0], pair[1]);
+        assert!(pair[0].as_chunks::<2>().0.iter().all(|p| p[0] == p[1]));
+    }
+}
+
+/// Only A and W are mapped. The tab draws them side by side at the
+/// larger outline size without a single fallback glyph between them.
+#[test]
+fn the_fonts_card_uses_only_the_outline_letters_that_exist() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-card-{}.ttf", std::process::id()));
+    let mut face = vtium_testfont::ttf::test_mono();
+    face.cmap
+        .retain(|&(code, _)| matches!(code, 0x20 | 0x41 | 0x57));
+    std::fs::write(&path, face.build()).expect("write the outline font");
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    let name = path.to_string_lossy().into_owned();
+    let card = vtium_config::specimen::CardAsk {
+        sentences: &[vtium_script_samples::Sentence {
+            text: "Aእ",
+            english: "",
+            source: vtium_script_samples::Source::Vtium,
+        }],
+        after: vtium_script_samples::After::Nothing,
+        max: (160, 64),
+        cluster_width: vtium_term::ClusterWidth::Double,
+        braille: None,
+    };
+    let text = (String::new(), vec![card]);
+    let ((sample, summary), other) =
+        match answer(|back| tools.specimen(name, 16, ((920, 198), (1920, 1080)), text, back)) {
+            Helped::Detailed {
+                result, mut cards, ..
+            } => (result.expect("a sample"), cards.remove(0).expect("a card")),
+            other => panic!("a sample: {other:?}"),
+        };
+    std::fs::remove_file(path).expect("remove the outline font");
+    assert_eq!(summary.covered, 2);
+    assert_eq!(summary.cell.height, 16);
+    assert_eq!(sample.height, 32);
+    assert_eq!(sample.width, 32);
+    assert!(other.rgba.as_chunks::<4>().0.contains(&[255; 4]));
+    for line in other.rgba.as_chunks::<4>().0.chunks(other.width as usize) {
+        assert!(line[16..].iter().all(|p| *p == [0, 0, 0, 255]));
+    }
+    assert!(sample.rgba.as_chunks::<4>().0.contains(&[255; 4]));
+}
+
+/// A face with only spaces and Carian letters has no character in the
+/// standard sample. Its description can arrive after the first preview.
+#[test]
+fn the_fonts_card_uses_the_faces_own_coverage() {
+    use vtium_config_core::fixture::padnoir;
+    use vtium_config_core::found::Fonts;
+    use vtium_config_core::preview::{Facts, Machine, Pictures, Place, Preview, Source};
+    use vtium_config_core::ui::{Effect, Live, Shared};
+
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-carian-{}.ttf", std::process::id()));
+    let mut face = vtium_testfont::ttf::test_mono();
+    face.cmap = vec![(0x20, 1), (0xa0, 1)];
+    face.cmap.extend((0x102a0..=0x102d0).map(|c| (c, 2)));
+    std::fs::write(&path, face.build()).expect("write the outline font");
+
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    let mut shared = padnoir::shared();
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = true;
+    let mut file = shared.found.fonts.files()[0].clone();
+    file.resource.path = path.clone();
+    file.described = None;
+    shared.found.fonts = Fonts::new(vec![file]);
+    let facts = Facts::of(&Machine::default(), (100, 30), Some((8, 16)), true, None);
+    let ask = |shared: &Shared, pictures: &mut Pictures| {
+        let preview = Preview::of(
+            shared,
+            &facts,
+            Source::Font {
+                font: path.to_str(),
+                detail: true,
+            },
+        );
+        let asked = pictures.ask(&preview, Place::new(1, 10, 60, 8));
+        pictures.unanswered();
+        asked.effects
+    };
+    let mut pictures = Pictures::default();
+    assert_eq!(ask(&shared, &mut pictures).len(), 1);
+    shared
+        .found
+        .fonts
+        .describe(described(&tools, vec![path.clone()]));
+    let Some(Effect::Specimen {
+        font,
+        height,
+        max,
+        display,
+        extra,
+        cards,
+    }) = ask(&shared, &mut pictures).pop()
+    else {
+        panic!("the description refreshes the preview");
+    };
+    assert_eq!(extra.chars().count(), 32);
+    assert!(
+        extra
+            .chars()
+            .all(|c| (0x102a0..=0x102d0).contains(&u32::from(c)))
+    );
+    let got = answer(|back| tools.specimen(font, height, (max, display), (extra, cards), back));
+    std::fs::remove_file(path).expect("remove the outline font");
+    let Helped::Detailed { result, .. } = got else {
+        panic!("a sample")
+    };
+    let (picture, summary) = result.expect("a sample of Carian");
+    assert_eq!(summary.covered, 0);
+    assert!(picture.rgba.as_chunks::<4>().0.contains(&[255; 4]));
+}

@@ -1,26 +1,12 @@
-//! The form that makes a new font set. It opens over the Looks tab on
-//! `n` among the font sets. Its rows follow the roles a font set fills,
-//! in the order vtium tries them: the text font, box drawing, the
-//! scripts, the symbols and icons, the emoji and the fallback. The font
-//! set's name comes after them, and the last row adds the font set.
+//! The Looks tab's form for making and editing font sets. The text
+//! font, its styles and the other roles each have a row. The six
+//! drawing ranges follow, then the name and the row that keeps the set.
 //!
-//! Enter on a role opens its choices in the list box under the role's
-//! line: first Other…, which lets the person type a font the list lacks,
-//! then the active fonts whose faces the font helper described as
-//! fitting the role. A font that is not active is not offered. An active font
-//! the font helper has not described yet, such as one that Read fonts
-//! again found a moment ago, follows the fonts that fit, named by its
-//! file and marked as waiting for its description, so it is never left
-//! out without a word; once described, it shows in the roles it fits.
-//! The list reads the fonts as the TUI holds them at each key, so a font
-//! found and activated after vtium-config started is offered once the
-//! font helper describes it. The text role offers the fonts built into
-//! vtium too, and box drawing offers where its lines come from, which
-//! the font set's `glyph-source-box=` line chooses. The text font brings
-//! its bold and italic faces: each active file of the same family whose
-//! face is bold, italic or both follows it with its `style=` line. The
-//! scripts take any number of fonts, and Enter on a script already
-//! picked takes it out.
+//! Each font list starts with Other… for a typed name. The list puts
+//! active fonts that suit the role first. A file that still waits for
+//! the font helper's description appears by name. The text font also
+//! offers the built-in fonts. Scripts can hold several fonts, and
+//! picking a script font a second time removes it.
 //!
 //! The font set has a name from the moment the form opens: the first free
 //! one of `new-font-set`, `new-font-set-2` and on. Enter on the name lets
@@ -55,7 +41,10 @@
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: the form fills a default name, which typing replaces whole, and a name another font set has is said and offered for a rename.
 
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::Arc;
+use vtium_config_core::fontset::roles::{Place, Style};
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
@@ -75,9 +64,9 @@ use vtium_config_widgets::tab::Choices;
 use vtium_font_helper::describe::Face;
 
 use super::{click, pressed, say, verb, words};
-use crate::Looks;
 use crate::draw::put;
 use crate::list;
+use crate::{Looks, Open};
 
 /// The form's node.
 const NODE: &str = "looks.new-frit";
@@ -106,36 +95,63 @@ const INDENT: u16 = 3;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
     Text,
-    Box,
+    Style(Style),
     Scripts,
     Symbols,
     Emoji,
     Fallback,
+    Box,
+    Blocks,
+    Braille,
+    Sextants,
+    Octants,
+    Legacy,
     Name,
 }
 
 impl Field {
-    pub const ALL: [Field; 7] = [
+    pub const ALL: [Field; 15] = [
         Field::Text,
-        Field::Box,
+        Field::Style(Style::Bold),
+        Field::Style(Style::Italic),
+        Field::Style(Style::BoldItalic),
         Field::Scripts,
         Field::Symbols,
         Field::Emoji,
         Field::Fallback,
+        Field::Box,
+        Field::Blocks,
+        Field::Braille,
+        Field::Sextants,
+        Field::Octants,
+        Field::Legacy,
         Field::Name,
     ];
 
-    /// The role of a font set the field fills, `None` for box drawing and
-    /// the name.
-    pub fn role(self) -> Option<SetRole> {
-        match self {
-            Field::Text => Some(SetRole::Text),
-            Field::Scripts => Some(SetRole::Scripts),
-            Field::Symbols => Some(SetRole::Symbols),
-            Field::Emoji => Some(SetRole::Emoji),
-            Field::Fallback => Some(SetRole::Fallback),
-            Field::Box | Field::Name => None,
-        }
+    /// The role or style that this field edits.
+    pub(crate) fn place(self) -> Option<Place> {
+        Some(match self {
+            Field::Text => Place::Role(SetRole::Text),
+            Field::Style(style) => Place::Styled(style),
+            Field::Scripts => Place::Role(SetRole::Scripts),
+            Field::Symbols => Place::Role(SetRole::Symbols),
+            Field::Emoji => Place::Role(SetRole::Emoji),
+            Field::Fallback => Place::Role(SetRole::Fallback),
+            _ => return None,
+        })
+    }
+
+    /// The setting for this range of characters.
+    pub(crate) fn key(self) -> Option<&'static str> {
+        Some(match self {
+            Field::Box => "glyph-source-box",
+            Field::Blocks => "glyph-source-block",
+            Field::Braille => "glyph-source-braille",
+            Field::Sextants => "glyph-source-sextants",
+            Field::Octants => "glyph-source-octants",
+            Field::Legacy => "glyph-source-legacy",
+            _ => return None,
+        })
     }
 
     /// The field that fills `role`.
@@ -158,7 +174,15 @@ impl Field {
     pub fn label(self) -> &'static str {
         match self {
             Field::Text => words::FIELD_TEXT,
+            Field::Style(Style::Bold) => "Bold",
+            Field::Style(Style::Italic) => "Italic",
+            Field::Style(Style::BoldItalic) => words::FIELD_BOLD_ITALIC,
             Field::Box => words::FIELD_BOX,
+            Field::Blocks => words::FIELD_BLOCKS,
+            Field::Braille => "Braille",
+            Field::Sextants => "Sextants",
+            Field::Octants => "Octants",
+            Field::Legacy => words::FIELD_LEGACY,
             Field::Scripts => words::FIELD_SCRIPTS,
             Field::Symbols => words::FIELD_SYMBOLS,
             Field::Emoji => words::FIELD_EMOJI,
@@ -168,56 +192,66 @@ impl Field {
     }
 }
 
-/// The form's rows: a row for each field, then the add row.
+/// The form's rows include the last row that keeps the change.
 pub const ROWS: usize = Field::ALL.len() + 1;
 
-/// One font picked for a role: how the form shows it, and the lines it
-/// writes into the font set, in order.
+/// A font or layer, with the lines that describe it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pick {
     pub shown: String,
-    /// The font's own name, which a font set's name is made from.
-    pub base: String,
     pub lines: Vec<String>,
-    /// Whether the font is proportional, which the form says of a text
-    /// font.
     pub proportional: bool,
 }
 
 impl Pick {
-    /// A font named by its source spelling, on a `source=` line of its
-    /// own.
-    pub(crate) fn source(shown: impl Into<String>, spelling: &str) -> Pick {
-        let shown = shown.into();
+    fn source(field: Field, shown: String, spelling: &str, face: Option<&Face>) -> Pick {
+        let lines = match field.place() {
+            Some(Place::Role(role)) => vec![fontset::tagged_source(spelling, role)],
+            Some(Place::Styled(style)) => vec![
+                format!("source={spelling}"),
+                format!("style={}", style.name()),
+            ],
+            _ => Vec::new(),
+        };
         Pick {
-            base: shown.clone(),
             shown,
-            lines: vec![format!("source={spelling}")],
-            proportional: false,
+            lines,
+            proportional: face.is_some_and(fontset::proportional),
         }
+    }
+
+    /// The same source can carry other settings, such as a coverage
+    /// range. Picking it again keeps those settings.
+    pub(crate) fn same_source(&self, other: &Pick) -> bool {
+        fn source(p: &Pick) -> Option<&str> {
+            p.lines.first()?.split('#').next().map(str::trim)
+        }
+        source(self) == source(other)
     }
 }
 
-/// The new font set being made: a pick for each role the person filled,
-/// where box drawing comes from, and the name typed.
+/// The original lines and roles stay with an existing font set, even
+/// when the person gives a copy a new name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Original {
+    pub(super) text: String,
+    pub(super) places: Vec<Place>,
+}
+
+/// The fonts and drawing choices of the set being made or edited.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NewFrit {
     pub text: Option<Pick>,
-    /// The value of the `glyph-source-box=` line, `None` for no line.
-    pub boxes: Option<&'static str>,
+    pub bold: Option<Pick>,
+    pub italic: Option<Pick>,
+    pub bold_italic: Option<Pick>,
     pub scripts: Vec<Pick>,
     pub symbols: Option<Pick>,
     pub emoji: Option<Pick>,
     pub fallback: Option<Pick>,
+    pub drawing: BTreeMap<&'static str, &'static str>,
     pub name: String,
-    /// The lines of the whole set that an edited set brings and the form
-    /// does not show, such as `size=` and `license=`, written as they
-    /// were.
-    pub set_lines: Vec<String>,
-    /// The lines of an edited set's sources that no role of the form
-    /// holds, such as a second fallback, written after the roles' lines
-    /// in their order.
-    pub extra: Vec<String>,
+    pub original: Option<Arc<Original>>,
 }
 
 impl NewFrit {
@@ -226,111 +260,146 @@ impl NewFrit {
         self.name.trim().to_owned()
     }
 
-    /// The font set's text, from its picks, in the order of the roles.
+    /// Writes a new set in role order. An edit keeps the original order
+    /// and comments, changing only the choices that differ.
     pub fn text(&self) -> String {
         let name = self.name();
+        if let Some(old) = &self.original {
+            return super::set_read::edited(self, old, &name);
+        }
         let made = words::made_by_form(&name);
         let mut text = format!("# {made}\nname={name}\n");
-        for line in &self.set_lines {
-            text.push_str(line);
-            text.push('\n');
-        }
-        let picks = self
-            .text
-            .iter()
-            .chain(&self.scripts)
-            .chain(&self.symbols)
-            .chain(&self.emoji)
-            .chain(&self.fallback);
-        for line in picks.flat_map(|p| &p.lines).chain(&self.extra) {
-            text.push_str(line);
-            text.push('\n');
-        }
-        if let Some(value) = self.boxes {
-            text.push_str(&format!("glyph-source-box={value}\n"));
+        for field in Field::ALL {
+            for line in self.picks(field).iter().flat_map(|p| &p.lines) {
+                text.push_str(line);
+                text.push('\n');
+            }
+            if let Some(key) = field.key()
+                && let Some(value) = self.drawing.get(key)
+            {
+                text.push_str(&format!("{key}={value}\n"));
+            }
         }
         text
     }
 
     /// What `field` holds, as the form's row shows it.
     pub fn shown(&self, field: Field) -> String {
-        let one = |p: &Option<Pick>| {
-            p.as_ref()
-                .map_or_else(|| words::NONE_CHOSEN.to_owned(), |p| p.shown.clone())
-        };
+        if field == Field::Name {
+            return self.name.clone();
+        }
+        if let Some(key) = field.key() {
+            return drawing_shown(self.drawing.get(key).copied()).to_owned();
+        }
+        let picks = self.picks(field);
+        if picks.is_empty() {
+            return words::NONE_CHOSEN.to_owned();
+        }
+        picks
+            .iter()
+            .map(|p| p.shown.as_str())
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+
+    /// The fonts or layers held by a row, in source order.
+    pub(super) fn picks(&self, field: Field) -> &[Pick] {
         match field {
-            Field::Text => one(&self.text),
-            Field::Box => box_shown(self.boxes).to_owned(),
-            Field::Scripts if self.scripts.is_empty() => words::NONE_CHOSEN.to_owned(),
-            Field::Scripts => self
-                .scripts
-                .iter()
-                .map(|p| p.shown.as_str())
-                .collect::<Vec<_>>()
-                .join(", "),
-            Field::Symbols => one(&self.symbols),
-            Field::Emoji => one(&self.emoji),
-            Field::Fallback => one(&self.fallback),
-            Field::Name => self.name.clone(),
+            Field::Text => self.text.as_slice(),
+            Field::Style(Style::Bold) => self.bold.as_slice(),
+            Field::Style(Style::Italic) => self.italic.as_slice(),
+            Field::Style(Style::BoldItalic) => self.bold_italic.as_slice(),
+            Field::Scripts => &self.scripts,
+            Field::Symbols => self.symbols.as_slice(),
+            Field::Emoji => self.emoji.as_slice(),
+            Field::Fallback => self.fallback.as_slice(),
+            _ => &[],
         }
     }
 
     /// The pick of a field that holds one.
-    fn slot(&mut self, field: Field) -> Option<&mut Option<Pick>> {
+    pub(super) fn slot(&mut self, field: Field) -> Option<&mut Option<Pick>> {
         match field {
             Field::Text => Some(&mut self.text),
+            Field::Style(Style::Bold) => Some(&mut self.bold),
+            Field::Style(Style::Italic) => Some(&mut self.italic),
+            Field::Style(Style::BoldItalic) => Some(&mut self.bold_italic),
             Field::Symbols => Some(&mut self.symbols),
             Field::Emoji => Some(&mut self.emoji),
             Field::Fallback => Some(&mut self.fallback),
-            Field::Box | Field::Scripts | Field::Name => None,
+            _ => None,
         }
     }
 
-    /// Puts `pick` into `field`: in place of the field's pick, or, for the
-    /// scripts, beside the others, and out again when it is there already.
-    pub(crate) fn put(&mut self, field: Field, pick: Option<Pick>) {
+    /// The first text font supplies its family's active styles. A style
+    /// already chosen stays in place when the text font changes.
+    pub(crate) fn put(&mut self, shared: &Shared, field: Field, pick: Option<Pick>) {
         if field == Field::Scripts {
             match pick {
                 None => self.scripts.clear(),
-                Some(p) => match self.scripts.iter().position(|s| s.lines == p.lines) {
+                Some(p) => match self.scripts.iter().position(|s| s.same_source(&p)) {
                     Some(at) => {
                         self.scripts.remove(at);
                     }
                     None => self.scripts.push(p),
                 },
             }
-        } else if let Some(slot) = self.slot(field) {
+            return;
+        }
+        if field == Field::Text
+            && self.text.is_none()
+            && let Some(text) = &pick
+        {
+            self.fill_styles(shared, text);
+        }
+        if let Some(slot) = self.slot(field) {
+            if let (Some(old), Some(new)) = (&slot, &pick)
+                && old.same_source(new)
+            {
+                return;
+            }
             *slot = pick;
         }
     }
 
-    /// Whether `field` holds what `value` puts there.
+    fn fill_styles(&mut self, shared: &Shared, text: &Pick) {
+        let Some(spelling) = text.lines.first().and_then(|l| l.strip_prefix("source=")) else {
+            return;
+        };
+        let Some(face) = super::set_read::face_of(shared, spelling) else {
+            return;
+        };
+        let family = fontset::squashed(&face.family);
+        for (_, faces, other) in active_fonts(shared) {
+            let Some(f) = faces.first() else { continue };
+            if other == spelling || fontset::squashed(&f.family) != family {
+                continue;
+            }
+            let style = match fontset::styled(f) {
+                (true, true) => Style::BoldItalic,
+                (true, false) => Style::Bold,
+                (false, true) => Style::Italic,
+                (false, false) => continue,
+            };
+            let field = Field::Style(style);
+            if let Some(slot) = self.slot(field) {
+                slot.get_or_insert_with(|| Pick::source(field, face_name(f), &other, Some(f)));
+            }
+        }
+    }
+
     fn holds(&self, field: Field, value: &Value) -> bool {
-        let same = |p: &Option<Pick>, want: Option<&Pick>| {
-            p.as_ref().map(|p| &p.lines) == want.map(|p| &p.lines)
-        };
-        let want = match value {
-            Value::Leave => None,
-            Value::Pick(p) => Some(p),
-            Value::Box(v) => return field == Field::Box && self.boxes == *v,
-            Value::Other => return false,
-        };
-        match field {
-            Field::Text => same(&self.text, want),
-            Field::Symbols => same(&self.symbols, want),
-            Field::Emoji => same(&self.emoji, want),
-            Field::Fallback => same(&self.fallback, want),
-            Field::Scripts => match want {
-                None => self.scripts.is_empty(),
-                Some(p) => self.scripts.iter().any(|s| s.lines == p.lines),
-            },
-            Field::Box | Field::Name => false,
+        match value {
+            Value::Leave => self.picks(field).is_empty(),
+            Value::Pick(p) => self.picks(field).iter().any(|s| s.same_source(p)),
+            Value::Drawing(v) => field.key().and_then(|k| self.drawing.get(k)).copied() == *v,
+            Value::Other => false,
         }
     }
 }
 
-/// How the form shows where box drawing comes from.
-fn box_shown(value: Option<&str>) -> &'static str {
+/// The drawing choice shown for one range of characters.
+fn drawing_shown(value: Option<&str>) -> &'static str {
     match value {
         Some("sprites") => words::BOX_OWN,
         Some("font") => words::BOX_FONT,
@@ -346,8 +415,8 @@ pub enum Value {
     Leave,
     /// Fills the role with a font.
     Pick(Pick),
-    /// Sets where box drawing comes from, `None` for no line.
-    Box(Option<&'static str>),
+    /// Sets where a range's shapes come from, with no line for the default.
+    Drawing(Option<&'static str>),
     /// Lets the person type a font that the list lacks.
     Other,
 }
@@ -436,16 +505,24 @@ pub(crate) fn face_name(face: &Face) -> String {
     canvas::printable(&name)
 }
 
-/// Whether a face can fill `field`'s role: any upright face for the
-/// text, monospaced or proportional, a face that covers a script beyond
-/// Latin, Greek and Cyrillic for the scripts, a Nerd Fonts or Powerline
-/// face for the symbols, a color emoji face for the emoji, and any face
-/// for the fallback.
-///
-/// References:
-/// - ADR-1205 D6, its note of 2026-11-29: a proportional face may fill the text role.
-fn fits(face: &Face, field: Field) -> bool {
-    field.role().is_some_and(|r| fontset::fits(face, r))
+/// Preferred faces come first. Other active files remain available for
+/// a secondary role or a text style.
+fn preferred(face: &Face, field: Field) -> bool {
+    match field.place() {
+        Some(Place::Role(role)) => fontset::suitable(face, role),
+        Some(Place::Styled(style)) => fontset::styled(face) == style.flags(),
+        _ => false,
+    }
+}
+
+/// The same pick for a font chosen here or on the Fonts tab.
+pub(super) fn file_pick(field: Field, faces: &[Face], spelling: &str) -> Option<Pick> {
+    // A path in a font set opens the first face of a collection.
+    let face = faces.first()?;
+    if field == Field::Text && !preferred(face, field) {
+        return None;
+    }
+    Some(Pick::source(field, face_name(face), spelling, Some(face)))
 }
 
 /// The active font files vtium can use, each with the faces the font
@@ -453,35 +530,6 @@ fn fits(face: &Face, field: Field) -> bool {
 /// `vtium-config edit-frit` takes them too.
 pub(crate) fn active_fonts(shared: &Shared) -> Vec<(&Path, &[Face], String)> {
     fontset::active_fonts(&shared.found.fonts, &shared.document().content().active)
-}
-
-/// The text font's pick for the file `spelling` names, whose face is
-/// `face`: its `source=` line, then each active file of the same family
-/// whose face is bold, italic or both, with its `style=` line.
-pub fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str) -> Pick {
-    let mut lines = vec![format!("source={spelling}")];
-    let mut styles = Vec::new();
-    let family = fontset::squashed(&face.family);
-    for (_, faces, other) in fonts {
-        let Some(f) = faces.first() else { continue };
-        let style = match fontset::styled(f) {
-            (true, true) => "bold-italic",
-            (true, false) => "bold",
-            (false, true) => "italic",
-            (false, false) => continue,
-        };
-        if fontset::squashed(&f.family) == family && other != spelling {
-            lines.push(format!("source={other}"));
-            lines.push(format!("style={style}"));
-            styles.push(style);
-        }
-    }
-    Pick {
-        shown: words::with_styles(&face_name(face), &styles),
-        base: face_name(face),
-        lines,
-        proportional: fontset::proportional(face),
-    }
 }
 
 /// The active font files vtium can use that the font helper has not
@@ -499,20 +547,27 @@ fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
         .collect()
 }
 
-/// What can fill `field`'s role, as its list shows it: Other… first, then
-/// for the roles but the text a choice that leaves the role empty, then
-/// the active fonts that fit the role and the active fonts that wait for
-/// the font helper's description, marked so. The text role offers the
-/// fonts built into vtium last, which are always active.
+/// A drawing row offers the four drawing choices. Each font list
+/// starts with Other… and, on an optional row, None. The text role
+/// offers the fonts built into vtium last.
 ///
 /// References:
 /// - ADR-1403 D11, its note of 2026-12-03: Other… comes first in each role's list.
 pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
     let choice = |name: String, note: String, value| Choice { name, note, value };
-    if field == Field::Box {
+    if field == Field::Name {
+        return RoleChoices::new(field, Vec::new(), frit);
+    }
+    if field.key().is_some() {
         let out = [None, Some("sprites"), Some("font"), Some("auto")]
             .into_iter()
-            .map(|v| choice(box_shown(v).to_owned(), String::new(), Value::Box(v)))
+            .map(|v| {
+                choice(
+                    drawing_shown(v).to_owned(),
+                    String::new(),
+                    Value::Drawing(v),
+                )
+            })
             .collect();
         return RoleChoices::new(field, out, frit);
     }
@@ -526,15 +581,13 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
             Value::Leave,
         ));
     }
-    let fonts = active_fonts(shared);
+    let mut fonts = active_fonts(shared);
+    if field != Field::Text {
+        fonts.sort_by_key(|(_, faces, _)| !faces.first().is_some_and(|f| preferred(f, field)));
+    }
     for (path, faces, spelling) in &fonts {
-        let Some(face) = faces.iter().find(|f| fits(f, field)) else {
+        let Some(pick) = file_pick(field, faces, spelling) else {
             continue;
-        };
-        let pick = if field == Field::Text {
-            text_pick(&fonts, face, spelling)
-        } else {
-            Pick::source(face_name(face), spelling)
         };
         let note = canvas::printable(&path.display().to_string());
         let note = if field == Field::Text && pick.proportional {
@@ -542,13 +595,13 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
         } else {
             note
         };
-        out.push(choice(face_name(face), note, Value::Pick(pick)));
+        out.push(choice(pick.shown.clone(), note, Value::Pick(pick)));
     }
     for (path, spelling) in waiting_fonts(shared) {
         let name = path
             .file_name()
             .map_or_else(String::new, |n| canvas::printable(&n.to_string_lossy()));
-        let pick = Pick::source(name.clone(), &spelling);
+        let pick = Pick::source(field, name.clone(), &spelling, None);
         out.push(choice(name, words::WAITING.to_owned(), Value::Pick(pick)));
     }
     if field == Field::Text {
@@ -556,7 +609,12 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
             choice(
                 (*name).to_owned(),
                 words::BUILT_IN.to_owned(),
-                Value::Pick(Pick::source(*name, &format!("builtin:{name}"))),
+                Value::Pick(Pick::source(
+                    field,
+                    (*name).to_owned(),
+                    &format!("builtin:{name}"),
+                    None,
+                )),
             )
         }));
     }
@@ -585,6 +643,8 @@ pub struct Form {
     /// The font set of the person's own that the form edits in place,
     /// whose name the form keeps; `None` for a new font set.
     pub editing: Option<String>,
+    /// The look whose card opened the form to make a set for this look.
+    pub for_look: Option<String>,
     /// What the form held when it opened, before the person changed it.
     pub opened: NewFrit,
 }
@@ -596,6 +656,7 @@ impl Default for Form {
             row: 0,
             open: FormOpen::Nothing,
             editing: None,
+            for_look: None,
             opened: NewFrit::default(),
         }
     }
@@ -792,9 +853,17 @@ fn list_keys(form: &mut Form, shared: &Shared, action: &Action, area: Rect) -> V
             };
             return say(words::TYPE_FONT);
         }
-        Outcome::Kept(Value::Box(v)) => form.frit.boxes = v,
-        Outcome::Kept(Value::Leave) => form.frit.put(field, None),
-        Outcome::Kept(Value::Pick(p)) => form.frit.put(field, Some(p)),
+        Outcome::Kept(Value::Drawing(v)) => {
+            if let Some(key) = field.key() {
+                if let Some(value) = v {
+                    form.frit.drawing.insert(key, value);
+                } else {
+                    form.frit.drawing.remove(key);
+                }
+            }
+        }
+        Outcome::Kept(Value::Leave) => form.frit.put(shared, field, None),
+        Outcome::Kept(Value::Pick(p)) => form.frit.put(shared, field, Some(p)),
         Outcome::Closed => {}
         Outcome::Moved | Outcome::Searched | Outcome::Ignored | Outcome::Outside => {
             return Vec::new();
@@ -835,7 +904,9 @@ fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
                 _ if typed.is_empty() => {}
                 f => {
                     let spelling = vtium_config_core::commands::source_spelling(&typed);
-                    form.frit.put(f, Some(Pick::source(&typed, &spelling)));
+                    let face = super::set_read::face_of(shared, &spelling);
+                    form.frit
+                        .put(shared, f, Some(Pick::source(f, typed, &spelling, face)));
                 }
             }
             form.open = FormOpen::Nothing;
@@ -861,8 +932,7 @@ fn typing(form: &mut Form, shared: &Shared, action: &Action) -> Vec<Command> {
 /// another. An edited set replaces the old one under its
 /// name through the code `vtium-config edit-frit` runs, which says the
 /// same sentence, unless the form holds no change: then the form closes
-/// and writes nothing, because the form's text of the set drops the
-/// set's comments and puts its sources in the order of the roles.
+/// and writes nothing.
 fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let Some(form) = tab.form.as_ref() else {
         return Vec::new();
@@ -897,22 +967,38 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
             if let Some(why) = sets.unreadable(&name, &text) {
                 return say(why);
             }
-            let change = Change::new(
-                words::added(&name),
-                Edit::FontSet {
-                    frit: name.clone(),
-                    edit: FontSetEdit::Keep(text),
-                },
-            );
-            tab.form = None;
-            tab.highlight.set(place_after_add(shared, &name));
-            tab.placed = Some(false);
+            let keep = Edit::FontSet {
+                frit: name.clone(),
+                edit: FontSetEdit::Keep(text),
+            };
+            // A set made on a look's card and the look's choice of that
+            // set are one change, so Undo restores both together.
+            let edit = if let Open::Card(c) = &mut tab.open {
+                let console = vtium_config_core::using::console_head(shared);
+                let Some((look, change)) = crate::list::look(shared.document().text(), &c.name)
+                    .and_then(|look| {
+                        let change = vtium_config_core::look::key_change(
+                            &look,
+                            "font-name",
+                            Some(name.clone()),
+                            console.as_deref(),
+                        )?;
+                        Some((look, change))
+                    })
+                else {
+                    return say(vtium_config_core::look::words::no_such_look(&c.name));
+                };
+                c.follow_copy(shared, &look, true);
+                Edit::All(vec![keep, change.edit])
+            } else {
+                keep
+            };
+            let change = Change::new(words::added(&name), edit);
+            finish(tab, shared, &name);
             return vec![Command::Change(UiChange::Document(change))];
         }
     };
-    tab.form = None;
-    tab.highlight.set(place_after_add(shared, &name));
-    tab.placed = Some(false);
+    finish(tab, shared, &name);
     // the message goes before the change, so a change the document
     // refuses replaces it with the reason
     vec![
@@ -922,6 +1008,15 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         })),
         Command::Change(UiChange::Document(made.change)),
     ]
+}
+
+/// Return to the open card or highlight the set in the list.
+fn finish(tab: &mut Looks, shared: &Shared, name: &str) {
+    tab.form = None;
+    if matches!(tab.open, Open::Nothing) {
+        tab.highlight.set(place_after_add(shared, name));
+        tab.placed = Some(false);
+    }
 }
 
 /// The place in the list the font set `name` takes once the document
@@ -1006,6 +1101,18 @@ pub fn draw(form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
             r.x,
             r.y.saturating_add(1),
             &users,
+            Role::Dim.style(color).cell(),
+            r,
+        );
+    }
+    if form.editing.is_none()
+        && let Some(look) = &form.for_look
+    {
+        put(
+            buf,
+            r.x,
+            r.y.saturating_add(1),
+            &words::for_look(look),
             Role::Dim.style(color).cell(),
             r,
         );
