@@ -181,12 +181,6 @@ pub const SIZE_APPLIES: &str = "Save gives the consoles a new size at once.";
 /// login.
 pub const SIZE_NEXT_LOGIN: &str = "The next login on each VT takes a new size.";
 
-/// The line under the card about when a size applies, as this Save does
-/// it: away from the console where `away` is set.
-pub fn size_applies(away: bool) -> &'static str {
-    if away { SIZE_NEXT_LOGIN } else { SIZE_APPLIES }
-}
-
 /// The heading of a look's fonts.
 pub const FONTS_BY_ROLE: &str = "Fonts by role";
 

@@ -183,13 +183,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
             if let Some(look) = list::look(shared.document().text(), name) {
                 side_card(shared, &look, used, buf, panes.card, color);
                 look_preview(tab, shared, buf, &panes, words::LOOK_PICTURE_TITLE);
-                caption(
-                    shared,
-                    Some(words::size_applies(shared.installs.away)),
-                    buf,
-                    &panes,
-                    color,
-                );
+                caption(shared, Some(size_line(shared)), buf, &panes, color);
             }
         }
         Item::Section => {}
@@ -662,6 +656,20 @@ fn sizes_beside(shared: &Shared, rect: Rect, buf: &mut Buffer, area: Rect, color
     }
 }
 
+/// The line about when a size applies, as this Save does it: at once at
+/// the console, and at the next login on each VT away from it, where Save
+/// installs with no trial.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W6: every Save message says what this Save will do.
+fn size_line(shared: &Shared) -> &'static str {
+    if shared.installs.away {
+        words::SIZE_NEXT_LOGIN
+    } else {
+        words::SIZE_APPLIES
+    }
+}
+
 /// The cell of the card `c` over `area` where the line under its lines
 /// starts: the line that names the cell and the grid of the look's size.
 pub fn card_caption_at(c: &Card, area: Rect) -> (u16, u16) {
@@ -719,7 +727,12 @@ fn card_screen(
 ) -> Option<ratatui_core::layout::Position> {
     let color = tab.color;
     let r = inset(area);
-    let Some(look) = list::look(shared.document().text(), &c.name) else {
+    let text = shared.document().text();
+    // where Undo took away the copy the card followed, the card shows the
+    // built-in look again, as its next key settles
+    let look = list::look(text, &c.name)
+        .or_else(|| c.copied_from.as_deref().and_then(|b| list::look(text, b)));
+    let Some(look) = look else {
         put(
             buf,
             r.x,
@@ -807,10 +820,7 @@ fn card_screen(
         buf,
         r.x,
         caption_y,
-        &canvas::fit(
-            sizes.unwrap_or(words::size_applies(shared.installs.away)),
-            usize::from(r.width),
-        ),
+        &canvas::fit(sizes.unwrap_or(size_line(shared)), usize::from(r.width)),
         Role::Dim.style(color).cell(),
         r,
     );

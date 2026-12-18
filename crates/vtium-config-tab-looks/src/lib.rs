@@ -135,6 +135,10 @@ pub struct Card {
     pub row: usize,
     pub more: bool,
     pub open: CardOpen,
+    /// The built-in look whose copy the card shows since a change to the
+    /// built-in look went into the copy: where Undo takes the copy away,
+    /// the card shows the built-in look again.
+    pub copied_from: Option<String>,
 }
 
 impl Card {
@@ -144,6 +148,7 @@ impl Card {
         Card {
             name,
             row: Line::NAME_AT,
+            copied_from: None,
             more: false,
             open: CardOpen::Nothing,
         }

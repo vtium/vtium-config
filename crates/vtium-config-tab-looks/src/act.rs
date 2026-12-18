@@ -330,10 +330,18 @@ fn detail(tab: &mut Looks, shared: &Shared, action: &Action) {
 
 /// The keys and clicks of an open card.
 fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
-    let Open::Card(c) = &tab.open else {
+    let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
-    let Some(look) = list::look(shared.document().text(), &c.name) else {
+    let text = shared.document().text();
+    // Undo took away the copy of a built-in look that the card followed,
+    // so the card shows the built-in look again
+    if list::look(text, &c.name).is_none()
+        && let Some(from) = c.copied_from.take()
+    {
+        c.name = from;
+    }
+    let Some(look) = list::look(text, &c.name) else {
         tab.open = Open::Nothing;
         return Vec::new();
     };
@@ -518,6 +526,7 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
         row: c.row,
         more: c.more,
         open: CardOpen::Nothing,
+        copied_from: None,
     };
     let rect = view::list_box_rect(&probe, list, &choices, area);
     let outcome = match (click(action), pressed(action)) {
@@ -579,6 +588,7 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
             match made {
                 Ok(made) => {
                     if let Some(copy) = copy {
+                        c.copied_from = Some(look.name.clone());
                         c.name = copy;
                     }
                     crate::forms::made(made)
@@ -597,6 +607,7 @@ fn follow_copy(c: &mut Card, shared: &Shared, look: &list::Look, out: &[Command]
     if !out.is_empty()
         && let Some(copy) = card::copy_of(shared, look)
     {
+        c.copied_from = Some(look.name.clone());
         c.name = copy;
     }
 }

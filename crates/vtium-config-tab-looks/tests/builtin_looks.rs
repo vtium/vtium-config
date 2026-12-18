@@ -324,6 +324,23 @@ fn a_key_set_on_a_built_in_look_goes_into_a_copy() {
     let _ = &mut shared;
 }
 
+// A change to a built-in look from its card goes into a copy, and the card
+// shows the copy, so it shows the change; Undo takes the copy away, and the
+// card shows the built-in look again.
+#[test]
+fn the_card_follows_the_copy_and_comes_back_on_undo() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = card_of(&shared, "builtin", Line::Size);
+    let made = act(&mut tab, &shared, "right.layer.look");
+    apply(&mut shared, &made);
+    assert_eq!(tab.card().map(|c| c.name.as_str()), Some("builtin-2"));
+    let undone = shared.documents.undo();
+    assert!(undone.is_ok(), "{undone:?}");
+    act(&mut tab, &shared, "down.layer.look");
+    assert_eq!(tab.card().map(|c| c.name.as_str()), Some("builtin"));
+    assert_eq!(tab.node(), "looks.look");
+}
+
 #[test]
 fn the_delete_question_names_the_default_look_for_every_look() {
     let q = form_words::delete_question("default", &["desk".to_owned()]);
