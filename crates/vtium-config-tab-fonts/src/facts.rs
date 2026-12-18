@@ -71,27 +71,29 @@ fn state_fact(state: &State) -> FactLine {
     line
 }
 
-/// The facts of `sel`, where Space does `space`.
+/// The facts of `sel`, where Space does `space`, among the fonts for text
+/// where `text` says so.
 pub fn lines(
     known: &Known,
     shared: &Shared,
     sel: Sel,
     space: &Space,
     width: usize,
+    text: bool,
 ) -> Vec<FactLine> {
+    if text
+        && let Sel::Node(id) = sel
+        && let Some(row) = known.text_row(id)
+    {
+        return text_family(known, shared, row, space, width);
+    }
     match sel {
         Sel::Filter => {
             let fonts = &shared.found.fonts;
             let mut out: Vec<FactLine> = Vec::new();
-            for l in words::filter_facts(fonts.files().len(), fonts.waiting().count()) {
-                // the one sentence on the filter line wraps, as nothing
-                // else holds it
-                if l == words::FILTER_LEAVES_OUT {
-                    for part in canvas::wrap(&l, width.max(8), usize::MAX) {
-                        out.push(vec![(part, Role::Row)]);
-                    }
-                } else {
-                    out.push(vec![(l, Role::Row)]);
+            for l in words::filter_facts(fonts.waiting().count()) {
+                for part in canvas::wrap(&l, width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Row)]);
                 }
             }
             if let Some(note) = &fonts.note {
@@ -107,6 +109,61 @@ pub fn lines(
         Sel::Item(item) => font(known, shared, item, width, false),
         Sel::Active(item) => font(known, shared, item, width, true),
     }
+}
+
+/// The facts of a family among the fonts for text, enough to decide what
+/// to do with it: its styles, its state in one word, the looks that use
+/// it, and what Space does. Its card and the tree by file type give the
+/// rest.
+fn text_family(
+    known: &Known,
+    shared: &Shared,
+    row: &crate::text::TextRow,
+    space: &Space,
+    width: usize,
+) -> Vec<FactLine> {
+    let mut out: Vec<FactLine> = vec![vec![(row.family.name.clone(), Role::Heading)], Vec::new()];
+    if let Some(n) = known.node(row.entry)
+        && !n.styles.is_empty()
+    {
+        out.push(fact(words::STYLES, n.styles.join(", ")));
+    }
+    out.push(vec![
+        (
+            format!("{:<width$}", words::STATE, width = words::LABEL),
+            Role::Dim,
+        ),
+        (
+            row.state.word().to_owned(),
+            crate::card::state_role(row.state),
+        ),
+    ]);
+    let mut users = Vec::new();
+    for &at in &row.items {
+        if let Some(&item) = known.items.get(at) {
+            for u in known.users(shared, item) {
+                if !users.contains(u) {
+                    users.push(u.clone());
+                }
+            }
+        }
+    }
+    out.push(fact(words::USED_BY, words::users(&users, 3)));
+    let hint = match space {
+        _ if row.pending_copy(shared) => words::AFTER_ACTIVATION.to_owned(),
+        _ if row.state == vtium_config_core::fontpick::FontState::Ready => {
+            words::AVAILABLE.to_owned()
+        }
+        Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
+        Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
+        Space::Off(m) | Space::Why(m) => m.line.clone(),
+    };
+    out.push(Vec::new());
+    for part in canvas::wrap(&hint, width.max(8), usize::MAX) {
+        out.push(vec![(part, Role::Dim)]);
+    }
+    out.push(vec![(words::CARD_HINT.to_owned(), Role::Dim)]);
+    out
 }
 
 /// The facts of the node at the entry `e`: a family's, or a group's.
@@ -128,7 +185,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             out.push(fact(words::KIND, over.join(" › ")));
         }
         if n.level == Level::Top(Top::Active) {
-            out.push(fact(words::FONTS_LABEL, words::fonts(fonts)));
+            out.push(fact(words::FONTS_LABEL, words::files(fonts)));
             out.push(fact(words::FAMILIES, words::families(n.families)));
             out.push(Vec::new());
             for part in canvas::wrap(words::ACTIVE_FACTS, width.max(8), usize::MAX) {
@@ -136,7 +193,9 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             }
             return out;
         }
-        out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
+        if fonts > 0 {
+            out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
+        }
         if matches!(n.level, Level::Top(Top::Kind(_)) | Level::Class(_)) {
             out.push(fact(words::FAMILIES, words::families(n.families)));
         }
@@ -180,15 +239,24 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             .tree
             .under(&known.layout, e)
             .iter()
-            .filter(|&&at| matches!(known.state(at), Some(State::FailsTrust { .. })))
+            .filter(|&&at| matches!(known.state(at), Some(State::FailsTrust { own: false, .. })))
             .count(),
     };
-    let trust = if untrusted == 0 {
-        words::TRUSTED.to_owned()
+    // a family in the home folder is no trust problem: it needs an
+    // install for everyone, which Space's hint below offers
+    if matches!(space, Space::Changes(files) if !files.home.is_empty()) && untrusted == 0 {
+        out.push(more(
+            vtium_config_core::fontuse::words::HOME_DRAWS,
+            Role::Row,
+        ));
     } else {
-        words::fail_trust(untrusted)
-    };
-    out.push(fact(words::TRUST, trust));
+        let trust = if untrusted == 0 {
+            words::TRUSTED.to_owned()
+        } else {
+            words::fail_trust(untrusted)
+        };
+        out.push(fact(words::TRUST, trust));
+    }
     let mut users = Vec::new();
     for at in known.tree.under(&known.layout, e) {
         if let Some(&item) = known.items.get(at) {
@@ -201,9 +269,9 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     }
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
-        Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
-        Space::Install { paths, .. } => words::install_hint(paths.len()),
-        Space::Says(m) | Space::Off(m) | Space::Why(m) => m.line.clone(),
+        Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
+        Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
+        Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
     out.push(Vec::new());
     out.push(vec![(hint, Role::Dim)]);
@@ -245,7 +313,24 @@ fn activate(known: &Known) -> Vec<FactLine> {
         words::STAYS_OFF,
         named(&|s: &State| matches!(s, State::TurnedOff(_))),
     );
-    group(words::CANNOT, named(&|s: &State| s.reason().is_some()));
+    group(
+        words::CANNOT,
+        named(&|s: &State| {
+            s.reason().is_some() && !matches!(s, State::FailsTrust { own: true, .. })
+        }),
+    );
+    // the fonts in the home folder, each once however many files it has,
+    // and what they need, once
+    let home = known.used().in_home();
+    if !home.is_empty() {
+        out.push(vec![(words::IN_HOME.to_owned(), Role::Heading)]);
+        out.extend(
+            home.into_iter()
+                .map(|f| vec![(format!("  {f}"), Role::Row)]),
+        );
+        out.push(vec![(words::HOME_LIST.to_owned(), Role::Dim)]);
+        out.push(Vec::new());
+    }
     if known.counts().not_active > 0 {
         out.push(vec![(words::ACTIVATE_FOOT.to_owned(), Role::Dim)]);
     }
@@ -357,7 +442,7 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                 return out;
             }
             let hint = match state {
-                Some(State::FailsTrust { own: true, .. }) => Some(words::install_hint(1)),
+                Some(State::FailsTrust { own: true, .. }) => Some(words::INSTALL_HINT.to_owned()),
                 Some(State::NotActive) if !users.is_empty() => {
                     Some(words::ACTIVATE_HINT.to_owned())
                 }

@@ -91,9 +91,8 @@ pub fn expected_at(file: &str, line: usize, expected: &str, at: &str) -> String 
 }
 
 /// Where vtium-config is when an `Expect At` failed, `at`, a name that
-/// [`place`] gives: the second sentence of the report's first line, and
-/// the message row of a fix whose macro failed there.
-pub fn is_on(at: &str) -> String {
+/// [`place`] gives: the second sentence of the report's first line.
+fn is_on(at: &str) -> String {
     format!("vtium-config is on {at}.")
 }
 
@@ -137,6 +136,8 @@ pub fn place(node: &str) -> String {
         "fonts.filter" => "the filters of the Fonts tab",
         "fonts.add-to-set" => "the question of Add to a font set",
         "fonts.font" => "a font's detail",
+        "fonts.card" => "a font's card",
+        "fonts.card.looks" => "the list of looks under a font's card",
         "effects" => "the Effects tab",
         "effects.filter" => "the filters of the Effects tab",
         "effects.effect" => "an item's detail on the Effects tab",

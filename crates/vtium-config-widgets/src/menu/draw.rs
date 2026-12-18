@@ -175,10 +175,11 @@ fn left_text(item: &Item) -> String {
 }
 
 /// The cells inside the borders of a box that holds `entries`, at most
-/// `most`.
+/// `most`: as wide as its widest item's text, or the room an item keeps
+/// where that is more.
 fn inner_width(entries: &[Entry], most: u16) -> u16 {
     let widest = items(entries)
-        .map(|i| width(&left_text(i)))
+        .map(|i| width(&left_text(i)).max(u16::try_from(i.room).unwrap_or(u16::MAX)))
         .max()
         .unwrap_or(0);
     Columns::of(entries)

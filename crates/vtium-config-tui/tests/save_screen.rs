@@ -299,7 +299,8 @@ fn the_last_screen_says_what_the_save_did_and_o_shows_everything_it_printed() {
 
 /// A save that installs fonts of the person's own as system fonts says on
 /// its last screen how many it installed and how many of them it
-/// activated: all of them after the install's yes, none after its no.
+/// activated: all of them after the install's yes, none after its
+/// Install only.
 ///
 /// References:
 /// - ADR-1205 D5, its note of 2026-11-28: the install travels with the draft, and Save makes it real.
@@ -313,7 +314,7 @@ fn the_last_screen_counts_the_fonts_of_your_own_the_save_installed() {
         placement: Placement::New,
     };
     for size in SIZES {
-        for (key, activated) in [('y', 2), ('n', 0)] {
+        for (key, activated) in [('y', 2), ('i', 0)] {
             let (mut app, ..) = app(Machine::Map, size);
             app.event(Event::FontReady(Ok(Readied {
                 name: "Mine".to_owned(),
@@ -329,7 +330,20 @@ fn the_last_screen_counts_the_fonts_of_your_own_the_save_installed() {
                 ],
             })));
             assert!(press(&mut app, Key::char(key)).is_empty(), "{key}");
-            review_and_save(&mut app);
+            assert_eq!(
+                press(&mut app, Key::ctrl('s')),
+                vec![Effect::Desk(Op::Prepare)]
+            );
+            app.event(Event::Save(Came::Read(Ok(installed(&app)))));
+            let review = text(&app);
+            for file in ["Mine-Regular.ttf", "Mine-Bold.ttf"] {
+                assert!(
+                    review.contains(&format!("/usr/local/share/fonts/{file}")),
+                    "{review}"
+                );
+            }
+            press(&mut app, Key::ctrl('s'));
+
             app.event(asks(&app));
             press(&mut app, Key::char('y'));
             app.event(restarted(&app, vec![3, 4, 5, 6, 12]));
@@ -417,11 +431,19 @@ fn quitting_after_a_save_or_a_failed_one_puts_no_font_back() {
 /// terminal was handed back.
 struct Password {
     calls: Vec<bool>,
+    authorized: bool,
     aside: std::rc::Rc<std::cell::Cell<bool>>,
     installed: Installed,
 }
 
 impl Loop for Password {
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        reply(self.authorized);
+    }
+    fn forget_sudo(&mut self) -> bool {
+        self.authorized = false;
+        true
+    }
     fn devices(&mut self) -> Option<Present> {
         None
     }
@@ -440,7 +462,9 @@ impl Loop for Password {
         let aside = self.aside.get();
         self.calls.push(aside);
         let mut saved = Saved::done(self.installed.clone(), "wrote".to_owned());
-        if !aside {
+        if aside {
+            self.authorized = true;
+        } else if !self.authorized {
             saved.step = Step::Password;
         }
         Ok(saved)
@@ -484,6 +508,7 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
     let aside = std::rc::Rc::new(std::cell::Cell::new(false));
     let mut machine = Password {
         calls: Vec::new(),
+        authorized: false,
         aside: std::rc::Rc::clone(&aside),
         installed,
     };
@@ -493,13 +518,33 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
     let mut port = Aside {
         script: common::Script::new(
             Size::grid(100, 30),
-            vec![wake(b"\x13"), wake(b"\x13"), wake(b"\r"), wake(b"\x03")],
+            vec![
+                wake(b"\x13"),
+                wake(b"\x13"),
+                wake(b"\r"),
+                wake(b"\x13"),
+                wake(b"\x13"),
+                wake(b"\r"),
+                wake(b"\x1ba"),
+                wake(b"f"),
+                wake(b"\x03"),
+            ],
         ),
         aside: std::rc::Rc::clone(&aside),
     };
     let left = port::drive_on(&mut port, &mut machine, app).expect("the loop");
     assert_eq!(left.status, 130);
-    assert_eq!(machine.calls, [false, true], "once on screen, once aside");
+    let written = String::from_utf8_lossy(&port.script.written);
+    assert!(
+        written.contains("sudo active"),
+        "Save shows the authorization"
+    );
+    assert_eq!(
+        machine.calls,
+        [false, true, false],
+        "the next save reuses sudo"
+    );
+    assert!(!machine.authorized, "Actions forgets the authorization");
     assert_eq!(port.script.asides, 1);
 }
 
@@ -959,12 +1004,10 @@ fn reads_whole(screen: &str, line: &str) -> bool {
 }
 
 /// `plan`, as Save hands it to the loop from a review of `app`'s open
-/// document: with the hash of the text the review showed.
+/// document: with the draft the review showed.
 fn reviewed_plan(app: &App, plan: Plan) -> Plan {
     Plan {
-        reviewed: Some(vtium_config_core::store::hash(
-            app.shared().document().text().as_bytes(),
-        )),
+        reviewed: Some(Box::new(app.shared().document().content().clone())),
         ..plan
     }
 }

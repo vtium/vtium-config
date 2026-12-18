@@ -1,10 +1,10 @@
 //! What the TUI's state machine says on its own: the message line of the
 //! first screen while the resources on this machine are read, the message
-//! line while a fix waits for the font helper before it starts, the message
 //! line for an Actions item that cannot act or is not built, the name of a
 //! device with no connector and no name, the question before quitting with
-//! changes not saved, and the line vtium-config prints as it leaves with
-//! changes not saved.
+//! changes not saved, the line vtium-config prints as it leaves with
+//! changes not saved, and the message line when a command changed the
+//! draft.
 //!
 //! References:
 //! - ADR-1514 D2: each text is a constant, or a function whose arguments
@@ -13,6 +13,19 @@
 //! - ADR-1403 D11, "Quitting": leaving says how many changes wait.
 //! - ADR-1403 D11, its note of 2026-11-29 under "Quitting, Ctrl-C and the signals": `q` asks first while changes are not saved.
 //! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the question offers to save the changes now, or to quit and discard them.
+
+/// The message line when the person's key found that a command had
+/// changed the draft and kept no undo step that names the change, and
+/// the screen now shows the draft as the command left it.
+pub const DRAFT_TAKEN: &str =
+    "A command changed the draft. The screen shows it, and [Ctrl+Z] undoes it.";
+
+/// The same where the command kept its undo step: the change, `step`, as
+/// that step names it.
+pub fn draft_taken(step: &str) -> String {
+    let step = step.trim_end_matches('.');
+    format!("A command changed the draft: {step}. [Ctrl+Z] undoes it.")
+}
 
 /// The message line when Install as a system font… is chosen where the
 /// highlighted item is not a font of the person's own: on what it acts,
@@ -26,11 +39,6 @@ pub fn install_acts(on: &str) -> String {
 pub fn not_built(what: &str) -> String {
     format!("{what} is not built yet.")
 }
-
-/// The message line while a fix that `[f] Fix` asked for waits to start,
-/// because the font helper has not answered everything the TUI asked it,
-/// such as what each font found is on a first start.
-pub const FIX_WAITS: &str = "The fix waits for the font helper to finish its work.";
 
 /// The message line of the first screen while vtium-config reads the
 /// fonts, effects, color schemes and pointer themes on this machine, which

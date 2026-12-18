@@ -35,6 +35,10 @@
 //!   plan, which the runner plays as it plays any macro line.
 //! - A restart of vtium is the stand-in console's restart, which reads
 //!   the installed vtium.conf again.
+//! - A logout and a login on the console is the stand-in console's new
+//!   session, which reads the installed vtium.conf again only where
+//!   vtium-config said with `next-session` that it waits for the next
+//!   session, as a Save away from the console does.
 //! - A program's request for a grid is XTWINOPS 8 written on the
 //!   console's pty, which the stand-in console grants or refuses.
 //! - An edit of vtium.conf in another editor writes the machine's
@@ -179,8 +183,27 @@ fn check_config() -> String {
         checker::CHECKER.contains(fonts),
         "the stand-in checks the fonts"
     );
-    checker::CHECKER.replacen(fonts, &format!("\n{STATIONS}inactive\nstations\n"), 1)
+    checker::CHECKER.replacen(
+        fonts,
+        &format!("\n{STATIONS}{POLICY}inactive\nstations\npolicy\n"),
+        1,
+    )
 }
+
+/// The note on the policy, which the real check writes on standard output
+/// for every file, outside its exit status. The stand-in writes the note's
+/// first sentence for a file whose top level says `policy = open`, so a
+/// case can read a note that needs no action in both runners.
+///
+/// References:
+/// - crates/vtium-settings/src/messages/words.rs: the note's words, which
+///   begin "The policy is open" whatever else the file holds.
+const POLICY: &str = r#"# the note on an open policy that the file states
+policy() {
+  sed '/^[[:space:]]*\[/,$d' "$file" | grep -qE '^[[:space:]]*policy[[:space:]]*=[[:space:]]*open[[:space:]]*$' || return 0
+  echo "$file: The policy is open. Input from a device that no rule matches goes to the active terminal."
+}
+"#;
 
 /// The check of stations in the stand-in console. Tier 3's console runs
 /// as one process, since the use cases judge one console process's state,
@@ -232,6 +255,9 @@ struct Machine {
     /// a draft with.
     console: PathBuf,
     head: String,
+    /// Whether vtium-config runs away from the console, as in tmux or
+    /// over ssh, as a case's `session away` says.
+    away: bool,
 }
 
 impl Machine {
@@ -253,6 +279,7 @@ impl Machine {
             sudo: dir.join("bin/sudo"),
             console: dir.join("bin/vtium"),
             head: head.to_owned(),
+            away: false,
             dir,
         };
         for d in [
@@ -298,9 +325,10 @@ impl Machine {
     /// The variables every program on this machine runs with: the
     /// person's home and its folders, the folders a test build reads in
     /// place of the system's, and the console's terminal. No VT is named,
-    /// so nothing reaches a real console.
+    /// so nothing reaches a real console. Away from the console, as over
+    /// ssh, vtium gave the session neither its head nor its console.
     fn vars(&self) -> Vec<(&'static str, OsString)> {
-        vec![
+        let mut vars = vec![
             ("HOME", self.home.clone().into()),
             ("XDG_CONFIG_HOME", self.home.join(".config").into()),
             ("XDG_STATE_HOME", self.home.join(".local/state").into()),
@@ -321,7 +349,11 @@ impl Machine {
             ("TERM", "xterm-256color".into()),
             ("LANG", "C.UTF-8".into()),
             ("VISUAL", self.dir.join("bin/editor").into()),
-        ]
+        ];
+        if self.away {
+            vars.retain(|(name, _)| !matches!(*name, "VTIUM_HEAD" | "VTIUM_CONSOLE"));
+        }
+        vars
     }
 
     /// The text the person's editor saves the file it is given with, at
@@ -1003,6 +1035,10 @@ struct Trying {
     key: Option<String>,
     /// What the console did, a line each, as its log would say.
     log: Vec<String>,
+    /// vtium-config said with `next-session` that the installed files wait
+    /// for the console's next session, as a Save away from the console
+    /// does, and no login has taken them yet.
+    next_session: bool,
 }
 
 type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
@@ -1145,6 +1181,12 @@ impl Control {
         Ok(())
     }
 
+    /// Whether the installed files wait for the console's next session,
+    /// which this takes: a login takes them once.
+    fn take_next_session(&self) -> bool {
+        std::mem::take(&mut self.trying.0.lock().expect("the trial").next_session)
+    }
+
     /// What the console did with its trials.
     fn log(&self) -> Vec<String> {
         self.trying.0.lock().expect("the trial").log.clone()
@@ -1224,6 +1266,15 @@ fn serve(
     match request.as_str() {
         "reload" => {
             (files.reload)(files.installed);
+            say("ok");
+        }
+        "next-session" => {
+            {
+                let mut t = lock.lock().expect("the trial");
+                t.next_session = true;
+                t.log
+                    .push("next-session: the installed files wait for the next login".to_owned());
+            }
             say("ok");
         }
         kind @ ("trial" | "preview") => {
@@ -1466,6 +1517,10 @@ impl Run<'_> {
                 self.command = Some((command.clone(), out.status.code().unwrap_or(-1)));
             }
             Action::Restart => self.pty.with(Console::restart),
+            Action::Login => {
+                let waits = self.control.take_next_session();
+                self.pty.with(move |c| c.login(waits));
+            }
             Action::Grid { cols, rows } => self.grid(*cols, *rows)?,
             Action::Edit { path, text } => self.edit(path, text),
             Action::Editor { text } => {
@@ -1866,7 +1921,8 @@ impl Run<'_> {
 /// Plays `case`, judging its screens against `baselines`, and gives its
 /// first failure with its evidence.
 fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
-    let m = Machine::new(&case.name, &case.head);
+    let mut m = Machine::new(&case.name, &case.head);
+    m.away = case.away;
     let plan = Plan::of(case, &m.root())?;
     for (path, text) in &plan.files {
         m.write(path, text);
@@ -2025,21 +2081,25 @@ fn every_use_case_does_what_the_person_asked() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
 }
 
-/// A machine for the stand-in console's own tests: `vtium.conf` with
-/// `conf` as its text, the font sets mono, of an 8×16 font that
-/// batch.conf lists as active, and wide, of a 10×20 font it does not.
+/// A machine for the stand-in console's own tests, laid out as the use
+/// cases' machine is: `etc/vtium/vtium.conf` with `conf` as its text, and
+/// the font sets mono, of an 8×16 font that batch.conf lists as active,
+/// and wide, of a 10×20 font it does not, both under the system font
+/// folder `usr/local/share/fonts` ([`console_fonts`]). Returns the
+/// configuration folder.
 fn console_machine(name: &str, conf: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join("use-case-console")
         .join(name);
     let _ = std::fs::remove_dir_all(&dir);
-    let etc = dir.join("etc");
+    let etc = dir.join("machine/etc/vtium");
     std::fs::create_dir_all(etc.join("fonts")).expect("etc");
+    let rest = console_fonts(&etc);
     let text = "kind how-do-i\ntitle How do I draw?\nGiven\nfont fonts/mono.bdf 8x16\nfont fonts/wide.bdf 10x20\nWhen\n1. Press q.\n";
     let case = Case::parse("console/fonts", text).expect("the fonts' case");
     let root = Root {
         etc: etc.to_str().expect("a path").to_owned(),
-        rest: dir.to_str().expect("a path").to_owned(),
+        rest: rest.to_str().expect("a path").to_owned(),
     };
     let plan = Plan::of(&case, &root).expect("the fonts' plan");
     for (path, bdf) in &plan.files {
@@ -2049,17 +2109,26 @@ fn console_machine(name: &str, conf: &str) -> PathBuf {
     for set in ["mono", "wide"] {
         std::fs::write(
             etc.join(format!("fonts/{set}.vtfrit")),
-            format!("source=bdf:{}/fonts/{set}.bdf\n", dir.display()),
+            format!("source=bdf:{}/fonts/{set}.bdf\n", rest.display()),
         )
         .expect("a font set");
     }
     std::fs::write(
         etc.join("batch.conf"),
-        format!("{}/fonts/mono.bdf\n", dir.display()),
+        format!("{}/fonts/mono.bdf\n", rest.display()),
     )
     .expect("batch.conf");
     std::fs::write(etc.join("vtium.conf"), conf).expect("vtium.conf");
     etc
+}
+
+/// The folder of the fonts of the machine whose configuration folder is
+/// `etc` ([`console_machine`]), as the use cases' `ROOT`.
+fn console_fonts(etc: &Path) -> PathBuf {
+    etc.parent()
+        .and_then(Path::parent)
+        .expect("the machine")
+        .join("usr/local/share/fonts/vtium-use-cases")
 }
 
 /// What the console answers and does for the bytes `bytes`.
@@ -2157,8 +2226,8 @@ fn the_stand_in_console_draws_a_bitmap_font_at_the_whole_multiple_its_size_reach
 
 /// The stand-in console takes the trial of a look with font operations
 /// off, as vtium does, and refuses one whose font set it cannot draw from
-/// the installed files, one while another trial runs, and a text that
-/// holds no look.
+/// the installed files, here a font that batch.conf turns off, one while
+/// another trial runs, and a text that holds no look.
 #[test]
 fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_vtium_refuses() {
     use vtium_use_cases::Fact;
@@ -2166,6 +2235,10 @@ fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_
         "look-trial",
         "version = 1\nno-allow-font-ops\n[display-group console]\n",
     );
+    let batch = etc.join("batch.conf");
+    let wide = console_fonts(&etc).join("fonts/wide.bdf");
+    let text = std::fs::read_to_string(&batch).expect("batch.conf");
+    std::fs::write(&batch, format!("{text}-{}\n", wide.display())).expect("batch.conf");
     let mut c = Console::start(&etc, "console", (100, 30));
     assert_eq!(
         feed(&mut c, "\x1b]50;trial:?\x1b\\"),
@@ -2194,6 +2267,133 @@ fn the_stand_in_console_takes_a_look_s_trial_with_font_ops_off_and_refuses_what_
     feed(&mut c, &look_request("version = 1\n"));
     assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:invalid:"));
     assert_eq!(fact(&mut c, Fact::Draws), "mono", "the kept look stays");
+}
+
+/// The stand-in console's trial of a look draws a font that batch.conf
+/// neither lists nor turns off, as vtium draws a font installed for
+/// everyone that is not active yet, and `k` keeps it.
+///
+/// References:
+/// - The UI spec's fonts and looks page, decision 1 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): Use draws a font that is installed for everyone and trusted but not active yet.
+#[test]
+fn the_stand_in_console_s_trial_draws_a_font_that_is_not_active_yet() {
+    use vtium_use_cases::Fact;
+    let etc = console_machine(
+        "look-trial-not-active",
+        "version = 1\n[display-group console]\n",
+    );
+    let mut c = Console::start(&etc, "console", (100, 30));
+    feed(
+        &mut c,
+        &look_request("version = 1\n[look roomy]\nfont-name = wide\n"),
+    );
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:running:roomy"));
+    assert_eq!(fact(&mut c, Fact::Draws), "wide");
+    c.press("k");
+    assert_eq!(fact(&mut c, Fact::Draws), "wide", "k keeps it");
+}
+
+/// The stand-in console's trial of a look refuses a font that batch.conf
+/// does not list where vtium refuses it: a `-` line turns off a folder
+/// above the font, root's empty list of the same name turns off a
+/// package's list that names it, or `font-paths` leaves its folder out of
+/// the font folders.
+///
+/// References:
+/// - ADR-1205 D4: a `-` line turns a folder off, and a list root turned off is turned off on purpose.
+/// - ADR-1200 D25: `font-paths` replaces the system font folders.
+#[test]
+fn the_stand_in_console_s_trial_refuses_a_font_vtium_refuses() {
+    let conf = "version = 1\n[display-group console]\n";
+    let outside = "version = 1\nfont-paths = /nonexistent/vtium-fonts\n[display-group console]\n";
+    for (name, conf) in [
+        ("folder-off", conf),
+        ("list-off", conf),
+        ("outside", outside),
+    ] {
+        let etc = console_machine(&format!("look-trial-refused-{name}"), conf);
+        let fonts = console_fonts(&etc).join("fonts");
+        let wide = fonts.join("wide.bdf");
+        match name {
+            "folder-off" => {
+                let batch = etc.join("batch.conf");
+                let text = std::fs::read_to_string(&batch).expect("batch.conf");
+                std::fs::write(&batch, format!("{text}-{}\n", fonts.display()))
+                    .expect("batch.conf");
+            }
+            "list-off" => {
+                let machine = etc.parent().and_then(Path::parent).expect("the machine");
+                let package = machine.join("usr/share/vtium/batch.d");
+                std::fs::create_dir_all(&package).expect("the package's lists");
+                std::fs::create_dir_all(etc.join("batch.d")).expect("root's lists");
+                std::fs::write(package.join("extra.conf"), format!("{}\n", wide.display()))
+                    .expect("the package's list");
+                std::fs::write(etc.join("batch.d/extra.conf"), "").expect("root's list");
+            }
+            _ => {}
+        }
+        let mut c = Console::start(&etc, "console", (100, 30));
+        feed(
+            &mut c,
+            &look_request("version = 1\n[look roomy]\nfont-name = wide\n"),
+        );
+        let said = feed(&mut c, "\x1b]50;trial:?\x1b\\");
+        assert!(said.contains("trial:inactive:roomy"), "{name}: {said:?}");
+    }
+}
+
+/// The look `look` that names the font set `set`, with that set's lines
+/// `lines` carried after it, as vtium-config writes the text of a trial
+/// whose set exists only in its draft.
+fn carrying(look: &str, set: &str, lines: &str) -> String {
+    let section = format!("version = 1\n[look {look}]\nfont-name = {set}\n");
+    vtium_settings::trial::with_set(&section, set, lines).expect("a set with no section")
+}
+
+/// The stand-in console's trial of a look draws the font set its request
+/// carries, which no file in the frits' directory holds, and judges the
+/// set's font as vtium does: a font that batch.conf turns off refuses the
+/// trial. A carried set the look does not name is no trial it takes.
+///
+/// References:
+/// - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): the console draws the look at once, though the pick made its font set in the draft.
+/// - ADR-1516 D9: the stand-in console refuses what the real console refuses.
+#[test]
+fn the_stand_in_console_s_trial_draws_the_font_set_its_request_carries() {
+    use vtium_use_cases::Fact;
+    let etc = console_machine(
+        "look-trial-carried",
+        "version = 1\n[display-group console]\n",
+    );
+    let wide = console_fonts(&etc).join("fonts/wide.bdf");
+    let lines = format!("source=bdf:{}\n", wide.display());
+    let mut c = Console::start(&etc, "console", (100, 30));
+    feed(&mut c, &look_request(&carrying("roomy", "made", &lines)));
+    assert!(feed(&mut c, "\x1b]50;trial:?\x1b\\").contains("trial:running:roomy"));
+    assert_eq!(fact(&mut c, Fact::Draws), "made");
+    assert_eq!(fact(&mut c, Fact::Cell), "10x20");
+    c.press("k");
+    assert_eq!(fact(&mut c, Fact::Draws), "made", "k keeps it");
+
+    let mut c = Console::start(&etc, "console", (100, 30));
+    let other = vtium_settings::trial::with_set(
+        "version = 1\n[look roomy]\nfont-name = made\n",
+        "other",
+        &lines,
+    )
+    .expect("a set with no section");
+    feed(&mut c, &look_request(&other));
+    let said = feed(&mut c, "\x1b]50;trial:?\x1b\\");
+    assert!(said.contains("trial:invalid:roomy"), "{said:?}");
+
+    let batch = etc.join("batch.conf");
+    let text = std::fs::read_to_string(&batch).expect("batch.conf");
+    std::fs::write(&batch, format!("{text}-{}\n", wide.display())).expect("batch.conf");
+    let mut c = Console::start(&etc, "console", (100, 30));
+    feed(&mut c, &look_request(&carrying("roomy", "made", &lines)));
+    let said = feed(&mut c, "\x1b]50;trial:?\x1b\\");
+    assert!(said.contains("trial:inactive:roomy"), "{said:?}");
+    assert_eq!(fact(&mut c, Fact::FellBack), "no");
 }
 
 #[test]
@@ -2416,7 +2616,7 @@ fn a_press_plays_its_key_only_when_the_screen_offers_it_with_its_label() {
 
 /// The steps of a case of the runner's own that makes the look big, of
 /// the font set mono, and leaves its card open: lines 15 to 20.
-const MAKES_A_LOOK: &str = "When\n1. Go to the Looks tab.\n2. Choose New look.\n3. Erase the name.\n4. Type big.\n5. Press Enter.\n6. Set Font set to mono.\n";
+const MAKES_A_LOOK: &str = "When\n1. Go to the Looks tab.\n2. Choose New look.\n3. Erase the name.\n4. Type big.\n5. Press Enter.\n6. Set Text font to mono.\n";
 
 /// A field check reads the value of the field its label names, from the
 /// fields file the player wrote beside the latest screen. A value the
@@ -2427,17 +2627,19 @@ const MAKES_A_LOOK: &str = "When\n1. Go to the Looks tab.\n2. Choose New look.\n
 fn a_field_check_reads_the_field_its_label_names() {
     own(
         "field",
-        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font set\" shows \"mono\"\ncheck field \"Name\" shows \"big\"\n"),
+        &format!("{MAKES_A_LOOK}Then\ncheck field \"Text font\" shows \"mono\"\ncheck field \"Name\" shows \"big\"\n"),
     )
     .unwrap_or_else(|e| panic!("the fields hold: {e}"));
     let e = own(
         "field-value",
-        &format!("{MAKES_A_LOOK}Then\ncheck field \"Font set\" shows \"wide\"\n"),
+        &format!("{MAKES_A_LOOK}Then\ncheck field \"Text font\" shows \"wide\"\n"),
     )
-    .expect_err("Font set shows mono");
+    .expect_err("Font shows mono");
     assert!(e.starts_with("planted/field-value:22, "), "{e}");
     assert!(
-        e.contains("check field \"Font set\" shows \"wide\": the field \"Font set\" shows \"mono"),
+        e.contains(
+            "check field \"Text font\" shows \"wide\": the field \"Text font\" shows \"mono"
+        ),
         "{e}"
     );
     assert!(e.contains(", not \"wide\""), "{e}");
@@ -2451,7 +2653,10 @@ fn a_field_check_reads_the_field_its_label_names() {
         e.contains("the screen has no field \"Font sets\"; its fields are "),
         "{e}"
     );
-    assert!(e.contains("\"Name\", \"Font set\", \"Size\""), "{e}");
+    assert!(
+        e.contains("\"Name\", \"Font set\", \"Text font\", \"Size\""),
+        "{e}"
+    );
 }
 
 /// The top row counts the changes not saved: an edit leaves one waiting,
@@ -2534,7 +2739,8 @@ fn a_macro_no_folder_holds_fails_naming_it() {
     let e = own("no-macro", "When\n1. Play the macro no-such-macro.\n")
         .expect_err("no macro is named so");
     assert!(
-        e.starts_with("planted/no-macro:15: no macro is named no-such-macro: "),
+        e.starts_with("planted/no-macro:15: ")
+            && e.contains("scenarios/macros/no-such-macro.vtmacro"),
         "{e}"
     );
 }

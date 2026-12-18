@@ -25,6 +25,7 @@ use common::{
 };
 use vtium_config_core::ui::{Live, Shared};
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::card::Line;
 use vtium_config_tab_looks::list::{Item, Scheme};
 use vtium_config_tab_looks::words;
 use vtium_config_widgets::search::Search;
@@ -100,14 +101,7 @@ fn card_on(tab: &mut Looks, shared: &Shared, line: usize) {
 fn the_list_shows_the_look_s_card_beside_it() {
     check_screen(
         "looks-list",
-        &[
-            "Looks",
-            "Font sets",
-            words::LINE_FONT_SET,
-            "Size",
-            "Fonts",
-            words::SAMPLE_TITLE,
-        ],
+        &["Looks", words::LINE_FONT, "Size", words::SAMPLE_TITLE],
         true,
         |tab, shared, _, _| {
             go_to(tab, shared, a_look);
@@ -205,23 +199,26 @@ fn a_pointer_theme_s_facts_sit_beside_the_list() {
 }
 
 #[test]
-fn a_look_s_card_shows_its_lines_and_its_fonts_by_role() {
+fn a_look_s_card_shows_the_set_and_its_text_font() {
     check_screen(
         "looks-card",
         &[
             "Name",
             words::LINE_FONT_SET,
-            words::LINE_POINTER,
-            words::FONTS_BY_ROLE,
+            words::LINE_FONT,
+            words::MORE_DETAILS,
         ],
         true,
-        |tab, shared, _, _| card_on(tab, shared, 2),
+        |tab, shared, _, _| {
+            card_on(tab, shared, 0);
+            common::card_line(tab, shared, Line::FontSet);
+        },
     );
 }
 
 /// A built-in look beside the list and on its own card: marked built in,
-/// its font set line naming the fonts vtium compiles in for it, and its
-/// smallest cell line the cell its first font needs.
+/// its font line naming the fonts vtium compiles in for it, and behind
+/// More details its smallest cell line the cell its first font needs.
 ///
 /// References:
 /// - ADR-1204 D16: the built-in looks listed first, each marked built in.
@@ -229,7 +226,7 @@ fn a_look_s_card_shows_its_lines_and_its_fonts_by_role() {
 fn a_built_in_look_shows_the_fonts_vtium_compiles_in() {
     check_screen(
         "looks-builtin",
-        &[words::BUILT_IN, words::LINE_MIN_CELL],
+        &[words::BUILT_IN, words::LINE_FONT],
         true,
         |tab, shared, _, _| {
             go_to(tab, shared, |i| *i == Item::Look("default".to_owned()));
@@ -242,6 +239,7 @@ fn a_built_in_look_shows_the_fonts_vtium_compiles_in() {
         |tab, shared, _, _| {
             go_to(tab, shared, |i| *i == Item::Look("default".to_owned()));
             act(tab, shared, "enter.view.looks");
+            common::card_line(tab, shared, Line::MinCell);
         },
     );
 }
@@ -249,24 +247,35 @@ fn a_built_in_look_shows_the_fonts_vtium_compiles_in() {
 #[test]
 fn each_line_of_the_card_opens_its_list_box() {
     for (name, line, row, must) in [
-        ("looks-card-font-set", 1, "list.font-sets", "proof"),
-        ("looks-card-size", 2, "list.font-sizes", "automatic"),
-        ("looks-card-scheme", 3, "list.palettes", "vga"),
+        (
+            "looks-card-font-set",
+            Line::FontSet,
+            "list.font-sets",
+            "proof",
+        ),
+        (
+            "looks-card-size",
+            Line::Size,
+            "list.font-sizes",
+            "automatic",
+        ),
+        ("looks-card-scheme", Line::Palette, "list.palettes", "vga"),
         (
             "looks-card-vtlook",
-            4,
+            Line::Vtlook,
             "list.look-effects",
             words::NO_FILTER,
         ),
         (
             "looks-card-pointer",
-            5,
+            Line::Pointer,
             "list.pointer-themes",
             words::POINTER_OWN,
         ),
     ] {
         check_screen(name, &[must, "┌"], true, |tab, shared, _, _| {
-            card_on(tab, shared, line);
+            card_on(tab, shared, 0);
+            common::card_line(tab, shared, line);
             act(tab, shared, row);
         });
     }
@@ -279,7 +288,8 @@ fn what_a_look_still_misses_opens_behind_enter() {
         &["What the look still misses"],
         false,
         |tab, shared, _, _| {
-            card_on(tab, shared, vtium_config_tab_looks::card::Line::ALL.len());
+            card_on(tab, shared, 0);
+            common::card_roles(tab, shared);
             act(tab, shared, "enter.layer.look");
         },
     );
@@ -304,6 +314,43 @@ fn the_details_of_a_font_set_a_scheme_and_a_pointer_theme() {
             go_to(tab, shared, pick);
             act(tab, shared, "enter.view.looks");
         });
+    }
+}
+
+#[test]
+fn an_unused_font_set_shows_styles_explicit_roles_and_roles_from_faces() {
+    use vtium_config_core::document::{Change, Edit, FontSetEdit};
+    use vtium_config_core::fontset::{
+        SetRole,
+        roles::{Place, Style},
+    };
+
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let text = "source=font:Regular\nsource=font:Heavy\nstyle=bold\nlayer=other\nsource=font:Icons # role=symbols\nsource=font:Noto Color Emoji\n";
+    let edit = Edit::FontSet {
+        frit: "unused".to_owned(),
+        edit: FontSetEdit::Keep(text.to_owned()),
+    };
+    shared.change(Change::new("unused set", edit)).unwrap();
+    let item = Item::FontSet("unused".to_owned());
+    let detail = vtium_config_tab_looks::resources::detail(&shared, &item, shared.fonts.used())
+        .unwrap()
+        .text();
+    assert!(detail.contains(words::NOT_CHECKED), "{detail}");
+    for (place, font) in [
+        (Place::Role(SetRole::Text), "Regular"),
+        (Place::Styled(Style::Bold), "Heavy"),
+        (Place::Role(SetRole::Symbols), "Icons"),
+        (Place::Role(SetRole::Emoji), "Noto Color Emoji"),
+    ] {
+        let role = words::role(place);
+        assert!(
+            detail.lines().any(|line| line
+                .trim_start()
+                .strip_prefix(role)
+                .is_some_and(|rest| rest.trim() == font)),
+            "{role} {font} missing from {detail}"
+        );
     }
 }
 
@@ -355,23 +402,31 @@ fn a_font_set_s_detail_cuts_a_long_path_before_the_mark() {
 
 /// At 80×25, a fact beside the list that is wider than its pane ends with
 /// `…`, and F1 opens the whole of it. On the screen map's machine, the
-/// look big's pointer theme reads "vtium's own pictures, from vtium.conf",
-/// which the pane cuts.
+/// built-in look default's font names the chain of fonts vtium compiles
+/// in for it, which the pane cuts.
 #[test]
 fn a_fact_cut_at_80_columns_ends_with_an_ellipsis() {
     use vtium_config_widgets::tab::Tab;
     let shared = vtium_config_core::fixture::padnoir::shared();
     let mut tab = Looks::new(true);
-    go_to(&mut tab, &shared, |i| *i == Item::Look("big".to_owned()));
+    go_to(&mut tab, &shared, |i| {
+        *i == Item::Look("default".to_owned())
+    });
     let rows = rows_of(&screen(&tab, &shared, 80, 25, true));
     let row = rows
         .iter()
-        .find(|r| r.contains(words::LINE_POINTER))
-        .unwrap_or_else(|| panic!("no pointer theme:\n{}", rows.join("\n")));
+        .find(|r| {
+            r.rsplit('│').next().is_some_and(|right| {
+                right
+                    .trim_start()
+                    .starts_with(&format!("{} ", words::LINE_FONT))
+            })
+        })
+        .unwrap_or_else(|| panic!("no font:\n{}", rows.join("\n")));
     let right = row.rsplit('│').next().unwrap_or_default().trim_end();
     assert!(right.ends_with('…'), "{right:?}");
     let f1 = tab.full_text(&shared).unwrap_or_default();
-    assert!(f1.contains("from vtium.conf"), "{f1}");
+    assert!(f1.contains(", then "), "{f1}");
 }
 
 /// A font set's detail wraps what the set still misses, so the advice

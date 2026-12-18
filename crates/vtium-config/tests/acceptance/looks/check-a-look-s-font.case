@@ -1,0 +1,33 @@
+kind check-if
+title Check if a look uses the font you expect.
+intro The Looks tab lists the looks, with the look this console draws first. Each look's line names its font and its size. Looking changes nothing.
+see looks/change-the-font-of-a-look
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look plain]
+    font-name = mono
+    font-size = 16
+    [display-group console]
+    vt = 5
+    look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+Then
+at the Looks tab
+check screen shows "16 pt mono"
+check screen shows "this console"
+check no change waits to be saved
+check the screen matches its baseline
+look-for The Looks tab, with plain first, marked this console, and 16 pt mono under its name.

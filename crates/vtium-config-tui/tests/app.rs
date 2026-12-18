@@ -467,12 +467,12 @@ fn click_item_layer_menu_chooses_the_item_and_click_outside_closes() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char(' '));
     press(&mut app, alt('f'));
-    let (x, y) = locate(&app, "Undo mark 1");
+    let (x, y) = locate(&app, "Undo: mark 1");
     click(&mut app, x, y);
     assert_eq!(app.node(), "fonts");
     assert_eq!(
         message(&app).as_deref(),
-        Some("Undid mark 1. [Ctrl+Y] redoes it.")
+        Some("Undone: mark 1. [Ctrl+Y] redoes it.")
     );
     press(&mut app, alt('f'));
     click(&mut app, 90, 20);
@@ -522,14 +522,12 @@ fn click_button_any_does_what_the_button_s_key_does() {
     let (x, y) = locate(&app, "[Space] Activate");
     click(&mut app, x + 9, y);
     assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
-    // the label, not only the key, takes the click
-    let (x, y) = locate(&app, "[A] Activate");
-    click(&mut app, x + 8, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("shift-a.view.fonts"));
     let (x, y) = locate(&app, "[.] More");
     click(&mut app, x, y);
     assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
-    keys(&mut app, &["Esc"]);
+    let (x, y) = locate(&app, "Activate needed fonts");
+    click(&mut app, x, y);
+    assert_eq!(last(&fonts).map(|a| a.row), Some("shift-a.view.fonts"));
     let (x, y) = locate(&app, "[q] Quit");
     assert!(click(&mut app, x + 4, y).is_empty());
     assert_eq!(app.node(), "any.question.quit", "the button asks as q does");
@@ -556,7 +554,7 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
         assert_eq!(count(&app), start);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Undid mark 1. [Ctrl+Y] redoes it.")
+            Some("Undone: mark 1. [Ctrl+Y] redoes it.")
         );
         press(&mut app, Key::ctrl('z'));
         assert_eq!(
@@ -567,7 +565,7 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
         assert_eq!(count(&app), start + 1);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Redid mark 1. [Ctrl+Z] undoes it.")
+            Some("Redone: mark 1. [Ctrl+Z] undoes it.")
         );
         press(&mut app, Key::ctrl('y'));
         assert_eq!(
@@ -649,11 +647,66 @@ fn the_file_menu_names_the_step_undo_and_redo_take_and_greys_them_with_none() {
     assert!(screen.contains("Redo · nothing to redo"), "{screen}");
     keys(&mut app, &["Esc", "Space", "Alt-F"]);
     let screen = text(&app);
-    assert!(screen.contains("Undo mark 1"), "{screen}");
+    assert!(screen.contains("Undo: mark 1"), "{screen}");
     keys(&mut app, &["u", "Alt-F"]);
     let screen = text(&app);
-    assert!(screen.contains("Redo mark 1"), "{screen}");
+    assert!(screen.contains("Redo: mark 1"), "{screen}");
     assert!(screen.contains("Undo · nothing to undo"), "{screen}");
+}
+
+/// The File menu keeps each item in its place as Undo and Redo enable:
+/// the box keeps its width, and each item its row and its column of
+/// shortcuts, however long the step that Undo or Redo names, so no item
+/// moves under the person's eye. A step too long for the box is cut.
+#[test]
+fn the_file_menu_keeps_each_item_in_its_place_as_undo_and_redo_enable() {
+    use vtium_config_core::document::{Change, Edit};
+    // where each of these items sits in the open menu: its row, and the
+    // columns of the box's two borders on that row
+    let rows = |app: &vtium_config_tui::app::App| -> Vec<(usize, Option<(usize, usize)>)> {
+        let screen = common::rows(&draw(app));
+        [
+            "Undo",
+            "Redo",
+            "Save…",
+            words::SHOW_CHANGES,
+            "History",
+            "Quit",
+        ]
+        .iter()
+        .map(|item| {
+            let Some(y) = screen.iter().position(|r| r.contains(&format!("│ {item}"))) else {
+                panic!("no {item}:\n{}", screen.join("\n"));
+            };
+            let row: Vec<char> = screen
+                .get(y)
+                .map(|r| r.chars().collect())
+                .unwrap_or_default();
+            let left = row.iter().position(|&c| c == '│');
+            let right = row.iter().rposition(|&c| c == '│');
+            (y, left.zip(right))
+        })
+        .collect()
+    };
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, alt('f'));
+    let none = rows(&app);
+    // a change whose name is longer than any item of the menu
+    let mut shared = Machine::Map.shared();
+    let noted = format!("{}\n# a note\n", shared.document().text());
+    shared
+        .change(Change::new(
+            "The look default-2 uses Cascadia Code NF at 14 pt. Display group console uses default-2.",
+            Edit::Text(noted),
+        ))
+        .expect("changed");
+    let (mut app, ..) = common::app_on(shared, MAP, true);
+    press(&mut app, alt('f'));
+    let undo = rows(&app);
+    keys(&mut app, &["Esc", "Ctrl-Z", "Alt-F"]);
+    let redo = rows(&app);
+    assert_eq!(none, undo, "Undo with a step:\n{}", text(&app));
+    assert_eq!(none, redo, "Redo with a step:\n{}", text(&app));
 }
 
 #[test]
@@ -872,7 +925,8 @@ fn the_quit_question_counts_the_changes_it_has_no_room_to_name() {
         .take_while(|l| !l.starts_with('└'))
         .map(|l| l.trim_matches(|c: char| c == '│' || c == ' '))
         .collect();
-    let mut want = vec!["font-size = 11 in [look big]".to_owned()];
+    // the change the draft opened with is named in the person's words
+    let mut want = vec!["The look big uses JetBrains Mono at 11 pt.".to_owned()];
     want.extend((1..=16).map(|i| format!("mark {i}")));
     want.push(vtium_config_tui::words::more_changes(24));
     assert_eq!(inside, want, "{screen}");
@@ -1002,16 +1056,44 @@ fn question_mark_opens_the_search_where_the_node_names_fields_and_find_elsewhere
 }
 
 #[test]
-fn period_view_opens_more_with_what_the_bar_leaves_out_and_an_item_does_what_its_key_does() {
-    let (mut app, fonts, _) = common::app(Machine::Map, (80, 25));
-    press(&mut app, Key::char('.'));
-    assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
-    let screen = text(&app);
-    assert!(screen.contains("Preview"), "{screen}");
-    let (x, y) = locate(&app, "Preview");
-    click(&mut app, x, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("p.view.fonts"));
-    assert_eq!(app.nav().menu(), None, "the item closed More");
+fn fonts_keeps_secondary_actions_in_more_even_on_a_wide_terminal() {
+    for size in [(80, 25), (160, 40)] {
+        let (mut app, fonts, _) = common::app(Machine::Map, size);
+        let screen = text(&app);
+        let bar = screen.lines().last().unwrap();
+        for button in [
+            "[Space] Activate",
+            "[Ctrl+S] Save",
+            "[.] More",
+            "[F10] Menu",
+            "[q] Quit",
+        ] {
+            assert!(bar.contains(button), "{bar}");
+        }
+        if size.0 == 160 {
+            assert!(
+                bar.contains(vtium_config_widgets::words::FOOT_SEARCH)
+                    && bar.contains("[Enter] Open"),
+                "{bar}"
+            );
+        }
+        press(&mut app, Key::char('.'));
+        assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
+        let screen = text(&app);
+        for item in [
+            "Activate needed fonts",
+            "Preview",
+            "Add to set",
+            "Read fonts",
+            "Help",
+        ] {
+            assert!(!bar.contains(item) && screen.contains(item), "{screen}");
+        }
+        let (x, y) = locate(&app, "Preview");
+        click(&mut app, x, y);
+        assert_eq!(last(&fonts).map(|a| a.row), Some("p.view.fonts"));
+        assert_eq!(app.nav().menu(), None, "the item closed More");
+    }
 }
 
 #[test]
@@ -1127,7 +1209,7 @@ fn the_file_menu_after_a_change_at_both_sizes_with_both_fixtures() {
             keys(app, &["Space", "Alt-F"]);
         },
         &[
-            "Undo mark 1",
+            "Undo: mark 1",
             "Ctrl+Z",
             "Redo · nothing to redo",
             "Quit",
@@ -1179,7 +1261,7 @@ fn the_message_after_undo_at_both_sizes_with_both_fixtures() {
         &|app| {
             keys(app, &["Space", "Ctrl-Z"]);
         },
-        &["Undid mark 1. [Ctrl+Y] redoes it."],
+        &["Undone: mark 1. [Ctrl+Y] redoes it."],
     );
 }
 

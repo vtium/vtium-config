@@ -14,10 +14,9 @@
 //! font helper's reader of a font set and its layers, its lookup of a kbd
 //! console font, and its comparison of family names; the batch as
 //! vtium-settings reads it, with the packages' lists ([`crate::batch::View`]).
-//! A font that a set names by its family is every font file the scan
-//! found with a face of that family, as the font helper's description
-//! names it, because the font helper may pick any face of the family:
-//! regular, bold or italic. Before the font helper has described a file,
+//! A family needs the same files here as in the picker. A set's own
+//! sources take one file per style the picker uses, and its layers take
+//! every file of the family. Before the font helper has described a file,
 //! a file whose name is the family's, or the family's and `Regular`,
 //! stands for it. The walk reads no font folder: the document holds its
 //! font sets, the scan holds the fonts, and only a set's layers and a kbd
@@ -41,8 +40,9 @@ pub mod words;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use crate::batch::View;
+use crate::batch::{Changes, View};
 use crate::document::Document;
+use crate::fontset::{self, SetRole, roles::Place};
 use crate::found::Fonts;
 use crate::frit::{Frit, Origin};
 
@@ -86,6 +86,7 @@ pub struct User {
     pub look: Option<String>,
     pub font_set: String,
     pub layer: Option<String>,
+    pub role: Place,
 }
 
 /// One font the configuration uses.
@@ -119,6 +120,15 @@ impl Font {
         self.state == State::Missing
             && !self.users.is_empty()
             && self.users.iter().all(|u| u.layer.is_some())
+    }
+
+    /// The font as its font set names it, without the kind of source
+    /// before it: `CaskaydiaCove Nerd Font Mono` for
+    /// `font:CaskaydiaCove Nerd Font Mono`, or a file's path.
+    pub fn family(&self) -> String {
+        self.named
+            .split_once(':')
+            .map_or_else(|| self.named.clone(), |(_, name)| name.to_owned())
     }
 
     /// The font's file name, or how the font set names it where no file
@@ -165,12 +175,29 @@ impl Used {
                 State::Active => continue,
                 State::NotActive => &mut counts.not_active,
                 State::TurnedOff(_) => &mut counts.turned_off,
-                State::FailsTrust { .. } => &mut counts.fails_trust,
+                State::FailsTrust { own: true, .. } => &mut counts.home,
+                State::FailsTrust { own: false, .. } => &mut counts.fails_trust,
                 State::Missing => &mut counts.missing,
             };
             *n = n.saturating_add(1);
         }
         counts
+    }
+
+    /// The fonts in the person's home folder, each once by the name its
+    /// font set gives it, such as `CaskaydiaCove Nerd Font Mono`, however
+    /// many files it has, in the walk's order.
+    pub fn in_home(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for font in &self.fonts {
+            if matches!(font.state, State::FailsTrust { own: true, .. }) {
+                let name = font.family();
+                if !out.contains(&name) {
+                    out.push(name);
+                }
+            }
+        }
+        out
     }
 
     /// The fonts that `look` uses, the top level's for `None`.
@@ -221,6 +248,25 @@ fn font_names(conf: &str) -> Vec<(Option<String>, String)> {
     out
 }
 
+/// The roles of the set's own sources in file order. Layers take their
+/// places among the roles, but their fonts appear only after expansion.
+pub fn direct_roles(
+    blocks: &[fontset::Block],
+    fonts: &Fonts,
+    changes: &Changes,
+    layer_role: impl Fn(&str) -> SetRole,
+) -> impl Iterator<Item = Place> {
+    let places = fontset::roles::places(
+        blocks,
+        |s| fontset::role_of(fontset::draft_face(fonts, changes, s)),
+        layer_role,
+    );
+    blocks
+        .iter()
+        .zip(places)
+        .filter_map(|(b, p)| matches!(b, fontset::Block::Source { .. }).then_some(p))
+}
+
 /// What a source names: a file by its path, a kbd console font by name,
 /// or a font by its family.
 enum Named<'a> {
@@ -246,20 +292,29 @@ impl Walk<'_> {
         if crate::batch::builtin(value) {
             return;
         }
-        let user = |layer: Option<String>| User {
+        let user = |layer: Option<String>, role| User {
             look: look.clone(),
             font_set: value.to_owned(),
             layer,
+            role,
         };
         if Path::new(value).is_absolute() {
-            self.add(Named::File(Path::new(value)), value, user(None));
+            self.add(
+                Named::File(Path::new(value)),
+                value,
+                user(None, Place::Role(SetRole::Text)),
+            );
             return;
         }
-        let Some(frit) = self.font_set(value) else {
-            self.add(Named::Kbd(value), value, user(None));
+        let Some((frit, roles)) = self.font_set(value) else {
+            self.add(
+                Named::Kbd(value),
+                value,
+                user(None, Place::Role(SetRole::Text)),
+            );
             return;
         };
-        for source in &frit.sources {
+        for (source, role) in frit.sources.iter().zip(roles) {
             let mut origins = vec![(&source.origin, source.spelling.as_str())];
             for more in source.script_sources.iter().chain(&source.strikes) {
                 origins.push((&more.origin, more.spelling.as_str()));
@@ -275,7 +330,7 @@ impl Walk<'_> {
                     // kernel's own name no file of the batch
                     Origin::Builtin(_) | Origin::Vconsole | Origin::Console(_) => continue,
                 };
-                self.add(named, spelling, user(source.layer.clone()));
+                self.add(named, spelling, user(source.layer.clone(), role));
             }
         }
     }
@@ -285,7 +340,7 @@ impl Walk<'_> {
     /// own text where it adds or changes the set, else the installed set
     /// unless the document removes it. `None` for a name no set has, and
     /// for a set that does not read, which the check reports.
-    fn font_set(&self, name: &str) -> Option<Frit> {
+    fn font_set(&self, name: &str) -> Option<(Frit, Vec<Place>)> {
         let sets = &self.document.content().font_sets;
         let bytes = match sets.kept.get(name) {
             Some(text) => text.as_bytes(),
@@ -294,13 +349,36 @@ impl Walk<'_> {
         };
         let file = PathBuf::from(format!("{name}.vtfrit"));
         let own = Frit::parse(bytes, &file, name).ok()?;
-        let Some(layers) = self.machine.layers.filter(|_| !own.layers.is_empty()) else {
-            return Some(own);
+        // Resolve roles once when the draft changes. A layer can
+        // supply several files, all of which do the same job.
+        let blocks = fontset::parts(&own.text).blocks;
+        let (frit, layers) = match self.machine.layers.filter(|_| !own.layers.is_empty()) {
+            None => (own, Vec::new()),
+            Some(dir) => {
+                let expanded = vtium_font::set::layer::expand(&own.text, &mut |layer| {
+                    crate::frit::read_layer(dir, layer)
+                });
+                let frit = Frit::parse_spliced(expanded.text.as_bytes(), &file, name, dir).ok()?;
+                (frit, expanded.placed)
+            }
         };
-        let expanded = vtium_font::set::layer::expand(&own.text, &mut |layer| {
-            crate::frit::read_layer(layers, layer)
-        });
-        Frit::parse_spliced(expanded.text.as_bytes(), &file, name, layers).ok()
+        let role_of = |name: &str| {
+            layers
+                .iter()
+                .find(|l| l.name == name)
+                .map_or(SetRole::Fallback, |l| l.role.into())
+        };
+        let changes = &self.document.content().active;
+        let mut direct = direct_roles(&blocks, self.machine.fonts, changes, role_of);
+        let roles = frit
+            .sources
+            .iter()
+            .map(|s| match &s.layer {
+                Some(name) => Place::Role(role_of(name)),
+                None => direct.next().unwrap_or(Place::Extra),
+            })
+            .collect();
+        Some((frit, roles))
     }
 
     /// Adds the files `named` stands for, or the missing font where it
@@ -309,7 +387,7 @@ impl Walk<'_> {
         let files = match named {
             Named::File(path) => vec![path.to_path_buf()],
             Named::Kbd(name) => self.kbd(name).into_iter().collect(),
-            Named::Family(family) => self.family(family),
+            Named::Family(family) => self.family(family, user.layer.is_some()),
         };
         if files.is_empty() {
             self.put(None, spelling, user);
@@ -360,33 +438,41 @@ impl Walk<'_> {
     }
 
     /// The font files of `family`: a kbd console font of that name, as the
-    /// font helper looks one up first, else every file the scan found
-    /// with a face of the family, family names compared as the font
+    /// font helper looks one up first, else the styles a pick takes, or
+    /// all styles for a layer. Family names are compared as the font
     /// helper compares them, with case, blanks, `-` and `_` ignored. A
     /// file the font helper has not described yet stands for the family
     /// when its name, less its extension, is the family's, or the
     /// family's and `Regular`.
-    fn family(&self, family: &str) -> Vec<PathBuf> {
+    fn family(&self, family: &str, layer: bool) -> Vec<PathBuf> {
         use crate::outline::family_key;
         if let Some(console) = self.kbd(family) {
             return vec![console];
         }
         let key = family_key(family);
         let regular = format!("{key}regular");
-        self.machine
-            .fonts
-            .files()
-            .iter()
-            .filter(|f| match &f.described {
-                Some(_) => f.faces().iter().any(|face| family_key(&face.family) == key),
-                None => f
-                    .path()
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .map(family_key)
-                    .is_some_and(|stem| stem == key || stem == regular),
-            })
-            .map(|f| f.path().to_path_buf())
-            .collect()
+        let files = self.machine.fonts.files().iter().filter_map(|f| {
+            let style = match &f.described {
+                Some(_) => f
+                    .faces()
+                    .iter()
+                    .find(|face| family_key(&face.family) == key)?
+                    .style
+                    .as_str(),
+                None => {
+                    let stem = family_key(f.path().file_stem()?.to_str()?);
+                    if stem != key && stem != regular {
+                        return None;
+                    }
+                    ""
+                }
+            };
+            Some((f.path(), style))
+        });
+        if layer {
+            files.map(|(path, _)| path.to_path_buf()).collect()
+        } else {
+            crate::fontpick::names::pick_styles(files)
+        }
     }
 }

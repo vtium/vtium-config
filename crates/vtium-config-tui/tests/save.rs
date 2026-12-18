@@ -39,12 +39,10 @@ use vtium_config_widgets::keys::{Code, Key};
 use common::{Log, Machine, SIZES, app, app_mono, draw, keys, plain, press, text};
 
 /// `plan`, as Save hands it to the loop from a review of `app`'s open
-/// document: with the hash of the text the review showed.
+/// document: with the draft the review showed.
 fn reviewed_plan(app: &App, plan: Plan) -> Plan {
     Plan {
-        reviewed: Some(vtium_config_core::store::hash(
-            app.shared().document().text().as_bytes(),
-        )),
+        reviewed: Some(Box::new(app.shared().document().content().clone())),
         ..plan
     }
 }
@@ -109,8 +107,12 @@ fn ctrl_s_reads_the_installed_file_again_then_opens_the_review() {
             assert_eq!(app.node(), "any.save");
             let screen = text(&app);
             assert!(screen.contains("Save to /etc/vtium/vtium.conf"), "{screen}");
-            assert!(screen.contains("+font-size = 11"), "{screen}");
-            assert!(screen.contains("1 change · fonts unchanged"), "{screen}");
+            // the change in words; its line of vtium.conf waits behind [w]
+            let heading = vtium_config_tui::save::words::CHANGES_HEADING;
+            assert!(screen.contains(heading), "{screen}");
+            assert!(screen.contains(" uses "), "{screen}");
+            assert!(screen.contains(" at 11 pt."), "{screen}");
+            assert!(!screen.contains("+font-size = 11"), "{screen}");
             assert!(screen.contains("[Ctrl+S] Save"), "{screen}");
         }
     }
@@ -136,13 +138,13 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
             ))
             .expect("made");
         assert_eq!(shared.document().count(), before + 1, "one change more");
-        let lines: Vec<String> = Review::of(&shared)
+        let told: Vec<String> = Review::of(&shared)
             .lines()
             .into_iter()
             .map(|(line, _)| line)
             .collect();
-        let head = lines.first().expect("the heading");
-        assert!(head.ends_with(" · 1 color scheme change"), "{head}");
+        assert!(told.iter().any(|l| l == "   1 color scheme"), "{told:#?}");
+        let lines = whole_lines(&shared);
         let at = lines
             .iter()
             .position(|l| l == " Color schemes that Save changes")
@@ -152,6 +154,14 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
             Some("        +mine  (added)")
         );
     }
+}
+
+/// The review's lines with `[w]` on: the whole file, then each font set,
+/// color scheme and activation with its path.
+fn whole_lines(shared: &Shared) -> Vec<String> {
+    let mut review = Review::of(shared);
+    review.toggle_whole();
+    review.lines().into_iter().map(|(line, _)| line).collect()
 }
 
 /// The review's last lines, after the problems: when each part of the
@@ -173,15 +183,18 @@ fn takes_effect(shared: &Shared) -> Vec<String> {
 /// indented a column, as the review shows them: the system's files, saved
 /// through sudo, with the restart offered before saving.
 fn effect_lines(parts: Parts) -> Vec<String> {
-    vtium_config_core::effect::words::takes_effect(Parts {
+    let mut out: Vec<String> = vtium_config_core::effect::words::takes_effect(Parts {
         system: true,
-        sudo: true,
+        sudo: false,
         offer: Offer::BeforeSaving,
         ..parts
     })
     .into_iter()
     .map(|line| format!(" {line}"))
-    .collect()
+    .collect();
+    // the review names the command Save runs under sudo last
+    out.push(format!(" {}", vtium_config_tui::save::words::RUNS_SUDO));
+    out
 }
 
 /// The map machine's document with an activation of a font, the batch
@@ -297,6 +310,47 @@ fn every_line_on_when_a_save_applies_fits_at_80_columns() {
     }
 }
 
+/// Away from the console, as over ssh, the review says what this Save
+/// does, each line whole at 80 columns: it installs with no trial, the
+/// running sessions stay as they are, and the next login on each VT takes
+/// the change. F1's list of the review's keys says the same of [Ctrl+S],
+/// in place of the key table's live trial, which a Save at the console
+/// runs.
+///
+/// References:
+/// - The steering session's call on the hands-on walk of 2026-12-17, finding W6: every Save message and its help say what this Save will do.
+#[test]
+fn a_save_away_from_the_console_says_what_it_does_whole_at_80_columns() {
+    use vtium_config_tui::save::words;
+    let mut shared = Machine::Map.shared();
+    shared.installs.away = true;
+    let lines = takes_effect(&shared);
+    for said in [words::AWAY, words::AWAY_NEXT_LOGIN] {
+        assert!(lines.contains(&format!(" {said}")), "{lines:?}");
+    }
+    for line in &lines {
+        assert!(line.chars().count() <= 76, "{line}");
+    }
+    let target = shared.installs.target.clone();
+    let save = Save::new(
+        Screen::Review(Review::of(&shared)),
+        shared.document().installed().clone(),
+        target.clone(),
+    );
+    let means = save.means("ctrl-s.layer.save").expect("Save's own words");
+    assert_eq!(means, words::save_away_key(&target));
+    assert!(!means.contains("live trial"), "{means}");
+    assert_eq!(save.means("esc.layer.save"), None);
+    // at the console, the key table's words stand
+    shared.installs.away = false;
+    let at_console = Save::new(
+        Screen::Review(Review::of(&shared)),
+        shared.document().installed().clone(),
+        target,
+    );
+    assert_eq!(at_console.means("ctrl-s.layer.save"), None);
+}
+
 /// A new color scheme, which New activates in the same change, is listed
 /// under the color schemes the save activates, and the heading counts it
 /// as a change to the active color schemes, not to the active fonts.
@@ -311,16 +365,20 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
                 vtium_config_core::schemes::created("mine", "background = #202020\n", &folder),
             ))
             .expect("made");
-        let lines: Vec<String> = Review::of(&shared)
+        let told: Vec<String> = Review::of(&shared)
             .lines()
             .into_iter()
             .map(|(line, _)| line)
             .collect();
-        let head = lines.first().expect("the heading");
         assert!(
-            head.ends_with(" · 1 color scheme change, 1 change to the active color schemes"),
-            "{head}"
+            told.iter().any(|l| l == "   1 color scheme activation"),
+            "{told:#?}"
         );
+        assert!(
+            !told.iter().any(|l| l.contains("font activation")),
+            "{told:#?}"
+        );
+        let lines = whole_lines(&shared);
         assert!(
             !lines
                 .iter()
@@ -342,10 +400,10 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
 }
 
 /// Each kind of resource the save activates or deactivates has its own
-/// heading, told apart by the path alone: a pointer theme, a color map and
-/// a shader are no fonts. The review's first line counts the changes of
-/// one kind by its name, and those of several kinds together, so that it
-/// fits in 80 columns, as each heading does.
+/// heading behind `[w]`, told apart by the path alone: a pointer theme, a
+/// color map and a shader are no fonts. The review in words counts the
+/// activations of each kind on a line of its own, each line short enough
+/// for 80 columns, as each heading is.
 #[test]
 fn the_review_gives_each_kind_of_resource_its_own_heading() {
     use vtium_config_core::batch::Change as Batch;
@@ -353,9 +411,13 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
         path: std::path::PathBuf::from(path),
         change: Some(change),
     };
-    let first_line = |shared: &Shared| -> String {
+    let counts = |shared: &Shared| -> Vec<String> {
         let lines = Review::of(shared).lines();
-        lines.into_iter().next().expect("the heading").0
+        lines
+            .into_iter()
+            .map(|(l, _)| l)
+            .filter(|l| l.ends_with("activation") || l.ends_with("activations"))
+            .collect()
     };
     for machine in Machine::BOTH {
         let mut shared = machine.shared();
@@ -365,11 +427,7 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
                 active("/usr/share/icons/Test-Theme", Batch::Activate),
             ))
             .expect("made");
-        let head = first_line(&shared);
-        assert!(
-            head.ends_with(" · 1 change to the active pointer themes"),
-            "{head}"
-        );
+        assert_eq!(counts(&shared), ["   1 pointer theme activation"]);
         let mut shared = machine.shared();
         shared
             .change(Change::new(
@@ -382,14 +440,17 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
                 ]),
             ))
             .expect("made");
-        let lines: Vec<String> = Review::of(&shared)
-            .lines()
-            .into_iter()
-            .map(|(line, _)| line)
-            .collect();
-        let head = lines.first().expect("the heading");
-        assert!(head.ends_with(" · 4 changes to what is active"), "{head}");
-        assert!(head.chars().count() <= 80, "{head}");
+        let told = counts(&shared);
+        assert_eq!(
+            told,
+            [
+                "   1 pointer theme activation",
+                "   1 color map activation",
+                "   2 shader activations",
+            ]
+        );
+        assert!(told.iter().all(|l| l.chars().count() <= 80), "{told:#?}");
+        let lines = whole_lines(&shared);
         assert!(
             !lines
                 .iter()
@@ -700,7 +761,11 @@ fn a_file_changed_on_disk_is_saved_over_and_save_asks_nothing() {
             Base::of(Some(&disk))
         );
         // the review counts the person's text against the file on disk
-        assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
+        assert!(
+            text(&app).contains("The setting font-size is 12."),
+            "{}",
+            text(&app)
+        );
         assert_eq!(
             press(&mut app, ctrl_s()),
             vec![Effect::Install(reviewed_plan(&app, Plan::default()))]
@@ -717,7 +782,11 @@ fn a_file_changed_on_disk_is_saved_over_and_save_asks_nothing() {
     let read = on_disk(&app, &disk);
     open(&mut app, read);
     assert_eq!(app.node(), "any.save");
-    assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
+    assert!(
+        text(&app).contains("The setting font-size is 12."),
+        "{}",
+        text(&app)
+    );
     screens("save-over-disk", |app, _| {
         let disk = elsewhere(&installed(app).text.expect("installed"));
         let read = on_disk(app, &disk);
@@ -763,6 +832,7 @@ fn problem(stops: bool, line: &str) -> Problem {
             item: None,
         },
         fix: vtium_config_core::fixes::Fix::new(vtium_config_core::fixes::Kind::NoRoute),
+        key: vtium_config_core::fixes::Kind::NoRoute.label().to_owned(),
     }
 }
 
@@ -952,6 +1022,8 @@ fn the_question_scrolls_the_refused_problems_and_what_saving_anyway_means_into_v
     );
     let read = installed(&app);
     open(&mut app, read);
+    // the whole file holds the many lines, which the words leave out
+    keys(&mut app, &["w"]);
     let screen = text(&app);
     assert!(!screen.contains("1 problem to fix"), "{screen}");
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
@@ -1344,8 +1416,7 @@ fn the_step_installs_nothing_over_a_file_that_changed_on_disk_after_the_review()
 
 /// A command changes the draft after the review showed it, as `vtium
 /// config set` does: the step installs nothing and hands back that the
-/// draft changed, since the plan carries the hash of the text the review
-/// showed.
+/// draft changed, since the plan carries the draft the review showed.
 #[test]
 fn the_step_installs_nothing_when_the_draft_changed_after_the_review() {
     let (paths, store, app) = changed("draft-moved");
@@ -1355,7 +1426,7 @@ fn the_step_installs_nothing_when_the_draft_changed_after_the_review() {
         paths: &paths,
     };
     let plan = Plan {
-        reviewed: Some(vtium_config_core::store::hash(MINE.as_bytes())),
+        reviewed: Some(Box::new(app.shared().document().content().clone())),
         ..Plan::default()
     };
     store
@@ -1434,6 +1505,69 @@ fn a_change_after_the_review_reopens_it_over_what_save_installs_now() {
     );
     let message = app.shared().message.as_ref().expect("the line");
     assert_eq!(message.line, vtium_config_tui::save::words::DRAFT_CHANGED);
+}
+
+/// A command that changed only the draft's font set folder after the
+/// review changed the draft as much as one that changed its text: the
+/// font set comes into the document as one change, which Ctrl+Z takes
+/// back, and the review that opens again lists it.
+#[test]
+fn a_font_set_a_command_added_after_the_review_comes_into_the_document() {
+    let (_paths, store, mut app) = changed("again-font-set");
+    let name = app.shared().document().name().to_owned();
+    let read = installed(&app);
+    open(&mut app, read.clone());
+    store
+        .keep_frit(&name, "mono", "source=font:Terminus\n")
+        .expect("the command's change");
+    app.event(Event::Save(Came::Saved(Ok(Saved {
+        installed: read,
+        said: String::new(),
+        step: Step::Changed(Changed::Draft),
+    }))));
+    assert_eq!(
+        app.shared().document().content().font_sets.kept.get("mono"),
+        Some(&"source=font:Terminus\n".to_owned())
+    );
+    assert_eq!(
+        app.shared()
+            .documents
+            .history()
+            .to_undo()
+            .map(|step| step.name.as_str()),
+        Some(vtium_config_tui::save::words::DRAFT_READ)
+    );
+}
+
+/// A command adds a color scheme to the draft after the review showed
+/// it, and leaves its text as it was: the step installs nothing and hands
+/// back that the draft changed, since the plan carries the whole draft
+/// the review showed, not its text alone.
+#[test]
+fn the_step_installs_nothing_when_a_scheme_came_after_the_review() {
+    let (paths, store, mut app) = changed("scheme-moved");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let read = installed(&app);
+    open(&mut app, read);
+    let plan = match press(&mut app, ctrl_s()).as_slice() {
+        [Effect::Install(plan)] => plan.clone(),
+        other => panic!("Save's plan: {other:?}"),
+    };
+    store
+        .keep_scheme(&name, "mine", "background = #202020\n")
+        .expect("the command's change");
+    let mut ran = 0;
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> {
+        ran += 1;
+        Ok((true, String::new()))
+    };
+    let saved = privileged::step(&session, &name, &plan, &mut run).expect("handed back");
+    assert_eq!(saved.step, Step::Changed(Changed::Draft));
+    assert_eq!(ran, 0, "nothing reached sudo");
 }
 
 /// The machine of [`Folder`], with `meddle` run once, as the save starts:
@@ -1571,9 +1705,10 @@ fn quit_and_discard_reverts_to_the_installed_file_as_it_is_now() {
 }
 
 /// A command that writes the draft while the quit question is open is not
-/// discarded unseen: Quit and discard takes the draft in as one change
-/// and asks again, and the question names that change. The next Quit and
-/// discard drops it with the rest.
+/// discarded unseen: the next key takes the draft in as one change and
+/// asks again, the question naming that change, and the key does nothing
+/// else, since the person pressed it at a question that no longer held.
+/// The next Quit and discard drops the command's change with the rest.
 #[test]
 fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
     const OTHER: &str = "font-size=15\nversion = 1\n";
@@ -1585,14 +1720,8 @@ fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
     };
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
     store.write_draft(&name, OTHER).expect("the command");
-    assert_eq!(
-        press(&mut app, Key::char('q')),
-        vec![Effect::Desk(Op::Prepare)]
-    );
-    let read = privileged::read(&session).expect("the installed file");
     assert!(
-        app.event(Event::Save(Came::Read(Ok(read.clone()))))
-            .is_empty(),
+        press(&mut app, Key::char('q')).is_empty(),
         "vtium-config stays"
     );
     assert_eq!(app.node(), "any.question.quit", "and asks again");
@@ -1607,6 +1736,7 @@ fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
         "the question names the command's change:\n{}",
         text(&app)
     );
+    let read = privileged::read(&session).expect("the installed file");
     assert_eq!(
         press(&mut app, Key::char('q')),
         vec![Effect::Desk(Op::Prepare)]
@@ -1618,6 +1748,85 @@ fn quit_and_discard_asks_again_when_a_command_wrote_the_draft() {
     assert_eq!(
         store.read_draft(&name).expect("read").as_deref(),
         Some(BASE)
+    );
+}
+
+/// A TUI left open sees what a command did to the draft: the person's
+/// next key takes the draft in and shows it, with the message row naming
+/// the change, and does nothing else, since the screen it was pressed at
+/// no longer held. Where the command took every change back, nothing
+/// waits to be saved, and q quits with no question naming changes that
+/// are gone.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the commands change the same draft.
+#[test]
+fn the_next_key_takes_in_the_draft_a_command_changed_and_shows_it() {
+    const OTHER: &str = "font-size=15\nversion = 1\n";
+    let (paths, store, mut app) = changed("reload-draft");
+    let name = app.shared().document().name().to_owned();
+    refused(&mut app, &["1: size outside range"]);
+    press(&mut app, Key::alt('p'));
+    assert!(text(&app).contains("size outside range"));
+    let before = app.node();
+    store.write_draft(&name, OTHER).expect("the command");
+    assert!(press(&mut app, plain(Code::Down)).is_empty());
+    assert_eq!(app.node(), before, "the key does nothing else");
+    assert_eq!(app.shared().document().text(), OTHER);
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.clone()),
+        Some(vtium_config_tui::app::words::DRAFT_TAKEN.to_owned())
+    );
+    assert!(
+        !text(&app).contains("size outside range"),
+        "discard stale Fix targets"
+    );
+    refused(&mut app, &["1: new finding"]);
+    assert!(text(&app).contains("new finding"));
+    press(&mut app, plain(Code::Escape));
+    // another run of vtium-config, as a command, keeps its change as an
+    // undo step: the next key takes the step up, and Ctrl+Z takes back
+    // that run's change
+    const THIRD: &str = "font-size=16\nversion = 1\n";
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let mut other = Documents::new(
+        OnDisk::open(&session).expect("opened"),
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    other
+        .change(Change::new(
+            "the other run's change",
+            Edit::Text(THIRD.to_owned()),
+        ))
+        .expect("the other run");
+    assert!(press(&mut app, plain(Code::Down)).is_empty());
+    assert_eq!(app.shared().document().text(), THIRD);
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.clone()),
+        Some(vtium_config_tui::app::words::draft_taken(
+            "the other run's change"
+        ))
+    );
+    press(&mut app, Key::ctrl('z'));
+    assert_eq!(app.shared().document().text(), OTHER);
+    // the command takes every change back
+    store.write_draft(&name, BASE).expect("the command");
+    let quit = press(&mut app, Key::char('q'));
+    assert_eq!(app.shared().document().count(), 0, "{}", text(&app));
+    assert_ne!(app.node(), "any.question.quit", "{}", text(&app));
+    assert!(
+        quit.is_empty(),
+        "the key that read the draft does nothing else"
+    );
+    assert!(
+        press(&mut app, Key::char('q')).contains(&Effect::Exit(0)),
+        "q then quits at once"
     );
 }
 
@@ -2044,7 +2253,7 @@ fn save_writes_the_new_spelling_of_an_old_heading_and_key() {
     assert_eq!(app.shared().document().text(), NEW_SPELLING);
     let screen = text(&app);
     assert!(
-        screen.contains("+display-group-consoles-max = 4"),
+        screen.contains("The setting display-group-consoles-max is 4."),
         "{screen}"
     );
     assert!(!screen.contains("head"), "{screen}");

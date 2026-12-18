@@ -43,6 +43,8 @@ flowchart LR
     fonts_filter["fonts.filter"]
     fonts_add_to_set["fonts.add-to-set"]
     fonts_font["fonts.font"]
+    fonts_card["fonts.card"]
+    fonts_card_looks["fonts.card.looks"]
     effects["effects"]
     effects_filter["effects.filter"]
     effects_effect["effects.effect"]
@@ -117,6 +119,8 @@ flowchart LR
     fonts --> fonts_filter
     fonts --> fonts_add_to_set
     fonts --> fonts_font
+    fonts --> fonts_card
+    fonts_card --> fonts_card_looks
     tui --> effects
     effects --> effects_filter
     effects --> effects_effect
@@ -809,13 +813,14 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 |---|---|---|
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
-| Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. |
+| Enter | pick | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. On Used by, makes this look the console's look in the draft, and Save installs it. |
+| e | Edit set | Edits the roles in this look’s font set. For a shipped or shared set, the look gets its own copy when you keep the changes. |
 | Esc | back | Returns to the list with the look highlighted. Each change goes into the draft as soon as you make it. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
-| f | Fix | Plays the fix of the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
-| u | use | Asks vtium to try this look on this console, as [u] in the list does. |
+| f | Fix | Applies the fix for the problem that the look's card shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
 | n | next | Opens the card of the next look in the list, with the same line highlighted. You go from one look to the next without the list. On the last look, does nothing. |
 | p | previous | Opens the card of the look before this one in the list, with the same line highlighted. On the first look, does nothing. |
+| u | Try it now | Asks vtium to try this look on this console, as [u] in the list does. Shows only on a vtium console. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
@@ -825,11 +830,11 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Up | move | Moves to the line above. |
 | Down | move | Moves to the line below. |
-| Enter | choose | On the look's font set, shows the font sets to choose from as a list. |
-| Enter | choose | On the look's size, shows the sizes that the look's fonts supply as a list. |
-| Enter | choose | On the look's color scheme, shows the color schemes as a list. First comes the one that vtium.conf sets, which leaves the look's own unset. Then come the built-in schemes, then the active scheme files. |
-| Enter | choose | On the look's vtlook, shows the vtlooks as a list in the Effects tab's order: No filter first, then the presets, then the administrator's vtlooks. A vtlook that does not read shows why, such as a vtlook that names a color map that is not active. The look can still pick that vtlook. A new look starts on No filter. |
-| Enter | choose | On the look's pointer theme, shows a list of pointer themes. First comes the theme that vtium.conf names, which leaves the look's own unset. Then comes each active pointer theme, with vtium's own pictures first. |
+| Enter | pick | On the look's font set, shows the font sets to choose from as a list. |
+| Enter | pick | On the look's size, shows the sizes that the look's fonts supply as a list. |
+| Enter | pick | On the look's color scheme, shows the color schemes as a list. First comes the one that vtium.conf sets, which leaves the look's own unset. Then come the built-in schemes, then the active scheme files. |
+| Enter | pick | On the look's vtlook, shows the vtlooks as a list in the Effects tab's order: No filter first, then the presets, then the administrator's vtlooks. A vtlook that does not read shows why, such as a vtlook that names a color map that is not active. The look can still pick that vtlook. A new look starts on No filter. |
+| Enter | pick | On the look's pointer theme, shows a list of pointer themes. First comes the theme that vtium.conf names, which leaves the look's own unset. Then comes each active pointer theme, with vtium's own pictures first. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
@@ -904,7 +909,7 @@ The look's name, or its smallest character cell, being typed.
 
 ## `looks.font-set`
 
-A font set's detail, read-only: its fonts by role, what it still misses by role, and the looks that use it.
+A font set's detail, with [e] to edit its roles and its fonts by role, what it still misses by role, and the looks that use it.
 
 **Open it:** Enter on a font set.
 
@@ -914,7 +919,8 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| f | Fix | Plays the fix of the problem that the font set's detail shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is Activate needed fonts on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
+| e | Edit roles | Edits this set for the looks that use it. A set that ships with vtium opens as a copy. |
+| f | Fix | Applies the fix for the problem that the font set's detail shows. The fix comes from the same fixes table as the Problems screen. For fonts that are not active, the fix is Activate needed fonts on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
 | Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
@@ -1123,9 +1129,9 @@ A color of the color scheme editor being typed, in the color's place, as # and s
 
 The form for a new font set: a field for each role, from the text font to the fallback, then the font set's name (the views table's new-frit).
 
-**Open it:** N among the font sets.
+**Open it:** N among the font sets or e on the set or its look.
 
-**Leave it:** Esc to looks, or, once the form holds a change, to any.question.confirm, which asks whether to throw the change away, and its y goes to looks; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row adds the font set and goes to looks.
+**Leave it:** Esc to looks or looks.look or looks.font-set, whichever opened the form. With changes, any.question.confirm asks whether to throw them away before going back; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row keeps the set and returns to the screen that opened the form.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1143,7 +1149,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | End | last | Goes to the last row. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. Other… comes first, to type a font, then the layers of the role and the active fonts that fit it. |
+| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. The list offers active fonts and the layers for that role. A drawing range lets you choose the font set or vtium’s own shapes. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | About font sets | Opens what a font set is and what each role holds. |
@@ -1244,7 +1250,7 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 
 ## `fonts`
 
-The Fonts tab: a line of filters, then the fonts found on this system as a tree of bitmap or outline, the class, the family and its styles, each font with its active mark and trust mark, then below a divider Active fonts, every font the configuration presents to vtium by family and style, each with where its activation comes from, with a preview of the highlighted font.
+The Fonts tab: a line of filters, then the fonts that can fill a look's text role, one line for each family with its state in one word, the monospaced families first; the filter's choice File types shows instead the fonts found on this system as a tree of bitmap or outline, the class, the family and its styles, each font with its active mark and trust mark, then below a divider Active fonts, every font the configuration presents to vtium by family and style, each with where its activation comes from; a preview of the highlighted font under the list.
 
 **Open it:** Tab from help, Shift-Tab from effects; 1 from any tab with nothing open.
 
@@ -1252,10 +1258,10 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. On a family or a style of your own, asks whether to install each of its files that is not a system font yet. The install also activates those files, as one change. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. On a font built into vtium, changes nothing and says that the font cannot be turned off. The action bar offers [Space] there as Why. |
+| Space | activate | On a family, activates every file of the family that passes the trust rule, as one change. Where all those files are active, deactivates them as one change. On a style, activates the style's file, or deactivates the file where it is active. A deactivation asks first when a look uses the font. For a font in your home folder, activation includes a copy for everyone when you save. Reversing the activation before Save cancels that copy. Under Active fonts, deactivates the style or the family in the same way, as one change, so the style or family leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing. A whole group is too wide to activate, and the action bar does not offer [Space] there. On a font built into vtium, changes nothing and says that the font cannot be turned off. The bar labels [Space] as Why on built-in fonts, missing fonts and files that fail the trust rule and cannot be copied. |
 | A | Activate needed fonts | Activates, as one change, the fonts that the configuration uses and that are installed and trusted but not active. Undo takes the change back, and Save makes it real. Says what it activated. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
-| Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class, a family or Active fonts, opens the group to show what is in it. Where the group is open, closes it. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
+| Enter | open | On the filter line, shows the filters as a list. On a family among the fonts for text, opens the family's card. The card shows a sample, the family's styles, its state in one sentence, the looks that use it, and [u] Use in a look. Among the file types, on bitmap or outline, a class, a family or Active fonts, opens the group to show what is in it. Where the group is open, closes it. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
 | Right | open | Opens the highlighted bitmap or outline, class, family or Active fonts, and on an open one moves to its first row. |
 | Left | close | Closes the highlighted bitmap or outline, class, family or Active fonts, where that group is open. Otherwise closes the group that holds the highlighted row, and moves to that group. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
@@ -1391,6 +1397,74 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
 | Enter | install and activate | On a font from your own folders, asks whether to install it as a system font and activate it. The question shows what the install copies where. |
+| Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
+| Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
+
+## `fonts.card`
+
+A font's card: the family's name, its styles, its state in one sentence, the looks that use it, and a sample of the family under them.
+
+**Open it:** Enter on a family among the fonts for text.
+
+**Leave it:** Esc to fonts; u to fonts.card.looks; f to fonts, among all fonts by file type, with the family highlighted.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| u | Use in a look | Gives the font to a look. Opens a list of the looks, with the console's look first and highlighted. [Enter] on a look gives it the font, as one change that is not saved. vtium-config uses a font set that holds the font, or makes one, and activates the font's files. For a font in your home folder, asks first whether to install it for everyone when you save. [Esc] closes the list, and nothing changes. |
+| f | Files | Shows the family's files among the file types, with the family open and highlighted. There each file shows its path, its size and its trust check. [Space] activates or deactivates a single style, and [Enter] on a font from your own folders offers to install it for everyone. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
+| Esc | back | Goes back, with the same item highlighted. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where the buttons do not fit, the bar leaves out the lowest first, and ends with [.] More. |
+| . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
+| Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
+| Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
+| F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| Ctrl-S | - | Opens Save's review, as [Ctrl+S] on a tab does. What is open here stays open, and [Esc] in the review comes back to it. |
+| Alt-F | - | Opens the File menu over what is open here. |
+| Alt-A | - | Opens the Actions menu over what is open here. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | - | Opens the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Alt-P | - | Opens the Problems screen over what is open here, as File › Problems does. |
+| Click on a menu's name | - | Opens that menu over what is open here. |
+| Click on a tab's name | - | Goes to that tab. What is open over this tab stays open, so it shows again when you come back to this tab. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen over what is open here. A click on the count not saved opens Show changes there. |
+
+## `fonts.card.looks`
+
+The list box of the looks under a font's card, the console's look first and marked this console.
+
+**Open it:** U on a font's card.
+
+**Leave it:** Enter gives the highlighted look the font and goes back to fonts.card; Esc goes back to fonts.card, and nothing changes.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up | move | Moves to the item above. |
+| Down | move | Moves to the item below. |
+| Home | first | Goes to the first item. |
+| End | last | Goes to the last item. |
+| PgUp | page up | Moves up by a page. |
+| PgDn | page down | Moves down by a page. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
+| Esc | back | Closes the list without making a selection. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
+| Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
+| Ctrl-C | Quit | Immediately quits vtium-config without prompting and restores the console font. The draft retains all changes. |
+| . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
@@ -1578,7 +1652,7 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | Key | Shown as | What it does |
 |---|---|---|
 | Enter | change | Lets you type the highlighted key's value, or shows its allowed values as a list. |
-| f | Fix | Plays the fix of the problem that the highlighted key's row shows. The fix comes from the same fixes table as the Problems screen. The fix goes to the key and says what to do there. Shows only while the key has a value that vtium cannot take. |
+| f | Fix | Applies the fix for the problem that the highlighted key's row shows. The fix comes from the same fixes table as the Problems screen. The fix goes to the key and says what to do there. Shows only while the key has a value that vtium cannot take. |
 | Ctrl-F, ? | Search | Opens the search row on what is open, which filters its lines as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | F1 | About this key | Opens the highlighted key's whole help, with its default and its value now. |
 | Esc | back | Returns to the section list. Each change goes into the draft as soon as you make it. |
@@ -1767,14 +1841,15 @@ The question before a font, a color map, a shader, a color scheme or a pointer t
 
 The question before fonts from your own folders are installed as system fonts, with what the install copies where: install and activate them, or install them only.
 
-**Open it:** Space on a family or a style of your own in fonts; Enter in the detail of a font from your own folders; Actions › Install as a system font….
+**Open it:** Enter in the detail of a font from your own folders; Actions › Install as a system font….
 
-**Leave it:** Y installs the fonts and activates them, and n installs them only, each as one change that Save makes real; Esc goes back without acting, and Ctrl-C quits at once; every other key does nothing.
+**Leave it:** Y installs the fonts and activates them, and i installs them only, each as one change that Save makes real; n answers no and Esc goes back, both without acting, and Ctrl-C quits at once; every other key does nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
 | y | install and activate | Installs the fonts as system fonts and activates them, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
-| n | install only | Installs the fonts as system fonts and leaves them not active, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
+| i | install only | Installs the fonts as system fonts and leaves them not active, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
+| n | no | Answers no. Nothing changes. |
 | Esc | cancel | Cancels the question. Nothing changes. |
 | Ctrl-C | - | Immediately quits vtium-config without prompting and restores the console font, at a question as on every other screen. The draft retains all changes. |
 | q | - | Unavailable until you answer or cancel the prompt. |
@@ -1873,8 +1948,8 @@ The Problems list that [p] opens under Save anyway's question: every problem the
 
 | Key | Shown as | What it does |
 |---|---|---|
-| f | Fix | Plays the problem's fix from the fixes table. The fix is a macro that goes to the problem's place. Where vtium-config can resolve the problem itself, the fix also makes the change, as one change. Undo takes that change back, and Save makes it real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. |
-| Enter, Click on a problem | - | Plays the problem's fix, as [f] does. |
+| f | - | Applies the fix to the draft in one step or opens the screen where you can choose what to change. Undo reverses the change. |
+| Enter, Click on a problem | - | Applies the fix to the draft in one step or opens the screen where you can choose what to change. Undo reverses the change. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Esc | Back | Goes back to the question Save anyway, with its count, as it was before [p] opened the list. |
 | Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |
@@ -2202,7 +2277,7 @@ History's submenu: the versions installed before, newest first.
 
 ## `any.menu.actions`
 
-The Actions menu: Read devices again and Install as a system font, each greyed out with its reason where it cannot run.
+The Actions menu offers Read devices again and Install as a system font. Forget sudo authorization appears while sudo is active.
 
 **Open it:** Alt-A on a tab with nothing open, or a click on Actions.
 
@@ -2217,7 +2292,7 @@ The Actions menu: Read devices again and Install as a system font, each greyed o
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Chooses the highlighted item. |
 | F10 | Menu | Closes the menu bar. |
-| r i | - | Chooses the item whose letter is underlined: Read devices again or Install as a system font. |
+| r i f | - | Chooses Read devices again, Install as a system font, or Forget sudo authorization while sudo is active. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
 | Shift-Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |
@@ -2237,8 +2312,8 @@ The Problems screen: every problem the check finds, with its place, as its tab a
 
 | Key | Shown as | What it does |
 |---|---|---|
-| f | Fix | Plays the problem's fix from the fixes table. The fix is a macro that goes to the problem's place. Where vtium-config can resolve the problem itself, the fix also makes the change, as one change. Undo takes that change back, and Save makes it real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. |
-| Enter, Click on a problem | - | Plays the problem's fix, as [f] does. |
+| f | - | Applies the fix to the draft in one step or opens the screen where you can choose what to change. Undo reverses the change. |
+| Enter, Click on a problem | - | Applies the fix to the draft in one step or opens the screen where you can choose what to change. Undo reverses the change. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Esc | Close | Closes the screen. |
 | Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |
@@ -2262,7 +2337,7 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, vtium-config first asks whether to restart vtium. sudo then asks for your password once, before the save writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, vtium-config first asks whether to save anyway. Where vtium runs on a VT, the save runs a live trial of the new configuration there before it writes the files. Switch to that VT and press [k] within 10 seconds to keep the configuration. Without [k], that VT goes back and nothing is saved. |
+| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, vtium-config first asks whether to restart vtium. Save uses sudo to write /etc/vtium/vtium.conf and asks for your password if needed. Where vtium check-config refuses the file, vtium-config first asks whether to save anyway. Where vtium runs on a VT, the save runs a live trial of the new configuration there before it writes the files. Switch to that VT and press [k] within 10 seconds to keep the configuration. Without [k], that VT goes back and nothing is saved. |
 | w | Whole file | Shows the whole file, or only the changes again. |
 | Esc | Cancel | Cancels without making changes. |
 | f | Go to the font set | Goes to a font set that names a font that this machine lacks: one that the save installs, or one that a look uses. The font set's form opens with the highlight on the role that names the font. Nothing is saved. |

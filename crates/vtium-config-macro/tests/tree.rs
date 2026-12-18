@@ -26,8 +26,7 @@ const SKIP: [&str; 3] = ["target", "corpus", "artifacts"];
 
 /// The folders that each hold macros today, each of which the walk must
 /// find at least one macro in, so that a walk that reads nothing fails.
-const KNOWN: [&str; 6] = [
-    "crates/vtium-config-core/src/fixes",
+const KNOWN: [&str; 5] = [
     "crates/vtium-config-macro/fuzz/seeds/parse",
     "crates/vtium-config-tui/tests/macros",
     "crates/vtium-config/tests/scenarios/macros",

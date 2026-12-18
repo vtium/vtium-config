@@ -2,10 +2,15 @@
 //! font get a card, with the sentences each shows, and where a card's
 //! picture goes.
 //!
-//! The sample characters card shows a font's everyday characters. A font
-//! that covers more scripts than Latin, Greek and Cyrillic gets a card for
-//! each of the others that vtium-script-samples has sentences for, in the
-//! order the font helper's description lists the scripts. Each card shows
+//! The sample characters card shows a font's everyday characters, in
+//! Latin, the person's own script. A font that covers Latin shows that
+//! card alone, whatever else it covers, because many Latin fonts carry a
+//! few letters of Hebrew or Ethiopic, and a card for each tells the
+//! person nothing they choose a font by. A font that covers only other scripts
+//! gets a card for each of them beyond Latin, Greek and Cyrillic that
+//! vtium-script-samples has sentences for, in the order the font helper's
+//! description lists the scripts. The font's own facts still list every
+//! script it covers. Each card shows
 //! its script's sentences drawn in the font, one after another as running
 //! text, as many whole sentences as its rows hold ([`running`],
 //! [`crate::specimen::lay_out_card`]). A sentence that does not fit whole
@@ -18,6 +23,7 @@
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards, their order, and their sentences.
 //! - vtium-settings' key table, `glyph-source-braille`: where the console takes Braille from.
+//! - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide, so a font of the person's own script shows that script alone.
 
 use vtium_script_samples::{After, Sample, Sentence};
 
@@ -38,10 +44,18 @@ pub struct Card {
     pub place: Place,
 }
 
+/// The script the sample characters card shows, the person's own, which
+/// a font that covers it shows alone.
+const OWN: &str = "Latin";
+
 /// The sentences of the scripts in `scripts`, a face's scripts in its
-/// description's order, that get a card: each beyond [`EVERYDAY`] that
+/// description's order, that get a card: none where the face covers
+/// Latin, the person's own script, and otherwise each beyond [`EVERYDAY`] that
 /// vtium-script-samples has a sentence for.
 pub fn samples(scripts: &[&str]) -> Vec<&'static Sample> {
+    if scripts.contains(&OWN) {
+        return Vec::new();
+    }
     scripts
         .iter()
         .filter(|s| !EVERYDAY.contains(s))
@@ -105,11 +119,21 @@ mod tests {
     #[test]
     fn the_everyday_scripts_get_no_card() {
         assert!(samples(&["Latin", "Greek", "Cyrillic"]).is_empty());
-        let got: Vec<&str> = samples(&["Latin", "Ethiopic", "Han"])
+        let got: Vec<&str> = samples(&["Cyrillic", "Ethiopic", "Han"])
             .iter()
             .map(|s| s.script)
             .collect();
         assert_eq!(got, ["Ethiopic", "Han"]);
+    }
+
+    // a font of the person's own script shows it alone, whatever else it
+    // covers
+    #[test]
+    fn a_font_that_covers_latin_gets_no_card() {
+        assert!(samples(&["Latin", "Hebrew", "Ethiopic", "Han"]).is_empty());
+        assert!(samples(&["Hebrew", "Latin"]).is_empty());
+        let got: Vec<&str> = samples(&["Hebrew"]).iter().map(|s| s.script).collect();
+        assert_eq!(got, ["Hebrew"]);
     }
 
     const fn sentence(text: &'static str) -> Sentence {

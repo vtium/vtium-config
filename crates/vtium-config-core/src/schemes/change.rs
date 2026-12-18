@@ -29,7 +29,7 @@
 //! - ADR-1403 D11, "The tabs' layouts", the Looks bullet's notes on color schemes: New, Copy, Edit, Rename and Remove, and the editor.
 //! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every action has a command, and both run the same code.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use vtium_term::{Palette, Rgb, Special};
 
@@ -244,6 +244,15 @@ impl<'a> Schemes<'a> {
         self.taken(name).then(|| words::scheme_taken(name))
     }
 
+    /// The folder a new scheme of the person's own goes in, the
+    /// administrator's, or why none can: a configuration directory that
+    /// does not exist and whose path holds `..` names no folder that the
+    /// batch line activating the scheme can name ([`super::unnamed`]).
+    fn own_folder(&self) -> Result<&Path, String> {
+        let folder = self.found.own_folder();
+        super::unnamed(folder).map_or(Ok(folder), Err)
+    }
+
     /// The file of the person's own scheme `name` that the batch names:
     /// the file found where the scan found one, else the one Save writes
     /// in the administrator's folder.
@@ -286,7 +295,7 @@ impl<'a> Schemes<'a> {
         Ok(Made {
             change: Change::new(
                 words::scheme_made(name),
-                super::created(name, &text, self.found.own_folder()),
+                super::created(name, &text, self.own_folder()?),
             ),
             said: words::made(name, from),
         })
@@ -312,7 +321,7 @@ impl<'a> Schemes<'a> {
         Ok(Made {
             change: Change::new(
                 words::scheme_copied(from, name),
-                super::created(name, &text, self.found.own_folder()),
+                super::created(name, &text, self.own_folder()?),
             ),
             said: words::copied(from, name),
         })
@@ -401,7 +410,7 @@ impl<'a> Schemes<'a> {
             return Err(why);
         }
         let text = self.own_text(old).ok_or_else(|| words::not_text(old))?;
-        let mut edits = vec![super::created(new, &text, self.found.own_folder())];
+        let mut edits = vec![super::created(new, &text, self.own_folder()?)];
         edits.extend(self.taken_away(old));
         let conf = self.moved(old, Some(new));
         if !conf.is_empty() {

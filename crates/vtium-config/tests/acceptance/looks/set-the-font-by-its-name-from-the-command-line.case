@@ -1,0 +1,104 @@
+kind how-do-i
+title How do I set font-name to a font I name, from the command line?
+intro `vtium-config set font-name FONT` takes a font's name as you know it, where FONT names no font set. vtium-config finds the installed font of that name, with case, blanks, - and _ ignored, as `look set NAME --font` does. It uses a font set that holds the font, or makes one named for the font, and it activates the font's files in the same change. Every look that names no font of its own then draws the font. `vtium-config look set NAME --frit FONT` and `vtium-config look add NAME --frit FONT` do the same for the look NAME.
+intro When more than one installed font has the name, the command lists them, each with its file, and changes nothing. `vtium-config diff` shows the change to vtium.conf and one line that counts the fonts Save activates, and `vtium-config diff --verbose` lists each one.
+see looks/switch-the-console-to-a-font-from-the-command-line
+see looks/name-a-font-in-vtium-conf-by-hand
+see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
+
+Given
+# The console's display group uses the built-in look default, which draws
+# vtium.conf's own font-name, mono. The look My-Look draws mono too. Two
+# more fonts are installed for everyone and not active: Cascadia-Code-NF,
+# 10×20, and CaskaydiaCove-NF.
+file etc/vtium.conf
+    version = 1
+    font-name = mono
+    [look My-Look]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+font fonts/Cascadia-Code-NF.bdf 10x20
+font fonts/CaskaydiaCove-NF.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Run `vtium-config set font-name "Cascadia Code NF"`.
+note vtium-config gives vtium.conf a font set made for the font, and activates the font's file.
+Then
+at the font named
+check command exited 0
+check said shows "The looks with no font of their own use Cascadia-Code-NF."
+check draft has "font-name = cascadia-code-nf"
+check draft lacks "Cascadia Code NF"
+
+When
+2. Run `vtium-config look set My-Look --frit "caskaydiacove nf"`.
+Then
+at the look's font named
+check command exited 0
+check said shows "The look My-Look uses CaskaydiaCove-NF."
+check draft look My-Look font-name caskaydiacove-nf
+
+When
+3. Run `vtium-config look add Big --frit "cascadia code nf" --size 14`.
+note A new look takes a font by its name too, and uses the font set made for it in step 1.
+Then
+at the new look's font named
+check command exited 0
+check said shows "The look Big uses Cascadia-Code-NF at 14 pt."
+check draft look Big font-name cascadia-code-nf
+check draft look Big font-size 14
+
+When
+4. Run `vtium-config look add default --font "cascadia code nf"`.
+Then
+at the built-in name refused
+check command exited 1
+check said shows "default is the name of a look built into vtium"
+
+When
+5. Run `vtium-config look add Small --font "cascadia code nf" --size 10`.
+Then
+at the new look by family name
+check command exited 0
+check draft look Small font-name cascadia-code-nf
+check draft look Small font-size 10
+
+When
+6. Run `vtium-config diff`.
+note One line counts the fonts that Save activates.
+Then
+at the difference
+check command exited 0
+check said shows "2 font activations"
+check said lacks "batch.conf"
+
+When
+7. Run `vtium-config diff --verbose`.
+Then
+at the difference in full
+check command exited 0
+check said shows "batch.conf (after install)"
+
+When
+8. Run `vtium-config install`.
+9. Press k on the console to keep the new configuration.
+Then
+at the install
+check installed has "font-name = cascadia-code-nf"
+check batch has "Cascadia-Code-NF.bdf"
+check batch has "CaskaydiaCove-NF.bdf"
+
+When
+10. Restart vtium.
+Then
+at the restart
+check console draws cascadia-code-nf
+check console fell-back no

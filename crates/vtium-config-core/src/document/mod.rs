@@ -11,11 +11,14 @@
 //! The count of changes not saved counts the steps Ctrl+Z would take back
 //! one at a time to reach the saved document, so "one change" means one
 //! step everywhere it shows. The changes a document opens with, which no
-//! step of this run made, count as one. The count falls to nothing after a
+//! undo step holds, count once for each line of what saving changes in
+//! the person's words ([`told`]): a look counts once, and so do the
+//! activations that follow from it. The count falls to nothing after a
 //! save, and whenever saving would change nothing: a fresh install's draft,
 //! which holds only the comment vtium-config starts a vtium.conf with,
-//! counts as none, since the person made no change. Save's review
-//! ([`Review`]) still lists every line, file and font that saving writes.
+//! counts as none, since the person made no change. Save's review lists
+//! the changes in those words, and its Whole file every line, file and
+//! font that saving writes ([`Review`]).
 //!
 //! References:
 //! - ADR-1403 D11, "One flow for every change": the configuration is the one open document, every change edits it and writes the draft, and the top row counts the changes not saved.
@@ -23,12 +26,14 @@
 //! - ADR-1205 D10, "Where palette files live": the color schemes of the person's own, which the document adds, replaces and removes as it does font sets.
 //! - ADR-1206 D3, "The undo history lives in `shared`": every change passes one place, which records it as one step.
 //! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): the draft keeps its undo steps beside it, so the TUI and the commands take back the same steps.
+//! - The UI spec's Fonts and looks, decision 9 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): the top row counts the changes the person made, not the lines that differ.
 
 pub mod command_step;
 pub mod conf;
 pub mod desk;
 pub mod loaded;
 pub mod steps;
+pub mod told;
 pub mod undo;
 pub mod words;
 
@@ -100,6 +105,14 @@ pub struct Content {
     /// The draft's changes to the active resources, the active fonts among
     /// them, as `NAME.batch` keeps them.
     pub active: Changes,
+    /// `NAME.picked` records the changes a font pick can take back. It
+    /// lists the target of each activation and the source of each install.
+    /// A pick can activate a file the person already asked to install,
+    /// so changing the font then undoes only the activation.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 5: the activations a pick made leave with the look's old font, and the person's own and the installed ones stay.
+    pub picked: std::collections::BTreeSet<PathBuf>,
     /// The installed file the draft was made from or saved as.
     pub base: Base,
 }
@@ -145,11 +158,15 @@ pub enum Edit {
     /// Makes `change` the document's change to the resource at `path`, or
     /// takes its change back with `None`. The tab that asks has already
     /// found that the change changes something: an activation of a
-    /// resource that is active is no change.
+    /// resource that is active is no change. The path leaves
+    /// [`Content::picked`], since the change is no longer the one a pick
+    /// made.
     Active {
         path: PathBuf,
         change: Option<batch::Change>,
     },
+    /// Records the paths a font pick activates or installs ([`Content::picked`]).
+    Picked(Vec<PathBuf>),
     /// Makes the document install the font of the person's own at
     /// `source` as a system font at `target`, or takes that install back
     /// with `None`. Save copies the font with the draft's other files, so
@@ -165,12 +182,63 @@ pub enum Edit {
     /// Records this installed file as the base, as Update, Overwrite and
     /// Revert do on the screen for a file changed on disk.
     Base(Base),
+    /// Puts this draft in place of everything the document holds: its
+    /// vtium.conf, its font set and color scheme changes, its changes to
+    /// the active resources and its base. Save's review and Quit and
+    /// discard take in a draft so where a command changed any of them.
+    Draft(Box<Content>),
     /// Makes these edits in order, as one change.
     All(Vec<Edit>),
 }
 
+impl Edit {
+    /// Whether the edit changes keys of vtium.conf, whose change the words
+    /// of Save's review can name: an edit of vtium.conf through the
+    /// commands' operations, alone or with changes to the resources. A
+    /// text put in place of vtium.conf, a draft taken in, a base, and a
+    /// drop of every change keep their own names, such as Revert to saved.
+    fn names_keys(&self) -> bool {
+        match self {
+            Edit::Conf(_) => true,
+            Edit::All(edits) => {
+                edits.iter().any(|e| matches!(e, Edit::Conf(_)))
+                    && edits.iter().all(|e| {
+                        !matches!(
+                            e,
+                            Edit::Text(_) | Edit::Draft(_) | Edit::Base(_) | Edit::Drop
+                        )
+                    })
+            }
+            _ => false,
+        }
+    }
+}
+
+/// The family the font set `set` draws its text in, where a `font:`
+/// source of the set names one: the set as `content` holds it, or else as
+/// `installed` holds it. Save's review and a step's name name a look's
+/// font by it.
+fn set_font(content: &Content, installed: &Installed, set: &str) -> Option<String> {
+    let text = match content.font_sets.kept.get(set) {
+        Some(text) => text.clone(),
+        None => String::from_utf8_lossy(installed.frits.get(set)?).into_owned(),
+    };
+    crate::fontset::parts(&text)
+        .blocks
+        .iter()
+        .find_map(|block| match block {
+            crate::fontset::Block::Source { spelling, .. } => {
+                spelling.strip_prefix("font:").map(|f| f.trim().to_owned())
+            }
+            crate::fontset::Block::Layer(_) => None,
+        })
+}
+
 /// One change to the document: what it does, and its name, which the
 /// message line and the File menu show, as `font-size = 11 in My-Look`.
+/// A change to the keys of vtium.conf is named in the words of Save's
+/// review once it is made ([`told::step_name`]), so the name it is made
+/// with stands where those words do not name it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Change {
     pub name: String,
@@ -379,49 +447,39 @@ impl Document {
         }
     }
 
-    /// The name of each change not saved that the document holds, one for
-    /// each entry of Save's review, where saving would change anything:
-    /// each line of vtium.conf that differs, with its section, then each
-    /// font set, color scheme and resource it changes, and each font it
-    /// installs as a system font. A document that opens with changes not
-    /// saved, which a command or a stopped run left in the draft, counts
-    /// and names them this way, since no step of this run made them.
+    /// The name of each change not saved that the document holds, where
+    /// saving would change anything: each line of what saving changes in
+    /// the person's words ([`Document::told`]), so a look that a command
+    /// made counts once, however many lines of vtium.conf it writes, and
+    /// the activations that follow count as one. A document that opens
+    /// with changes not saved, which a command or a stopped run left in
+    /// the draft with no undo step, counts and names them this way, since
+    /// no step of this run made them.
     ///
     /// References:
     /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 1:
     ///   vtium-config opens with the changes a command or a stopped run
     ///   left in the draft, and the top row counts them.
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md,
+    ///   decision 9: the top row counts the changes the person made, not
+    ///   the lines that differ.
     pub fn changes_named(&self) -> Vec<String> {
         if !self.differs {
             return Vec::new();
         }
-        let review = self.review();
-        let mut out = line_names(&self.content.text, &review.lines);
-        out.extend(
-            review
-                .font_sets
-                .iter()
-                .map(|(name, edit)| words::font_set_changed(edit.word(), name)),
-        );
-        out.extend(
-            review
-                .schemes
-                .iter()
-                .map(|(name, edit)| words::scheme_changed(edit.word(), name)),
-        );
-        out.extend(
-            review
-                .active
-                .iter()
-                .map(|(path, c)| words::resource_changed(c.word(), &path.display().to_string())),
-        );
-        out.extend(
-            review
-                .installs
-                .iter()
-                .map(|(source, _)| words::system_font(&source.display().to_string())),
-        );
-        out
+        self.told().lines()
+    }
+
+    /// What saving the document changes against the installed file, in
+    /// the person's words, as Save's review lists it: a sentence for each
+    /// change to vtium.conf, then the lines that count the activations and
+    /// the files Save installs ([`told`]). A look's font is named by the
+    /// family its font set draws the text in, where a `font:` source of
+    /// the set names one.
+    pub fn told(&self) -> told::Told {
+        let installed = self.installed.text.as_deref().unwrap_or_default();
+        let font_of = |set: &str| set_font(&self.content, &self.installed, set);
+        told::told(installed, &self.content.text, &self.review(), &font_of)
     }
 
     /// Puts `content` in place, `away` Undo steps from the saved
@@ -590,7 +648,8 @@ impl Content {
     fn edit(&mut self, edit: &Edit, installed: &Installed) -> Result<(), String> {
         match edit {
             Edit::Conf(edits) => {
-                let text = conf::apply_all(&self.text, edits).map_err(|f| f.text().to_owned())?;
+                let text = conf::apply_all_on(&self.text, edits, self.base.text.as_deref())
+                    .map_err(|f| f.text().to_owned())?;
                 self.text = loaded::restore(text, edits, installed.text.as_deref());
             }
             Edit::Text(text) => self.text.clone_from(text),
@@ -638,8 +697,21 @@ impl Content {
                     }
                 }
             }
-            Edit::Active { path, change } => self.active.set(path.clone(), *change),
+            Edit::Active { path, change } => {
+                self.active.set(path.clone(), *change);
+                self.picked.remove(path);
+            }
+            Edit::Picked(paths) => self.picked.extend(paths.iter().cloned()),
             Edit::Install { source, target } => {
+                if let Some(path) = target
+                    && self
+                        .active
+                        .installs()
+                        .any(|(s, t)| t == path && s != source)
+                {
+                    return Err(words::copy_conflict(path));
+                }
+                self.picked.remove(source);
                 self.active.set_install(source.clone(), target.clone());
             }
             Edit::Drop => {
@@ -648,8 +720,10 @@ impl Content {
                 self.schemes.kept.clear();
                 self.schemes.removed.clear();
                 self.active = Changes::default();
+                self.picked.clear();
             }
             Edit::Base(base) => self.base.clone_from(base),
+            Edit::Draft(draft) => self.clone_from(draft),
             Edit::All(edits) => {
                 for e in edits {
                     self.edit(e, installed)?;
@@ -775,6 +849,27 @@ impl Documents {
         }
     }
 
+    /// Reads the open draft again, between changes, so a run left open
+    /// sees what another run did to it since this run last read or wrote
+    /// it. Where that run kept its change as its newest undo step, the
+    /// document takes the steps up and opens the draft as that run left
+    /// it, as before a change ([`Documents::stamp`] then moves). Where the
+    /// draft changed outside vtium-config, so no step holds the change,
+    /// it returns what the draft holds, for the caller to take in as a
+    /// change of its own. `None` where nothing changed, or the draft holds
+    /// what the document does.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9: the TUI and a command change the same draft, and each sees what the other did.
+    pub fn read_again(&mut self) -> Option<Content> {
+        let now = self.take_up()?;
+        if now.holds_same(&self.open.content) {
+            self.seen = Some(now);
+            return None;
+        }
+        Some(now)
+    }
+
     /// Ends the open draft's undo steps, so neither the TUI nor a command
     /// takes them back again: a quit by q ends them, as it ends the run
     /// they were made in. The history of this run starts again from the
@@ -832,8 +927,17 @@ impl Documents {
         }
         self.desk.write(&self.open.name, &after)?;
         self.seen = Some(after.clone());
+        let name = change
+            .edit
+            .names_keys()
+            .then(|| {
+                let font_of = |set: &str| set_font(&after, &self.open.installed, set);
+                told::step_name(&before.text, &after.text, &font_of)
+            })
+            .flatten()
+            .unwrap_or(change.name);
         self.history.record(Step {
-            name: change.name,
+            name,
             before,
             after: after.clone(),
         });

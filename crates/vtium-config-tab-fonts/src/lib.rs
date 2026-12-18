@@ -11,7 +11,16 @@
 )]
 //! vtium-config-tab-fonts: the Fonts tab of vtium-config's TUI.
 //!
-//! The tab lists the fonts found on this system as a tree: bitmap or
+//! The tab opens on the fonts for text ([`text`]): one row for each
+//! family that can fill a look's text role, the monospaced families
+//! first, each with its state in the one word the font picker gives it.
+//! Enter on a family opens its card ([`card`]): its styles, its state in
+//! one sentence, the looks that use it and a sample, with `[u] Use in a
+//! look`, which gives the font to a look through the same pick as
+//! `vtium-config look set --font`.
+//!
+//! The filter's choice File types lists the fonts found on this system as
+//! a tree: bitmap or
 //! outline, then the class, then the family, then the family's styles,
 //! each a file ([`tree`]). The fonts built into vtium sit under bitmap,
 //! and the fonts a font set of the configuration names that no file is
@@ -29,13 +38,11 @@
 //!
 //! Space activates or deactivates a family, every file of it that passes
 //! the trust rule, or a single style, as one change, and asks first when
-//! a look uses a font it would deactivate. On a family or a style of your
-//! own, Space starts the install of its files as system fonts, whose
-//! question offers to activate them too ([`own`]). On bitmap, outline or a class
-//! it does nothing, and the action bar does not offer it there. While
-//! the configuration uses fonts that are installed and trusted but not
-//! active, the list's first item and the action bar's `[A] Activate
-//! needed fonts (3)` activate them all as one change, leaving the fonts turned
+//! a look uses a font it would deactivate. For a personal font Space
+//! queues the system copy that Save makes. Space leaves a whole class
+//! or file type alone. When the configuration uses fonts that are
+//! installed and trusted but inactive, Activate needed fonts activates
+//! them all as one change and leaves the fonts turned
 //! off on purpose off. Enter opens a font's full detail, where Enter on a
 //! font of your own starts its install as a system font too. A font
 //! reaches the console only through a look that the Looks tab uses, so
@@ -48,8 +55,8 @@
 //! found, from the shared state's walk of the fonts in use and its batch,
 //! so a key that moves, opens, filters or searches reads no folder.
 //! [`list`] holds the list,
-//! [`facts`] the facts beside it, [`detail`] a font's detail, [`own`] a
-//! font of your own, [`add`] the question of Add to a font set, which
+//! [`facts`] the facts beside it, [`detail`] a font's detail, [`add`] the
+//! question of Add to a font set, which
 //! hands an active family or style to the Looks tab's form for a font
 //! set, [`layout`] where each part goes, and [`cards`] the sample
 //! region's cards: the sample characters, then a card for each script the
@@ -71,16 +78,18 @@
 //! - ADR-1201 D4: the Fonts tab previews a font as a picture of the
 //!   console.
 //! - ADR-1205 D2: the tree, and Space at a family or a single style.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7 and "The screens": the fonts for text first, the tree by file type as a filter, and a font's card.
 
 pub mod active;
 pub mod add;
+pub mod card;
 pub mod cards;
 pub mod detail;
 pub mod facts;
 pub mod layout;
 pub mod list;
-pub mod own;
 pub mod states;
+pub mod text;
 pub mod tree;
 pub mod words;
 
@@ -140,6 +149,8 @@ enum Open {
     /// The question of Add to a font set, in the list box under the
     /// highlighted row.
     Adding(Box<add::Adding>),
+    /// A family's card, from the fonts for text.
+    Card(card::Card),
 }
 
 /// The Fonts tab: the highlighted row, the list's window, the filter, the
@@ -215,14 +226,15 @@ impl Choices<Filter> for FilterChoices {
 }
 
 impl Fonts {
-    /// The tab on the filter line, showing every font. `color` is whether
-    /// the TUI draws color ([`vtium_config_widgets::color::enabled`]).
+    /// The tab on the filter line, showing the fonts for text. `color` is
+    /// whether the TUI draws color
+    /// ([`vtium_config_widgets::color::enabled`]).
     pub fn new(color: bool) -> Fonts {
         Fonts {
             color,
             sel: Sel::Filter,
             top: 0,
-            filter: Filter::All,
+            filter: Filter::Text,
             open: Open::Nothing,
             search: None,
             picture: false,
@@ -231,6 +243,16 @@ impl Fonts {
             known: RefCell::new(Rc::new(Known::default())),
             seen: Cell::new(Rect::default()),
             row: Cell::new(0),
+        }
+    }
+
+    /// The tab on the filter line, showing all fonts by file type, as
+    /// the tests of the tree start it.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn by_file_type(color: bool) -> Fonts {
+        Fonts {
+            filter: Filter::All,
+            ..Fonts::new(color)
         }
     }
 
@@ -276,6 +298,14 @@ impl Fonts {
         self.picture
     }
 
+    /// The family node whose card is open.
+    pub fn card(&self) -> Option<NodeId> {
+        match &self.open {
+            Open::Card(c) => Some(c.id),
+            _ => None,
+        }
+    }
+
     /// The font whose detail is open.
     pub fn detail(&self) -> Option<Item> {
         match self.open {
@@ -310,7 +340,7 @@ impl Fonts {
 
     /// The entry of the tree the highlight stands on, where it stands on
     /// a node or a font.
-    fn sel_entry(&self, known: &Known) -> Option<usize> {
+    pub(crate) fn sel_entry(&self, known: &Known) -> Option<usize> {
         match self.sel {
             Sel::Node(id) => known.node_entry(id),
             Sel::Item(item) => known.item_entry(item),
@@ -326,6 +356,16 @@ impl Fonts {
     /// row now at the place it stood.
     fn settled_sel(&self, known: &Known, shared: &Shared) -> Sel {
         let order = self.order(known, shared);
+        // among the fonts for text, a font stands for its family's row,
+        // as Find or a search may put the highlight on one
+        if self.filter == Filter::Text
+            && let Some(at) = self.sel.item().and_then(|item| known.position(item))
+            && let Some(row) = known.text_row_of(at)
+            && let Some(n) = known.node(row.entry)
+            && order.contains(&Sel::Node(n.id))
+        {
+            return Sel::Node(n.id);
+        }
         if let Some(at) = order.iter().position(|s| *s == self.sel) {
             self.row.set(at);
             return self.sel;
@@ -378,7 +418,7 @@ impl Fonts {
     /// own whose detail is open or that the list highlights, or why there
     /// is none. Actions › Install as a system font… asks this.
     pub fn system_font(&self, shared: &Shared) -> Result<PathBuf, String> {
-        own::target(self.file(shared))
+        vtium_config_core::fontpick::own::target(self.file(shared))
     }
 
     /// The sample region `region`'s cards: the sample characters card, and
@@ -399,9 +439,11 @@ impl Fonts {
     /// configuration's row, a group, a font no file is installed for, and
     /// while a level is open over the list.
     fn previewed_font(&self, shared: &Shared) -> Option<String> {
-        if self.open != Open::Nothing {
-            return None;
-        }
+        let sel = match &self.open {
+            Open::Nothing => self.sel,
+            Open::Card(c) => Sel::Node(c.id),
+            _ => return None,
+        };
         let path = |i: usize| {
             Some(
                 shared
@@ -414,7 +456,7 @@ impl Fonts {
                     .to_owned(),
             )
         };
-        match self.sel {
+        match sel {
             Sel::Item(Item::File(i)) | Sel::Active(Item::File(i)) => path(i),
             Sel::Item(Item::BuiltIn(name)) | Sel::Active(Item::BuiltIn(name)) => {
                 Some(name.to_owned())
@@ -467,6 +509,62 @@ impl Fonts {
         let rows = detail::rows(&title, &entries, usize::from(area.width));
         let top = (*top).min(detail::last_top(rows.len(), usize::from(area.height)));
         Some((rows, top))
+    }
+
+    /// Draws the card `c` in `area`: its lines over the list's rows and the
+    /// facts, the sample under them, and the list box of the looks while
+    /// `u` has it open.
+    fn draw_card(
+        &self,
+        known: &Known,
+        shared: &Shared,
+        c: &card::Card,
+        frame: &mut Frame<'_>,
+        area: Rect,
+    ) {
+        let color = self.color;
+        let buf = frame.buffer_mut();
+        let rect = card::rect(area);
+        let lines = known
+            .text_row(c.id)
+            .map(|row| card::lines(known, shared, row, usize::from(area.width)))
+            .unwrap_or_default();
+        card::draw(&lines, buf, rect, color);
+        let panes = Panes::of(area);
+        if panes.picture.height > 2 {
+            cards::draw(
+                &self.laid_cards(shared, panes.picture),
+                words::SAMPLE,
+                no_images(shared),
+                buf,
+                color,
+            );
+        }
+        if let Some(lb) = &c.looks {
+            let choices = card::LookChoices::of(shared);
+            let below = u16::try_from(lines.len()).unwrap_or(u16::MAX);
+            let at = card::looks_rect(lb, &choices, area, below);
+            lb.draw(&choices, buf, at, color);
+        }
+    }
+
+    /// The card's lines' count, where a card is open, which the list box
+    /// of the looks goes under.
+    pub(crate) fn card_lines(&self, shared: &Shared) -> u16 {
+        let Open::Card(c) = &self.open else {
+            return 0;
+        };
+        let known = self.known(shared);
+        let width = usize::from(self.seen.get().width);
+        let n = known
+            .text_row(c.id)
+            .map_or(0, |row| card::lines(&known, shared, row, width).len());
+        u16::try_from(n).unwrap_or(u16::MAX)
+    }
+
+    /// The viewer the tab was last drawn in.
+    pub(crate) fn seen(&self) -> Rect {
+        self.seen.get()
     }
 
     /// The list box of the filters' place, under the filter line.
@@ -550,6 +648,8 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// matches.
     fn node(&self) -> &'static str {
         match &self.open {
+            Open::Card(c) if c.looks.is_some() => card::NODE_LOOKS,
+            Open::Card(_) => card::NODE,
             Open::Detail { .. } => NODE_FONT,
             Open::Filters(_) => NODE_FILTERS,
             Open::Adding(adding) if add::search(adding).is_some_and(Search::typing) => NODE_SEARCH,
@@ -561,7 +661,7 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// The list of fonts, with its line of filters, holds no field. A
     /// font's detail does.
     fn reading(&self, shared: &Shared, area: Rect) -> Reading {
-        if self.detail_rows(shared, area).is_some() {
+        if self.detail_rows(shared, area).is_some() || matches!(self.open, Open::Card(_)) {
             return Reading::default();
         }
         Reading {
@@ -580,6 +680,10 @@ impl Tab<Shared, Action, Command> for Fonts {
             return;
         }
         let panes = Panes::of(area);
+        if let Open::Card(c) = &self.open {
+            self.draw_card(&known, shared, c, frame, area);
+            return;
+        }
         let pane = self.pane(&known, shared);
         pane.draw(buf, panes.list);
         Block::new()
@@ -591,7 +695,14 @@ impl Tab<Shared, Action, Command> for Fonts {
         let lines = facts::wrapped(
             match &self.open {
                 Open::Adding(adding) => add::lines(adding, width),
-                _ => facts::lines(&known, shared, pane.sel, &space, width),
+                _ => facts::lines(
+                    &known,
+                    shared,
+                    pane.sel,
+                    &space,
+                    width,
+                    self.filter == Filter::Text,
+                ),
             },
             width,
         );
@@ -645,35 +756,22 @@ impl Tab<Shared, Action, Command> for Fonts {
         self.rows_for(shared)
     }
 
-    /// Activate needed fonts counts its fonts, under the short name
-    /// `Activate needed` so the bar has room, and Space says `Deactivate`
-    /// on a family or a font it deactivates, `Install` on a family or a
-    /// font of your own, which it installs, and that it explains on a font
-    /// built into vtium, which it cannot turn off.
+    /// More names how many fonts need activation. Space says what
+    /// happens to the highlighted family or style.
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         let known = self.known(shared);
-        let mut labels = vec![(
-            ROW_ACTIVATE,
-            vtium_config_core::fontuse::activate::words::bar(known.counts().not_active),
-        )];
+        let mut labels = vec![(ROW_ACTIVATE, words::activate_row(known.counts().not_active))];
+        if self.sel == Sel::Activate {
+            labels.push(("enter.view.fonts", words::ACTIVATE.to_owned()));
+        }
         match act::space_on(self, shared, &known) {
             act::Space::Changes(files) if files.deactivate => {
                 labels.push((ROW_SPACE, words::DEACTIVATE.to_owned()));
             }
-            act::Space::Install { .. } => labels.push((ROW_SPACE, words::INSTALL.to_owned())),
             act::Space::Why(_) => labels.push((ROW_SPACE, words::WHY.to_owned())),
             _ => {}
         }
         labels
-    }
-
-    /// The More menu names Activate needed fonts in full, with its count.
-    fn more_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
-        let not_active = self.known(shared).counts().not_active;
-        vec![(
-            ROW_ACTIVATE,
-            vtium_config_core::fontuse::activate::words::button(not_active),
-        )]
     }
 
     /// The search of the list box of the filters, while it is open or its
@@ -746,7 +844,14 @@ impl Tab<Shared, Action, Command> for Fonts {
         let sel = self.settled_sel(&known, shared);
         let width = usize::from(Panes::of(self.seen.get()).facts.width);
         let space = act::space_on(self, shared, &known);
-        let lines = facts::lines(&known, shared, sel, &space, width);
+        let lines = facts::lines(
+            &known,
+            shared,
+            sel,
+            &space,
+            width,
+            self.filter == Filter::Text,
+        );
         let more = shared
             .pictures
             .line
@@ -761,6 +866,25 @@ impl Tab<Shared, Action, Command> for Fonts {
             text.push_str(more);
         }
         Some(text)
+    }
+
+    /// Reveal the file named by the trust check even when a filter
+    /// hides it. A problem without a file name opens the list.
+    fn show_problem(
+        &mut self,
+        shared: &Shared,
+        fix: &vtium_config_core::fixes::Fix,
+    ) -> Vec<Command> {
+        self.open = Open::Nothing;
+        if let Some(path) = &fix.item
+            && let Some(i) = shared.found.fonts.position(std::path::Path::new(path))
+            && let Some(at) = self.known(shared).position(Item::File(i))
+        {
+            // The text list groups files by family. Fix names one file.
+            self.filter = Filter::All;
+            act::go_to(self, shared, at);
+        }
+        Vec::new()
     }
 
     /// Every font, for Find: its file's name and its family, its group,
@@ -811,8 +935,12 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// is reached on that row, and its family stays as it is. Fonts in the
     /// same nodes count once, such as a family's styles. A font listed
     /// under Active fonts counts at its place in the tree above the
-    /// divider alone.
+    /// divider alone. The fonts for text are one level, so there no node
+    /// stands over a font.
     fn closed_over(&self, shared: &Shared, name: &str) -> Vec<Vec<Group>> {
+        if self.filter == Filter::Text {
+            return Vec::new();
+        }
         let known = self.known(shared);
         let opened = self.opened();
         let mut lines: Vec<Vec<Group>> = Vec::new();

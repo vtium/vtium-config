@@ -122,9 +122,13 @@ impl Machine0 {
         };
         let view = View::new(Some(conf.as_bytes()), &start);
         let file = |path: PathBuf, place: Place, trust: Result<(), String>, family: &str| {
+            let mut face = face(family);
+            if path.ends_with("JetBrainsMono-Bold.ttf") {
+                face.style = "Bold".to_owned();
+            }
             let described = Described::Font(Description {
                 format: Format::OpenType,
-                faces: vec![face(family)],
+                faces: vec![face],
             });
             FontFile {
                 resource: Resource {
@@ -255,6 +259,104 @@ fn states(used: &Used) -> Vec<(String, State)> {
         .collect()
 }
 
+#[test]
+fn a_staged_home_font_uses_its_own_face_and_the_system_path_in_the_set() {
+    use vtium_config_core::batch::Change;
+    use vtium_config_core::fontset::{SetRole, roles::Place};
+    use vtium_font_helper::describe::Group;
+    let mut m = Machine0::new("draft-face");
+    let source = m.path("home/fonts/Mine.ttf");
+    let target = m.path("fonts/Mine.ttf");
+    let mut emoji = face("Mine");
+    emoji.groups.push(Group::ColorEmoji);
+    m.fonts.describe(vec![(
+        source.clone(),
+        Described::Font(Description {
+            format: Format::OpenType,
+            faces: vec![emoji],
+        }),
+    )]);
+    let doc = m.document();
+    let mut content = doc.content().clone();
+    let spelling = format!("outline:{}", target.display());
+    content.font_sets.kept.insert(
+        "desk".to_owned(),
+        format!("source=builtin:unifont\nsource={spelling}\n"),
+    );
+    content.active.set_install(source, Some(target.clone()));
+    content.active.set(target.clone(), Some(Change::Activate));
+    let doc = Document::new("padnoir", content, doc.installed().clone());
+    let used = m.walk(&doc).of_look(None);
+    let font = used.fonts.first().expect("the emoji font");
+    assert_eq!(font.path.as_ref(), Some(&target));
+    assert_eq!(font.named, spelling);
+    assert_eq!(font.users[0].role, Place::Role(SetRole::Emoji));
+    assert!(used.counts().all_active());
+}
+
+#[test]
+fn a_staged_home_font_needs_both_an_install_and_activation() {
+    use vtium_config_core::batch::{Change, Changes};
+    let m = Machine0::new("draft-active");
+    let source = m.path("home/fonts/Mine.ttf");
+    let target = m.path("fonts/Mine.ttf");
+    let machine = Machine {
+        fonts: &m.fonts,
+        view: &m.view,
+        layers: None,
+        kbd_dirs: &[],
+        judge: &|_| Err("untrusted".to_owned()),
+        copy: &|_| None,
+    };
+    let state = |changes: &Changes| fontuse::judge(&target, changes, &machine);
+    let mut changes = Changes::default();
+    changes.set_install(source.clone(), Some(target.clone()));
+    assert_eq!(state(&changes), State::NotActive);
+    changes.set(target.clone(), Some(Change::Activate));
+    assert_eq!(state(&changes), State::Active);
+    changes.set_install(source, None);
+    assert_eq!(state(&changes), State::Missing);
+    changes.set_install(m.path("home/fonts/gone.ttf"), Some(target.clone()));
+    assert_eq!(state(&changes), State::Missing);
+}
+
+// Atascii has Basic and Mono but no Regular. The picker uses its first
+// file. The other style neither needs activation nor replaces that file.
+#[test]
+fn a_look_needs_only_the_styles_the_picker_uses() {
+    let mut m = Machine0::new("styles");
+    let describe = |path: &str, style: &str| {
+        (
+            m.path(path),
+            Described::Font(Description {
+                format: Format::OpenType,
+                faces: vec![Face {
+                    style: style.to_owned(),
+                    ..face("Atascii")
+                }],
+            }),
+        )
+    };
+    m.fonts.describe(vec![
+        describe("fonts/active.ttf", "Basic"),
+        describe("fonts/plain.ttf", "Mono"),
+    ]);
+    let doc = m.document();
+    let mut content = doc.content().clone();
+    content
+        .font_sets
+        .kept
+        .insert("desk".to_owned(), "source=font:Atascii\n".to_owned());
+    let doc = Document::new("padnoir", content, doc.installed().clone());
+    let used = |m: &Machine0| states(&m.walk(&doc).of_look(None));
+    assert_eq!(used(&m), [("active.ttf".to_owned(), State::Active)]);
+
+    let mut files = m.fonts.files().to_vec();
+    files.reverse();
+    m.fonts = Fonts::new(files);
+    assert_eq!(used(&m), [("plain.ttf".to_owned(), State::NotActive)]);
+}
+
 // The walk finds every font file each font set would draw, the layers'
 // too, each once, and judges each in one of the five states.
 #[test]
@@ -288,13 +390,14 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
             ),
             ("cjk.ttc".to_owned(), State::Missing),
             ("listed.ttf".to_owned(), State::Active),
+            // a font in the home folder says so, whatever the trust rule
+            // says of the home folder
             (
                 "Mine.ttf".to_owned(),
-                fails(
-                    &m.path("home/fonts/Mine.ttf"),
-                    "the file belongs to user 1000, and only root may own it.",
-                    true
-                )
+                State::FailsTrust {
+                    check: vtium_config_core::words::OWN_FOLDER.to_owned(),
+                    own: true
+                }
             ),
             ("lat1-16.psfu.gz".to_owned(), State::NotActive),
             ("font:Symbols Nerd Font Mono".to_owned(), State::Missing),
@@ -330,8 +433,10 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
             counts.fails_trust,
             counts.missing
         ),
-        (4, 2, 2, 2)
+        (4, 2, 1, 2),
+        "a font in the home folder does not fail trust"
     );
+    assert_eq!(counts.home, 1, "the font in the home folder");
     assert!(!counts.all_active());
     assert_eq!(used.of_look(Some("big")).counts().not_active, 1);
     assert!(used.of_look(Some("nowhere")).counts().all_active());
@@ -395,13 +500,10 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
     let cannot: Vec<&str> = done.cannot.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(
         cannot,
-        [
-            "stick.ttf",
-            "cjk.ttc",
-            "Mine.ttf",
-            "font:Symbols Nerd Font Mono"
-        ]
+        ["stick.ttf", "cjk.ttc", "font:Symbols Nerd Font Mono"]
     );
+    // the font in the home folder is named once, apart, as its set names it
+    assert_eq!(done.home, ["Mine"]);
     // one step, holding each activation, and nothing turned off turned on
     assert_eq!(documents.history().steps().len(), 1);
     let active: Vec<(PathBuf, Batch)> = documents
@@ -459,6 +561,7 @@ fn the_message_of_activate_missing_fits_one_line() {
             activated: vec![PathBuf::from("/f"); n],
             turned_off: off,
             cannot: vec![("f".to_owned(), "why".to_owned()); cannot],
+            home: Vec::new(),
         }
         .message()
         .line
@@ -504,6 +607,68 @@ mod fixtures {
             trust: vtium_settings::Trust::running_as(0),
         };
         View::new(Some(b""), &start)
+    }
+
+    fn replacement() -> vtium_config_core::ui::Shared {
+        use vtium_config_core::batch::Change as Batch;
+        use vtium_config_core::document::{Change, Edit};
+        let mut shared = vtium_config_core::fixture::padnoir::shared();
+        shared.machine.head = Some("desk".into());
+        let target = "/usr/share/fonts/TTF/DejaVuSansMono.ttf";
+        assert!(shared.fonts.held(Path::new(target)));
+        let source = PathBuf::from("/home/user/.fonts/DejaVuSansMono.ttf");
+        let mut files = shared.found.fonts.files().to_vec();
+        let home = files
+            .iter_mut()
+            .find(|f| f.resource.own)
+            .expect("home font");
+        home.resource.path = source.clone();
+        shared.found.fonts = Fonts::new(files);
+        let mut installed = shared.document().installed().clone();
+        installed.frits.insert(
+            "replace".into(),
+            format!("source=outline:{target}\n").into_bytes(),
+        );
+        shared.documents.refresh(installed);
+        let text = format!(
+            "{}\n[look replace]\nfont-name = replace\n",
+            shared.document().text()
+        );
+        shared
+            .change(Change::new(
+                "replace a font",
+                Edit::All(vec![
+                    Edit::Text(text),
+                    Edit::Install {
+                        source,
+                        target: Some(target.into()),
+                    },
+                    Edit::Active {
+                        path: target.into(),
+                        change: Some(Batch::Activate),
+                    },
+                ]),
+            ))
+            .expect("stage a replacement");
+        shared
+    }
+
+    #[test]
+    fn a_look_trial_waits_for_a_staged_home_font_even_when_the_batch_holds_its_path() {
+        use vtium_config_core::using;
+        assert_eq!(
+            using::ask(&mut replacement(), "replace").err(),
+            Some(using::words::save_first("replace", 1))
+        );
+    }
+
+    #[test]
+    fn a_route_trial_waits_for_a_staged_home_font_even_when_the_batch_holds_its_path() {
+        use vtium_config_core::route;
+        assert_eq!(
+            route::guard::save_first(&replacement()),
+            Some(route::words::trial_save_first(1))
+        );
     }
 
     // On the screen map's machine the open configuration uses the font

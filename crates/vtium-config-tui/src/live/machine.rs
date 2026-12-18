@@ -71,6 +71,16 @@ pub struct Readied {
 /// What the loop reads and does on the machine for the Actions menu and
 /// for Save.
 pub trait Machine {
+    /// Report whether sudo validates this session without prompting.
+    /// The loop can keep reading input until the reply arrives.
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        reply(false);
+    }
+    /// Invalidates this session's sudo timestamp.
+    fn forget_sudo(&mut self) -> bool {
+        false
+    }
+
     /// The devices connected now, or `None` where this machine's devices
     /// cannot be read.
     fn devices(&mut self) -> Option<Present>;
@@ -237,7 +247,7 @@ pub trait Machine {
         _font: String,
         _height: u32,
         (_max, _display): ((u32, u32), (u32, u32)),
-        _cards: Vec<vtium_config_core::specimen::CardAsk>,
+        (_extra, _cards): (String, Vec<vtium_config_core::specimen::CardAsk>),
         back: &Back,
     ) {
         back.send(Helped::Nothing);
@@ -303,9 +313,39 @@ impl System {
             control,
         }
     }
+
+    /// Only sudo holds the credential. Its validation and reset commands
+    /// use the terminal and policy of the privileged step.
+    fn sudo(paths: &Paths, options: &[&str]) -> bool {
+        use std::process::{Command, Stdio};
+        if rustix::process::geteuid().is_root() || !paths.targets().is_system() {
+            return false;
+        }
+        vtium_config_core::host::program(&paths.sudo)
+            .and_then(|program| {
+                Command::new(program)
+                    .args(options)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status()
+            })
+            .is_ok_and(|status| status.success())
+    }
 }
 
 impl Machine for System {
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        // -N leaves the timestamp alone and -n forbids a prompt. The
+        // policy lookup itself can still take time.
+        let paths = self.paths.clone();
+        std::thread::spawn(move || reply(Self::sudo(&paths, &["-n", "-N", "-v"])));
+    }
+
+    fn forget_sudo(&mut self) -> bool {
+        Self::sudo(&self.paths, &["-k"])
+    }
+
     fn devices(&mut self) -> Option<Present> {
         Some(vtium_config_core::flowmodel::present(
             &self.roots,
@@ -364,11 +404,7 @@ impl Machine for System {
         };
         let asks = crate::save::privileged::line_mode();
         let mut run = |argv: &[std::ffi::OsString]| {
-            crate::save::privileged::run_watched(
-                &crate::port::signals::released(argv),
-                asks,
-                &mut *watch,
-            )
+            crate::save::privileged::run_watched(argv, asks, &mut *watch)
         };
         let sudo = if asks {
             crate::save::privileged::Sudo::Asks

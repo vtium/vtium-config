@@ -559,6 +559,18 @@ fn to_looks(c: &mut Console) {
     c.until("showed the looks", |s| s.screen.contains(" Font sets"));
 }
 
+/// The Down arrow, which moves the list's highlight to the next item.
+const DOWN: &[u8] = b"\x1b[B";
+
+/// Moves the Looks tab's highlight from the look this console draws,
+/// `default`, which the list shows first and highlights at start, down to
+/// the fixture's look eight, and waits until the card names it.
+fn to_eight(c: &mut Console) {
+    highlighted(c, "default");
+    c.key(DOWN);
+    highlighted(c, "eight");
+}
+
 /// Waits until the card beside the Looks tab's list names the look `look`
 /// at its top, which says the highlight is on it.
 fn highlighted(c: &Console, look: &str) {
@@ -590,15 +602,16 @@ fn keep_then_discard(c: &mut Console) {
     c.key(b"q");
 }
 
-/// Starts the TUI against a console of `kind` and goes to the Looks tab,
-/// by when the console's answers to the requests at start are ahead of
-/// any key the test types (see [`to_looks`]).
+/// Starts the TUI against a console of `kind`, goes to the Looks tab, by
+/// when the console's answers to the requests at start are ahead of any
+/// key the test types (see [`to_looks`]), and highlights eight there.
 fn started(name: &str, kind: Kind, cols: u16, rows: u16) -> (Console, Child, File) {
     let (master, slave) = pair(cols, rows);
     let (root, fonts) = looks_fixture(name);
     let mut console = Console::start(master, cols.into(), rows.into(), kind, TAKES);
     let child = tui(&slave, &root, &fonts);
     to_looks(&mut console);
+    to_eight(&mut console);
     (console, child, slave)
 }
 
@@ -974,6 +987,11 @@ fn the_screen_fits_80x25_and_100x30() {
             cols,
             rows,
         );
+        // Down from eight past vt-console and builtin reaches the line of
+        // the font sets and pointer themes, which opens their section
+        c.key(DOWN);
+        c.key(DOWN);
+        c.key(DOWN);
         // the menus and the tabs on the top row, the fixture's font sets
         // in the list, and the action bar on the last row of the grid
         c.until("drew the looks tab in the grid", |s| {
@@ -1080,7 +1098,7 @@ mod look_picture {
         let mut c = Console::start(master, 100, 30, Kind::Pictures, TAKES);
         let child = tui(&slave, &root, &fonts);
         to_looks(&mut c);
-        highlighted(&c, "eight");
+        to_eight(&mut c);
         let screen = c.until("showed the look's picture", |s| {
             last_picture(&s.written).is_some() && s.screen.contains("vtium-builtin at 12 pt")
         });
@@ -1221,6 +1239,10 @@ fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsSt
     home::command("setsid")
         .env(var, bin)
         .envs([system(root)])
+        // the TUI runs on a console of vtium, as for a person at the
+        // machine, whatever terminal runs the tests
+        .env("VTIUM_CONSOLE", "1")
+        .env_remove("TMUX")
         .arg("--ctty")
         .arg(binary)
         .arg("--no-banner")
@@ -1374,7 +1396,7 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
         ],
     );
     to_looks(&mut c);
-    highlighted(&c, "eight");
+    to_eight(&mut c);
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
     keep_then_discard(&mut c);
@@ -1390,7 +1412,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
     );
     // the draft starts as the shipped example, which the check passes on
     // any machine, since the stand-in for vtium checks without the
@@ -1475,7 +1497,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1543,7 +1565,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&bin).expect("the stand-ins");
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     script::executable(
         &root.join("vtium"),
@@ -1650,12 +1672,34 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
 fn the_tui_steps_aside_only_for_sudo_s_password() {
     let (master, slave) = pair(100, 30);
     let root = system_fixture("save-password");
-    // the stand-in for sudo needs a password: with -n it says so, and
-    // without it reads one from the terminal, then "installs"
+    // The first status check waits for a key to take the TUI to Looks.
+    // A synchronous check would block that key until the stand-in gives up.
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho \"$pw\" > \"$0.pw\"\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+        r#"#!/bin/sh
+case "$*" in
+  '-n -N -v')
+    i=0
+    while [ ! -e "$0.opened" ]; do
+      if [ "$i" -ge 100 ]; then touch "$0.blocked"; exit 1; fi
+      sleep 0.05
+      i=$((i + 1))
+    done
+    test -e "$0.pw" && ! test -e "$0.forgot"
+    exit $? ;;
+  '-k') touch "$0.forgot"; exit 0 ;;
+esac
+if [ "$1" = -n ]; then
+  echo "$LC_ALL" > "$0.locale"
+  echo 'sudo: a password is required' >&2
+  exit 1
+fi
+printf '[sudo] password for test: ' > /dev/tty
+read -r pw < /dev/tty
+echo "$pw" > "$0.pw"
+echo 'wrote /etc/vtium/vtium.conf'
+"#,
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1676,6 +1720,7 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
         ],
     );
     to_looks(&mut c);
+    std::fs::write(root.join("sudo.opened"), []).expect("release the status check");
     new_look(&mut c);
     save(&mut c);
     c.until("sudo's prompt", |s| {
@@ -1683,12 +1728,27 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
     });
     c.key(b"secret\r");
     let saved = saved_system(&root);
-    c.until("saved", |s| s.screen.contains(&saved));
+    c.until("saved", |s| {
+        s.screen.contains(&saved) && s.screen.contains("sudo active")
+    });
     c.key(b"\r");
+    c.key(b"\x1b[<0;93;29M");
+    c.until("authorization forgotten", |s| {
+        !s.screen.contains("sudo active")
+    });
+    assert!(root.join("sudo.forgot").exists());
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
     assert_eq!(status(child), 130);
     c.drained(&slave);
+    assert!(
+        !root.join("sudo.blocked").exists(),
+        "the status check blocked the TUI"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("sudo.locale")).expect("quiet sudo ran"),
+        "C\n"
+    );
     assert_eq!(
         std::fs::read_to_string(root.join("sudo.pw")).expect("sudo read it"),
         "secret\n"
@@ -1719,7 +1779,7 @@ fn aside_for_the_password_only_the_trial_s_words_show() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1892,7 +1952,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     // vtium.conf, and installs nothing
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     let draft =
         std::fs::read_to_string(root.join("config/vtium/drafts/pty.conf")).expect("the draft");
@@ -1971,7 +2031,7 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
         // vtium.conf, and installs nothing
         script::executable(
             &root.join("sudo"),
-            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+            "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
         );
         let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
         let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
@@ -2214,7 +2274,8 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
         fds.iter().all(|(_, to)| !to.starts_with("/dev/pts")),
         "no terminal: {fds:?}"
     );
-    // a key reaches the TUI while the helper is silent
+    // keys reach the TUI while the helper is silent
+    to_eight(&mut c);
     c.key(b"u");
     c.until("switched", |s| s.font == "unscii-8");
     keep_then_discard(&mut c);

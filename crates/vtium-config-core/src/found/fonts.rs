@@ -252,10 +252,17 @@ pub(super) fn scan(places: &Places, origin: &dyn Fn(&Path) -> Origin) -> Fonts {
 
 /// The filters of the Fonts tab, in the order the list of filters shows
 /// them.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7: the Fonts tab opens on the fonts that can draw text, and the tree by file type stays as a filter.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Filter {
-    /// Every font, described or not.
+    /// The fonts that can fill a look's text role: a face holds every
+    /// printable ASCII character. The tab opens on these, one line for
+    /// each family.
     #[default]
+    Text,
+    /// Every font, described or not, as a tree by file type.
     All,
     Bitmap,
     Outline,
@@ -266,11 +273,33 @@ pub enum Filter {
     Script(&'static str),
 }
 
+/// The first and last printable ASCII characters, which a look's text
+/// font must hold.
+const PRINTABLE_ASCII: (u32, u32) = (0x20, 0x7e);
+
+/// Whether the face `face` can fill a look's text role: its coverage holds
+/// every printable ASCII character.
+pub fn holds_text(face: &Face) -> bool {
+    let (first, last) = PRINTABLE_ASCII;
+    let mut next = first;
+    for &(from, to) in &face.coverage {
+        if from > next {
+            break;
+        }
+        next = next.max(to.saturating_add(1));
+        if next > last {
+            return true;
+        }
+    }
+    false
+}
+
 impl Filter {
-    /// Every filter, in the list's order: all fonts, the kinds, the
-    /// groups, then each script.
+    /// Every filter, in the list's order: the fonts for text, all fonts,
+    /// the kinds, the groups, then each script.
     pub fn choices() -> Vec<Filter> {
         let mut out = vec![
+            Filter::Text,
             Filter::All,
             Filter::Bitmap,
             Filter::Outline,
@@ -291,6 +320,7 @@ impl Filter {
         }
         font.faces().iter().any(|f| match self {
             Filter::All => true,
+            Filter::Text => holds_text(f),
             Filter::Bitmap => !f.outline,
             Filter::Outline => f.outline,
             Filter::Monospaced => f.monospaced,

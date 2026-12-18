@@ -1,0 +1,91 @@
+kind how-do-i
+title How do I switch the console to a font I name?
+intro Open the console's look and choose Text font. Type a name to find an active text font and see a sample. Press Enter to give the look that font. To activate another font, open Fonts first.
+intro Use then tries the look on the console, and vtium's banner counts down across the top of the display. k in the banner keeps the look until you log out, and Save installs it.
+see looks/switch-the-console-to-a-font-from-the-command-line
+see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
+
+Given
+# The console's look My-Look draws mono at 12 pt, in 8×16 cells, 80×32
+# of them, which leaves 80×25 cells of 8×20 once the look draws
+# Cascadia-Code-NF at 15 pt. Cascadia-Code-NF, an 8×20 bitmap font, is
+# installed for everyone and active, and the font set cascadia-code draws
+# it. vtium draws a bitmap font at a size in points in the built-in
+# font's width, 8 pixels at 20 pixels high, so the font is no wider.
+# CaskaydiaCove-NF is installed for everyone and not active.
+terminal 80x32
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [look My-Look]
+    font-name = mono
+    font-size = 12
+    [display-group console]
+    vt = 5
+    look = My-Look
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+    ROOT/fonts/Cascadia-Code-NF.bdf
+font fonts/mono.bdf 8x16
+font fonts/Cascadia-Code-NF.bdf 8x20
+font fonts/CaskaydiaCove-NF.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+frit cascadia-code
+    source=bdf:ROOT/fonts/Cascadia-Code-NF.bdf
+
+When
+1. Go to the Looks tab.
+note The look this console draws comes first, marked this console, and its line names its font and size.
+Then
+at the Looks tab
+check screen shows "this console"
+check screen shows "12 pt mono"
+check screen shows "Font sets"
+check the screen matches its baseline
+look-for The Looks tab at 80×32: My-Look first and highlighted, marked this console, with 12 pt mono under its name, and the font sets listed below the looks.
+
+When
+2. Choose My-Look.
+3. Choose Text font.
+4. Type cascadia code nf.
+note The picker lists active text fonts that match what you typed, closest first.
+Then
+at the font picker
+check screen shows "Cascadia-Code-NF"
+check screen lacks "CaskaydiaCove-NF"
+check screen lacks "not active"
+check the screen matches its baseline
+look-for The picker highlights Cascadia-Code-NF and shows its sample beside the list. CaskaydiaCove-NF is inactive and stays out of the list.
+
+When
+5. Press Enter.
+note vtium-config gives My-Look the font set cascadia-code, which already holds the font.
+Then
+at the font picked
+check field "Text font" shows "Cascadia-Code-NF"
+check screen shows "The look My-Look uses Cascadia-Code-NF at 12 pt."
+check draft look My-Look font-name cascadia-code
+check changes wait to be saved
+
+When
+6. Set Size to 15 pt.
+7. Press u.
+8. Press k on the console to keep the look.
+Then
+at the look is kept
+check field "Size" shows "15 pt"
+check console draws cascadia-code
+
+When
+9. Press Ctrl-S to save.
+10. Press Ctrl-S to save.
+note The console already draws the look, so Save installs it with no second banner.
+Then
+at the install
+check installed look My-Look font-name cascadia-code
+check installed look My-Look font-size 15
+look-for The console at 80×25 drawing Cascadia-Code-NF after Save, with My-Look's card naming the font and the size, and the message row saying that the configuration is saved.

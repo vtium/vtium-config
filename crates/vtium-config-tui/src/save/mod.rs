@@ -21,7 +21,9 @@
 //! goes into the install bundle. Where a vtium with a control socket
 //! runs, `apply` tries the install there before it writes, and the screen
 //! says meanwhile which VT to switch to and that `k` there keeps the new
-//! configuration, while vtium's banner counts down ([`trial`]). A save with nothing more to say closes its sheet,
+//! configuration, while vtium's banner counts down ([`trial`]). Away from
+//! the console, `apply` runs no trial and asks no vtium to reload. A save
+//! with nothing more to say closes its sheet,
 //! and the tab's message row says that the configuration is saved.
 //! Otherwise it ends on the screen that says what it did ([`done`]), with
 //! `[o]` for everything it printed. After a trial that went back, nothing
@@ -65,6 +67,11 @@
 //!   back only what a tryout changed since.
 //! - ADR-1401 D12, its note of 2026-12-03: every install onto a running
 //!   vtium runs the trial, and a trial that goes back installs nothing.
+//! - The UI spec's Fonts and looks, decision 2
+//!   (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away
+//!   from the console, as over ssh, Save installs with no
+//!   trial, leaves the running sessions, and its line says that the next
+//!   login on a VT takes the change.
 
 pub mod done;
 pub mod privileged;
@@ -79,7 +86,7 @@ use std::path::{Path, PathBuf};
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::Change;
-use vtium_config_core::document::{self, Installed};
+use vtium_config_core::document::{self, Content, Installed};
 use vtium_config_core::draft::After;
 use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::ui::{Action, Effect, Message, Op, Shared};
@@ -235,9 +242,9 @@ pub struct Save {
     /// What the person accepted from the check when they saved, which the
     /// restart question keeps for the save it starts.
     accepts: Accepts,
-    /// The hash of the draft's vtium.conf that the review showed, which
-    /// the save's plan carries, so the step installs only that text.
-    reviewed: Option<String>,
+    /// The draft the review showed, which the save's plan carries, so
+    /// the step installs only that draft.
+    reviewed: Option<Box<Content>>,
     /// The first line in view.
     top: usize,
     /// The rows the sheet drew its lines in last, 0 before it drew, so
@@ -274,6 +281,22 @@ impl Save {
     /// The sheet's title, which names the file Save writes.
     pub fn title(&self) -> String {
         words::title(&self.target)
+    }
+
+    /// What the key of the row `row` does on this sheet, where it differs
+    /// from the key table's words, for F1's list of its keys: away from
+    /// the console, `[Ctrl+S]` on the review installs with no trial, and
+    /// the next login on each VT takes the change.
+    ///
+    /// References:
+    /// - The steering session's call on the hands-on walk of 2026-12-17, finding W6: every Save message and its help say what this Save will do.
+    pub fn means(&self, row: &str) -> Option<String> {
+        match &self.screen {
+            Screen::Review(r) if r.away && row == "ctrl-s.layer.save" => {
+                Some(words::save_away_key(&self.target))
+            }
+            _ => None,
+        }
     }
 
     pub fn screen(&self) -> &Screen {
@@ -613,6 +636,12 @@ fn saved(
                     words::saved_unrecorded(n, &target),
                     words::done_saved(n, &target),
                 )
+            } else if vtium_config_core::vts::Trial::read(&saved.said)
+                == Some(vtium_config_core::vts::Trial::Away)
+            {
+                // away from the console the running sessions keep what
+                // they run, and the line says when the change applies
+                (words::saved_away(n, &target), words::done_saved(n, &target))
             } else if replaced {
                 (words::saved(n, &target), words::done_saved(n, &target))
             } else {
@@ -710,38 +739,40 @@ fn draft_again(shared: &mut Shared) -> Result<(), ()> {
 /// What reading the open document's draft again found.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Draft {
-    /// The draft holds the document's text.
+    /// The draft holds what the document holds.
     Same,
     /// The draft is gone.
     Gone,
-    /// A command changed the draft's text, which came into the document
-    /// as one change.
+    /// A command changed the draft, which came into the document as one
+    /// change.
     Taken,
 }
 
-/// Reads the open document's draft again: where a command changed its
-/// text since the document last wrote it, the text comes into the
-/// document as one change, which Ctrl+Z takes back. Save's review and
-/// Quit and discard read it so that neither acts on a document that
-/// leaves out a command's change. `Err` where the draft cannot be read,
-/// or the change cannot be made; the message row then says why.
+/// Reads the open document's draft again: where a command changed it
+/// since the document last wrote it, whether its vtium.conf, its font
+/// sets, its color schemes or its changes to the active resources, the
+/// draft comes into the document whole as one change, which Ctrl+Z takes
+/// back. Save's review and Quit and discard read it so that neither acts
+/// on a document that leaves out a command's change. `Err` where the
+/// draft cannot be read, or the change cannot be made; the message row
+/// then says why.
 pub(crate) fn take_draft(shared: &mut Shared) -> Result<Draft, ()> {
     let name = shared.document().name().to_owned();
-    let text = match shared.documents.desk().read(&name) {
-        Ok(Some(content)) => content.text,
+    let draft = match shared.documents.desk().read(&name) {
+        Ok(Some(content)) => content,
         Ok(None) => return Ok(Draft::Gone),
         Err(why) => {
             shared.say(why);
             return Err(());
         }
     };
-    if text == shared.document().text() {
+    if draft.holds_same(shared.document().content()) {
         return Ok(Draft::Same);
     }
     shared
         .change(document::Change::new(
             words::DRAFT_READ,
-            document::Edit::Text(text),
+            document::Edit::Draft(Box::new(draft)),
         ))
         .map(|_| Draft::Taken)
         .map_err(|_| ())
@@ -820,9 +851,7 @@ fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
     let screen = reviewed(shared);
     let target = shared.installs.target.clone();
     let mut save = Save::new(screen, installed, target);
-    save.reviewed = Some(vtium_config_core::store::hash(
-        shared.document().text().as_bytes(),
-    ));
+    save.reviewed = Some(Box::new(shared.document().content().clone()));
     nav.open_sheet(Sheet::Save(Box::new(save)));
 }
 
@@ -893,9 +922,7 @@ pub(crate) fn go_on(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
         && matches!(s.screen, Screen::Review(_))
     {
         s.screen = Screen::Review(review::Review::of(shared));
-        s.reviewed = Some(vtium_config_core::store::hash(
-            shared.document().text().as_bytes(),
-        ));
+        s.reviewed = Some(Box::new(shared.document().content().clone()));
         s.top = 0;
     }
     install(shared, nav, Accepts::Nothing, After::Caller)
@@ -915,6 +942,7 @@ fn install(shared: &mut Shared, nav: &mut Nav, accepts: Accepts, after: After) -
         accepts,
         after,
         reviewed,
+        away: shared.installs.away,
         ..Plan::default()
     })]
 }
@@ -924,18 +952,6 @@ fn top(nav: &mut Nav) -> Option<&mut Save> {
     match nav.sheet_mut() {
         Some(Sheet::Save(s)) => Some(s),
         _ => None,
-    }
-}
-
-/// The lines of `diff`, as the review and the screen for a file changed
-/// on disk show them: each hunk's place, then its lines with their numbers
-/// and `-` or `+`, so the mark survives without color.
-pub(crate) fn hunks(diff: &versions::diff::Diff, out: &mut Vec<(String, Role)>) {
-    for hunk in &diff.hunks {
-        out.push((format!(" @@ {}", hunk.section), Role::Dim));
-        for line in &hunk.lines {
-            out.push(diff_line(line));
-        }
     }
 }
 

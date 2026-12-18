@@ -37,7 +37,6 @@
 
 pub mod debug;
 pub mod encode;
-pub mod fix;
 pub mod headless;
 pub mod label;
 pub mod scratch;
@@ -124,14 +123,8 @@ pub enum Outcome {
     Playing,
     /// Every step passed.
     Passed,
-    /// A step failed: its line, the report, and why, the part of the
-    /// report's first line that names no macro, which a fix's message row
-    /// shows.
-    Failed {
-        line: usize,
-        report: String,
-        why: String,
-    },
+    /// A failed step, its line, and the report.
+    Failed { line: usize, report: String },
     /// A key from the terminal stopped the run before the step on `line`
     /// was done.
     Stopped { line: usize },
@@ -392,7 +385,7 @@ impl Player {
     /// The step on `line` failed for `reason`.
     fn fail(&mut self, app: &App, line: usize, step: &Step, reason: &str) -> Next {
         let report = failure_report(&self.options.file, line, step, reason, &self.path);
-        self.failed(app, line, report, reason.to_owned())
+        self.failed(app, line, report)
     }
 
     /// The `Expect At` on `line`, the step `step`, expected the node
@@ -405,19 +398,14 @@ impl Player {
         let first = words::expected_at(&self.options.file, line, &words::place(expected), &at);
         let report = failure_report(&self.options.file, line, step, "", &self.path);
         let keys = report.split_once('\n').map_or("", |(_, keys)| keys);
-        self.failed(
-            app,
-            line,
-            [first.as_str(), keys].join("\n"),
-            words::is_on(&at),
-        )
+        self.failed(app, line, [first.as_str(), keys].join("\n"))
     }
 
     /// The step on `line` failed, with the first lines of its report,
-    /// `report`, and `why`: the report and the screen go to the debug
+    /// `report`. The report and the screen go to the debug
     /// folder, to standard output in headless play, and to the message
     /// row in visible play.
-    fn failed(&mut self, app: &App, line: usize, mut report: String, why: String) -> Next {
+    fn failed(&mut self, app: &App, line: usize, mut report: String) -> Next {
         let screen = Screen::of(app).rows();
         report.push('\n');
         report.push_str(words::THE_SCREEN);
@@ -431,7 +419,7 @@ impl Player {
         self.work.clear();
         self.current = None;
         let first = report.lines().next().unwrap_or_default().to_owned();
-        self.outcome = Outcome::Failed { line, report, why };
+        self.outcome = Outcome::Failed { line, report };
         if self.headless() {
             return Next::Leave(1);
         }

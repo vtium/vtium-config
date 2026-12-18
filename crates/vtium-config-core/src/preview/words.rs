@@ -54,9 +54,22 @@ pub fn caption(
     let display = display_words(display, assumed);
     let (w, h) = (cell.width, cell.height);
     let (cols, rows) = grid;
-    line(format!(
-        "{font} at {points} pt on {display}: {w}×{h} px character cells, {cols}×{rows} characters."
-    ))
+    let size = if points == 0 {
+        "automatic size".to_owned()
+    } else {
+        format!("{points} pt")
+    };
+    let full = format!(
+        "{font} at {size} on {display}: {w}×{h} px character cells, {cols}×{rows} characters."
+    );
+    if super::is_file(font) {
+        with_more(
+            format!("Sample at {size} · {w}×{h} px cells · {cols}×{rows} characters on {display}"),
+            full,
+        )
+    } else {
+        line(full)
+    }
 }
 
 /// The line of `font` at `points` where no picture goes with it, such as
@@ -73,11 +86,8 @@ pub fn size_summary(font: &str, points: u32, s: &Summary) -> Message {
     ))
 }
 
-/// What a box and grey mean in the detailed specimen, and the key that
-/// shows the picture of the console in its place: at the end of the full
-/// text behind the detailed specimen's line, and on the Fonts tab after
-/// that line, while its sample characters card shows the specimen.
-pub const DETAIL_MARKS: &str = "Characters in grey come from the built-in font. A box marks a character that no font can show. [p] shows a picture of the console.";
+/// How to see the configured size beside the sample on the Fonts tab.
+pub const DETAIL_MARKS: &str = "[p] shows the console at actual size.";
 
 /// The line beside the detailed specimen of `font` at `points`, with what
 /// the font helper's summary of it says once that has come.
@@ -85,12 +95,13 @@ pub fn detail_caption(
     font: &str,
     points: u32,
     summary: Option<&Summary>,
+    scale: u32,
     display: (u32, u32),
     assumed: bool,
 ) -> Message {
     let Some(s) = summary else {
         return with_more(
-            format!("{font} at {points} pt."),
+            format!("Console at {points} pt."),
             format!("{font} at {points} pt. {DETAIL_MARKS}"),
         );
     };
@@ -103,10 +114,10 @@ pub fn detail_caption(
     let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
     with_more(
         format!(
-            "{font} at {points} pt: {w}×{h} px character cells{grid}; the font shows {covered} of the {of} characters."
+            "Sample {scale}× · Console at {points} pt · {w}×{h} px{grid} · {covered}/{of} glyphs"
         ),
         format!(
-            "{font} at {points} pt on {display}: each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script} {DETAIL_MARKS}"
+            "The sample shows this font at {scale}×. With {font} at {points} pt on {display}, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters tested.{script} {DETAIL_MARKS}"
         ),
     )
 }
@@ -163,30 +174,66 @@ fn font_name(spelling: &str) -> &str {
         .unwrap_or(named)
 }
 
-/// The line in place of a picture, where this terminal shows none: the
-/// font helper's summary of the font at the size, once it has come.
+/// The line in place of a picture of a look, where this terminal shows
+/// none: the font helper's summary of the look's font at its size, once it
+/// has come, with the character cell and the grid that size gives.
 pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
     let start = "This terminal shows no pictures";
     match summary {
         None => line(format!("{start}.")),
         Some(Err(why)) => line(format!("{start}. vtium cannot use this size: {why}")),
         Some(Ok(s)) => {
-            let grid = s
-                .grid
-                .map(|(c, r)| format!(", {c}×{r} characters"))
-                .unwrap_or_default();
-            let script = s.script.as_ref().map(script_after).unwrap_or_default();
+            let grid = grid(s);
             let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
             with_more(
                 format!(
                     "{start}: {w}×{h} px character cells{grid}; the font can show {covered} of the {of} characters."
                 ),
-                format!(
-                    "{start}. Here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script}"
-                ),
+                described(s),
             )
         }
     }
+}
+
+/// The line in place of a picture of a font on the Fonts tab, where this
+/// terminal shows none, once the font helper's summary has come: how many
+/// of the sample characters the font can show, which a person picks a
+/// font by. The character cell and the grid, which no look sets there,
+/// wait behind F1 with the rest of the summary.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): enough to decide, details on request.
+pub fn font_no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
+    let start = "This terminal shows no pictures";
+    match summary {
+        Some(Ok(s)) => {
+            let (covered, of) = (s.covered, s.of);
+            with_more(
+                format!("{start}. The font can show {covered} of the {of} sample characters."),
+                described(s),
+            )
+        }
+        other => no_pictures(other),
+    }
+}
+
+/// `, C×R characters` for the grid of `s`, where it has one.
+fn grid(s: &Summary) -> String {
+    s.grid
+        .map(|(c, r)| format!(", {c}×{r} characters"))
+        .unwrap_or_default()
+}
+
+/// The full text behind a line in place of a picture: the font helper's
+/// whole summary of the font at the size.
+fn described(s: &Summary) -> String {
+    let start = "This terminal shows no pictures";
+    let grid = grid(s);
+    let script = s.script.as_ref().map(script_after).unwrap_or_default();
+    let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
+    format!(
+        "{start}. Here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters in the preview.{script}"
+    )
 }
 
 /// The message where measuring a font or drawing its picture failed.
@@ -206,9 +253,7 @@ pub fn console_font_caption(font: Option<&str>) -> Message {
     ))
 }
 
-/// The line beside the console's own preview at an automatic size, which
-/// has no picture: the look card's own sentence, so it fits the row at 80
-/// columns.
+/// The line beside the console's text when the helper cannot read the font.
 pub const CONSOLE_SIZE_CAPTION: &str = "Save applies a size to the consoles at once.";
 
 /// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does
@@ -572,7 +617,7 @@ mod tests {
             multiple: 1,
         });
         let says = says.as_str();
-        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary.clone())));
         for m in [&detail, &text] {
             let more = m.more.as_deref().unwrap_or_default();
@@ -581,7 +626,7 @@ mod tests {
             assert!(covers < more.find(says).unwrap_or(0), "{more}");
         }
         summary.script = None;
-        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary)));
         for m in [&detail, &text] {
             assert!(!m.line.contains("Superscripts"), "{}", m.line);

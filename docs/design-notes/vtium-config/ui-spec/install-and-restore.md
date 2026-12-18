@@ -2,7 +2,29 @@
 
 This page holds the tasks in which a person saves a configuration, leaves vtium-config, and puts back an earlier vtium.conf. Save checks the draft and installs it as /etc/vtium/vtium.conf, with the font sets and fonts it changes. The [rules on every screen](every-screen.md) hold in each task.
 
-The first three tasks below are drafts from the maintainer's guidelines of 2026-12-16. The others are the steering session's calls on the questions of [Gaps in today's flow](gaps.md#installing-and-putting-back), marked "steering's call (override)" there. Each task waits for the maintainer's approval (ADR-1519 D2). Each names its hero shot, the screen and size where the task ends (ADR-1521 D10).
+The first three tasks below are drafts from the maintainer's guidelines of 2026-12-16. [Fonts and looks](fonts-and-looks.md) adds the next two: what Save's review shows, and a Save away from the console. The others are the steering session's calls on the questions of [Gaps in today's flow](gaps.md#installing-and-putting-back), marked "steering's call (override)" there. Each task waits for the maintainer's approval (ADR-1519 D2). Each names its hero shot, the screen and size where the task ends (ADR-1521 D10).
+
+## How do I see what Save installs?
+
+The person has made a look, given it a bigger size, given it to the console's display group and activated a font for it. They press Ctrl+S, and Save's review lists each change in their words, one line each, such as "The look big uses mono at 24 pt." and "Display group console uses big.". One line counts the activations, such as "1 font activation", and one line counts the files Save installs, such as "1 font set". Then come the problems, one sentence each, and the command Save runs under sudo (every screen rule 20).
+
+The review keeps the rest behind `[w] Whole file`, which the bar shows or keeps behind `[.] More`. It shows vtium.conf whole, with each line Save adds or removes marked. Then it lists each activation and each file Save installs, one line each, with its path. `w` again goes back to the words.
+
+The top row counts the changes as the person made them, one for each step that Ctrl+Z takes back. The font set and the activations that follow from a change count with it. A draft that a command left with changes counts each line of Save's review once ([Fonts and looks](fonts-and-looks.md#decisions), decision 9).
+
+**Hero shot:** Save's review at 80×25, with the changes in words and the line that counts the activations.
+
+No case covers this task yet. Its card adds `install-and-restore/see-what-save-installs.case`, and `install-and-restore/count-the-changes-a-command-left.case` for the top row's count of a draft that a command left.
+
+## How do I save over ssh?
+
+The person runs vtium-config over ssh, or in a tmux they attached over ssh, where no key of theirs reaches vtium's banner on the console. They make a change and press Ctrl+S twice. Save installs /etc/vtium with no trial, and leaves the running sessions as they are. Save's last line says that the next login on a VT takes the change ([Fonts and looks](fonts-and-looks.md#decisions), decision 2). The person logs out of the VT and logs in again, and the console draws the change.
+
+vtium-config runs on a console of vtium when vtium gave its session the console, and, inside tmux, the tmux client was not attached over ssh. tmux or screen on the console runs on the console, since vtium reads `k` from its own keyboards. `vtium-config install` follows the same rule.
+
+**Hero shot:** the screen after the save at 80×25, with the message row's line that the next login takes the change.
+
+No case covers this task yet. Its card adds `install-and-restore/save-away-from-the-console.case`.
 
 ## How do I save when vtium.conf changed outside vtium-config?
 

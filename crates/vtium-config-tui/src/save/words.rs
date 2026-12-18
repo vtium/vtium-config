@@ -33,8 +33,8 @@ pub fn at_start(key: &str) -> String {
 /// vtium.conf's old section names and keys, as the message line names it.
 pub const RESPELLED: &str = "the new names of old sections and keys";
 
-/// `n` changes, as the review's title row counts them.
-pub fn changes(n: usize) -> String {
+/// `n` changes, as the done lines count them.
+fn changes(n: usize) -> String {
     match n {
         1 => "1 change".to_owned(),
         n => format!("{n} changes"),
@@ -48,6 +48,18 @@ pub fn saved(n: usize, target: &Path) -> String {
     let target = shown(target);
     let changes = changes(n);
     format!("Saved {target}: {changes}. History keeps the old file. [F1] More")
+}
+
+/// The done line after a save of `n` changes to `target` away from the
+/// console, as over ssh: Save installed with no trial, the running
+/// sessions keep their configuration, and the next login on each VT
+/// takes the change.
+pub fn saved_away(n: usize, target: &Path) -> String {
+    let target = shown(target);
+    let changes = changes(n);
+    format!(
+        "Saved {target}: {changes}, with no trial. The next login on each VT takes the change. [F1] More"
+    )
 }
 
 /// The message row's line when the installed `target` changed on disk
@@ -299,8 +311,8 @@ pub fn restart_enables(enable: &[(u16, Vec<String>)]) -> String {
 }
 
 /// The restart question's last line, where vtium-config runs as a user
-/// other than root: sudo asks once, after the answer.
-pub const RESTART_SUDO: &str = "sudo asks for your password once, after you answer.";
+/// other than root. sudo can ask for a password after the answer.
+pub const RESTART_SUDO: &str = "sudo asks for your password if needed.";
 
 /// The first line of the screen after a save of `n` changes to
 /// `target`.
@@ -350,6 +362,20 @@ pub const DONE_DECLINED: &str =
 /// The screen's line for VT `vt`, whose vtium reloaded the new file.
 pub fn done_reloaded(vt: u16) -> String {
     format!("VT {vt} reloaded the new file. The sessions there stay open.")
+}
+
+/// The screen's line for VT `vt`, told after a Save away from the console
+/// that the new file waits for its next login, which answered `ok`.
+pub fn done_waits(vt: u16) -> String {
+    format!("VT {vt} keeps its sessions as they are. The next login there takes the new file.")
+}
+
+/// The same for a VT whose vtium does not know that request, or gave no
+/// answer to it, which takes the new file only when it starts again.
+pub fn done_waits_start(vt: u16) -> String {
+    format!(
+        "VT {vt} keeps its sessions as they are, and takes the new file only when vtium starts again there."
+    )
 }
 
 /// The screen's line for VT `vt`, where the change to the keys `keys`
@@ -511,15 +537,17 @@ pub const DONE_OUTPUT: &str = "What the save printed:";
 /// Why a save that needs sudo's password could not ask for it.
 pub const NO_PASSWORD_TERMINAL: &str = "sudo needs your password. vtium-config has no terminal where sudo can ask for the password. Run vtium config install at a terminal, or as root.";
 
-/// The review's first line, after the count of changes, where the save
-/// changes no font set, no color scheme and nothing active.
-pub const FONTS_UNCHANGED: &str = "fonts unchanged";
+/// The review's heading over the changes in the person's words, one
+/// line each, and the lines that count the activations and the files.
+pub const CHANGES_HEADING: &str = "What saving changes:";
+
+/// The review's line where the draft differs from the installed file only
+/// in lines that change nothing, such as comments: `[w]` shows them.
+pub const ONLY_COMMENTS: &str =
+    "Save changes only comments and blank lines in vtium.conf. [w] shows them.";
 
 /// The review's heading over the whole file, after `[w]`.
 pub const WHOLE_FILE: &str = "The whole file:";
-
-/// The review's line where vtium.conf's text is unchanged.
-pub const CONF_UNCHANGED: &str = "vtium.conf is unchanged.";
 
 /// The review's heading over the font sets the save changes.
 pub const FONT_SETS_CHANGED: &str = "Font sets that Save changes";
@@ -531,18 +559,31 @@ pub const SCHEMES_CHANGED: &str = "Color schemes that Save changes";
 /// maintainer's words.
 pub const NO_PROBLEMS: &str = "No problems with saved configuration.";
 
-/// The review's first line's count of the `n` changes to what is active:
-/// by the kind's name, `kinds`, where they are all of one kind, as "2
-/// changes to the active fonts", and else together, as "3 changes to what
-/// is active".
-pub fn active_changes(n: usize, kinds: Option<&str>) -> String {
-    match (n, kinds) {
-        (1, Some(kinds)) => format!("1 change to the active {kinds}"),
-        (n, Some(kinds)) => format!("{n} changes to the active {kinds}"),
-        (1, None) => "1 change to what is active".to_owned(),
-        (n, None) => format!("{n} changes to what is active"),
-    }
+/// The review's line on what Save does where vtium-config runs away from
+/// the console, as over ssh: it installs with no trial, and the running
+/// sessions keep their configuration. Short, so it fits the review's row
+/// at 80 columns.
+pub const AWAY: &str = "Save installs with no trial. The running sessions stay as they are.";
+
+/// The review's line after [`AWAY`]: each VT takes the change when
+/// someone logs out there and logs in again.
+pub const AWAY_NEXT_LOGIN: &str = "The next login on each VT takes the change.";
+
+/// What `[Ctrl+S]` does in F1's list of the keys of Save's review where
+/// vtium-config runs away from the console, as over ssh, and Save writes
+/// `target`: what this Save does, in place of the key table's words for a
+/// Save at the console, which runs a live trial.
+pub fn save_away_key(target: &Path) -> String {
+    let target = shown(target);
+    format!(
+        "Saves. vtium-config checks the configuration. Where vtium check-config refuses the file, vtium-config first asks whether to save anyway. Save uses sudo to write {target} and asks for your password if needed. vtium-config runs away from the console, so Save installs with no trial. The running sessions stay as they are, and the next login on each VT takes the change."
+    )
 }
+
+/// The review's last line: the command Save runs under sudo, which can ask
+/// for a password.
+pub const RUNS_SUDO: &str =
+    "Save runs sudo vtium-config apply and asks for your password if needed.";
 
 /// The review's heading over the resources the save activates or
 /// deactivates, of the kind `kinds`, its first letter a capital, as

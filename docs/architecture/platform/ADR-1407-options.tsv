@@ -1,5 +1,6 @@
 node	option	value	kind	form	means
 flow	--json	-	-	-	output a single JSON object with the version field set to 1 instead of plain text
+diff	--verbose	-	-	-	show each line of batch.conf that an install of the draft changes, in place of the counts
 install	--force	-	-	-	install the draft with the problems that the check finds, and ask nothing
 install	--overwrite	-	-	-	overwrite changes to the installed file made since the draft was created
 set	--unset	KEY	key	own	reset a setting to its default value
@@ -25,6 +26,7 @@ display-group.add	--dry-run	-	-	-	preview changes without saving
 display-group.add	--install	-	-	-	install the draft after the change
 display-group.set	--name	NEW	new-name	-	rename the display group to NEW, with every rule that sends to it
 display-group.set	--look	L	look	-	make the display group use the look L
+display-group.set	--display-dpi	DPI|inherit	text	-	set the pixel density for this display group (20 to 1000 DPI) or use inherit to remove the override
 display-group.set	--consoles	N	number	-	assign N consoles (1 to 50) to the display group and show one at a time
 display-group.set	--login	CMD	text	-	run CMD on the display group's consoles in place of vtium.conf's login
 display-group.set	--when-display-lost	V	text	-	what the display group's sessions do when the group loses its last display: keep, hangup, or hangup DURATION
@@ -56,6 +58,7 @@ label	--display	-	-	-	PART names a display
 label	--input	-	-	-	PART names an input device
 label	--dry-run	-	-	-	preview changes without saving
 label	--install	-	-	-	install the draft after the change
+look.add	--font	FONT	text	-	give the look the installed font FONT, by its name, such as "Cascadia Code NF". vtium-config finds or makes a font set for FONT, and activates its files
 look.add	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
 look.add	--size	PT	number	-	set font-size in points (0 selects a size automatically for each display)
 look.add	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it
@@ -79,6 +82,7 @@ look.add	--vtlook	NAME	text	-	set vtlook, the file of frame filters the look app
 look.add	--dry-run	-	-	-	preview changes without saving
 look.add	--install	-	-	-	install the draft after the change
 look.set	--name	NEW	new-name	-	rename the look to NEW, with every display group that uses it
+look.set	--font	FONT	text	-	give the look the installed font FONT, by its name, such as "Cascadia Code NF". vtium-config finds or makes a font set for FONT, and activates its files
 look.set	--frit	F	frit	-	set font-name: the font set, kbd console font or font file the look draws with
 look.set	--size	PT	number	-	set font-size in points (0 selects a size automatically for each display)
 look.set	--cell	WxH	cell	-	set cell, the character cell in pixels; a --size other than 0 overrides it
@@ -117,6 +121,8 @@ fonts	--files	-	-	own	list the font files found on this machine
 fonts	--install-system	FILE	file	own	install a personal font file system-wide
 fonts	--replace	-	-	--install-system	overwrite a different file with the same name without confirmation
 check	--fix	-	-	own	fix each problem of the current draft that the TUI's [f] fixes, then list the problems that are left
+check	--verbose	-	-	-	also print the notes and the warnings that need no action
+check	--all	-	-	own	check every font set on the machine instead of a file, with one summary line for them all
 new-frit	--name	NAME	new-name	-	set the font set name (defaults to new-font-set)
 new-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 new-frit	--size	POINTS	number	-	set the font set's size, in points
@@ -131,6 +137,12 @@ edit-frit	--script	FONT	file	-	use FONT for the scripts, in place of the set's s
 edit-frit	--symbols	FONT	file	-	set the font for symbols and icons
 edit-frit	--emoji	FONT	file	-	set the font for emoji
 edit-frit	--fallback	FONT	file	-	set the font for the characters that no other font of the set has
+edit-frit	--glyph-source-box	SOURCE	text	-	choose sprites, font or auto for box drawing. An empty value restores the default
+edit-frit	--glyph-source-block	SOURCE	text	-	choose sprites, font or auto for block elements. An empty value restores the default
+edit-frit	--glyph-source-braille	SOURCE	text	-	choose sprites, font or auto for braille. An empty value restores the default
+edit-frit	--glyph-source-sextants	SOURCE	text	-	choose sprites, font or auto for sextants. An empty value restores the default
+edit-frit	--glyph-source-octants	SOURCE	text	-	choose sprites, font or auto for octants. An empty value restores the default
+edit-frit	--glyph-source-legacy	SOURCE	text	-	choose sprites, font or auto for legacy computing. An empty value restores the default
 edit-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 edit-frit	--size	POINTS	number	-	set the font set's size, in points
 scheme.add	--dry-run	-	-	-	preview changes without saving

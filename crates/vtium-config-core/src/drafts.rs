@@ -220,11 +220,15 @@ impl Checked {
 /// The problem lines the status line counts: every line but those that say
 /// what an error drops.
 fn counted<S: AsRef<str>>(lines: &[S]) -> impl Iterator<Item = &str> {
-    lines.iter().map(AsRef::as_ref).filter(|l| {
-        !vtium_settings::Drops::ALL
-            .iter()
-            .any(|d| l.ends_with(&d.to_string()))
-    })
+    lines.iter().map(AsRef::as_ref).filter(|l| !drops(l))
+}
+
+/// Whether the check's `line` says what the error before it drops, in one
+/// of vtium's own sentences for that, rather than a problem of its own.
+pub fn drops(line: &str) -> bool {
+    vtium_settings::Drops::ALL
+        .iter()
+        .any(|d| line.ends_with(&d.to_string()))
 }
 
 /// Whether the one problem among `lines`, which `vtium check-config` wrote
@@ -363,22 +367,30 @@ impl Session<'_> {
             _ => None,
         };
         // a copy of a draft takes its changes to the active resources
-        // along, and any other new draft has none
-        let (text, changes) = match from {
+        // along, with the record of which a pick made, and any other new
+        // draft has none
+        let (text, changes, picked) = match from {
             From::Installed => (
                 installed.clone().unwrap_or_else(|| HEADER.to_owned()),
                 crate::batch::Changes::default(),
+                std::collections::BTreeSet::new(),
             ),
-            From::Empty => (default_text(), crate::batch::Changes::default()),
+            From::Empty => (
+                default_text(),
+                crate::batch::Changes::default(),
+                std::collections::BTreeSet::new(),
+            ),
             From::Draft(other) => (
                 self.store
                     .read_draft(&other)?
                     .ok_or_else(|| Fail::Usage(crate::words::no_draft(&other)))?,
                 self.store.batch_changes(&other)?,
+                self.store.picked(&other)?,
             ),
         };
         self.store.write_draft(name, &text)?;
         self.store.set_batch_changes(name, &changes)?;
+        self.store.set_picked(name, &picked)?;
         // a copy of a draft takes its font set and color scheme changes
         // along too
         match &from_draft {
@@ -883,6 +895,7 @@ impl Session<'_> {
                 accepts,
                 after: After::Caller,
                 reviewed: None,
+                away: false,
             },
             replaced: if same { None } else { installed },
             conf: !same || nothing,
@@ -1070,11 +1083,14 @@ impl Session<'_> {
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
+        // the command saves away from the console where its session runs
+        // on no console of vtium, as over ssh
+        let away = !crate::apply::runs_at_console();
         match self.install_after(
             name,
             text,
             over,
-            Unchanged::Skip,
+            (Unchanged::Skip, away),
             unrouted,
             After::Caller,
             run,
@@ -1090,7 +1106,8 @@ impl Session<'_> {
     /// Save's question in the TUI, which the install bundle records, so
     /// the privileged step itself takes the step on the VTs and this one
     /// takes none, and with `unchanged` what Save does with a draft that
-    /// changes nothing ([`Unchanged`]). With [`After::Caller`] and
+    /// changes nothing ([`Unchanged`]) and whether the person saves away
+    /// from the console ([`Plan::away`]). With [`After::Caller`] and
     /// [`Unchanged::Skip`] it is [`Session::install_over`].
     ///
     /// `Ok` means the files are installed, or there was nothing to
@@ -1107,7 +1124,7 @@ impl Session<'_> {
         name: &str,
         text: &str,
         over: Over,
-        unchanged: Unchanged,
+        (unchanged, away): (Unchanged, bool),
         unrouted: Unrouted,
         after: After,
         run: Runner<'_>,
@@ -1119,6 +1136,7 @@ impl Session<'_> {
             return Ok(None);
         };
         ready.plan.after = after;
+        ready.plan.away = away;
         if ready.plan.accepts == Accepts::NoRoute && matches!(unrouted, Unrouted::Refuse) {
             return Err(Fail::Check(crate::words::no_route_force()));
         }
@@ -1523,6 +1541,7 @@ mod tests {
                 accepts: Accepts::Nothing,
                 after: After::Caller,
                 reviewed: None,
+                away: false,
             },
             replaced: None,
             conf,

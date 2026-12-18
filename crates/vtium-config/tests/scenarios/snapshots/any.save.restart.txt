@@ -12,7 +12,7 @@
 │                                                                                                  │
 │  Either way, vtium-config enables vtium on VT 12 for the display group side.                     │
 │                                                                                                  │
-│  sudo asks for your password once, after you answer.                                             │
+│  sudo asks for your password if needed.                                                          │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -75,7 +75,7 @@
 │                                                                              │
 │  Either way, vtium-config enables vtium on VT 12 for the display group side. │
 │                                                                              │
-│  sudo asks for your password once, after you answer.                         │
+│  sudo asks for your password if needed.                                      │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -126,7 +126,7 @@
 │                                                                                                  │
 │  Either way, vtium-config enables vtium on VT 12 for the display group side.                     │
 │                                                                                                  │
-│  sudo asks for your password once, after you answer.                                             │
+│  sudo asks for your password if needed.                                                          │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -189,7 +189,7 @@
 │                                                                              │
 │  Either way, vtium-config enables vtium on VT 12 for the display group side. │
 │                                                                              │
-│  sudo asks for your password once, after you answer.                         │
+│  sudo asks for your password if needed.                                      │
 │                                                                              │
 │                                                                              │
 │                                                                              │

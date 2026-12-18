@@ -48,12 +48,19 @@ pub struct Plan {
     /// Save's question, and `apply` then enables, starts and restarts
     /// vtium itself.
     pub after: After,
-    /// The hash of the draft's vtium.conf that Save's review showed, as
-    /// [`crate::store::hash`] makes it, `None` where no review showed
-    /// it. The TUI's privileged step installs nothing where the draft no
-    /// longer matches it, as after a `vtium config set` while the review
-    /// was open, so Save never installs a text the person did not see.
-    pub reviewed: Option<String>,
+    /// The draft Save's review showed, `None` where no review showed it:
+    /// its vtium.conf, its font set and color scheme changes, and its
+    /// changes to the active resources. The TUI's privileged step installs
+    /// nothing where the draft no longer holds the same, as after a
+    /// `vtium config set` or a `vtium-config scheme add` while the review
+    /// was open, so Save never installs what the person did not see.
+    pub reviewed: Option<Box<crate::document::Content>>,
+    /// Whether the person saves away from the console, as over ssh,
+    /// where no key of theirs reaches vtium's banner
+    /// ([`crate::apply::at_console`]). The draft's `MANIFEST` records it,
+    /// and `apply` then installs with no trial and leaves the running
+    /// sessions as they are.
+    pub away: bool,
 }
 
 /// What the privileged step does on the VTs once it wrote the system's

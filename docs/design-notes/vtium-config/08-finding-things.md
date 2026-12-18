@@ -1,6 +1,6 @@
 # Finding things
 
-Where this chapter starts: padnoir is the file of 2026-11-28 11:30, with no change not saved: `padnoir · 4 problems`. My-Look draws at 12 pt, and History lists four versions.
+Where this chapter starts: padnoir is the file of 2026-11-28 11:30, with no change not saved: `padnoir · 3 problems`. My-Look draws at 12 pt, and History lists four versions.
 
 vtium-config has four ways to find something. Ctrl+F searches the list in front of you, Find finds an item on any tab, F1 explains what is highlighted, and the Help tab lists every key. `?` does what Ctrl+F does. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 decides all four.
 
@@ -460,4 +460,4 @@ Help answers Ctrl+F too. The search matches each topic's lines, and the left pan
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 5, `Fonts  7`.*
 
-Where it leaves you: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 4 problems`. History lists four versions.
+Where it leaves you: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 3 problems`. History lists four versions.

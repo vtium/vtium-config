@@ -86,8 +86,7 @@ pub enum Act {
     /// The shell acts on this row, as File › Show changes for a line of
     /// vtium.conf.
     Shell(Action),
-    /// Plays a problem's fix: its macro from the fixes table, in the open
-    /// session, once every sheet and level open over the tab closes.
+    /// Apply a fix to the draft or open the relevant editor.
     Fix(vtium_config_core::fixes::Fix),
     /// Opens the configuration of this name, keeping the one open.
     Open(String),
@@ -178,6 +177,16 @@ impl Sheet {
     pub fn full_text(&self) -> Option<(String, String)> {
         match self {
             Sheet::Problems(p) => p.full_text(),
+            _ => None,
+        }
+    }
+
+    /// What the key of the row `row` does on the sheet, where the sheet
+    /// says it in words of its own for F1's list of its keys, as Save's
+    /// review away from the console does.
+    pub fn means(&self, row: &str) -> Option<String> {
+        match self {
+            Sheet::Save(s) => s.means(row),
             _ => None,
         }
     }

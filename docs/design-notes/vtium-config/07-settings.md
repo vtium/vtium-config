@@ -1,6 +1,6 @@
 # Settings
 
-Where this chapter starts: the save of 2026-11-28 at 11:30 holds two terminals on eDP-1, console on VT 1 with My-Look and work on VT 2 with Evening: `padnoir · 4 problems`. History lists four versions.
+Where this chapter starts: the save of 2026-11-28 at 11:30 holds two terminals on eDP-1, console on VT 1 with My-Look and work on VT 2 with Evening: `padnoir · 3 problems`. History lists four versions.
 
 Settings holds every key of vtium.conf's top level, the ones that apply to the whole console rather than to one look or one terminal. `/etc/vtium/vtium.conf.example` and `vtium --help` describe every one.
 
@@ -355,4 +355,4 @@ In the console's preview, 13 pt looks no better than 12 pt, and the person no lo
 
 `y` reverts, and the top row loses its ●. The message row says "Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the change." Revert is one step of the undo history, so Ctrl+Z straight after it brings the change back.
 
-Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with no change not saved: `padnoir · 4 problems`. My-Look draws at 12 pt, and History lists four versions.
+Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with no change not saved: `padnoir · 3 problems`. My-Look draws at 12 pt, and History lists four versions.

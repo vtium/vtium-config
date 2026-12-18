@@ -1,10 +1,5 @@
-//! Behaviours of the old TUI's previews that the rebuilt previews keep
-//! and that no other test checked: the automatic size asks the font helper
-//! for no picture, deletes the picture on the screen, and gives no line
-//! beside it, since the grid it gives depends on the display the console
-//! runs on; and the line beside the Effects tab's picture says what became
-//! of the effect: drawn whole, drawn without its spatial filters, or not
-//! drawn, and why.
+//! Switching from a fixed size to automatic replaces the sample at the
+//! display's height. The Effects tab says how it drew the effect.
 //!
 //! References:
 //! - ADR-1201 D4, "Sizes, live on a vtium console": the automatic size, which the console works out on each display.
@@ -45,7 +40,7 @@ fn showing() -> Shared {
 }
 
 #[test]
-fn the_automatic_size_asks_for_no_picture_and_deletes_the_one_shown() {
+fn automatic_replaces_a_fixed_size_with_the_display_size() {
     let shared = showing();
     let facts = facts();
     let place = Place::new(1, 10, 98, 17);
@@ -54,6 +49,7 @@ fn the_automatic_size_asks_for_no_picture_and_deletes_the_one_shown() {
         &shared,
         &facts,
         Source::Size {
+            dpi: 96,
             font: Some("proof"),
             points: 11,
             colors: SchemeColors::of(&vtium_term::Palette::default()),
@@ -84,18 +80,28 @@ fn the_automatic_size_asks_for_no_picture_and_deletes_the_one_shown() {
         &shared,
         &facts,
         Source::Size {
+            dpi: 96,
             font: Some("proof"),
             points: 0,
             colors: SchemeColors::of(&vtium_term::Palette::default()),
             effect: Applied::Nothing,
         },
     );
-    assert_eq!(automatic.wanted(), None);
     let moved = pictures.ask(&automatic, place);
-    assert!(moved.effects.is_empty(), "{moved:?}");
-    assert!(moved.delete, "the picture of 11 pt goes");
-    assert_eq!(pictures.shown, None);
-    assert_eq!(automatic.line(&pictures), None);
+    assert!(
+        matches!(moved.effects.as_slice(), [Effect::Cell { height: 27, .. }]),
+        "{moved:?}"
+    );
+    let cell = Cell {
+        width: 12,
+        height: 24,
+    };
+    pictures.celled(&automatic, place, "proof", 27, Ok((cell, 24)));
+    let line = automatic.line(&pictures).unwrap().line;
+    assert!(
+        line.contains("automatic") && line.contains("12×24"),
+        "{line}"
+    );
 }
 
 /// The picture of the sample screen through the vtlook `name`, asked for

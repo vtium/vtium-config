@@ -51,6 +51,8 @@ pub struct Shared {
     pub machine: crate::preview::Machine,
     /// The installs under way or waiting.
     pub installs: Installs,
+    /// What the status line shows. Each command still goes through sudo.
+    pub sudo_available: bool,
     /// The machine's hostname, made into a configuration's name, which
     /// File › New… offers as the new configuration's name. A fixture names
     /// a host of its own, so its screens are the same on whichever machine
@@ -76,6 +78,11 @@ pub struct Shared {
     /// found them through the console's active fonts once vtium-config
     /// started.
     pub sources: BTreeMap<String, crate::specimen::Sources>,
+    /// Each `font-name` of a draft that names no font set, by its look,
+    /// `None` for the top level, and its value, that the TUI made the pick
+    /// of the font it names, or said why not, once each, so an undo of the
+    /// pick leaves the value as the person wrote it.
+    named: BTreeSet<crate::fontpick::shared::FontName>,
     /// The console's `cluster-width` rule, which decides whether a
     /// syllable with a spacing vowel sign takes one character cell or two.
     /// vtium reads the key only when it starts, so this is read once, from
@@ -99,6 +106,7 @@ impl Shared {
             pictures: Pictures::default(),
             machine: crate::preview::Machine::default(),
             installs: Installs::default(),
+            sudo_available: false,
             hostname: crate::store::hostname(),
             message: None,
             present,
@@ -106,6 +114,7 @@ impl Shared {
             check: None,
             fonts: FontStates::default(),
             sources: BTreeMap::new(),
+            named: BTreeSet::new(),
             cluster_width,
         }
     }
@@ -214,11 +223,40 @@ impl Shared {
     /// as missing, and the work would delay the first screen.
     ///
     /// [`Found::pending`]: crate::found::Found::pending
+    ///
+    /// Once they are worked out again, each `font-name` of the document
+    /// that names an installed font and no font set gets the pick of that
+    /// font, as `set font-name` makes it.
     pub fn refresh_fonts(&mut self) -> bool {
         if self.found.pending() {
             return false;
         }
-        self.fonts.refresh(&self.documents, &self.found)
+        let worked = self.fonts.refresh(&self.documents, &self.found);
+        if worked {
+            self.pick_named_fonts();
+        }
+        worked
+    }
+
+    /// Makes, as one change each, the pick of the font that each
+    /// `font-name` of the open document names where it names an installed
+    /// font and no font set, as a draft written by hand or by `set
+    /// font-name` in an older vtium-config can, and says what it did; or
+    /// says why not, as where more than one installed font has the name.
+    /// Each value gets this once while vtium-config runs.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "Font names": a name resolves as the picker resolves it, and vtium-config picks for the person only where the name matches a single family exactly.
+    fn pick_named_fonts(&mut self) {
+        while let Some((named, made)) = crate::fontpick::shared::named_font(self, &self.named) {
+            self.named.insert(named);
+            let said = made.and_then(|made| {
+                self.documents.change(made.change)?;
+                Ok(made.said)
+            });
+            self.say(said.unwrap_or_else(|why| why));
+            self.fonts.refresh(&self.documents, &self.found);
+        }
     }
 
     /// The batch the system holds, with the packages' and root's lists,
@@ -230,7 +268,6 @@ impl Shared {
     /// The state of the font file at `path` for the open document: a file
     /// the scan found, or one a font set of the document names, as the
     /// font states hold it; `None` for any other.
-    #[cfg(any(test, feature = "test-hooks"))]
     pub fn font_state(&self, path: &std::path::Path) -> Option<&crate::fontuse::State> {
         let table = self.fonts.table();
         if let Some(u) = table.used_at(path) {
@@ -249,7 +286,7 @@ impl Previews for Shared {
 }
 
 /// A problem's fix, which a tab whose screen shows the problem answers, is
-/// a row of the fixes table with the item its macro needs.
+/// the problem's kind and the item it concerns.
 impl Fixes for Shared {
     type Fix = crate::fixes::Fix;
 }
@@ -613,6 +650,12 @@ pub struct Installs {
     /// password only then. A fixture names a user of its own, so its
     /// screens are the same whoever runs the tests.
     pub euid: u32,
+    /// Whether vtium-config runs away from the console, as over
+    /// ssh, where no key of the person's reaches vtium's banner:
+    /// Save's review then says that Save installs with no trial
+    /// ([`crate::apply::at_console`]). A fixture runs on the console, so
+    /// its screens are the same wherever the tests run.
+    pub away: bool,
     /// The privileged step is running.
     pub running: bool,
     /// A save that waits for the terminal's answers still due, which the
@@ -627,6 +670,7 @@ impl Default for Installs {
         Installs {
             target: crate::places::default_configdir().join("vtium.conf"),
             euid: rustix::process::geteuid().as_raw(),
+            away: !crate::apply::runs_at_console(),
             running: false,
             waiting: None,
         }

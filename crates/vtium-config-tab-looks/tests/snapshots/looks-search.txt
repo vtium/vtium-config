@@ -63,34 +63,34 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color schemes            │ Color scheme solarized                              
-   solarized              │                                                     
-   solarized-black        │ File      built in                                  
-   solarized-white        │ State     ● always active                           
-                          │ Used by   no look                                   
-                          │                                                     
-                          │                                                     
-                          │                                                     
-                          │                                                     
-                          │                                                     
-                          │ ┌ solarized's colors ─────────────────────────────┐ 
-                          │ │  0 ██ #073642   1 ██ #dc322f   2 ██ #859900     │ 
-                          │ │  3 ██ #b58900   4 ██ #268bd2   5 ██ #d33682     │ 
-                          │ │  6 ██ #2aa198   7 ██ #eee8d5   8 ██ #002b36     │ 
-                          │ │  9 ██ #cb4b16  10 ██ #586e75  11 ██ #657b83     │ 
-                          │ │ 12 ██ #839496  13 ██ #6c71c4  14 ██ #93a1a1     │ 
-                          │ │ 15 ██ #fdf6e3                                   │ 
-                          │ │                                                 │ 
-                          │ └─────────────────────────────────────────────────┘ 
-                          │                                                     
+ Color schemes                  │ Color scheme solarized                        
+   solarized                    │                                               
+   solarized-black              │ File      built in                            
+   solarized-white              │ State     ● always active                     
+                                │ Used by   no look                             
+                                │                                               
+                                │                                               
+                                │                                               
+                                │                                               
+                                │                                               
+                                │ ┌ solarized's colors ───────────────────────┐ 
+                                │ │  0 ██ #073642   1 ██ #dc322f              │ 
+                                │ │  2 ██ #859900   3 ██ #b58900              │ 
+                                │ │  4 ██ #268bd2   5 ██ #d33682              │ 
+                                │ │  6 ██ #2aa198   7 ██ #eee8d5              │ 
+                                │ │  8 ██ #002b36   9 ██ #cb4b16              │ 
+                                │ │ 10 ██ #586e75  11 ██ #657b83              │ 
+                                │ │ 12 ██ #839496  13 ██ #6c71c4              │ 
+                                │ └───────────────────────────────────────────┘ 
+                                │                                               
  ? ^sol_                          ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-.bbbbbbbbbbbbb..............bbbbbbbbbbbbbbbbbbbbbb..............................
-rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+.bbbbbbbbbbbbb....................bbbbbbbbbbbbbbbbbbbbbb........................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -177,34 +177,34 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color schemes            │ Color scheme solarized                              
-   solarized              │                                                     
-   solarized-black        │ File      built in                                  
-   solarized-white        │ State     ● always active                           
-                          │ Used by   no look                                   
-                          │                                                     
-                          │                                                     
-                          │                                                     
-                          │                                                     
-                          │                                                     
-                          │ ┌ solarized's colors ─────────────────────────────┐ 
-                          │ │  0 ██ #073642   1 ██ #dc322f   2 ██ #859900     │ 
-                          │ │  3 ██ #b58900   4 ██ #268bd2   5 ██ #d33682     │ 
-                          │ │  6 ██ #2aa198   7 ██ #eee8d5   8 ██ #002b36     │ 
-                          │ │  9 ██ #cb4b16  10 ██ #586e75  11 ██ #657b83     │ 
-                          │ │ 12 ██ #839496  13 ██ #6c71c4  14 ██ #93a1a1     │ 
-                          │ │ 15 ██ #fdf6e3                                   │ 
-                          │ │                                                 │ 
-                          │ └─────────────────────────────────────────────────┘ 
-                          │                                                     
+ Color schemes                  │ Color scheme solarized                        
+   solarized                    │                                               
+   solarized-black              │ File      built in                            
+   solarized-white              │ State     ● always active                     
+                                │ Used by   no look                             
+                                │                                               
+                                │                                               
+                                │                                               
+                                │                                               
+                                │                                               
+                                │ ┌ solarized's colors ───────────────────────┐ 
+                                │ │  0 ██ #073642   1 ██ #dc322f              │ 
+                                │ │  2 ██ #859900   3 ██ #b58900              │ 
+                                │ │  4 ██ #268bd2   5 ██ #d33682              │ 
+                                │ │  6 ██ #2aa198   7 ██ #eee8d5              │ 
+                                │ │  8 ██ #002b36   9 ██ #cb4b16              │ 
+                                │ │ 10 ██ #586e75  11 ██ #657b83              │ 
+                                │ │ 12 ██ #839496  13 ██ #6c71c4              │ 
+                                │ └───────────────────────────────────────────┘ 
+                                │                                               
  ? ^sol_                          ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-.bbbbbbbbbbbbb..............bbbbbbbbbbbbbbbbbbbbbb..............................
-rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+.bbbbbbbbbbbbb....................bbbbbbbbbbbbbbbbbbbbbb........................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................

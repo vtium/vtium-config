@@ -1,4 +1,4 @@
-== map machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down c Enter e Enter)
+== map machine, 100×30: looks.scheme-edit.list (keys: Alt-P Enter Esc Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Color scheme legacy-copy › Edit · new, not saved                                                   
@@ -60,7 +60,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
-== map machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down c Enter e Enter)
+== map machine, 80×25: looks.scheme-edit.list (keys: Alt-P Enter Esc Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Color scheme legacy-copy › Edit · new, not saved                               
@@ -112,7 +112,7 @@
 ................................................................................
 ................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
-== large machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
+== large machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Color scheme nord-copy › Edit · new, not saved                                                     
@@ -174,7 +174,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
-== large machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
+== large machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Color scheme nord-copy › Edit · new, not saved                                 

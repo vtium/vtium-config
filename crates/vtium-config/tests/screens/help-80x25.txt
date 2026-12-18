@@ -1,25 +1,25 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 91  [PgUp] [PgDn]
+ Help             │ Fonts  lines 1 to 19 of 100  [PgUp] [PgDn]
                   │
-  Fonts           │ The Fonts tab: a line of filters, then the fonts found on
-  Effects         │ this system as a tree of bitmap or outline, the class, the
-  Looks           │ family and its styles, each font with its active mark and
-  Flow            │ trust mark, then below a divider Active fonts, every font
-  Settings        │ the configuration presents to vtium by family and style,
-  Help            │ each with where its activation comes from, with a preview
-  Menus and Save  │ of the highlighted font
-  Mouse           │
-  Commands        │   [Space]  On a family, activates every file of the family
-  About           │            that passes the trust rule, as one change. Where
+  Fonts           │ The Fonts tab: a line of filters, then the fonts that can
+  Effects         │ fill a look's text role, one line for each family with its
+  Looks           │ state in one word, the monospaced families first; the
+  Flow            │ filter's choice File types shows instead the fonts found on
+  Settings        │ this system as a tree of bitmap or outline, the class, the
+  Help            │ family and its styles, each font with its active mark and
+  Menus and Save  │ trust mark, then below a divider Active fonts, every font
+  Mouse           │ the configuration presents to vtium by family and style,
+  Commands        │ each with where its activation comes from; a preview of the
+  About           │ highlighted font under the list
+                  │
+                  │   [Space]  On a family, activates every file of the family
+                  │            that passes the trust rule, as one change. Where
                   │            all those files are active, deactivates them as
                   │            one change. On a style, activates the style's
                   │            file, or deactivates the file where it is
                   │            active. A deactivation asks first when a look
-                  │            uses the font. On a family or a style of your
-                  │            own, asks whether to install each of its files
-                  │            that is not a system font yet. The install also
-                  │            activates those files, as one change. Under
-                  │            Active fonts, deactivates the style or the
+                  │            uses the font. For a font in your home folder,
+                  │            activation includes a copy for everyone when you
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit

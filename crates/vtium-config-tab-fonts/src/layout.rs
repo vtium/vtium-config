@@ -11,8 +11,8 @@
 
 use ratatui_core::layout::Rect;
 
-/// The rows the picture takes at most, as the approved figure draws it.
-const PICTURE_MAX: u16 = 13;
+/// Allow six lines at four times the cell height, plus the border.
+const PICTURE_MAX: u16 = 26;
 
 /// The viewer's height under which the picture gives its rows to the list.
 const PICTURE_FROM: u16 = 16;
@@ -20,8 +20,9 @@ const PICTURE_FROM: u16 = 16;
 /// The narrowest the facts get, which still holds a label and a word.
 const FACTS_MIN: u16 = 26;
 
-/// The widest the facts get on a wide screen.
-const FACTS_MAX: u16 = 40;
+/// At 160 columns the sample and three script cards fit beside these
+/// facts. On larger screens the facts take a quarter of the width.
+const FACTS_AT_160: u16 = 40;
 
 /// The tab's regions in the viewer.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -42,7 +43,8 @@ impl Panes {
     /// the width, so the rule stands at column 62 of a 100-column screen
     /// and at column 50 of an 80-column one.
     pub fn of(area: Rect) -> Panes {
-        let facts_w = (area.width.saturating_mul(36) / 100).clamp(FACTS_MIN, FACTS_MAX);
+        let facts_w = (area.width.saturating_mul(36) / 100)
+            .clamp(FACTS_MIN, FACTS_AT_160.max(area.width / 4));
         let left = area.width.saturating_sub(facts_w).saturating_sub(2);
         let picture_h = if area.height >= PICTURE_FROM {
             (area.height.saturating_mul(2) / 5).min(PICTURE_MAX)
@@ -91,6 +93,13 @@ mod tests {
         assert_eq!(p.facts.width, 27);
         assert_eq!(p.list.height, 13);
         assert_eq!(p.picture.height, 8);
+    }
+
+    #[test]
+    fn a_tall_terminal_can_show_five_lines_of_a_fourfold_sample() {
+        let p = Panes::of(Rect::new(0, 2, 320, 86));
+        assert!(p.picture.height >= 2 + 5 * 4);
+        assert!(p.list.height > p.picture.height);
     }
 
     #[test]

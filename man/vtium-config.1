@@ -40,11 +40,14 @@ vtium\-config flow \-\-json
 .PP
 See also: diff, rule add, display-group add
 .SS diff
-\fBvtium\-config\fR \fBdiff\fR
+\fBvtium\-config\fR \fBdiff\fR [\fB\-\-verbose\fR]
 .PP
 Show how the draft differs from the installed vtium.conf.
 .PP
-Shows each line that the current draft changes from the installed /etc/vtium/vtium.conf, with its line number in the draft. When the draft changes the active resources, diff then shows each line that an install of the draft changes in /etc/vtium/batch.conf. diff changes nothing.
+Shows each line that the current draft changes from the installed /etc/vtium/vtium.conf, with its line number in the draft. When the draft changes the active resources, diff then counts what an install changes in /etc/vtium/batch.conf. diff shows one line for each kind of change, such as 4 font activations, as Save's review counts them. \-\-verbose shows each line of batch.conf that the install changes in place of the counts. diff changes nothing.
+.TP
+\fB\-\-verbose\fR
+show each line of batch.conf that an install of the draft changes, in place of the counts
 .PP
 For example:
 .PP
@@ -107,7 +110,7 @@ See also: set
 .PP
 Change a setting in the draft.
 .PP
-Changes a setting at the top of the draft, where the setting applies to every display group. set leaves the rest of the file exactly as it was. \-\-unset comments out the line that sets the key. Like every command that changes the draft, set saves the change even when the check finds problems. set then prints what the check finds. \-\-dry\-run shows the change and saves nothing, and \-\-install installs the draft afterwards.
+Changes a setting at the top of the draft, where the setting applies to every display group. set leaves the rest of the file exactly as it was. A font-name that names an installed font and no font set gives the top level that font, as look set \-\-font does for a look. vtium-config then uses a font set that holds the font, or makes one. The same change activates the font's files. \-\-unset comments out the line that sets the key. Like every command that changes the draft, set saves the change even when the check finds problems. set then prints what the check finds. \-\-dry\-run shows the change and saves nothing, and \-\-install installs the draft afterwards.
 .TP
 \fIKEY\fR
 the setting name as it appears in vtium.conf
@@ -390,7 +393,7 @@ vtium\-config display\-group add desk \-\-look big
 .PP
 See also: rule add, look add, display-group set
 .SS "display\-group set"
-\fBvtium\-config\fR \fBdisplay\-group\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+\fBvtium\-config\fR \fBdisplay\-group\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR|\fBinherit\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a display group's settings.
 .PP
@@ -404,6 +407,9 @@ rename the display group to NEW, with every rule that sends to it
 .TP
 \fB\-\-look\fR \fIL\fR
 make the display group use the look L
+.TP
+\fB\-\-display\-dpi\fR \fIDPI\fR|\fBinherit\fR
+set the pixel density for this display group (20 to 1000 DPI) or use inherit to remove the override
 .TP
 \fB\-\-consoles\fR \fIN\fR
 assign N consoles (1 to 50) to the display group and show one at a time
@@ -680,14 +686,17 @@ vtium\-config look set big \-\-size 16
 .PP
 See also: display-group, fonts
 .SS "look add"
-\fBvtium\-config\fR \fBlook\fR \fBadd\fR \fINAME\fR [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+\fBvtium\-config\fR \fBlook\fR \fBadd\fR \fINAME\fR [\fB\-\-font\fR \fIFONT\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Add a look.
 .PP
-Adds a [look NAME] section to the draft, with one line for each setting that its options give. vtium-config refuses a \-\-frit that names no font set or font that the console can load. A display group draws with the look once display-group set \-\-look names it.
+Adds a [look NAME] section to the draft, with one line for each setting that its options give. Use \-\-font to pick an installed font by name and \-\-size to set its size in points. With \-\-font, the only other look setting you can give is \-\-size. A \-\-frit that names an installed font and no font set gives the look that font, as \-\-font does. Such a \-\-frit takes only the options that \-\-font takes. vtium-config refuses a \-\-frit that names neither a font set the console can load nor an installed font. A display group draws with the look once display-group set \-\-look names it.
 .TP
 \fINAME\fR
 the new look's name
+.TP
+\fB\-\-font\fR \fIFONT\fR
+give the look the installed font FONT, by its name, such as "Cascadia Code NF". vtium-config finds or makes a font set for FONT, and activates its files
 .TP
 \fB\-\-frit\fR \fIF\fR
 set font-name: the font set, kbd console font or font file the look draws with
@@ -767,17 +776,20 @@ In the TUI: [n] New, on the Looks tab
 .PP
 See also: look set, display-group set, fonts
 .SS "look set"
-\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-unset\fR \fIKEY\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-font\fR \fIFONT\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-unset\fR \fIKEY\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a look's settings.
 .PP
-Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font that the console can load.
+Sets the keys that the options give in the look NAME, and leaves its other keys as they are. look set takes at least one option. \-\-unset KEY takes the key out of the look, so the look takes the value of vtium.conf. look set refuses a KEY that another option sets too. The Looks tab sets a key to the first choice of its line for the same change. \-\-name renames the look, and every display group that uses it, in the same change. A \-\-frit that names an installed font and no font set gives the look that font, as \-\-font does. Such a \-\-frit takes only the options that \-\-font takes. vtium-config refuses a \-\-frit that names neither a font set the console can load nor an installed font. \-\-font names an installed font as you know it, with case, blanks, \- and _ ignored. vtium-config then uses a font set that holds the font, or makes one named for the font. The same change activates the font's files. When no installed font has the name, look set lists the closest names and changes nothing. With \-\-font, look set takes only \-\-size. A change to a built-in look, such as default, goes into a copy of your own, such as default-2.
 .TP
 \fINAME\fR
 the look's name in the draft
 .TP
 \fB\-\-name\fR \fINEW\fR
 rename the look to NEW, with every display group that uses it
+.TP
+\fB\-\-font\fR \fIFONT\fR
+give the look the installed font FONT, by its name, such as "Cascadia Code NF". vtium-config finds or makes a font set for FONT, and activates its files
 .TP
 \fB\-\-frit\fR \fIF\fR
 set font-name: the font set, kbd console font or font file the look draws with
@@ -852,7 +864,7 @@ For example:
 .PP
 .RS 4
 .nf
-vtium\-config look set big \-\-palette nord \-\-vtlook amber
+vtium\-config look set big \-\-font "Cascadia Code NF" \-\-size 14
 .fi
 .RE
 .PP
@@ -1411,19 +1423,27 @@ vtium\-config fonts \-\-install\-system ~/.local/share/fonts/MyMono.ttf
 .PP
 See also: new-frit, activate, check
 .SS check
-\fBvtium\-config\fR \fBcheck\fR \fIFILE\fR
+\fBvtium\-config\fR \fBcheck\fR \fIFILE\fR [\fB\-\-verbose\fR]
 .br
 \fBvtium\-config\fR \fBcheck\fR \fB\-\-fix\fR
+.br
+\fBvtium\-config\fR \fBcheck\fR \fB\-\-all\fR
 .PP
 Check a font set (NAME.vtfrit) or a vtium.conf.
 .PP
-Checks FILE as the console would read it. check reads a file named NAME.vtfrit as a font set, and any other file as a vtium.conf, settings and sections together. Each problem prints with the file's name and line number, and a good file prints "ok FILE". check changes nothing and needs no root. check exits 0 when it finds no problem, and 1 when it finds one. check exits 6, as vtium check-config does, when a vtium.conf's only problems are fonts that a font set needs and this machine lacks. check \-\-fix checks the current draft instead, as the TUI's Problems list does. [f] in the TUI fixes some problems. For each of those, check \-\-fix makes the same change in the draft and says what it did, in the words of the TUI. Today [f] fixes fonts that the draft uses and that are not active: check \-\-fix activates them, as activate \-\-needed does. Each change waits in the draft until you install it, and undo takes it back. check \-\-fix then lists each problem that is left, as check lists it. check \-\-fix exits 0 when no problem is left, and 1 when a problem is left.
+Checks FILE as the console would read it. check reads a file named NAME.vtfrit as a font set, and any other file as a vtium.conf, settings and sections together. Each problem prints on a line of its own, with the file's name, its line number and what fixes it. One summary line follows, such as "vtium.conf: 1 problem.". A good file prints "ok FILE". The check's notes and the warnings that need no action print only with \-\-verbose. check \-\-all checks every font set on the machine instead of FILE, and its summary line names the font sets' folder. check changes nothing and needs no root. check exits 0 when it finds no problem, and 1 when it finds one. check exits 6, as vtium check-config does, when a vtium.conf's only problems are fonts that a font set needs and this machine lacks. check \-\-fix checks the current draft instead, as the TUI's Problems list does. [f] in the TUI fixes some problems. For each of those, check \-\-fix makes the same change in the draft and says what it did, in the words of the TUI. Today [f] fixes fonts that the draft uses and that are not active: check \-\-fix activates them, as activate \-\-needed does. Each change waits in the draft until you install it, and undo takes it back. check \-\-fix then lists each problem that is left, as check lists it. check \-\-fix exits 0 when no problem is left, and 1 when a problem is left.
 .TP
 \fIFILE\fR
 the font set file (NAME.vtfrit) or the vtium.conf to check
 .TP
 \fB\-\-fix\fR
 fix each problem of the current draft that the TUI's [f] fixes, then list the problems that are left
+.TP
+\fB\-\-verbose\fR
+also print the notes and the warnings that need no action
+.TP
+\fB\-\-all\fR
+check every font set on the machine instead of a file, with one summary line for them all
 .PP
 For example:
 .PP
@@ -1570,11 +1590,11 @@ vtium\-config rename\-frit my\-mono mono\-14
 .PP
 See also: copy-frit, remove-frit, look set
 .SS edit\-frit
-\fBvtium\-config\fR \fBedit\-frit\fR \fINAME\fR [\fB\-\-text\fR \fIFONT\fR] [\fB\-\-bold\fR \fIFONT\fR] [\fB\-\-italic\fR \fIFONT\fR] [\fB\-\-bold\-italic\fR \fIFONT\fR] [\fB\-\-script\fR \fIFONT\fR] [\fB\-\-symbols\fR \fIFONT\fR] [\fB\-\-emoji\fR \fIFONT\fR] [\fB\-\-fallback\fR \fIFONT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-size\fR \fIPOINTS\fR]
+\fBvtium\-config\fR \fBedit\-frit\fR \fINAME\fR [\fB\-\-text\fR \fIFONT\fR] [\fB\-\-bold\fR \fIFONT\fR] [\fB\-\-italic\fR \fIFONT\fR] [\fB\-\-bold\-italic\fR \fIFONT\fR] [\fB\-\-script\fR \fIFONT\fR] [\fB\-\-symbols\fR \fIFONT\fR] [\fB\-\-emoji\fR \fIFONT\fR] [\fB\-\-fallback\fR \fIFONT\fR] [\fB\-\-glyph\-source\-box\fR \fISOURCE\fR] [\fB\-\-glyph\-source\-block\fR \fISOURCE\fR] [\fB\-\-glyph\-source\-braille\fR \fISOURCE\fR] [\fB\-\-glyph\-source\-sextants\fR \fISOURCE\fR] [\fB\-\-glyph\-source\-octants\fR \fISOURCE\fR] [\fB\-\-glyph\-source\-legacy\fR \fISOURCE\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-size\fR \fIPOINTS\fR]
 .PP
 Change the fonts of a font set of your own in your draft.
 .PP
-Changes the font of each role that you name in the font set NAME, in your draft. Every other line of the font set stays as it is. \-\-text sets the text font, and \-\-bold, \-\-italic and \-\-bold\-italic set its bold, italic and bold italic faces. Each \-\-script adds a font for the scripts, in place of the set's own script fonts. \-\-symbols sets the font for symbols and icons, \-\-emoji the font for emoji, and \-\-fallback the font for the characters that no other font has. A FONT is an active font: a font family, or a font file by its path. The text font can also be vtium-builtin, the font built into vtium. An empty FONT leaves its role empty. \-\-cell and \-\-size set the character size. edit-frit refuses a font that is not active, as the font set's form offers only active fonts: activate makes a font active. When the font set has these fonts already, edit-frit says that the font set is unchanged, and writes nothing. edit-frit does not change a font set that ships with vtium: copy-frit makes a copy of your own first. The Looks tab's [e] on a font set opens the same change in the font set's form.
+Changes the font of each role that you name in the font set NAME, in your draft. Every other line of the font set stays as it is. \-\-text sets the text font, and \-\-bold, \-\-italic and \-\-bold\-italic set its bold, italic and bold italic faces. Each \-\-script adds a font for the scripts, in place of the set's own script fonts. \-\-symbols sets the font for symbols and icons, \-\-emoji the font for emoji, and \-\-fallback the font for the characters that no other font has. A FONT is an active font: a font family, or a font file by its path. The text font can also be vtium-builtin, the font built into vtium. An empty FONT leaves its role empty. \-\-cell and \-\-size set the character size. Each \-\-glyph\-source option chooses how to draw one range. Use sprites, font or auto, or an empty value to follow the default. edit-frit refuses a font that is not active, as the font set's form offers only active fonts: activate makes a font active. When the font set has these fonts already, edit-frit says that the font set is unchanged, and writes nothing. edit-frit does not change a font set that ships with vtium: copy-frit makes a copy of your own first. The Looks tab's [e] on a font set opens the same change in the font set's form.
 .TP
 \fINAME\fR
 the font set's name
@@ -1602,6 +1622,24 @@ set the font for emoji
 .TP
 \fB\-\-fallback\fR \fIFONT\fR
 set the font for the characters that no other font of the set has
+.TP
+\fB\-\-glyph\-source\-box\fR \fISOURCE\fR
+choose sprites, font or auto for box drawing. An empty value restores the default
+.TP
+\fB\-\-glyph\-source\-block\fR \fISOURCE\fR
+choose sprites, font or auto for block elements. An empty value restores the default
+.TP
+\fB\-\-glyph\-source\-braille\fR \fISOURCE\fR
+choose sprites, font or auto for braille. An empty value restores the default
+.TP
+\fB\-\-glyph\-source\-sextants\fR \fISOURCE\fR
+choose sprites, font or auto for sextants. An empty value restores the default
+.TP
+\fB\-\-glyph\-source\-octants\fR \fISOURCE\fR
+choose sprites, font or auto for octants. An empty value restores the default
+.TP
+\fB\-\-glyph\-source\-legacy\fR \fISOURCE\fR
+choose sprites, font or auto for legacy computing. An empty value restores the default
 .TP
 \fB\-\-cell\fR \fIWxH\fR
 set the font set's character cell, in pixels

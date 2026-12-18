@@ -1,7 +1,7 @@
 kind how-do-i
 title How do I make a font set from a font for each role?
 intro A font set lists the fonts the console draws a look with, one for each role: the text font first, then box drawing, scripts, symbols and icons, emoji and the fallback, for the characters the fonts above it lack. The Looks tab's form for a new font set has a line for each role and one for the name. The new font set belongs to your draft until you save it, and a look can use it at once.
-see looks/change-the-font-set-of-a-look
+see looks/change-the-font-of-a-look
 see looks/make-a-look-and-use-it-on-the-console
 
 Given

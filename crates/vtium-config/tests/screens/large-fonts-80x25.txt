@@ -1,18 +1,18 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3001 fonts · 901 active │ 3000 fonts found
+ Show: Fonts for text ▾    3000 fonts · 900 ready │ [Enter] lists the filters
  ○ not all active · lab's fonts: 1 missing        │
- ▾ Bitmap                 1201 fonts · 401 active │ A filter other than All
-   ▸ Console fonts (PSF)  350 fonts · 300 active  │ fonts leaves out each font
-   ▸ Proportional         500 fonts · 100 active  │ the font helper has not
-   ▸ Symbols and glyphs   350 fonts · 0 active    │ described.
-   ▸ Built into vtium     1 font · 1 active       │
- ▾ Outline                1800 fonts · 500 active │ [Enter] lists the filters
-   ▸ Monospace            400 fonts · 300 active  │
-   ▸ Sans serif           1000 fonts · 200 active │
-   ▸ Symbols and glyphs   400 fonts · 0 active    │
- ▾ Not installed          named by a font set     │
-   proof                  ✗ missing · card0       │
+ Family 0000              ready                   │
+ Family 0002              in your home folder     │
+ Family 0004              ready                   │
+ Family 0006              not active              │
+ Family 0008              ready                   │
+ Family 0010              not active              │
+ Family 0012              in your home folder     │
+ Family 0014              not active              │
+ Family 0016              ready                   │
+ Family 0018              not active              │
+ Family 0020              ready                   │
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
 │                                               │ │

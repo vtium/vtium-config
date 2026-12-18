@@ -108,14 +108,26 @@ impl Tools {
         font: String,
         height: u32,
         (max, display): ((u32, u32), (u32, u32)),
-        cards: Vec<crate::specimen::CardAsk>,
+        (extra, cards): (String, Vec<crate::specimen::CardAsk>),
         back: &Back,
     ) {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
             let sample = frit_text(&tools.frits, &font).and_then(|frit| {
-                crate::specimen::detail(&tools.helper, &frit, height, &tools.locale, cards)
+                let limit = |(w, h): (u32, u32)| (w.min(display.0), h.min(display.1));
+                let mut cards = cards;
+                for card in &mut cards {
+                    card.max = limit(card.max);
+                }
+                crate::specimen::font_sample(
+                    &tools.helper,
+                    &frit,
+                    height,
+                    &tools.locale,
+                    limit(max),
+                    (extra, cards),
+                )
             });
             let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();
             let result = sample.and_then(|s| Ok((s.detailed(max)?, s.summary(Some(display)))));

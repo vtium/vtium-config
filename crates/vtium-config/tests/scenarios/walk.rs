@@ -35,23 +35,32 @@ fn large_seeds() -> Vec<Vec<&'static str>> {
         vec!["Right", "Enter"],
         // a display's part in NEW PATH, opened, whose Down opens its choices
         vec!["Alt-O", "e", "Left", "Enter"],
-        // the first font set, below the ten looks, whose Enter opens it
-        looks(10, &[]),
+        // On this machine the first two looks lack fonts. Enter at
+        // the question on the first one starts the trial.
+        vec!["3", "u"],
+        // the first font set, below the ten looks of the configuration,
+        // the three built-in looks and the line that opens the font sets,
+        // whose Enter opens it
+        looks(14, &[]),
         // the new font set form, whose Enter on its Font line opens the list
-        looks(10, &["n"]),
+        looks(14, &["n"]),
         // the new font set form's Name line, whose Enter types it
-        looks(10, &["n", "End", "Up"]),
-        // nord, the first color scheme, below the looks and the font sets,
+        looks(14, &["n", "End", "Up"]),
+        // nord, the third color scheme, below the looks and the font sets,
         // whose Enter opens its colors and whose c copies it
-        looks(32, &[]),
+        looks(36, &[]),
         // the copy of nord, whose e edits it
-        looks(32, &["c", "Enter"]),
+        looks(36, &["c", "Enter"]),
         // the editor of the copy of nord, whose Enter opens a color's list
         // box and whose # types a color
-        looks(32, &["c", "Enter", "e"]),
-        // the detail of a font in the person's own folder, found by the
-        // search, whose Enter asks to install it as a system font
-        vec!["1", "?", "M", "i", "n", "e", "Enter", "Enter"],
+        looks(36, &["c", "Enter", "e"]),
+        // the question of a system font, from the detail of a font in the
+        // person's own folder, found by the search among the file types:
+        // the screen map's walk now reaches the question from the fonts
+        // for text, so no line of its map leads there from a detail
+        vec![
+            "1", "Enter", "Down", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter", "Enter",
+        ],
         // Add to a font set's question on an active font, found by the
         // search, whose Enter lists the roles
         vec![

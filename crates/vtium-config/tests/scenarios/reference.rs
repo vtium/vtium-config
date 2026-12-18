@@ -142,13 +142,24 @@ pub fn tab_of(id: &str) -> String {
 
 /// The node Esc goes to, by the node's `leave` column: "Esc to flow",
 /// "Esc goes to flow", "both to settings.section".
-fn esc_target(node: &TreeNode) -> Option<String> {
+fn esc_target(node: &TreeNode) -> Option<Expect> {
     let clause = node.leave.split("; ").find(|c| c.contains("Esc"))?;
     let after = ["Esc to ", "Esc goes to ", "both to ", "and goes to "]
         .iter()
         .find_map(|m| clause.split_once(m).map(|(_, rest)| rest))?;
-    let target = after.split([' ', ',']).next()?;
-    tables::tables().node(target).map(|n| n.id.clone())
+    let mut targets = after.split(',').next()?.split(" or ").map_while(|s| {
+        tables::tables()
+            .node(s.split_whitespace().next()?)
+            .map(|n| n.id.clone())
+    });
+    let first = targets.next()?;
+    if let Some(second) = targets.next() {
+        Some(Expect::OneOf(
+            [first, second].into_iter().chain(targets).collect(),
+        ))
+    } else {
+        Some(Expect::At(first))
+    }
 }
 
 /// The node of the tree whose `reach` opens it with `key` on a tab with
@@ -263,7 +274,7 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         return Some(Expect::At("any.find".to_owned()));
     }
     if matches!(kind, "layer" | "typing") && key == "Esc" && node.supported {
-        return esc_target(node).map(Expect::At);
+        return esc_target(node);
     }
     // a tab's Alt letter from a card, form or list open over a tab goes
     // to that tab, which shows what was open over it when the person

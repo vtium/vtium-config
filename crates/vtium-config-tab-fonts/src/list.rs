@@ -18,7 +18,7 @@
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   the list's first item, Activate needed fonts with its count.
 //! - ADR-1205 D2: the tree's levels, and each family's styles and mark.
-//! - ADR-1205 D3: the filters, and that only All fonts keeps a font the
+//! - ADR-1205 D3: the filters, and that only File types, all fonts by file type, keeps a font the
 //!   font helper has not described.
 
 use std::collections::BTreeSet;
@@ -26,6 +26,7 @@ use std::collections::BTreeSet;
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use ratatui_core::style::Style;
+use vtium_config_core::fontpick::FontState;
 use vtium_config_core::fontuse::State;
 use vtium_config_core::found::fonts::{Filter, FontFile};
 use vtium_config_core::ui::Shared;
@@ -71,6 +72,8 @@ pub enum Line {
     Activate,
     /// The entry numbered so of the tree: a node or a font.
     Entry(usize),
+    /// The row numbered so among the fonts for text: a family.
+    Text(usize),
     /// A line that says why the list shows no font.
     Note(String),
     /// The divider before Active fonts.
@@ -95,6 +98,10 @@ impl Line {
                     })
                 }
             },
+            Line::Text(r) => {
+                let row = known.text.get(*r)?;
+                Some(Sel::Node(known.node(row.entry)?.id))
+            }
             Line::Note(_) | Line::Rule => None,
         }
     }
@@ -196,6 +203,22 @@ pub fn body(
     if known.items.is_empty() {
         return vec![Line::Note(words::EMPTY.to_owned())];
     }
+    if filter == Filter::Text {
+        let rows: Vec<Line> = text_shown(known, search)
+            .into_iter()
+            .map(Line::Text)
+            .collect();
+        if !rows.is_empty() {
+            return rows;
+        }
+        return match search.filter(|s| !s.entry().is_empty()) {
+            Some(s) => vec![
+                Line::Note(words::none_match(s.entry())),
+                Line::Note(words::NONE_MATCH_HINT.to_owned()),
+            ],
+            None => vec![Line::Note(words::NONE_PASS.to_owned())],
+        };
+    }
     let keep = |at: usize| kept(known, shared, filter, search, at);
     let rows = known.tree.rows(&known.layout, &keep, &|n| opened.open(n));
     if rows.is_empty() {
@@ -216,6 +239,19 @@ pub fn body(
         out.push(Line::Entry(e));
     }
     out
+}
+
+/// The rows among the fonts for text that the list shows: each family one
+/// of whose fonts the search matches, or every family where no search is
+/// open or kept.
+pub fn text_shown(known: &Known, search: Option<&Search>) -> Vec<usize> {
+    known
+        .text
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| search.is_none_or(|s| row.items.iter().any(|&at| s.is_match(at))))
+        .map(|(r, _)| r)
+        .collect()
 }
 
 /// The rows of the body a window of `rows` shows, from `top`, moved so
@@ -377,6 +413,7 @@ impl ListPane<'_> {
                 Some(Entry::Leaf { at, depth, .. }) => self.item_line(*e, *at, *depth, width),
                 None => Vec::new(),
             },
+            Line::Text(r) => self.text_line(*r, width),
             Line::Note(text) => vec![(format!(" {text}"), Role::Dim)],
             // the divider, from under the names to the marks' end, as
             // Settings draws the one before Changed settings
@@ -390,15 +427,38 @@ impl ListPane<'_> {
     /// The filter line: which filter shows and what the search matches at
     /// the left, and the count at the right.
     fn filter_line(&self, width: usize) -> Vec<(String, Role)> {
+        if self.filter == Filter::Text {
+            let rows = text_shown(self.known, self.search);
+            let ready = rows
+                .iter()
+                .filter(|&&r| {
+                    self.known
+                        .text
+                        .get(r)
+                        .is_some_and(|row| row.state == FontState::Ready)
+                })
+                .count();
+            let right = match self.search {
+                Some(_) => words::count_of(rows.len(), self.known.text.len()),
+                None => words::text_count(rows.len(), ready),
+            };
+            let mut left = words::show(self.filter);
+            if let Some(s) = self.search {
+                left.push_str(&words::matching(s.entry()));
+            }
+            return line_ends(left, right, width);
+        }
         let shown = shown(self.known, self.shared, self.filter, self.search);
-        let fonts = |at: &usize| !matches!(self.known.items.get(*at), Some(Item::Named(_)) | None);
+        // the files the list shows: a font a set names with no file, and
+        // the built-in font, have none
+        let fonts = |at: &usize| matches!(self.known.items.get(*at), Some(Item::File(_)));
         let n = shown.iter().filter(|a| fonts(a)).count();
         let mut left = words::show(self.filter);
         let right = match self.search {
             Some(s) => {
                 left.push_str(&words::matching(s.entry()));
                 let all = (0..self.known.items.len()).filter(|a| fonts(a)).count();
-                words::count_of(n, all)
+                words::files_of(n, all)
             }
             None => {
                 let active = shown
@@ -408,16 +468,23 @@ impl ListPane<'_> {
                 words::count(n, active)
             }
         };
-        let room = width.saturating_sub(1);
-        let gap = room
-            .saturating_sub(canvas::cells(&left))
-            .saturating_sub(canvas::cells(&right))
-            .max(1);
-        let left = canvas::fit(&left, room.saturating_sub(canvas::cells(&right) + 1));
+        line_ends(left, right, width)
+    }
+
+    /// A family's row among the fonts for text: its name, then its state
+    /// in one word.
+    fn text_line(&self, r: usize, width: usize) -> Vec<(String, Role)> {
+        let Some(row) = self.known.text.get(r) else {
+            return Vec::new();
+        };
+        let name = pad(&row.family.name, name_cells(width).saturating_sub(1));
         vec![
-            (left, Role::Row),
-            (" ".repeat(gap), Role::Row),
-            (right, Role::Dim),
+            (" ".to_owned(), Role::Row),
+            (name, Role::Heading),
+            (
+                row.state.word().to_owned(),
+                crate::card::state_role(row.state),
+            ),
         ]
     }
 
@@ -434,7 +501,12 @@ impl ListPane<'_> {
             out.push((words::activate_row(n), Role::Heading));
         } else {
             out.push((
-                words::not_all_row(name, counts.fails_trust, counts.missing),
+                words::not_all_row(
+                    name,
+                    counts.fails_trust,
+                    self.known.used().in_home().len(),
+                    counts.missing,
+                ),
                 Role::Dim,
             ));
         }
@@ -480,11 +552,14 @@ impl ListPane<'_> {
             }
             Level::Top(Top::Active) => {
                 let (fonts, _) = self.kept_counts(e).unwrap_or((fonts, active));
-                out.push((words::fonts(fonts), Role::Dim));
+                out.push((words::files(fonts), Role::Dim));
             }
+            // the built-in font's class holds no file to count
             Level::Top(Top::Kind(_)) | Level::Class(_) => {
                 let (fonts, active) = self.kept_counts(e).unwrap_or((fonts, active));
-                out.push((words::count(fonts, active), Role::Dim));
+                if fonts > 0 {
+                    out.push((words::count(fonts, active), Role::Dim));
+                }
             }
         }
         out
@@ -502,6 +577,7 @@ impl ListPane<'_> {
             .tree
             .under(&self.known.layout, e)
             .into_iter()
+            .filter(|&at| !matches!(self.known.items.get(at), Some(Item::BuiltIn(_))))
             .filter(|&at| kept(self.known, self.shared, self.filter, self.search, at))
             .collect();
         let active = kept.iter().filter(|&&at| self.known.active(at)).count();
@@ -591,6 +667,22 @@ impl ListPane<'_> {
         }
         out
     }
+}
+
+/// The filter line's spans: `left` at the left and `right` at the right
+/// of a line `width` cells wide, `left` cut where both do not fit.
+fn line_ends(left: String, right: String, width: usize) -> Vec<(String, Role)> {
+    let room = width.saturating_sub(1);
+    let gap = room
+        .saturating_sub(canvas::cells(&left))
+        .saturating_sub(canvas::cells(&right))
+        .max(1);
+    let left = canvas::fit(&left, room.saturating_sub(canvas::cells(&right) + 1));
+    vec![
+        (left, Role::Row),
+        (" ".repeat(gap), Role::Row),
+        (right, Role::Dim),
+    ]
 }
 
 /// The cells `spans` take.

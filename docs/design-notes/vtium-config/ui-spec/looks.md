@@ -18,9 +18,9 @@ On the command line, `vtium-config look use NAME` is the same Use, with the same
 
 The person starts on the Looks tab and chooses New. vtium-config makes a look under a default name, the first free one of new-look, new-look-2 and on, and opens its card on the name. The person types the look's name, Monoid-Nerd, which replaces new-look, and presses Enter. Enter with nothing typed keeps new-look. When another look has the typed name, vtium-config says so and offers to rename the look.
 
-The person then sets the look's font set and size on the card. The look is in the draft from the moment New makes it, and the top row counts it as not saved. The look is not saved yet, and saving it is the next task.
+The person then sets the look's font and size on the card. The look is in the draft from the moment New makes it, and the top row counts it as not saved. The look is not saved yet, and saving it is the next task.
 
-**Hero shot:** the new look's card at 80×25, with its font set and size set and the top row counting the change.
+**Hero shot:** the new look's card at 80×25, with its font and size set and the top row counting the change.
 
 The card for this task rewrites `looks/create-a-new-look.case`. `looks/make-a-look-on-the-command-line.case` does the same task with `vtium-config look add`, and each case names the other in its `see` line.
 
@@ -72,13 +72,15 @@ The person opens the look's card and chooses Size. The size list shows each size
 
 The card for this task rewrites `looks/try-a-size-of-a-look-on-the-console.case`. Its five steps that move the highlight to read each size's grid become "Set Size to 24 pt.".
 
-## How do I change the font set of a look?
+## How do I change the font of a look?
 
-The person opens plain's card on the Looks tab and sets its font set to mono. The change is kept as soon as the person makes it, and the top row counts it (every screen rule 11). The person stays on the card, or goes to any other screen, with no Escape first.
+The person opens plain's card on the Looks tab. Font set lists sets by name. To find one by family, the person opens Text font and picks the active family mono. vtium-config assigns a matching set or makes one. The top row counts one change (every screen rule 11).
 
-**Hero shot:** plain's card at 80×25, with mono as its font set and the top row counting the change.
+The card shows the resulting Font set and Text font together. More details shows the pointer theme, the smallest cell, and the fonts by role.
 
-The card for this task rewrites `looks/change-the-font-set-of-a-look.case`. Its step 4, the Escape that kept the change, leaves.
+**Hero shot:** plain's card at 80×25, with mono as its font and the top row counting the change.
+
+The card for this task rewrites `looks/change-the-font-set-of-a-look.case` as `looks/change-the-font-of-a-look.case`. Its step 4, the Escape that kept the change, leaves.
 
 ## How do I see which terminals use a look?
 
@@ -88,21 +90,21 @@ The person highlights a look on the Looks tab. The preview beside the list names
 
 `looks/check-which-terminal-uses-a-look.case` keeps its steps. The card that sets each label apart from its value (every screen rule 14) changes its checks.
 
-## How do I check a look's font set?
+## How do I check a look's font?
 
-The person highlights the look on the Looks tab. The list's preview shows the look's font set, as `Font set  mono`, so the person reads it there. No step sets the font set again.
+The person highlights a look on the Looks tab. The preview names both the font set and its text font. Highlighting changes nothing.
 
-**Hero shot:** the Looks tab at 80×25, with the look highlighted and its preview naming the font set.
+**Hero shot:** the Looks tab at 80×25, with each look's font and size under its name.
 
-The card for this task rewrites `looks/check-a-look-s-font-set.case`, whose steps 3 and 4 leave.
+The card for this task rewrites `looks/check-a-look-s-font-set.case` as `looks/check-a-look-s-font.case`, whose steps 3 and 4 leave.
 
 ## How do I give each look its own pointer theme?
 
-The person opens big's card and sets its pointer theme. They move to small's card from big's card, with the keys the card offers for the next look, and set small's pointer theme there. They press Ctrl+S to save.
+The person opens big's card, chooses More details, and sets its pointer theme. They move to small's card from big's card, with the keys the card offers for the next look, and set small's pointer theme there. They press Ctrl+S to save.
 
 **Hero shot:** small's card at 80×25, with its pointer theme set and the bar showing the keys for the next and previous look.
 
-The card for this task rewrites `looks/choose-the-pointer-theme-of-each-look.case`. The Escape that left big's card leaves. The card that builds the keys chooses them and adds them to ADR-1403's key table.
+The card for this task rewrites `looks/choose-the-pointer-theme-of-each-look.case`. The Escape that left big's card leaves, and a step that chooses More details comes before the pointer theme. The card that builds the keys chooses them and adds them to ADR-1403's key table.
 
 ## How do I let programs resize the console's grid?
 
@@ -114,7 +116,7 @@ The card for this task rewrites `looks/let-programs-resize-the-console-s-grid.ca
 
 ## How do I make a font set from a font for each role?
 
-The person highlights a font set on the Looks tab. The bar reads `[n] New font set` there, and `[n] New look` on a look. The person chooses New font set. The form opens with a default name, and the person picks a font for each role. They press Ctrl+S to save.
+The person highlights a font set under Font sets, which starts open below the looks. The bar reads `[n] New font set` there and `[n] New look` on a look. The person chooses New font set. The form offers a name and a row for each font role. Enter on the last row adds the set to the draft. Ctrl+S opens Save's review.
 
 **Hero shot:** the font set's form at 80×25, with its default name and a font in each role.
 
@@ -152,13 +154,19 @@ No case covers this task yet. Its card adds `looks/rename-a-look.case`.
 
 ## How do I change the fonts of a font set?
 
-The person highlights a font set of their own and presses e. The font set's form opens, filled in. The person picks another font for a role, and presses Ctrl+S to save.
+For a change to one look, the person opens its card and chooses `[e] Edit set`. A shared set, a set named at the top of vtium.conf, or a packaged set opens as a copy. Keeping the edit assigns the copy to this look. Ctrl+Z takes back both changes at once. A personal set used only by this look changes in place.
 
-On the command line, `vtium-config edit-frit NAME` makes the same change (every screen rule 9).
+To change a personal set for every look that uses it, the person opens the set and chooses `[e] Edit roles`. Editing a packaged set here makes an unassigned copy.
+
+The form names each font by its job, such as Bold, Symbols and icons, Emoji, or Fallback. The person changes a role and presses Enter on the last row to keep the edit.
+
+Box drawing, Block elements, Braille, Sextants, Octants, and Legacy computing each have a separate drawing choice. The person can inherit the default, use the font set, use vtium's sprites, or choose Auto for sprites where fonts lack a character. The order of the fonts stays the same.
+
+For example, `vtium-config edit-frit desk --glyph-source-box sprites` uses vtium's own shapes for box drawing in the set desk (every screen rule 9).
 
 **Hero shot:** the font set's form at 80×25, with the new font in its role.
 
-No case covers this task yet. Its card adds `looks/change-the-fonts-of-a-font-set.case`.
+The case `looks/change-the-fonts-of-a-font-set.case` covers a personal set.
 
 ## How do I give a look a color scheme?
 

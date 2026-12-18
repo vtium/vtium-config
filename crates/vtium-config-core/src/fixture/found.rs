@@ -186,13 +186,18 @@ pub fn described(path: &Path) -> Described {
                 &[Group::BoxDrawing],
             )
         }],
-        "NotoColorEmoji.ttf" => vec![face(
-            "Noto Color Emoji", // not on screen: the fixture's stand-in for a machine
-            true,
-            false,
-            &[],
-            &[Group::ColorEmoji],
-        )],
+        // an emoji font holds emoji alone, so it fills no look's text
+        // role
+        "NotoColorEmoji.ttf" => vec![Face {
+            coverage: vec![(0x1f300, 0x1f64f), (0x1f680, 0x1f6ff), (0x1f900, 0x1f9ff)],
+            ..face(
+                "Noto Color Emoji", // not on screen: the fixture's stand-in for a machine
+                true,
+                false,
+                &[],
+                &[Group::ColorEmoji],
+            )
+        }],
         "cullet-mono.otf" => vec![face(
             "Cullet Mono", // not on screen: the fixture's stand-in for a machine
             true,

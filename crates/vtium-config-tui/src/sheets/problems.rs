@@ -1,19 +1,20 @@
 //! The Problems screen, which File › Problems, Alt+P or a click on the
-//! top row's problems count opens over the whole viewer: every problem
-//! with its place, as its tab and item or its line of vtium.conf, and its
-//! whole text wrapped to the screen, never cut at its edge. The problems
-//! that stop Save come first, then the warnings, and each group in the
-//! tabs' order: Fonts, Effects, Looks, Flow, Settings, then the lines of
-//! vtium.conf that no tab owns. Each problem's first line ends with `[f]
-//! Fix`. `[f]`, Enter, or a click on a problem plays the problem's fix
-//! from the fixes table of vtium-config-core: a macro that goes to the
-//! problem's place and, where vtium-config can resolve the problem itself,
-//! makes the change, as Activate needed fonts does for the fonts the
-//! configuration uses that are not active. With no problem, the screen
-//! reads "No problems found."
+//! top row's problems count opens over the whole viewer: every problem in
+//! one sentence, wrapped to the screen and never cut at its edge, with
+//! the key that fixes it at the end of its first line, such as `[f]
+//! Activate the font`. The problems that stop Save come first, then the
+//! warnings, and each group in the tabs' order: Fonts, Effects, Looks,
+//! Flow, Settings, then the lines of vtium.conf that no tab owns. `[f]`,
+//! Enter, or a click applies the fix to the draft or takes the person
+//! to the place that needs a choice. The key's label says which. A
+//! problem in a file vtium-config does not edit has no place to go to, so
+//! its key shows the whole problem, as F1 does.
+//! The place of a problem, as its tab and item or its line of vtium.conf,
+//! and the rest of what the check says wait behind F1. With no problem,
+//! the screen reads "No problems found."
 //!
-//! Each problem says what is wrong, then what to do. Where the check's
-//! line gives no advice, the screen adds it: a font that a font set names
+//! F1 says what is wrong, then what to do. Where the check's line gives
+//! no advice, F1 adds it: a font that a font set names
 //! and this machine lacks is to be made available on this machine, by the
 //! package that installs it where vtium's catalog names the font.
 //!
@@ -23,15 +24,17 @@
 //! reason behind F1. A font that is missing gets none here, since the check
 //! names each missing font itself. The list leaves out the check's lines
 //! that the walk of the fonts in use answers: a font the document activates,
-//! which the check calls not active until Save, and a font that only a
-//! layer names and that is not installed, which the set draws without.
+//! which the check calls not active until Save, a font that only a layer
+//! names and that is not installed, which the set draws without, and a
+//! font that is not active, which the walk's own line counts.
 //! Until the check has judged the document as it stands, the list says so
 //! in place of "No problems".
 //!
 //! References:
 //! - ADR-1403 D11, "The frame" and "The menus": the screen, its place in
 //!   the File menu, and its order.
-//! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` and Enter play the problem's fix,
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": a problem is one sentence in the person's words and the key that fixes it; its place and the check's own words wait.
+//! - ADR-1403 D11, "Problems and their fixes": `[f]` and Enter apply the problem's fix,
 //!   which goes to the place and makes the change where it can, and each
 //!   problem says what to do, a missing font with its package.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
@@ -48,8 +51,8 @@ use vtium_config_core::fixes::{Fix, Kind, missing_font};
 use vtium_config_core::fontuse::State;
 use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::packages;
-use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::Finding;
+use vtium_config_core::ui::{Action, Shared};
 use vtium_config_widgets::canvas::cells;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
@@ -60,10 +63,10 @@ use vtium_config_widgets::canvas;
 /// The sheet's title.
 pub const TITLE: &str = "Problems";
 
-/// The row of Enter and a click on a problem, which plays its fix.
+/// The row of Enter and a click on a problem, which applies its fix.
 pub const GO: &str = "enter.layer.problems";
 
-/// The row of `[f] Fix`, which plays the highlighted problem's fix.
+/// The row of `[f] Fix`, which applies the highlighted problem's fix.
 pub const FIX: &str = "f.layer.problems";
 
 /// The tabs' nodes in the order the list sorts each group by.
@@ -84,9 +87,11 @@ pub struct Problem {
     pub more: Option<String>,
     /// Where the problem is, which sorts it among the tabs.
     pub goes: Goes,
-    /// What `[f] Fix` and Enter play: the problem's row of the fixes
-    /// table, with the item its macro needs.
+    /// What `[f]` and Enter do for this problem.
     pub fix: Fix,
+    /// The label of `[f]` at the end of the problem's line: what the fix
+    /// does.
+    pub key: String,
 }
 
 /// Where a problem is.
@@ -124,41 +129,32 @@ pub fn inactive_fonts(n: usize) -> Problem {
     Problem {
         stops: false,
         place: "Fonts".to_owned(),
-        line: vtium_config_core::fontuse::activate::words::problem(n),
+        line: words::inactive_line(n),
         more: Some(words::inactive_advice(n)),
         goes: Goes::Item {
             tab: "fonts",
             item: None,
         },
         fix: Fix::new(Kind::FontsNotActive),
+        key: Kind::activate_label(n).to_owned(),
     }
 }
 
-/// A font that fails the trust rule, by its name, with the check it
-/// failed; `own` for a font in the person's own folders.
-fn untrusted(name: &str, check: &str, own: bool) -> Problem {
+/// A font installed for everyone that fails the trust rule, by its name,
+/// with the check it failed.
+fn untrusted(font: &vtium_config_core::fontuse::Font, check: &str) -> Problem {
+    let kind = Kind::FontFailsTrust;
     Problem {
         stops: false,
         place: "Fonts".to_owned(),
-        line: if own {
-            words::own_font(name)
-        } else {
-            words::fails_trust(name)
-        },
-        more: Some(if own {
-            words::own_font_advice(check)
-        } else {
-            words::fails_trust_advice(check)
-        }),
+        line: words::fails_trust(&font.name()),
+        more: Some(words::fails_trust_advice(check)),
         goes: Goes::Item {
             tab: "fonts",
             item: None,
         },
-        fix: Fix::new(if own {
-            Kind::FontOwnFolder
-        } else {
-            Kind::FontFailsTrust
-        }),
+        fix: Fix::for_file(kind, font),
+        key: kind.label().to_owned(),
     }
 }
 
@@ -209,6 +205,7 @@ fn checked(finding: Finding) -> Problem {
     };
     Problem {
         stops: finding.stops,
+        key: fix.kind.label().to_owned(),
         fix,
         place,
         line: finding.text,
@@ -220,8 +217,10 @@ fn checked(finding: Finding) -> Problem {
 /// The problems of the open document that the shared state holds: what
 /// the check found in the document as it stands, less the lines on fonts
 /// that the walk of the fonts in use answers, then the line of fonts the
-/// document uses that are not active, and each font that fails the trust
-/// rule. The check judges fonts against the batch the system holds, so
+/// document uses that are not active, and each font installed for
+/// everyone that fails the trust rule. A font in the person's home folder
+/// is nothing to fix: the Fonts tab says once what installs it for
+/// everyone. The check judges fonts against the batch the system holds, so
 /// it calls a font the document activates not active until Save, and it
 /// warns of a font that only a layer names and that is not installed;
 /// neither is a problem of the configuration's. A problem the check
@@ -234,7 +233,7 @@ pub fn gather(shared: &Shared) -> Vec<Problem> {
         .findings()
         .unwrap_or_default()
         .into_iter()
-        .filter(|f| !answered(used, &f.text))
+        .filter(|f| !answered(used, &f.text) && !counted_inactive(used, &f.text))
         .map(checked)
         .collect();
     let n = used.to_activate().len();
@@ -242,14 +241,28 @@ pub fn gather(shared: &Shared) -> Vec<Problem> {
         out.push(inactive_fonts(n));
     }
     for font in &used.fonts {
-        if let State::FailsTrust { check, own } = &font.state {
-            out.push(untrusted(&font.name(), check, *own));
+        if let State::FailsTrust { check, own: false } = &font.state {
+            out.push(untrusted(font, check));
         }
     }
     merged(out)
 }
 
-/// `problems` with each problem that says the same and plays the same fix
+/// Whether the check's line `text` says a font file is not active that the
+/// walk `used` counts among the fonts to activate: the walk's own line
+/// says it once for all of them, in the person's words, so the font is not
+/// named twice.
+fn counted_inactive(used: &vtium_config_core::fontuse::Used, text: &str) -> bool {
+    used.fonts.iter().any(|font| {
+        font.state == State::NotActive
+            && font
+                .path
+                .as_deref()
+                .is_some_and(|p| text.contains(&format!(" {} is not active", p.display()))) // not on screen: the check's words, matched in its line
+    })
+}
+
+/// `problems` with each problem that says the same and offers the same fix
 /// as an earlier one folded into that one, whose place then counts the
 /// other places folded in, as "vtium.conf line 5 and 9 more". So a machine
 /// with dozens of looks that share one missing font lists it once. The
@@ -296,13 +309,14 @@ pub struct Problems {
 }
 
 /// One line of the screen: its text, its role, the problem it belongs to,
-/// and whether it is a problem's first line, which ends with `[f] Fix`.
+/// and on a problem's first line, the key that fixes it, such as `[f]
+/// Activate the font`, which ends the line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Shown {
     text: String,
     role: Role,
     problem: Option<usize>,
-    first: bool,
+    key: Option<String>,
 }
 
 impl Shown {
@@ -311,12 +325,22 @@ impl Shown {
             text: text.into(),
             role,
             problem: None,
-            first: false,
+            key: None,
         }
     }
 }
 
 impl Problems {
+    /// Keep the question that opened the list when the draft changes.
+    pub(crate) fn refresh(&mut self, shared: &Shared) {
+        let fresh = Self::of(shared);
+        if self.problems != fresh.problems {
+            self.at = fresh.at;
+            self.problems = fresh.problems;
+        }
+        self.checked = fresh.checked;
+    }
+
     /// The screen of `problems`, put in its order: those that stop Save
     /// first, then the warnings, each group in the tabs' order, and the
     /// check's own order within a tab.
@@ -399,7 +423,7 @@ impl Problems {
     }
 
     /// A click on the screen's line `line`, the screen drawn in `area`:
-    /// any line of a problem highlights it and plays its fix.
+    /// any line of a problem highlights it and applies its fix.
     pub fn click(&mut self, line: usize, area: Rect) -> Act {
         let shown = self.shown(usize::from(area.width));
         let top = self.top(&shown, usize::from(area.height));
@@ -410,9 +434,12 @@ impl Problems {
         self.fix()
     }
 
-    /// Plays the highlighted problem's fix.
+    /// Applies the highlighted problem's fix. A problem in a file
+    /// vtium-config does not edit has no place to go to, and its key
+    /// shows the whole problem instead, as F1 does.
     fn fix(&self) -> Act {
         match self.highlighted() {
+            Some(p) if p.fix.kind == Kind::OtherFile => Act::Shell(Action::of(WHOLE)),
             Some(p) => Act::Fix(p.fix.clone()),
             None => Act::Stay,
         }
@@ -429,33 +456,21 @@ impl Problems {
         Some((p.place.clone(), text))
     }
 
-    /// The line under the title: what the check found, and what `[f]`
-    /// does with the highlighted problem. It says "fixes" only where the
-    /// fix makes the change, and "goes to" where it only goes to the
-    /// problem's place.
+    /// The line under the title: what the check found.
     fn summary(&self) -> String {
         let n = self.problems.len();
         let stop = self.problems.iter().filter(|p| p.stops).count();
-        let count = match (n, stop) {
-            (0, _) if !self.checked => return words::NOT_CHECKED.to_owned(),
-            (0, _) => return words::NO_PROBLEMS.to_owned(),
+        match (n, stop) {
+            (0, _) if !self.checked => words::NOT_CHECKED.to_owned(),
+            (0, _) => words::NO_PROBLEMS.to_owned(),
             (n, 0) => words::warnings(n),
             (n, s) => words::stopping(n, s),
-        };
-        let fixes = self.highlighted().is_some_and(|p| p.fix.row().automatic);
-        let f = match (n, fixes) {
-            (1, true) => words::F_FIXES_IT,
-            (1, false) => words::F_GOES_TO_IT,
-            (_, true) => words::F_FIXES_HIGHLIGHTED,
-            (_, false) => words::F_GOES_TO_HIGHLIGHTED,
-        };
-        format!("{count} {f}")
+        }
     }
 
     /// The screen's lines at `width` cells: the title and the summary,
-    /// then each group under its heading, each problem's place on a line
-    /// that ends with `[f] Fix`, and its whole text wrapped under it, and
-    /// the order's note last.
+    /// then each group under its heading, and each problem's sentence
+    /// wrapped beside the key that fixes it, which ends its first line.
     fn shown(&self, width: usize) -> Vec<Shown> {
         // the screen's own lines wrap too, one cell in from each edge
         let line_room = width.saturating_sub(2).max(8);
@@ -466,7 +481,6 @@ impl Problems {
         if self.problems.is_empty() {
             return out;
         }
-        let room = width.saturating_sub(TEXT_INDENT).max(8);
         // a group with no problem has no heading, since the summary
         // already says what stops Save
         for (stops, heading) in [(true, words::STOP_HEADING), (false, words::WARN_HEADING)] {
@@ -487,32 +501,22 @@ impl Problems {
                 } else {
                     Role::Warning
                 };
-                out.push(Shown {
-                    text: format!("   {}", p.place),
-                    role: Role::Row,
-                    problem: Some(i),
-                    first: true,
-                });
+                let key = format!("[f] {}", p.key);
+                // the sentence keeps clear of the key, two cells from it
+                let room = width.saturating_sub(TEXT_INDENT + cells(&key) + 3).max(8);
                 let pad = " ".repeat(TEXT_INDENT);
-                let mut paragraph = |text: &str, role: Role| {
-                    for part in canvas::wrap(text, room, usize::MAX) {
-                        out.push(Shown {
-                            text: format!("{pad}{part}"),
-                            role,
-                            problem: Some(i),
-                            first: false,
-                        });
-                    }
-                };
-                paragraph(&p.line, role);
-                if let Some(more) = &p.more {
-                    paragraph(more, Role::Dim);
+                for (n, part) in canvas::wrap(&p.line, room, usize::MAX)
+                    .into_iter()
+                    .enumerate()
+                {
+                    out.push(Shown {
+                        text: format!("{pad}{part}"),
+                        role,
+                        problem: Some(i),
+                        key: (n == 0).then(|| key.clone()),
+                    });
                 }
             }
-        }
-        out.push(Shown::plain(String::new(), Role::Row));
-        for part in canvas::wrap(words::ORDER, line_room, usize::MAX) {
-            out.push(Shown::plain(format!(" {part}"), Role::Dim));
         }
         out
     }
@@ -549,7 +553,7 @@ impl Problems {
             } else {
                 line.role
             };
-            let fix = if line.first { words::FIX_BUTTON } else { "" };
+            let fix = line.key.as_deref().unwrap_or("");
             let fix_w = cells(fix);
             let text_w = if fix.is_empty() {
                 width
@@ -573,11 +577,15 @@ impl Problems {
     }
 }
 
+/// The row of F1 on the screen, which opens the highlighted problem's
+/// whole text.
+const WHOLE: &str = "f1.layer";
+
 /// The step of PgUp and PgDn on the screen.
 const PAGE: isize = 10;
 
-/// Where a problem's text starts, under its place.
-const TEXT_INDENT: usize = 5;
+/// Where a problem's sentence starts.
+const TEXT_INDENT: usize = 3;
 
 #[cfg(test)]
 mod tests {
@@ -591,12 +599,13 @@ mod tests {
             more: None,
             goes: Goes::Item { tab, item: None },
             fix: Fix::new(Kind::ConfLine),
+            key: Kind::ConfLine.label().to_owned(),
         }
     }
 
     /// A problem's text that is longer than the screen is wide wraps
-    /// under its place, every word of it on the screen, at 100 and at 80
-    /// columns, and no line is wider than the screen.
+    /// beside the key that fixes it, every word of it on the screen, at
+    /// 100 and at 80 columns, and no line is wider than the screen.
     #[test]
     fn a_long_problem_wraps_whole_at_100_and_at_80_columns() {
         let long = "/etc/vtium/vtium.conf: vtium's rendering process cannot read this file, so vtium starts without the settings of this file. The rendering process runs as the account vtium, and the file's mode 0600 does not let that account read the file. Run `chmod 644 /etc/vtium/vtium.conf` to let every account read the file.";
@@ -612,7 +621,13 @@ mod tests {
                         .collect::<String>()
                 })
                 .collect();
-            let words: Vec<&str> = rows.iter().flat_map(|r| r.split_whitespace()).collect();
+            // the key at the end of the first line stands apart from the
+            // sentence
+            let key = format!("[f] {}", Kind::ConfLine.label());
+            let words: Vec<&str> = rows
+                .iter()
+                .flat_map(|r| r.trim_end().trim_end_matches(&key).split_whitespace())
+                .collect();
             let joined = words.join(" ");
             assert!(
                 joined.contains(long),
@@ -622,7 +637,7 @@ mod tests {
             assert!(rows.iter().all(|r| cells(r) == usize::from(width)));
             assert!(
                 rows.iter()
-                    .any(|r| r.trim_end().ends_with(words::FIX_BUTTON)),
+                    .any(|r| r.trim_end().ends_with(Kind::ConfLine.label())),
                 "{}",
                 rows.join("\n")
             );
@@ -633,7 +648,7 @@ mod tests {
     /// A `policy` line one edit from `open`: the check's line on it,
     /// which asks whether the file meant `open`, shows whole on the
     /// Problems screen at 80×25 as the problem of its line, stopping Save,
-    /// with what the error drops behind it.
+    /// with what the error drops kept for F1.
     #[test]
     fn a_policy_typo_shows_the_checks_question_whole_at_80_columns() {
         use vtium_config_core::drafts::{Checked, Verdict};
@@ -685,18 +700,20 @@ mod tests {
                     .collect::<String>()
             })
             .collect();
+        let key = format!("[f] {}", Kind::BadSetting.label());
         let joined = rows
             .iter()
-            .flat_map(|r| r.split_whitespace())
+            .flat_map(|r| r.trim_end().trim_end_matches(&key).split_whitespace())
             .collect::<Vec<_>>()
             .join(" ");
         assert!(joined.contains(&error), "{}", rows.join("\n"));
+        assert!(!joined.contains(&drops), "{}", rows.join("\n"));
     }
 
     /// A problem found in several places, as a font set's missing font on
     /// each line that names the set, lists once, at its first place with
     /// the count of the others. A problem that says something else, or
-    /// plays another fix, stays apart.
+    /// offers another fix, stays apart.
     #[test]
     fn the_same_problem_in_several_places_lists_once() {
         let missing = |line: usize| Problem {
@@ -749,32 +766,24 @@ mod tests {
         assert_eq!(places, [words::and_more(&words::conf_line(13), 1).as_str()]);
     }
 
-    /// The summary says that `[f]` fixes a problem only where its fix
-    /// makes the change, and that it goes to the problem where the fix
-    /// only goes to its place.
+    /// Each problem's first line ends with the key that fixes it, labelled
+    /// with what its fix does, and the summary only counts.
     #[test]
-    fn the_summary_says_fixes_only_where_the_fix_makes_the_change() {
+    fn each_problem_ends_with_the_key_that_says_what_its_fix_does() {
         let fixes = Problem {
             fix: Fix::new(Kind::FontsNotActive),
+            key: Kind::FontsNotActive.label().to_owned(),
             ..problem(false, "fonts", "a")
         };
         let goes = Problem {
             fix: Fix::with(Kind::FontMissing, "proof"),
+            key: Kind::FontMissing.label().to_owned(),
             ..problem(false, "looks", "b")
         };
-        let one = |p: &Problem| Problems::new(vec![p.clone()]).summary();
-        assert_eq!(
-            one(&fixes),
-            format!("{} {}", words::warnings(1), words::F_FIXES_IT)
-        );
-        assert_eq!(
-            one(&goes),
-            format!("{} {}", words::warnings(1), words::F_GOES_TO_IT)
-        );
-        let mut both = Problems::new(vec![fixes, goes]);
-        assert!(both.summary().ends_with(words::F_FIXES_HIGHLIGHTED));
-        both.step(1);
-        assert!(both.summary().ends_with(words::F_GOES_TO_HIGHLIGHTED));
+        let both = Problems::new(vec![fixes, goes]);
+        assert_eq!(both.summary(), words::warnings(2));
+        let keys: Vec<String> = both.shown(80).into_iter().filter_map(|l| l.key).collect();
+        assert_eq!(keys, ["[f] Activate the fonts", "[f] Edit the font set"]);
     }
 
     #[test]

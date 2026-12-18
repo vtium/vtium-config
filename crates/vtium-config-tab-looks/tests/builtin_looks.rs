@@ -56,10 +56,7 @@ fn on_look(shared: &Shared, name: &str) -> Looks {
 fn card_of(shared: &Shared, name: &str, line: Line) -> Looks {
     let mut tab = on_look(shared, name);
     act(&mut tab, shared, "enter.view.looks");
-    let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
-    for _ in 0..at {
-        act(&mut tab, shared, "down.layer.look");
-    }
+    common::card_line(&mut tab, shared, line);
     tab
 }
 
@@ -85,20 +82,30 @@ fn row_of(tab: &Looks, shared: &Shared, name: &str) -> String {
         .unwrap_or_default()
 }
 
+// The look this console draws comes first, then the configuration's own
+// looks, then the built-in looks, each marked built in, and the section's
+// line ends the looks.
 #[test]
-fn the_built_in_looks_come_first_in_the_list_marked_built_in() {
+fn the_built_in_looks_come_after_the_own_looks_marked_built_in() {
     for (machine, build) in machines() {
         let shared = build();
         let items = list::items(&shared);
-        let first: Vec<Item> = items.iter().take(3).cloned().collect();
+        let section = items
+            .iter()
+            .position(|i| *i == Item::Section)
+            .expect("the section's line");
+        let last: Vec<Item> = items
+            .get(section.saturating_sub(3)..section)
+            .unwrap_or_default()
+            .to_vec();
         let want: Vec<Item> = BUILTIN_LOOKS
             .iter()
             .map(|n| Item::Look((*n).to_owned()))
             .collect();
-        assert_eq!(first, want, "{machine}");
-        // the configuration's own looks follow them
+        assert_eq!(last, want, "{machine}");
+        // the configuration's own looks come before them
         assert!(
-            matches!(items.get(3), Some(Item::Look(n)) if list::builtin(n).is_none()),
+            matches!(items.first(), Some(Item::Look(n)) if list::builtin(n).is_none()),
             "{machine}: {items:?}"
         );
         let tab = Looks::new(true);
@@ -126,7 +133,6 @@ fn a_look_default_section_adjusts_the_built_in_look() {
         .filter(|i| **i == Item::Look("default".to_owned()))
         .count();
     assert_eq!(defaults, 1, "{items:?}");
-    assert_eq!(items.first(), Some(&Item::Look("default".to_owned())));
     let look = list::look(shared.document().text(), "default").unwrap_or_default();
     assert_eq!(look.size.as_deref(), Some("9"));
     let row = row_of(&Looks::new(true), &shared, "default");
@@ -282,20 +288,25 @@ fn copy_of_a_look_keeps_its_own_keys() {
     );
 }
 
+// A key set on a built-in look goes into a copy of the person's own, as
+// `look set` does (fonts-and-looks.md, decision 10), and the built-in look
+// stays listed once, as it was.
 #[test]
-fn a_key_set_on_a_built_in_look_writes_the_section_that_adjusts_it() {
+fn a_key_set_on_a_built_in_look_goes_into_a_copy() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let mut tab = card_of(&shared, "builtin", Line::Size);
     let made = act(&mut tab, &shared, "right.layer.look");
     let change = one_change(&made);
     assert!(
         matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
-        [ConfEdit::LookAdd { name, keys, vtlook: None },
-         ConfEdit::LookKey { name: n2, key: "font-size", value: Some(_) }]
-            if name == "builtin" && n2 == "builtin" && keys.is_empty())),
+        [ConfEdit::BuiltInLookKey { name, key: "font-size", value: Some(_), .. }]
+            if name == "builtin")),
         "{change:?}"
     );
     apply(&mut shared, &made);
+    let text = shared.document().text().to_owned();
+    assert!(text.contains("[look builtin-2]"), "{text}");
+    assert!(!text.contains("[look builtin]"), "{text}");
     let items = list::items(&shared);
     assert_eq!(
         items
@@ -311,6 +322,23 @@ fn a_key_set_on_a_built_in_look_writes_the_section_that_adjusts_it() {
     let made = act(&mut tab, &shared, "left.layer.look");
     assert!(!acts(&made), "{made:?}");
     let _ = &mut shared;
+}
+
+// A change to a built-in look from its card goes into a copy, and the card
+// shows the copy, so it shows the change; Undo takes the copy away, and the
+// card shows the built-in look again.
+#[test]
+fn the_card_follows_the_copy_and_comes_back_on_undo() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = card_of(&shared, "builtin", Line::Size);
+    let made = act(&mut tab, &shared, "right.layer.look");
+    apply(&mut shared, &made);
+    assert_eq!(tab.card().map(|c| c.name.as_str()), Some("builtin-2"));
+    let undone = shared.documents.undo();
+    assert!(undone.is_ok(), "{undone:?}");
+    act(&mut tab, &shared, "down.layer.look");
+    assert_eq!(tab.card().map(|c| c.name.as_str()), Some("builtin"));
+    assert_eq!(tab.node(), "looks.look");
 }
 
 #[test]
@@ -393,7 +421,7 @@ fn the_partial_mark_and_advice_name_every_cjk_layer_no_unifont_follows() {
         let shared = stacked(layers);
         // the list's column may cut the mark short, so read it whole
         let big = list::look(shared.document().text(), "big").unwrap_or_default();
-        let mark = list::look_mark(&shared, &big, None).unwrap_or_default();
+        let mark = list::look_mark(&shared, &big, None, None).unwrap_or_default();
         assert_eq!(mark, words::partial_mark(&partial), "{layers}");
         let mut tab = on_look(&shared, "big");
         act(&mut tab, &shared, "down.view");
@@ -505,4 +533,96 @@ fn a_look_of_your_own_cannot_take_a_built_in_look_s_name() {
     assert!(!acts(&made), "{made:?}");
     assert_eq!(said(&made), [words::name_is_built_in("vt-console")]);
     assert_eq!(tab.node(), "looks.look.typing");
+}
+
+#[test]
+fn editing_the_inherited_set_of_default_copies_the_look_and_set_together() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let text = format!("font-name = proof\n{}", shared.document().text());
+    shared = changed(shared, "use proof", Edit::Text(text));
+    let before = shared.document().content().clone();
+    let mut tab = card_of(&shared, "default", Line::FontSet);
+    act(&mut tab, &shared, "e.layer.look");
+    let name = tab.form().unwrap().frit.name();
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    one_change(&made);
+    apply(&mut shared, &made);
+    assert_eq!(tab.card().unwrap().name, "default-2");
+    assert_eq!(
+        list::look(shared.document().text(), "default-2")
+            .unwrap()
+            .font_set,
+        Some(name)
+    );
+    shared.undo();
+    assert_eq!(shared.document().content(), &before);
+}
+
+#[test]
+fn compiled_roles_use_the_looks_own_sources_even_without_a_catalog() {
+    for name in BUILTIN_LOOKS {
+        let mut shared = changed(
+            vtium_config_core::fixture::padnoir::shared(),
+            "clear",
+            Edit::Text(String::new()),
+        );
+        let mut tab = card_of(&shared, name, Line::FontSet);
+        act(&mut tab, &shared, "e.layer.look");
+        let form = tab.form().unwrap_or_else(|| panic!("no editor for {name}"));
+        assert_eq!(form.editing, None);
+        let set = &form.frit;
+        let text = set.text.as_ref().unwrap();
+        assert_eq!(set.bold.is_some(), name != "builtin");
+        assert_eq!(set.fallback.is_some(), name != "builtin");
+        assert_eq!(set.symbols.is_some(), name == "default");
+        assert_eq!(set.emoji.is_some(), name == "default");
+        match name {
+            "builtin" => assert_eq!(text.lines, ["source=builtin:vtium-builtin"]),
+            "vt-console" => assert_eq!(
+                text.lines
+                    .iter()
+                    .filter(|l| l.starts_with("strike="))
+                    .count(),
+                8
+            ),
+            _ => {
+                let bitmap = option_env!("VTIUM_DEFAULT_FONT") == Some("terminus");
+                assert_eq!(text.lines[0].starts_with("source=bdf:"), bitmap);
+                let icons = &set.symbols.as_ref().unwrap().lines;
+                assert!(icons.iter().any(|l| l.contains("Symbols Nerd Font Mono")));
+                assert!(icons.iter().any(|l| l.contains("CulletMono-Bold")));
+                assert!(
+                    !set.bold
+                        .as_ref()
+                        .unwrap()
+                        .lines
+                        .iter()
+                        .any(|l| l.starts_with("cover="))
+                );
+            }
+        }
+        let copy = set.name();
+        let original = set.text();
+        let icons = set.symbols.clone();
+        act(&mut tab, &shared, "end.layer.new-frit");
+        let made = act(&mut tab, &shared, "enter.layer.new-frit");
+        one_change(&made);
+        apply(&mut shared, &made);
+        let again = vtium_config_tab_looks::forms::set_read::read(&shared, &copy).unwrap();
+        assert_eq!(again.text(), original);
+        assert_eq!(again.symbols, icons);
+    }
+}
+
+#[test]
+fn a_size_change_keeps_the_compiled_roles_available_to_the_copy() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = card_of(&shared, "default", Line::Size);
+    let made = act(&mut tab, &shared, "right.layer.look");
+    apply(&mut shared, &made);
+    assert_eq!(tab.card().unwrap().name, "default-2");
+    act(&mut tab, &shared, "e.layer.look");
+    let form = tab.form().expect("the copy inherits the default font set");
+    assert!(form.frit.symbols.is_some() && form.frit.emoji.is_some());
 }

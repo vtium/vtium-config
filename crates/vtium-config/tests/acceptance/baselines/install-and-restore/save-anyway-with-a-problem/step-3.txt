@@ -1,14 +1,14 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help      LIVE ● 1, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Problems                                                                       
- 1 problem stops Save. [f] goes to the problem.                                 
+ 1 problem stops Save.                                                          
                                                                                 
  Fix these before you save                                                      
-   vtium.conf line 3                                                    [f] Fix 
-     BAD is not a key vtium reads                                               
+   BAD is not a key vtium reads                             [f] Show vtium.conf 
                                                                                 
- Problems that stop Save come first, then warnings. Each group follows the      
- order of the tabs.                                                             
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -22,4 +22,4 @@
                                                                                 
  Save anyway, with 1 problem?                                                   
 ────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Back  [Ctrl+F] Find  [Ctrl+S] Save          [q] Quit 
+ [F1] Help  [Esc] Back  [Ctrl+F] Find  [Ctrl+S] Save                   [q] Quit 

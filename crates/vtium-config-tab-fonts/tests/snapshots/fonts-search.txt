@@ -1,10 +1,10 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching mono               2 of 6 fonts │ Cullet Mono Regular                 
+ Show: File types ▾ · matching mono              2 of 5 files │ Cullet Mono Regular                 
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Outline                        2 fonts · 2 active          │ file     cullet-mono.otf            
-   ▾ Monospace                    2 fonts · 2 active          │ folder   /usr/share/vtium/fonts     
+ ▾ Outline                        2 files · 2 active          │ file     cullet-mono.otf            
+   ▾ Monospace                    2 files · 2 active          │ folder   /usr/share/vtium/fonts     
      ▾ Cullet Mono                ● active · Regular · 1 file │ kind     outline, monospaced, box   
        Regular  cullet-mono.otf   ● active                    │          drawing, Nerd Fonts        
      ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ covers   Latin, Greek, Cyrillic     
@@ -12,7 +12,7 @@
  ▾ Not installed                  named by a font set         │ state    ● active                   
    JetBrains Mono                 ✗ missing · big             │ trust    trusted                    
   ─────────────────────────────────────────────────────────── │ set by   the vtium-fonts package    
- ▸ Active fonts                   2 fonts                     │          activates this resource.   
+ ▸ Active fonts                   2 files                     │          activates this resource.   
                                                               │ used by  no look                    
                                                               │                                     
                                                               │                                     
@@ -63,10 +63,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching mono   2 of 6 fonts │ Cullet Mono Regular         
+ Show: File types ▾ · matching mono  2 of 5 files │ Cullet Mono Regular         
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Outline                2 fonts · 2 active      │ file     cullet-mono.otf    
-   ▾ Monospace            2 fonts · 2 active      │ folder   /usr/share/vtium/… 
+ ▾ Outline                2 files · 2 active      │ file     cullet-mono.otf    
+   ▾ Monospace            2 files · 2 active      │ folder   /usr/share/vtium/… 
      ▾ Cullet Mono        ● active · Regular · 1 …│ kind     outline,           
        Regular  cullet-m… ● active                │          monospaced, box    
      ▾ DejaVu Sans Mono   ● active · Regular · 1 …│          drawing, Nerd      
@@ -74,7 +74,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  ▾ Not installed          named by a font set     │ covers   Latin, Greek,      
    JetBrains Mono         ✗ missing · big         │          Cyrillic           
   ─────────────────────────────────────────────── │ sizes    any                
- ▸ Active fonts           2 fonts                 │ state    ● active           
+ ▸ Active fonts           2 files                 │ state    ● active           
 ┌ sample characters ────────────────────────────┐ │ trust    trusted            
 │                                               │ │ set by   the vtium-fonts    
 │                                               │ │          package activates  
@@ -115,13 +115,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching mono            0 of 3001 fonts │ 3000 fonts found                    
+ Show: File types ▾ · matching mono           0 of 3000 files │ [Enter] lists the filters           
  ○ not all active · lab's fonts: 1 missing                    │                                     
- No font family or file name matches mono.                    │ A filter other than All fonts       
- [Backspace] edits the pattern. [Esc] clears it.              │ leaves out each font the font       
-                                                              │ helper has not described.           
+ No font family or file name matches mono.                    │                                     
+ [Backspace] edits the pattern. [Esc] clears it.              │                                     
                                                               │                                     
-                                                              │ [Enter] lists the filters           
+                                                              │                                     
+                                                              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -177,14 +177,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching mo… 0 of 3001 fonts │ 3000 fonts found            
+ Show: File types ▾ · matching m… 0 of 3000 files │ [Enter] lists the filters   
  ○ not all active · lab's fonts: 1 missing        │                             
- No font family or file name matches mono.        │ A filter other than All     
- [Backspace] edits the pattern. [Esc] clears it.  │ fonts leaves out each font  
-                                                  │ the font helper has not     
-                                                  │ described.                  
+ No font family or file name matches mono.        │                             
+ [Backspace] edits the pattern. [Esc] clears it.  │                             
                                                   │                             
-                                                  │ [Enter] lists the filters   
+                                                  │                             
+                                                  │                             
+                                                  │                             
                                                   │                             
                                                   │                             
                                                   │                             

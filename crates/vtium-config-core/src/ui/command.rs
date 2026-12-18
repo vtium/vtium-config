@@ -61,6 +61,7 @@ pub enum Effect {
         height: u32,
         max: (u32, u32),
         display: (u32, u32),
+        extra: String,
         cards: Vec<crate::specimen::CardAsk>,
     },
     /// Asks the font helper for the font set `font`'s character cell at
@@ -101,6 +102,8 @@ pub enum Effect {
 /// change does through the one change function.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Op {
+    /// Forget the current terminal's sudo authorization.
+    ForgetSudo,
     /// Checks the open document with `vtium check-config` and lists what
     /// fails.
     Check,

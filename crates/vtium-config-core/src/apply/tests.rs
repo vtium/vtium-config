@@ -5,9 +5,11 @@ use crate::frit::FRIT_BYTES_MAX;
 
 use super::check::*;
 use super::held::*;
+use super::install::fonts_only;
 use super::manifest::*;
 use super::system_font::*;
 use super::*;
+use std::collections::BTreeMap;
 use std::os::fd::OwnedFd;
 use std::os::unix::fs::DirBuilderExt;
 
@@ -583,6 +585,7 @@ fn root_s_change_installs_through_a_draft_of_its_own_and_leaves_nothing_behind()
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     // a check that fails, the console's or the frit reader's, writes
     // nothing
@@ -1132,6 +1135,7 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let vt = 63;
     let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
@@ -1212,6 +1216,142 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
     assert!(frit.exists(), "{said}");
     assert!(!folder.exists(), "{said}");
     assert!(said.lines().any(|l| l == "trial kept 63"), "{said}");
+    // away from the console no key of the person's reaches the banner:
+    // apply tries nothing on the vtium that runs, installs, and tells it
+    // that the new files wait for its next session
+    let _ = std::fs::remove_file(vtium_settings::control::socket_path(&run, vt));
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    std::fs::remove_file(&frit).unwrap();
+    let socket = console_socket(&run, vt);
+    let first = std::thread::spawn(move || {
+        let conn = connection(&socket);
+        let asked = request(&conn);
+        answer(&conn, "ok");
+        asked
+    });
+    let away = Plan {
+        away: true,
+        ..plan.clone()
+    };
+    let mut out = Vec::new();
+    let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+    let untried = install_under(scratch, &away, &targets, &no_helper(), &runtime, &mut out);
+    let heard = first.join().unwrap();
+    let said = String::from_utf8_lossy(&out);
+    assert_eq!(untried, Ok(true), "{said}");
+    assert_eq!(
+        heard.as_deref(),
+        Some("next-session"),
+        "apply tries nothing and reloads nothing: {said}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+        "font-size=13\n"
+    );
+    assert!(said.lines().any(|l| l == "trial away"), "{said}");
+    assert!(!said.contains("trial runs"), "{said}");
+}
+
+/// Save away from the console, as over ssh: vtium gave the session no
+/// console, or the tmux that runs it was attached over ssh. tmux or screen
+/// on the console itself is at the console, since vtium reads `k` from its
+/// own keyboards. The draft's manifest then says `away`, and apply reads it
+/// back; on the console it says nothing.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console,
+///   Save installs with no trial.
+#[test]
+fn a_save_away_from_the_console_says_so_in_the_manifest() {
+    let env = |vars: &'static [(&'static str, &'static str)]| {
+        move |k: &str| {
+            vars.iter()
+                .find(|(name, _)| *name == k)
+                .map(|(_, v)| (*v).to_owned())
+        }
+    };
+    let over_ssh =
+        |name: &str| (name == "SSH_CONNECTION").then(|| "10.0.0.2 5 10.0.0.1 22".to_owned());
+    let here = |_: &str| None;
+    let asked = std::cell::Cell::new(false);
+    let unasked = |_: &str| {
+        asked.set(true);
+        None
+    };
+    assert!(at_console(env(&[("VTIUM_CONSOLE", "1")]), unasked));
+    assert!(!asked.get(), "tmux is asked only inside tmux");
+    assert!(!at_console(env(&[]), here), "over ssh");
+    assert!(!at_console(env(&[("VTIUM_CONSOLE", "")]), here));
+    const TMUX: &[(&str, &str)] = &[
+        ("VTIUM_CONSOLE", "1"),
+        ("TMUX", "/tmp/tmux-1000/default,1,0"),
+    ];
+    assert!(at_console(env(TMUX), here), "in tmux on the console");
+    assert!(
+        !at_console(env(TMUX), over_ssh),
+        "in tmux attached over ssh"
+    );
+    assert!(
+        at_console(
+            env(&[("VTIUM_CONSOLE", "1"), ("STY", "1.pts-0.host")]),
+            here
+        ),
+        "in screen on the console"
+    );
+    assert_eq!(
+        tmux_said("SSH_CONNECTION", "SSH_CONNECTION=10.0.0.2 5 10.0.0.1 22\n").as_deref(),
+        Some("10.0.0.2 5 10.0.0.1 22")
+    );
+    assert_eq!(tmux_said("SSH_CONNECTION", "-SSH_CONNECTION\n"), None);
+    assert_eq!(tmux_said("SSH_CONNECTION", ""), None);
+    assert_eq!(away_line(false).as_deref(), Some("away\n"));
+    assert_eq!(away_line(true), None);
+    assert_eq!(entries("away\n"), Ok(vec![Entry::Away]));
+}
+
+/// Away from the console, root tells each running vtium that the new file
+/// waits for its next session with `next-session`, and records each
+/// answer as one that waits, so no step after it restarts that vtium.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console, the next login on a VT takes the change.
+#[test]
+fn away_each_running_vtium_hears_that_the_new_file_waits() {
+    let b = base("wait-all");
+    let run = b.join("run");
+    let socket = console_socket(&run, 65);
+    let heard = std::thread::spawn(move || {
+        let conn = connection(&socket);
+        let asked = request(&conn);
+        answer(&conn, "ok");
+        asked
+    });
+    let waited = crate::vts::wait_all(&run);
+    assert_eq!(heard.join().unwrap().as_deref(), Some("next-session"));
+    assert_eq!(
+        waited,
+        BTreeMap::from([(
+            65,
+            crate::vts::Reload::Waits(Some(vtium_settings::control::Answer::Ok(Vec::new())))
+        )])
+    );
+}
+
+/// A draft of system fonts alone installs the fonts alone, made on the
+/// console or away from it.
+#[test]
+fn a_save_of_system_fonts_alone_made_away_installs_the_fonts_alone() {
+    let font = Entry::Write {
+        name: format!("{SYSTEM_FONT}/Mono.ttf"),
+        was: None,
+    };
+    assert!(fonts_only(&[font.clone(), Entry::TrialVt(3)]));
+    assert!(fonts_only(&[font.clone(), Entry::Away]));
+    let conf = Entry::Write {
+        name: "vtium.conf".to_owned(),
+        was: None,
+    };
+    assert!(!fonts_only(&[font, conf, Entry::Away]));
 }
 
 /// The draft names the VT of the console the person saved from, from the
@@ -1406,6 +1546,7 @@ fn preview_plan(name: &str, font_set: bool) -> (Base, Plan, Targets) {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let targets = Targets {
         configdir: etc,
@@ -1475,6 +1616,7 @@ fn an_installed_file_vtium_refuses_is_not_staged_for_the_trial() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let vt = 61;
     for (mode, staged) in [(0o666, None), (0o644, Some(evil))] {
@@ -1648,6 +1790,7 @@ fn conf_plan(conf: &Path, old: &str, new: &str) -> Plan {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     }
 }
 

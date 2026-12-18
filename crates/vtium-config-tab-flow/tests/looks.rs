@@ -161,7 +161,49 @@ fn the_card_of_a_terminal_on_a_built_in_look_names_the_look_and_its_font() {
             "{cols}×{rows}:\n{text}"
         );
         assert!(
-            !text.contains(edit_words::FONT_SET_FROM_CONF),
+            !text.contains("same as every look"),
+            "{cols}×{rows}:\n{text}"
+        );
+    }
+}
+
+/// A terminal on the default look, where neither a look nor vtium.conf
+/// names a font, draws the default look's first font: the subflow's chain
+/// names that font, as the Looks tab names it, and does not leave the
+/// person to decode where a font set comes from.
+#[test]
+fn the_chain_of_a_terminal_whose_font_nothing_names_starts_with_the_default_font() {
+    const PLAIN: &str = "version = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\n";
+    let shared = machine("flow-plain", PLAIN, fixture::padnoir::present());
+    let default = vtium_settings::looks::BuiltinLook::Default
+        .chain(option_env!("VTIUM_DEFAULT_FONT") == Some("terminus"))
+        .first()
+        .map(|link| link.font.name())
+        .expect("the default look's first font");
+    for (cols, rows) in SIZES {
+        let mut tab = FlowTab::new(true);
+        let _ = screen(&shared, &tab, cols, rows, true);
+        assert!(press(&shared, &mut tab, "ctrl-f.view").is_empty());
+        let items = tab.find_items(&shared);
+        let desk = items
+            .iter()
+            .find(|i| i.fact == "terminal" && i.name == "desk")
+            .expect("the terminal desk");
+        assert!(common::go_to(
+            &shared,
+            &mut tab,
+            &desk.name,
+            "CONFIGURATION"
+        ));
+        press(&shared, &mut tab, "enter.view.flow");
+        assert_eq!(tab.node(), "flow.card");
+        let text = text_of(&screen(&shared, &tab, cols, rows, true));
+        assert!(
+            text.contains(&format!("{default} \u{2192} {}", edit_words::DEFAULT_LOOK)),
+            "{cols}×{rows}:\n{text}"
+        );
+        assert!(
+            !text.contains("same as every look"),
             "{cols}×{rows}:\n{text}"
         );
     }

@@ -1,6 +1,6 @@
 # Wiring displays and inputs in Flow
 
-Where this chapter starts: the save of 2026-11-28 at 11:00 holds the look Evening, with cullet-mono, nord and the vtlook sepia. It no longer holds the font set broken: `padnoir · 4 problems`. No terminal uses Evening yet. History lists three versions.
+Where this chapter starts: the save of 2026-11-28 at 11:00 holds the look Evening, with DejaVu Sans Mono in the new font set dejavu-sans-mono, nord and the vtlook sepia: `padnoir · 3 problems`. No terminal uses Evening yet. History lists three versions.
 
 vtium's configuration is one flow from the displays to the input devices. A path joins displays and inputs to a terminal, the group of consoles that vtium draws on those displays and that those inputs type into. The Flow tab draws the paths on one page in three sections. CONFIGURATION holds the paths of the file and the inputs that roam. NEW PATH builds a path, and PARTS lists the displays, terminals, inputs and looks to build it from. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D7 decides the page. The person wants a second terminal, work, on VT 2, which draws with Evening on the same display and keyboard.
 
@@ -197,7 +197,11 @@ On the keyboard's part they keep a label, Laptop keys. The label is a change lik
 
 ## The terminal's card
 
-Enter on a terminal of a path opens its card: its name, look, VTs, consoles and login, what happens when its screen is unplugged, and Switch on Enter. Under them, the card shows what the terminal draws, from its font set through its look to its displays. Enter on Name types a new name, and the person keeps console with Esc.
+Select a display group in Flow and press Enter to open its card. The card shows which font set and look the displays use. Press Enter on Name to rename the group or Esc to keep its name.
+
+If the text looks too small on a mirrored display, highlight Pixel density (DPI). The card lists the density each display reports. The group shares one grid, so vtium uses the lowest density unless the configuration sets one. For example, a video capture device might report 69 DPI while the laptop panel reports 142 DPI. Press Enter, type `142`, then press Enter again to size text for the panel. At 13 pt the requested height changes from 12 pixels to 26.
+
+The setting stays with the display group when you change looks. Clear the field with Backspace and press Enter to inherit the density from the look, the main settings or the displays, in that order.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 4 problems
@@ -212,11 +216,12 @@ Enter on a terminal of a path opens its card: its name, look, VTs, consoles and 
    Login                          Default: /bin/login -p
    If its display is unplugged    keep the sessions
    Switch on Enter                off
+   Pixel density (DPI)            96 (inherited)
 
-   What a path joins changes only when you revise it: [e].
+   Press [e] to edit this route.
 
  WHAT THIS DISPLAY GROUP DRAWS
-   Font set cullet-mono  →  look My-Look  →  eDP-1
+   cullet-mono → My-Look → eDP-1
    Effects: No filter, the built-in vtlook, which changes no color.
 
 
@@ -227,9 +232,8 @@ Enter on a terminal of a path opens its card: its name, look, VTs, consoles and 
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back  [Ctrl+Z] Undo  [.] More                   [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save   [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 6, `Name  console`.*
@@ -249,12 +253,13 @@ On a line with a few choices, the choices show in the line itself, and ◂ and �
    Login                          ● Default: /bin/login -p   ○ Other…
    If its display is unplugged    keep the sessions
    Switch on Enter                off
+   Pixel density (DPI)            96 (inherited)
 
    Login: the program that each console of this display group starts.
-   What a path joins changes only when you revise it: [e].
+   Press [e] to edit this route.
 
  WHAT THIS DISPLAY GROUP DRAWS
-   Font set cullet-mono  →  look My-Look  →  eDP-1
+   cullet-mono → My-Look → eDP-1
    Effects: No filter, the built-in vtlook, which changes no color.
 
 
@@ -264,9 +269,8 @@ On a line with a few choices, the choices show in the line itself, and ◂ and �
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back  [Ctrl+Z] Undo  [.] More                   [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save   [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 10, `Login  ● Default: /bin/login -p  ○ Other…`.*
@@ -286,13 +290,14 @@ Switch on Enter has no effect while the terminal runs on every VT, and the two l
    Login                          Default: /bin/login -p
    If its display is unplugged    keep the sessions
    Switch on Enter                ● off   ○ on
+   Pixel density (DPI)            96 (inherited)
 
    Switch on Enter: [Enter] on a keyboard of this route switches to its VT.
-   Does nothing: the display group is on every VT. Press [e] and choose a VT.
-   What a path joins changes only when you revise it: [e].
+   This group uses all VTs. Press [e] and select a VT to use Switch on Enter.
+   Press [e] to edit this route.
 
  WHAT THIS DISPLAY GROUP DRAWS
-   Font set cullet-mono  →  look My-Look  →  eDP-1
+   cullet-mono → My-Look → eDP-1
    Effects: No filter, the built-in vtlook, which changes no color.
 
 
@@ -301,9 +306,8 @@ Switch on Enter has no effect while the terminal runs on every VT, and the two l
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this route  [Esc] Back  [Ctrl+Z] Undo  [.] More                   [q] Quit
+ [Enter] Set  [e] Revise this route  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save   [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 12, `Switch on Enter  ● off  ○ on`.*
@@ -955,4 +959,4 @@ The same page draws other kinds of machines. A lab machine can give each of thre
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and the box DP-1.*
 
-Where it leaves you: the save of 2026-11-28 at 11:30 holds two terminals on eDP-1 and the keyboard's label Laptop keys: `padnoir · 4 problems`. console runs on VT 1 with My-Look, and work on VT 2 with Evening. History lists four versions.
+Where it leaves you: the save of 2026-11-28 at 11:30 holds two terminals on eDP-1 and the keyboard's label Laptop keys: `padnoir · 3 problems`. console runs on VT 1 with My-Look, and work on VT 2 with Evening. History lists four versions.

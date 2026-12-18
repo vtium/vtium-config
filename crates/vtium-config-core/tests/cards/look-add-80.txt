@@ -1,9 +1,9 @@
 vtium-config look add
 Add a look.
 
-Usage: vtium-config look add NAME [--frit F] [--size PT] [--cell WxH]
-                             [--min-cell WxH] [--engine E] [--hinting H]
-                             [--line-spacing PCT] [--ligatures L]
+Usage: vtium-config look add NAME [--font FONT] [--frit F] [--size PT]
+                             [--cell WxH] [--min-cell WxH] [--engine E]
+                             [--hinting H] [--line-spacing PCT] [--ligatures L]
                              [--display-depth D] [--display-dpi DPI]
                              [--login-image FILE] [--login-image-fit FIT]
                              [--login-image-rows N] [--login-image-position P]
@@ -16,6 +16,9 @@ Arguments:
   NAME   the new look's name
 
 Options:
+  --font FONT               give the look the installed font FONT, by its name,
+                            such as "Cascadia Code NF". vtium-config finds or
+                            makes a font set for FONT, and activates its files
   --frit F                  set font-name: the font set, kbd console font or
                             font file the look draws with
   --size PT                 set font-size in points (0 selects a size
@@ -56,9 +59,13 @@ Options:
   --install                 install the draft after the change
 
 Adds a [look NAME] section to the draft, with one line for each setting that its
-options give. vtium-config refuses a --frit that names no font set or font that
-the console can load. A display group draws with the look once display-group set
---look names it.
+options give. Use --font to pick an installed font by name and --size to set its
+size in points. With --font, the only other look setting you can give is --size.
+A --frit that names an installed font and no font set gives the look that font,
+as --font does. Such a --frit takes only the options that --font takes.
+vtium-config refuses a --frit that names neither a font set the console can load
+nor an installed font. A display group draws with the look once display-group
+set --look names it.
 
 Example: vtium-config look add big --frit monoid --size 14
 

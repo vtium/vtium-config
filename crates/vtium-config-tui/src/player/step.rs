@@ -892,18 +892,23 @@ fn enter() -> Work {
 }
 
 /// The work that chooses the line of the viewer that begins with
-/// `value`, as `Choose "VALUE"` chooses a line.
+/// `value`, as `Choose "VALUE"` chooses a line. A line out of sight, as in
+/// a picker that lists more fonts than the screen shows, is scrolled into
+/// sight first ([`scroll`]).
 fn choose_line(app: &App, value: &str) -> Begun {
     let screen = Screen::of(app);
     let lines: Vec<Found> = label::viewer_hits(&screen, value)
         .into_iter()
         .filter(|f| matches!(f.place, Place::Line { .. }))
         .collect();
-    let found =
-        label::one(lines, value, words::VIEWER)?.ok_or_else(|| words::no_line_begins(value))?;
-    let mut work = reach(&found, value)?;
-    work.push(enter());
-    Ok(work)
+    match label::one(lines, value, words::VIEWER)? {
+        Some(found) => {
+            let mut work = reach(&found, value)?;
+            work.push(enter());
+            Ok(work)
+        }
+        None => scroll(app, &screen, value, After::Choose),
+    }
 }
 
 /// Backspaces on their way to an empty text that only the screen shows.

@@ -1,6 +1,5 @@
 # The acceptance test cases' screen baselines that the maintainer has not approved: NAME and why. A listed baseline is compared, and a difference is reported and fails no run. The row goes when the maintainer approves the baseline on the picture sheet, and from then on a difference fails.
 install-and-restore/save-with-nothing-changed/step-2	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
-fonts/activate-a-font-file-and-install-it/step-4	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/save-over-a-vtium-conf-changed-elsewhere/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/stop-with-ctrl-c/step-6	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/remove-a-route/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
@@ -16,9 +15,7 @@ heads-and-rules/show-a-terminal-on-a-display/step-4	written by a bless run from 
 heads-and-rules/show-a-terminal-on-a-display-that-reports-no-edid/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/show-two-displays-in-one-terminal/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/set-up-a-private-kiosk-with-two-screens/step-13	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
-looks/check-a-look-s-font-set/step-2	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 looks/try-a-size-of-a-look-on-the-console/step-3	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
-looks/choose-the-pointer-theme-of-each-look/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 effects/take-the-effect-off-a-look/step-4	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 looks/give-a-look-a-color-scheme/step-16	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 heads-and-rules/rename-a-display-group/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
@@ -34,3 +31,17 @@ install-and-restore/undo-a-restore/step-7	written by a bless run from vtium-conf
 install-and-restore/save-anyway-with-a-problem/step-2	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/save-anyway-with-a-problem/step-3	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
 install-and-restore/save-anyway-with-a-problem/step-6	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/switch-the-console-to-a-font-i-name/step-1	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/check-a-look-s-font/step-1	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/choose-the-pointer-theme-of-each-look/step-6	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/switch-the-console-to-a-font-i-name/step-4	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+fonts/activate-a-font-file-and-install-it/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+fonts/use-a-font-in-a-look/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/fix-a-problem-that-the-check-finds/step-1	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/fix-a-problem-that-the-check-finds/step-3	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/count-the-changes-a-command-left/step-1	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/save-away-from-the-console/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/see-what-save-installs/step-13	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+install-and-restore/see-what-save-installs/step-14	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/make-a-look-the-console-s-look/step-2	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review
+looks/give-the-console-s-built-in-look-a-font/step-5	written by a bless run from vtium-config's own screen, so no expectation came before it: it waits for the maintainer's review

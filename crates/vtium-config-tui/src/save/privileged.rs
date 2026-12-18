@@ -51,7 +51,7 @@ use std::ffi::OsString;
 use std::io::Write;
 
 use vtium_config_core::apply::Runner;
-use vtium_config_core::document::{Installed, OnDisk};
+use vtium_config_core::document::{Desk, Installed, OnDisk};
 use vtium_config_core::draft::{Accepts, After, Plan};
 use vtium_config_core::drafts::{Over, Session, Unchanged, Unrouted};
 use vtium_config_core::outcome::Fail;
@@ -118,8 +118,7 @@ pub fn save(
     let store = Store::system().map_err(|f| f.text().to_owned())?;
     let session = Session { store, paths };
     let asks = line_mode();
-    let mut run =
-        |argv: &[OsString]| run_watched(&crate::port::signals::released(argv), asks, watch);
+    let mut run = |argv: &[OsString]| run_watched(argv, asks, watch);
     let sudo = if asks { Sudo::Asks } else { Sudo::Quiet };
     step_logged(&session, name, plan, sudo, &mut run, before)
 }
@@ -172,7 +171,8 @@ pub(crate) fn run_watched(
 ) -> std::io::Result<(bool, String)> {
     use std::io::BufRead;
     use std::sync::mpsc::RecvTimeoutError;
-    let argv = vtium_config_core::host::argv(argv)?;
+    let quiet = !asks && argv.get(1).is_some_and(|arg| arg == QUIET);
+    let argv = vtium_config_core::host::argv(&crate::port::signals::released(argv))?;
     let Some((program, args)) = argv.split_first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
@@ -181,6 +181,11 @@ pub(crate) fn run_watched(
     };
     let (read, write) = std::io::pipe()?;
     let mut command = std::process::Command::new(program);
+    if quiet {
+        // wants_password reads sudo's diagnostic. The interactive
+        // password prompt still uses the person's locale.
+        command.env("LC_ALL", "C");
+    }
     command
         .args(args)
         .stdin(if asks {
@@ -340,7 +345,7 @@ pub fn step(
 /// installed the files and then could not keep its records of them, such
 /// as the file it replaced in History, went through all the same, and
 /// hands back [`Step::Unrecorded`]. A save installs nothing and hands back
-/// [`Step::Changed`] where the draft is no longer the text the review
+/// [`Step::Changed`] where the draft no longer holds what the review
 /// showed, `plan.reviewed`, or where the installed file changed after the
 /// review showed it, before the step or during its trial.
 pub fn step_logged(
@@ -356,12 +361,12 @@ pub fn step_logged(
         .read_draft(name)
         .map_err(|f| f.text().to_owned())?
         .unwrap_or_default();
-    // only the text the review showed is installed: a draft a command
-    // changed since goes back to the review
-    if plan
-        .reviewed
-        .as_ref()
-        .is_some_and(|reviewed| *reviewed != vtium_config_core::store::hash(text.as_bytes()))
+    // only the draft the review showed is installed: a draft a command
+    // changed since, its text or its folders, goes back to the review
+    if let Some(reviewed) = &plan.reviewed
+        && !OnDisk::new(session.store.clone(), session.installed_path())
+            .read(name)?
+            .is_some_and(|now| now.holds_same(reviewed))
     {
         return Ok(Saved {
             installed: read(session)?,
@@ -373,7 +378,11 @@ pub fn step_logged(
     // answers it; with nothing to ask, the privileged step still enables
     // vtium on the VTs the heads name
     let after = match plan.after {
-        After::Caller => match question(session, name, &text, run, before)? {
+        After::Caller => match question(session, name, &text, run, before)?
+            // away from the console nothing restarts a running vtium
+            .map(|q| if plan.away { q.away() } else { q })
+            .filter(|q| !q.is_empty())
+        {
             Some(question) => {
                 return Ok(Saved {
                     installed: read(session)?,
@@ -436,7 +445,7 @@ pub fn step_logged(
         name,
         &text,
         Over::Refuse,
-        Unchanged::Again,
+        (Unchanged::Again, plan.away),
         unrouted,
         after,
         &mut named,

@@ -139,7 +139,7 @@ fn a_macro_plays_headless_and_every_step_passes() {
     let out = play_at(
         &root,
         "passes",
-        "# the Fonts tab\nAlt+N\nExpect At fonts\n",
+        "# the Fonts tab, all fonts by file type\nAlt+N\nExpect At fonts\nChoose 'File types' For \"Show\"\nExpect At fonts\n",
         &["--macro-debug", &dir_arg],
     );
     let stdout = text(&out.stdout);
@@ -149,12 +149,19 @@ fn a_macro_plays_headless_and_every_step_passes() {
         [
             "passes.vtmacro:2: Alt+N: ok",
             "passes.vtmacro:3: Expect At fonts: ok",
+            "passes.vtmacro:4: Choose \"File types\" For \"Show\": ok",
+            "passes.vtmacro:5: Expect At fonts: ok",
         ],
         "{}",
         said(&out)
     );
-    let screen = step_words(&dir, 3);
-    for shown in ["│ 2 fonts found", "▾ 3 fonts · 1 active"] {
+    let screen = step_words(&dir, 5);
+    // the filter line counts the two font files once, and the facts beside
+    // it say that the font helper still reads them
+    for shown in [
+        "File types ▾ 2 files · 0 active",
+        "│ vtium-config is still reading 2",
+    ] {
         assert!(screen.contains(shown), "{shown:?} in {screen}");
     }
     // the scratch copy, made under TMPDIR, goes with the run
@@ -442,19 +449,19 @@ fn debug_mode_writes_the_first_screen_and_each_step_s_fields() {
     };
     assert_eq!(screen(0).lines().count(), 30);
     assert_ne!(screen(0), screen(1));
-    // the look's card: the fields file gives Font set the value its line
+    // the look's card: the fields file gives Size the value its line
     // shows on the step's screen
-    let label = vtium_config_tab_looks::words::LINE_FONT_SET;
+    let label = vtium_config_tab_looks::words::LINE_SIZE;
     let fields = fields_file(&dir, 3);
-    let font_set = fields
+    let size = fields
         .iter()
         .find(|(l, _)| l == label)
         .map(|(_, v)| v.as_str());
-    assert_eq!(font_set, Some("unifont, from vtium.conf"), "{fields:?}");
+    assert_eq!(size, Some("same as every look: automatic"), "{fields:?}");
     let shown = screen(3)
         .lines()
         .find_map(|l| l.trim_start().strip_prefix(label))
         .map(str::trim)
         .map(str::to_owned);
-    assert_eq!(font_set.map(str::to_owned), shown, "{}", screen(3));
+    assert_eq!(size.map(str::to_owned), shown, "{}", screen(3));
 }

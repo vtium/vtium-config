@@ -1,12 +1,12 @@
 # Choosing a font and its size
 
-Where this chapter starts: padnoir is open on the Fonts tab, the same as the installed file: `padnoir · 4 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.
+Where this chapter starts: padnoir is open on the Fonts tab, the same as the installed file: `padnoir · 3 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.
 
 The person finds 10 pt small on padnoir's display and wants Cullet Mono one size larger. Before changing the size, they look at the fonts the machine has.
 
 ## Looking through the fonts
 
-The Fonts tab lists the fonts as a tree, which [chapter 1](01-first-run.md) introduced: bitmap or outline, then the class, then the family, then its styles. Enter or Right opens a node, and Left or Esc closes it again. The pane at the right describes the highlighted row without Enter.
+Fonts opens on Fonts for text. The person switches Show to File types to see the files and styles in each family. Enter or Right opens a node, and Left or Esc closes it again. The pane at the right describes the highlighted row without Enter.
 
 Space activates fonts or deactivates them, but only a family or a single style. The person highlights the Monospace class and presses Space, and the message line says why nothing happens. A class can hold hundreds of fonts, and a font set never needs every one of them.
 
@@ -40,7 +40,7 @@ Space activates fonts or deactivates them, but only a family or a single style. 
 └───────────────────────────────────────────────────────────┘ │
  [Space] activates a family or one style, not a whole group. Open it first.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More                       [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 9, `▸ Monospace  2 fonts · 2 active`.*
@@ -77,7 +77,7 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [A] Activate needed (1)  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 10, `▸ Cullet Mono  ● active · My-Look · Regula…`.*
@@ -119,7 +119,7 @@ Enter on a style opens its full detail. Under Symbols and glyphs, the person ope
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and it sits under Sans serif. vtium reads only system fonts, so the detail says that Mine is not usable yet, and Enter offers to install it as one and activate it. Space on Mine in the list, or on its family, offers the same.
+The person keeps Mine in `~/.local/share/fonts`. Pressing Space on Mine adds it to the draft. Save will copy it to the system font folder and activate that copy. Another Space before Save cancels both steps. To see what the copy involves, the person opens the style under Sans serif and presses Enter on its detail.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -156,7 +156,7 @@ The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The question lists what the install copies where, and the install waits for Save. `[y]` installs Mine and activates the copy, `[n]` only installs it, and either answer is one change to the document, which Ctrl+Z takes back before Save. Save then copies the font through sudo with the rest of the configuration. The book's fixture machine installs nothing, so this screen is the screen baseline `fonts-system-font-100x30` instead. It is drawn on the screen baselines' own machine, whose top row names no configuration and counts one change and one problem. The person has no use for Mine on the console today, so Esc cancels and the document does not change.
+The question lists what the install copies where, and the install waits for Save. `[y]` installs Mine and activates the copy, `[i]` only installs it, and either answer is one change to the document, which Ctrl+Z takes back before Save. Save then copies the font through sudo with the rest of the configuration. The book's fixture machine installs nothing, so this screen is the screen baseline `fonts-system-font-100x30` instead. It is drawn on the screen baselines' own machine, whose top row names no configuration and counts one change and one problem. The person has no use for Mine on the console today, so Esc cancels and the document does not change.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
@@ -195,219 +195,221 @@ The question lists what the install copies where, and the install waits for Save
 
 ## Changing My-Look's size
 
-Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter on My-Look opens its card. Each line of the card holds one choice, down to `Smallest cell`, the look's `min-cell`, which My-Look leaves at any. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. The lines under the card name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate`, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[f] Fix` for the card's problem, and `[u] Use`.
+Alt+L opens Looks. My-Look, the look this console uses, heads the list. Enter opens its card with Name highlighted. The card shows the font set `cullet-mono` and its text font, Cullet Mono. The person can choose another set directly or use Text font to find a set by its family. The Fonts tab manages installation and activation.
+
+`[e] Edit set` changes individual roles. `▸ More details` shows each font's role and state, the pointer theme, and the smallest cell. Terminus offers `[A] Activate` there, as [chapter 10](10-problems-and-fonts.md) shows. The card's top line offers `[u] Try it now` on a vtium console.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
+ My-Look · [u] Try it now
    Used by        console
    Name           My-Look
    Font set       cullet-mono
+   Text font      Cullet Mono
    Size           10 pt
    Color scheme   vga
    Effects        No filter
-   Pointer theme  vtium's own pictures, from vtium.conf
-   Smallest cell  any
- Save applies a new size to the consoles at once.
-   Fonts          1 font not active · [A] Activate
- Fonts by role
-   Text           Cullet Mono                                ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
-   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
-
-
-
-
-
-
-
-
-
-
+   ▸ More details
+ Save gives the consoles a new size at once.
+ ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐
+ │user@desk:~/notes$ ls -l                                                                        │
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │
+ │user@desk:~/notes$ colors                                                                       │
+ │red green yellow magenta cyan white                                                             │
+ │grey red green yellow magenta cyan white                                                        │
+ │Bold text and italic text beside plain text.                                                    │
+ │┌──────────┬──────────┐                                                                         │
+ ││ name     │ size     │                                                                         │
+ │├──────────┼──────────┤                                                                         │
+ ││ plan.txt │ 1.8 KiB  │                                                                         │
+ │└──────────┴──────────┘                                                                         │
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More    [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
 
-Down moves to Font set, and Enter opens its list box. Its first line leaves the font set to vtium.conf's own `font-name`, and padnoir's vtium.conf names none. The font sets that vtium can read follow, then `vtium-builtin`, the font built into vtium, and ● marks the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
+Down moves from Name to Font set. Enter lists the choices. The first choice follows the top-level `font-name` in vtium.conf. Padnoir sets none, so `built in` uses the default chain, Cullet Mono followed by Terminus. The named font sets follow. The last choice, `vtium-builtin`, uses the embedded font alone. The ● marks the set My-Look uses now. Esc keeps `cullet-mono`.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
+ My-Look · [u] Try it now
    Used by        console
    Name           My-Look
    Font set       cullet-mono
                  ┌───────────────────────────┐
-                 │ ○ none, from vtium.conf   │
+                 │ ○ built in                │
                  │ ● cullet-mono             │
                  │ ○ minspec-16              │
                  │ ○ proof                   │
                  │ ○ tiny5                   │
                  │ ○ vtium-builtin, built in │
                  └───────────────────────────┘
-   Text           Cullet Mono                                ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
-   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
-
-
-
-
-
-
-
-
-
-
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │
+ │user@desk:~/notes$ colors                                                                       │
+ │red green yellow magenta cyan white                                                             │
+ │grey red green yellow magenta cyan white                                                        │
+ │Bold text and italic text beside plain text.                                                    │
+ │┌──────────┬──────────┐                                                                         │
+ ││ name     │ size     │                                                                         │
+ │├──────────┼──────────┤                                                                         │
+ ││ plan.txt │ 1.8 KiB  │                                                                         │
+ │└──────────┴──────────┘                                                                         │
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `● cullet-mono`.*
 
-Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An outline font offers vtium-config's usual sizes, from 6 pt to 32 pt. The person moves down to 11 pt.
+Two presses of Down move past Text font to Size, and Enter opens the sizes that My-Look's fonts can draw. An outline font offers vtium-config's usual sizes, from 6 pt to 32 pt. The person moves down to 11 pt.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
+ My-Look · [u] Try it now
    Used by        console
    Name           My-Look
    Font set       cullet-mono
+   Text font      Cullet Mono
    Size           10 pt
-                 ┌──────────────────────────────┐
-                 │ ○ automatic, from vtium.conf │
-                 │ ○ automatic                  │
-                 │ ○ 6 pt                       │
-                 │ ○ 7 pt                       │
-                 │ ○ 8 pt                       │
-                 │ ○ 9 pt                       │
-                 │ ● 10 pt                      │
-                 │ ○ 11 pt                      │
-                 │ ○ 12 pt                      │
-                 │ ○ 13 pt                      │
-                 │ ○ 14 pt                      │
-                 │ ○ 16 pt                      │
-                 │ ○ 18 pt                      │
-                 │ ○ 20 pt                      │
-                 │ ○ 24 pt                      │
-                 │ ○ 28 pt                      │
-                 │ ○ 32 pt                      │
-                 └──────────────────────────────┘
-
-
+                 ┌─────────────────────────────────┐
+                 │ ○ same as every look: automatic │
+                 │ ○ automatic                     │
+                 │ ○ 6 pt                          │
+                 │ ○ 7 pt                          │
+                 │ ○ 8 pt                          │
+                 │ ○ 9 pt                          │
+                 │ ● 10 pt                         │
+                 │ ○ 11 pt                         │
+                 │ ○ 12 pt                         │
+                 │ ○ 13 pt                         │
+                 │ ○ 14 pt                         │
+                 │ ○ 16 pt                         │
+                 │ ○ 18 pt                         │
+                 │ ○ 20 pt                         │
+                 │ ○ 24 pt                         │
+                 │ ○ 28 pt                         │
+                 │ ○ 32 pt                         │
+                 └─────────────────────────────────┘
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 16, `○ 11 pt`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 17, `○ 11 pt`.*
 
-Enter keeps 11 pt and closes the list box. That is one change. The top row now marks padnoir with ● and counts one change not saved. The line under the card says when the size applies: a Save applies it to the running consoles at once, and until then the console still draws 10 pt.
+Enter keeps 11 pt and closes the list box. The top row marks padnoir with ● and counts one change not saved. Save applies the new size to the running consoles at once. Until then the console still uses 10 pt.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look
+ My-Look · [u] Try it now
    Used by        console
    Name           My-Look
    Font set       cullet-mono
+   Text font      Cullet Mono
    Size           11 pt                                                                       ◂ ▸
    Color scheme   vga
    Effects        No filter
-   Pointer theme  vtium's own pictures, from vtium.conf
-   Smallest cell  any
- Save applies a new size to the consoles at once.
-   Fonts          1 font not active · [A] Activate
- Fonts by role
-   Text           Cullet Mono                                ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb         ○ not active  [A] activates the font
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf  ○ not active · fails trust  [Enter] D…
-   Text           Symbols Nerd Font Mono                     ✗ missing  [Enter] Details
-
-
-
-
-
-
-
-
-
-
+   ▸ More details
+ Save gives the consoles a new size at once.
+ ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐
+ │user@desk:~/notes$ ls -l                                                                        │
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │
+ │user@desk:~/notes$ colors                                                                       │
+ │red green yellow magenta cyan white                                                             │
+ │grey red green yellow magenta cyan white                                                        │
+ │Bold text and italic text beside plain text.                                                    │
+ │┌──────────┬──────────┐                                                                         │
+ ││ name     │ size     │                                                                         │
+ │├──────────┼──────────┤                                                                         │
+ ││ plan.txt │ 1.8 KiB  │                                                                         │
+ │└──────────┴──────────┘                                                                         │
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [A] Activate  [f] Fix  [u] Use  [Ctrl+S] Save  [.] More       [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More    [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Size  11 pt  ◂ ▸`.*
 
-Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● · 4 problems`. Each count opens what it counts: a click on "1 not saved" in the full row opens Show changes, and a click on "4 problems" the Problems screen.
+Esc goes back to the list and keeps the change, and My-Look's line in the list reads `11 pt Cullet Mono`. In a terminal of 80×25, the top row gets tighter: the menus lose their ▾, the tabs sit closer, and the facts get shorter. The name goes first, so the row ends `1 not saved, 3 problems`. Each count opens what it counts: a click on "1 not saved" opens Show changes, and a click on "3 problems" the Problems screen.
 
 ```text
- File  Actions │ Fonts Effects Looks Flow Settings Help  1 not saved, 4 problems
+ File  Actions │ Fonts Effects Looks Flow Settings Help  1 not saved, 3 problems
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ My-Look
-   default       built in │ Used by        console
-   vt-console    built in │ Font set       cullet-mono
-   builtin       built in │ Size           11 pt
-   My-Look  1 font missi… │ Color scheme   vga
- Font sets                │ Effects        No filter
-   broken                 │ Pointer theme  vtium's own pictures, from vtium.co…
-   cullet-mo…  1 font mi… │ Smallest cell  any
-   latin1                 │ Fonts          ○ 1 font missing, 2 not active
-   minspec-16             │                [Enter] says which and why
-   proof                  │ ┌ drawn in the console's current font ────────────┐
-   tiny5                  │ │user@desk:~/notes$ ls -l                         │
- Color schemes            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
-   legacy                 │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
-   vga                    │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
-   nord                   │ │user@desk:~/notes$ colors                        │
-   solarized              │ │red green yellow magenta cyan white              │
-   solarized-black        │ │grey red green yellow magenta cyan white         │
-   solarized-white        │ │Bold text and italic text beside plain text.     │
-   soft-black             │ └─────────────────────────────────────────────────┘
-   base16-dark            │ Pictures need a terminal with kitty graphics.
+ Looks                          │ My-Look
+   My-Look  this console · 1 f… │ Used by        console
+     11 pt Cullet Mono          │ Font set       cullet-mono
+   default             built in │ Text font      Cullet Mono
+     automatic size, cullet-mo… │ Size           11 pt
+   vt-console          built in │ Color scheme   vga
+     automatic size, terminus,… │ Effects        No filter
+   builtin             built in │ Fonts          ○ 1 font missing, 2 not active
+     automatic size, vtium-bui… │                [Enter] says which and why
+ ▾ Font sets and pointer themes │
+ Font sets                      │ ┌ drawn in the console's current font ──────┐
+   broken                       │ │user@desk:~/notes$ ls -l                   │
+   cullet-mono   1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│
+   latin1                       │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│
+   minspec-16                   │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│
+   proof                        │ │user@desk:~/notes$ colors                  │
+   tiny5                        │ │red green yellow magenta cyan white        │
+ Color schemes                  │ │grey red green yellow magenta cyan white   │
+   legacy                       │ │Bold text and italic text beside plain text│
+   vga                          │ └───────────────────────────────────────────┘
+   nord                         │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font miss…`. Drawn at 80×25.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look  this console · 1 f…`. Drawn at 80×25.*
 
 ## Undo and Redo
 
 On the list, Alt+F opens File, and the menu names the change Undo would take back. Ctrl+Z works without the menu.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                     │
-│ Open                                   › │
-├──────────────────────────────────────────┤
-│ Undo font-size = 11 in My-Look  Ctrl+Z   │
-│ Redo · nothing to redo          Ctrl+Y   │
-├──────────────────────────────────────────┤
-│ Save…                           Ctrl+S   │
-│ Show changes                             │
-│ Problems                         Alt+P   │
-│ Edit as text…                            │
-├──────────────────────────────────────────┤
-│ Revert to saved…                         │
-│ History                         Ctrl+R › │
-├──────────────────────────────────────────┤
-│ Quit                                 q   │
-└──────────────────────────────────────────┘
-   solarized                      │ │red green yellow magenta cyan white                          │
-   solarized-black                │ │grey red green yellow magenta cyan white                     │
-   solarized-white                │ │Bold text and italic text beside plain text.                 │
-   soft-black                     │ │┌──────────┬──────────┐                                      │
-   base16-dark                    │ ││ name     │ size     │                                      │
-   base16-light                   │ │├──────────┼──────────┤                                      │
-   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
-   dusk                           │ │└──────────┴──────────┘                                      │
-   loose                          │ └─────────────────────────────────────────────────────────────┘
-   broken                         │ Pictures need a terminal with kitty graphics.
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo: The look My-Look…  Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes                      │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved…                  │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
+   tiny5                          │ │red green yellow magenta cyan white                          │
+ Color schemes                    │ │grey red green yellow magenta cyan white                     │
+   legacy                         │ │Bold text and italic text beside plain text.                 │
+   vga                            │ │┌──────────┬──────────┐                                      │
+   nord                           │ ││ name     │ size     │                                      │
+   solarized                      │ │├──────────┼──────────┤                                      │
+   solarized-black                │ ││ plan.txt │ 1.8 KiB  │                                      │
+   solarized-white                │ │└──────────┴──────────┘                                      │
+   soft-black                     │ └─────────────────────────────────────────────────────────────┘
+   base16-dark                    │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
@@ -417,41 +419,41 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list shows 10 pt again, the top row loses its ●, and the message line says what Undo did.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look
-   default               built in │ Used by        console
-   vt-console            built in │ Font set       cullet-mono
-   builtin               built in │ Size           10 pt
-   My-Look  1 font missing, 2 no… │ Color scheme   vga
- Font sets                        │ Effects        No filter
-   broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   cullet-mono     1 font missing │ Smallest cell  any
-   latin1                         │ Fonts          ○ 1 font missing, 2 not active
-   minspec-16                     │                [Enter] says which and why
-   proof                          │ ┌ drawn in the console's current font ────────────────────────┐
-   tiny5                          │ │user@desk:~/notes$ ls -l                                     │
- Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   vga                            │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   nord                           │ │user@desk:~/notes$ colors                                    │
-   solarized                      │ │red green yellow magenta cyan white                          │
-   solarized-black                │ │grey red green yellow magenta cyan white                     │
-   solarized-white                │ │Bold text and italic text beside plain text.                 │
-   soft-black                     │ │┌──────────┬──────────┐                                      │
-   base16-dark                    │ ││ name     │ size     │                                      │
-   base16-light                   │ │├──────────┼──────────┤                                      │
-   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
-   dusk                           │ └─────────────────────────────────────────────────────────────┘
-   loose                          │ Pictures need a terminal with kitty graphics.
- Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.
+   My-Look  this console · 1 fon… │ Used by        console
+     10 pt Cullet Mono            │ Font set       cullet-mono
+   default               built in │ Text font      Cullet Mono
+     automatic size, cullet-mono… │ Size           10 pt
+   vt-console            built in │ Color scheme   vga
+     automatic size, terminus, b… │ Effects        No filter
+   builtin               built in │ Fonts          ○ 1 font missing, 2 not active
+     automatic size, vtium-built… │                [Enter] says which and why
+ ▾ Font sets and pointer themes   │
+ Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐
+   broken                         │ │user@desk:~/notes$ ls -l                                     │
+   cullet-mono     1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   latin1                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   minspec-16                     │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   proof                          │ │user@desk:~/notes$ colors                                    │
+   tiny5                          │ │red green yellow magenta cyan white                          │
+ Color schemes                    │ │grey red green yellow magenta cyan white                     │
+   legacy                         │ │Bold text and italic text beside plain text.                 │
+   vga                            │ │┌──────────┬──────────┐                                      │
+   nord                           │ ││ name     │ size     │                                      │
+   solarized                      │ │├──────────┼──────────┤                                      │
+   solarized-black                │ ││ plan.txt │ 1.8 KiB  │                                      │
+   solarized-white                │ └─────────────────────────────────────────────────────────────┘
+   soft-black                     │ Pictures need a terminal with kitty graphics.
+ Undone: The look My-Look uses Cullet Mono at 11 pt. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look  this console · 1 fon…`.*
 
-The File menu now offers "Redo font-size = 11 in My-Look", and Ctrl+Y puts 11 pt back. The message line says "Redid font-size = 11 in My-Look. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
+The File menu now offers "Redo: The look My-Look uses Cullet Mono at 11 pt.", and Ctrl+Y puts 11 pt back. The message line says "Redone: The look My-Look uses Cullet Mono at 11 pt. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
 
 ## Using the look on the console
 
@@ -475,4 +477,4 @@ Use needs a vtium console with `allow-font-ops` on, and padnoir's console is one
 
 `vtium-config: padnoir has 1 unsaved change. Run vtium config tui to reopen padnoir.`
 
-Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 4 problems`. The console draws cullet-mono at 10 pt, and History is empty.
+Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 3 problems`. The console draws cullet-mono at 10 pt, and History is empty.

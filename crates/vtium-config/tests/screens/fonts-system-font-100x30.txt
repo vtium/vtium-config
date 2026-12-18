@@ -9,8 +9,8 @@
    Covers      3000 characters: Latin
    Sizes       any size because the font has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses the font only after you install it as a
-               system font.
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.
    Used by     no look
 
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
@@ -27,4 +27,4 @@
 
  Install Mine-Regular.ttf as a system font and activate it?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Install and activate  [n] Install only  [Esc] Cancel
+ [y] Install and activate  [i] Install only  [n] No  [Esc] Cancel

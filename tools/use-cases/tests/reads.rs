@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use vtium_use_cases::{Action, Case, Check, MACRO_FOLDERS, Plan, Root, Step, judge_screen};
+use vtium_use_cases::{Action, Case, Check, Plan, Root, Step, judge_screen};
 
 /// A short case whose `Given` goes on with `body`, which begins on line 9.
 fn case(body: &str) -> String {
@@ -124,45 +124,32 @@ fn the_step_that_plays_a_macro_reads_and_a_malformed_one_fails_at_its_line() {
     }
 }
 
-/// A name finds `NAME.vtmacro` in exactly one of the folders where cases
-/// find macros; a name no folder holds, or two hold, fails at its step's
-/// line, naming the name and the folders.
+const SCENARIOS: &str = "crates/vtium-config/tests/scenarios/macros";
+
+/// The step names a scenario. A file elsewhere in the checkout cannot
+/// supply that name or make the selection ambiguous.
 #[test]
-fn a_macro_s_name_finds_its_one_file() {
-    let [fixes, scenarios] = MACRO_FOLDERS;
-    let macro_text = "# a macro\nAlt+N\nExpect At fonts\n";
+fn a_macro_s_name_finds_the_scenario_file() {
     let repo = repo_with(
         "names",
         &[
-            (&format!("{fixes}/a-fix.vtmacro"), macro_text),
-            (&format!("{scenarios}/a-scenario.vtmacro"), macro_text),
-            (&format!("{fixes}/both.vtmacro"), macro_text),
-            (&format!("{scenarios}/both.vtmacro"), macro_text),
+            (&format!("{SCENARIOS}/sample.vtmacro"), "Alt+N\n"),
+            (
+                "crates/vtium-config-core/src/fixes/sample.vtmacro",
+                "Alt+L\n",
+            ),
             (
                 "crates/vtium-config-tui/tests/macros/elsewhere.vtmacro",
-                macro_text,
+                "q\n",
             ),
         ],
     );
-    for name in ["a-fix", "a-scenario"] {
-        let text = case(&format!("When\n1. Play the macro {name}.\n"));
-        let mut c = Case::parse("a/b", &text).expect("the case");
-        c.read_macros(&repo)
-            .unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(c.macros, [(name.to_owned(), macro_text.to_owned())]);
-    }
-    for (name, says) in [
-        ("no-such-macro", "no macro is named no-such-macro: none of"),
-        ("elsewhere", "no macro is named elsewhere: none of"),
-        ("both", "the macro both is ambiguous: both"),
-    ] {
-        let text = case(&format!("When\n1. Press q.\n2. Play the macro {name}.\n"));
-        let mut c = Case::parse("a/b", &text).expect("the case");
-        let e = c.read_macros(&repo).expect_err(name);
-        assert!(e.starts_with("a/b:11: "), "{name}: {e}");
-        assert!(e.contains(says), "{name}: {e}");
-        assert!(e.contains(fixes) && e.contains(scenarios), "{name}: {e}");
-    }
+    let text = case("When\n1. Play the macro sample.\n2. Play the macro elsewhere.\n");
+    let mut c = Case::parse("a/b", &text).expect("the case");
+    let e = c.read_macros(&repo).expect_err("no such scenario");
+    assert!(e.starts_with("a/b:11: "), "{e}");
+    assert!(e.contains(&format!("{SCENARIOS}/elsewhere.vtmacro")), "{e}");
+    assert_eq!(c.macros, [("sample".to_owned(), "Alt+N\n".to_owned())]);
 }
 
 /// The plan carries a played macro as it stands, each step that acts as
@@ -170,12 +157,11 @@ fn a_macro_s_name_finds_its_one_file() {
 /// first line.
 #[test]
 fn a_played_macro_becomes_its_own_macro_lines() {
-    let [_, scenarios] = MACRO_FOLDERS;
     let repo = repo_with(
         "plays",
         &[(
-            &format!("{scenarios}/live-one.vtmacro"),
-            "# live\nSet Live\n\nAlt+N\nExpect At fonts\nType \"?\"\nSpace\n",
+            &format!("{SCENARIOS}/live-one.vtmacro"),
+            "# live\nSet Live\n\nAlt+N\nExpect At fonts\nType \"{look}\"\nSpace\n",
         )],
     );
     let text = case("When\n1. Go to the Fonts tab.\n2. Play the macro live-one.\n");
@@ -185,41 +171,26 @@ fn a_played_macro_becomes_its_own_macro_lines() {
     assert_eq!(plan.steps[1].sentence, "Play the macro live-one.");
     assert_eq!(
         plan.steps[1].actions,
-        ["Alt+N", "Expect At fonts", "Type \"?\"", "Space"].map(|l| Action::Macro(l.to_owned()))
+        ["Alt+N", "Expect At fonts", "Type \"{look}\"", "Space"]
+            .map(|l| Action::Macro(l.to_owned()))
     );
 }
 
-/// A fix whose text holds a placeholder, which vtium-config fills from the
-/// problem the fix answers, is refused at the step's line; so is a macro
-/// that does not parse.
+/// A malformed macro reports the step's line, as does a case whose
+/// macro files have not been read.
 #[test]
-fn a_fix_with_a_placeholder_or_a_broken_macro_is_refused() {
-    let [fixes, _] = MACRO_FOLDERS;
+fn a_broken_or_unread_macro_is_refused() {
     let repo = repo_with(
         "refused",
-        &[
-            (
-                &format!("{fixes}/fills.vtmacro"),
-                "Alt+L\nType \"^{look} ${look}\"\nEnter\n",
-            ),
-            (&format!("{fixes}/broken.vtmacro"), "Fly away\n"),
-        ],
+        &[(&format!("{SCENARIOS}/broken.vtmacro"), "Fly away\n")],
     );
-    for (name, says) in [
-        ("fills", "the macro fills holds the placeholder {look}"),
-        ("broken", "the macro broken does not parse"),
-    ] {
-        let text = case(&format!("When\n1. Play the macro {name}.\n"));
-        let mut c = Case::parse("a/b", &text).expect("the case");
-        c.read_macros(&repo).expect("the macro's file");
-        let e = Plan::of(&c, &root()).expect_err(name);
-        assert!(e.starts_with("a/b:10: "), "{name}: {e}");
-        assert!(e.contains(says), "{name}: {e}");
-    }
-    // a case that was not read from a checkout has no macro to play
-    let c = Case::parse("a/b", &case("When\n1. Play the macro fills.\n")).expect("the case");
+    let mut c = Case::parse("a/b", &case("When\n1. Play the macro broken.\n")).expect("the case");
     let e = Plan::of(&c, &root()).expect_err("unread");
-    assert!(e.contains("the macro fills was not read"), "{e}");
+    assert!(e.contains("the macro broken was not read"), "{e}");
+    c.read_macros(&repo).expect("the macro's file");
+    let e = Plan::of(&c, &root()).expect_err("broken");
+    assert!(e.starts_with("a/b:10: "), "{e}");
+    assert!(e.contains("the macro broken does not parse"), "{e}");
 }
 
 /// The macro that ADR-1518 D6's example plays exists in one folder only,
@@ -237,7 +208,7 @@ fn refuse_builtin_names_the_scenario_tests_macro() {
     assert_eq!(c.macros, [("refuse-builtin".to_owned(), want)]);
 }
 
-const FIELDS: &str = "big\tused by the terminal console\nName\tbig\nFont set\tmono\nSize\tautomatic, from vtium.conf\n";
+const FIELDS: &str = "big\tused by the terminal console\nName\tbig\nFont set\tmono\nSize\tsame as every look: automatic\n";
 
 fn field(label: &str, value: &str) -> Check {
     Check::Field {
@@ -254,7 +225,7 @@ fn a_field_check_reads_the_value_its_label_shows() {
     let j = |c: &Check| judge_screen(c, "", Some(FIELDS));
     assert_eq!(j(&field("Font set", "mono")), Ok(()));
     assert_eq!(j(&field("Name", "big")), Ok(()));
-    assert_eq!(j(&field("Size", "automatic, from vtium.conf")), Ok(()));
+    assert_eq!(j(&field("Size", "same as every look: automatic")), Ok(()));
     let e = j(&field("Font set", "wide")).expect_err("wide");
     assert_eq!(e, "the field \"Font set\" shows \"mono\", not \"wide\"");
     // a mark the player left in the value is part of it

@@ -2,12 +2,8 @@
                                                                                                     
                                                                                                     
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                                      │
-│                                                                                                  │
-│  @@ [look big]                                                                                   │
-│      3  [look big]                                                                               │
-│      4  font-name = proof                                                                        │
-│      5 +font-size = 11                                                                           │
+│  What saving changes:                                                                            │
+│    The look big uses JetBrains Mono at 11 pt.                                                    │
 │                                                                                                  │
 │  1 problem to fix: vtium check-config refuses the file as it is.                                 │
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
@@ -23,7 +19,11 @@
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  sudo asks for your password once.                                                               │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -33,7 +33,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................................................
+..bbbbbbbbbbbbbbbbbbbbb.............................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -64,12 +64,8 @@
                                                                                 
                                                                                 
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                  │
-│                                                                              │
-│  @@ [look big]                                                               │
-│      3  [look big]                                                           │
-│      4  font-name = proof                                                    │
-│      5 +font-size = 11                                                       │
+│  What saving changes:                                                        │
+│    The look big uses JetBrains Mono at 11 pt.                                │
 │                                                                              │
 │  1 problem to fix: vtium check-config refuses the file as it is.             │
 │    Flow  line 9: palette = solarised needs a built-in palette                │
@@ -83,6 +79,10 @@
 │  1 warning: you can save with it, or fix it first.                           │
 │    Flow  1 keyboard and 2 pointers are in no path                            │
 │                                                                              │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
+│  Save runs sudo vtium-config apply and asks for your password if needed.     │
+│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
                                                                                 
                                                                                 
@@ -90,7 +90,7 @@
 ................................................................................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................
+..bbbbbbbbbbbbbbbbbbbbb.........................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -116,13 +116,8 @@
                                                                                                     
                                                                                                     
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                                      │
-│                                                                                                  │
-│  @@ [look card0]                                                                                 │
-│      4  [look card0]                                                                             │
-│      5  font-name = proof                                                                        │
-│      6 -font-size = 10                                                                           │
-│      6 +font-size = 11                                                                           │
+│  What saving changes:                                                                            │
+│    The look card0 uses proof at 11 pt.                                                           │
 │                                                                                                  │
 │  1 problem to fix: vtium check-config refuses the file as it is.                                 │
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
@@ -138,7 +133,12 @@
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  sudo asks for your password once.                                                               │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
                                                                                                     
@@ -147,7 +147,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................................................
+..bbbbbbbbbbbbbbbbbbbbb.............................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -178,13 +178,8 @@
                                                                                 
                                                                                 
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                  │
-│                                                                              │
-│  @@ [look card0]                                                             │
-│      4  [look card0]                                                         │
-│      5  font-name = proof                                                    │
-│      6 -font-size = 10                                                       │
-│      6 +font-size = 11                                                       │
+│  What saving changes:                                                        │
+│    The look card0 uses proof at 11 pt.                                       │
 │                                                                              │
 │  1 problem to fix: vtium check-config refuses the file as it is.             │
 │    Flow  line 9: palette = solarised needs a built-in palette                │
@@ -197,6 +192,11 @@
 │    History keeps the replaced file. Use this snapshot puts the file back.    │
 │  1 warning: you can save with it, or fix it first.                           │
 │    Flow  1 keyboard and 2 pointers are in no path                            │
+│                                                                              │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
+│  Save runs sudo vtium-config apply and asks for your password if needed.     │
+│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
                                                                                 
                                                                                 
@@ -204,7 +204,7 @@
 ................................................................................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................
+..bbbbbbbbbbbbbbbbbbbbb.........................................................
 ................................................................................
 ................................................................................
 ................................................................................

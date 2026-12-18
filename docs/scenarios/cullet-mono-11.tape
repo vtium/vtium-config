@@ -13,7 +13,7 @@ Expect At looks.look.list
 Ctrl+F
 Type "cullet"
 Enter
-Down
+Down 2
 Enter
 Down 7
 Enter

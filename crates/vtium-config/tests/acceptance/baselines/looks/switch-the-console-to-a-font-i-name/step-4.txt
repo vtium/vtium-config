@@ -1,0 +1,32 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+────────────────────────────────────────────────────────────────────────────────
+ Choose a font set for My-Look          │ Cascadia-Code-NF                      
+ Name    cascadia code nf               │                                       
+                                        │ Type a name to search. [Enter]        
+   Cascadia-Code-NF                     │ selects a matching set. To change one 
+                                        │ role, press [Esc] then [e].           
+                                        │                                       
+                                        │ This terminal shows no pictures: 8×20 
+                                        │ px character cells, 80×24 characters; 
+                                        │ the font can show 37 of the 51        
+                                        │ characters.                           
+                                        │ ┌ drawn in the console's current fon┐ 
+                                        │ │user@desk:~/notes$ ls -l           │ 
+                                        │ │drwxr-xr-x  2 user user 4096 Nov 10│ 
+                                        │ │-rw-r--r--  1 user user 1823 Nov 10│ 
+                                        │ │-rwxr-xr-x  1 user user  512 Nov  9│ 
+                                        │ │user@desk:~/notes$ colors          │ 
+                                        │ │red green yellow magenta cyan white│ 
+                                        │ │grey red green yellow magenta cyan │ 
+                                        │ │Bold text and italic text beside pl│ 
+                                        │ │┌──────────┬──────────┐            │ 
+                                        │ ││ name     │ size     │            │ 
+                                        │ │├──────────┼──────────┤            │ 
+                                        │ ││ plan.txt │ 1.8 KiB  │            │ 
+                                        │ │└──────────┴──────────┘            │ 
+                                        │ │Accents: café, naïve, Ångström, Str│ 
+                                        │ │user@desk:~/notes$                 │ 
+                                        │ └───────────────────────────────────┘ 
+                                        │                                       
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [Esc] Close  [Ctrl+F] Find                         [Ctrl+C] Quit 

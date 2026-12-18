@@ -11,7 +11,7 @@
 //!
 //! References:
 //! - ADR-1206 D2, its note of 2026-11-28: `shared` holds the font states, one step of update recomputes them, and no tab keeps a copy.
-//! - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own offers to activate it, as one change.
+//! - ADR-1205 D5: Space activates the family and queues its missing system copies in one change.
 
 use std::path::{Path, PathBuf};
 
@@ -23,7 +23,7 @@ use vtium_config_core::discover::{Described, Place};
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
 use vtium_config_core::fixture;
 use vtium_config_core::fontuse::State;
-use vtium_config_core::found::fonts::{FontFile, Fonts};
+use vtium_config_core::found::fonts::{Filter, FontFile, Fonts};
 use vtium_config_core::found::{Kind, Origin, Resource};
 use vtium_config_core::ui::shared::FontReads;
 use vtium_config_core::ui::{Effect, Op, Shared};
@@ -83,11 +83,18 @@ impl Drop for Disk {
 /// A font file the scan found at `path`, trusted, in the person's own
 /// folder where `own` holds and else in the system's.
 fn file(path: &Path, own: bool) -> FontFile {
+    file_judged(path, own, Ok(()))
+}
+
+/// A font file the scan found at `path`, with the trust rule's verdict
+/// `trust`, in the person's own folder where `own` holds and else in the
+/// system's.
+fn file_judged(path: &Path, own: bool, trust: Result<(), String>) -> FontFile {
     FontFile {
         resource: Resource {
             path: path.to_path_buf(),
             kind: Kind::Font,
-            trust: Ok(()),
+            trust,
             own,
             hidden: false,
             origin: Origin::Nothing,
@@ -157,6 +164,10 @@ enum Family {
     Own,
     /// In the system fonts folder, trusted, none of them active.
     System,
+    /// In the person's home folder, with no system copy, each file
+    /// judged by the trust rule as the scan judged a font there before:
+    /// the home folder belongs to the person, not to root.
+    Home,
 }
 
 /// The screen map's machine with the family on disk as `family` says,
@@ -182,6 +193,12 @@ fn machine(dirs: &Disk, family: Family, described_too: bool) -> Shared {
                     answers.push((copy, described(style)));
                 }
                 files.push(file(&own, true));
+                own
+            }
+            Family::Home => {
+                let own = dirs.own(name);
+                std::fs::write(&own, &bytes).unwrap_or_else(|e| panic!("{name}: {e}"));
+                files.push(file_judged(&own, true, Err(home_refusal(dirs, &own))));
                 own
             }
             Family::System => {
@@ -312,7 +329,13 @@ impl Bench {
 /// `?` filters the list to it and Enter keeps the filter, and how many of
 /// its files Active fonts lists below the divider.
 fn family_rows(bench: &mut Bench) -> (Vec<String>, usize) {
-    bench.keys("1 Home ?");
+    bench.keys("1 Home");
+    // the tab opens on the fonts for text; File types lists each file
+    let text = vtium_config_tab_fonts::words::filter_name(Filter::Text);
+    if bench.screen().contains(&format!("Show: {text}")) {
+        bench.keys("Enter Down Enter");
+    }
+    bench.keys("?");
     bench.typing("TestCove");
     bench.keys("Enter");
     let screen = bench.screen();
@@ -341,9 +364,12 @@ fn file_rows(screen: &str) -> Vec<String> {
 }
 
 /// The Looks tab's row of the look `cove`, with its mark where its fonts
-/// are not all active, and the side card's line of its fonts.
+/// are not all active, and the side card's line of its fonts, empty where
+/// the card shows none, as it shows none while every font is active. The
+/// list starts with the look big, so one Down from Home highlights cove.
+/// The menu bar's row is passed over, since its tabs start with Fonts.
 fn look_rows(bench: &mut Bench) -> (String, String) {
-    bench.keys("3 Home Down Down Down Down");
+    bench.keys("3 Home Down");
     let screen = bench.screen();
     let row = screen
         .lines()
@@ -352,13 +378,14 @@ fn look_rows(bench: &mut Bench) -> (String, String) {
         .unwrap_or_else(|| panic!("no row of the look cove:\n{screen}"));
     let fonts = screen
         .lines()
+        .skip(1)
         .find_map(|l| {
             l.split('│')
                 .nth(1)
                 .filter(|c| c.trim_start().starts_with("Fonts"))
         })
         .map(|c| c.trim().to_owned())
-        .unwrap_or_else(|| panic!("no line of the card's fonts:\n{screen}"));
+        .unwrap_or_default();
     (row, fonts)
 }
 
@@ -388,8 +415,7 @@ fn look_all_active(row: &str, fonts: &str) -> bool {
 
 /// The family of the person's own fonts, two of whose styles have a copy
 /// with the same bytes in the system fonts folder already, as an earlier
-/// install left them, installed and activated as one change from the
-/// install's question: every style shows active in the Fonts tab's tree,
+/// install left them. One Space activates every style in the Fonts tree,
 /// under Active fonts and on the card of the look whose font set names
 /// the family. The install copies only the two styles with no copy, and
 /// activates all four copies.
@@ -397,24 +423,24 @@ fn look_all_active(row: &str, fonts: &str) -> bool {
 fn a_family_installed_where_some_copies_exist_shows_every_style_active() {
     let dirs = Disk::new("copies");
     let mut bench = Bench::new(machine(&dirs, Family::Own, true));
-    let fonts = STYLES
-        .iter()
-        .map(|(_, name)| Ready {
-            source: dirs.own(name),
-            target: dirs.system(name),
-            placement: if COPIED.contains(name) {
-                Placement::Identical
-            } else {
-                Placement::New
-            },
-        })
-        .collect();
-    bench.event(Event::FontReady(Ok(Readied {
-        name: FAMILY.to_owned(),
-        fonts,
-    })));
-    assert_eq!(bench.app.node(), "any.question.system-font");
-    bench.keys("y");
+    bench.keys("1 Home ?");
+    bench.typing("Test Cove");
+    bench.keys("Enter");
+    let original = bench.shared().document().content().active.clone();
+    bench.keys("Space");
+    assert_eq!(bench.app.node(), "fonts");
+    let active = &bench.shared().document().content().active;
+    assert_eq!(active.installs().count(), 2, "{}", bench.screen());
+    for (_, name) in STYLES {
+        assert_eq!(
+            active.install_of(&dirs.own(name)).is_none(),
+            COPIED.contains(&name)
+        );
+    }
+    // The draft already uses this font. Deactivation asks first.
+    bench.keys("Space y");
+    assert_eq!(bench.shared().document().content().active, original);
+    bench.keys("Ctrl-Z");
     for (_, name) in STYLES {
         assert_eq!(
             bench.shared().font_state(&dirs.own(name)),
@@ -434,23 +460,24 @@ fn a_family_installed_where_some_copies_exist_shows_every_style_active() {
     assert!(look_all_active(&row, &fonts), "{row} | {fonts}");
 }
 
-/// A change, Activate on the look's card, shows the family active on the
-/// card and in the Fonts tab after that one key, and Undo shows it not
-/// active in both after its one key.
+/// Activate on the look's card activates Regular, Bold and Italic in
+/// both tabs. ExtraLight stays off. Undo puts both tabs back.
 #[test]
 fn a_change_and_its_undo_reach_both_tabs() {
     let dirs = Disk::new("change");
     let mut bench = Bench::new(machine(&dirs, Family::System, true));
     let (tree, _) = family_rows(&mut bench);
     assert!(none_active(&tree), "{tree:#?}");
-    bench.keys("3 Home Down Down Down Down Enter");
+    bench.keys("3 Home Down Enter");
     bench.keys("A");
     bench.keys("Esc");
     let (row, fonts) = look_rows(&mut bench);
     assert!(look_all_active(&row, &fonts), "{row} | {fonts}");
     let (tree, listed) = family_rows(&mut bench);
-    assert!(all_active(&tree), "{tree:#?}");
-    assert_eq!(listed, 4, "every style under Active fonts");
+    let (extra, used): (Vec<_>, Vec<_>) = tree.into_iter().partition(|r| r.contains("ExtraLight"));
+    assert!(none_active(&extra), "{extra:#?}");
+    assert!(all_active(&used), "{used:#?}");
+    assert_eq!(listed, 3, "only the styles the look uses");
     bench.keys("Ctrl-Z");
     let (row, fonts) = look_rows(&mut bench);
     assert!(!look_all_active(&row, &fonts), "{row} | {fonts}");
@@ -492,8 +519,8 @@ fn f5_s_read_of_the_batch_reaches_both_tabs() {
 /// Before the font helper describes the family's files, only the file
 /// named for the family's Regular stands for it, and the batch activates
 /// it, so the look's fonts are all active. Once the descriptions arrive,
-/// every style is the family's: the look counts the three not active, and
-/// the Fonts tab names the look as their user, after that one message.
+/// the look counts Bold and Italic as inactive. The Fonts tab names
+/// the look as their user.
 #[test]
 fn the_font_helper_s_descriptions_reach_both_tabs() {
     let dirs = Disk::new("helper");
@@ -529,11 +556,146 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
     bench.event(Event::Helped(Helped::Described(answers)));
     let (row, fonts) = look_rows(&mut bench);
     // the look's name, and its state in a column of its own
-    let state = vtium_config_tab_looks::words::fonts_not_active(3);
+    let state = vtium_config_tab_looks::words::fonts_not_active(2);
     assert!(
         row.starts_with("cove  ") && row.ends_with(&state),
         "{row} | {fonts}"
     );
     let (tree, _) = family_rows(&mut bench);
     assert!(bold(&tree).contains("cove"), "{tree:#?}");
+}
+
+/// What the trust rule says of the font file `path` in the person's home
+/// folder `dirs`, which the person owns: the words of `vtium
+/// check-config`, with the command that would give the home folder to
+/// root.
+fn home_refusal(dirs: &Disk, path: &Path) -> String {
+    let home = dirs.root.display();
+    format!(
+        "{}: vtium treats this file as missing because \"{home}\" belongs to user 1000, not to root. Run `chown root:root {home}` to make root the owner.",
+        path.display()
+    )
+}
+
+/// The words of `screen`'s side pane, right of the list's divider, one
+/// space apart, so a sentence the pane wraps reads whole.
+fn side(screen: &str) -> String {
+    screen
+        .lines()
+        .skip(2)
+        .filter_map(|l| l.split('│').nth(1))
+        .flat_map(str::split_whitespace)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The words of `screen`, one space apart.
+fn flat(screen: &str) -> String {
+    screen.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// A font in the person's home folder is no trust problem. The home
+/// folder belongs to the person, so the trust rule refuses each file
+/// there and names `chown root:root` on the home folder, which would give
+/// the person's home to root. vtium-config says instead, once, that vtium
+/// draws only fonts installed for everyone and that Space installs the
+/// font for everyone when the person saves; the top row counts no problem
+/// for it, and no screen gives the chown advice.
+#[test]
+fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
+    let dirs = Disk::new("home");
+    let shared = machine(&dirs, Family::Home, true);
+    let problems: Vec<String> = vtium_config_tui::sheets::problems::gather(&shared)
+        .into_iter()
+        .map(|p| format!("{} {}", p.line, p.more.unwrap_or_default()))
+        .filter(|p| p.contains("TestCove"))
+        .collect();
+    assert_eq!(problems, Vec::<String>::new(), "no problem to fix");
+    let mut bench = Bench::new(shared);
+    let mut screens: Vec<(String, String)> = Vec::new();
+    // the configuration's row, under the filter line, and its facts
+    bench.keys("1 Home Down");
+    let row = bench.screen();
+    screens.push(("the configuration's row".to_owned(), row.clone()));
+    let top = row.lines().next().unwrap_or_default();
+    assert!(
+        !top.contains("problem"),
+        "the top row counts no problem: {top}"
+    );
+    let mark = row
+        .lines()
+        .map(|l| l.split('│').next().unwrap_or_default())
+        .find(|l| l.contains("not all active"))
+        .unwrap_or_default();
+    assert!(
+        !mark.contains("trust") && mark.contains("fonts: 1 in your home"),
+        "the configuration's row: {mark}"
+    );
+    let facts = side(&row);
+    let once = vtium_config_core::fontuse::words::HOME_DRAWS;
+    assert_eq!(facts.matches(once).count(), 1, "{facts}");
+    assert_eq!(
+        facts.matches("Test Cove").count(),
+        1,
+        "the font once: {facts}"
+    );
+    // Activate needed fonts' message, and the message in full
+    bench.keys("A");
+    screens.push(("Activate needed fonts".to_owned(), bench.screen()));
+    bench.keys("F1");
+    let full = bench.screen();
+    assert_eq!(flat(&full).matches(once).count(), 1, "{full}");
+    screens.push(("the message in full".to_owned(), full));
+    bench.keys("Esc");
+    // each file of the family in the tree by file type, and its detail
+    bench.keys("Home Enter Down Enter ?");
+    bench.typing("TestCove");
+    bench.keys("Enter Home");
+    for n in 0..8 {
+        bench.keys("Down");
+        screens.push((format!("the tree, {n} down"), bench.screen()));
+    }
+    for (at, screen) in &screens {
+        let words = flat(screen);
+        assert!(!words.contains("chown"), "{at}:\n{screen}");
+        let fails = vtium_config_core::fontuse::words::FAILS_TRUST;
+        assert!(!words.contains(fails), "{at}:\n{screen}");
+        assert!(!words.contains("fail trust"), "{at}:\n{screen}");
+    }
+}
+
+/// The question before the person's own fonts are installed for everyone
+/// shows each copy it makes, or counts those it has no room for, and its
+/// last line, at 80 by 25.
+#[test]
+fn the_install_question_shows_each_copy_or_counts_the_rest() {
+    let dirs = Disk::new("question");
+    let mut bench = Bench::new(machine(&dirs, Family::Home, true));
+    bench.event(Event::Resize(Size::grid(80, 25)));
+    let name = |i: usize| format!("TestCove-Style{i}.ttf");
+    let fonts = (0..12)
+        .map(|i| Ready {
+            source: dirs.own(&name(i)),
+            target: dirs.system(&name(i)),
+            placement: Placement::New,
+        })
+        .collect();
+    bench.event(Event::FontReady(Ok(Readied {
+        name: FAMILY.to_owned(),
+        fonts,
+    })));
+    let screen = bench.screen();
+    let words = flat(&screen);
+    let shown = (0..12)
+        .filter(|&i| words.contains(&format!("Copy {} to", name(i))))
+        .count();
+    assert!(shown > 0, "{screen}");
+    if shown < 12 {
+        let more = format!("{} more fonts.", 12 - shown);
+        assert!(
+            words.contains(&more),
+            "{shown} of 12 shown, and no {more:?}:\n{screen}"
+        );
+    }
+    assert!(words.contains("Nothing is copied yet."), "{screen}");
 }

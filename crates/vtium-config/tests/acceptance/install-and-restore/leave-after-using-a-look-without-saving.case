@@ -23,7 +23,7 @@ When
 2. Choose New look.
 3. Type big.
 4. Press Enter.
-5. Set Font set to mono.
+5. Set Text font to mono.
 6. Press u.
 7. Press k on the console to keep the look.
 Then
@@ -36,13 +36,13 @@ When
 8. Press q to quit.
 Then
 at the quit question
-check screen shows "make the look"
-check screen shows "font-name = mono in big"
-check screen shows "The look of display group console changed to big."
+check screen shows "The look big uses mono."
+check screen shows "Display group console uses big."
+check screen lacks "font-name"
 check screen shows "[s] Save now"
 check screen shows "[Esc] Go back"
 check the screen matches its baseline
-look-for The question before quitting, which names each change on its own line.
+look-for The question before quitting, which names each change on its own line, in the words of Save's review.
 
 When
 9. Press q to quit and discard.

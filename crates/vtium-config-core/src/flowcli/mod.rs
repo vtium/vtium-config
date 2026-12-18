@@ -12,6 +12,7 @@
 //! route and before it starts and restarts vtium after the install
 //! ([`crate::vts`]). The exit codes are [`Fail`]'s.
 
+mod font;
 pub(crate) mod live;
 mod restore;
 mod undo;
@@ -79,6 +80,33 @@ impl Args {
         Ok(out)
     }
 
+    fn edit_frit(words: &[String]) -> Result<Args, Fail> {
+        let valued: Vec<&str> = EDIT_FRIT_ROLES
+            .iter()
+            .map(|(o, _)| *o)
+            .chain(EDIT_FRIT_LINES)
+            .collect();
+        let args = Args::parse(words, &[], &valued)?;
+        for option in EDIT_FRIT_LINES {
+            if option.starts_with("--glyph-source-")
+                && let Some(value) = args.value(option)
+                && !matches!(value, "" | "font" | "sprites" | "auto")
+            {
+                return Err(Fail::Usage(
+                    vtium_font_helper::words::k_takes_font_sprites_auto(option),
+                ));
+            }
+        }
+        Ok(args)
+    }
+
+    fn frit_lines(&self) -> Vec<(&'static str, String)> {
+        EDIT_FRIT_LINES
+            .into_iter()
+            .filter_map(|option| Some((option.strip_prefix("--")?, self.value(option)?.to_owned())))
+            .collect()
+    }
+
     fn has(&self, name: &str) -> bool {
         self.options.contains_key(name)
     }
@@ -119,8 +147,23 @@ const EDIT_FRIT_ROLES: [(&str, crate::fontset::roles::Place); 8] = {
     ]
 };
 
+/// Options that set a key for the whole font set.
+const EDIT_FRIT_LINES: [&str; 8] = [
+    "--cell",
+    "--size",
+    "--glyph-source-box",
+    "--glyph-source-block",
+    "--glyph-source-braille",
+    "--glyph-source-sextants",
+    "--glyph-source-octants",
+    "--glyph-source-legacy",
+];
+
 /// The options every command that changes the configuration takes.
 const CHANGE: [&str; 2] = ["--dry-run", "--install"];
+
+/// The option of `look set` that gives a look a font by its name.
+const FONT_OPTION: &str = "--font";
 
 /// The word that names a display group in the commands: the command
 /// `display-group`, and the kind that `library add`, `take` and `rm`
@@ -329,14 +372,19 @@ impl Command<'_, '_> {
         Ok(())
     }
 
-    /// `diff`: the installed file to the draft, then the installed batch
-    /// file to the one the draft's install writes, when the draft changes
-    /// the active resources, then each font set and color scheme change.
+    /// `diff [--verbose]`: the installed file to the draft, then, when
+    /// the draft changes the active resources, one line for each kind of
+    /// resource that counts them, such as "4 font activations", as Save's
+    /// review counts them, then each font set and color scheme change.
+    /// With `--verbose`, the installed batch file to the one the draft's
+    /// install writes, in place of the counts.
     ///
     /// References:
     /// - ADR-1403 D8: `diff` shows the changes that wait beside the draft too.
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 20: one line stands for the changes that follow from an action, and `--verbose` prints the rest.
     fn diff(&mut self, words: &[String]) -> Result<(), Fail> {
-        if !words.is_empty() {
+        let args = Args::parse(words, &["--verbose"], &[])?;
+        if !args.words.is_empty() {
             return Err(Fail::Usage(words::DIFF_TAKES.to_owned()));
         }
         let (name, text) = self.session.current()?;
@@ -352,14 +400,30 @@ impl Command<'_, '_> {
             if let crate::batch::Installed::Refused(why) = self.session.installed_batch() {
                 let _ = writeln!(self.out, "{why}");
             }
-            let path = edit.path.to_string_lossy();
-            let shown = diff(
-                &path,
-                edit.old.as_deref().unwrap_or_default(),
-                &words::after_install(&path),
-                &edit.new,
-            );
-            let _ = write!(self.out, "{shown}");
+            if args.has("--verbose") {
+                let path = edit.path.to_string_lossy();
+                let shown = diff(
+                    &path,
+                    edit.old.as_deref().unwrap_or_default(),
+                    &words::after_install(&path),
+                    &edit.new,
+                );
+                let _ = write!(self.out, "{shown}");
+            } else {
+                let review = crate::document::Review {
+                    active: self
+                        .session
+                        .store
+                        .batch_changes(&name)?
+                        .iter()
+                        .map(|(path, change)| (path.to_path_buf(), change))
+                        .collect(),
+                    ..crate::document::Review::default()
+                };
+                for line in crate::document::told::activations(&review) {
+                    self.say(&line);
+                }
+            }
         }
         // each font set change, under the frit's path in the frits'
         // directory, then each color scheme change, under the scheme's path
@@ -467,7 +531,15 @@ impl Command<'_, '_> {
         let args = Args::parse(words, &[&CHANGE[..], &["--unset"]].concat(), &[])?;
         match (args.has("--unset"), args.words.as_slice()) {
             (true, [key]) => self.change(&args, |t| ops::unset_top(t, key)),
-            (false, [key, value]) => self.change(&args, |t| ops::set_top(t, key, value)),
+            (false, [key, value]) => {
+                if key == vtium_settings::keys::FONT_NAME.name
+                    && !self.names_a_set(value)?
+                    && self.font_name(&args, font::Named::Top, value)?
+                {
+                    return Ok(());
+                }
+                self.change(&args, |t| ops::set_top(t, key, value))
+            }
             _ => Err(Fail::Usage(words::SET_TAKES.to_owned())),
         }
     }
@@ -759,8 +831,9 @@ impl Command<'_, '_> {
                 self.change(&args, |t| ops::head_add(t, name, look.as_deref()))
             }
             "set" => {
-                const KEYS: [(&str, &str); 6] = [
+                const KEYS: [(&str, &str); 7] = [
                     ("--look", "look"),
+                    ("--display-dpi", "display-dpi"),
                     ("--consoles", "consoles"),
                     ("--login", "login"),
                     ("--when-display-lost", "when-display-lost"),
@@ -772,24 +845,25 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::HEAD_SET_TAKES.to_owned()));
                 };
-                let mut keys: Vec<(&str, Option<&str>)> = KEYS
-                    .iter()
-                    .filter_map(|(o, k)| args.value(o).map(|v| (*k, Some(v))))
-                    .collect();
-                // `switch-on-enter` is `no` when unset, so no takes its
-                // line out and the draft holds only what is set
-                for (key, value) in &mut keys {
-                    if *key == "switch-on-enter" {
-                        *value = match *value {
-                            Some("yes") => Some("yes"),
-                            Some("no") => None,
-                            other => {
-                                return Err(Fail::Usage(words::yes_or_no(
-                                    other.unwrap_or_default(),
-                                )));
-                            }
-                        };
-                    }
+                let mut keys = Vec::new();
+                for (option, key) in KEYS {
+                    let Some(value) = args.value(option) else {
+                        continue;
+                    };
+                    let setting = match (key, value) {
+                        ("display-dpi", "inherit") | ("switch-on-enter", "no") => None,
+                        ("display-dpi", dpi) => {
+                            vtium_settings::table_value(&vtium_settings::keys::DISPLAY_DPI, dpi)
+                                .map_err(|problem| Fail::Usage(problem.to_string()))?;
+                            Some(dpi)
+                        }
+                        ("switch-on-enter", "yes") => Some("yes"),
+                        ("switch-on-enter", other) => {
+                            return Err(Fail::Usage(words::yes_or_no(other)));
+                        }
+                        _ => Some(value),
+                    };
+                    keys.push((key, setting));
                 }
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && rename.is_none() {
@@ -1061,7 +1135,11 @@ impl Command<'_, '_> {
     /// key it names through [`crate::look::unset`], the change of the
     /// first choice of the key's line on the look's card. `look set`
     /// refuses a key that it is asked both to set and to unset, exit 2.
-    /// `look use` is the Looks tab's `u` ([`crate::using::command`]).
+    /// `look add --font` and `look set --font` give the look a font by its name through the
+    /// font picker ([`font`]) and take only `--size` with it. A
+    /// change to a built-in look goes into a copy of the person's own
+    /// ([`Command::built_in_copy`]). `look use` is the Looks tab's `u`
+    /// ([`crate::using::command`]).
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
@@ -1071,12 +1149,15 @@ impl Command<'_, '_> {
                 let valued: Vec<&str> = ops::LOOK_KEYS
                     .iter()
                     .map(|(_, o)| *o)
-                    .chain([VTLOOK_OPTION])
+                    .chain([VTLOOK_OPTION, FONT_OPTION])
                     .collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_ADD_TAKES.to_owned()));
                 };
+                if self.pick_look_font(&args, font::Named::NewLook(name))? {
+                    return Ok(());
+                }
                 self.font_found(name, &args)?;
                 let keys = look_keys(&args);
                 self.change(&args, |t| ops::look_add(t, name, &keys))
@@ -1085,7 +1166,7 @@ impl Command<'_, '_> {
                 let valued: Vec<&str> = ops::LOOK_KEYS
                     .iter()
                     .map(|(_, o)| *o)
-                    .chain([VTLOOK_OPTION, "--name", UNSET_OPTION])
+                    .chain([VTLOOK_OPTION, "--name", UNSET_OPTION, FONT_OPTION])
                     .collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
@@ -1102,19 +1183,38 @@ impl Command<'_, '_> {
                     let option = ops::look_option(key).unwrap_or(VTLOOK_OPTION);
                     return Err(Fail::Usage(words::given_and_unset(key, option)));
                 }
+                if self.pick_look_font(&args, font::Named::Look(name))? {
+                    return Ok(());
+                }
                 self.font_found(name, &args)?;
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && unset.is_empty() && rename.is_none() {
                     return Err(Fail::Usage(words::LOOK_SET_NEEDS.to_owned()));
                 }
-                self.change(&args, |t| {
-                    let set = ops::section_keys(t, Of::Look(name), &keys)?;
-                    let set = crate::look::unset(&set, name, &unset).map_err(Fail::Check)?;
+                let copy = self.built_in_copy(name)?;
+                let target = copy.as_ref().map_or(name.as_str(), |c| c.name.as_str());
+                let changed = self.change(&args, |t| {
+                    let start = match &copy {
+                        Some(c) => crate::document::conf::apply_all(t, &c.edits)?,
+                        None => t.to_owned(),
+                    };
+                    let set = ops::section_keys(&start, Of::Look(target), &keys)?;
+                    let set = crate::look::unset(&set, target, &unset).map_err(Fail::Check)?;
                     match &rename {
-                        Some(new) => ops::rename(&set, Of::Look(name), new),
+                        Some(new) => ops::rename(&set, Of::Look(target), new),
                         None => Ok(set),
                     }
-                })
+                });
+                if changed.is_ok()
+                    && let Some(copy) = &copy
+                {
+                    self.say(&crate::fontpick::words::built_in_copied(
+                        name,
+                        rename.as_deref().unwrap_or(&copy.name),
+                        copy.console.as_deref(),
+                    ));
+                }
+                changed
             }
             "copy" => {
                 let args = Args::parse(rest, &CHANGE, &[])?;
@@ -1321,12 +1421,7 @@ impl Command<'_, '_> {
     /// sources its role, as the form finds them.
     fn edit_frit(&mut self, words: &[String]) -> Result<(), Fail> {
         use crate::fontset::roles::{self, Place, RoleFonts};
-        let valued: Vec<&str> = EDIT_FRIT_ROLES
-            .iter()
-            .map(|(o, _)| *o)
-            .chain(["--cell", "--size"])
-            .collect();
-        let args = Args::parse(words, &[], &valued)?;
+        let args = Args::edit_frit(words)?;
         let [name] = args.words.as_slice() else {
             return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
         };
@@ -1346,10 +1441,7 @@ impl Command<'_, '_> {
                 )
             })
             .collect();
-        let lines: Vec<(&'static str, String)> = [("cell", "--cell"), ("size", "--size")]
-            .into_iter()
-            .filter_map(|(key, option)| Some((key, args.value(option)?.to_owned())))
-            .collect();
+        let lines = args.frit_lines();
         if named.is_empty() && lines.is_empty() {
             return Err(Fail::Usage(words::EDIT_FRIT_TAKES.to_owned()));
         }
@@ -1377,7 +1469,7 @@ impl Command<'_, '_> {
             crate::fontset::change::Sets::new(document, frits).edit_roles(
                 name,
                 &role_fonts,
-                |spelling| crate::fontset::face_of(&fonts, spelling),
+                |spelling| crate::fontset::draft_face(&fonts, &document.content().active, spelling),
             )
         })
     }
@@ -1421,7 +1513,9 @@ impl Command<'_, '_> {
         let mut ask: Vec<PathBuf> =
             crate::fontset::active_fonts(&fonts, &document.content().active)
                 .into_iter()
-                .map(|(p, _, _)| p.to_path_buf())
+                .map(|(p, _, _)| {
+                    crate::fontset::original(&document.content().active, p).to_path_buf()
+                })
                 .collect();
         for path in named {
             if !ask.contains(&path) && fonts.file(&path).is_some() {
@@ -1502,6 +1596,69 @@ impl Command<'_, '_> {
         self.after_write(&name, &new, args.has("--install"))
     }
 
+    /// The copy of the built-in look `name` that a change to it goes into,
+    /// with the edits that make it, from the current draft, as the TUI's
+    /// card and a font pick find it ([`crate::look::copy_for`]): the copy a
+    /// change made in this draft, or the first of `name-2`, `name-3` and on
+    /// that no look has. `None` for a look the person wrote.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 10: the first change to a built-in look copies it under a name of the person's own.
+    fn built_in_copy(&self, name: &str) -> Result<Option<crate::look::Copy>, Fail> {
+        if crate::look::builtin(name).is_none() {
+            return Ok(None);
+        }
+        let document = crate::document::OnDisk::open(self.session)?;
+        let console =
+            crate::using::console_head_in(document.text(), crate::using::named_head().as_deref());
+        crate::look::copy_for(
+            document.text(),
+            document.content().base.text.as_deref(),
+            name,
+            console.as_deref(),
+        )
+        .map_err(Fail::Check)
+    }
+
+    /// Whether the value `value` of a `font-name` names a font that the
+    /// console loads with the current draft's font set changes
+    /// ([`crate::switch::font_found`]).
+    fn names_a_set(&self, value: &str) -> Result<bool, Fail> {
+        let (name, _) = self.session.current()?;
+        let draft = self.session.store.frit_changes(&name)?;
+        let frits = self.session.paths.frits.as_deref().ok();
+        let kbd = crate::places::system_batch_places().console_font_folders;
+        Ok(crate::switch::font_found(value, frits, &draft, &kbd))
+    }
+
+    /// Both commands pick an installed family for `--font`. With `--frit`,
+    /// a font set takes precedence. Return false to let the caller handle
+    /// a set or report an unknown name.
+    fn pick_look_font(&mut self, args: &Args, whose: font::Named<'_>) -> Result<bool, Fail> {
+        if let Some(font) = args.value(FONT_OPTION) {
+            if let Some(other) = args
+                .options
+                .keys()
+                .find(|o| !font::WITH_FONT.contains(&o.as_str()))
+            {
+                return Err(Fail::Usage(words::not_with_font(other)));
+            }
+            self.look_font(args, whose, font)?;
+            return Ok(true);
+        }
+        let Some(value) = args.value("--frit") else {
+            return Ok(false);
+        };
+        if self.names_a_set(value)? {
+            return Ok(false);
+        }
+        let takes = |o: &str| o == "--frit" || font::WITH_FONT.contains(&o);
+        if let Some(other) = args.options.keys().find(|o| !takes(o)) {
+            return Err(Fail::Usage(words::not_with_font_name(value, other)));
+        }
+        self.font_name(args, whose, value)
+    }
+
     /// Refuses the `--frit` of `args` for the look `look` where it names no
     /// font that the console loads with the current draft's font set
     /// changes ([`crate::switch::font_found`]): `vtium check-config` warns
@@ -1512,13 +1669,11 @@ impl Command<'_, '_> {
         let Some(font) = args.value("--frit") else {
             return Ok(());
         };
-        let (name, _) = self.session.current()?;
-        let draft = self.session.store.frit_changes(&name)?;
-        let frits = self.session.paths.frits.as_deref().ok();
-        let kbd = crate::places::system_batch_places().console_font_folders;
-        if crate::switch::font_found(font, frits, &draft, &kbd) {
+        if self.names_a_set(font)? {
             return Ok(());
         }
+        let frits = self.session.paths.frits.as_deref().ok();
+        let kbd = crate::places::system_batch_places().console_font_folders;
         let kbd: Vec<String> = kbd.iter().map(|f| f.display().to_string()).collect();
         Err(Fail::Usage(words::no_such_font(
             look,
@@ -1807,10 +1962,7 @@ fn edited(
     out: &mut dyn Write,
 ) -> Result<Option<String>, Fail> {
     let copy = session.store.edit_copy(name)?;
-    crate::store::write(&copy, text)?;
-    let edited = run_editor(&copy);
-    let _ = std::fs::remove_file(&copy);
-    let edited = edited?;
+    let edited = run_editor(&copy, text)?;
     if edited == text {
         return Ok(None);
     }
@@ -1820,32 +1972,42 @@ fn edited(
     Ok(Some(edited))
 }
 
-/// Runs the editor [`editor`] names on `copy` and reads the copy back:
-/// `edit` and the one question's `e` run it. While the editor has the
-/// terminal, vtium-config holds SIGINT and SIGQUIT, as a shell does while
-/// a program it ran has the terminal, so a Ctrl+C typed there reaches the
-/// editor and ends nothing of vtium-config's ([`live::Held`]).
-fn run_editor(copy: &Path) -> Result<String, Fail> {
+/// Writes `text` as `copy`, runs the editor [`editor`] names on it, reads
+/// the copy back and removes it: `edit` and the one question's `e` run
+/// it. While the editor has the terminal, vtium-config holds SIGINT and
+/// SIGQUIT, as a shell does while a program it ran has the terminal, so a
+/// Ctrl+C typed there reaches the editor and ends nothing of
+/// vtium-config's ([`live::Held`]). It holds back SIGTERM and SIGHUP
+/// until the copy is removed, and one that came then ends vtium-config as
+/// it would have, so neither leaves the copy in the state folder
+/// ([`live::Deferred`]).
+fn run_editor(copy: &Path, text: &str) -> Result<String, Fail> {
     let editor = editor(|k| std::env::var(k).ok());
-    let sh =
-        crate::host::program("sh".as_ref()).map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-    let mut child = std::process::Command::new(sh)
+    let failed = |e: std::io::Error| Fail::File(format!("{editor}: {e}"));
+    let sh = crate::host::program("sh".as_ref()).map_err(failed)?;
+    crate::store::write(copy, text)?;
+    let child = std::process::Command::new(sh)
         .arg("-c")
         .arg(format!("{editor} \"$1\""))
         .arg("sh")
         .arg(copy)
-        .spawn()
-        .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-    let held = live::Held::new(live::EDITOR_SIGNALS);
-    let status = child.wait();
-    drop(held);
-    let status = status.map_err(|e| Fail::File(format!("{editor}: {e}")))?;
-    if !status.success() {
-        return Err(Fail::File(words::editor_failed(&editor)));
-    }
-    Ok(crate::places::read_conf(copy)
-        .map_err(Fail::File)?
-        .unwrap_or_default())
+        .spawn();
+    // the editor starts with neither held, so it hears them itself
+    let deferred = live::Deferred::new(live::COPY_SIGNALS);
+    let read = child.map_err(failed).and_then(|mut child| {
+        let held = live::Held::new(live::EDITOR_SIGNALS);
+        let status = child.wait();
+        drop(held);
+        if !status.map_err(failed)?.success() {
+            return Err(Fail::File(words::editor_failed(&editor)));
+        }
+        Ok(crate::places::read_conf(copy)
+            .map_err(Fail::File)?
+            .unwrap_or_default())
+    });
+    let _ = std::fs::remove_file(copy);
+    drop(deferred);
+    read
 }
 
 /// Writes `text` as the library at `path`, with each old spelling of
@@ -1961,6 +2123,24 @@ fn unused_looks(text: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edit_frit_takes_a_drawing_choice_or_an_empty_value_for_each_range() {
+        for (range, _) in crate::frit::GLYPH_SOURCE_RANGES {
+            let key = format!("glyph-source-{range}");
+            for value in ["font", "sprites", "auto", ""] {
+                let words = ["desk".to_owned(), format!("--{key}"), value.to_owned()];
+                assert_eq!(
+                    Args::edit_frit(&words).map(|args| args.frit_lines()),
+                    Ok(vec![(key.as_str(), value.to_owned())])
+                );
+            }
+            assert!(
+                Args::edit_frit(&["desk".to_owned(), format!("--{key}"), "unknown".to_owned()])
+                    .is_err()
+            );
+        }
+    }
 
     // a built-in look is vtium's, not the draft's: a section of its name
     // only adjusts it, so no head using it is no news (ADR-1204 D16)

@@ -72,7 +72,7 @@ fn settled(tab: &Fonts, shared: &Shared, set: &str) {
 fn a_on_a_fresh_install_activates_each_font_that_waits_and_leaves_no_gap() {
     for set in fresh::CONSOLE_SETS {
         let mut shared = picked(set);
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         screen(&tab, &shared, 100, 30, true);
         let waiting = tab.known(&shared).to_activate();
         let made = act(&mut tab, &shared, "shift-a.view.fonts");
@@ -94,7 +94,7 @@ fn enter_on_the_first_item_of_a_fresh_install_does_the_same() {
     // cullet-mono's emoji layer names Noto Color Emoji, which waits, and
     // its symbols layer a font no package installed here
     let mut shared = picked("cullet-mono");
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let waiting = tab.known(&shared).to_activate();
     assert_eq!(waiting.len(), 1, "{waiting:?}");

@@ -1304,6 +1304,65 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
     assert_eq!(m.changes(), ["root /usr/bin/systemctl restart vtium@tty2"]);
 }
 
+/// Away from the console, root tells each running vtium that the new file
+/// waits for its next session, and nothing restarts: neither a key that
+/// waits for a restart, nor an older vtium that does not know the
+/// request, nor one that did not answer, since a restart would end the
+/// sessions of the people on those VTs on a file nobody tried. Save's
+/// question before sudo asks no restart either.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console, Save installs with no trial and leaves the running sessions.
+#[test]
+fn away_from_the_console_no_running_vtium_restarts() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let draft = format!("display-wait = 9\n{conf}");
+    let waits = BTreeMap::from([
+        (
+            2,
+            vts::Reload::Waits(Some(vtium_settings::control::Answer::UnknownRequest)),
+        ),
+        (3, vts::Reload::Waits(None)),
+    ]);
+    let mut m = laptop();
+    let mut out = Vec::new();
+    let mut as_root = |argv: &[OsString]| {
+        let mut argv = argv.to_vec();
+        argv.insert(0, "sudo".into());
+        m.run(&argv)
+    };
+    let outcome = vts::after_apply(
+        After::Restart,
+        &draft,
+        &VTIUM.into(),
+        &["sudo".into()],
+        waits.clone(),
+        &mut as_root,
+        &mut out,
+    );
+    let out = String::from_utf8(out).expect("UTF-8");
+    assert!(m.changes().is_empty(), "{:?}\n{out}", m.changes());
+    assert_eq!(outcome.applied, Applied::Nothing, "{out}");
+    for (vt, wait) in &waits {
+        for line in cw::reload_said(*vt, wait) {
+            assert!(out.contains(&line), "{line}\n{out}");
+        }
+    }
+    // apply's lines read back as the waits they were
+    let read = Outcome::read(&out, &draft).expect("the outcome");
+    assert_eq!(read.reloaded, waits);
+    // the TUI's question before sudo
+    let run = run_dir("away");
+    for vt in [2, 3] {
+        std::fs::create_dir_all(run.join(format!("tty{vt}"))).expect("made");
+        std::fs::write(vtium_settings::control::socket_path(&run, vt), "").expect("a socket");
+    }
+    let status = vts::read_status(&laptop().status()).expect("the table");
+    let q = vts::ahead(&draft, &conf, &status, Some(&run));
+    assert_eq!(q.restart, [2, 3], "on the console");
+    assert!(q.away().is_empty(), "away");
+}
+
 /// A Save that changes a key whose head a reload starts again in place,
 /// such as `mode`, `mouse` or a head's `consoles`, or that changes the
 /// heads and the rules, asks no restart where vtium can reload: the

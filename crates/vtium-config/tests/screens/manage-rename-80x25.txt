@@ -7,12 +7,12 @@
   │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │
   │                                                                          │
   └──────────────────────────────────────────────────────────────────────────┘
-   ▸ Sans serif           1 font · 0 active       │ [Enter] lists the filters
-   ▸ Symbols and glyphs   1 font · 0 active       │
- ▾ Not installed          named by a font set     │
-   JetBrains Mono         ✗ missing · big         │
-  ─────────────────────────────────────────────── │
- ▸ Active fonts           3 fonts                 │
+                                                  │
+                                                  │
+                                                  │
+                                                  │
+                                                  │
+                                                  │
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
 │                                               │ │

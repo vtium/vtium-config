@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ small · [u] Try it now                                                                             
+   Used by        console                                                                           
+   Name           small                                                                             
+   Font set       vtium-builtin                                                                     
+   Text font      vtium-builtin, built in                                                           
+   Size           same as every look: automatic                                                     
+   Color scheme   same as every look: legacy                                                        
+   Effects        No filter                                                                         
+   ▾ More details                                                                                   
+   Pointer theme  same as every look: vtium's own pictures                                    ◂ ▸   
+   Smallest cell  any                                                                               
+ Save gives the consoles a new size at once.                                                        
+   Fonts          ● all active                                                                      
+ Fonts by role                                                                                      
+   Text  vtium's built-in font vtium-builtin  ● always active                                       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [e] Edit set  [Esc] Back  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More   [q] Quit 

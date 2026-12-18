@@ -147,6 +147,12 @@ impl FontStates {
         self.reads.as_ref()
     }
 
+    /// The system copies of the person's own fonts found so far, which a
+    /// pick of a font judges the fonts against, as the states do.
+    pub fn copies(&self) -> &Copies {
+        &self.copies
+    }
+
     /// The batch the system holds, with the packages' and root's lists,
     /// as the loop last read it; `None` until it has.
     pub fn batch(&self) -> Option<&View> {
@@ -157,6 +163,12 @@ impl FontStates {
     /// own changes aside; `false` until the loop has read the batch.
     pub fn held(&self, path: &Path) -> bool {
         self.batch().is_some_and(|v| v.batch().holds(path))
+    }
+
+    /// Whether the installed batch already holds the file the trial needs.
+    /// A replacement keeps the same path, but Save still has to copy the new font.
+    pub(crate) fn held_for_trial(&self, path: &Path, changes: &crate::batch::Changes) -> bool {
+        self.held(path) && !changes.installs().any(|(_, target)| target == path)
     }
 
     /// Works the states out again for the open document of `documents`

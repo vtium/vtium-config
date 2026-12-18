@@ -109,6 +109,34 @@ pub const WHEN_UNPLUGGED: &str = "If its display is unplugged";
 /// The card's line of whether Enter on the terminal's own keyboard
 /// switches to its VT.
 pub const SWITCH: &str = "Switch on Enter";
+/// The density all displays in the group use for text sizes in points.
+pub const DPI: &str = "Pixel density (DPI)";
+/// The display group's own density is unset.
+pub const INHERITED: &str = "Inherited";
+/// The group's effective pixel density while the field is empty.
+pub fn inherited_dpi(dpi: u32) -> String {
+    format!("{dpi} (inherited)")
+}
+/// The displays that share this grid, with their reported densities.
+pub fn densities(displays: &[&vtium_config_core::preview::DisplayDpi]) -> String {
+    displays
+        .iter()
+        .map(|d| {
+            let port = &d.connector;
+            match d.measured {
+                Some(dpi) => format!("{port} {dpi} DPI"),
+                None => format!("{port} 96 DPI (assumed)"),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// Under the density field while the person chooses a value.
+pub const DPI_ABOUT: &str =
+    "Set 20 to 1000 DPI for this group. Clear the field to inherit the density.";
+/// A number outside the range or a value other than a number.
+pub const DPI_INVALID: &str = "Enter a whole number from 20 to 1000 or clear the field.";
 /// The card's line of a display of the route.
 pub const DISPLAY: &str = "Display";
 /// The card's line of an input of the route.
@@ -206,9 +234,6 @@ pub fn setting(line: &str, value: &str, head: &str) -> String {
 /// The heading of the card's subflow: the font set, the look and the
 /// effects the display group draws with.
 pub const SUBFLOW_TITLE: &str = "WHAT THIS DISPLAY GROUP DRAWS";
-/// The subflow's font set while neither the look nor vtium.conf's top
-/// level names one.
-pub const FONT_SET_FROM_CONF: &str = "Font set from vtium.conf";
 /// The subflow's display while the route has no display.
 pub const NO_DISPLAY_BOX: &str = "no display";
 /// The subflow's effects line while the look names no vtlook.
@@ -394,6 +419,8 @@ mod tests {
             route::words::NONE_BACK,
             VTS_READ_ONLY,
             LOGIN_ABOUT,
+            DPI_ABOUT,
+            DPI_INVALID,
             SWITCH_ABOUT,
             SWITCH_EVERY_VT,
             route::words::LOGIN_EMPTY,

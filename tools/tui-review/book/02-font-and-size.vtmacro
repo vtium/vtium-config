@@ -7,12 +7,12 @@ Alt+L
 Expect At looks
 Enter
 Screenshot 02-card
-Down
+Click "Font set"
 Enter
 Expect At looks.look.list
 Screenshot 02-font-sets
 Escape
-Down
+Click "Size"
 Enter
 Expect At looks.look.list
 Down

@@ -28,7 +28,7 @@ When
 2. Choose New look.
 3. Type big.
 4. Press Enter.
-5. Set Font set to mono.
+5. Set Text font to mono.
 6. Set Size to 24 pt.
 7. Set Color scheme to vga.
 8. Go to the Flow tab.
@@ -41,8 +41,8 @@ When
 11. Press q to quit.
 Then
 at the quit question
-check screen shows "make the look"
-check screen shows "palette = vga in big"
+check screen shows "The look big uses the color scheme vga."
+check screen shows "Display group console uses big."
 
 When
 12. Press s to save now.

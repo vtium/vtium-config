@@ -36,7 +36,7 @@ Then
 at the question
 check changes wait to be saved
 check screen shows "Drop every change since the last save?"
-check screen shows "font-size"
+check screen shows "The look big uses mono at 24 pt."
 
 When
 3. Press y.

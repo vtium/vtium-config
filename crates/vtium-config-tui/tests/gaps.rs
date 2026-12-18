@@ -171,25 +171,45 @@ fn u_waits_for_save(edits: impl FnOnce(&str) -> Vec<Edit>, want: Message) {
     assert_eq!(app.shared().message, Some(want));
 }
 
-/// A look whose font set only the draft holds cannot be drawn yet: the
-/// console reads font sets that Save installed, so `u` says that Save
-/// installs it, and sends nothing.
-#[test]
-fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first() {
-    u_waits_for_save(
-        |look| {
-            vec![
-                Edit::FontSet {
-                    frit: "draftset".to_owned(),
-                    edit: FontSetEdit::Keep("source=font:Terminus\n".to_owned()),
-                },
-                Edit::Conf(vec![ConfEdit::LookKey {
-                    name: look.to_owned(),
-                    key: "font-name",
-                    value: Some("draftset".to_owned()),
-                }]),
-            ]
+/// The edits that give the look `look` the font set `draftset`, whose
+/// lines are `lines`, which only the draft holds.
+fn draft_set(look: &str, lines: String) -> Vec<Edit> {
+    vec![
+        Edit::FontSet {
+            frit: "draftset".to_owned(),
+            edit: FontSetEdit::Keep(lines),
         },
+        Edit::Conf(vec![ConfEdit::LookKey {
+            name: look.to_owned(),
+            key: "font-name",
+            value: Some("draftset".to_owned()),
+        }]),
+    ]
+}
+
+/// A look whose font set only the draft holds goes to the console with
+/// Use's request, so `u` judges the set's fonts as it judges an installed
+/// set's: a font that the draft does not activate stops Use, and `[f]`
+/// fixes it.
+///
+/// References:
+/// - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4: the console draws the look at once, though the pick made its font set in the draft.
+#[test]
+fn u_on_a_look_whose_font_set_only_the_draft_holds_judges_the_set_s_fonts() {
+    u_waits_for_save(
+        |look| draft_set(look, "source=font:Terminus\n".to_owned()),
+        vtium_config_core::using::words::fonts_not_active("big", 1),
+    );
+}
+
+/// A font set that only the draft holds and that is too long for Use's
+/// request, which a pick never makes, cannot go to the console: `u` says
+/// that Save installs it, and sends nothing.
+#[test]
+fn u_on_a_look_whose_draft_font_set_is_too_long_to_carry_says_save_installs_it_first() {
+    let comment = format!("# {}\n", "x".repeat(vtium_term::LOOK_TRIAL_MAX));
+    u_waits_for_save(
+        |look| draft_set(look, format!("source=font:Terminus\n{comment}")),
         live_words::use_after_save("draftset"),
     );
 }

@@ -1103,6 +1103,29 @@ fn head_set_turns_switch_on_enter_on_and_off() {
 }
 
 #[test]
+fn display_group_dpi_overrides_only_that_group_until_it_inherits_again() {
+    let f = fixture("group-dpi");
+    f.desk();
+    let before = f.draft();
+    let set = |dpi| f.run(&["display-group", "set", "desk", "--display-dpi", dpi]);
+    let on = set("142");
+    assert_eq!(on.status, 0, "{}", on.err);
+    let changed = before.replace(
+        "[display-group desk]\n",
+        "[display-group desk]\ndisplay-dpi = 142\n",
+    );
+    assert_eq!(f.draft(), changed);
+    for invalid in ["19", "1001", "unknown"] {
+        let refused = set(invalid);
+        assert_eq!(refused.status, 2, "{}", refused.err);
+        assert_eq!(f.draft(), changed);
+    }
+    let off = set("inherit");
+    assert_eq!(off.status, 0, "{}", off.err);
+    assert_eq!(f.draft(), before);
+}
+
+#[test]
 fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
     let f = fixture("head-rm");
     f.desk();
@@ -1196,6 +1219,51 @@ fn the_look_commands_refuse_a_font_that_this_machine_does_not_have() {
             f.draft()
         );
     }
+}
+
+// A change to a built-in look goes into a copy of the person's own, once
+// in a draft: a second `look set default` edits the same copy, as the
+// look's card in the TUI does.
+#[test]
+fn look_set_on_a_built_in_look_edits_one_copy_per_draft() {
+    let f = fixture("look-set-built-in");
+    f.desk();
+    // the one display group, desk, drew default, so the first change gives
+    // it the copy, and the second finds it drawing the copy already
+    for (args, console) in [
+        (
+            &["look", "set", "default", "--size", "14"][..],
+            Some("desk"),
+        ),
+        (&["look", "set", "default", "--palette", "nord"], None),
+    ] {
+        let set = f.run(args);
+        assert_eq!(set.status, 0, "{args:?}: {}", set.err);
+        assert!(
+            set.out
+                .contains(&vtium_config_core::fontpick::words::built_in_copied(
+                    "default",
+                    "default-2",
+                    console
+                )),
+            "{args:?}: {}",
+            set.out
+        );
+    }
+    let draft = f.draft();
+    assert!(draft.contains("[look default-2]"), "{draft}");
+    let desk = vtium_config_core::ops::heads_run(&draft)
+        .into_iter()
+        .find(|h| h.name == "desk")
+        .map(|h| h.look);
+    assert_eq!(desk.as_deref(), Some("default-2"), "{draft}");
+    assert!(!draft.contains("[look default-3]"), "{draft}");
+    assert!(!draft.contains("[look default]"), "{draft}");
+    let renamed = f.run(&["look", "set", "default", "--name", "Mine"]);
+    assert_eq!(renamed.status, 0, "{}", renamed.err);
+    assert!(renamed.out.contains("Mine"), "{}", renamed.out);
+    assert!(!renamed.out.contains("default-2"), "{}", renamed.out);
+    assert!(f.draft().contains("look = Mine"));
 }
 
 #[test]
@@ -1966,7 +2034,8 @@ fn ok(f: &Fixture, args: &[&str]) -> Ran {
 
 /// `undo` and `redo` take back and make again each change to the draft
 /// that a command made, one step for each command, named for what
-/// changed as the question before quitting names it. They say what they
+/// changed in the words of Save's review, as the question before quitting
+/// names it. They say what they
 /// did in the words of the TUI's message line, and exit 1 with nothing to
 /// take back or make again. An install ends the steps.
 ///
@@ -1985,18 +2054,21 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
     let undo = ok(&f, &["undo"]);
     assert_eq!(
         undo.out,
-        format!(
-            "{}\n",
-            dw::undid_command(&dw::line_set("font-size = 24", "look big"))
-        )
+        format!("{}\n", dw::undid_command(&dw::look_at("big", "24")))
     );
     let undo = ok(&f, &["undo"]);
-    assert!(undo.out.starts_with("Undid "), "{}", undo.out);
+    assert_eq!(
+        undo.out,
+        format!("{}\n", dw::undid_command(&dw::look_new("big")))
+    );
     assert_eq!(f.draft(), set);
     let undo = ok(&f, &["undo"]);
     assert_eq!(
         undo.out,
-        format!("{}\n", dw::undid_command(&dw::line_set_top("font-size=14")))
+        format!(
+            "{}\n",
+            dw::undid_command(&dw::setting_is("font-size", "14"))
+        )
     );
     assert_eq!(f.draft(), INSTALLED);
     let none = f.run(&["undo"]);
@@ -2004,7 +2076,7 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
     assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
     for _ in 0..3 {
         let redo = ok(&f, &["redo"]);
-        assert!(redo.out.starts_with("Redid "), "{}", redo.out);
+        assert!(redo.out.starts_with("Redone: "), "{}", redo.out);
     }
     assert_eq!(f.draft(), looks);
     let none = f.run(&["redo"]);
@@ -2020,9 +2092,9 @@ fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
 
 /// The step of a command that rewrites the whole draft has the name the
 /// TUI gives that change, `revert` the name of Revert to saved. A command
-/// that adds or removes a section, or changes more than a few lines, is
-/// named by its own words, and no step is named for a blank line or a
-/// comment.
+/// that changes keys of looks, display groups or the settings at the top
+/// is named in the words of Save's review, a new look as new, and no step
+/// is named for a blank line or a comment.
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` says what it took back in the TUI's words.
@@ -2049,7 +2121,7 @@ fn undo_names_the_step_of_a_command_that_rewrites_the_draft() {
     );
     assert_eq!(
         said(&["look", "add", "a"]),
-        format!("{}\n", dw::undid_command(&dw::command_change("look add a")))
+        format!("{}\n", dw::undid_command(&dw::look_new("a")))
     );
     assert!(f.draft().starts_with("font-size=14\n"), "{}", f.draft());
 }

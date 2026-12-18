@@ -62,6 +62,8 @@ impl Size {
 /// One thing that woke the loop, as the model receives it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
+    /// Whether sudo can validate the session without a password.
+    Sudo(bool),
     /// A key.
     Key(Key),
     /// A mouse report: the TUI reads a press of the left button.
@@ -138,9 +140,6 @@ pub struct App {
     /// The document as it stood when the loop last checked it, whether or
     /// not the check could run, so a document is checked once.
     checked: Option<vtium_config_core::document::Document>,
-    /// The fix that `[f] Fix` asked for, which the loop plays next as a
-    /// macro in this session.
-    fix: Option<vtium_config_core::fixes::Fix>,
     /// The Save the shell opened for `[s]` on the quit question, until its
     /// screens close.
     after_save: Option<keep::AfterSave>,
@@ -178,7 +177,6 @@ impl App {
             leaving: None,
             live: crate::live::State::default(),
             macro_mode: None,
-            fix: None,
             handed: None,
             checked: None,
             after_save: None,
@@ -219,12 +217,6 @@ impl App {
         // on a scratch copy, Use says what it would apply and sends
         // nothing to the console
         self.live.scratch = mode == Some(Mode::ScratchCopy);
-    }
-
-    /// The fix `[f] Fix` asked for, which the loop then plays: taking it
-    /// leaves none.
-    pub fn take_fix(&mut self) -> Option<vtium_config_core::fixes::Fix> {
-        self.fix.take()
     }
 
     /// What a macro's run makes of the document, `None` while no macro
@@ -363,7 +355,14 @@ pub(crate) fn menu_lines(
         Which::Actions => {
             let items = tab.map(|t| t.menu_items(shared)).unwrap_or_default();
             let own = tab.and_then(|t| t.own_font(shared));
-            menus::actions::lines(items, tab.map(|t| t.node()), own.is_some())
+            let mut lines = menus::actions::lines(items, tab.map(|t| t.node()), own.is_some());
+            if shared.sudo_available {
+                lines.push(Line::Choice(menus::Choice::acting(
+                    vtium_config_widgets::menu::Item::new(menus::words::FORGET_SUDO).letter('f'),
+                    menus::actions::FORGET_SUDO,
+                )));
+            }
+            lines
         }
         Which::More => more.to_vec(),
     }

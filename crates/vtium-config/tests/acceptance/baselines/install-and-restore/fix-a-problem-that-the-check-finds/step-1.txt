@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help     LIVE · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Problems                                                                       
+ 1 warning, and Save still works.                                               
+                                                                                
+ Warnings                                                                       
+   A font that the configuration uses is not active.      [f] Activate the font 
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+────────────────────────────────────────────────────────────────────────────────
+ [F1] Help  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                  [q] Quit 

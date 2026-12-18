@@ -303,9 +303,14 @@ fn a_terminal_that_shows_no_pictures_gets_the_summary_s_line() {
             .on(app.shared(), &facts)
             .line(&app.shared().pictures)
             .expect("a line");
+        // the line says what the font can show, and F1 the grid too
         assert!(
             line.line.starts_with("This terminal shows no pictures")
-                && line.line.contains("80×30 characters"),
+                && line.line.contains("40 of the 51")
+                && line
+                    .more
+                    .as_deref()
+                    .is_some_and(|m| m.contains("80×30 characters")),
             "{}: {line:?}",
             machine.name()
         );
@@ -341,7 +346,12 @@ fn the_line_beside_the_preview_follows_each_step_and_stays_under_a_sheet() {
             summary: Ok(summary),
         }));
         let said = app.shared().pictures.line.clone().expect("a line");
-        assert!(said.line.contains("80×30 characters"), "{said:?}");
+        assert!(
+            said.more
+                .as_deref()
+                .is_some_and(|m| m.contains("80×30 characters")),
+            "{said:?}"
+        );
         press(&mut app, plain(Code::F(1)));
         assert_eq!(app.node(), "any.about");
         assert_eq!(app.shared().pictures.line.as_ref(), Some(&said));
@@ -718,6 +728,7 @@ fn a_vtium_console_s_text_area_and_the_machine_s_facts_reach_the_previews() {
         })
     );
     let machine = preview::Machine {
+        densities: Vec::new(),
         dpi: 150,
         locale: "ta_IN.UTF-8".to_owned(),
         display: Some((1280, 720)),

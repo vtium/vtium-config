@@ -15,7 +15,7 @@ use std::fmt::Display;
 pub const FLOW_TAKES: &str = "flow accepts only --json";
 
 /// `diff`'s usage error.
-pub const DIFF_TAKES: &str = "diff takes no arguments";
+pub const DIFF_TAKES: &str = "diff accepts only --verbose";
 
 /// `install`'s usage error.
 pub const INSTALL_TAKES: &str = "install accepts only --force";
@@ -145,6 +145,20 @@ pub fn not_a_look_key(key: &str) -> String {
     format!("look set --unset takes a key that a look sets, such as vtlook or font-size, not {key}")
 }
 
+/// Why a look cannot take `option` alongside `--font`.
+pub fn not_with_font(option: &str) -> String {
+    format!("With --font, you can use only --size, --dry-run, and --install. Remove {option}.")
+}
+
+/// Why `look add` and `look set` refuse the option `option` beside
+/// `--frit FONT`, where FONT names no font set: the command then gives the
+/// look the installed font of that name, as `look set --font` does.
+pub fn not_with_font_name(font: &str, option: &str) -> String {
+    format!(
+        "{font} names no font set, so --frit gives the look the installed font of that name. With such a font, look set takes only --size, --dry-run and --install, not {option}."
+    )
+}
+
 /// Why `look set` refuses the key `key`, which it is asked both to set
 /// with `option` and to unset.
 pub fn given_and_unset(key: &str, option: &str) -> String {
@@ -158,7 +172,7 @@ pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
 pub const RENAME_FRIT_TAKES: &str = "rename-frit requires NAME and NEW";
 
 /// `edit-frit`'s usage error.
-pub const EDIT_FRIT_TAKES: &str = "edit-frit requires NAME and at least one of --text, --bold, --italic, --bold-italic, --script, --symbols, --emoji, --fallback, --cell or --size";
+pub const EDIT_FRIT_TAKES: &str = "edit-frit requires NAME and at least one of --text, --bold, --italic, --bold-italic, --script, --symbols, --emoji, --fallback, --cell, --size, or --glyph-source-RANGE";
 
 /// `draft`'s usage error with no subcommand.
 pub const DRAFT_TAKES: &str = "draft takes list, new, switch or rm";

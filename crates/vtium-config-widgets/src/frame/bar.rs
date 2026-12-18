@@ -4,6 +4,7 @@
 //! either does what the key does. `[F10] Menu` and `[q] Quit` sit at the
 //! right.
 //!
+//! The Fonts list keeps secondary actions in More at every width.
 //! The buttons come in an order of priority. Where they do not all fit,
 //! the bar leaves out the lowest first and puts `[.] More` last before
 //! Menu and Quit, which opens the buttons left out as a small menu, so no
@@ -32,6 +33,8 @@ pub enum Side {
     Left,
     /// At the right, as Menu and Quit are.
     Right,
+    /// In the More menu even on a wide terminal.
+    More,
 }
 
 /// A button of the action bar.
@@ -39,13 +42,8 @@ pub enum Side {
 pub struct Button {
     /// The key, as the bar writes it inside its brackets, such as `Ctrl+S`.
     pub key: String,
-    /// The action's name on the bar, such as `Save` or `Activate needed
-    /// (3)`.
+    /// The name on the bar or in More, such as `Save` or `Activate needed fonts (3)`.
     pub label: String,
-    /// The action's name in the More menu, where it is longer than the
-    /// bar's, such as `Activate needed fonts (3)`. Without one, the menu
-    /// says what the bar says.
-    pub more: Option<String>,
     /// The id of the key table's row the button acts as, such as
     /// `ctrl-s.view`, where it comes from one.
     pub action: Option<&'static str>,
@@ -61,7 +59,6 @@ impl Button {
         Button {
             key: key.into(),
             label: label.into(),
-            more: None,
             action: None,
             keep: false,
             side: Side::Left,
@@ -77,8 +74,7 @@ impl Button {
     }
 }
 
-/// The key and label of the button that opens what the bar has no room
-/// for.
+/// The key and label of the button that opens the More menu.
 const MORE: (&str, &str) = (".", "More");
 
 /// The action bar's buttons, in order of priority on each side.
@@ -100,9 +96,10 @@ impl Bar {
     /// value is typed, or nothing, as at Save's question about the
     /// restart, Ctrl+C's Quit is the Quit at the right. The row of `.` is
     /// left out, because the bar shows `[.] More` itself whenever a button
-    /// does not fit. Save is kept at every width.
+    /// belongs in the menu. Save is kept at every width.
     pub fn from_rows<'a>(rows: impl IntoIterator<Item = &'a Row>) -> Bar {
         let rows: Vec<&Row> = rows.into_iter().collect();
+        let fonts = rows.iter().any(|r| r.state == "view:fonts");
         let q_quits = rows
             .iter()
             .any(|r| r.bar_key == "q" && r.label.eq_ignore_ascii_case("quit"));
@@ -122,10 +119,15 @@ impl Bar {
             buttons.push(Button {
                 key: row.bar_key.to_owned(),
                 label,
-                more: None,
                 action: Some(row.id),
                 keep: row.bar_key == "Ctrl+S",
-                side: if right { Side::Right } else { Side::Left },
+                side: if right {
+                    Side::Right
+                } else if fonts && !matches!(row.bar_key, "Space" | "Ctrl+F" | "Enter" | "Ctrl+S") {
+                    Side::More
+                } else {
+                    Side::Left
+                },
             });
         }
         // Menu comes before Quit at the right, whatever the rows' order.
@@ -140,13 +142,12 @@ impl Bar {
 
     /// The small menu that `[.] More` opens: each button of `hidden`, by
     /// its index in [`Bar::buttons`], with its key in the menu's column of
-    /// shortcuts, written bare, and its name in full where the bar
-    /// shortens it.
+    /// shortcuts, written bare.
     pub fn more_menu(&self, hidden: &[usize]) -> Vec<Entry> {
         hidden
             .iter()
             .filter_map(|&i| self.buttons.get(i))
-            .map(|b| Entry::Item(Item::new(b.more.as_deref().unwrap_or(&b.label)).shortcut(&b.key)))
+            .map(|b| Entry::Item(Item::new(&b.label).shortcut(&b.key)))
             .collect()
     }
 }
@@ -183,14 +184,17 @@ fn group_width(widths: impl Iterator<Item = u16>) -> u16 {
 pub(crate) fn layout(row: Rect, bar: &Bar) -> BarLayout {
     let all = &bar.buttons;
     let more = Button::new(MORE.0, MORE.1);
-    let mut left: Vec<usize> = (0..all.len())
-        .filter(|&i| all.get(i).is_some_and(|b| b.side == Side::Left))
-        .collect();
-    let mut right: Vec<usize> = (0..all.len())
-        .filter(|&i| all.get(i).is_some_and(|b| b.side == Side::Right))
-        .collect();
-    let mut hidden: Vec<usize> = Vec::new();
-    let mut with_more = false;
+    let mut left = Vec::new();
+    let mut right = Vec::new();
+    let mut hidden = Vec::new();
+    for (i, b) in all.iter().enumerate() {
+        match b.side {
+            Side::Left => left.push(i),
+            Side::Right => right.push(i),
+            Side::More => hidden.push(i),
+        }
+    }
+    let mut with_more = !hidden.is_empty();
     let w = |i: &usize| all.get(*i).map_or(0, Button::width);
     let fits = |left: &[usize], right: &[usize], with_more: bool| {
         let l = group_width(left.iter().map(w).chain(with_more.then(|| more.width())));

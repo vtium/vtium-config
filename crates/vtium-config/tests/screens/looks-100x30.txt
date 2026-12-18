@@ -1,30 +1,30 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ big
-   default               built in │ Used by        desk
-   vt-console            built in │ Font set       proof
-   builtin               built in │ Size           11 pt
-   big             1 font missing │ Color scheme   legacy, from vtium.conf
- Font sets                        │ Effects        No filter
-   broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   latin1                         │ Smallest cell  any
-   minspec-16                     │ Fonts          ○ 1 font missing
-   proof           1 font missing │                [Enter] says which and why
-   tiny5                          │ ┌ drawn in the console's current font ────────────────────────┐
- Color schemes                    │ │user@desk:~/notes$ ls -l                                     │
-   legacy                         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   vga                            │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   nord                           │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   solarized                      │ │user@desk:~/notes$ colors                                    │
-   solarized-black                │ │red green yellow magenta cyan white                          │
-   solarized-white                │ │grey red green yellow magenta cyan white                     │
-   soft-black                     │ │Bold text and italic text beside plain text.                 │
-   base16-dark                    │ │┌──────────┬──────────┐                                      │
-   base16-light                   │ ││ name     │ size     │                                      │
-   paper                          │ │├──────────┼──────────┤                                      │
-   dusk                           │ ││ plan.txt │ 1.8 KiB  │                                      │
-   loose                          │ │└──────────┴──────────┘                                      │
-   broken                         │ └─────────────────────────────────────────────────────────────┘
- Pointer themes                   │ Save applies a new size to the consoles at once.
+   big  this console · 1 font mi… │ Used by        desk
+     11 pt JetBrains Mono         │ Font set       proof
+   default               built in │ Text font      JetBrains Mono
+     12 pt cullet-mono, then ter… │ Size           11 pt
+   vt-console            built in │ Color scheme   same as every look: legacy
+     12 pt terminus, built in     │ Effects        No filter
+   builtin               built in │ Fonts          ○ 1 font missing
+     12 pt vtium-builtin, built … │                [Enter] says which and why
+ ▾ Font sets and pointer themes   │
+ Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐
+   broken                         │ │user@desk:~/notes$ ls -l                                     │
+   latin1                         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   minspec-16                     │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   proof           1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   tiny5                          │ │user@desk:~/notes$ colors                                    │
+ Color schemes                    │ │red green yellow magenta cyan white                          │
+   legacy                         │ │grey red green yellow magenta cyan white                     │
+   vga                            │ │Bold text and italic text beside plain text.                 │
+   nord                           │ │┌──────────┬──────────┐                                      │
+   solarized                      │ ││ name     │ size     │                                      │
+   solarized-black                │ │├──────────┼──────────┤                                      │
+   solarized-white                │ ││ plan.txt │ 1.8 KiB  │                                      │
+   soft-black                     │ │└──────────┴──────────┘                                      │
+   base16-dark                    │ └─────────────────────────────────────────────────────────────┘
+   base16-light                   │ Save gives the consoles a new size at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit

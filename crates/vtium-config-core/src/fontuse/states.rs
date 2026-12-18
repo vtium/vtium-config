@@ -48,7 +48,9 @@ pub enum State {
     /// A file of the font is installed but fails the trust rule. `check`
     /// names the file and the check it failed, in the words of `vtium
     /// check-config`. `own` is set for a file in the person's own folders,
-    /// where vtium takes no font until it is installed as a system font.
+    /// where vtium takes no font until it is installed for everyone. Such
+    /// a file is no trust problem: its `check` is
+    /// [`crate::words::OWN_FOLDER`], and [`Counts`] counts it apart.
     FailsTrust { check: String, own: bool },
     /// No file of the font is installed: the reason is
     /// [`crate::batch::words::NOT_INSTALLED`], the words `vtium config
@@ -107,8 +109,11 @@ pub struct Counts {
     /// The fonts turned off on purpose, which Activate needed fonts leaves off
     /// and the Problems list does not warn of.
     pub turned_off: usize,
-    /// The fonts that fail the trust rule, the person's own among them.
+    /// The fonts installed for everyone that fail the trust rule.
     pub fails_trust: usize,
+    /// The fonts in the person's home folder, which vtium draws once they
+    /// are installed for everyone.
+    pub home: usize,
     pub missing: usize,
 }
 
@@ -120,9 +125,12 @@ impl Counts {
     }
 
     /// The fonts Activate needed fonts cannot activate, which its message
-    /// counts as "more".
+    /// counts as "more": those in the home folder among them, which an
+    /// install for everyone activates.
     pub fn cannot(&self) -> usize {
-        self.fails_trust.saturating_add(self.missing)
+        self.fails_trust
+            .saturating_add(self.home)
+            .saturating_add(self.missing)
     }
 }
 
@@ -138,7 +146,19 @@ impl Counts {
 /// font is.
 pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
     let found = machine.fonts.file(path);
-    if found.is_none() && std::fs::symlink_metadata(path).is_err() {
+    if found.is_none()
+        && let Err(error) = std::fs::symlink_metadata(path)
+    {
+        // Save checks the destination before copying the font. A file
+        // already there still has to pass the normal trust check below.
+        if error.kind() == std::io::ErrorKind::NotFound
+            && machine
+                .fonts
+                .file(crate::fontset::original(changes, path))
+                .is_some_and(|f| f.resource.own)
+        {
+            return staged(path, changes);
+        }
         return State::Missing;
     }
     let (trust, own) = match found {
@@ -147,26 +167,33 @@ pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
     };
     if own {
         if let Some(target) = changes.install_of(path) {
-            return match changes.get(target) {
-                Some(Change::Activate) => State::Active,
-                _ => State::NotActive,
-            };
+            return staged(target, changes);
         }
         if let Some(copy) = (machine.copy)(path).filter(|c| c != path) {
             return system(&copy, changes, machine);
         }
     }
-    match trust {
-        Err(check) => return State::FailsTrust { check, own },
-        Ok(()) if own => {
-            return State::FailsTrust {
-                check: crate::words::own_folder(&path.display().to_string()),
-                own,
-            };
-        }
-        Ok(()) => {}
+    // a font in the person's own folder is no trust problem, whatever
+    // the trust rule says of the folder: vtium draws only fonts installed
+    // for everyone
+    if own {
+        return State::FailsTrust {
+            check: crate::words::OWN_FOLDER.to_owned(),
+            own,
+        };
+    }
+    if let Err(check) = trust {
+        return State::FailsTrust { check, own };
     }
     activation(path, changes, machine)
+}
+
+/// Installing a home font and activating its system copy are separate choices.
+fn staged(target: &Path, changes: &Changes) -> State {
+    match changes.get(target) {
+        Some(Change::Activate) => State::Active,
+        _ => State::NotActive,
+    }
 }
 
 /// The system copy that stands for the font file at `path`, where it is a

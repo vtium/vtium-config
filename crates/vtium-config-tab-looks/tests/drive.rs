@@ -40,14 +40,12 @@ fn a_look(i: &Item) -> bool {
 
 /// The tab, drawn once at 100×30, with its first look's card open on the
 /// line `line`.
-fn card_on(shared: &Shared, line: usize) -> Looks {
+fn card_on(shared: &Shared, line: Line) -> Looks {
     let mut tab = Looks::new(true);
     screen(&tab, shared, 100, 30, true);
     go_to(&mut tab, shared, a_look);
     act(&mut tab, shared, "enter.view.looks");
-    for _ in 0..line {
-        act(&mut tab, shared, "down.layer.look");
-    }
+    common::card_line(&mut tab, shared, line);
     screen(&tab, shared, 100, 30, true);
     tab
 }
@@ -116,7 +114,7 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
         "looks.scheme-edit.list",
         "looks.scheme-edit.typing",
     ];
-    let ours = |n: &str| nodes.contains(&n) || n == "any.search.list";
+    let ours = |n: &str| nodes.contains(&n) || matches!(n, "any.search.list" | "looks.new-frit");
     for (machine, build) in machines() {
         let shared = build();
         // each state of the tab, reached by its keys
@@ -145,8 +143,17 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
                 Box::new(|t: &mut Looks| {
                     go_to(t, &shared, a_look);
                     act(t, &shared, "enter.view.looks");
-                    act(t, &shared, "down.layer.look");
-                    act(t, &shared, "list.font-sets");
+                    common::card_line(t, &shared, Line::Size);
+                    act(t, &shared, "list.font-sizes");
+                }),
+            ),
+            (
+                "any.search.list",
+                Box::new(|t: &mut Looks| {
+                    go_to(t, &shared, a_look);
+                    act(t, &shared, "enter.view.looks");
+                    common::card_line(t, &shared, Line::Font);
+                    act(t, &shared, "enter.layer.look");
                 }),
             ),
             (
@@ -265,8 +272,8 @@ fn each_card_line_s_list_box_keeps_a_pick_as_one_change() {
             Line::Pointer,
         ] {
             let mut shared = build();
-            let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
-            let mut tab = card_on(&shared, at);
+            let mut tab = card_on(&shared, Line::Name);
+            common::card_line(&mut tab, &shared, line);
             let row = match line {
                 Line::FontSet => "list.font-sets",
                 Line::Size => "list.font-sizes",
@@ -326,7 +333,7 @@ fn each_card_line_s_list_box_keeps_a_pick_as_one_change() {
 fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     let (mut shared, _) = bitmap_machine();
     shared.machine.display = None;
-    let mut tab = card_on(&shared, 2);
+    let mut tab = card_on(&shared, Line::Size);
     act(&mut tab, &shared, "list.font-sizes");
     let look = shown_look(&tab, &shared);
     let c = card::choices(&shared, &look, Line::Size);
@@ -336,7 +343,7 @@ fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     assert_eq!(
         texts,
         [
-            "12 pt, from vtium.conf",
+            "same as every look: 12 pt",
             "automatic",
             "12 pt  8×16 px character cells",
             "11 pt, the look's own"
@@ -400,7 +407,7 @@ fn a_size_below_the_look_s_min_cell_says_another_font_draws_it() {
     ));
     assert!(done.is_ok(), "{done:?}");
     shared.machine.display = Some((1920, 1080));
-    let tab = card_on(&shared, 2);
+    let tab = card_on(&shared, Line::Size);
     let c = card::choices(&shared, &shown_look(&tab, &shared), Line::Size);
     let texts: Vec<&str> = c.choices.iter().map(|c| c.text.as_str()).collect();
     // 9 pt draws the 6×12 strike and 12 pt the 8×16 one, at 96 dpi
@@ -504,7 +511,7 @@ fn a_family_s_sizes_are_the_strikes_of_the_file_vtium_draws() {
     ));
     assert!(done.is_ok(), "{done:?}");
     shared.machine.display = None;
-    let tab = card_on(&shared, 2);
+    let tab = card_on(&shared, Line::Size);
     let c = card::choices(&shared, &shown_look(&tab, &shared), Line::Size);
     let texts: Vec<&str> = c.choices.iter().map(|c| c.text.as_str()).collect();
     // 7x13.otb is the first file with a Regular face: 10 pt draws its
@@ -550,14 +557,17 @@ fn the_card_s_keys_open_the_next_and_the_previous_look() {
                 _ => None,
             })
             .collect();
-        let mut tab = card_on(&shared, 3);
+        let mut tab = card_on(&shared, Line::Palette);
+        // the look this console draws comes first, so the card goes on to
+        // the next look first
+        assert!(act(&mut tab, &shared, "next.layer.look").is_empty());
         let first = shown_look(&tab, &shared).name;
         let at = looks.iter().position(|n| *n == first).unwrap();
-        assert!(at > 0, "{machine}: a built-in look comes before {first}");
+        assert!(at > 0, "{machine}: a look comes before {first}");
         assert!(act(&mut tab, &shared, "previous.layer.look").is_empty());
         let card = tab.card().unwrap();
         assert_eq!(card.name, looks[at - 1], "{machine}");
-        assert_eq!(card.row, 3, "{machine}");
+        assert_eq!(card.line(), Some(Line::Palette), "{machine}");
         assert_eq!(tab.node(), "looks.look", "{machine}");
         assert!(act(&mut tab, &shared, "next.layer.look").is_empty());
         assert_eq!(tab.card().unwrap().name, first, "{machine}");
@@ -619,7 +629,7 @@ fn n_names_on_the_bar_what_it_makes() {
 fn left_and_right_step_a_line_as_one_change() {
     for (machine, build) in machines() {
         let mut shared = build();
-        let mut tab = card_on(&shared, 3);
+        let mut tab = card_on(&shared, Line::Palette);
         let before = card::choices(&shared, &shown_look(&tab, &shared), Line::Palette).current;
         let made = act(&mut tab, &shared, "right.layer.look");
         one_change(&made);
@@ -632,7 +642,7 @@ fn left_and_right_step_a_line_as_one_change() {
         let back = card::choices(&shared, &shown_look(&tab, &shared), Line::Palette).current;
         assert_eq!(back, before, "{machine}");
         // the name has no choices to step
-        let mut tab = card_on(&shared, 0);
+        let mut tab = card_on(&shared, Line::Name);
         assert!(act(&mut tab, &shared, "right.layer.look").is_empty());
     }
 }
@@ -641,7 +651,7 @@ fn left_and_right_step_a_line_as_one_change() {
 fn a_typed_name_renames_the_look_as_one_change_or_says_why_not() {
     for (machine, build) in machines() {
         let mut shared = build();
-        let mut tab = card_on(&shared, 0);
+        let mut tab = card_on(&shared, Line::Name);
         act(&mut tab, &shared, "enter.layer.look");
         assert_eq!(tab.node(), "looks.look.typing");
         act(&mut tab, &shared, "backspace.typing");
@@ -681,7 +691,8 @@ fn a_typed_name_renames_the_look_as_one_change_or_says_why_not() {
 #[test]
 fn a_look_whose_fonts_are_not_all_active_says_so_and_activates_them_as_one_change() {
     let (mut shared, look) = bitmap_machine();
-    let mut tab = card_on(&shared, 0);
+    let mut tab = card_on(&shared, Line::Name);
+    common::card_roles(&mut tab, &shared);
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(all.contains("1 font not active · [A] Activate"), "{all}");
     assert!(
@@ -726,7 +737,8 @@ fn a_look_whose_fonts_are_not_all_active_says_so_and_activates_them_as_one_chang
 #[test]
 fn a_look_s_fonts_are_judged_against_the_batch_the_shared_state_holds() {
     let (mut shared, _) = bitmap_machine();
-    let tab = card_on(&shared, 0);
+    let mut tab = card_on(&shared, Line::Name);
+    common::card_roles(&mut tab, &shared);
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(all.contains("1 font not active · [A] Activate"), "{all}");
     // the loop reads the batch again, which now activates the Terminus
@@ -753,7 +765,8 @@ fn a_look_s_fonts_are_judged_against_the_batch_the_shared_state_holds() {
 #[test]
 fn what_a_look_misses_says_why_for_each_font() {
     let (shared, _) = bitmap_machine();
-    let mut tab = card_on(&shared, Line::ALL.len());
+    let mut tab = card_on(&shared, Line::Name);
+    common::card_roles(&mut tab, &shared);
     act(&mut tab, &shared, "enter.layer.look");
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(
@@ -1011,7 +1024,7 @@ fn another_tab_s_request_highlights_a_font_set_or_a_look_by_its_name() {
 fn f1_gives_the_full_text_and_find_lists_every_item() {
     for (machine, build) in machines() {
         let shared = build();
-        let mut tab = card_on(&shared, 2);
+        let mut tab = card_on(&shared, Line::Size);
         let text = tab.full_text(&shared).unwrap_or_default();
         assert!(
             text.contains(words::ITS_CHOICES) && text.contains("automatic"),
@@ -1020,8 +1033,7 @@ fn f1_gives_the_full_text_and_find_lists_every_item() {
         act(&mut tab, &shared, "enter.layer.look");
         act(&mut tab, &shared, "list.font-sizes");
         act(&mut tab, &shared, "esc.layer.list");
-        act(&mut tab, &shared, "up.layer.look");
-        act(&mut tab, &shared, "up.layer.look");
+        common::card_line(&mut tab, &shared, Line::Name);
         act(&mut tab, &shared, "enter.layer.look");
         assert_eq!(tab.node(), "looks.look.typing");
         assert!(tab.full_text(&shared).is_none());
@@ -1072,8 +1084,8 @@ fn clicks_highlight_then_open_and_keep_a_list_box_s_pick() {
         click(&mut tab, &shared, "click-row.view", rect.x + 3, rect.y);
         assert_eq!(tab.node(), "looks.look", "{machine}");
         screen(&tab, &shared, 100, 30, true);
-        let (rect, row) = tab.places(&shared).card[3];
-        assert_eq!(row, 3);
+        let (rect, row) = tab.places(&shared).card[4];
+        assert_eq!(Line::ALL[row], Line::Size);
         click(&mut tab, &shared, "click-row.view", rect.x + 3, rect.y);
         click(&mut tab, &shared, "click-row.view", rect.x + 3, rect.y);
         assert_eq!(tab.node(), "looks.look.list", "{machine}");

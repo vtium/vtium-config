@@ -478,6 +478,7 @@ fn problem(stops: bool, tab: &'static str, place: &str, line: &str) -> Problem {
         more: None,
         goes: Goes::Item { tab, item: Some(1) },
         fix: Fix::new(Kind::ConfLine),
+        key: Kind::ConfLine.label().to_owned(),
     }
 }
 
@@ -517,7 +518,7 @@ fn the_problems_list_puts_a_stop_first_then_the_warnings_in_tab_order() {
 }
 
 #[test]
-fn f_enter_and_a_click_on_a_problem_each_play_its_fix() {
+fn f_and_enter_on_a_problem_choose_its_fix() {
     let enter = Key::plain(Code::Enter);
     let f = Key::char('f');
     for (key, id) in [(&enter, "enter.layer.problems"), (&f, "f.layer.problems")] {
@@ -539,7 +540,7 @@ fn f_enter_and_a_click_on_a_problem_each_play_its_fix() {
 }
 
 #[test]
-fn f_closes_what_is_open_and_hands_the_loop_the_fix() {
+fn f_on_a_missing_font_opens_looks() {
     let (mut app, ..) = app_over(checked(Machine::Map), (100, 30), true);
     press(&mut app, Key::alt('p'));
     let shared_problems = listed(&app);
@@ -548,9 +549,8 @@ fn f_closes_what_is_open_and_hands_the_loop_the_fix() {
         "the check found the font set's line"
     );
     press(&mut app, Key::char('f'));
-    assert!(app.nav().sheets().is_empty(), "the fix starts from a tab");
-    assert_eq!(app.take_fix(), Some(shared_problems[0].fix.clone()));
-    assert_eq!(app.take_fix(), None, "the loop takes a fix once");
+    assert!(app.nav().sheets().is_empty());
+    assert_eq!(app.node(), "looks");
 }
 
 #[test]
@@ -675,6 +675,46 @@ fn a_change_takes_the_check_s_findings_off_until_the_check_runs_again() {
     );
 }
 
+/// A problem in a file vtium-config does not edit has no place to go to:
+/// `[f]` on it, as its line says, shows the whole problem, as F1 does,
+/// with the file it names.
+#[test]
+fn f_on_a_problem_in_another_file_shows_the_whole_problem() {
+    let mut shared = Machine::Map.shared();
+    let shown = std::path::PathBuf::from("/etc/vtium/vtium.conf");
+    shared.checked(
+        vtium_config_core::drafts::Checked {
+            verdict: vtium_config_core::drafts::Verdict::Failed,
+            problems: vec![
+                "/etc/vtium/looks/amber.vtlook:3: The shader amber.glsl is not there.".to_owned(),
+            ],
+            notes: Vec::new(),
+        },
+        shown,
+    );
+    let (mut app, ..) = app_over(shared, (100, 30), true);
+    press(&mut app, Key::alt('p'));
+    let problems = listed(&app);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_eq!(problems[0].fix.kind, Kind::OtherFile);
+    assert!(
+        text(&app).contains(&format!(
+            "[f] {}",
+            vtium_config_core::fixes::words::SHOW_WHOLE
+        )),
+        "{}",
+        text(&app)
+    );
+    keys(&mut app, &["f"]);
+    assert_eq!(app.node(), "any.about", "{}", text(&app));
+    let screen = text(&app);
+    assert!(screen.contains("amber.vtlook"), "{screen}");
+    assert!(screen.contains("The shader amber.glsl"), "{screen}");
+    // Esc goes back to the list
+    keys(&mut app, &["Esc"]);
+    assert_eq!(app.node(), "any.problems");
+}
+
 #[test]
 fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
     let mut shared = Machine::Map.shared();
@@ -699,7 +739,7 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
         lines,
         [
             (
-                vtium_config_core::fontuse::activate::words::problem(1).as_str(),
+                vtium_config_tui::sheets::words::inactive_line(1).as_str(),
                 &Goes::Item {
                     tab: "fonts",
                     item: None
@@ -728,8 +768,14 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
     let fixes: Vec<Kind> = problems.iter().map(|p| p.fix.kind).collect();
     assert_eq!(fixes, [Kind::FontsNotActive, Kind::FontFailsTrust]);
     keys(&mut app, &["Up", "Enter"]);
-    assert_eq!(app.take_fix(), Some(Fix::new(Kind::FontsNotActive)));
-    assert_eq!(app.node(), "fonts", "the fix starts from the tab");
+    assert!(app.shared().fonts.used().to_activate().is_empty());
+    assert_eq!(app.node(), "fonts");
+    keys(&mut app, &["Alt-P", "Enter"]);
+    assert_eq!(app.node(), "fonts");
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(vtium_config_core::fixes::words::FAILS_TRUST)
+    );
 }
 
 // File › New….
@@ -1082,9 +1128,7 @@ fn the_problems_screen_in_its_order_at_both_sizes() {
                 "1 stops Save",
                 words::STOP_HEADING,
                 words::WARN_HEADING,
-                "Looks › big",
-                words::FIX_BUTTON,
-                "Problems that stop Save come first",
+                &format!("[f] {}", Kind::ConfLine.label()),
             ],
             &mut out,
         );

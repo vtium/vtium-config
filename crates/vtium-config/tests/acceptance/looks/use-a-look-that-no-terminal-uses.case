@@ -7,6 +7,7 @@ Given
 # vtium.conf already sets the font set mono for everything.
 file etc/vtium.conf
     version = 1
+    display-dpi = 96
     font-name = mono
     [display-group console]
     vt = 5
@@ -24,7 +25,7 @@ When
 2. Choose New look.
 3. Type big.
 4. Press Enter.
-5. Set Font set to mono.
+5. Set Text font to mono.
 6. Set Size to 24 pt.
 7. Set Color scheme to vga.
 Then
@@ -48,7 +49,7 @@ When
 10. Press Ctrl-S to save.
 Then
 at Save's review
-check screen shows "+look = big"
+check screen shows "Display group console uses big."
 
 When
 11. Press Ctrl-S to save.

@@ -209,8 +209,9 @@ fn switch(font: &str) -> Vec<u8> {
 /// it stands, then the trial's query, with the line a macro's live run
 /// logs before the bytes go.
 fn use_request(app: &App, look: &str) -> Effect {
-    let mut bytes = vtium_config_core::using::request(app.shared().document().text(), look)
-        .expect("the request");
+    let mut bytes =
+        vtium_config_core::using::request(app.shared().document().text(), look, None, None)
+            .expect("the request");
     bytes.extend_from_slice(b"\x1b]50;trial:?\x1b\\\x1b[c");
     Effect::Trial {
         command: live_words::use_command(look),
@@ -769,12 +770,18 @@ fn a_family_of_your_own_installs_and_activates_every_file_as_one_change() {
 }
 
 #[test]
-fn the_install_s_n_installs_the_font_and_leaves_it_not_active() {
+fn the_install_s_i_installs_the_font_and_leaves_it_not_active() {
     let (mut app, own) = app_in(Machine::Map, MAP, true);
     started(&mut app, Terminal::Vtium);
     *own.borrow_mut() = true;
+    // [n] answers no: the question closes and nothing changes
     asked(&mut app);
+    let count = app.shared().document().count();
     assert!(press(&mut app, Key::char('n')).is_empty());
+    assert!(app.nav().question().is_none());
+    assert_eq!(app.shared().document().count(), count, "n changes nothing");
+    asked(&mut app);
+    assert!(press(&mut app, Key::char('i')).is_empty());
     assert!(app.nav().question().is_none());
     let active = &app.shared().document().content().active;
     assert_eq!(active.install_of(Path::new(OWN)), Some(Path::new(TARGET)));
@@ -956,7 +963,7 @@ fn install_as_a_system_font_asks_first() {
             "Install Mine-Regular.ttf as a system font and activate it?",
             "Copy Mine-Regular.ttf to",
             "[y] Install and activate",
-            "[n] Install only",
+            "[i] Install only",
         ],
     );
 }

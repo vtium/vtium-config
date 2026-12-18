@@ -41,7 +41,7 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("56 plans"), "{}", text(&out));
+    assert!(text(&out).contains("69 plans"), "{}", text(&out));
     // a played macro reaches tier 3's guest as the plan's macro lines, so
     // the guest reads no macro file of its own
     let played = std::fs::read_to_string(
@@ -57,6 +57,7 @@ fn plan_writes_a_plan_for_every_case() {
         [
             "macro\t1\tAlt+N",
             "macro\t1\tExpect At fonts",
+            "macro\t1\tChoose \"File types\" For \"Show\"",
             "macro\t1\tClick \"vtium-builtin\"",
             "macro\t1\tSpace",
             "macro\t1\tExpect At fonts",
@@ -145,20 +146,20 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:33 at the new look's card: draft look Monoid-Nerd font-name mono"
+            "ok looks/create-a-new-look:34 at the new look's card: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:35 at the new look's card: installed lacks \"Monoid-Nerd\""
+            "ok looks/create-a-new-look:36 at the new look's card: installed lacks \"Monoid-Nerd\""
         ),
         "{said}"
     );
     // a check of the screen is the runner's to read
     assert!(
         said.contains(
-            "runner looks/create-a-new-look:29 at the new look's card: screen shows \"Monoid-Nerd\""
+            "runner looks/create-a-new-look:30 at the new look's card: screen shows \"Monoid-Nerd\""
         ),
         "{said}"
     );
@@ -177,7 +178,7 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "FAIL looks/create-a-new-look:33 at the new look's card: draft look Monoid-Nerd font-name mono"
+            "FAIL looks/create-a-new-look:34 at the new look's card: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );

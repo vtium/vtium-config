@@ -1,21 +1,21 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         6 fonts · 3 active │ DejaVu Sans Mono Regular
+ Show: File types ▾                        5 files · 2 active │ DejaVu Sans Mono Regular
  ○ not all active · workstation's fonts: 1 missing            │
- ▾ Bitmap                         2 fonts · 1 active          │ file     DejaVuSansMono.ttf
-   ▸ OpenType bitmaps             1 font · 0 active           │ folder   /usr/share/fonts/TTF
-   ▸ Built into vtium             1 font · 1 active           │ kind     outline, monospaced, box
- ▾ Outline                        4 fonts · 2 active          │          drawing, Powerline
-   ▾ Monospace                    2 fonts · 2 active          │ covers   Latin, Greek, Cyrillic
+ ▾ Bitmap                         1 file · 0 active           │ file     DejaVuSansMono.ttf
+   ▸ OpenType bitmaps             1 file · 0 active           │ folder   /usr/share/fonts/TTF
+   ▸ Built into vtium                                         │ kind     outline, monospaced, box
+ ▾ Outline                        4 files · 2 active          │          drawing, Powerline
+   ▾ Monospace                    2 files · 2 active          │ covers   Latin, Greek, Cyrillic
      ▸ Cullet Mono                ● active · Regular · 1 file │ sizes    any
      ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ state    ● active
        Regular  DejaVuSansMono.t… ● active                    │ trust    trusted
-   ▸ Sans serif                   1 font · 0 active           │ set by   batch.conf lists this
-   ▸ Symbols and glyphs           1 font · 0 active           │          resource.
+   ▸ Sans serif                   1 file · 0 active           │ set by   batch.conf lists this
+   ▸ Symbols and glyphs           1 file · 0 active           │          resource.
  ▾ Not installed                  named by a font set         │ used by  no look
    JetBrains Mono                 ✗ missing · big             │
   ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
- ▸ Active fonts                   3 fonts                     │
+ ▸ Active fonts                   2 files                     │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │

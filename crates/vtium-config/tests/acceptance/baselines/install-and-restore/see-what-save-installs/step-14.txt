@@ -1,0 +1,50 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                                                                       mine · LIVE ● 6 not saved
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+┌ Save to etc/../etc/vtium/vtium.conf ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── × ┐
+│  What saving changes:                                                                                                                                        │
+│    The look big uses mono at 24 pt.                                                                                                                          │
+│    Display group console uses big.                                                                                                                           │
+│    1 font activation                                                                                                                                         │
+│                                                                                                                                                              │
+│  The whole file:                                                                                                                                             │
+│      1  version = 1                                                                                                                                          │
+│      2  display-dpi = 96                                                                                                                                     │
+│      3  font-name = vtium-builtin                                                                                                                            │
+│      4 +[look big]                                                                                                                                           │
+│      5 +font-size = 24                                                                                                                                       │
+│      6 +font-name = mono                                                                                                                                     │
+│      7 +                                                                                                                                                     │
+│      8  [display-group console]                                                                                                                              │
+│      9 +look = big                                                                                                                                           │
+│     10  vt = 5                                                                                                                                               │
+│     11  [rules]                                                                                                                                              │
+│     12  display connector:pci-0000:00:01.0/Virtual-1 -> console                                                                                              │
+│  Fonts that Save activates or deactivates                                                                                                                    │
+│         +<temporary folder>/machine/usr/local/share/fonts/vtium-use-cases/fonts… │                                                                            
+│                                                                                                                                                              │
+│  No problems with saved configuration.                                                                                                                       │
+│                                                                                                                                                              │
+│  Console will not restart. vtium reads only the configuration in /etc/vtium.                                                                                 │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                                                                                 [q] Quit 

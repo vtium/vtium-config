@@ -63,7 +63,7 @@ pub struct Layout {
     pub bar: Bar,
     /// The frame's regions and the places a click hits.
     pub frame: FrameLayout,
-    /// The lines of More's menu: the buttons the bar has no room for.
+    /// The actions behind [.] More, including any that do not fit.
     pub more: Vec<Line>,
     /// The open menu: its lines, its submenu's lines, and where it is
     /// drawn.
@@ -94,13 +94,12 @@ fn layout_at(app: &App, size: Size) -> Layout {
         node_at(app, size)
     };
     let tab_node = nav.tab_node(app.tabs());
-    // More's menu opens over the bar of the screen under it, and lists
-    // what that bar has no room for
+    // More opens over the bar of the screen under it.
     let bar_node = match nav.menu() {
         Some(m) if m.which == Which::More => nav.under_menu(app.tabs(), size.too_small()),
         _ => node,
     };
-    let bar = bar_of(app, bar_node, tab_node);
+    let bar = buttons_of(app, bar_node, tab_node);
     let names: Vec<TabName<'_>> = app
         .tabs()
         .iter()
@@ -317,6 +316,17 @@ pub fn tab_area(app: &App) -> Option<Rect> {
     Some(live_sheet(app, viewer).map_or(viewer, |s| s.1))
 }
 
+/// The sudo indicator also works as a button.
+pub(crate) fn sudo_badge(app: &App) -> Option<Rect> {
+    (app.shared().sudo_available && !app.size().too_small())
+        .then(|| badge(layout(app).frame.regions().bottom_rule))
+}
+
+fn badge(rule: Rect) -> Rect {
+    let width = menus::words::SUDO_ACTIVE.len() as u16;
+    Rect::new(rule.right().saturating_sub(width + 1), rule.y, width, 1)
+}
+
 /// Draws the screen for `app` on a screen of `size` into `frame`.
 fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if size.too_small() {
@@ -336,6 +346,14 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     let color = app.color();
     let buf = frame.buffer_mut();
     shown.frame.draw(buf, message.as_ref(), color);
+    if app.shared().sudo_available {
+        let area = badge(regions.bottom_rule);
+        let style = Style {
+            bold: true,
+            ..Role::Warning.style(color)
+        };
+        buf.set_string(area.x, area.y, menus::words::SUDO_ACTIVE, style.cell());
+    }
     if let Some((open, _, area)) = &sheet {
         open.draw(buf, *area, color);
     }
@@ -517,13 +535,6 @@ fn joined(parts: impl Iterator<Item = String>, gap: &str, width: usize) -> Vec<S
 /// References:
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
-    buttons_of(app, node, tab_node)
-}
-
-/// The buttons of the action bar on `node`, as the sheet on top, the open
-/// tab or the tables give them. Undo shows only while there is a step to
-/// undo, and Redo only while there is one to redo, on a sheet's bar too.
 fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     let shared = app.shared();
     let history = shared.documents.history();
@@ -550,12 +561,6 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     for (row, label) in tab.map(|t| t.bar_labels(shared)).unwrap_or_default() {
         if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {
             button.label = label;
-        }
-    }
-    // the More menu names in full a button the bar shortens
-    for (row, name) in tab.map(|t| t.more_labels(shared)).unwrap_or_default() {
-        if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {
-            button.more = Some(name);
         }
     }
     with_save(bar, node)

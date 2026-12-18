@@ -163,7 +163,8 @@ mod tests {
     /// The bytes of Use's request for the look `look` of `shared`'s
     /// document as it was before `u`, `text`, with the trial's query.
     fn request(text: &str, look: &str) -> Vec<u8> {
-        let mut bytes = vtium_config_core::using::request(text, look).expect("the request");
+        let mut bytes =
+            vtium_config_core::using::request(text, look, None, None).expect("the request");
         bytes.extend_from_slice(b"\x1b]50;trial:?\x1b\\\x1b[c");
         bytes
     }

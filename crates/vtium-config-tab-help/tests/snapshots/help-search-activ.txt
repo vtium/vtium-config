@@ -1,13 +1,16 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  7 lines match  lines 1 to 23 of 50  [PgUp] [PgDn]                     
+ Help                │ Fonts  7 lines match  lines 1 to 23 of 56  [PgUp] [PgDn]                     
                      │                                                                              
-  Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
-  Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
-  Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         3 │ every font the configuration presents to vtium by family and style, each     
-                     │ with where its activation comes from, with a preview of the highlighted font 
+  Fonts            7 │ The Fonts tab: a line of filters, then the fonts that can fill a look's text 
+  Effects          2 │ role, one line for each family with its state in one word, the monospaced    
+  Looks            4 │ families first; the filter's choice File types shows instead the fonts found 
+  Commands         3 │ on this system as a tree of bitmap or outline, the class, the family and its 
+                     │ styles, each font with its active mark and trust mark, then below a divider  
+                     │ Active fonts, every font the configuration presents to vtium by family and   
+                     │ style, each with where its activation comes from; a preview of the           
+                     │ highlighted font under the list                                              
                      │   [Space]  On a family, activates every file of the family that passes the   
                      │            trust rule, as one change. Where all those files are active,      
                      │            deactivates them as one change. On a style, activates the style's 
@@ -23,9 +26,6 @@
                      │            vtium, changes nothing and says that the font cannot be turned    
                      │            off. The action bar offers [Space] there as Why.                  
                      │            Activate a font, color scheme, color map, shader, or pointer      
-                     │            theme.                                                            
-                     │            On the command line: vtium-config activate                        
-                     │            Deactivate a resource, so that vtium does not use it.             
  ? *activ_                                           ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -39,10 +39,10 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbbbbbb....................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,15 +63,18 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  7 lines match  lines 1 to 18 of 68  [PgUp] [PgDn]    
+ Help             │ Fonts  7 lines match  lines 1 to 18 of 76  [PgUp] [PgDn]    
                   │                                                             
-  Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
-  Effects       2 │ this system as a tree of bitmap or outline, the class, the  
-  Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      3 │ trust mark, then below a divider Active fonts, every font   
+  Fonts         7 │ The Fonts tab: a line of filters, then the fonts that can   
+  Effects       2 │ fill a look's text role, one line for each family with its  
+  Looks         4 │ state in one word, the monospaced families first; the       
+  Commands      3 │ filter's choice File types shows instead the fonts found on 
+                  │ this system as a tree of bitmap or outline, the class, the  
+                  │ family and its styles, each font with its active mark and   
+                  │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
-                  │ each with where its activation comes from, with a preview   
-                  │ of the highlighted font                                     
+                  │ each with where its activation comes from; a preview of the 
+                  │ highlighted font under the list                             
                   │   [Space]  On a family, activates every file of the family  
                   │            that passes the trust rule, as one change. Where 
                   │            all those files are active, deactivates them as  
@@ -80,9 +83,6 @@
                   │            active. A deactivation asks first when a look    
                   │            uses the font. On a family or a style of your    
                   │            own, asks whether to install each of its files   
-                  │            that is not a system font yet. The install also  
-                  │            activates those files, as one change. Under      
-                  │            Active fonts, deactivates the style or the       
  ? *activ_                       ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
@@ -98,10 +98,10 @@
 ................................................................................
 ................................................................................
 ................................................................................
+................................................................................
+................................................................................
+................................................................................
 ......................bbbbbbb...................................................
-................................................................................
-................................................................................
-................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,13 +115,16 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  7 lines match  lines 1 to 23 of 50  [PgUp] [PgDn]                     
+ Help                │ Fonts  7 lines match  lines 1 to 23 of 56  [PgUp] [PgDn]                     
                      │                                                                              
-  Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
-  Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
-  Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         3 │ every font the configuration presents to vtium by family and style, each     
-                     │ with where its activation comes from, with a preview of the highlighted font 
+  Fonts            7 │ The Fonts tab: a line of filters, then the fonts that can fill a look's text 
+  Effects          2 │ role, one line for each family with its state in one word, the monospaced    
+  Looks            4 │ families first; the filter's choice File types shows instead the fonts found 
+  Commands         3 │ on this system as a tree of bitmap or outline, the class, the family and its 
+                     │ styles, each font with its active mark and trust mark, then below a divider  
+                     │ Active fonts, every font the configuration presents to vtium by family and   
+                     │ style, each with where its activation comes from; a preview of the           
+                     │ highlighted font under the list                                              
                      │   [Space]  On a family, activates every file of the family that passes the   
                      │            trust rule, as one change. Where all those files are active,      
                      │            deactivates them as one change. On a style, activates the style's 
@@ -137,9 +140,6 @@
                      │            vtium, changes nothing and says that the font cannot be turned    
                      │            off. The action bar offers [Space] there as Why.                  
                      │            Activate a font, color scheme, color map, shader, or pointer      
-                     │            theme.                                                            
-                     │            On the command line: vtium-config activate                        
-                     │            Deactivate a resource, so that vtium does not use it.             
  ? *activ_                                           ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -153,10 +153,10 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbbbbbb....................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -177,15 +177,18 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  7 lines match  lines 1 to 18 of 68  [PgUp] [PgDn]    
+ Help             │ Fonts  7 lines match  lines 1 to 18 of 76  [PgUp] [PgDn]    
                   │                                                             
-  Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
-  Effects       2 │ this system as a tree of bitmap or outline, the class, the  
-  Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      3 │ trust mark, then below a divider Active fonts, every font   
+  Fonts         7 │ The Fonts tab: a line of filters, then the fonts that can   
+  Effects       2 │ fill a look's text role, one line for each family with its  
+  Looks         4 │ state in one word, the monospaced families first; the       
+  Commands      3 │ filter's choice File types shows instead the fonts found on 
+                  │ this system as a tree of bitmap or outline, the class, the  
+                  │ family and its styles, each font with its active mark and   
+                  │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
-                  │ each with where its activation comes from, with a preview   
-                  │ of the highlighted font                                     
+                  │ each with where its activation comes from; a preview of the 
+                  │ highlighted font under the list                             
                   │   [Space]  On a family, activates every file of the family  
                   │            that passes the trust rule, as one change. Where 
                   │            all those files are active, deactivates them as  
@@ -194,9 +197,6 @@
                   │            active. A deactivation asks first when a look    
                   │            uses the font. On a family or a style of your    
                   │            own, asks whether to install each of its files   
-                  │            that is not a system font yet. The install also  
-                  │            activates those files, as one change. Under      
-                  │            Active fonts, deactivates the style or the       
  ? *activ_                       ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
@@ -212,10 +212,10 @@
 ................................................................................
 ................................................................................
 ................................................................................
+................................................................................
+................................................................................
+................................................................................
 ......................bbbbbbb...................................................
-................................................................................
-................................................................................
-................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

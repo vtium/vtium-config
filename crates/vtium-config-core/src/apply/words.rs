@@ -427,6 +427,12 @@ pub fn trial_shown(vt: u16) -> String {
     )
 }
 
+/// What `apply` says when the person saved away from the console, as
+/// over ssh, so that it installs with no trial, leaves the running
+/// sessions as they are, and tells each running vtium that the new files
+/// wait for the next login on its VT.
+pub const TRIAL_AWAY: &str = "Installing with no trial, since vtium-config runs away from the console. The running sessions keep their configuration, and the next login on each VT takes the change.";
+
 /// What `apply` says when the vtium on VT `vt` already runs every change
 /// of the new configuration, as after a confirmed Use: the install goes
 /// on without a trial.

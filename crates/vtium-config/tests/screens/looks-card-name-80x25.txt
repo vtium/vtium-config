@@ -1,25 +1,25 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- big
+ big · [u] Try it now
    Used by        desk
    Name           big
    Font set       proof
+   Text font      JetBrains Mono
    Size           11 pt
-   Color scheme   legacy, from vtium.conf
+   Color scheme   same as every look: legacy
    Effects        No filter
-   Pointer theme  vtium's own pictures, from vtium.conf
-   Smallest cell  any
- Save applies a new size to the consoles at once.
-   Fonts          ○ not all active
- Fonts by role
-   Text           JetBrains Mono         ✗ missing  [Enter] Details
-
-
-
-
-
-
-
-
+   ▸ More details
+ Save gives the consoles a new size at once.
+ ┌ drawn in the console's current font ───────────────────────────────────────┐
+ │user@desk:~/notes$ ls -l                                                    │
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │
+ │user@desk:~/notes$ colors                                                   │
+ │red green yellow magenta cyan white                                         │
+ │grey red green yellow magenta cyan white                                    │
+ │Bold text and italic text beside plain text.                                │
+ │┌──────────┬──────────┐                                                     │
+ └────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit

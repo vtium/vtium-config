@@ -98,6 +98,8 @@ pub enum Route {
     /// Actions › Read devices again: the loop reads the devices and the
     /// resources again.
     Devices,
+    /// Actions › Forget sudo authorization.
+    ForgetSudo,
     /// `[F5]` on the Fonts tab: the shell reads the font folders again,
     /// and the font helper describes the new and changed font files.
     ReadFonts,
@@ -111,7 +113,7 @@ pub enum Route {
     /// Enter on the question before Use of a look whose font set lacks a
     /// font: Use goes on.
     UseAnyway,
-    /// `[f]` on that question: the fix of the set's missing font plays.
+    /// `[f]` on that question: open the set on the missing role.
     GoToSet,
     /// F1: help for what is highlighted.
     About,
@@ -175,6 +177,7 @@ pub fn route(id: &str) -> Route {
         "u.too-small" => Route::GiveBack,
         super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
         actions::READ_DEVICES => Route::Devices,
+        actions::FORGET_SUDO => Route::ForgetSudo,
         READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
         live::USE_ANYWAY => Route::UseAnyway,
@@ -305,6 +308,10 @@ impl App {
             };
         }
         match event {
+            Event::Sudo(available) => {
+                self.shared.sudo_available = available;
+                Vec::new()
+            }
             Event::Key(key) => {
                 // the message says what the last key did, until the next,
                 // and F1 opens the rest of a message that has more
@@ -319,6 +326,9 @@ impl App {
                 if self.live.trying.is_some() {
                     return self.use_key(&key);
                 }
+                if self.take_up_draft() {
+                    return Vec::new();
+                }
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
                 self.follow(step)
             }
@@ -330,6 +340,15 @@ impl App {
                 // a click while vtium's banner asks does nothing
                 if self.live.trying.is_some() {
                     return Vec::new();
+                }
+                if self.take_up_draft() {
+                    return Vec::new();
+                }
+                if self.nav.menu().is_none()
+                    && let Some(area) = crate::view::sudo_badge(self)
+                    && area.contains(at)
+                {
+                    return vec![Effect::Desk(Op::ForgetSudo)];
                 }
                 let step = self.navigate(|nav, here, shown| {
                     nav.click(
@@ -416,6 +435,7 @@ impl App {
                 {
                     self.shared.checked(checked, shown);
                     save::checked(&self.shared, &mut self.nav);
+                    self.refresh_problems();
                 }
                 self.checked = Some(document);
                 Vec::new()
@@ -560,6 +580,7 @@ impl App {
             Route::GiveBack => crate::live::leave::give_back(&mut self.shared),
             Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
+            Route::ForgetSudo => vec![Effect::Desk(Op::ForgetSudo)],
             Route::ReadFonts => self.read_fonts(),
             Route::SystemFont => {
                 let own = self
@@ -688,7 +709,7 @@ impl App {
     /// Applies `commands`: every change to the shared state first, in the
     /// one place, then every request to the navigation module; and returns
     /// the effects for the loop.
-    fn apply(&mut self, commands: Vec<Command>) -> Vec<Effect> {
+    pub(super) fn apply(&mut self, commands: Vec<Command>) -> Vec<Effect> {
         let mut effects = Vec::new();
         let mut requests = Vec::new();
         for command in commands {
@@ -784,7 +805,7 @@ impl App {
     /// The tab whose own node is `tab`, such as `looks`, whatever level is
     /// open in it or whichever node it is on now, such as
     /// `looks-resources`.
-    fn tab_at(&self, tab: &str) -> Option<usize> {
+    pub(super) fn tab_at(&self, tab: &str) -> Option<usize> {
         self.tabs.iter().position(|t| tab_of(t.node()) == tab)
     }
 
@@ -907,7 +928,7 @@ impl App {
         } else if let Some(sheet) = top {
             match sheet.full_text() {
                 Some((title, text)) => sheets::About::text(title, &text, cols),
-                None => sheets::About::keys(&sheet.title(), under, cols),
+                None => sheets::About::keys(&sheet.title(), under, cols, &|row| sheet.means(row)),
             }
         } else {
             let name = tab.map_or("", |t| t.name());
@@ -916,7 +937,7 @@ impl App {
                 Some(text) => sheets::About::text(name, &text, cols),
                 None => match topic() {
                     Some(lines) => sheets::About::topic(name, lines),
-                    None => sheets::About::keys(name, under, cols),
+                    None => sheets::About::keys(name, under, cols, &|_| None),
                 },
             }
         };
@@ -1066,6 +1087,67 @@ impl App {
 impl App {
     /// Reads every open Show changes again after a change to the document,
     /// so its diff follows each change, undo and redo.
+    /// Takes in what a command did to the open document's draft since
+    /// vtium-config last read or wrote it, before a key or a click acts
+    /// ([`vtium_config_core::document::Documents::read_again`]):
+    /// the draft comes into the document, as the command's own undo step
+    /// where it kept one, or else as one change that Ctrl+Z takes back.
+    /// The screen then shows the draft as the command left it, and the
+    /// message line names the change. Returns whether the draft came in,
+    /// in which case the key or the click does nothing else, since the
+    /// person pressed it at a screen that no longer held. A quit question
+    /// that is open asks again and names the changes as they are now, and
+    /// closes where none is left.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the commands change the same draft, and each sees what the other did.
+    fn take_up_draft(&mut self) -> bool {
+        let before = self.shared.documents.stamp();
+        if let Some(draft) = self.shared.documents.read_again() {
+            let change = vtium_config_core::document::Change::new(
+                save::words::DRAFT_READ,
+                vtium_config_core::document::Edit::Draft(Box::new(draft)),
+            );
+            if self.shared.change(change).is_err() {
+                return false;
+            }
+        }
+        if self.shared.documents.stamp() == before {
+            return false;
+        }
+        self.shared.refresh_fonts();
+        self.refresh();
+        self.refresh_problems();
+        let step = self
+            .shared
+            .documents
+            .history()
+            .to_undo()
+            .map(|s| s.name.clone())
+            .unwrap_or_default();
+        if self.nav.question().map(|q| q.node) == Some(super::keep::QUIT_QUESTION) {
+            self.nav.drop_question();
+            if self.shared.document().count() > 0 {
+                let _ = self.ask_quit();
+            }
+        }
+        let said = if step == save::words::DRAFT_READ {
+            words::DRAFT_TAKEN.to_owned()
+        } else {
+            words::draft_taken(&step)
+        };
+        self.shared.say(said);
+        true
+    }
+
+    fn refresh_problems(&mut self) {
+        for sheet in self.nav.sheets_mut() {
+            if let Sheet::Problems(list) = sheet {
+                list.refresh(&self.shared);
+            }
+        }
+    }
+
     pub(super) fn refresh(&mut self) {
         crate::changes::refresh(self.nav.sheets_mut(), &self.shared);
     }
@@ -1081,7 +1163,7 @@ impl App {
 
     /// Opens Show changes over what is open, or, for `action` carrying a
     /// line of vtium.conf, its whole file at that line.
-    fn show_changes(&mut self, action: &Action) {
+    pub(super) fn show_changes(&mut self, action: &Action) {
         let changes = crate::changes::Changes::of_document(&self.shared);
         let changes = match action.carries {
             vtium_config_core::ui::Carries::Item(line) => changes.at_line(line),

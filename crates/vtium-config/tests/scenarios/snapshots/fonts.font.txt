@@ -1,18 +1,18 @@
-== map machine, 100×30: fonts.font (keys: 1 End PgUp Enter)
+== map machine, 100×30: fonts.font (keys: 1 End Enter f Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- JetBrains Mono                                                                                     
+ Mine-Regular.ttf · Mine Regular, version 2.37                                                      
                                                                                                     
-   Named       font:JetBrains Mono                                                                  
-   State       ✗ missing                                                                            
-               not installed                                                                        
-   Used by     big                                                                                  
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+   File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder                         
+   Kind        OpenType, outline, proportional                                                      
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
+   Covers      3000 characters: Latin                                                               
+   Sizes       any size because the font has outlines                                               
+   State       not usable yet                                                                       
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.                                                                       
+   Used by     no look                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -28,11 +28,11 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                                       [q] Quit 
+ [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save         [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrrB.......B.......B..B........B............................................
 ....................................................................................................
-bbbbbbbbbbbbbbb.....................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -59,22 +59,22 @@ bbbbbbbbbbbbbbb.................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
-== map machine, 80×25: fonts.font (keys: 1 End PgUp Enter)
+.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........bbbrrrrrr
+== map machine, 80×25: fonts.font (keys: 1 End Enter f Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- JetBrains Mono                                                                 
+ Mine-Regular.ttf · Mine Regular, version 2.37                                  
                                                                                 
-   Named       font:JetBrains Mono                                              
-   State       ✗ missing                                                        
-               not installed                                                    
-   Used by     big                                                              
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+   File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder     
+   Kind        OpenType, outline, proportional                                  
+               Proportional: text in this font looks uneven because the console 
+               draws each character in its own grid cell.                       
+   Covers      3000 characters: Latin                                           
+   Sizes       any size because the font has outlines                           
+   State       not usable yet                                                   
+               vtium draws only fonts installed for everyone. [Enter] installs  
+               this one for everyone when you save.                             
+   Used by     no look                                                          
                                                                                 
                                                                                 
                                                                                 
@@ -85,11 +85,11 @@ bbbbbbbbbbbbbbb.................................................................
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                   [q] Quit 
+ [Esc] Back  [Enter] Install and activate  [Ctrl+S] Save  [.] More     [q] Quit 
 -- attributes without color --
 .B.....B........rrrXrrrB.......B.......B..B........B............................
 ................................................................................
-bbbbbbbbbbbbbbb.................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -111,21 +111,21 @@ bbbbbbbbbbbbbbb.................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr..................bbbrrrrrr
-== large machine, 100×30: fonts.font (keys: 1 End PgUp Enter)
+.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
+== large machine, 100×30: fonts.font (keys: 1 End Enter f Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- proof                                                                                              
+ Family2999-Regular.ttf · Family 2999 Regular, version 2.37                                         
                                                                                                     
-   Named       proof                                                                                
-   State       ✗ missing                                                                            
-               not installed                                                                        
-   Used by     card0, card1, card2, card3, card4, card5, card6, card7, card8, card9                 
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+   File        /usr/share/fonts/family-299/Family2999-Regular.ttf   system folder                   
+   Kind        OpenType, outline, proportional · belongs to Powerline                               
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
+   Covers      3000 characters: Cyrillic, Armenian, Hebrew                                          
+   Sizes       any size because the font has outlines                                               
+   State       ○ not active                                                                         
+   Trust       trusted                                                                              
+   Used by     no look                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -146,7 +146,7 @@ bbbbbbbbbbbbbbb.................................................................
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
-bbbbbb..............................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -174,21 +174,21 @@ bbbbbb..........................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
-== large machine, 80×25: fonts.font (keys: 1 End PgUp Enter)
+== large machine, 80×25: fonts.font (keys: 1 End Enter f Down Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- proof                                                                          
+ Family2999-Regular.ttf · Family 2999 Regular, version 2.37                     
                                                                                 
-   Named       proof                                                            
-   State       ✗ missing                                                        
-               not installed                                                    
-   Used by     card0, card1, card2, card3, card4, card5, card6, card7, card8,   
-               card9                                                            
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+   File        /usr/share/fonts/family-299/Family2999-Regular.ttf   system      
+               folder                                                           
+   Kind        OpenType, outline, proportional · belongs to Powerline           
+               Proportional: text in this font looks uneven because the console 
+               draws each character in its own grid cell.                       
+   Covers      3000 characters: Cyrillic, Armenian, Hebrew                      
+   Sizes       any size because the font has outlines                           
+   State       ○ not active                                                     
+   Trust       trusted                                                          
+   Used by     no look                                                          
                                                                                 
                                                                                 
                                                                                 
@@ -203,7 +203,7 @@ bbbbbb..........................................................................
 -- attributes without color --
 .B.....B........rrrXrrrB.......B.......B..B........B............................
 ................................................................................
-bbbbbb..........................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
 ................................................................................
 ................................................................................
 ................................................................................

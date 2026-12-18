@@ -16,9 +16,7 @@
 //! and Save makes real. A font turned off on purpose stays off, and a
 //! font that fails the trust rule or is missing is never activated.
 //!
-//! The fix of a card's or a detail's problem is a row of vtium-config-core's
-//! fixes table, which the shell plays as the Problems list plays its
-//! lines' fixes. Fonts that are not active come first, since their fix
+//! A card and the Problems list share each fix. Fonts that are not active come first, since their fix
 //! makes the change; a font that is not installed or fails the trust rule
 //! has a fix that goes to its place.
 //!
@@ -31,7 +29,7 @@
 
 use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::fontuse::{Activated, Counts, Font, State, Used, User};
-use vtium_config_core::ui::{Change as UiChange, Command};
+use vtium_config_core::ui::Command;
 use vtium_config_widgets::roles::Role;
 
 use crate::words;
@@ -84,8 +82,8 @@ pub struct RoleRow {
 }
 
 /// The rows of "Fonts by role" for `look` in `used`: one for each way a
-/// font set names a font, in the walk's order, the set's own sources as
-/// Text and a layer's under the layer's name. A row of several files, such
+/// font set names a font, in the walk's order, with the roles the set editor
+/// uses. A row of several files, such
 /// as a family's faces, shows the state of the one furthest from active.
 pub fn roles(used: &Used, look: &str) -> Vec<RoleRow> {
     rows_where(used, |u| u.look.as_deref() == Some(look))
@@ -98,31 +96,29 @@ pub fn set_roles(used: &Used, set: &str) -> Vec<RoleRow> {
     rows_where(used, |u| u.font_set == set)
 }
 
-/// The rows of the fonts whose first user `keep` keeps.
+/// The rows of the fonts whose user `keep` keeps.
 fn rows_where(used: &Used, keep: impl Fn(&User) -> bool) -> Vec<RoleRow> {
     let mut out: Vec<RoleRow> = Vec::new();
     for font in &used.fonts {
-        let Some(user) = font.users.iter().find(|u| keep(u)) else {
-            continue;
-        };
-        let role = user
-            .layer
-            .as_deref()
-            .map_or_else(|| words::ROLE_TEXT.to_owned(), words::layer_role);
-        let shown = words::named(&font.named);
-        match out.iter_mut().find(|r| r.role == role && r.font == shown) {
-            Some(row) => {
-                if severity(&font.state) > row.state.as_ref().map_or(0, severity) {
-                    row.state = Some(font.state.clone());
+        for user in font.users.iter().filter(|u| keep(u)) {
+            let role = words::role(user.role).to_owned();
+            let shown = words::named(&font.named);
+            match out.iter_mut().find(|r| r.role == role && r.font == shown) {
+                Some(row) => {
+                    if severity(&font.state) > row.state.as_ref().map_or(0, severity) {
+                        row.state = Some(font.state.clone());
+                    }
+                    if !row.files.contains(font) {
+                        row.files.push(font.clone());
+                    }
                 }
-                row.files.push(font.clone());
+                None => out.push(RoleRow {
+                    role,
+                    font: shown,
+                    state: Some(font.state.clone()),
+                    files: vec![font.clone()],
+                }),
             }
-            None => out.push(RoleRow {
-                role,
-                font: shown,
-                state: Some(font.state.clone()),
-                files: vec![font.clone()],
-            }),
         }
     }
     out
@@ -169,6 +165,9 @@ fn misses_of(rows: &[RoleRow]) -> Vec<String> {
                 State::Active => continue,
                 State::NotActive => words::MISS_NOT_ACTIVE.to_owned(),
                 State::TurnedOff(_) => words::MISS_TURNED_OFF.to_owned(),
+                State::FailsTrust { own: true, .. } => {
+                    vtium_config_core::fontuse::words::MISS_HOME.to_owned()
+                }
                 State::FailsTrust { check, .. } => words::miss_trust(check),
                 State::Missing => format!(
                     "{} {}",
@@ -185,7 +184,7 @@ fn misses_of(rows: &[RoleRow]) -> Vec<String> {
     out
 }
 
-/// The fix of the problem `look`'s card shows, which `[f] Fix` plays:
+/// The fix of the problem `look`'s card shows, which `[f] Fix` applies:
 /// Activate on the card while a font of the look is installed and trusted
 /// but not active, else the fix of a font that is not installed, which
 /// goes to the look's font set `set`, else that of a font that fails the
@@ -215,21 +214,18 @@ pub fn set_fix(used: &Used, set: &str) -> Option<Fix> {
 /// that fails the trust rule, in the person's own folders or elsewhere. A
 /// font turned off on purpose is no problem, so it has no fix.
 fn fix_of(rows: &[RoleRow], activate: Fix, set: Option<&str>) -> Option<Fix> {
-    let states: Vec<&State> = rows
-        .iter()
-        .flat_map(|r| r.files.iter().map(|f| &f.state))
-        .collect();
-    if states.iter().any(|s| matches!(s, State::NotActive)) {
+    let files = || rows.iter().flat_map(|row| &row.files);
+    if files().any(|font| font.state == State::NotActive) {
         return Some(activate);
     }
     if let Some(set) = set
-        && states.iter().any(|s| matches!(s, State::Missing))
+        && files().any(|font| font.state == State::Missing)
     {
         return Some(Fix::with(Kind::FontMissing, set));
     }
-    states.iter().find_map(|s| match s {
-        State::FailsTrust { own: true, .. } => Some(Fix::new(Kind::FontOwnFolder)),
-        State::FailsTrust { own: false, .. } => Some(Fix::new(Kind::FontFailsTrust)),
+    files().find_map(|font| match font.state {
+        State::FailsTrust { own: true, .. } => Some(Fix::for_file(Kind::FontOwnFolder, font)),
+        State::FailsTrust { own: false, .. } => Some(Fix::for_file(Kind::FontFailsTrust, font)),
         _ => None,
     })
 }
@@ -241,12 +237,11 @@ fn fix_of(rows: &[RoleRow], activate: Fix, set: Option<&str>) -> Option<Fix> {
 /// reason, as the Fonts tab's Activate needed fonts does. With nothing to
 /// activate, only the message.
 pub fn activate(used: &Used, look: &str) -> Vec<Command> {
-    let done = Activated::of(&used.of_look(Some(look)));
-    let mut out = vec![Command::Change(UiChange::Say(done.message()))];
-    if let Some(change) = done.change() {
-        out.push(Command::Change(UiChange::Document(change)));
-    }
-    out
+    Activated::within(
+        used,
+        vtium_config_core::fontuse::activate::Scope::Look(Some(look)),
+    )
+    .commands()
 }
 
 #[cfg(test)]
@@ -272,6 +267,9 @@ mod tests {
                 look: Some("big".to_owned()),
                 font_set: "jetbrains-mono".to_owned(),
                 layer: None,
+                role: vtium_config_core::fontset::roles::Place::Role(
+                    vtium_config_core::fontset::SetRole::Text,
+                ),
             }],
             copy: None,
         };
@@ -313,6 +311,8 @@ mod tests {
             .expect("the change");
         let used = shared.fonts.used().clone();
         let waiting = used.to_activate();
+        let rows = super::roles(&used, "console");
+        assert!(rows.iter().any(|r| r.role == "Emoji"), "{rows:?}");
         assert!(!waiting.is_empty(), "the emoji layer's font waits");
         for command in activate(&used, "console") {
             if let Command::Change(UiChange::Document(change)) = command {

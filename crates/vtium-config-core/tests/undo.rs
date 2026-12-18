@@ -289,6 +289,30 @@ fn a_configuration_opened_again_after_another_s_save_undoes_against_the_saved_sy
     assert_eq!(content.base, Base::of(Some(INSTALLED)));
 }
 
+/// Two sources of the same name cannot both reach the system folder.
+/// A rejected change leaves the earlier choice intact.
+#[test]
+fn two_personal_fonts_cannot_claim_the_same_system_file() {
+    let mut docs = open();
+    let install = |source: &str| Edit::Install {
+        source: PathBuf::from(source),
+        target: Some(PathBuf::from("/usr/local/share/fonts/Mine.ttf")),
+    };
+    let a = install("/home/user/.fonts/Mine.ttf");
+    let b = install("/home/user/.local/share/fonts/Mine.ttf");
+    let both = Change::new("Both", Edit::All(vec![a.clone(), b.clone()]));
+    assert!(docs.change(both).unwrap_err().contains("Mine.ttf"));
+    assert_eq!(docs.document().count(), 0);
+    docs.change(Change::new("Mine", a)).expect("first copy");
+    let before = docs.document().content().clone();
+    assert!(
+        docs.change(Change::new("Other", b))
+            .unwrap_err()
+            .contains("Mine.ttf")
+    );
+    assert_eq!(docs.document().content(), &before);
+}
+
 /// The install of a font of the person's own and the activation of its
 /// copy are one step, which Undo takes back whole before a save. After
 /// the save the font stays installed, so undoing past the save takes back
@@ -328,6 +352,41 @@ fn undo_takes_an_install_and_its_activation_back_together_and_a_save_keeps_the_f
         assert_eq!(step.before.active.install_of(&mine), None, "{}", step.name);
         assert_eq!(step.after.active.install_of(&mine), None, "{}", step.name);
     }
+}
+
+/// A change to a key of vtium.conf is named in the words of Save's
+/// review, so Undo names it with no key of the file; a text put in place
+/// of the file keeps the name it was made with.
+#[test]
+fn a_change_to_a_key_is_named_in_the_words_of_save_s_review() {
+    let content = Content {
+        text: INSTALLED.to_owned(),
+        ..Content::default()
+    };
+    let desk = InMemory::new().with_draft("padnoir", content.clone());
+    let mut docs = Documents::new(
+        Document::new("padnoir", content, installed()),
+        Box::new(desk),
+    );
+    docs.change(Change::new(
+        "font-size = 12 in My-Look",
+        Edit::Conf(vec![vtium_config_core::document::ConfEdit::LookKey {
+            name: "My-Look".to_owned(),
+            key: "font-size",
+            value: Some("12".to_owned()),
+        }]),
+    ))
+    .expect("made");
+    assert_eq!(
+        docs.undo().expect("undone").as_deref(),
+        Some("The look My-Look draws its font at 12 pt.")
+    );
+    docs.redo().expect("redone");
+    docs.change(changes().remove(0)).expect("made");
+    assert_eq!(
+        docs.undo().expect("undone").as_deref(),
+        Some("font-size = 11 in My-Look")
+    );
 }
 
 #[test]

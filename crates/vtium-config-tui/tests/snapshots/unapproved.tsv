@@ -25,9 +25,13 @@ save-over-disk	new: Save's review over a vtium.conf that changed on disk, which 
 history-version	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
 history-view-whole-file	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
 history-view	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
-sheets-problems-none	moved: the sheet's action bar offers [Ctrl+S] Save, which every screen rule 2 of the UI spec opens from a sheet; unapproved until the maintainer approves it
+sheets-problems-none	moved: each problem is one sentence with the key that fixes it, such as [f] Activate the font, and its place waits behind F1 (fonts-and-looks rule 20, card 26); unapproved until the maintainer approves it
 history-none	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 history-revert	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 player-failure	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
 live-kept	unapproved since 2026-12-17: card 6, Use in the TUI: written for the line that names a look kept in vtium's banner, and it waits for the maintainer's review
 changes-save-anyway	unapproved since 2026-12-17: card 21 moves it: Save's question is the one question with [p] Problems and [e] Edit as text, which waits for the maintainer's review
+sheets-problems	moved: each problem is one sentence with the key that fixes it, such as [f] Activate the font, and its place waits behind F1 (fonts-and-looks rule 20, card 26); unapproved until the maintainer approves it
+save-review	unapproved since 2026-12-17: card 25: Save's review in words, its count, and a Save away from the console
+save-stopped	unapproved since 2026-12-17: card 25: Save's review in words, its count, and a Save away from the console
+live-read-devices	unapproved since 2026-12-18: Fonts keeps Activate needed fonts in More and shows Search and Open at 100 columns

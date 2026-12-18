@@ -82,6 +82,9 @@ pub struct Known {
     /// How many fonts are under each entry of the tree, and how many of
     /// them are active.
     pub counts_of: Vec<(usize, usize)>,
+    /// The fonts for text, one row for each family, the list the tab
+    /// opens on.
+    pub text: Vec<crate::text::TextRow>,
 }
 
 thread_local! {
@@ -161,10 +164,12 @@ impl Known {
             fields,
             sources,
             counts_of: Vec::new(),
+            text: Vec::new(),
             layout,
             tree,
         };
         known.counts_of = known.count_nodes();
+        known.text = crate::text::rows(&known, shared);
         known
     }
 
@@ -178,8 +183,10 @@ impl Known {
         self.fonts.counts
     }
 
-    /// How many fonts are under each entry, and how many of them are
-    /// active, from one walk of the tree's fonts.
+    /// How many font files are under each entry, and how many of them are
+    /// active, from one walk of the tree's fonts. The built-in font has no
+    /// file, so it counts nowhere, and the File types filter's count of
+    /// files is the same number as the files its groups count.
     fn count_nodes(&self) -> Vec<(usize, usize)> {
         let mut out = vec![(0usize, 0usize); self.tree.len()];
         let listed = self.tree.active_of.iter().enumerate();
@@ -191,6 +198,9 @@ impl Known {
             .enumerate()
             .chain(listed.filter_map(|(at, e)| e.map(|e| (at, e))));
         for (at, e) in entries {
+            if matches!(self.items.get(at), Some(Item::BuiltIn(_))) {
+                continue;
+            }
             let active = usize::from(self.active(at));
             let mut up = Some(e);
             while let Some(x) = up {
@@ -217,6 +227,17 @@ impl Known {
     /// The entry of the node named `id`.
     pub fn node_entry(&self, id: NodeId) -> Option<usize> {
         self.tree.nodes.get(&id).copied()
+    }
+
+    /// The row among the fonts for text of the family node named `id`.
+    pub fn text_row(&self, id: NodeId) -> Option<&crate::text::TextRow> {
+        let e = self.node_entry(id)?;
+        self.text.iter().find(|r| r.entry == e)
+    }
+
+    /// The row among the fonts for text that holds the font at `at`.
+    pub fn text_row_of(&self, at: usize) -> Option<&crate::text::TextRow> {
+        self.text.iter().find(|r| r.items.contains(&at))
     }
 
     /// The entry of `item`: its place in the tree above the divider.

@@ -1,10 +1,10 @@
 == families 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                        13 fonts · 3 active │ Noto Serif Bold                     
+ Show: File types ▾                       12 files · 2 active │ Noto Serif Bold                     
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Outline                        11 fonts · 2 active         │ file     NotoSerif-Bold.ttf         
-   ▾ Monospace                    6 fonts · 2 active          │ folder   /usr/share/fonts/noto      
+ ▾ Outline                        11 files · 2 active         │ file     NotoSerif-Bold.ttf         
+   ▾ Monospace                    6 files · 2 active          │ folder   /usr/share/fonts/noto      
      ▸ Cullet Mono                ● active · Regular · 1 file │ kind     outline, proportional      
      ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ Proportional: text in this font     
      ▾ Liberation Mono            ○ not active · Regular Bold…│ looks uneven because the console    
@@ -12,8 +12,8 @@
        Bold  LiberationMono-Bold… ○ not active                │ grid cell.                          
        Italic  LiberationMono-It… ○ not active                │ covers   Latin                      
        Bold Italic  LiberationMo… ○ not active                │ sizes    any                        
-   ▸ Sans serif                   1 font · 0 active           │ state    ○ not active · fails trust 
-   ▾ Serif                        3 fonts · 0 active          │ trust    fails:                     
+   ▸ Sans serif                   1 file · 0 active           │ state    ○ not active · fails trust 
+   ▾ Serif                        3 files · 0 active          │ trust    fails:                     
      ▾ Noto Serif                 ○ not active · Regular Bold…│          /usr/share/fonts/noto/Noto 
        Regular  NotoSerif-Regula… ○ not active                │          Serif-Bold.ttf: the file   
        Bold  NotoSerif-Bold.ttf   ○ not active · fails trust  │          belongs to user 1000, and  
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == families 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾            13 fonts · 3 active │ Noto Serif Bold             
+ Show: File types ▾           12 files · 2 active │ Noto Serif Bold             
  ○ not all active · workstation's fonts: 1 missing│                             
      ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file     NotoSerif-Bold.ttf 
      ▾ Liberation Mono    ○ not active · Regular …│ folder   /usr/share/fonts/… 
@@ -71,8 +71,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
        Bold  LiberationM… ○ not active            │          proportional       
        Italic  Liberatio… ○ not active            │ Proportional: text in this  
        Bold Italic  Libe… ○ not active            │ font looks uneven because   
-   ▸ Sans serif           1 font · 0 active       │ the console draws each      
-   ▾ Serif                3 fonts · 0 active      │ character in its own grid   
+   ▸ Sans serif           1 file · 0 active       │ the console draws each      
+   ▾ Serif                3 files · 0 active      │ character in its own grid   
      ▾ Noto Serif         ○ not active · Regular …│ cell.                       
        Regular  NotoSeri… ○ not active            │ covers   Latin              
        Bold  NotoSerif-B… ○ not active · trust    │ sizes    any                

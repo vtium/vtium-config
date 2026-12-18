@@ -1,8 +1,8 @@
 kind how-do-i
 title How do I choose the pointer theme of each look?
-intro Each look has a pointer theme of its own, the pictures the console draws for the mouse pointer while the look is in use. A look's card names its theme on the Pointer theme line. A look that sets no theme uses the one vtium.conf sets, and its card says "from vtium.conf". Enter on the line lists the themes, with vtium.conf's first.
+intro Each look has a pointer theme of its own, the pictures the console draws for the mouse pointer while the look is in use. A look's card names its theme on the Pointer theme line, behind More details. A look that sets no theme uses the one vtium.conf sets for every look, and its card says "same as every look". Enter on the line lists the themes, with vtium.conf's first.
 intro A look's card offers [n] for the next look and [p] for the look before it, so you go from one look's card to the next without the list.
-see looks/change-the-font-set-of-a-look
+see looks/change-the-font-of-a-look
 
 Given
 # The look small sets vtium's own pointer pictures as its own theme, and
@@ -24,7 +24,7 @@ file etc/vtium.conf
 When
 1. Go to the Looks tab.
 2. Highlight vtium's own pictures.
-note The Looks tab lists the pointer themes after the looks, the font sets and the color schemes. Beside the list, it shows the highlighted theme's pointers.
+note The Looks tab keeps the font sets, the color schemes and the pointer themes in a section of their own after the looks, which opens as the highlight reaches it. Beside the list, it shows the highlighted theme's pointers.
 Then
 at the theme's pointers
 check screen shows "Pointer theme vtium's own pictures"
@@ -33,32 +33,33 @@ look-for Beside the list, a box with vtium's own five pointers: the usual pointe
 
 When
 3. Choose big.
+4. Choose More details.
 Then
 at big's card
-check field "Pointer theme" shows "vtium's own pictures, from vtium.conf"
+check field "Pointer theme" shows "same as every look: vtium's own pictures"
 
 When
-4. Press n for next.
-note small comes after big in the list, so [n] opens small's card in place of big's.
+5. Press p for previous.
+note small, the look this console draws, comes first in the list, before big, so [p] opens small's card in place of big's, with More details still open.
 Then
 at small's card
 check field "Name" shows "small"
 check field "Pointer theme" shows "vtium's own pictures"
 
 When
-5. Set Pointer theme to "vtium's own pictures, from vtium.conf".
+6. Set Pointer theme to "same as every look: vtium's own pictures".
 note small now leaves its pointer theme to vtium.conf, as big does.
 Then
 at small's theme from vtium.conf
-check field "Pointer theme" shows "vtium's own pictures, from vtium.conf"
+check field "Pointer theme" shows "same as every look: vtium's own pictures"
 check draft lacks "pointer-theme"
 check the screen matches its baseline
 look-for small's card, with its pointer theme from vtium.conf, and the bar offering [n] Next for the next look and [p] Previous for the look before.
 
 When
-6. Press Ctrl-S to save.
 7. Press Ctrl-S to save.
-8. Press k on the console to keep the new configuration.
+8. Press Ctrl-S to save.
+9. Press k on the console to keep the new configuration.
 Then
 at the install
 check installed lacks "pointer-theme"

@@ -1,22 +1,22 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         6 fonts · 3 active │ DejaVu Sans Mono Regular            
+ Show: File types ▾                        5 files · 2 active │ DejaVu Sans Mono Regular            
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         2 fonts · 1 active          │ file     DejaVuSansMono.ttf         
-   ▸ OpenType bitmaps             1 font · 0 active           │ folder   /usr/share/fonts/TTF       
-   ▸ Built into vtium             1 font · 1 active           │ kind     outline, monospaced, box   
- ▾ Outline                        4 fonts · 2 active          │          drawing, Powerline         
-   ▾ Monospace                    2 fonts · 2 active          │ covers   Latin, Greek, Cyrillic     
+ ▾ Bitmap                         1 file · 0 active           │ file     DejaVuSansMono.ttf         
+   ▸ OpenType bitmaps             1 file · 0 active           │ folder   /usr/share/fonts/TTF       
+   ▸ Built into vtium                                         │ kind     outline, monospaced, box   
+ ▾ Outline                        4 files · 2 active          │          drawing, Powerline         
+   ▾ Monospace                    2 files · 2 active          │ covers   Latin, Greek, Cyrillic     
      ▸ Cullet Mono                ● active · Regular · 1 file │ sizes    any                        
      ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ state    ● active                   
        Regular  DejaVuSansMono.t… ● active                    │ trust    trusted                    
-   ▸ Sans serif                   1 font · 0 active           │ set by   batch.conf lists this      
-   ▸ Symbols and glyphs           1 font · 0 active           │          resource.                  
+   ▸ Sans serif                   1 file · 0 active           │ set by   batch.conf lists this      
+   ▸ Symbols and glyphs           1 file · 0 active           │          resource.                  
  ▾ Not installed                  named by a font set         │ used by  no look                    
    JetBrains Mono                 ✗ missing · big             │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▸ Active fonts                   3 fonts                     │                                     
+ ▸ Active fonts                   2 files                     │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -63,18 +63,18 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             6 fonts · 3 active │ DejaVu Sans Mono Regular    
+ Show: File types ▾            5 files · 2 active │ DejaVu Sans Mono Regular    
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Bitmap                 2 fonts · 1 active      │ file     DejaVuSansMono.ttf 
-   ▸ OpenType bitmaps     1 font · 0 active       │ folder   /usr/share/fonts/… 
-   ▸ Built into vtium     1 font · 1 active       │ kind     outline,           
- ▾ Outline                4 fonts · 2 active      │          monospaced, box    
-   ▾ Monospace            2 fonts · 2 active      │          drawing, Powerline 
+ ▾ Bitmap                 1 file · 0 active       │ file     DejaVuSansMono.ttf 
+   ▸ OpenType bitmaps     1 file · 0 active       │ folder   /usr/share/fonts/… 
+   ▸ Built into vtium                             │ kind     outline,           
+ ▾ Outline                4 files · 2 active      │          monospaced, box    
+   ▾ Monospace            2 files · 2 active      │          drawing, Powerline 
      ▸ Cullet Mono        ● active · Regular · 1 …│ covers   Latin, Greek,      
      ▾ DejaVu Sans Mono   ● active · Regular · 1 …│          Cyrillic           
        Regular  DejaVuSa… ● active                │ sizes    any                
-   ▸ Sans serif           1 font · 0 active       │ state    ● active           
-   ▸ Symbols and glyphs   1 font · 0 active       │ trust    trusted            
+   ▸ Sans serif           1 file · 0 active       │ state    ● active           
+   ▸ Symbols and glyphs   1 file · 0 active       │ trust    trusted            
  ▾ Not installed          named by a font set     │ set by   batch.conf lists   
 ┌ sample characters ────────────────────────────┐ │          this resource.     
 │                                               │ │ used by  no look            
@@ -115,15 +115,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3001 fonts · 901 active │ Family 0004 Regular                 
+ Show: File types ▾                   3000 files · 900 active │ Family 0004 Regular                 
  ○ not all active · lab's fonts: 1 missing                    │                                     
- ▾ Bitmap                         1201 fonts · 401 active     │ file     Family0004-Regular.ttf     
-   ▸ Console fonts (PSF)          350 fonts · 300 active      │ folder   /usr/share/fonts/family-0… 
-   ▸ Proportional                 500 fonts · 100 active      │ kind     outline, monospaced, Nerd  
-   ▸ Symbols and glyphs           350 fonts · 0 active        │          Fonts                      
-   ▸ Built into vtium             1 font · 1 active           │ covers   Hebrew, Arabic             
- ▾ Outline                        1800 fonts · 500 active     │ sizes    any                        
-   ▾ Monospace                    400 fonts · 300 active      │ state    ● active                   
+ ▾ Bitmap                         1200 files · 400 active     │ file     Family0004-Regular.ttf     
+   ▸ Console fonts (PSF)          350 files · 300 active      │ folder   /usr/share/fonts/family-0… 
+   ▸ Proportional                 500 files · 100 active      │ kind     outline, monospaced, Nerd  
+   ▸ Symbols and glyphs           350 files · 0 active        │          Fonts                      
+   ▸ Built into vtium                                         │ covers   Hebrew, Arabic             
+ ▾ Outline                        1800 files · 500 active     │ sizes    any                        
+   ▾ Monospace                    400 files · 300 active      │ state    ● active                   
      ▾ Family 0004                ● active · Regular · 1 file │ trust    trusted                    
        Regular  Family0004-Regul… ● active                    │ set by   batch.conf lists this      
      ▸ Family 0008                ● active · Regular · 1 file │          resource.                  
@@ -177,15 +177,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3001 fonts · 901 active │ Family 0004 Regular         
+ Show: File types ▾       3000 files · 900 active │ Family 0004 Regular         
  ○ not all active · lab's fonts: 1 missing        │                             
- ▾ Bitmap                 1201 fonts · 401 active │ file     Family0004-Regula… 
-   ▸ Console fonts (PSF)  350 fonts · 300 active  │ folder   /usr/share/fonts/… 
-   ▸ Proportional         500 fonts · 100 active  │ kind     outline,           
-   ▸ Symbols and glyphs   350 fonts · 0 active    │          monospaced, Nerd   
-   ▸ Built into vtium     1 font · 1 active       │          Fonts              
- ▾ Outline                1800 fonts · 500 active │ covers   Hebrew, Arabic     
-   ▾ Monospace            400 fonts · 300 active  │ sizes    any                
+ ▾ Bitmap                 1200 files · 400 active │ file     Family0004-Regula… 
+   ▸ Console fonts (PSF)  350 files · 300 active  │ folder   /usr/share/fonts/… 
+   ▸ Proportional         500 files · 100 active  │ kind     outline,           
+   ▸ Symbols and glyphs   350 files · 0 active    │          monospaced, Nerd   
+   ▸ Built into vtium                             │          Fonts              
+ ▾ Outline                1800 files · 500 active │ covers   Hebrew, Arabic     
+   ▾ Monospace            400 files · 300 active  │ sizes    any                
      ▾ Family 0004        ● active · Regular · 1 …│ state    ● active           
        Regular  Family00… ● active                │ trust    trusted            
      ▸ Family 0008        ● active · Regular · 1 …│ set by   batch.conf lists   

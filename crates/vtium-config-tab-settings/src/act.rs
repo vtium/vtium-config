@@ -301,7 +301,7 @@ fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Acted<Command> 
 
 /// Find's Enter on a key: the key is highlighted in its section, and the
 /// filter, if any, is cleared so the key shows.
-fn go_to(tab: &mut Settings, at: usize) {
+pub(crate) fn go_to(tab: &mut Settings, at: usize) {
     let Some(e) = tab.table.entry(at) else { return };
     tab.section = e.section;
     tab.key = at;

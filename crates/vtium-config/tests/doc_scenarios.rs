@@ -136,20 +136,14 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Start::Fresh,
         Before::Nothing,
         &[
-            after(7, "Down 6", Then::Shows("Monospace")),
-            after(9, "Down 3", Then::Shows("JetBrains Mono")),
-            after(10, "Space", Then::Shows("● active")),
-            after(
-                12,
-                "Expect At any.save",
-                Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"),
-            ),
-            after(
-                12,
-                "Expect At any.save",
-                Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Bold.ttf"),
-            ),
-            after(13, "Ctrl+S", Then::Saved),
+            after(10, "Enter", Then::Shows("Show: File types")),
+            after(11, "Down 6", Then::Shows("Monospace")),
+            after(13, "Down 3", Then::Shows("JetBrains Mono")),
+            after(14, "Space", Then::Shows("● active")),
+            // the review counts the family's two files in one line, and
+            // Whole file lists each
+            after(16, "Expect At any.save", Then::Shows("2 font activations")),
+            after(17, "Ctrl+S", Then::Saved),
         ],
     ),
     (
@@ -159,11 +153,10 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         &[
             after(15, "Enter", Then::Shows("cullet-mono")),
             after(19, "Enter", Then::Shows("11 pt")),
-            after(22, "Expect At any.save", Then::Shows("+font-size = 11")),
             after(
                 22,
                 "Expect At any.save",
-                Then::Shows("+font-name = cullet-mono"),
+                Then::Shows("The look my-look uses cullet-mono at 11 pt."),
             ),
             after(23, "Ctrl+S", Then::Saved),
         ],
@@ -176,11 +169,11 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 13,
                 "Expect At any.problems",
-                Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::problem(3)),
+                Then::ShowsWords(|| vtium_config_tui::sheets::words::inactive_line(3)),
             ),
             after(
                 15,
-                "Expect At fonts",
+                "Expect At settings",
                 Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::activated(3)),
             ),
             after(
@@ -196,7 +189,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 19,
                 "Expect At any.save",
-                Then::Shows("+font-name=jetbrains-mono"),
+                Then::Shows("The setting font-name is jetbrains-mono."),
             ),
             after(20, "Ctrl+S", Then::Saved),
         ],
@@ -219,13 +212,9 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 22,
                 "Expect At any.save",
-                Then::Shows("+font-name=cullet-mono"),
+                Then::Shows("The setting font-name is cullet-mono."),
             ),
-            after(
-                22,
-                "Expect At any.save",
-                Then::Shows("+/usr/share/fonts/noto/NotoColorEmoji.ttf"),
-            ),
+            after(22, "Expect At any.save", Then::Shows("1 font activation")),
             after(23, "Ctrl+S", Then::Saved),
         ],
     ),
@@ -235,8 +224,16 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Before::HandEdit("dpms-timeout = 300"),
         &[
             after(11, "Enter", Then::Shows("12 pt")),
-            after(14, "Expect At any.save", Then::Shows("-dpms-timeout = 300")),
-            after(14, "Expect At any.save", Then::Shows("+font-size = 12")),
+            after(
+                14,
+                "Expect At any.save",
+                Then::Shows("The setting dpms-timeout goes back to its default."),
+            ),
+            after(
+                14,
+                "Expect At any.save",
+                Then::Shows("The look my-look uses terminus at 12 pt."),
+            ),
             after(15, "Ctrl+S", Then::Saved),
         ],
     ),
@@ -246,7 +243,11 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
         Before::Nothing,
         &[
             after(13, "Enter", Then::Shows("jetbrains-mono")),
-            after(13, "Enter", Then::Shows("3 fonts not active")),
+            after(
+                13,
+                "Enter",
+                Then::Shows(vtium_config_tab_looks::words::LINE_FONT_SET),
+            ),
             after(
                 14,
                 "f",
@@ -255,18 +256,9 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 17,
                 "Expect At any.save",
-                Then::Shows("+font-name = jetbrains-mono"),
+                Then::Shows("The look my-look uses JetBrains Mono."),
             ),
-            after(
-                17,
-                "Expect At any.save",
-                Then::Shows("+/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf"),
-            ),
-            after(
-                17,
-                "Expect At any.save",
-                Then::Shows("+/usr/share/fonts/noto/NotoColorEmoji.ttf"),
-            ),
+            after(17, "Expect At any.save", Then::Shows("3 font activations")),
             after(18, "Ctrl+S", Then::Saved),
         ],
     ),
@@ -296,7 +288,11 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(10, "Expect At looks", Then::Shows("my-look")),
             after(18, "Expect At looks", Then::Shows("The console went back.")),
             after(20, "Expect At looks", Then::Shows("changed to new-look.")),
-            after(22, "Expect At any.save", Then::Shows("+look = new-look")),
+            after(
+                22,
+                "Expect At any.save",
+                Then::Shows("Display group console uses new-look."),
+            ),
             after(23, "Ctrl+S", Then::Saved),
         ],
     ),

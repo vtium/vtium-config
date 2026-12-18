@@ -49,7 +49,7 @@ When
 Then
 at the copy
 check screen shows "The look huge is a copy of big."
-check field "Font set" shows "mono"
+check field "Text font" shows "mono"
 check draft look huge font-name mono
 check draft look huge font-size 24
 check draft look huge smooth-scroll on

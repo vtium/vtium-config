@@ -384,7 +384,10 @@ fn with_nothing_to_drop_revert_says_so_and_the_menu_greys_it_out() {
     keys(&mut app, &["Alt-F"]);
     let screen = text(&app);
     assert!(
-        screen.contains("Revert to saved… · nothing to drop"),
+        screen.contains(&format!(
+            "Revert to saved… · {}",
+            vtium_config_tui::revert::words::NOTHING_TO_DROP
+        )),
         "{screen}"
     );
     assert!(screen.contains("Show changes · none"), "{screen}");

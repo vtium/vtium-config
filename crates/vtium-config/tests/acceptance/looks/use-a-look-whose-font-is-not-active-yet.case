@@ -1,0 +1,48 @@
+kind how-do-i
+title How do I use a look whose font is installed for everyone but not active yet?
+intro vtium draws only the fonts that batch.conf lists as active. A font that root installed for everyone, in a folder that only root can change, may not be active yet. Once the draft activates it, Use draws it at once, with no Save first: vtium's banner counts down, and k keeps the look until you log out of the VT. `vtium-config install` then makes the font active at every login.
+see looks/use-a-look-from-the-command-line
+see fonts/use-a-font-file-that-is-not-active
+
+Given
+# wide.bdf is installed for everyone, and batch.conf does not list it,
+# so it is not active yet.
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look wide]
+    font-name = wide
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+font fonts/wide.bdf 10x20
+frit wide
+    source=bdf:ROOT/fonts/wide.bdf
+
+When
+1. Run `vtium-config activate ROOT/fonts/wide.bdf`.
+2. Run `vtium-config look use wide`.
+3. Press k on the console to keep the look.
+note The console draws wide at once, though batch.conf does not list it yet.
+Then
+at the look is kept
+check command exited 0
+check said shows "The look of display group console changed to wide."
+check said lacks "Save first"
+check console draws wide
+check console cell 10x20
+check draft head console look wide
+check batch lacks "wide.bdf"
+
+When
+4. Run `vtium-config install`.
+5. Press k on the console to keep the new configuration.
+Then
+at the install
+check batch has "wide.bdf"
+check installed head console look wide
