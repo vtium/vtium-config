@@ -131,7 +131,18 @@ fn the_font_line_opens_the_picker_and_enter_gives_the_look_the_font() {
 
 #[test]
 fn looks_offers_ready_text_fonts_and_leaves_activation_to_fonts() {
-    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    // A collection with text only in its second face cannot draw the
+    // sample, which reads face zero.
+    let path = std::path::PathBuf::from("/usr/share/fonts/TTF/DejaVuSansMono.ttf");
+    let mut described = vtium_config_core::fixture::found::described(&path);
+    if let vtium_config_core::discover::Described::Font(details) = &mut described {
+        let mut icons = details.faces.first().unwrap().clone();
+        icons.coverage.clear();
+        details.faces.insert(0, icons);
+    }
+    shared.found.fonts.describe(vec![(path, described)]);
+    shared.refresh_fonts();
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 80, 25, true);
     go_to(&mut tab, &shared, a_look);
@@ -141,7 +152,8 @@ fn looks_offers_ready_text_fonts_and_leaves_activation_to_fonts() {
     let drawn = rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
     assert!(drawn.contains("Cullet Mono"), "{drawn}");
     assert!(
-        !drawn.contains("Mine")
+        !drawn.contains("DejaVu")
+            && !drawn.contains("Mine")
             && !drawn.contains("Terminus")
             && !drawn.contains("Noto Color Emoji"),
         "{drawn}"

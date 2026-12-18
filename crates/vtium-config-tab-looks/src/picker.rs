@@ -229,7 +229,8 @@ impl Picker {
                     && files
                         .first()
                         .and_then(|p| shared.found.fonts.file(p))
-                        .is_some_and(|file| file.faces().iter().any(holds_text))
+                        .and_then(|file| file.faces().first())
+                        .is_some_and(holds_text)
             })
             .collect();
         self.retyped();
