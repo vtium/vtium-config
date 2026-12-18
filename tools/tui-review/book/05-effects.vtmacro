@@ -1,23 +1,19 @@
 # Chapter 5's screens, from the book's laptop as chapter 4 leaves it: the
-# removal of broken and the new look Evening, its card and list boxes,
+# new look Evening, its card and list boxes,
 # then the Effects tab, then Save's review and the save.
 Set Live
 Expect At flow
 Alt+L
-Down
-r
-Up
 n
-Backspace 8
 Type "Evening"
 Screenshot 05-new-look
 Enter
-Down
+Click "Text font"
 Enter
 Down
 Enter
 Expect At looks.look
-Down 2
+Click "Color scheme"
 Enter
 Down 3
 Screenshot 05-scheme
@@ -32,6 +28,11 @@ Enter
 Expect At looks.look
 Escape
 Screenshot 05-list
+Click "cullet-mono"
+n
+Expect At looks.new-frit
+Screenshot 05-new-set
+Escape
 Alt+E
 Expect At effects
 Screenshot 05-effects

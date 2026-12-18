@@ -4,7 +4,7 @@ Expect At flow
 Alt+L
 Expect At looks
 Enter
-Down 2
+Click "Size"
 Enter
 Down
 Enter

@@ -15,7 +15,7 @@ Each card that built the TUI passed its cases, and each screen is right about it
 The person wants Cascadia Code NF at 14 pt on the console. In this example the font is already active.
 
 1. **Find the look.** The person goes to the Looks tab. The look that the console draws comes first, marked "this console", and the highlight starts on it. Each look's line gives its font and size in words, such as "Terminus 16 pt". The person presses Enter, and the look's card opens.
-2. **Pick the font by its name.** The person chooses Font and types "cascadia code nf". The picker lists only active text fonts, including those activated in the draft. It shows the closest matches first and previews the highlighted font beside the list. Enter chooses Cascadia Code NF.
+2. **Pick the font by its name.** The person chooses Text font and types "cascadia code nf". The picker lists only active text fonts, including those activated in the draft. It shows the closest matches first and previews the highlighted font beside the list. Enter chooses Cascadia Code NF.
 3. **Pick a size.** The person chooses Size. The list shows each size with the grid it gives on the console, such as "14 pt  120×40", as [the size task](looks.md#i-want-to-try-a-size-of-a-look-on-the-console) has it. The person picks 14 pt.
 4. **Use it, and keep it.** The person presses u. The console draws the look at once, and vtium's banner counts down. The person presses k, so the console keeps the look until they log out (every screen rule 4).
 5. **Save.** The person presses Ctrl+S. Save lists the changes to My-Look and the console's display group. Ctrl+S confirms the review, and Save asks for root through sudo. The console already draws every change, so Save installs with no second banner (every screen rule 5).
@@ -49,12 +49,12 @@ Every layer stays, and vtium-config fills it in the person's place:
 
 ## The screens
 
-Each screen shows enough to decide its step (every screen rule 20). The rest waits behind `[.] More`, the key that already opens the buttons the bar has no room for, or on the command line. Nothing is removed. More, Edit as text and the commands keep every detail (every screen rule 9).
+Each screen shows enough to decide its step (every screen rule 20). The person can open a form or use More, Edit as text, or the commands for details (every screen rule 9).
 
-| Screen | What it shows | What moves behind `[.] More` or to the command line |
+| Screen | What it shows | Details on request |
 |---|---|---|
-| A look's card | the look's name; Font, as the font's name; Size, with the grid it gives; Colors; Effect; a sample in the look's font and colors; and one line naming the display groups that use the look. `[Enter]` on Used by makes this look the console's look in the draft, and Save installs it. `[u] Try it now` tries the look on the console, and shows only on a vtium console. A look that no display group uses says so on that line. | the font set's name and its roles and layers, the pointer theme, the minimum cell, the engine, hinting, line spacing and the other keys of `look set` |
-| The Looks tab | the looks, with the console's look first and marked "this console". Each line names the look's font and size. The preview beside the list draws a sample and names the display groups that use the look. | the font sets and the pointer themes, in a closed section "Font sets and pointer themes" at the end of the list; New font set and the font set's form |
+| A look's card | Used by, Name, Font set, Text font, Size, Color scheme, Effects, More details, and a sample. Enter on Used by makes this look the console's look in the draft. `[u] Try it now` appears on a vtium console. | More details opens the pointer theme, the smallest cell, and the fonts by role. `[e] Edit set` opens the [role editor](looks.md#how-do-i-change-the-fonts-of-a-font-set). |
+| The Looks tab | The console's look comes first, marked “this console”. The preview names the display groups, font set, and text font. Font sets, color schemes, and pointer themes follow the looks in a section that starts open. | `[n] New font set` on a set opens the form. `[e] Edit roles` in the set's detail edits it. |
 | The font picker | A search line, ready text fonts with the closest matches first, and a sample of the highlighted font. The Fonts tab handles activation and installation. | The font sets that hold the font and the other variants of a Nerd Fonts family (decision 6). |
 | The Fonts tab | the fonts that can fill a look's text role, which hold every printable ASCII character, with the monospaced fonts first. One line for each family, with its state in one word, and a sample of the highlighted family. | ADR-1205 D2's tree by file type and class, the symbol and emoji fonts, activation counts, and the trust marks' details, as choices of the tab's Show filter |
 | A font's card | a sample, the styles the family has, its state in one sentence, the looks that use it, and `[u] Use in a look`, which sets the font of the console's look unless the person picks another look | each file of the family with its path, its size and its trust check; Activate and Deactivate for a single style; Install for everyone |
@@ -85,12 +85,12 @@ On the command line, `vtium-config look set NAME --font FONT` searches all insta
 - **The active fonts list, in Save's review.** One line counts the activations, such as "4 font activations", and opens to list each file. The changes to the active fonts that follow from a look's font are part of that look's change.
 - **The check's notes.** `vtium-config check`, `install` and Save print the problems and one summary line. `--verbose` prints every note, and `check --all` checks every font set on the machine.
 - **Fonts that the person did not choose.** A look's font activates its own files and its layers' files only. When the person changes the look's font again, the activations that vtium-config made for the old font leave the draft with it (decision 5). A font that the person activated with Space, or that root activated, stays.
-- **The font set and its roles.** The look's card names the font. The font set that holds it, and its layers, wait behind More.
+- **The font roles.** The card shows the set and text font together. The person can pick a family without editing individual roles.
 - **The display group.** Use gives the look to the console's display group. The person reads the group's name in the line that names who uses the look, and in Save's review.
 
 ## What changes on the other family pages
 
-- [Looks](looks.md): "How do I change the font set of a look?" becomes a change of the look's font, and the font set moves behind More. "How do I check a look's font set?" reads the font in the list's line. "How do I make a font set from a font for each role?" and "How do I change the fonts of a font set?" start from the closed section at the end of the Looks tab. "How do I give each look its own pointer theme?" opens More on the card first.
+- [Looks](looks.md) covers choosing a set or a text family, editing a role for one look or a shared set, and choosing a pointer theme under More details.
 - [Fonts](fonts.md): "How do I activate a font file and install only that change?" and "Can the built-in font be turned off?" start from the filter by file type, since the Fonts tab opens on the fonts that can draw text. "How do I install a font file that the machine does not have yet?" starts on the Fonts tab.
 - [Installing and putting back](install-and-restore.md): Save's review lists changes in words, with a line for the activations.
 
@@ -103,9 +103,9 @@ The steering session's notes number the walk's findings F1 to F14. Two findings 
 | F1 | My-Look was used by no display group, so saving it changed nothing on the console, and no screen said so | The spine changes the look the console draws, which the Looks tab puts first. A look's card names who uses it, and `[Enter]` on Used by makes this look the console's look. `[u] Try it now` shows only on a vtium console. |
 | F2 | The Looks tab said "1 font missing", the card said every font was active, and the check said the font was not installed | One function gives every font's state, and every screen and the check read it ([What vtium-config does](#what-vtium-config-does-behind-the-task)). |
 | F3 | The person's "Cascadia Cove NF", the set's "CaskaydiaCove Nerd Font Mono", and the files' "CaskaydiaMono Nerd Font" and "Cascadia Code NF": nothing mapped them | [Font names](#font-names) |
-| F4 | The Looks tab listed about 25 shipped font sets among the looks, with no guidance | The Looks tab lists looks, and the font sets wait in a closed section at its end ([The screens](#the-screens)). |
+| F4 | The Looks tab listed about 25 shipped font sets among the looks, with no guidance | The Looks tab groups font sets below the looks and names each look's set in the preview ([The screens](#the-screens)). |
 | F5a | The top row read "17 not saved" on a draft whose vtium.conf equalled the installed file | The top row counts the changes the person made, and Save's review names them in words. |
-| F5b | A look's Font set picker listed about 40 names, with no state, no sample and no hint of which held the font | The Font line lists ready text fonts by name and previews the highlighted font (step 2). |
+| F5b | A look's Font set picker listed about 40 names, with no state, no sample and no hint of which held the font | The Text font line lists ready text fonts by name and previews the highlighted font (step 2). |
 | F6 | The Fonts tab listed 3,163 fonts by file type, and a font's card offered no action | The Fonts tab opens on the fonts that can draw text, and a font's card offers `[u] Use in a look`. |
 | F7 | A look's "Used by" could not be changed, and a look reached the console only through the Flow tab | `[Enter]` on a look's "Used by" line gives the look to the console's display group (every screen rule 4). |
 | F8 | Save's trial needed k at the console, so a Save from tmux or ssh could not finish | After a confirmed Use, Save installs with no trial (every screen rule 5). Away from the console, Save installs with no trial, and the next login on a VT takes the change (decision 2). |
@@ -127,11 +127,11 @@ The maintainer made decisions 1 to 11 on 2026-12-17 and decision 12 on 2026-12-1
 5. **Do the activations that a pick made leave when the look's font changes again?** Decision: yes, the activations that vtium-config made for a look in this draft leave with that font. Activations the person made with Space, and activations already installed, stay.
 6. **Does the picker show a Nerd Fonts family once, and pick its Mono variant?** Yes. Mono comes first because its icons fit one cell. The picker takes the first ready variant in the order Mono, plain, Propo. Fonts offers a family for activation even when none of its variants is ready.
 7. **Does the Fonts tab open on the fonts that can draw text?** ADR-1205 D2, its note of 2026-11-28, lists the fonts as a tree by file type and class. Decision: yes, and the tree stays as a filter. ADR-1201 D3's views table changes with it.
-8. **Which fields stay on a look's card?** Decision: Font, Size, Colors and Effect, with the sample and the "Used by" line. The pointer theme and the font set move behind More, so the pointer theme's task in [Looks](looks.md) gains a step.
+8. **Which fields stay on a look's card?** The first design kept Font, Size, Colors, and Effect beside Used by and the sample. The card now shows Font set and Text font together. The pointer theme stays under More details.
 9. **Does the top row count the person's changes, not the lines that differ?** ADR-1403's status line counts the draft against the installed file, and its note of 2026-11-28 keeps that count in the top row. Decision: count each change as the person made it, one for each undo step. Save's review keeps the count of lines behind More.
 10. **What does a change to a built-in look do?** Decision: the first change copies the look under a name of the person's own, such as `default-2`, and the message row names the copy. The console's display group then uses the copy once the person confirms Use.
 11. **Does rule 20 reach the commands' output?** `vtium-config check`, `install` and `apply` print every note today. Decision: yes. A command prints its problems and one summary line, `--verbose` prints the rest, and ADR-1407's options table gains `--verbose`.
-12. **Which fonts does Looks offer?** The maintainer said “the fonts menu item is where we manage fonts”. The Font line on a look lists only text fonts that are ready to use. A font activated in the draft counts as active. The same rule applies when the person types a name. Installation and activation belong on the Fonts tab, as in ADR-1205 D1. This narrows the choices in Looks and leaves the commands unchanged.
+12. **Which fonts does Looks offer?** The maintainer said “the fonts menu item is where we manage fonts”. The Text font line on a look lists only text fonts that are ready to use. A font activated in the draft counts as active. The same rule applies when the person types a name. Installation and activation belong on the Fonts tab, as in ADR-1205 D1. This narrows the choices in Looks and leaves the commands unchanged.
 
 ## References
 

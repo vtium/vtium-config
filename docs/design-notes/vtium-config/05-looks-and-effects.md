@@ -6,7 +6,7 @@ A look puts together what the console draws with: a font set and its size, a col
 
 ## The Looks tab's lists
 
-Alt+L opens the Looks tab. Its list holds the looks first: My-Look, which this console draws, then vtium's three built-in looks, default, vt-console and builtin. A line under each look gives its size and font. The font sets, the color schemes and the pointer themes wait in a closed section at the end, `▸ Font sets and pointer themes`, which opens when the highlight reaches it. The card beside the list shows the highlighted entry. My-Look's card counts 1 font missing and 2 not active, and says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
+Alt+L opens the Looks tab. Its list holds the looks first: My-Look, which this console draws, then vtium's three built-in looks, default, vt-console and builtin. A line under each look gives its size and font. The font sets, color schemes, and pointer themes follow in a section that starts open. The card beside the list shows the highlighted entry. My-Look's card counts 1 font missing and 2 not active, and says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
 
 A color scheme's card shows where the scheme comes from, whether it is active, and which looks use it. Below the 16 colors, a sample uses the scheme's foreground and background. The built-in schemes, including vga, are always active.
 
@@ -123,7 +123,8 @@ The card for the font set broken points to line 2 of `broken.vtfrit`, where `ant
  new-look · [u] Try it now
    Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font           same as every look: none
+   Font set       same as every look: none
+   Text font      same as every look: none
    Size           same as every look: automatic
    Color scheme   same as every look: legacy
    Effects        No filter
@@ -144,7 +145,6 @@ The card for the font set broken points to line 2 of `broken.vtfrit`, where `ant
  ││ plan.txt │ 1.8 KiB  │                                                                         │
  │└──────────┴──────────┘                                                                         │
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
- │user@desk:~/notes$                                                                              │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit
@@ -152,7 +152,7 @@ The card for the font set broken points to line 2 of `broken.vtfrit`, where `ant
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  Evening`.*
 
-Enter on Font lists the active text fonts. The person picks DejaVu Sans Mono. vtium-config makes a font set from the family for the look, dejavu-sans-mono, which Save writes with the look. The person leaves the size automatic. Enter on Color scheme opens the schemes, and the person picks nord.
+The person chooses Text font and picks DejaVu Sans Mono from the ready families. No existing set matches, so vtium-config creates `dejavu-sans-mono` and shows that name on the Font set line. The person leaves the size automatic and picks nord under Color scheme.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 3 not saved · 3 problems
@@ -160,7 +160,8 @@ Enter on Font lists the active text fonts. The person picks DejaVu Sans Mono. vt
  Evening · [u] Try it now
    Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font           DejaVu Sans Mono
+   Font set       dejavu-sans-mono
+   Text font      DejaVu Sans Mono
    Size           same as every look: automatic
    Color scheme   same as every look: legacy
                  ┌──────────────────────────────┐
@@ -181,13 +182,12 @@ Enter on Font lists the active text fonts. The person picks DejaVu Sans Mono. vt
  ││ plan.txt │ 1.8 KiB  │                                                                         │
  │└──────────┴──────────┘                                                                         │
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
- │user@desk:~/notes$                                                                              │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  same as every look: legacy`, row 13, `○ nord`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `Color scheme  same as every look: legacy`, row 14, `○ nord`.*
 
 The Effects line lists the vtlooks, and the box marks the one that does not read. The person picks sepia, the administrator's vtlook, for the third choice. The Pointer theme line, under More details, lists only the active themes, so Adwaita is not in it, and the person leaves it at vtium's own pictures.
 
@@ -197,7 +197,8 @@ The Effects line lists the vtlooks, and the box marks the one that does not read
  Evening · [u] Try it now
    Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font           DejaVu Sans Mono
+   Font set       dejavu-sans-mono
+   Text font      DejaVu Sans Mono
    Size           same as every look: automatic
    Color scheme   nord
    Effects        No filter
@@ -218,45 +219,44 @@ The Effects line lists the vtlooks, and the box marks the one that does not read
  ││ plan.txt │ 1.8 KiB  │                                                                         │
  │└──────────┴──────────┘                                                                         │
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
- │user@desk:~/notes$                                                                              │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `Effects  No filter`, row 15, `○ sepia`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 10, `Effects  No filter`, row 16, `○ sepia`.*
 
-Each choice adds a line to the look, so the top row counts 5 not saved. Esc leaves the card and keeps its changes, and the list now holds Evening below My-Look, above the three built-in looks. Its line reads `automatic size, DejaVu Sans…`, and the message row says that the font set dejavu-sans-mono is unsaved. The Flow tab gives a look to a terminal, and Evening has none yet. [Chapter 6](06-flow.md) wires the terminals.
+The top row now counts five changes. Esc returns to the list, where Evening appears below My-Look. The preview names both the set `dejavu-sans-mono` and its text font, DejaVu Sans Mono. The list marks the set `new, not saved`. No terminal uses Evening yet. [Chapter 6](06-flow.md) gives looks to terminals.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Evening
    My-Look  this console · 1 fon… │ Used by        no display group
-     12 pt Cullet Mono            │ Font           DejaVu Sans Mono
-   Evening                        │ Size           same as every look: automatic
-     automatic size, DejaVu Sans… │ Color scheme   nord
-   default               built in │ Effects        sepia
-     automatic size, cullet-mono… │
+     12 pt Cullet Mono            │ Font set       dejavu-sans-mono
+   Evening                        │ Text font      DejaVu Sans Mono
+     automatic size, DejaVu Sans… │ Size           same as every look: automatic
+   default               built in │ Color scheme   nord
+     automatic size, cullet-mono… │ Effects        sepia
    vt-console            built in │
      automatic size, terminus, b… │
    builtin               built in │
      automatic size, vtium-built… │ ┌ drawn in the console's current font ────────────────────────┐
- ▸ Font sets and pointer themes   │ │user@desk:~/notes$ ls -l                                     │
-                                  │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-                                  │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-                                  │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-                                  │ │user@desk:~/notes$ colors                                    │
-                                  │ │red green yellow magenta cyan white                          │
-                                  │ │grey red green yellow magenta cyan white                     │
-                                  │ │Bold text and italic text beside plain text.                 │
-                                  │ │┌──────────┬──────────┐                                      │
-                                  │ ││ name     │ size     │                                      │
-                                  │ │├──────────┼──────────┤                                      │
-                                  │ ││ plan.txt │ 1.8 KiB  │                                      │
-                                  │ │└──────────┴──────────┘                                      │
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ Save gives the consoles a new size at once.
+ ▾ Font sets and pointer themes   │ │user@desk:~/notes$ ls -l                                     │
+ Font sets                        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   broken                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   cullet-mono     1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   dejavu-sans-m…  new, not saved │ │user@desk:~/notes$ colors                                    │
+   latin1                         │ │red green yellow magenta cyan white                          │
+   minspec-16                     │ │grey red green yellow magenta cyan white                     │
+   proof                          │ │Bold text and italic text beside plain text.                 │
+   tiny5                          │ │┌──────────┬──────────┐                                      │
+ Color schemes                    │ ││ name     │ size     │                                      │
+   legacy                         │ │├──────────┼──────────┤                                      │
+   vga                            │ ││ plan.txt │ 1.8 KiB  │                                      │
+   nord                           │ │└──────────┴──────────┘                                      │
+   solarized                      │ └─────────────────────────────────────────────────────────────┘
+   solarized-black                │ Save gives the consoles a new size at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
@@ -265,9 +265,9 @@ Each choice adds a line to the look, so the top row counts 5 not saved. Esc leav
 
 ## A new font set
 
-The Looks tab also makes font sets: `n` among the font sets opens the form. A font set names a font for each role, and vtium tries the roles in row order, so each later font supplies what the ones before it lack. `[F1] About font sets` explains font sets and each role.
+The person highlights cullet-mono under Font sets and presses `n` for New font set. The form lists each font by its job. Bold, Italic, and Bold italic supply styles of the text font. Scripts can hold several fonts. Fallback supplies characters the earlier fonts lack.
 
-Enter on Text font opens a list of active fonts, including the one built into vtium. Other… lets the person name a font.
+The next six rows choose how vtium draws groups of characters. For example, Box drawing can use the fonts, vtium's own shapes, or both. Auto uses vtium's shapes where the fonts lack a character. Changing this choice leaves the font order alone.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
@@ -275,12 +275,20 @@ Enter on Text font opens a list of active fonts, including the one built into vt
  New font set
 
    Text font          none
-                     ┌─────────────────────────────────────────────────────────────┐
-                     │ ○ Other…                                                    │
-                     │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-                     │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-                     │ ○ vtium-builtin     built in                                │
-                     └─────────────────────────────────────────────────────────────┘
+   Bold               none
+   Italic             none
+   Bold italic        none
+   Scripts            none
+   Symbols and icons  none
+   Emoji              none
+   Fallback           none
+   Box drawing        Inherit the default
+   Block elements     Inherit the default
+   Braille            Inherit the default
+   Sextants           Inherit the default
+   Octants            Inherit the default
+   Legacy computing   Inherit the default
+   Name               new-font-set
    Add this font set
 
  Fonts in lower rows add the characters that the rows above lack.
@@ -290,21 +298,17 @@ Enter on Text font opens a list of active fonts, including the one built into vt
 
 
 
-
-
-
-
-
-
-
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] About font sets  [Ctrl+S] Save  [.] More  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`, and row 7, `Other…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
 
-The name is new-font-set, or new-font-set-2 and on when another font set has that name, until the person types another. The first character typed replaces it whole. The person only wanted to see the form, so Esc twice leaves it, and no font set is made. On an existing font set, `e` opens this form filled in with the set's roles, and the Fonts tab's `a` opens it at a role with a font already chosen.
+Enter on a font role lists active fonts. Other… lets the person type a name. Enter on the last row adds the set to the draft. Here the person presses Esc to leave the form unchanged.
+
+To edit a set for Evening alone, the person opens Evening's card and presses `e` for Edit set. When another look shares the set or a package supplies it, keeping the edit gives Evening its own copy. Undo takes back the copy and the assignment together.
+
+To change a personal set for all its looks, the person opens the set under Font sets and chooses `[e] Edit roles`. Editing a packaged set here makes a copy without assigning it to a look.
 
 ## Effects
 
