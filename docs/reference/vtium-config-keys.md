@@ -813,7 +813,7 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 |---|---|---|
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
-| Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. On Used by, makes this look the console's look in the draft, and Save installs it. |
+| Enter | pick | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. On Used by, makes this look the console's look in the draft, and Save installs it. |
 | e | Edit set | Edits the roles in this look’s font set. For a shipped or shared set, the look gets its own copy when you keep the changes. |
 | Esc | back | Returns to the list with the look highlighted. Each change goes into the draft as soon as you make it. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
@@ -830,11 +830,11 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 | . | More | Opens a menu of actions that do not fit on the action bar. Unavailable when all actions fit. |
 | Up | move | Moves to the line above. |
 | Down | move | Moves to the line below. |
-| Enter | choose | On the look's font set, shows the font sets to choose from as a list. |
-| Enter | choose | On the look's size, shows the sizes that the look's fonts supply as a list. |
-| Enter | choose | On the look's color scheme, shows the color schemes as a list. First comes the one that vtium.conf sets, which leaves the look's own unset. Then come the built-in schemes, then the active scheme files. |
-| Enter | choose | On the look's vtlook, shows the vtlooks as a list in the Effects tab's order: No filter first, then the presets, then the administrator's vtlooks. A vtlook that does not read shows why, such as a vtlook that names a color map that is not active. The look can still pick that vtlook. A new look starts on No filter. |
-| Enter | choose | On the look's pointer theme, shows a list of pointer themes. First comes the theme that vtium.conf names, which leaves the look's own unset. Then comes each active pointer theme, with vtium's own pictures first. |
+| Enter | pick | On the look's font set, shows the font sets to choose from as a list. |
+| Enter | pick | On the look's size, shows the sizes that the look's fonts supply as a list. |
+| Enter | pick | On the look's color scheme, shows the color schemes as a list. First comes the one that vtium.conf sets, which leaves the look's own unset. Then come the built-in schemes, then the active scheme files. |
+| Enter | pick | On the look's vtlook, shows the vtlooks as a list in the Effects tab's order: No filter first, then the presets, then the administrator's vtlooks. A vtlook that does not read shows why, such as a vtlook that names a color map that is not active. The look can still pick that vtlook. A new look starts on No filter. |
+| Enter | pick | On the look's pointer theme, shows a list of pointer themes. First comes the theme that vtium.conf names, which leaves the look's own unset. Then comes each active pointer theme, with vtium's own pictures first. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | Help | Opens help for what is highlighted. The help shows the full text of a line cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
