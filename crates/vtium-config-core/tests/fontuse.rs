@@ -334,6 +334,7 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
         (4, 2, 1, 2),
         "a font in the home folder does not fail trust"
     );
+    assert_eq!(counts.home, 1, "the font in the home folder");
     assert!(!counts.all_active());
     assert_eq!(used.of_look(Some("big")).counts().not_active, 1);
     assert!(used.of_look(Some("nowhere")).counts().all_active());
@@ -397,13 +398,10 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
     let cannot: Vec<&str> = done.cannot.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(
         cannot,
-        [
-            "stick.ttf",
-            "cjk.ttc",
-            "Mine.ttf",
-            "font:Symbols Nerd Font Mono"
-        ]
+        ["stick.ttf", "cjk.ttc", "font:Symbols Nerd Font Mono"]
     );
+    // the font in the home folder is named once, apart, as its set names it
+    assert_eq!(done.home, ["Mine"]);
     // one step, holding each activation, and nothing turned off turned on
     assert_eq!(documents.history().steps().len(), 1);
     let active: Vec<(PathBuf, Batch)> = documents
@@ -461,6 +459,7 @@ fn the_message_of_activate_missing_fits_one_line() {
             activated: vec![PathBuf::from("/f"); n],
             turned_off: off,
             cannot: vec![("f".to_owned(), "why".to_owned()); cannot],
+            home: Vec::new(),
         }
         .message()
         .line

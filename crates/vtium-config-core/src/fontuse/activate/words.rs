@@ -54,6 +54,13 @@ pub fn cannot(n: usize, more: bool) -> String {
     }
 }
 
+/// The line behind `[F1]` on the fonts in the person's home folder,
+/// `fonts` by name, which the action cannot activate.
+pub fn in_home(fonts: &str) -> String {
+    let any = super::super::words::HOME_ANY;
+    format!("In your home folder: {fonts}. {any}")
+}
+
 /// The message after the action activated `n` fonts, left `off`
 /// turned off on purpose, and could not activate `cannot`.
 pub fn both(n: usize, off: usize, cannot: usize) -> String {
