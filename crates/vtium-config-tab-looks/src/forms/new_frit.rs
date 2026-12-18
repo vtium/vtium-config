@@ -110,6 +110,19 @@ pub enum Field {
 }
 
 impl Field {
+    /// What the row and its list show when no font fills this role.
+    ///
+    /// References:
+    /// - ADR-1200 D21: a missing style comes from the regular glyph.
+    fn unassigned(self) -> &'static str {
+        match self {
+            Field::Text => words::CHOOSE_TEXT,
+            Field::Style(_) => words::SYNTHETIC,
+            Field::Scripts | Field::Symbols | Field::Emoji => words::OTHER_FONTS,
+            _ => words::LEAVE_EMPTY,
+        }
+    }
+
     pub const ALL: [Field; 15] = [
         Field::Text,
         Field::Style(Style::Bold),
@@ -293,7 +306,7 @@ impl NewFrit {
         }
         let picks = self.picks(field);
         if picks.is_empty() {
-            return words::NONE_CHOSEN.to_owned();
+            return field.unassigned().to_owned();
         }
         picks
             .iter()
@@ -548,7 +561,7 @@ fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
 }
 
 /// A drawing row offers the four drawing choices. Each font list
-/// starts with Other… and, on an optional row, None. The text role
+/// starts with Other… and, on an optional row, its default. The text role
 /// offers the fonts built into vtium last.
 ///
 /// References:
@@ -576,7 +589,7 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
     let mut out = vec![choice(words::OTHER.to_owned(), String::new(), Value::Other)];
     if field != Field::Text {
         out.push(choice(
-            words::LEAVE_EMPTY.to_owned(),
+            field.unassigned().to_owned(),
             String::new(),
             Value::Leave,
         ));

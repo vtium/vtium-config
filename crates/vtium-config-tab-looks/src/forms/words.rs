@@ -170,10 +170,16 @@ pub const ADD: &str = "Add this font set";
 /// The one line under the form.
 pub const ROW_ORDER: &str = "Fonts in lower rows add the characters that the rows above lack.";
 
-/// A role that holds nothing.
-pub const NONE_CHOSEN: &str = "none";
+/// A style that vtium makes from the regular glyph.
+pub const SYNTHETIC: &str = "Synthetic (from regular)";
 
-/// The first choice of a role's list, which leaves the role empty.
+/// A character group with no font of its own.
+pub const OTHER_FONTS: &str = "Other fonts in this set";
+
+/// The required text font before the person chooses one.
+pub const CHOOSE_TEXT: &str = "Choose a font";
+
+/// The fallback row and list when the set has no extra fallback font.
 pub const LEAVE_EMPTY: &str = "None";
 
 /// The last choice of a role's list, which lets the person type a font.
@@ -226,10 +232,11 @@ pub fn added(name: &str) -> String {
 /// F1's text on the form, one line of the sheet each: what a font set
 /// is and what each role holds. An empty line is a blank line between
 /// paragraphs.
-pub const ABOUT_FONT_SETS: [&str; 11] = [
+pub const ABOUT_FONT_SETS: [&str; 12] = [
     "A font set can mix bitmap and outline fonts. Later fonts add the characters that earlier fonts lack.",
     "",
     "Text font: the font for most text. The first choice fills in active styles from the same family. You can change or clear each style separately.",
+    "For a synthetic style, vtium thickens the regular letter for bold, slants it for italic and does both for bold italic. The same rule applies to letters a chosen style lacks.",
     "Scripts: pick one or more fonts for other writing systems, such as Arabic or Han. Pick a font again to remove it.",
     "Symbols and icons: for example, a Nerd Fonts or Powerline font for shell prompts.",
     "Emoji: a font for emoji, such as a color emoji font.",

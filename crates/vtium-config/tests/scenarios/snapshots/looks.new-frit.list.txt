@@ -10,7 +10,7 @@
                      │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │                
                      │ ○ vtium-builtin     built in                                │                
                      └─────────────────────────────────────────────────────────────┘                
-   Fallback           none                                                                          
+   Fallback           None                                                                          
    Box drawing        Inherit the default                                                           
    Block elements     Inherit the default                                                           
    Braille            Inherit the default                                                           
@@ -72,7 +72,7 @@
                  │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
                  │ ○ vtium-builtin     built in                                │
                  └─────────────────────────────────────────────────────────────┘
-   Fallback           none                                                      
+   Fallback           None                                                      
    Box drawing        Inherit the default                                       
    Block elements     Inherit the default                                       
    Braille            Inherit the default                                       
@@ -117,7 +117,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set                                                                                       
                                                                                                     
-   Text font          none                                                                          
+   Text font          Choose a font                                                                 
                      ┌───────────────────────────────────────────────────────────────────────┐      
                      │ ○ Other…                                                              │      
                      │ ○ Family 0000    /usr/share/kbd/consolefonts/console-0000.psf.gz      │      
@@ -179,7 +179,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  New font set                                                                   
                                                                                 
-   Text font          none                                                      
+   Text font          Choose a font                                             
        ┌───────────────────────────────────────────────────────────────────────┐
        │ ○ Other…                                                              │
        │ ○ Family 0000    /usr/share/kbd/consolefonts/console-0000.psf.gz      │

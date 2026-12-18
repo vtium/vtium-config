@@ -3,12 +3,12 @@
  Edit the font set mine                                                         
  Used by 1 look: big.                                                           
    Text font          tall                                                      
-   Bold               none                                                      
-   Italic             none                                                      
-   Bold italic        none                                                      
-   Scripts            none                                                      
-   Symbols and icons  none                                                      
-   Emoji              none                                                      
+   Bold               Synthetic (from regular)                                  
+   Italic             Synthetic (from regular)                                  
+   Bold italic        Synthetic (from regular)                                  
+   Scripts            Other fonts in this set                                   
+   Symbols and icons  Other fonts in this set                                   
+   Emoji              Other fonts in this set                                   
    Fallback           mono                                                      
    Box drawing        Inherit the default                                       
    Block elements     Inherit the default                                       

@@ -259,11 +259,21 @@ fn each_role_offers_only_active_fonts() {
     );
     assert_eq!(
         names(Field::Emoji),
-        ["Other…", "None", "DejaVu Sans Mono", "Cullet Mono"]
+        [
+            "Other…",
+            forms::words::OTHER_FONTS,
+            "DejaVu Sans Mono",
+            "Cullet Mono"
+        ]
     );
     assert_eq!(
         names(Field::Symbols),
-        ["Other…", "None", "DejaVu Sans Mono", "Cullet Mono"]
+        [
+            "Other…",
+            forms::words::OTHER_FONTS,
+            "DejaVu Sans Mono",
+            "Cullet Mono"
+        ]
     );
 }
 
@@ -1017,7 +1027,7 @@ fn the_same_active_font_can_fill_each_secondary_role_and_reopens_in_that_role() 
         names,
         [
             "Other…",
-            "None",
+            forms::words::OTHER_FONTS,
             "DejaVu Sans Mono",
             "Cullet Mono",
             "Terminus"
@@ -1062,6 +1072,14 @@ fn each_text_style_has_a_separate_choice_and_keeps_its_own_source() {
             .into_iter()
             .find(|f| f.label() == label)
             .expect("style row");
+        let original = tab.form().unwrap().frit.text();
+        assert_eq!(
+            tab.form().unwrap().frit.shown(field),
+            forms::words::SYNTHETIC
+        );
+        keep_choice(&mut tab, &shared, field, font);
+        keep_choice(&mut tab, &shared, field, forms::words::SYNTHETIC);
+        assert_eq!(tab.form().unwrap().frit.text(), original);
         keep_choice(&mut tab, &shared, field, font);
     }
     act(&mut tab, &shared, "end.layer.new-frit");
