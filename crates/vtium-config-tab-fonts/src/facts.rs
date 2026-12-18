@@ -34,6 +34,7 @@ use ratatui_core::layout::Rect;
 use vtium_config_core::batch;
 use vtium_config_core::discover::Described;
 use vtium_config_core::fontuse::State;
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
@@ -79,9 +80,10 @@ pub fn lines(
     sel: Sel,
     space: &Space,
     width: usize,
-    text: bool,
+    filter: Filter,
+    scripts: bool,
 ) -> Vec<FactLine> {
-    if text
+    if filter == Filter::Text
         && let Sel::Node(id) = sel
         && let Some(row) = known.text_row(id)
     {
@@ -91,7 +93,7 @@ pub fn lines(
         Sel::Filter => {
             let fonts = &shared.found.fonts;
             let mut out: Vec<FactLine> = Vec::new();
-            for l in words::filter_facts(fonts.waiting().count()) {
+            for l in words::filter_facts(fonts.waiting().count(), filter, scripts) {
                 for part in canvas::wrap(&l, width.max(8), usize::MAX) {
                     out.push(vec![(part, Role::Row)]);
                 }
@@ -102,6 +104,15 @@ pub fn lines(
             }
             out
         }
+        Sel::Group(group) => {
+            let mut out = vec![vec![(words::filter_name(group).to_owned(), Role::Heading)]];
+            if group == Filter::Cjk {
+                out.push(vec![(words::CJK_HINT.to_owned(), Role::Row)]);
+            }
+            out.push(vec![(words::SECTION_HINT.to_owned(), Role::Dim)]);
+            out
+        }
+        Sel::Files => vec![vec![(words::FILE_HINT.to_owned(), Role::Dim)]],
         Sel::Activate => activate(known),
         Sel::Hidden => vec![vec![(words::HIDDEN_GROUP.to_owned(), Role::Dim)]],
         Sel::Node(id) => known

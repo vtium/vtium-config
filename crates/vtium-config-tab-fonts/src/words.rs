@@ -39,42 +39,64 @@ pub const ALWAYS: (&str, Role) = ("● always active", Role::Active);
 /// the list in place of its other mark.
 pub const CONSOLE_DRAWS: (&str, Role) = ("● the console draws it", Role::Active);
 
-/// The name of the filter that keeps every font, as a tree by file type,
-/// which [`filter_name`] gives.
-const ALL_FONTS: &str = "File types";
-
-/// The name of the filter the tab opens on, the fonts that can fill a
-/// look's text role, one line for each family, which [`filter_name`]
-/// gives.
-const TEXT_FONTS: &str = "Fonts for text";
-
-/// The filter's name, as the filter line and the list of filters show it.
-pub fn filter_name(filter: Filter) -> String {
-    match filter {
-        Filter::Text => TEXT_FONTS.to_owned(),
-        Filter::All => ALL_FONTS.to_owned(),
-        Filter::Bitmap => "Bitmap fonts".to_owned(),
-        Filter::Outline => "Outline fonts".to_owned(),
-        Filter::Monospaced => "Monospaced fonts".to_owned(),
-        Filter::Proportional => "Proportional fonts".to_owned(),
+/// Each section has one short name, shared with the facts pane.
+pub fn filter_name(group: Filter) -> &'static str {
+    match group {
+        Filter::Text => "All families",
+        Filter::All => "File types",
+        Filter::Bitmap => "Bitmap",
+        Filter::Outline => "Outline",
+        Filter::Monospaced => "Monospaced",
+        Filter::Proportional => "Proportional",
         Filter::Group(g) => match g {
             FontGroup::NerdFonts => "Nerd Fonts",
-            FontGroup::Powerline => "Powerline fonts",
-            FontGroup::ColorEmoji => "Color emoji fonts",
-            FontGroup::BoxDrawing => "Box-drawing fonts",
-        }
-        .to_owned(),
-        Filter::Script(s) => {
-            let script = s.replace('_', " ");
-            format!("Fonts for {script}")
-        }
+            FontGroup::Powerline => "Powerline",
+            FontGroup::ColorEmoji => "Color emoji",
+            FontGroup::BoxDrawing => "Box drawing",
+        },
+        Filter::Legacy => "Legacy computing",
+        Filter::Cjk => "CJK",
+        Filter::Other => "Other",
+        Filter::Script(s) => s,
     }
 }
 
-/// The filter line's left part: which filter the list shows.
-pub fn show(filter: Filter) -> String {
-    let filter = filter_name(filter);
-    format!(" Show: {filter} ▾")
+/// The header shows the current organization. Enter names the other one.
+pub fn show(filter: Filter) -> &'static str {
+    if filter == Filter::All {
+        " ▾ File types"
+    } else {
+        " Organize by: Family"
+    }
+}
+
+/// The header while families are grouped by writing system.
+pub const BY_SCRIPT: &str = " Organize by: Writing system";
+/// The Enter action on an open group.
+pub const COLLAPSE: &str = "Collapse";
+/// Beside the entry for individual files.
+pub const FILE_HINT: &str = "[Enter] Browse files and styles";
+/// Beside each group of families.
+pub const SECTION_HINT: &str = "[Enter] Expand or collapse this group";
+/// Which scripts the CJK group includes.
+pub const CJK_HINT: &str = "Chinese, Japanese, and Korean scripts";
+/// On the card for a family that can fill a role other than Regular.
+pub const ROLE_HINT: &str = "Use this family in a font set for the characters it covers.";
+/// The Enter action shown on the header.
+pub fn switch(filter: Filter, scripts: bool) -> &'static str {
+    if filter == Filter::All {
+        "Back to families"
+    } else if scripts {
+        "By family"
+    } else {
+        "By writing system"
+    }
+}
+
+/// A group heading and its count of visible families.
+pub fn group_label(group: Filter, count: usize) -> String {
+    let name = filter_name(group);
+    format!("{name} ({count})")
 }
 
 /// "1 font" or "N fonts".
@@ -96,7 +118,7 @@ pub fn count(shown: usize, active: usize) -> String {
 /// The filter line's count of the fonts for text while the search filters
 /// the list.
 pub fn count_of(shown: usize, of: usize) -> String {
-    let of = fonts(of);
+    let of = families(of);
     format!("{shown} of {of}")
 }
 
@@ -560,7 +582,7 @@ pub const ACTIVATE_FOOT: &str = "[A] or [Enter] Activate all as one change";
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
-pub fn filter_facts(waiting: usize) -> Vec<String> {
+pub fn filter_facts(waiting: usize, filter: Filter, scripts: bool) -> Vec<String> {
     let mut out = Vec::new();
     if waiting > 0 {
         let waiting = files(waiting);
@@ -569,7 +591,11 @@ pub fn filter_facts(waiting: usize) -> Vec<String> {
         ));
         out.push(String::new());
     }
-    out.push("[Enter] lists the filters".to_owned());
+    let action = switch(filter, scripts);
+    out.push(format!("[Enter] {action}"));
+    if filter != Filter::All {
+        out.push("[Ctrl+F] Search all families".to_owned());
+    }
     out
 }
 
@@ -842,7 +868,7 @@ pub const SHIPS_COPIED: &str =
 /// The filter line's count among the fonts for text: how many families
 /// the list shows and how many of them are active.
 pub fn text_count(shown: usize, active: usize) -> String {
-    let shown = fonts(shown);
+    let shown = families(shown);
     format!("{shown} · {active} active")
 }
 

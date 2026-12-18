@@ -131,9 +131,24 @@ pub fn lines(
     } else {
         users.join(", ")
     };
-    let state = row
-        .pending_copy(shared)
-        .map_or_else(|| words::state_sentence(row.state), |(_, hint)| hint);
+    let state = row.pending_copy(shared).map_or_else(
+        || {
+            if !row.regular
+                && matches!(
+                    row.state,
+                    FontState::NotActive | FontState::InHome | FontState::Ready
+                )
+            {
+                row.state.word()
+            } else {
+                words::state_sentence(row.state)
+            }
+        },
+        |(_, hint)| hint,
+    );
+    if !row.regular {
+        out.push(vec![(words::ROLE_HINT.to_owned(), Role::Dim)]);
+    }
     let value = width.saturating_sub(words::CARD_LABEL + 2).max(8);
     for (label, text, role) in [
         (words::CARD_STYLES, styles, Role::Row),

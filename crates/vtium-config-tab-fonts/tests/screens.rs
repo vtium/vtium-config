@@ -107,7 +107,7 @@ fn the_list_shows_the_highlighted_font_s_facts_beside_it() {
     check_screen(
         "fonts-list",
         &[
-            "Show: File types ▾",
+            "▾ File types",
             "▾ Monospace",
             "▾ DejaVu Sans Mono",
             "DejaVuSansMono.ttf",
@@ -173,41 +173,36 @@ fn the_configuration_s_row_lists_what_activate_missing_activates() {
 }
 
 #[test]
-fn enter_on_the_filter_line_lists_the_filters_in_the_list_box() {
+fn the_family_groups_expand_in_place() {
     check_screen(
         "fonts-filter",
         &[
-            words::filter_name(Filter::All).as_str(),
-            words::filter_name(Filter::Monospaced).as_str(),
-            "Fonts for Latin",
+            words::filter_name(Filter::All),
+            words::filter_name(Filter::Monospaced),
         ],
         true,
-        |tab, shared, w, h| {
-            screen(tab, shared, w, h, true);
+        |tab, shared, _, _| {
             act(tab, shared, "enter.view.fonts");
         },
     );
 }
 
 #[test]
-fn a_filter_keeps_the_fonts_that_pass_it_and_counts_them() {
+fn a_group_shows_matching_families() {
     check_screen(
         "fonts-filtered",
-        &["Show: Monospaced fonts ▾", "Terminus"],
+        &["▾ Monospaced", "DejaVu Sans Mono"],
         true,
-        |tab, shared, w, h| {
-            screen(tab, shared, w, h, true);
+        |tab, shared, _, _| {
             act(tab, shared, "enter.view.fonts");
-            screen(tab, shared, w, h, true);
-            for _ in 0..3 {
-                act(tab, shared, "down.layer.list");
+            act(tab, shared, "home.view");
+            for _ in 0..8 {
+                if tab.sel() == vtium_config_tab_fonts::list::Sel::Group(Filter::Monospaced) {
+                    break;
+                }
+                act(tab, shared, "down.view");
             }
-            act(tab, shared, "enter.layer.list");
-            screen(tab, shared, w, h, true);
-            act(tab, shared, "down.view");
-            act(tab, shared, "down.view");
-            act(tab, shared, "down.view");
-            act(tab, shared, "right.view.fonts");
+            act(tab, shared, "enter.view.fonts");
         },
     );
 }

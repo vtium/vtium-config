@@ -273,7 +273,7 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
         Sel::Node(id) => known.node_entry(id),
         Sel::Item(item) => known.item_entry(item),
         Sel::Active(item) => known.active_entry(item),
-        Sel::Filter | Sel::Activate | Sel::Hidden => None,
+        Sel::Filter | Sel::Group(_) | Sel::Files | Sel::Activate | Sel::Hidden => None,
     }
     .ok_or_else(|| words::ADD_ON_GROUP.to_owned())?;
     match known.entry(e) {

@@ -85,7 +85,7 @@ fn said(commands: &[Command]) -> Option<String> {
 #[test]
 fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change_the_document() {
     for (machine, build) in machines() {
-        for node in ["fonts", "fonts.filter", "fonts.font"] {
+        for node in ["fonts", "fonts.font"] {
             let Some(n) = contract::node(node) else {
                 panic!("no node {node}");
             };
@@ -96,9 +96,6 @@ fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change
                 screen(&tab, &shared, 100, 30, true);
                 // open the level the node is
                 match node {
-                    "fonts.filter" => {
-                        act(&mut tab, &shared, "enter.view.fonts");
-                    }
                     "fonts.font" => {
                         // the last row above the divider before Active
                         // fonts is a font
@@ -630,29 +627,31 @@ fn p_switches_the_picture_or_says_this_terminal_shows_none() {
 }
 
 #[test]
-fn a_filter_from_the_list_box_keeps_the_fonts_that_pass_it() {
-    let shared = map();
-    let mut tab = Fonts::by_file_type(true);
-    screen(&tab, &shared, 100, 30, true);
+fn writing_systems_list_latin_first_then_sort_the_other_groups_by_name() {
+    let shared = vtium_config_core::fixture::large::shared();
+    let mut tab = Fonts::new(true);
     act(&mut tab, &shared, "enter.view.fonts");
-    assert_eq!(tab.node(), "fonts.filter");
-    screen(&tab, &shared, 100, 30, true);
-    act(&mut tab, &shared, "down.layer.list");
-    act(&mut tab, &shared, "enter.layer.list");
-    assert_eq!(tab.filter(), Filter::Bitmap);
-    assert_eq!(tab.node(), "fonts");
-    // only bitmap fonts' nodes show
-    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    screen(&tab, &shared, 110, 50, true);
+    let groups: Vec<_> = tab
+        .places(&shared)
+        .rows
+        .into_iter()
+        .filter_map(|(_, sel)| {
+            if let Sel::Group(g) = sel {
+                Some(words::filter_name(g))
+            } else {
+                None
+            }
+        })
+        .collect();
+    let Some((first, rest)) = groups.split_first() else {
+        panic!("no scripts");
+    };
+    assert_eq!(*first, "Latin");
     assert!(
-        rows.contains(vtium_config_core::found::words::OPENTYPE_BITMAP),
-        "{rows}"
+        rest.contains(&"Arabic") && rest.contains(&"CJK") && rest.is_sorted(),
+        "{groups:?}"
     );
-    assert!(!rows.contains("Outline"), "{rows}");
-    // Esc closes the box and leaves the filter
-    act(&mut tab, &shared, "enter.view.fonts");
-    act(&mut tab, &shared, "esc.layer.list");
-    assert_eq!(tab.filter(), Filter::Bitmap);
-    assert_eq!(tab.node(), "fonts");
 }
 
 #[test]
@@ -798,36 +797,26 @@ fn clicks_land_on_the_places_the_tab_returns() {
     click(&mut tab, &shared, "click-row.view", rect.x + 4, rect.y);
     assert_eq!(tab.node(), "fonts.font");
     act(&mut tab, &shared, "esc.layer");
-    // the filters' list box takes a click on a choice
+    // The same row remains in place when the group opens.
     act(&mut tab, &shared, "home.view");
     act(&mut tab, &shared, "enter.view.fonts");
     screen(&tab, &shared, 100, 30, true);
-    let Some(boxed) = tab.places(&shared).filters else {
-        panic!("no list box");
-    };
-    // the fifth choice, after Fonts for text, File types,
-    // Bitmap and Outline
-    let Some(&(row, _)) = boxed.rows.get(4) else {
-        panic!("{boxed:?}");
-    };
-    // the first click highlights the choice, and a click on the
-    // highlighted choice keeps it
-    click(
-        &mut tab,
-        &shared,
-        "click-choice.layer.list",
-        row.x + 2,
-        row.y,
+    let sel = Sel::Group(Filter::Monospaced);
+    let (row, _) = tab
+        .places(&shared)
+        .rows
+        .into_iter()
+        .find(|(_, s)| *s == sel)
+        .unwrap();
+    for _ in 0..2 {
+        click(&mut tab, &shared, "click-row.view", row.x + 2, row.y);
+        assert_eq!(tab.sel(), sel);
+    }
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    assert!(
+        rows.contains("▾ Monospaced") && rows.contains("DejaVu Sans Mono"),
+        "{rows}"
     );
-    assert_eq!(tab.filter(), Filter::All);
-    click(
-        &mut tab,
-        &shared,
-        "click-choice.layer.list",
-        row.x + 2,
-        row.y,
-    );
-    assert_eq!(tab.filter(), Filter::Monospaced);
     assert_eq!(tab.node(), "fonts");
 }
 
@@ -903,9 +892,8 @@ fn a_filter_or_a_search_on_3000_fonts_reads_no_folder_and_builds_nothing_again()
     let builds = states::builds();
     act(&mut tab, &shared, "enter.view.fonts");
     screen(&tab, &shared, 100, 30, true);
-    act(&mut tab, &shared, "down.layer.list");
-    act(&mut tab, &shared, "down.layer.list");
-    act(&mut tab, &shared, "enter.layer.list");
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, "enter.view.fonts");
     screen(&tab, &shared, 100, 30, true);
     let mut search = open_search(&mut tab, &shared);
     for c in "family 00".chars() {

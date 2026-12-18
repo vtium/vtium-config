@@ -1,16 +1,6 @@
-//! The list at the left: the filter line, the configuration's own row
-//! with Activate needed fonts, and the fonts in their tree, each node with its
-//! counts and each font with its mark. The filter line and the
-//! configuration's row stay at the top while the tree scrolls under them.
-//!
-//! The tree's first level, bitmap or outline, opens by default, and each
-//! class and family stays closed until the person opens it, so a machine
-//! with a thousand fonts first shows a few rows. The list shows the fonts
-//! that the filter keeps and the `?` search matches, with every node over
-//! a match open while the search filters the list. Both read only what
-//! the tab already knows ([`crate::states`]) and what the font helper said
-//! of each file, so a filter, a typed character or a node opened shows
-//! the rows again without reading a folder or laying out the tree again.
+//! The organization row and the activation notice stay above the list.
+//! Families can appear in several groups. Search shows each match once.
+//! The file tree lists styles, built-in fonts, and missing files.
 //!
 //! References:
 //! - ADR-1403 D11, "The tabs' layouts", the Fonts bullet: the filter line
@@ -21,7 +11,7 @@
 //! - ADR-1205 D3: the filters, and that only File types, all fonts by file type, keeps a font the
 //!   font helper has not described.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -42,7 +32,9 @@ use crate::words;
 /// What the highlight stands on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sel {
-    /// The group at the end of Fonts for text.
+    Group(Filter),
+    Files,
+    /// The hidden families at the end of the list.
     Hidden,
     /// The filter line.
     Filter,
@@ -62,7 +54,12 @@ impl Sel {
     pub fn item(self) -> Option<Item> {
         match self {
             Sel::Item(item) | Sel::Active(item) => Some(item),
-            Sel::Filter | Sel::Activate | Sel::Hidden | Sel::Node(_) => None,
+            Sel::Group(_)
+            | Sel::Files
+            | Sel::Filter
+            | Sel::Activate
+            | Sel::Hidden
+            | Sel::Node(_) => None,
         }
     }
 }
@@ -70,6 +67,8 @@ impl Sel {
 /// One row of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Line {
+    Group(Filter, usize),
+    Files,
     /// The group of hidden families and its count.
     Hidden(usize),
     Filter,
@@ -88,6 +87,8 @@ impl Line {
     /// What the highlight stands on on this row, where it can.
     pub fn sel(&self, known: &Known) -> Option<Sel> {
         match self {
+            Line::Group(group, _) => Some(Sel::Group(*group)),
+            Line::Files => Some(Sel::Files),
             Line::Filter => Some(Sel::Filter),
             Line::Hidden(_) => Some(Sel::Hidden),
             Line::Activate => Some(Sel::Activate),
@@ -125,6 +126,8 @@ pub struct Opened<'a> {
     pub searching: bool,
     /// Whether the person opened the hidden families.
     pub hidden: bool,
+    pub group: Option<Filter>,
+    pub scripts: bool,
 }
 
 impl Opened<'_> {
@@ -138,51 +141,6 @@ impl Opened<'_> {
     pub fn forced(&self, node: &Node) -> bool {
         self.searching && node.level != Level::Top(Top::Active)
     }
-}
-
-/// Whether `filter` keeps `item`. A built-in font is a monospaced bitmap
-/// font; a font no file is found for is known by its name alone, so only
-/// All fonts keeps it.
-pub fn keeps(filter: Filter, item: Item, shared: &Shared) -> bool {
-    match item {
-        Item::File(i) => shared
-            .found
-            .fonts
-            .files()
-            .get(i)
-            .is_some_and(|f| filter.keeps(f)),
-        Item::BuiltIn(_) => matches!(filter, Filter::All | Filter::Bitmap | Filter::Monospaced),
-        Item::Named(_) => filter == Filter::All,
-    }
-}
-
-/// Whether the font at `at` shows: `filter` keeps it and, where the
-/// search is open or kept, the search matches it.
-pub fn kept(
-    known: &Known,
-    shared: &Shared,
-    filter: Filter,
-    search: Option<&Search>,
-    at: usize,
-) -> bool {
-    search.is_none_or(|s| s.is_match(at))
-        && known
-            .items
-            .get(at)
-            .is_some_and(|&i| keeps(filter, i, shared))
-}
-
-/// The positions of the fonts the list keeps: those `filter` keeps and,
-/// where the search is open or kept, those it matches.
-pub fn shown(
-    known: &Known,
-    shared: &Shared,
-    filter: Filter,
-    search: Option<&Search>,
-) -> Vec<usize> {
-    (0..known.items.len())
-        .filter(|&at| kept(known, shared, filter, search, at))
-        .collect()
 }
 
 /// The rows that stay at the top: the filter line, and the
@@ -211,33 +169,9 @@ pub fn body(
         return vec![Line::Note(words::EMPTY.to_owned())];
     }
     if filter == Filter::Text {
-        let mut rows = Vec::new();
-        let mut hidden = Vec::new();
-        for (r, row) in text_shown(known, search) {
-            if row.hidden(shared) {
-                hidden.push(Line::Text(r));
-            } else {
-                rows.push(Line::Text(r));
-            }
-        }
-        if !hidden.is_empty() {
-            rows.push(Line::Hidden(hidden.len()));
-            if opened.hidden {
-                rows.extend(hidden);
-            }
-        }
-        if !rows.is_empty() {
-            return rows;
-        }
-        return match search.filter(|s| !s.entry().is_empty()) {
-            Some(s) => vec![
-                Line::Note(words::none_match(s.entry())),
-                Line::Note(words::NONE_MATCH_HINT.to_owned()),
-            ],
-            None => vec![Line::Note(words::NONE_PASS.to_owned())],
-        };
+        return families(known, shared, search, opened);
     }
-    let keep = |at: usize| kept(known, shared, filter, search, at);
+    let keep = |at: usize| search.is_none_or(|s| s.is_match(at));
     let rows = known.tree.rows(&known.layout, &keep, &|n| opened.open(n));
     if rows.is_empty() {
         return match search.filter(|s| !s.entry().is_empty()) {
@@ -257,6 +191,73 @@ pub fn body(
         out.push(Line::Entry(e));
     }
     out
+}
+
+/// A search crosses groups and lists each family once. Without a search,
+/// a family contributes to every group it matches. Only the open group
+/// needs its individual rows.
+fn families(
+    known: &Known,
+    shared: &Shared,
+    search: Option<&Search>,
+    opened: Opened<'_>,
+) -> Vec<Line> {
+    let mut counts = BTreeMap::new();
+    let mut children = Vec::new();
+    let mut hidden = Vec::new();
+    for (r, row) in text_shown(known, search) {
+        if row.hidden(shared) {
+            hidden.push(Line::Text(r));
+            continue;
+        }
+        if search.is_some() {
+            children.push(Line::Text(r));
+            continue;
+        }
+        if !opened.scripts {
+            *counts.entry(Filter::Text).or_default() += 1;
+        }
+        for &group in &row.groups {
+            if matches!(group, Filter::Cjk | Filter::Other | Filter::Script(_)) == opened.scripts {
+                *counts.entry(group).or_default() += 1;
+            }
+        }
+        if opened
+            .group
+            .is_some_and(|g| g == Filter::Text || row.groups.contains(&g))
+        {
+            children.push(Line::Text(r));
+        }
+    }
+    let mut rows = Vec::new();
+    if let Some(s) = search {
+        rows = children;
+        if rows.is_empty() && hidden.is_empty() {
+            rows.push(Line::Note(words::none_match(s.entry())));
+            rows.push(Line::Note(words::NONE_MATCH_HINT.to_owned()));
+        }
+    } else {
+        let mut groups: Vec<_> = counts.into_iter().collect();
+        if opened.scripts {
+            groups.sort_by_key(|&(group, _)| {
+                (group != Filter::Script("Latin"), words::filter_name(group))
+            });
+        }
+        for (group, count) in groups {
+            rows.push(Line::Group(group, count));
+            if opened.group == Some(group) {
+                rows.append(&mut children);
+            }
+        }
+        rows.push(Line::Files);
+    }
+    if !hidden.is_empty() {
+        rows.push(Line::Hidden(hidden.len()));
+        if opened.hidden {
+            rows.extend(hidden);
+        }
+    }
+    rows
 }
 
 /// The rows among the fonts for text that the list shows: each family one
@@ -429,6 +430,21 @@ impl ListPane<'_> {
     fn spans(&self, line: &Line, width: usize) -> Vec<(String, Role)> {
         match line {
             Line::Filter => self.filter_line(width),
+            Line::Group(group, count) => {
+                let marker = if self.opened.group == Some(*group) {
+                    " ▾ "
+                } else {
+                    " ▸ "
+                };
+                vec![
+                    (marker.to_owned(), Role::Row),
+                    (words::group_label(*group, *count), Role::Heading),
+                ]
+            }
+            Line::Files => vec![
+                (" ▸ ".to_owned(), Role::Row),
+                (words::filter_name(Filter::All).to_owned(), Role::Heading),
+            ],
             Line::Activate => self.activate_line(),
             Line::Entry(e) => match self.known.entry(*e) {
                 Some(Entry::Node(n)) => self.node_line(*e, n, width),
@@ -474,31 +490,31 @@ impl ListPane<'_> {
                     words::text_count(shown, active)
                 }
             };
-            let mut left = words::show(self.filter);
+            let mut left = if self.opened.scripts {
+                words::BY_SCRIPT
+            } else {
+                words::show(self.filter)
+            }
+            .to_owned();
             if let Some(s) = self.search {
                 left.push_str(&words::matching(s.entry()));
             }
             return line_ends(left, right, width);
         }
-        let shown = shown(self.known, self.shared, self.filter, self.search);
-        // the files the list shows: a font a set names with no file, and
-        // the built-in font, have none
-        let fonts = |at: &usize| matches!(self.known.items.get(*at), Some(Item::File(_)));
-        let n = shown.iter().filter(|a| fonts(a)).count();
-        let mut left = words::show(self.filter);
+        let files = self
+            .known
+            .items
+            .iter()
+            .enumerate()
+            .filter_map(|(at, item)| matches!(item, Item::File(_)).then_some(at));
+        let total = files.clone().count();
+        let mut left = words::show(self.filter).to_owned();
         let right = match self.search {
             Some(s) => {
                 left.push_str(&words::matching(s.entry()));
-                let all = (0..self.known.items.len()).filter(|a| fonts(a)).count();
-                words::files_of(n, all)
+                words::files_of(files.filter(|&at| s.is_match(at)).count(), total)
             }
-            None => {
-                let active = shown
-                    .iter()
-                    .filter(|a| fonts(a) && self.known.active(**a))
-                    .count();
-                words::count(n, active)
-            }
+            None => words::count(total, files.filter(|&at| self.known.active(at)).count()),
         };
         line_ends(left, right, width)
     }
@@ -509,7 +525,11 @@ impl ListPane<'_> {
         let Some(row) = self.known.text.get(r) else {
             return Vec::new();
         };
-        let lead = Self::indent(if row.hidden(self.shared) { 2 } else { 1 });
+        let lead = Self::indent(if self.search.is_some() && !row.hidden(self.shared) {
+            1
+        } else {
+            2
+        });
         let name = pad(
             &row.family.name,
             width.saturating_sub(lead.len() + TEXT_MARK),
@@ -605,16 +625,14 @@ impl ListPane<'_> {
     /// search keep, and how many of those are active; `None` while the
     /// list keeps every font, whose counts the tab already knows.
     fn kept_counts(&self, e: usize) -> Option<(usize, usize)> {
-        if self.filter == Filter::All && self.search.is_none() {
-            return None;
-        }
+        let search = self.search?;
         let kept: Vec<usize> = self
             .known
             .tree
             .under(&self.known.layout, e)
             .into_iter()
             .filter(|&at| !matches!(self.known.items.get(at), Some(Item::BuiltIn(_))))
-            .filter(|&at| kept(self.known, self.shared, self.filter, self.search, at))
+            .filter(|&at| search.is_match(at))
             .collect();
         let active = kept.iter().filter(|&&at| self.known.active(at)).count();
         Some((kept.len(), active))

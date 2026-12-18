@@ -445,7 +445,7 @@ fn file_types_counts_the_font_files_once() {
     let tab = Fonts::by_file_type(true);
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
     let files = shared.found.fonts.files().len();
-    let Some(filter) = rows.iter().find(|r| r.contains("Show: File types")) else {
+    let Some(filter) = rows.iter().find(|r| r.contains("▾ File types")) else {
         panic!("no filter line\n{}", rows.join("\n"));
     };
     assert!(

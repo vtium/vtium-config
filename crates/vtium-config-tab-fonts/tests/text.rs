@@ -32,6 +32,9 @@ fn highlight(tab: &mut Fonts, shared: &Shared, name: &str) {
     };
     let want = Sel::Node(node.id);
     for _ in 0..64 {
+        if tab.sel() == Sel::Group(Filter::Text) {
+            act(tab, shared, "right.view.fonts");
+        }
         if tab.sel() == want {
             return;
         }
@@ -51,14 +54,32 @@ fn changes(commands: &[Command]) -> Vec<&vtium_config_core::document::Change> {
         .collect()
 }
 
-// The tab opens on the fonts for text: one row for each family, the
-// monospaced families first, each with its state in one word, and the
-// fonts built into vtium only among the file types.
+// Switching the organization keeps the list in place. Enter opens a
+// group, and Left closes it without leaving the group.
 #[test]
-fn the_tab_opens_on_the_fonts_for_text_monospaced_first() {
+fn the_tab_groups_families_inline_and_switches_to_writing_systems() {
     let shared = families();
-    let tab = Fonts::new(true);
-    assert_eq!(tab.filter(), Filter::Text);
+    let mut tab = Fonts::new(true);
+    let draw = |tab: &Fonts| rows_of(&screen(tab, &shared, 100, 30, false)).join("\n");
+    let rows = draw(&tab);
+    assert!(
+        rows.contains("▸ All families") && rows.contains("▸ Monospaced"),
+        "{rows}"
+    );
+    assert!(!rows.contains("Liberation Mono"));
+    act(&mut tab, &shared, "enter.view.fonts");
+    assert_eq!(tab.node(), "fonts");
+    let rows = draw(&tab);
+    assert!(
+        rows.contains("Writing system") && rows.contains("▸ Latin"),
+        "{rows}"
+    );
+    act(&mut tab, &shared, "enter.view.fonts");
+    act(&mut tab, &shared, "down.view");
+    if tab.sel() == Sel::Activate {
+        act(&mut tab, &shared, "down.view");
+    }
+    act(&mut tab, &shared, "enter.view.fonts");
     let known = tab.known(&shared);
     let names: Vec<&str> = known.text.iter().map(|r| r.family.name.as_str()).collect();
     let at = |name: &str| names.iter().position(|n| *n == name);
@@ -78,12 +99,14 @@ fn the_tab_opens_on_the_fonts_for_text_monospaced_first() {
         Some(FontState::NotActive)
     );
     let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
-    assert!(rows.contains("Show: Fonts for text ▾"), "{rows}");
+    assert!(rows.contains("▾ All families"), "{rows}");
     assert!(rows.contains("Liberation Mono"), "{rows}");
     assert!(rows.contains(FontState::NotActive.word()), "{rows}");
     assert!(!rows.contains("vtium-builtin"), "{rows}");
     let tree = rows_of(&screen(&Fonts::by_file_type(true), &shared, 100, 30, false)).join("\n");
-    assert!(tree.contains("Show: File types ▾"), "{tree}");
+    assert!(tree.contains("File types"), "{tree}");
+    act(&mut tab, &shared, "left.view.fonts");
+    assert!(!draw(&tab).contains("Liberation Mono"));
 }
 
 // Enter on a family opens its card, and u then Enter gives the font to
@@ -278,15 +301,18 @@ fn the_question_names_the_installed_file_it_replaces() {
     );
 }
 
-// Noto Color Emoji holds emoji alone, so it is not among the fonts for
-// text, though the tree by file type lists it.
+// Families that lack printable ASCII can still fill a role in a font set.
 #[test]
-fn an_emoji_font_is_not_among_the_fonts_for_text() {
+fn an_emoji_family_can_be_managed_without_offering_it_as_regular() {
     let shared = families();
-    let known = Fonts::new(true).known(&shared);
-    let names: Vec<&str> = known.text.iter().map(|r| r.family.name.as_str()).collect();
-    assert!(names.contains(&"DejaVu Sans Mono"), "{names:?}");
-    assert!(!names.contains(&"Noto Color Emoji"), "{names:?}");
+    let mut tab = Fonts::new(true);
+    highlight(&mut tab, &shared, "Noto Color Emoji");
+    assert!(tab.bar(&shared).iter().any(|r| r.id == "space.view.fonts"));
+    act(&mut tab, &shared, "enter.view.fonts");
+    assert_eq!(tab.node(), card::NODE);
+    assert!(!tab.bar(&shared).iter().any(|r| r.id == card::ROW_USE));
+    act(&mut tab, &shared, card::ROW_USE);
+    assert_eq!(tab.node(), card::NODE);
 }
 
 /// A fresh, empty folder that stands for the system fonts folder in the

@@ -11,30 +11,11 @@
 )]
 //! vtium-config-tab-fonts: the Fonts tab of vtium-config's TUI.
 //!
-//! The tab opens on the fonts for text ([`text`]): one row for each
-//! family that can fill a look's text role, the monospaced families
-//! first, each with its state in the one word the font picker gives it.
-//! Enter on a family opens its card ([`card`]): its styles, its state in
-//! one sentence, the looks that use it and a sample, with `[u] Use in a
-//! look`, which gives the font to a look through the same pick as
-//! `vtium-config look set --font`.
-//!
-//! The filter's choice File types lists the fonts found on this system as
-//! a tree: bitmap or
-//! outline, then the class, then the family, then the family's styles,
-//! each a file ([`tree`]). The fonts built into vtium sit under bitmap,
-//! and the fonts a font set of the configuration names that no file is
-//! found for sit at the first level. Enter or Right opens a node, and Left
-//! or Esc closes it. A filter line above the list keeps every font, or one
-//! kind, group or script, and the shell's `?` search filters the list by
-//! family and file name, through [`Tab::filtered`], with each match's
-//! nodes open. Each font carries one mark, `● active`, `○ not active`, `○
-//! turned off on purpose`, `○ not active · fails trust`, `not usable yet`
-//! or `✗ missing`, the same words every screen gives it, and a family
-//! shows the mark its fonts share or how many are active. The highlighted
-//! row's facts sit beside the list, so moving through the fonts shows
-//! each one's facts without Enter, and the picture of the console sits
-//! under the list.
+//! The header switches between family features and writing systems.
+//! Each group expands in place. Search lists each matching family once,
+//! including families that cover more than one script. File types opens
+//! the tree of individual files, including built-in and missing fonts.
+//! Both views use the same family nodes for activation and previews.
 //!
 //! Space activates or deactivates a family, every file of it that passes
 //! the trust rule, or a single style, as one change, and asks first when
@@ -110,10 +91,10 @@ use vtium_config_core::found::fonts::{Filter, FontFile};
 use vtium_config_core::preview::{Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Live, Shared};
 use vtium_config_widgets::contract::{self, Row};
-use vtium_config_widgets::list_box::{self, ListBox};
+use vtium_config_widgets::list_box;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Acted, Choices, FindItem, Group, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Group, Reading, Searchable, Tab};
 
 use layout::Panes;
 use list::{ListPane, Opened, Sel};
@@ -122,8 +103,6 @@ use tree::{Layout, Level, NodeId};
 
 /// The node of the list.
 const NODE: &str = "fonts";
-/// The node of the list box of the filters.
-const NODE_FILTERS: &str = "fonts.filter";
 /// The node of a font's detail.
 const NODE_FONT: &str = "fonts.font";
 /// The search row while the person types in a list box's search.
@@ -143,8 +122,6 @@ const ROW_INSTALL: &str = "enter.layer.font";
 enum Open {
     /// Nothing: the person moves through the list.
     Nothing,
-    /// The filters, in the list box under the filter line.
-    Filters(Box<ListBox>),
     /// A font's detail, scrolled to `top`; `own` for a font of your own,
     /// which Enter installs as a system font.
     Detail { item: Item, top: usize, own: bool },
@@ -166,6 +143,9 @@ pub struct Fonts {
     /// The first row of the list's body the window shows.
     top: usize,
     filter: Filter,
+    /// One expanded family group keeps a family in only one place.
+    group: Option<Filter>,
+    scripts: bool,
     open: Open,
     /// The shell's `?` search over the fonts, as [`Tab::filtered`] last
     /// handed it, while its row is open or its filter kept.
@@ -193,44 +173,8 @@ pub struct Fonts {
     row: Cell<usize>,
 }
 
-/// The filters, as the list box's choices.
-struct FilterChoices {
-    all: Vec<Filter>,
-    current: Option<usize>,
-}
-
-impl FilterChoices {
-    fn new(current: Filter) -> FilterChoices {
-        let all = Filter::choices();
-        let current = all.iter().position(|f| *f == current);
-        FilterChoices { all, current }
-    }
-}
-
-impl Choices<Filter> for FilterChoices {
-    fn count(&self) -> usize {
-        self.all.len()
-    }
-
-    fn text(&self, choice: usize) -> Cow<'_, str> {
-        Cow::Owned(
-            self.all
-                .get(choice)
-                .map_or_else(String::new, |f| words::filter_name(*f)),
-        )
-    }
-
-    fn current(&self) -> Option<usize> {
-        self.current
-    }
-
-    fn keep(&self, choice: usize) -> Filter {
-        self.all.get(choice).copied().unwrap_or_default()
-    }
-}
-
 impl Fonts {
-    /// The tab on the filter line, showing the fonts for text. `color` is
+    /// The tab on its organization row, with the groups closed. `color` is
     /// whether the TUI draws color
     /// ([`vtium_config_widgets::color::enabled`]).
     pub fn new(color: bool) -> Fonts {
@@ -239,6 +183,8 @@ impl Fonts {
             sel: Sel::Filter,
             top: 0,
             filter: Filter::Text,
+            group: None,
+            scripts: false,
             open: Open::Nothing,
             search: None,
             picture: false,
@@ -279,11 +225,31 @@ impl Fonts {
         Rc::clone(&self.known.borrow())
     }
 
+    /// After Find or Show, keep the current group if the family belongs to it.
+    fn reveal(&mut self, row: &text::TextRow) {
+        if self
+            .group
+            .is_some_and(|g| g == Filter::Text || row.groups.contains(&g))
+        {
+            return;
+        }
+        self.group = if self.scripts {
+            row.groups
+                .iter()
+                .copied()
+                .find(|g| matches!(g, Filter::Cjk | Filter::Script(_) | Filter::Other))
+        } else {
+            Some(Filter::Text)
+        };
+    }
+
     /// Which nodes of the tree are open.
     fn opened(&self) -> Opened<'_> {
         Opened {
             toggled: &self.toggled,
             hidden: self.hidden_open,
+            group: self.group,
+            scripts: self.scripts,
             searching: self.search.is_some(),
         }
     }
@@ -351,11 +317,11 @@ impl Fonts {
             Sel::Node(id) => known.node_entry(id),
             Sel::Item(item) => known.item_entry(item),
             Sel::Active(item) => known.active_entry(item),
-            Sel::Filter | Sel::Activate | Sel::Hidden => None,
+            Sel::Filter | Sel::Group(_) | Sel::Files | Sel::Activate | Sel::Hidden => None,
         }
     }
 
-    /// The selected family in Fonts for text, while the list has focus.
+    /// The selected family while the list has focus.
     fn selected_text<'a>(&self, known: &'a Known) -> Option<&'a text::TextRow> {
         match self.sel {
             Sel::Node(id) if self.filter == Filter::Text && self.open == Open::Nothing => {
@@ -523,6 +489,13 @@ impl Fonts {
             .filter(|r| r.id != ROW_HIDE || family.is_some_and(|row| !row.reserved(shared)))
             .filter(|r| r.id != ROW_SPACE || space)
             .filter(|r| r.id != add::ROW || adds)
+            .filter(|r| {
+                r.id != card::ROW_USE
+                    || self
+                        .card()
+                        .and_then(|id| known.text_row(id))
+                        .is_some_and(|row| row.regular)
+            })
             .filter(|r| r.id != ROW_INSTALL || own)
             .collect()
     }
@@ -597,23 +570,6 @@ impl Fonts {
         self.seen.get()
     }
 
-    /// The list box of the filters' place, under the filter line.
-    fn filters_rect(&self, choices: &FilterChoices) -> Rect {
-        let panes = Panes::of(self.seen.get());
-        let area = Rect::new(
-            panes.list.x,
-            panes.list.y,
-            panes.list.width,
-            self.seen.get().height,
-        );
-        match &self.open {
-            Open::Filters(lb) => {
-                lb.place(choices, area, panes.list.y, panes.list.x.saturating_add(1))
-            }
-            _ => Rect::default(),
-        }
-    }
-
     /// Where each part of the tab is drawn on `shared`, in the viewer last
     /// drawn: each row of the list the highlight can stand on, and the
     /// list box's parts while it is open.
@@ -625,10 +581,6 @@ impl Fonts {
             _ => self.pane(&known, shared).places(panes.list),
         };
         let filters = match &self.open {
-            Open::Filters(lb) => {
-                let choices = FilterChoices::new(self.filter);
-                Some(lb.places(&choices, self.filters_rect(&choices)))
-            }
             Open::Adding(adding) => Some(add::places(self, shared, adding)),
             _ => None,
         };
@@ -641,7 +593,7 @@ impl Fonts {
 pub struct Places {
     /// Each row the highlight can stand on, and what it stands on there.
     pub rows: Vec<(Rect, Sel)>,
-    /// The list box of the filters' parts, or of Add to a font set's
+    /// The parts of Add to a font set’s
     /// question, while one is open.
     pub filters: Option<list_box::Places>,
 }
@@ -670,7 +622,7 @@ impl Tab<Shared, Action, Command> for Fonts {
         'n'
     }
 
-    /// The list, the list box of the filters, a font's detail, Add to a
+    /// The list, a font's detail, Add to a
     /// font set's question, or the search row while the person types in
     /// the question's search. The shell answers the search row's node
     /// while its `?` search is open,
@@ -681,7 +633,6 @@ impl Tab<Shared, Action, Command> for Fonts {
             Open::Card(c) if c.looks.is_some() => card::NODE_LOOKS,
             Open::Card(_) => card::NODE,
             Open::Detail { .. } => NODE_FONT,
-            Open::Filters(_) => NODE_FILTERS,
             Open::Adding(adding) if add::search(adding).is_some_and(Search::typing) => NODE_SEARCH,
             Open::Adding(_) => add::NODE,
             Open::Nothing => NODE,
@@ -731,7 +682,8 @@ impl Tab<Shared, Action, Command> for Fonts {
                     pane.sel,
                     &space,
                     width,
-                    self.filter == Filter::Text,
+                    self.filter,
+                    self.scripts,
                 ),
             },
             width,
@@ -754,11 +706,6 @@ impl Tab<Shared, Action, Command> for Fonts {
                 buf,
                 color,
             );
-        }
-        if let Open::Filters(lb) = &self.open {
-            let choices = FilterChoices::new(self.filter);
-            let rect = self.filters_rect(&choices);
-            lb.draw(&choices, buf, rect, color);
         }
         if let Open::Adding(adding) = &self.open {
             add::draw(self, adding, shared, buf, color);
@@ -797,6 +744,16 @@ impl Tab<Shared, Action, Command> for Fonts {
         {
             return vec![("enter.view.fonts", words::SHOW_FONT.to_owned())];
         }
+        if self.sel == Sel::Filter {
+            labels.push((
+                "enter.view.fonts",
+                words::switch(self.filter, self.scripts).to_owned(),
+            ));
+        } else if let Sel::Group(group) = self.sel
+            && self.group == Some(group)
+        {
+            labels.push(("enter.view.fonts", words::COLLAPSE.to_owned()));
+        }
         if self.sel == Sel::Activate {
             labels.push(("enter.view.fonts", words::ACTIVATE.to_owned()));
         }
@@ -810,11 +767,9 @@ impl Tab<Shared, Action, Command> for Fonts {
         labels
     }
 
-    /// The search of the list box of the filters, while it is open or its
-    /// filter kept.
+    /// The search in Add to a font set.
     fn search(&self) -> Option<&Search> {
         match &self.open {
-            Open::Filters(lb) => lb.filter(),
             Open::Adding(adding) => add::search(adding),
             _ => None,
         }
@@ -886,7 +841,8 @@ impl Tab<Shared, Action, Command> for Fonts {
             sel,
             &space,
             width,
-            self.filter == Filter::Text,
+            self.filter,
+            self.scripts,
         );
         let more = shared
             .pictures
