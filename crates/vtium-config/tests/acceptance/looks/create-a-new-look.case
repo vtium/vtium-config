@@ -6,6 +6,7 @@ see looks/make-a-look-and-use-it-on-the-console
 Given
 file etc/vtium.conf
     version = 1
+    display-dpi = 96
     font-name = vtium-builtin
     [display-group console]
     vt = 5
