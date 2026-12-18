@@ -256,7 +256,7 @@ Each choice adds a line to the look, so the top row counts 5 not saved. Esc leav
                                   │ ││ plan.txt │ 1.8 KiB  │                                      │
                                   │ │└──────────┴──────────┘                                      │
                                   │ └─────────────────────────────────────────────────────────────┘
-                                  │ Font set dejavu-sans-mono is unsaved. Press [Ctrl+S] to save a…
+                                  │ Save gives the consoles a new size at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```

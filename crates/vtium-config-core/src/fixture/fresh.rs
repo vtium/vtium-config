@@ -114,10 +114,10 @@ const DEPENDENCIES: [(&str, &str); 3] = [
 
 /// A face of `family` as the font helper describes it, a bitmap strike
 /// where `strike` gives one.
-fn face(family: &str, strike: Option<(u32, u32)>) -> Face {
+fn face(family: &str, style: &str, strike: Option<(u32, u32)>) -> Face {
     Face {
         family: family.to_owned(),
-        style: "Regular".to_owned(),
+        style: style.to_owned(),
         version: None,
         outline: strike.is_none(),
         monospaced: true,
@@ -156,9 +156,14 @@ fn font(path: &str, family: &str, place: Place, origin: Origin) -> (FontFile, De
         described: None,
         asked: false,
     };
+    let style = if path.ends_with("-Bold.ttf") {
+        "Bold"
+    } else {
+        "Regular"
+    };
     let described = Described::Font(Description {
         format,
-        faces: vec![face(family, strike)],
+        faces: vec![face(family, style, strike)],
     });
     (file, described)
 }

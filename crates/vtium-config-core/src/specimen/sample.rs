@@ -389,7 +389,7 @@ impl Sample {
     pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
         let (width, height) = shown(shot)?;
         let faces = self.faces();
-        let cell = shot.cell;
+        let cell = drawn_cell(shot.cell, shot.face_height);
         let palette = shot.palette.palette();
         let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
         // the grid's last column and row, and the display past them, are

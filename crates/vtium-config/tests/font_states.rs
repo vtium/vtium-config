@@ -461,9 +461,8 @@ fn a_family_installed_where_some_copies_exist_shows_every_style_active() {
     assert!(look_all_active(&row, &fonts), "{row} | {fonts}");
 }
 
-/// A change, Activate on the look's card, shows the family active on the
-/// card and in the Fonts tab after that one key, and Undo shows it not
-/// active in both after its one key.
+/// Activate on the look's card activates Regular, Bold and Italic in
+/// both tabs. ExtraLight stays off. Undo puts both tabs back.
 #[test]
 fn a_change_and_its_undo_reach_both_tabs() {
     let dirs = Disk::new("change");
@@ -476,8 +475,10 @@ fn a_change_and_its_undo_reach_both_tabs() {
     let (row, fonts) = look_rows(&mut bench);
     assert!(look_all_active(&row, &fonts), "{row} | {fonts}");
     let (tree, listed) = family_rows(&mut bench);
-    assert!(all_active(&tree), "{tree:#?}");
-    assert_eq!(listed, 4, "every style under Active fonts");
+    let (extra, used): (Vec<_>, Vec<_>) = tree.into_iter().partition(|r| r.contains("ExtraLight"));
+    assert!(none_active(&extra), "{extra:#?}");
+    assert!(all_active(&used), "{used:#?}");
+    assert_eq!(listed, 3, "only the styles the look uses");
     bench.keys("Ctrl-Z");
     let (row, fonts) = look_rows(&mut bench);
     assert!(!look_all_active(&row, &fonts), "{row} | {fonts}");
@@ -519,8 +520,8 @@ fn f5_s_read_of_the_batch_reaches_both_tabs() {
 /// Before the font helper describes the family's files, only the file
 /// named for the family's Regular stands for it, and the batch activates
 /// it, so the look's fonts are all active. Once the descriptions arrive,
-/// every style is the family's: the look counts the three not active, and
-/// the Fonts tab names the look as their user, after that one message.
+/// the look counts Bold and Italic as inactive. The Fonts tab names
+/// the look as their user.
 #[test]
 fn the_font_helper_s_descriptions_reach_both_tabs() {
     let dirs = Disk::new("helper");
@@ -556,7 +557,7 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
     bench.event(Event::Helped(Helped::Described(answers)));
     let (row, fonts) = look_rows(&mut bench);
     // the look's name, and its state in a column of its own
-    let state = vtium_config_tab_looks::words::fonts_not_active(3);
+    let state = vtium_config_tab_looks::words::fonts_not_active(2);
     assert!(
         row.starts_with("cove  ") && row.ends_with(&state),
         "{row} | {fonts}"
