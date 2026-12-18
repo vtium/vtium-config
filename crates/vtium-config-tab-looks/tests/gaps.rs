@@ -461,14 +461,11 @@ fn edit_the_font_set_from_its_detail_or_the_look_that_uses_it() {
 #[test]
 fn changing_a_shared_set_from_a_look_and_undoing_it_leaves_the_other_look_alone() {
     let mut shared = fixture::padnoir::shared();
-    changed(
-        &mut shared,
-        Edit::Conf(vec![ConfEdit::LookKey {
-            name: "second".to_owned(),
-            key: "font-name",
-            value: Some("proof".to_owned()),
-        }]),
-    );
+    let text = shared
+        .document()
+        .text()
+        .replace("[look big]", "[look second]\nfont-name = proof\n[look big]");
+    changed(&mut shared, Edit::Text(text));
     let before = shared.document().content().clone();
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 100, 30, true);
