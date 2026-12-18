@@ -442,3 +442,15 @@ fn without_pictures_a_look_s_card_names_the_cell_and_grid_of_its_size() {
         );
     }
 }
+
+#[test]
+fn the_font_picker_shows_a_sample_even_when_the_look_uses_automatic_size() {
+    let (mut tab, mut shared) = on_the_look(Live::NotVtium, true);
+    let made = pick(&shared, Line::Size, Some("0".to_owned()));
+    apply(&mut shared, &made);
+    act(&mut tab, &shared, "enter.view.looks");
+    common::card_line(&mut tab, &shared, Line::Font);
+    act(&mut tab, &shared, "enter.layer.look");
+    screen(&tab, &shared, 100, 30, true);
+    shot(&tab, &mut shared);
+}

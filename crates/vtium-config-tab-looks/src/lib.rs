@@ -801,6 +801,12 @@ fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewe
         .or_else(|| vtium_settings::setting(text, "font-size"))
         .and_then(|s| s.parse::<u32>().ok())
         .unwrap_or(0);
+    // Automatic leaves the console in charge of sizing. The picker still
+    // needs a concrete size to draw a sample of each file.
+    let points = match c.open {
+        CardOpen::Picker(_) if points == 0 => vtium_config_core::preview::POINTS,
+        _ => points,
+    };
     let (font, in_document) = match &c.open {
         CardOpen::Picker(p) => (
             p.sample_file(shared)
