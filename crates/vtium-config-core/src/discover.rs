@@ -820,6 +820,18 @@ mod tests {
         assert!(!got[0].usable());
         let row = row(&got[0], &Described::Unknown("x".to_owned()));
         assert!(row.contains(crate::words::NOT_USABLE), "{row}");
+        // the scratch folder belongs to the user running the test, as a
+        // home folder does, and a font there is no trust problem: no
+        // advice to give the folder to root, and the reason in a
+        // person's words
+        assert!(!row.contains("chown"), "{row}");
+        assert_eq!(
+            got[0].trust,
+            Err(
+                "The font is in your home folder. vtium draws only fonts installed for everyone."
+                    .to_owned()
+            )
+        );
     }
 
     #[test]

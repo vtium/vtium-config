@@ -288,13 +288,14 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
             ),
             ("cjk.ttc".to_owned(), State::Missing),
             ("listed.ttf".to_owned(), State::Active),
+            // a font in the home folder says so, whatever the trust rule
+            // says of the home folder
             (
                 "Mine.ttf".to_owned(),
-                fails(
-                    &m.path("home/fonts/Mine.ttf"),
-                    "the file belongs to user 1000, and only root may own it.",
-                    true
-                )
+                State::FailsTrust {
+                    check: "The font is in your home folder. vtium draws only fonts installed for everyone.".to_owned(),
+                    own: true
+                }
             ),
             ("lat1-16.psfu.gz".to_owned(), State::NotActive),
             ("font:Symbols Nerd Font Mono".to_owned(), State::Missing),
@@ -330,7 +331,8 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
             counts.fails_trust,
             counts.missing
         ),
-        (4, 2, 2, 2)
+        (4, 2, 1, 2),
+        "a font in the home folder does not fail trust"
     );
     assert!(!counts.all_active());
     assert_eq!(used.of_look(Some("big")).counts().not_active, 1);
