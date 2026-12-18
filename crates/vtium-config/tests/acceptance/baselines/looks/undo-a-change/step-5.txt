@@ -22,4 +22,4 @@
  └────────────────────────────────────────────────────────────────────────────┘ 
  Undone: The look big uses mono at 24 pt. [Ctrl+Y] redoes it.                   
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More     [q] Quit 
+ [Enter] Pick  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More       [q] Quit 

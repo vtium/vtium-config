@@ -85,7 +85,7 @@ A problem also offers its fix where it shows on its own screen: on a look's card
  │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More    [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
@@ -122,7 +122,7 @@ The person opens More details and presses Enter on a font under Fonts by role. T
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More  [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [A] Activate  [f] Fix  [Ctrl+S] Save  [.] More    [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*

@@ -123,8 +123,8 @@ The card for the font set broken points to line 2 of `broken.vtfrit`, where `ant
  new-look · [u] Try it now
    Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font set       same as every look: none
-   Text font      same as every look: none
+   Font set       built in
+   Text font      cullet-mono, then terminus, built in
    Size           same as every look: automatic
    Color scheme   same as every look: legacy
    Effects        No filter

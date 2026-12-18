@@ -27,4 +27,4 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More               [q] Quit 
+ [Enter] Pick  [e] Edit set  [Esc] Back  [n] Next  [p] Previous  [Ctrl+S] Save  [.] More   [q] Quit 
