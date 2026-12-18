@@ -42,3 +42,7 @@ pub fn cut_short(name: &str, why: &str) -> String {
         "{why} vtium-config wrote only part of draft {name}, and could not put back the earlier text. The draft on disk can differ from the screen until the next change writes the draft again."
     )
 }
+
+/// The family name cannot be stored in vtium-config.conf.
+pub const BAD_FAMILY: &str =
+    "This font has a name that vtium-config cannot save in the settings file.";

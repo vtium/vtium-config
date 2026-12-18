@@ -9,7 +9,7 @@
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.palettes/` | each draft's color scheme changes, when it has any ([`crate::schemes::store`]) |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.undo` | each draft's undo steps, when it keeps any ([`crate::document::steps`]) |
 //! | `$XDG_CONFIG_HOME/vtium/library.conf` | the library, in vtium.conf's section syntax |
-//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, and `history = N` |
+//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, `history = N` and one `hidden-font = FAMILY` per hidden font |
 //! | `$XDG_CONFIG_HOME/vtium/installed/DRAFT-N.conf` | each installed file an install replaced |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.base` | each draft's base: the SHA-256 of the installed file it was made from or installed as, or `none` |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.conf` | the base's text beside its hash, which Update merges from; absent when no file was installed |
@@ -128,12 +128,13 @@ pub fn hostname() -> String {
     name_from(&name)
 }
 
-/// The tool's settings: the current draft and how many installed files the
-/// history keeps.
+/// The current draft, how many installed files the history keeps and the
+/// families the person hid on the Fonts tab.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub draft: Option<String>,
     pub history: usize,
+    pub hidden_fonts: BTreeSet<String>,
 }
 
 /// A file of the installed history.
@@ -603,6 +604,7 @@ impl Store {
         let mut settings = Settings {
             draft: None,
             history: HISTORY_DEFAULT,
+            hidden_fonts: BTreeSet::new(),
         };
         for line in text.lines() {
             let Some((key, value)) = line.split_once('=') else {
@@ -611,6 +613,9 @@ impl Store {
             let value = value.trim();
             match key.trim() {
                 "draft" if valid_name(value) => settings.draft = Some(value.to_owned()),
+                "hidden-font" if !value.is_empty() => {
+                    settings.hidden_fonts.insert(value.to_owned());
+                }
                 "history" => {
                     if let Ok(n) = value.parse::<usize>() {
                         settings.history = n;
@@ -626,14 +631,36 @@ impl Store {
     /// it, keeping every other line.
     pub fn set_current(&self, name: Option<&str>) -> Result<(), Fail> {
         let name = name.map(named).transpose()?;
+        self.update_settings(
+            |key, _| key == "draft",
+            name.map(|name| format!("draft = {name}")),
+        )
+    }
+
+    /// Changes one family, keeping any others another run has hidden.
+    pub(crate) fn set_font_hidden(&self, name: &str, hidden: bool) -> Result<(), Fail> {
+        self.update_settings(
+            |key, value| key == "hidden-font" && value == name,
+            hidden.then(|| format!("hidden-font = {name}")), // not on screen: a vtium-config.conf line
+        )
+    }
+
+    /// Replaces only the matching lines, preserving comments and unknown keys.
+    fn update_settings(
+        &self,
+        matches: impl Fn(&str, &str) -> bool,
+        replacement: Option<String>,
+    ) -> Result<(), Fail> {
         let text = read(&self.settings_path())?.unwrap_or_default();
-        let mut lines: Vec<String> = text
+        let mut lines: Vec<&str> = text
             .lines()
-            .filter(|l| l.split_once('=').is_none_or(|(k, _)| k.trim() != "draft"))
-            .map(str::to_owned)
+            .filter(|l| {
+                l.split_once('=')
+                    .is_none_or(|(k, v)| !matches(k.trim(), v.trim()))
+            })
             .collect();
-        if let Some(name) = name {
-            lines.insert(0, format!("draft = {name}"));
+        if let Some(line) = &replacement {
+            lines.insert(0, line);
         }
         let mut out = lines.join("\n");
         if !out.is_empty() {

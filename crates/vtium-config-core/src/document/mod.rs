@@ -37,7 +37,7 @@ pub mod told;
 pub mod undo;
 pub mod words;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub use conf::ConfEdit;
@@ -781,6 +781,7 @@ pub struct Documents {
     /// [`Documents::take_up`] reads the draft back against once it opens
     /// again.
     kept: BTreeMap<String, (History, Option<Content>)>,
+    hidden_fonts: BTreeSet<String>,
     desk: Box<dyn Desk>,
     /// New each time the open document changes in any way, or another
     /// document opens ([`crate::stamp`]).
@@ -799,6 +800,7 @@ impl Documents {
             seen: desk.read(open.name()).ok().flatten(),
             open,
             kept: BTreeMap::new(),
+            hidden_fonts: desk.hidden_fonts(),
             desk,
             stamp: crate::stamp::next(),
         }
@@ -896,6 +898,23 @@ impl Documents {
 
     pub fn history(&self) -> &History {
         &self.history
+    }
+
+    /// The families hidden from the main list in Fonts across all drafts.
+    pub fn hidden_fonts(&self) -> &BTreeSet<String> {
+        &self.hidden_fonts
+    }
+
+    /// Hide and Show take effect once the settings file is written.
+    /// Neither changes the draft or its undo history.
+    pub fn set_font_hidden(&mut self, name: &str, hidden: bool) -> Result<(), String> {
+        self.desk.set_font_hidden(name, hidden)?;
+        if hidden {
+            self.hidden_fonts.insert(name.to_owned());
+        } else {
+            self.hidden_fonts.remove(name);
+        }
+        Ok(())
     }
 
     pub fn desk(&self) -> &dyn Desk {
