@@ -420,7 +420,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
                 .line()
                 .map(|line| card::step(shared, look, line, by))
                 .unwrap_or_default();
-            follow_copy(c, shared, look, &out);
+            c.follow_copy(shared, look, !out.is_empty());
             return out;
         }
         "esc.layer.look" => {
@@ -574,7 +574,7 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
         BoxOutcome::Kept(value) => {
             c.open = CardOpen::Nothing;
             let out = card::pick(shared, look, line, value);
-            follow_copy(c, shared, look, &out);
+            c.follow_copy(shared, look, !out.is_empty());
             out
         }
         BoxOutcome::Closed => {
@@ -621,7 +621,7 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
             match picked {
                 Ok(made) => {
                     let out = crate::forms::made(made);
-                    follow_copy(c, shared, look, &out);
+                    c.follow_copy(shared, look, !out.is_empty());
                     out
                 }
                 Err(why) => say(why),
@@ -630,16 +630,13 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
     }
 }
 
-/// Where `out`, a change to the built-in look `look`, goes into a copy of
-/// the person's own, the card `c` shows the copy, as it does after a pick
-/// of a font: the built-in look stays as it was, and its card would show
-/// none of the change.
-fn follow_copy(c: &mut Card, shared: &Shared, look: &list::Look, out: &[Command]) {
-    if !out.is_empty()
-        && let Some(copy) = card::copy_of(shared, look)
-    {
-        c.copied_from = Some(look.name.clone());
-        c.name = copy;
+impl Card {
+    /// Keep the card on the new look after changing a built-in look.
+    pub(crate) fn follow_copy(&mut self, shared: &Shared, look: &list::Look, changed: bool) {
+        if changed && let Some(copy) = card::copy_of(shared, look) {
+            self.copied_from = Some(look.name.clone());
+            self.name = copy;
+        }
     }
 }
 
@@ -719,7 +716,7 @@ fn typing_cell(
                     return Vec::new();
                 }
                 let out = card::pick(shared, look, Line::MinCell, value);
-                follow_copy(c, shared, look, &out);
+                c.follow_copy(shared, look, !out.is_empty());
                 out
             }
             Err(why) => say(why),

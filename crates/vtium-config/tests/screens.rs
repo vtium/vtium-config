@@ -602,7 +602,7 @@ const SCREENS: [Script; 54] = [
     (
         "looks-card-list",
         Start::Map,
-        "3 Enter Down Down Enter",
+        "3 Enter Down*3 Enter",
         "looks.look.list",
     ),
     (
@@ -724,7 +724,7 @@ const SCREENS: [Script; 54] = [
     (
         "fresh-look-fix",
         Start::FreshLook,
-        "3 Enter Down*5 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter",
+        "3 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter",
         "looks.look",
     ),
     // the large machine

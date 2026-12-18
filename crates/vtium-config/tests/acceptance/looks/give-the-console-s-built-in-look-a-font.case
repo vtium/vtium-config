@@ -31,7 +31,7 @@ frit cascadia-code
 When
 1. Go to the Looks tab.
 2. Choose default.
-3. Choose Font.
+3. Choose Text font.
 4. Type cascadia code nf.
 5. Press Enter.
 note default is built into vtium, so the font goes into the copy default-2. The console drew default, so its display group uses default-2 in the same change.
@@ -39,7 +39,7 @@ Then
 at the font picked
 check draft look default-2 font-name cascadia-code
 check draft head console look default-2
-check field "Font" shows "Cascadia-Code-NF"
+check field "Text font" shows "Cascadia-Code-NF"
 check field "Used by" shows "console"
 check screen shows "display group console uses it"
 check changes wait to be saved

@@ -49,7 +49,7 @@ use vtium_config_core::fontset::roles::{Place, Style};
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
-use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
+use vtium_config_core::document::{Change, Edit, FontSetEdit};
 use vtium_config_core::fontset::{self, SetRole, change::Sets};
 use vtium_config_core::names::Typed;
 use vtium_config_core::ui::{
@@ -977,16 +977,25 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
             };
             // A set made on a look's card and the look's choice of that
             // set are one change, so Undo restores both together.
-            let edit = match &tab.open {
-                Open::Card(c) => Edit::All(vec![
-                    keep,
-                    Edit::Conf(vec![ConfEdit::LookKey {
-                        name: c.name.clone(),
-                        key: "font-name",
-                        value: Some(name.clone()),
-                    }]),
-                ]),
-                _ => keep,
+            let edit = if let Open::Card(c) = &mut tab.open {
+                let console = vtium_config_core::using::console_head(shared);
+                let Some((look, change)) = crate::list::look(shared.document().text(), &c.name)
+                    .and_then(|look| {
+                        let change = vtium_config_core::look::key_change(
+                            &look,
+                            "font-name",
+                            Some(name.clone()),
+                            console.as_deref(),
+                        )?;
+                        Some((look, change))
+                    })
+                else {
+                    return say(vtium_config_core::look::words::no_such_look(&c.name));
+                };
+                c.follow_copy(shared, &look, true);
+                Edit::All(vec![keep, change.edit])
+            } else {
+                keep
             };
             let change = Change::new(words::added(&name), edit);
             finish(tab, shared, &name);

@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I switch the console to a font I name?
-intro Open the console's look and choose Font. Type a name to find an active text font and see a sample. Press Enter to give the look that font. To activate another font, open Fonts first.
+intro Open the console's look and choose Text font. Type a name to find an active text font and see a sample. Press Enter to give the look that font. To activate another font, open Fonts first.
 intro Use then tries the look on the console, and vtium's banner counts down across the top of the display. k in the banner keeps the look until you log out, and Save installs it.
 see looks/switch-the-console-to-a-font-from-the-command-line
 see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
@@ -44,13 +44,13 @@ Then
 at the Looks tab
 check screen shows "this console"
 check screen shows "12 pt mono"
-check screen lacks "Color schemes"
+check screen shows "Font sets"
 check the screen matches its baseline
-look-for The Looks tab at 80×32: My-Look first and highlighted, marked this console, with 12 pt mono under its name, and the closed section Font sets and pointer themes at the end of the list.
+look-for The Looks tab at 80×32: My-Look first and highlighted, marked this console, with 12 pt mono under its name, and the font sets listed below the looks.
 
 When
 2. Choose My-Look.
-3. Choose Font.
+3. Choose Text font.
 4. Type cascadia code nf.
 note The picker lists active text fonts that match what you typed, closest first.
 Then
@@ -66,7 +66,7 @@ When
 note vtium-config gives My-Look the font set cascadia-code, which already holds the font.
 Then
 at the font picked
-check field "Font" shows "Cascadia-Code-NF"
+check field "Text font" shows "Cascadia-Code-NF"
 check screen shows "The look My-Look uses Cascadia-Code-NF at 12 pt."
 check draft look My-Look font-name cascadia-code
 check changes wait to be saved
