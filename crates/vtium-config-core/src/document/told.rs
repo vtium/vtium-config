@@ -81,14 +81,15 @@ const STEP_SENTENCES: usize = 3;
 /// in the words of Save's review: the sentences [`told`] gives the change,
 /// one after another, such as "The look big uses mono at 24 pt.". Undo,
 /// Redo, the File menu and the question before quitting then name the
-/// change as the review does, with no key of vtium.conf. `None` where the
-/// sentences would not name the step well, and the step keeps the name
-/// it was made with: where the change touches a section other than a
-/// look or a display group, or lines that no key's sentence names, such
-/// as the rules; where it removes a section and adds one, as a rename
-/// does; or where it says more than three sentences.
-/// `font_of` names the font a font set draws its text in, as for
-/// [`told`].
+/// change as the review does, with no key of vtium.conf. A new look's
+/// name says first that it is new, "The look big is new.", in place of
+/// the review's sentence of the font it takes from the top of vtium.conf.
+/// `None` where the sentences would not name the step well, and the step
+/// keeps the name it was made with: where the change touches a section
+/// other than a look or a display group, or lines that no key's sentence
+/// names, such as the rules; where it removes a section and adds one, as
+/// a rename does; or where it says more than three sentences. `font_of`
+/// names the font a font set draws its text in, as for [`told`].
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a change is named in the person's words.
@@ -125,12 +126,29 @@ pub fn step_name(
         if !matches!(kind, None | Some("look" | "display-group")) {
             return None;
         }
-        let sentences = section_changes(
+        let (was, now) = (
             old.iter().find(|s| s.name == *name),
             new.iter().find(|s| s.name == *name),
-            &new,
-            font_of,
         );
+        let mut sentences = section_changes(was, now, &new, font_of);
+        // a new look is new before anything else: the review's sentence of
+        // the font it takes from the top of vtium.conf would read as a
+        // change of a look the person had
+        if let (None, Some(look), Some("look")) = (was, now, kind) {
+            let item = name
+                .as_deref()
+                .and_then(|n| n.split_once(' '))
+                .map_or("", |(_, i)| i);
+            if !look
+                .lines
+                .iter()
+                .any(|(k, _)| FONT_KEYS.contains(&k.as_str()))
+                && !sentences.is_empty()
+            {
+                sentences.remove(0);
+            }
+            sentences.insert(0, words::look_new(item));
+        }
         let unnamed = |s: &String| match name {
             Some(n) => *s == words::section_changed(n),
             None => s == words::TOP_CHANGED,
