@@ -720,6 +720,12 @@ fn highlight(buf: &Buffer) -> Option<(u16, u16, u16)> {
     })
 }
 
+/// The text of the viewer's highlighted row, from its first reversed
+/// cell to its last; empty where the screen highlights nothing.
+pub fn highlighted(buf: &Buffer) -> String {
+    highlight(buf).map_or_else(String::new, |(y, from, to)| span(buf, y, from, to))
+}
+
 /// The text of the cells of row `y` from column `from` to `to`.
 fn span(buf: &Buffer, y: u16, from: u16, to: u16) -> String {
     (from..=to)

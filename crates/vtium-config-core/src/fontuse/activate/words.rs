@@ -86,11 +86,3 @@ pub fn button(n: usize) -> String {
 pub fn item(n: usize) -> String {
     format!("Activate needed fonts ({n})")
 }
-
-/// The Problems list's warning line.
-pub fn problem(n: usize) -> String {
-    match n {
-        1 => "1 font that the configuration uses is not active".to_owned(),
-        n => format!("{n} fonts that the configuration uses are not active"),
-    }
-}

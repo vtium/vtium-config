@@ -2418,6 +2418,7 @@ other any.new(undo) +unsaved	Enter	other looks.look(big)	change
 other any.new(undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other any.new(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.problems	?	other any.find	
+other any.problems	Click button	other any.about	
 other any.problems	Ctrl-C	other left	exit 130
 other any.problems	Ctrl-F	other any.find	
 other any.problems	Ctrl-R	other any.menu.file.history(item 12 › 0)	
@@ -2427,7 +2428,7 @@ other any.problems	F1	other any.about
 other any.problems	Shrink	other any.too-small	
 other any.problems	q	other left	exit 0
 other any.problems +unsaved	?	other any.find +unsaved	
-other any.problems +unsaved	Click button	other looks.new-frit(Used) +unsaved	
+other any.problems +unsaved	Click button	other any.about +unsaved	
 other any.problems +unsaved	Ctrl-C	other left	exit 130
 other any.problems +unsaved	Ctrl-F	other any.find +unsaved	
 other any.problems +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0) +unsaved	
@@ -2439,6 +2440,7 @@ other any.problems +unsaved	Shrink	other any.too-small +unsaved
 other any.problems +unsaved	f	other looks.new-frit(Used) +unsaved	
 other any.problems +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other any.problems(undo)	?	other any.find(undo)	
+other any.problems(undo)	Click button	other any.about(undo)	
 other any.problems(undo)	Ctrl-C	other left	exit 130
 other any.problems(undo)	Ctrl-F	other any.find(undo)	
 other any.problems(undo)	Ctrl-R	other any.menu.file.history(item 12 › 0; undo)	
@@ -2449,6 +2451,7 @@ other any.problems(undo)	F1	other any.about(undo)
 other any.problems(undo)	Shrink	other any.too-small(undo)	
 other any.problems(undo)	q	other left	exit 0
 other any.problems(undo) +unsaved	?	other any.find(undo) +unsaved	
+other any.problems(undo) +unsaved	Click button	other any.about(undo) +unsaved	
 other any.problems(undo) +unsaved	Ctrl-C	other left	exit 130
 other any.problems(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other any.problems(undo) +unsaved	Ctrl-R	other any.menu.file.history(item 12 › 0; undo) +unsaved	

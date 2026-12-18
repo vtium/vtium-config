@@ -2,22 +2,22 @@
                                                                                                     
                                                                                                     
  Problems                                                                                           
- 4 problems, and 1 stops Save. [f] goes to the highlighted problem.                                 
+ 4 problems, and 1 stops Save.                                                                      
                                                                                                     
  Fix these before you save                                                                          
-   Looks › big                                                                              [f] Fix 
-     the font set proof is not installed                                                            
+   the font set proof is not installed                                          [f] Show vtium.conf 
                                                                                                     
  Warnings                                                                                           
-   Fonts                                                                                    [f] Fix 
-     1 font that the configuration uses is not active                                               
-     To fix the problem, activate the font. [f] runs Activate needed fonts.                         
-   Fonts › NotoColorEmoji.ttf                                                               [f] Fix 
-     it fails the trust rule                                                                        
-   Flow › PARTS                                                                             [f] Fix 
-     1 keyboard and 2 pointers are in no path                                                       
+   A font that the configuration uses is not active.                          [f] Activate the font 
+   it fails the trust rule                                                      [f] Show vtium.conf 
+   1 keyboard and 2 pointers are in no path                                     [f] Show vtium.conf 
                                                                                                     
- Problems that stop Save come first, then warnings. Each group follows the order of the tabs.       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -37,9 +37,9 @@ bbbbbbbbb.......................................................................
 ....................................................................................................
 bbbbbbbbbbbbbbbbbbbbbbbbbb..........................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 bbbbbbbbb...........................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -64,23 +64,23 @@ bbbbbbbbb.......................................................................
                                                                                 
                                                                                 
  Problems                                                                       
- 4 problems, and 1 stops Save. [f] goes to the highlighted problem.             
+ 4 problems, and 1 stops Save.                                                  
                                                                                 
  Fix these before you save                                                      
-   Looks › big                                                          [f] Fix 
-     the font set proof is not installed                                        
+   the font set proof is not installed                      [f] Show vtium.conf 
                                                                                 
  Warnings                                                                       
-   Fonts                                                                [f] Fix 
-     1 font that the configuration uses is not active                           
-     To fix the problem, activate the font. [f] runs Activate needed fonts.     
-   Fonts › NotoColorEmoji.ttf                                           [f] Fix 
-     it fails the trust rule                                                    
-   Flow › PARTS                                                         [f] Fix 
-     1 keyboard and 2 pointers are in no path                                   
+   A font that the configuration uses is not active.      [f] Activate the font 
+   it fails the trust rule                                  [f] Show vtium.conf 
+   1 keyboard and 2 pointers are in no path                 [f] Show vtium.conf 
                                                                                 
- Problems that stop Save come first, then warnings. Each group follows the      
- order of the tabs.                                                             
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -94,9 +94,9 @@ bbbbbbbbb.......................................................................
 ................................................................................
 bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 bbbbbbbbb.......................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

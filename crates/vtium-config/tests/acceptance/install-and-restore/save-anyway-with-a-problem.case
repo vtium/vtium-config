@@ -38,11 +38,12 @@ When
 3. Press p for problems.
 Then
 at the problems
-check screen shows "vtium.conf line 3"
+check screen shows "[f] Show vtium.conf"
+check screen lacks "vtium.conf line 3"
 check screen shows "Save anyway, with 1 problem?"
 check screen shows "[Esc] Back"
 check the screen matches its baseline
-look-for The problem in the font size, listed under the question, which stays on the message row, with [Esc] Back on the action bar.
+look-for The problem in the font size, in one sentence with [f] Show vtium.conf at the end of its line, listed under the question, which stays on the message row, with [Esc] Back on the action bar.
 
 When
 4. Press Esc.

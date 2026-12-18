@@ -688,7 +688,8 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         keys("flow").get(..6),
         Some(&["Space", "Enter", "a", "e", "Esc", "Ctrl+S"][..])
     );
-    assert_eq!(keys("any.problems").get(..3), Some(&["f", "F1", "Esc"][..]));
+    // each problem's line names its own [f], so the bar has no button for it
+    assert_eq!(keys("any.problems").get(..3), Some(&["F1", "Esc", "q"][..]));
     assert_eq!(
         labels("any.menu.file.manage").get(..4),
         Some(&["Open", "Rename…", "Delete…", "Close"][..])

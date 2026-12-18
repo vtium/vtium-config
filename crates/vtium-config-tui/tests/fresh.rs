@@ -33,7 +33,6 @@ use ratatui_core::terminal::Frame;
 use vtium_config_core::document::{Change as DocChange, Edit};
 use vtium_config_core::fixture::{self, fresh};
 use vtium_config_core::fontuse::Activated;
-use vtium_config_core::fontuse::activate::words;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Op, Shared};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
@@ -137,7 +136,13 @@ fn activate_missing_from_the_problems_list_leaves_a_fresh_install_with_no_proble
                 .into_iter()
                 .find(|p| p.place == "Fonts")
                 .map(|p| p.line);
-            assert_eq!(first, Some(words::problem(waiting.len())), "{set}");
+            assert_eq!(
+                first,
+                Some(vtium_config_tui::sheets::words::inactive_line(
+                    waiting.len()
+                )),
+                "{set}"
+            );
             press(&mut app, plain(Code::Enter));
             let fix = app.take_fix().expect("the line's fix");
             assert_eq!(fix, Fix::new(Kind::FontsNotActive), "{set}");

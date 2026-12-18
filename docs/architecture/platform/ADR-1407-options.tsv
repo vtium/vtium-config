@@ -118,6 +118,8 @@ fonts	--files	-	-	own	list the font files found on this machine
 fonts	--install-system	FILE	file	own	install a personal font file system-wide
 fonts	--replace	-	-	--install-system	overwrite a different file with the same name without confirmation
 check	--fix	-	-	own	fix each problem of the current draft that the TUI's [f] fixes, then list the problems that are left
+check	--verbose	-	-	-	also print the notes and the warnings that need no action
+check	--all	-	-	own	check every font set on the machine instead of a file, with one summary line for them all
 new-frit	--name	NAME	new-name	-	set the font set name (defaults to new-font-set)
 new-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 new-frit	--size	POINTS	number	-	set the font set's size, in points

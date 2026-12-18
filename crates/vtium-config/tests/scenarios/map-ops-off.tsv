@@ -2418,6 +2418,7 @@ ops-off any.new(undo) +unsaved	Enter	ops-off looks.look(big)	change
 ops-off any.new(undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.new(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.problems	?	ops-off any.find	
+ops-off any.problems	Click button	ops-off any.about	
 ops-off any.problems	Ctrl-C	ops-off left	exit 130
 ops-off any.problems	Ctrl-F	ops-off any.find	
 ops-off any.problems	Ctrl-R	ops-off any.menu.file.history(item 12 › 0)	
@@ -2427,7 +2428,7 @@ ops-off any.problems	F1	ops-off any.about
 ops-off any.problems	Shrink	ops-off any.too-small	
 ops-off any.problems	q	ops-off left	exit 0
 ops-off any.problems +unsaved	?	ops-off any.find +unsaved	
-ops-off any.problems +unsaved	Click button	ops-off looks.new-frit(Used) +unsaved	
+ops-off any.problems +unsaved	Click button	ops-off any.about +unsaved	
 ops-off any.problems +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.problems +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off any.problems +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0) +unsaved	
@@ -2439,6 +2440,7 @@ ops-off any.problems +unsaved	Shrink	ops-off any.too-small +unsaved
 ops-off any.problems +unsaved	f	ops-off looks.new-frit(Used) +unsaved	
 ops-off any.problems +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off any.problems(undo)	?	ops-off any.find(undo)	
+ops-off any.problems(undo)	Click button	ops-off any.about(undo)	
 ops-off any.problems(undo)	Ctrl-C	ops-off left	exit 130
 ops-off any.problems(undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off any.problems(undo)	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo)	
@@ -2449,6 +2451,7 @@ ops-off any.problems(undo)	F1	ops-off any.about(undo)
 ops-off any.problems(undo)	Shrink	ops-off any.too-small(undo)	
 ops-off any.problems(undo)	q	ops-off left	exit 0
 ops-off any.problems(undo) +unsaved	?	ops-off any.find(undo) +unsaved	
+ops-off any.problems(undo) +unsaved	Click button	ops-off any.about(undo) +unsaved	
 ops-off any.problems(undo) +unsaved	Ctrl-C	ops-off left	exit 130
 ops-off any.problems(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off any.problems(undo) +unsaved	Ctrl-R	ops-off any.menu.file.history(item 12 › 0; undo) +unsaved	

@@ -17,7 +17,10 @@
 //! The macros are data, one `.vtmacro` file beside this module for each
 //! kind. A macro that needs the problem's item, such as the look it names,
 //! holds a placeholder in braces, `{look}`, `{font-set}` or `{key}`, inside
-//! a quoted label or text. [`Fix::to_macro`] puts the item there.
+//! a quoted label or text. [`Fix::to_macro`] puts the item there. A fix of
+//! one font goes to the Fonts tab, and where it names the font, the steps
+//! of `highlight-font.vtmacro` follow, with the font in `{font}`, so the
+//! font is highlighted there.
 //!
 //! [`Fix::of_finding`] sorts a line of `vtium check-config` into its
 //! kind by the place the line names and its words, which come from
@@ -81,6 +84,9 @@ pub enum Item {
     FontSet,
     /// A key of vtium.conf, `{key}`.
     Key,
+    /// A font, by the name the Fonts tab lists it under, `{font}`, which
+    /// a fix may leave out: the fix then goes to the Fonts tab alone.
+    Font,
 }
 
 impl Item {
@@ -90,9 +96,14 @@ impl Item {
             Item::Look => "{look}",
             Item::FontSet => "{font-set}",
             Item::Key => "{key}",
+            Item::Font => "{font}",
         }
     }
 }
+
+/// The steps that follow a fix's own where the fix names its font: they
+/// highlight the font on the Fonts tab.
+const HIGHLIGHT_FONT: &str = include_str!("highlight-font.vtmacro");
 
 /// One row of the table: a kind of problem and its fix.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -131,6 +142,36 @@ impl Kind {
         Kind::OtherFile,
     ];
 
+    /// The label of the key that plays the fix, as a problem's line shows
+    /// it after `[f]`: what the fix does, in the person's words, so a fix
+    /// that only goes to the problem's place says so.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": a problem is one sentence and the key that fixes it.
+    pub fn label(self) -> &'static str {
+        match self {
+            Kind::FontsNotActive | Kind::LookFontsNotActive => words::ACTIVATE_FONTS,
+            Kind::FontFailsTrust | Kind::FontOwnFolder => words::GO_TO_FONT,
+            Kind::FontMissing => words::EDIT_FONT_SET,
+            Kind::LookFontSetMissing => words::GO_TO_LOOK,
+            Kind::HeadLookMissing | Kind::NoRoute => words::GO_TO_FLOW,
+            Kind::BadSetting => words::GO_TO_SETTING,
+            Kind::ConfLine => words::SHOW_CONF,
+            Kind::FontSetFile => words::GO_TO_FONT_SETS,
+            Kind::OtherFile => words::SHOW_WHOLE,
+        }
+    }
+
+    /// The label of `[f]` on the walk's line of `n` fonts the configuration
+    /// uses that are not active, which names one font or several.
+    pub fn activate_label(n: usize) -> &'static str {
+        if n == 1 {
+            words::ACTIVATE_FONT
+        } else {
+            words::ACTIVATE_FONTS
+        }
+    }
+
     /// The kind's row of the table.
     pub fn row(self) -> Row {
         let row = |file, text, automatic, item, then| Row {
@@ -160,14 +201,14 @@ impl Kind {
                 "font-fails-trust.vtmacro",
                 include_str!("font-fails-trust.vtmacro"),
                 false,
-                None,
+                Some(Item::Font),
                 Some(words::FAILS_TRUST),
             ),
             Kind::FontOwnFolder => row(
                 "font-own-folder.vtmacro",
                 include_str!("font-own-folder.vtmacro"),
                 false,
-                None,
+                Some(Item::Font),
                 Some(words::OWN_FOLDER),
             ),
             Kind::FontMissing => row(
@@ -325,20 +366,31 @@ impl Fix {
         self.kind.row()
     }
 
-    /// The fix's macro, with its item in place. `Err` says in one line why
-    /// the fix cannot run: the macro needs an item the problem does not
-    /// name, or the item holds a quote, a space or a control character,
-    /// which would end or break the macro's quoted text. A name of a look,
-    /// a font set or a key holds none of them.
+    /// The fix's macro, with its item in place: for a font, the fix's
+    /// own steps and then those that highlight the font. `Err` says in one
+    /// line why the fix cannot run: the macro needs an item the problem
+    /// does not name, or the item holds what would end or break the
+    /// macro's quoted text. A name of a look, a font set or a key holds no
+    /// quote, space or control character, and a font's name no quote or
+    /// control character.
     pub fn to_macro(&self) -> Result<Macro, String> {
         let row = self.row();
         let text = match (row.item, &self.item) {
-            (None, _) => row.text.to_owned(),
+            (None, _) | (Some(Item::Font), None) => row.text.to_owned(),
             (Some(item), Some(value)) => {
-                if !fits(value) {
+                if !fits(item, value) {
                     return Err(words::unquotable(value));
                 }
-                row.text.replace(item.placeholder(), value)
+                match item {
+                    Item::Font => {
+                        format!(
+                            "{}{}",
+                            row.text,
+                            HIGHLIGHT_FONT.replace(item.placeholder(), value)
+                        )
+                    }
+                    _ => row.text.replace(item.placeholder(), value),
+                }
             }
             (Some(_), None) => return Err(words::NO_ITEM.to_owned()),
         };
@@ -346,14 +398,17 @@ impl Fix {
     }
 }
 
-/// Whether `value` can stand inside a macro's quoted label or text: it is
-/// not empty, and holds no quote of any kind, no space and no control
-/// character.
-fn fits(value: &str) -> bool {
+/// Whether `value` can stand inside a macro's quoted label or text as
+/// `item`: it is not empty, and holds no quote of any kind and no control
+/// character, and no space unless it is a font's name, which a `Type`
+/// step types whole.
+fn fits(item: Item, value: &str) -> bool {
     !value.is_empty()
-        && !value
-            .chars()
-            .any(|c| matches!(c, '"' | '\'' | '`') || c.is_whitespace() || c.is_control())
+        && !value.chars().any(|c| {
+            matches!(c, '"' | '\'' | '`')
+                || c.is_control()
+                || (c.is_whitespace() && item != Item::Font)
+        })
 }
 
 #[cfg(test)]
@@ -401,6 +456,7 @@ mod tests {
             Item::Look => "My-Look",
             Item::FontSet => "tiny5",
             Item::Key => "font-size",
+            Item::Font => "Noto Color Emoji.ttf",
         }
     }
 
@@ -469,6 +525,45 @@ mod tests {
         }
     }
 
+    /// A fix of a font that names the font ends with the steps that
+    /// highlight it, the font's name typed whole, spaces and all; one that
+    /// names no font, as a look's card plays it, goes to the Fonts tab
+    /// alone.
+    #[test]
+    fn a_fix_of_a_named_font_highlights_it_and_one_of_no_font_goes_to_the_tab() {
+        for kind in [Kind::FontFailsTrust, Kind::FontOwnFolder] {
+            let named = Fix::with(kind, "Noto Color Emoji.ttf").to_macro();
+            let alone = Fix::new(kind).to_macro();
+            assert!(
+                named.is_ok() && alone.is_ok(),
+                "{kind:?}: {named:?} {alone:?}"
+            );
+            let (Ok(named), Ok(alone)) = (named, alone) else {
+                continue;
+            };
+            let typed: Vec<&str> = named
+                .steps()
+                .iter()
+                .filter_map(|s| match s {
+                    vtium_config_macro::Step::Type(t) => Some(t.as_str()),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(typed, ["Noto Color Emoji.ttf"], "{kind:?}");
+            assert!(named.steps().starts_with(alone.steps()), "{kind:?}");
+            assert!(
+                alone
+                    .steps()
+                    .iter()
+                    .all(|s| !matches!(s, vtium_config_macro::Step::Type(_)))
+            );
+        }
+        assert_eq!(
+            Fix::with(Kind::FontFailsTrust, "a\"b").to_macro().err(),
+            Some(words::unquotable("a\"b"))
+        );
+    }
+
     #[test]
     fn every_macro_file_beside_the_table_is_a_row() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/fixes");
@@ -481,6 +576,8 @@ mod tests {
             .collect();
         files.sort();
         let mut rows: Vec<String> = Kind::ALL.iter().map(|k| k.row().file.to_owned()).collect();
+        // the steps a fix of a named font ends with
+        rows.push("highlight-font.vtmacro".to_owned());
         rows.sort();
         assert_eq!(files, rows);
     }

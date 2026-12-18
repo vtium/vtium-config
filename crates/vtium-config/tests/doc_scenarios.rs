@@ -177,7 +177,7 @@ const SCENARIOS: [(&str, Start, Before, &[Check]); 8] = [
             after(
                 13,
                 "Expect At any.problems",
-                Then::ShowsWords(|| vtium_config_core::fontuse::activate::words::problem(3)),
+                Then::ShowsWords(|| vtium_config_tui::sheets::words::inactive_line(3)),
             ),
             after(
                 15,

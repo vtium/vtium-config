@@ -52,7 +52,8 @@ fn not_active() -> Shared {
 }
 
 /// The item that `item` stands for on `shared`'s document: its first look,
-/// the font set that look uses, or a key every configuration has.
+/// the font set that look uses, a key every configuration has, or the
+/// last font file the machine holds.
 fn item(shared: &Shared, item: Item) -> String {
     let text = shared.document().text();
     let reading = vtium_settings::sections(text.as_bytes()).expect("the draft reads");
@@ -66,6 +67,14 @@ fn item(shared: &Shared, item: Item) -> String {
             .map(|s| s.value.clone())
             .expect("the look's font set"),
         Item::Key => "font-size".to_owned(),
+        Item::Font => shared
+            .found
+            .fonts
+            .files()
+            .last()
+            .and_then(|f| f.path().file_name())
+            .map(|n| n.to_string_lossy().into_owned())
+            .expect("a font file"),
     }
 }
 
@@ -161,8 +170,12 @@ fn f_on_the_line_of_fonts_not_active_activates_them_as_one_change_that_undo_take
         // the line of fonts not active comes first among the warnings
         // that the walk adds after the check's
         let text = sim.screen().join("\n");
+        // its key says what the fix does
         assert!(
-            text.contains(vtium_config_tui::sheets::words::FIX_BUTTON),
+            text.contains(&format!(
+                "[f] {}",
+                vtium_config_core::fixes::words::ACTIVATE_FONT
+            )),
             "{text}"
         );
         while sim
@@ -185,6 +198,53 @@ fn f_on_the_line_of_fonts_not_active_activates_them_as_one_change_that_undo_take
         let _ = sim.hand(vtium_config_tui::app::Event::Key(Key::ctrl('z')));
         assert_eq!(sim.app.shared().document().count(), before);
         assert_eq!(sim.app.shared().fonts.used().to_activate().len(), 1);
+    }
+}
+
+/// `[f]` on the Problems screen's line of a font that fails the trust
+/// rule goes to the Fonts tab with the font highlighted, as its key's
+/// label "Go to the font" says, and leaves no search open over the list.
+#[test]
+fn f_on_a_font_that_fails_trust_highlights_the_font_on_the_fonts_tab() {
+    for (cols, rows) in SIZES {
+        let mut sim = Sim::start_on(Term::Vtium, Machine::Map, not_active(), cols, rows, true);
+        press(&mut sim, Key::alt('p'));
+        let text = sim.screen().join("\n");
+        assert!(
+            text.contains(&format!(
+                "[f] {}",
+                vtium_config_core::fixes::words::GO_TO_FONT
+            )),
+            "{text}"
+        );
+        while sim
+            .app
+            .nav()
+            .sheets()
+            .last()
+            .and_then(|s| match s {
+                vtium_config_tui::sheets::Sheet::Problems(p) => p.highlighted(),
+                _ => None,
+            })
+            .is_some_and(|p| p.fix.kind != Kind::FontFailsTrust)
+        {
+            press(&mut sim, Key::plain(Code::Down));
+        }
+        // the simulator plays the fix to its end, as the port's loop does
+        press(&mut sim, Key::char('f'));
+        assert_eq!(
+            sim.app.node(),
+            "fonts",
+            "{cols}×{rows}\n{}",
+            sim.screen().join("\n")
+        );
+        let lit = crate::sim::highlighted(&sim.draw());
+        assert!(
+            // at 80 columns the list cuts the name after its first letters
+            lit.contains("NotoColo"),
+            "{cols}×{rows}: the highlight is on {lit:?}\n{}",
+            sim.screen().join("\n")
+        );
     }
 }
 
