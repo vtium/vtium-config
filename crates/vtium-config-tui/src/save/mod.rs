@@ -21,7 +21,9 @@
 //! goes into the install bundle. Where a vtium with a control socket
 //! runs, `apply` tries the install there before it writes, and the screen
 //! says meanwhile which VT to switch to and that `k` there keeps the new
-//! configuration, while vtium's banner counts down ([`trial`]). A save with nothing more to say closes its sheet,
+//! configuration, while vtium's banner counts down ([`trial`]). Away from
+//! the console, `apply` runs no trial and asks no vtium to reload. A save
+//! with nothing more to say closes its sheet,
 //! and the tab's message row says that the configuration is saved.
 //! Otherwise it ends on the screen that says what it did ([`done`]), with
 //! `[o]` for everything it printed. After a trial that went back, nothing
@@ -65,6 +67,11 @@
 //!   back only what a tryout changed since.
 //! - ADR-1401 D12, its note of 2026-12-03: every install onto a running
 //!   vtium runs the trial, and a trial that goes back installs nothing.
+//! - The UI spec's Fonts and looks, decision 2
+//!   (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away
+//!   from the console, as over ssh, Save installs with no
+//!   trial, leaves the running sessions, and its line says that the next
+//!   login on a VT takes the change.
 
 pub mod done;
 pub mod privileged;
@@ -613,6 +620,12 @@ fn saved(
                     words::saved_unrecorded(n, &target),
                     words::done_saved(n, &target),
                 )
+            } else if vtium_config_core::vts::Trial::read(&saved.said)
+                == Some(vtium_config_core::vts::Trial::Away)
+            {
+                // away from the console the running sessions keep what
+                // they run, and the line says when the change applies
+                (words::saved_away(n, &target), words::done_saved(n, &target))
             } else if replaced {
                 (words::saved(n, &target), words::done_saved(n, &target))
             } else {
@@ -915,6 +928,7 @@ fn install(shared: &mut Shared, nav: &mut Nav, accepts: Accepts, after: After) -
         accepts,
         after,
         reviewed,
+        away: shared.installs.away,
         ..Plan::default()
     })]
 }
@@ -924,18 +938,6 @@ fn top(nav: &mut Nav) -> Option<&mut Save> {
     match nav.sheet_mut() {
         Some(Sheet::Save(s)) => Some(s),
         _ => None,
-    }
-}
-
-/// The lines of `diff`, as the review and the screen for a file changed
-/// on disk show them: each hunk's place, then its lines with their numbers
-/// and `-` or `+`, so the mark survives without color.
-pub(crate) fn hunks(diff: &versions::diff::Diff, out: &mut Vec<(String, Role)>) {
-    for hunk in &diff.hunks {
-        out.push((format!(" @@ {}", hunk.section), Role::Dim));
-        for line in &hunk.lines {
-            out.push(diff_line(line));
-        }
     }
 }
 

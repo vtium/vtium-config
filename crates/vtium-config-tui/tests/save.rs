@@ -109,8 +109,12 @@ fn ctrl_s_reads_the_installed_file_again_then_opens_the_review() {
             assert_eq!(app.node(), "any.save");
             let screen = text(&app);
             assert!(screen.contains("Save to /etc/vtium/vtium.conf"), "{screen}");
-            assert!(screen.contains("+font-size = 11"), "{screen}");
-            assert!(screen.contains("1 change · fonts unchanged"), "{screen}");
+            // the change in words; its line of vtium.conf waits behind [w]
+            let heading = vtium_config_tui::save::words::CHANGES_HEADING;
+            assert!(screen.contains(heading), "{screen}");
+            assert!(screen.contains(" uses "), "{screen}");
+            assert!(screen.contains(" at 11 pt."), "{screen}");
+            assert!(!screen.contains("+font-size = 11"), "{screen}");
             assert!(screen.contains("[Ctrl+S] Save"), "{screen}");
         }
     }
@@ -136,13 +140,13 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
             ))
             .expect("made");
         assert_eq!(shared.document().count(), before + 1, "one change more");
-        let lines: Vec<String> = Review::of(&shared)
+        let told: Vec<String> = Review::of(&shared)
             .lines()
             .into_iter()
             .map(|(line, _)| line)
             .collect();
-        let head = lines.first().expect("the heading");
-        assert!(head.ends_with(" · 1 color scheme change"), "{head}");
+        assert!(told.iter().any(|l| l == "   1 color scheme"), "{told:#?}");
+        let lines = whole_lines(&shared);
         let at = lines
             .iter()
             .position(|l| l == " Color schemes that Save changes")
@@ -152,6 +156,14 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
             Some("        +mine  (added)")
         );
     }
+}
+
+/// The review's lines with `[w]` on: the whole file, then each font set,
+/// color scheme and activation with its path.
+fn whole_lines(shared: &Shared) -> Vec<String> {
+    let mut review = Review::of(shared);
+    review.toggle_whole();
+    review.lines().into_iter().map(|(line, _)| line).collect()
 }
 
 /// The review's last lines, after the problems: when each part of the
@@ -173,15 +185,18 @@ fn takes_effect(shared: &Shared) -> Vec<String> {
 /// indented a column, as the review shows them: the system's files, saved
 /// through sudo, with the restart offered before saving.
 fn effect_lines(parts: Parts) -> Vec<String> {
-    vtium_config_core::effect::words::takes_effect(Parts {
+    let mut out: Vec<String> = vtium_config_core::effect::words::takes_effect(Parts {
         system: true,
-        sudo: true,
+        sudo: false,
         offer: Offer::BeforeSaving,
         ..parts
     })
     .into_iter()
     .map(|line| format!(" {line}"))
-    .collect()
+    .collect();
+    // the review names the command Save runs under sudo last
+    out.push(format!(" {}", vtium_config_tui::save::words::RUNS_SUDO));
+    out
 }
 
 /// The map machine's document with an activation of a font, the batch
@@ -311,16 +326,20 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
                 vtium_config_core::schemes::created("mine", "background = #202020\n", &folder),
             ))
             .expect("made");
-        let lines: Vec<String> = Review::of(&shared)
+        let told: Vec<String> = Review::of(&shared)
             .lines()
             .into_iter()
             .map(|(line, _)| line)
             .collect();
-        let head = lines.first().expect("the heading");
         assert!(
-            head.ends_with(" · 1 color scheme change, 1 change to the active color schemes"),
-            "{head}"
+            told.iter().any(|l| l == "   1 color scheme activation"),
+            "{told:#?}"
         );
+        assert!(
+            !told.iter().any(|l| l.contains("font activation")),
+            "{told:#?}"
+        );
+        let lines = whole_lines(&shared);
         assert!(
             !lines
                 .iter()
@@ -342,10 +361,10 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
 }
 
 /// Each kind of resource the save activates or deactivates has its own
-/// heading, told apart by the path alone: a pointer theme, a color map and
-/// a shader are no fonts. The review's first line counts the changes of
-/// one kind by its name, and those of several kinds together, so that it
-/// fits in 80 columns, as each heading does.
+/// heading behind `[w]`, told apart by the path alone: a pointer theme, a
+/// color map and a shader are no fonts. The review in words counts the
+/// activations of each kind on a line of its own, each line short enough
+/// for 80 columns, as each heading is.
 #[test]
 fn the_review_gives_each_kind_of_resource_its_own_heading() {
     use vtium_config_core::batch::Change as Batch;
@@ -353,9 +372,13 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
         path: std::path::PathBuf::from(path),
         change: Some(change),
     };
-    let first_line = |shared: &Shared| -> String {
+    let counts = |shared: &Shared| -> Vec<String> {
         let lines = Review::of(shared).lines();
-        lines.into_iter().next().expect("the heading").0
+        lines
+            .into_iter()
+            .map(|(l, _)| l)
+            .filter(|l| l.ends_with("activation") || l.ends_with("activations"))
+            .collect()
     };
     for machine in Machine::BOTH {
         let mut shared = machine.shared();
@@ -365,11 +388,7 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
                 active("/usr/share/icons/Test-Theme", Batch::Activate),
             ))
             .expect("made");
-        let head = first_line(&shared);
-        assert!(
-            head.ends_with(" · 1 change to the active pointer themes"),
-            "{head}"
-        );
+        assert_eq!(counts(&shared), ["   1 pointer theme activation"]);
         let mut shared = machine.shared();
         shared
             .change(Change::new(
@@ -382,14 +401,17 @@ fn the_review_gives_each_kind_of_resource_its_own_heading() {
                 ]),
             ))
             .expect("made");
-        let lines: Vec<String> = Review::of(&shared)
-            .lines()
-            .into_iter()
-            .map(|(line, _)| line)
-            .collect();
-        let head = lines.first().expect("the heading");
-        assert!(head.ends_with(" · 4 changes to what is active"), "{head}");
-        assert!(head.chars().count() <= 80, "{head}");
+        let told = counts(&shared);
+        assert_eq!(
+            told,
+            [
+                "   1 pointer theme activation",
+                "   1 color map activation",
+                "   2 shader activations",
+            ]
+        );
+        assert!(told.iter().all(|l| l.chars().count() <= 80), "{told:#?}");
+        let lines = whole_lines(&shared);
         assert!(
             !lines
                 .iter()
@@ -700,7 +722,11 @@ fn a_file_changed_on_disk_is_saved_over_and_save_asks_nothing() {
             Base::of(Some(&disk))
         );
         // the review counts the person's text against the file on disk
-        assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
+        assert!(
+            text(&app).contains("The setting font-size is 12."),
+            "{}",
+            text(&app)
+        );
         assert_eq!(
             press(&mut app, ctrl_s()),
             vec![Effect::Install(reviewed_plan(&app, Plan::default()))]
@@ -717,7 +743,11 @@ fn a_file_changed_on_disk_is_saved_over_and_save_asks_nothing() {
     let read = on_disk(&app, &disk);
     open(&mut app, read);
     assert_eq!(app.node(), "any.save");
-    assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
+    assert!(
+        text(&app).contains("The setting font-size is 12."),
+        "{}",
+        text(&app)
+    );
     screens("save-over-disk", |app, _| {
         let disk = elsewhere(&installed(app).text.expect("installed"));
         let read = on_disk(app, &disk);
@@ -953,6 +983,8 @@ fn the_question_scrolls_the_refused_problems_and_what_saving_anyway_means_into_v
     );
     let read = installed(&app);
     open(&mut app, read);
+    // the whole file holds the many lines, which the words leave out
+    keys(&mut app, &["w"]);
     let screen = text(&app);
     assert!(!screen.contains("1 problem to fix"), "{screen}");
     assert_eq!(press(&mut app, ctrl_s()), Vec::new());
@@ -2045,7 +2077,7 @@ fn save_writes_the_new_spelling_of_an_old_heading_and_key() {
     assert_eq!(app.shared().document().text(), NEW_SPELLING);
     let screen = text(&app);
     assert!(
-        screen.contains("+display-group-consoles-max = 4"),
+        screen.contains("The setting display-group-consoles-max is 4."),
         "{screen}"
     );
     assert!(!screen.contains("head"), "{screen}");

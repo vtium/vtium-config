@@ -35,6 +35,10 @@
 //!   plan, which the runner plays as it plays any macro line.
 //! - A restart of vtium is the stand-in console's restart, which reads
 //!   the installed vtium.conf again.
+//! - A logout and a login on the console is the stand-in console's new
+//!   session, which reads the installed vtium.conf again only where
+//!   vtium-config said with `next-session` that it waits for the next
+//!   session, as a Save away from the console does.
 //! - A program's request for a grid is XTWINOPS 8 written on the
 //!   console's pty, which the stand-in console grants or refuses.
 //! - An edit of vtium.conf in another editor writes the machine's
@@ -251,6 +255,9 @@ struct Machine {
     /// a draft with.
     console: PathBuf,
     head: String,
+    /// Whether vtium-config runs away from the console, as in tmux or
+    /// over ssh, as a case's `session away` says.
+    away: bool,
 }
 
 impl Machine {
@@ -272,6 +279,7 @@ impl Machine {
             sudo: dir.join("bin/sudo"),
             console: dir.join("bin/vtium"),
             head: head.to_owned(),
+            away: false,
             dir,
         };
         for d in [
@@ -317,9 +325,10 @@ impl Machine {
     /// The variables every program on this machine runs with: the
     /// person's home and its folders, the folders a test build reads in
     /// place of the system's, and the console's terminal. No VT is named,
-    /// so nothing reaches a real console.
+    /// so nothing reaches a real console. Away from the console, as over
+    /// ssh, vtium gave the session neither its head nor its console.
     fn vars(&self) -> Vec<(&'static str, OsString)> {
-        vec![
+        let mut vars = vec![
             ("HOME", self.home.clone().into()),
             ("XDG_CONFIG_HOME", self.home.join(".config").into()),
             ("XDG_STATE_HOME", self.home.join(".local/state").into()),
@@ -340,7 +349,11 @@ impl Machine {
             ("TERM", "xterm-256color".into()),
             ("LANG", "C.UTF-8".into()),
             ("VISUAL", self.dir.join("bin/editor").into()),
-        ]
+        ];
+        if self.away {
+            vars.retain(|(name, _)| !matches!(*name, "VTIUM_HEAD" | "VTIUM_CONSOLE"));
+        }
+        vars
     }
 
     /// The text the person's editor saves the file it is given with, at
@@ -1022,6 +1035,10 @@ struct Trying {
     key: Option<String>,
     /// What the console did, a line each, as its log would say.
     log: Vec<String>,
+    /// vtium-config said with `next-session` that the installed files wait
+    /// for the console's next session, as a Save away from the console
+    /// does, and no login has taken them yet.
+    next_session: bool,
 }
 
 type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
@@ -1164,6 +1181,12 @@ impl Control {
         Ok(())
     }
 
+    /// Whether the installed files wait for the console's next session,
+    /// which this takes: a login takes them once.
+    fn take_next_session(&self) -> bool {
+        std::mem::take(&mut self.trying.0.lock().expect("the trial").next_session)
+    }
+
     /// What the console did with its trials.
     fn log(&self) -> Vec<String> {
         self.trying.0.lock().expect("the trial").log.clone()
@@ -1243,6 +1266,15 @@ fn serve(
     match request.as_str() {
         "reload" => {
             (files.reload)(files.installed);
+            say("ok");
+        }
+        "next-session" => {
+            {
+                let mut t = lock.lock().expect("the trial");
+                t.next_session = true;
+                t.log
+                    .push("next-session: the installed files wait for the next login".to_owned());
+            }
             say("ok");
         }
         kind @ ("trial" | "preview") => {
@@ -1485,6 +1517,10 @@ impl Run<'_> {
                 self.command = Some((command.clone(), out.status.code().unwrap_or(-1)));
             }
             Action::Restart => self.pty.with(Console::restart),
+            Action::Login => {
+                let waits = self.control.take_next_session();
+                self.pty.with(move |c| c.login(waits));
+            }
             Action::Grid { cols, rows } => self.grid(*cols, *rows)?,
             Action::Edit { path, text } => self.edit(path, text),
             Action::Editor { text } => {
@@ -1885,7 +1921,8 @@ impl Run<'_> {
 /// Plays `case`, judging its screens against `baselines`, and gives its
 /// first failure with its evidence.
 fn play(case: &Case, baselines: &Baselines) -> Result<(), String> {
-    let m = Machine::new(&case.name, &case.head);
+    let mut m = Machine::new(&case.name, &case.head);
+    m.away = case.away;
     let plan = Plan::of(case, &m.root())?;
     for (path, text) in &plan.files {
         m.write(path, text);

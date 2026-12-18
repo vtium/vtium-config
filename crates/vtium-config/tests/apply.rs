@@ -122,6 +122,7 @@ impl Fixture {
             system_fonts: Vec::new(),
             accepts: Accepts::Nothing,
             reviewed: None,
+            away: false,
         }
     }
 }
@@ -268,6 +269,7 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let draft = f.draft(&plan);
     let (status, out, err) = f.apply(&draft);
@@ -429,6 +431,7 @@ fn a_draft_with_a_frit_and_no_frits_directory_is_refused() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     let draft = f.draft(&plan);
     let mut bare = f.targets.clone();
@@ -570,6 +573,7 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     };
     for (name, says) in [
         ("tiny", aw::named_at_top("font-name")),
@@ -828,6 +832,7 @@ fn a_frit_the_reader_refuses_quotes_nothing_it_holds() {
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
         reviewed: None,
+        away: false,
     });
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");

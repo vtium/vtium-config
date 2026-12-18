@@ -66,6 +66,7 @@ fn each_sentence_reads_as_its_step() {
         Step::Run(own("vtium-config activate ROOT/fonts/wide.bdf --dry-run"))
     );
     assert_eq!(s("Restart vtium."), Step::Restart);
+    assert_eq!(s("Log out of the console and log in again."), Step::Login);
     assert_eq!(
         s("A program asks for a grid of 100x40."),
         Step::Grid {

@@ -2,18 +2,18 @@
  File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                                      │
-│                                                                                                  │
-│  @@ [look big]                                                                                   │
-│      3  [look big]                                                                               │
-│      4  font-name = proof                                                                        │
-│      5 +font-size = 11                                                                           │
+│  What saving changes:                                                                            │
+│    The look big uses JetBrains Mono at 11 pt.                                                    │
 │                                                                                                  │
 │  No problems with saved configuration.                                                           │
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  sudo asks for your password once.                                                               │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -33,7 +33,7 @@
 .B.......B..........rrrXrrr.B.......................................................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................................................
+..bbbbbbbbbbbbbbbbbbbbb.............................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -64,18 +64,18 @@
  File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                  │
-│                                                                              │
-│  @@ [look big]                                                               │
-│      3  [look big]                                                           │
-│      4  font-name = proof                                                    │
-│      5 +font-size = 11                                                       │
+│  What saving changes:                                                        │
+│    The look big uses JetBrains Mono at 11 pt.                                │
 │                                                                              │
 │  No problems with saved configuration.                                       │
 │                                                                              │
 │  vtium on each VT reloads the new vtium.conf.                                │
 │  Before the install, vtium-config offers a restart where a change needs one. │
-│  sudo asks for your password once.                                           │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.    │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -90,7 +90,7 @@
 .B.......B..........rrrXrrr.B...................................................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................
+..bbbbbbbbbbbbbbbbbbbbb.........................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -116,19 +116,19 @@
  File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                                      │
-│                                                                                                  │
-│  @@ [look card0]                                                                                 │
-│      4  [look card0]                                                                             │
-│      5  font-name = proof                                                                        │
-│      6 -font-size = 10                                                                           │
-│      6 +font-size = 11                                                                           │
+│  What saving changes:                                                                            │
+│    The look card0 uses proof at 11 pt.                                                           │
 │                                                                                                  │
 │  No problems with saved configuration.                                                           │
 │                                                                                                  │
 │  vtium on each VT reloads the new vtium.conf.                                                    │
 │  Before the install, vtium-config offers a restart where a change needs one.                     │
-│  sudo asks for your password once.                                                               │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.                        │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -147,7 +147,7 @@
 .B.......B..........rrrXrrr.B.......................................................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................................................
+..bbbbbbbbbbbbbbbbbbbbb.............................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -178,19 +178,19 @@
  File ▾  Actions ▾ │ Fonts  Looks                              lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                  │
-│                                                                              │
-│  @@ [look card0]                                                             │
-│      4  [look card0]                                                         │
-│      5  font-name = proof                                                    │
-│      6 -font-size = 10                                                       │
-│      6 +font-size = 11                                                       │
+│  What saving changes:                                                        │
+│    The look card0 uses proof at 11 pt.                                       │
 │                                                                              │
 │  No problems with saved configuration.                                       │
 │                                                                              │
 │  vtium on each VT reloads the new vtium.conf.                                │
 │  Before the install, vtium-config offers a restart where a change needs one. │
-│  sudo asks for your password once.                                           │
+│  Save runs sudo vtium-config apply, and sudo asks for your password once.    │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -204,7 +204,7 @@
 .B.......B..........rrrXrrr.B...................................................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................
+..bbbbbbbbbbbbbbbbbbbbb.........................................................
 ................................................................................
 ................................................................................
 ................................................................................

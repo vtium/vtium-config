@@ -51,6 +51,7 @@ check exited 0
 | `waits-for TEXT` | The defect that makes the case fail today. Both runners report the case as expected to fail until the defect is fixed. |
 | `terminal COLSxROWS` | The terminal's size, 100×30 unless a case says otherwise. |
 | `head NAME` | The head the console runs, `console` unless a case says otherwise. |
+| `session away` | vtium-config runs away from the console, in a terminal that is no console of vtium, as over ssh. No key of the person's reaches vtium's banner, so Save installs with no trial. vtium-config runs on the console, `session console`, unless a case says otherwise. |
 | `file PATH` | A file of the machine at PATH under its root, such as `etc/vtium.conf`, with the indented lines below as its text. |
 | `frit NAME` | The font set NAME, the file `etc/fonts/NAME.vtfrit`, with the indented lines below as its text. |
 | `font PATH WxH` | A bitmap font at PATH whose character cell is W×H pixels, 1 to 64 wide and 3 to 255 high. The plan writes it in BDF. |
@@ -86,6 +87,7 @@ A step is a sentence that ends with a period. A label, a value or a text may sta
 | `Wait 5 seconds.` | `Sleep 5s` |
 | ``Run `vtium-config install`.`` | the command, which the session's shell runs as the person |
 | `Restart vtium.` | a restart of vtium, which then reads the installed files again |
+| `Log out of the console and log in again.` | the session on the console ends and a new login starts there; where a Save away from the console told vtium that the installed files wait for the next session, vtium reads them first |
 | `A program asks for a grid of 100x40.` | a program's request for a grid of that many columns and rows, XTWINOPS 8 (`CSI 8 ; 40 ; 100 t`), written on the console's terminal |
 | `Edit vtium.conf in another editor.` | the installed vtium.conf saved with the text of the indented lines below the step, as root saves it, while vtium-config holds what it shows |
 | `Press e to edit as text.` | a check that the screen offers `[e] Edit as text`, then the text of the indented lines below the step for the person's editor, then `e`, which runs the editor; the editor saves the file it is given with that text and exits |
@@ -97,7 +99,7 @@ A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, 
 
 ### Where a case starts
 
-A task done at the shell starts at the shell. A case whose first step runs a command, restarts vtium, has a program ask for a grid or edits vtium.conf in another editor starts with no vtium-config open, just as a person types the command at the shell's prompt. A case whose first step is in the TUI, such as a `Go to`, a `Press` or a `Choose` step, starts with vtium-config open on its first screen. The runner opens vtium-config after the checks at the start and before the first step, so the first step's label check reads the screen vtium-config opened on. The plan records where the case starts, and both runners read that record, so neither runner decides it for itself. A later step in the TUI opens vtium-config again where it does not run, as a person starts it again after a command. A command comes only once vtium-config has left, so a case quits vtium-config before a step at the shell. A program's request for a grid and an edit in another editor need no quit: each happens beside vtium-config, which goes on running with what it shows.
+A task done at the shell starts at the shell. A case whose first step runs a command, restarts vtium, logs out of the console, has a program ask for a grid or edits vtium.conf in another editor starts with no vtium-config open, just as a person types the command at the shell's prompt. A case whose first step is in the TUI, such as a `Go to`, a `Press` or a `Choose` step, starts with vtium-config open on its first screen. The runner opens vtium-config after the checks at the start and before the first step, so the first step's label check reads the screen vtium-config opened on. The plan records where the case starts, and both runners read that record, so neither runner decides it for itself. A later step in the TUI opens vtium-config again where it does not run, as a person starts it again after a command. A command comes only once vtium-config has left, so a case quits vtium-config before a step at the shell. A program's request for a grid and an edit in another editor need no quit: each happens beside vtium-config, which goes on running with what it shows.
 
 ### The checks
 
@@ -146,6 +148,7 @@ The records of `plan.tsv` come in this order:
 | `case`, `kind`, `title` | the case's name, its kind and its title |
 | `waits-for` | the defect the case waits for, when it waits for one |
 | `terminal`, `head` | the terminal's size as `COLSxROWS`, and the head |
+| `session` | `away`, where vtium-config runs away from the console; the plan writes no `session` record for a case that runs on the console |
 | `starts` | where the case starts: `tui` when its first step is in the TUI, so vtium-config opens before it, or `shell` |
 | `file` | a file of the machine, by its full path |
 | `device` | a device, in the words of the case's `device` line |
@@ -153,7 +156,7 @@ The records of `plan.tsv` come in this order:
 | `check` | the step it follows, 0 for the start; the case's line, 0 for a check the plan adds; the point's name; the check's words in their one form |
 | `step` | the step's number, the case's line and the sentence |
 | `offered` | the step's number, the key and the label that the screen must offer before the key is pressed, as the action bar shows them, such as `Ctrl+S` and `Save` |
-| `macro`, `command`, `restart` | the step's number, and the macro line or the command |
+| `macro`, `command`, `restart`, `login` | the step's number, and the macro line or the command |
 | `grid` | the step's number, and the grid a program asks for as `COLSxROWS` |
 | `edit` | the step's number, and the full path of the file another editor saves, whose new text is the file `edits/N` beside `plan.tsv` |
 | `editor` | the step's number: the person's editor, which the step's key runs next, saves the file it is given with the text of the file `edits/N` beside `plan.tsv` |
@@ -192,6 +195,7 @@ References:
 - ADR-1516, its second probe: the cases' devices map onto those of tier 3's guest.
 - ADR-1516, its note of 2026-12-08: the console's display named by its connector, and a trial kept through a step of the case.
 - ADR-1401 D12: the trial of a new configuration, which only a key at the machine keeps.
+- The UI spec's Fonts and looks, decision 2 (`docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md`): away from the console, Save installs with no trial, so a case says `session away`.
 - ADR-1205: a font is activated only from a root-owned folder on a filesystem that stays mounted.
 - ADR-1518 D2: an acceptance test case in three parts, its folder of its own, and no package that carries one.
 - ADR-1518 D3: the runner, not the macro, checks a `Press` step's label, and reads the screen vtium-config opened on before the first step; a step plays a macro by its name.

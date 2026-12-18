@@ -872,7 +872,8 @@ fn the_quit_question_counts_the_changes_it_has_no_room_to_name() {
         .take_while(|l| !l.starts_with('└'))
         .map(|l| l.trim_matches(|c: char| c == '│' || c == ' '))
         .collect();
-    let mut want = vec!["font-size = 11 in [look big]".to_owned()];
+    // the change the draft opened with is named in the person's words
+    let mut want = vec!["The look big uses JetBrains Mono at 11 pt.".to_owned()];
     want.extend((1..=16).map(|i| format!("mark {i}")));
     want.push(vtium_config_tui::words::more_changes(24));
     assert_eq!(inside, want, "{screen}");

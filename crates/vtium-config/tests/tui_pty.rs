@@ -1239,6 +1239,10 @@ fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsSt
     home::command("setsid")
         .env(var, bin)
         .envs([system(root)])
+        // the TUI runs on a console of vtium, as for a person at the
+        // machine, whatever terminal runs the tests
+        .env("VTIUM_CONSOLE", "1")
+        .env_remove("TMUX")
         .arg("--ctty")
         .arg(binary)
         .arg("--no-banner")

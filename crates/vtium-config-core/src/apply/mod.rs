@@ -19,7 +19,10 @@
 //! written, `apply` enables vtium on each VT a head names, and after a yes
 //! starts and restarts it there ([`crate::vts::after_apply`]). A line
 //! `trial` and a VT, as `tty3`, names the VT of the console the draft was
-//! saved from, where the trial of the install runs first.
+//! saved from, where the trial of the install runs first. A line `away`
+//! records that the person saved away from the console, as over
+//! ssh ([`at_console`]): `apply` then runs no trial and asks no
+//! running vtium to reload, so the next login on a VT takes the change.
 //!
 //! `apply` runs as root through `sudo vtium-config apply DIR`, or, where
 //! vtium-config already runs as root, as a child of its own on a draft in
@@ -113,6 +116,7 @@
 //! - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 //! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the manifest line that records whether to restart vtium, and the step `apply` takes on the VTs as root.
+//! - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): a Save away from the console installs with no trial and leaves the running sessions.
 
 pub mod words;
 
@@ -137,7 +141,7 @@ use crate::specimen::Helper;
 pub(crate) use check::walk_problem;
 pub use held::Copy;
 pub use install::naming;
-pub use manifest::{MANIFEST, write_draft, write_preview_draft};
+pub use manifest::{MANIFEST, at_console, runs_at_console, write_draft, write_preview_draft};
 pub use owners::{invoking_tool, invoking_user, owner_trusted, trusted_owners};
 pub use system_font::{
     Installer, Placement, SystemFont, font_name_refusal, local_fonts, owned_font_folders,

@@ -109,6 +109,7 @@ fn machine(
     );
     let mut shared = Shared::new(Documents::new(document, Box::new(desk)), present);
     shared.installs.euid = USER;
+    shared.installs.away = false;
     HOSTNAME.clone_into(&mut shared.hostname);
     shared
 }

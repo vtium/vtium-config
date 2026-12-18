@@ -39,6 +39,9 @@ pub enum Step {
     Run(String),
     /// `Restart vtium.`
     Restart,
+    /// `Log out of the console and log in again.`: the session on the
+    /// console ends and a new login starts there.
+    Login,
     /// `A program asks for a grid of 100x40.`: a program on the console
     /// asks for a grid of that many columns and rows, with XTWINOPS 8,
     /// `CSI 8 ; ROWS ; COLS t`.
@@ -182,6 +185,7 @@ impl Step {
         Ok(match s {
             "Erase the name" | "Erase the text" => Step::Erase,
             "Restart vtium" => Step::Restart,
+            "Log out of the console and log in again" => Step::Login,
             "Edit vtium.conf in another editor" => Step::Edit(String::new()),
             _ => {
                 if let Some(l) = s.strip_prefix("Choose ") {

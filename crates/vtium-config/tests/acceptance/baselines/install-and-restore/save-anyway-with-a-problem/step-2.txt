@@ -1,12 +1,8 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help      LIVE ● 1, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to etc/../etc/vtium/vtium.conf ────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                  │
-│                                                                              │
-│  @@ settings                                                                 │
-│      1  version = 1                                                          │
-│      2  font-name = vtium-builtin                                            │
-│      3 +font-size = BAD                                                      │
+│  What saving changes:                                                        │
+│    The setting font-size is BAD.                                             │
 │                                                                              │
 │  1 problem to fix: vtium check-config refuses the file as it is.             │
 │    vtium.conf line 3  BAD is not a key vtium reads                           │
@@ -17,6 +13,10 @@
 │    History keeps the replaced file. Use this snapshot puts the file back.    │
 │                                                                              │
 │  Console will not restart. vtium reads only the configuration in /etc/vtium. │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘

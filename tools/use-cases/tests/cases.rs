@@ -25,7 +25,7 @@ fn root() -> Root {
 #[test]
 fn every_case_reads_and_has_a_plan() {
     let cases = read_all(&cases_dir(), &repo()).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(cases.len(), 58, "the cases are 58 files today");
+    assert_eq!(cases.len(), 64, "the cases are 64 files today");
     let folders: std::collections::BTreeSet<&str> = cases
         .iter()
         .filter_map(|c| c.name.split('/').next())
@@ -104,6 +104,7 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             Action::Macro(m) => m.clone(),
             Action::Command(c) => format!("$ {c}"),
             Action::Restart => "restart".to_owned(),
+            Action::Login => "login".to_owned(),
             Action::Grid { cols, rows } => format!("grid {cols}x{rows}"),
             Action::Edit { path, .. } => format!("edit {path}"),
             Action::Editor { .. } => "editor".to_owned(),
@@ -173,7 +174,7 @@ fn every_case_reads_in_three_parts() {
             files.push(file.expect("a case").path());
         }
     }
-    assert_eq!(files.len(), 58, "the cases are 58 files today");
+    assert_eq!(files.len(), 64, "the cases are 64 files today");
     for path in &files {
         let text = std::fs::read_to_string(path).expect("the case");
         let headings: Vec<&str> = text

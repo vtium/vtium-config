@@ -42,8 +42,15 @@
 //! sent `trial` to the vtium on VT N, `trial shown N` at the first `ok`,
 //! and one of `trial kept N`, `trial runs N`, `trial reverted N`, `trial
 //! timed-out N`, `trial closed N`, `trial stopped N`, `trial refused N
-//! ANSWER`, `trial older N`, or `trial none` where no vtium with a control
-//! socket runs. Each line has a sentence beside it for the person.
+//! ANSWER`, `trial older N`, `trial none` where no vtium with a control
+//! socket runs, or `trial away` where the person saved away from the
+//! console. Each line has a sentence beside it for the person.
+//!
+//! Where the manifest says that the person saved away from the console, as
+//! over ssh, no key of theirs reaches vtium's banner. `apply`
+//! then tries nothing, installs, and asks no running vtium to reload, so
+//! the running sessions keep what they run and the next login on a VT
+//! takes the change.
 //!
 //! A preview of a path runs on the same staged candidate, with `preview`
 //! in place of `trial` ([`Trial::preview`]), naming the session that asked:
@@ -56,6 +63,7 @@
 //! - The UI spec's rules on every screen, rule 5 (docs/design-notes/vtium-config/ui-spec/every-screen.md): vtium counts the countdown, `apply` reads the outcome on the control socket, and Save installs with no trial when the session already runs every change.
 //! - ADR-1401 D10: the trial's folder, which only root can write.
 //! - ADR-1401 D12, "A preview is a trial that always goes back".
+//! - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away from the console, the install runs no trial and leaves the running sessions.
 
 use std::io::{self, Write};
 use std::os::fd::OwnedFd;
@@ -765,6 +773,13 @@ pub(super) fn no_preview(out: &mut dyn Write) {
 pub(super) fn none(out: &mut dyn Write) {
     line(out, &format!("{LINE} none")); // not on screen: a line of apply's output that the TUI reads back
     line(out, words::TRIAL_NO_CONSOLE);
+}
+
+/// Says that the person saved away from the console, so the install runs
+/// without a trial and leaves the running sessions as they are.
+pub(super) fn away(out: &mut dyn Write) {
+    line(out, &format!("{LINE} away")); // not on screen: a line of apply's output that the TUI reads back
+    line(out, words::TRIAL_AWAY);
 }
 
 fn line(out: &mut dyn Write, text: &str) {

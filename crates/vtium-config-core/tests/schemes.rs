@@ -302,7 +302,10 @@ fn the_draft_keeps_the_scheme_changes_across_a_reopen() {
     );
     assert!(again.content().schemes.removed.contains("dusk"));
     assert_eq!(again.review().count(), 2);
-    assert_eq!(again.count(), 2, "each change it opens with counts");
+    // the document alone, without the steps kept beside the draft, counts
+    // each line of Save's review once: one line counts the scheme Save
+    // installs, and one the scheme it removes
+    assert_eq!(again.count(), 2, "the files Save installs and removes");
 }
 
 #[test]

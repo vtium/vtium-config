@@ -211,13 +211,18 @@ fn a_font_set_with_the_installed_text_is_no_change() {
 }
 
 /// A document that opens with changes not saved, which a command or a
-/// stopped run left in the draft, counts each as Save's review lists it,
-/// and the history names each, though no step of this run made them.
+/// stopped run left in the draft, counts each line of Save's review in
+/// words once, and the history names each, though no step of this run
+/// made them: a look counts once, however many lines of vtium.conf it
+/// writes.
 ///
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 1:
 ///   vtium-config opens with the changes the draft holds, and the top row
 ///   counts them.
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision
+///   9: the top row counts the changes the person made, not the lines
+///   that differ.
 #[test]
 fn a_document_that_opens_with_changes_counts_and_names_each() {
     let content = Content {
@@ -226,15 +231,14 @@ fn a_document_that_opens_with_changes_counts_and_names_each() {
     };
     let document = Document::new("padnoir", content, Installed::default());
     assert_eq!(document.review().count(), 4, "the review lists every line");
-    assert_eq!(document.count(), 4, "each line it opens with is a change");
+    assert_eq!(document.count(), 3, "each change in words counts once");
     let mut docs = Documents::new(document, Box::new(InMemory::new()));
     assert_eq!(
         docs.history().unsaved(),
         [
-            "version = 1 in vtium.conf",
-            "mouse in vtium.conf",
-            "[look big] in vtium.conf",
-            "font-size = 24 in [look big]",
+            "The setting version is 1.",
+            "The setting mouse is on.",
+            "The look big draws its font at 24 pt.",
         ]
     );
     docs.change(Change::new(
@@ -242,13 +246,13 @@ fn a_document_that_opens_with_changes_counts_and_names_each() {
         Edit::Text("version = 1\nmouse\ndebug\n[look big]\nfont-size = 24\n".to_owned()),
     ))
     .expect("changed");
-    assert_eq!(docs.document().count(), 5);
+    assert_eq!(docs.document().count(), 4);
     assert_eq!(
         docs.history().unsaved().last().map(String::as_str),
         Some("debug")
     );
     docs.undo().expect("undone");
-    assert_eq!(docs.document().count(), 4, "undo cannot take them back");
+    assert_eq!(docs.document().count(), 3, "undo cannot take them back");
 }
 
 /// A fresh install's draft holds only the comment vtium-config starts a

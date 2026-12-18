@@ -346,13 +346,16 @@ fn review_and_save_open(app: &mut App) {
 #[test]
 fn the_review_says_sudo_asks_only_where_sudo_runs() {
     use vtium_config_core::effect::{Parts, words::takes_effect};
-    // the last line on when a change to the system's vtium.conf applies,
-    // with sudo and without
+    // the last line: with sudo, the command Save runs under sudo, and
+    // without, the last line on when a change to the system's vtium.conf
+    // applies
     let last_of = |sudo: bool| {
+        if sudo {
+            return format!(" {}", vtium_config_tui::save::words::RUNS_SUDO);
+        }
         let lines = takes_effect(Parts {
             conf: true,
             system: true,
-            sudo,
             ..Parts::default()
         });
         format!(" {}", lines.last().expect("a line"))

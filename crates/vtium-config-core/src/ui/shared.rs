@@ -613,6 +613,12 @@ pub struct Installs {
     /// password only then. A fixture names a user of its own, so its
     /// screens are the same whoever runs the tests.
     pub euid: u32,
+    /// Whether vtium-config runs away from the console, as over
+    /// ssh, where no key of the person's reaches vtium's banner:
+    /// Save's review then says that Save installs with no trial
+    /// ([`crate::apply::at_console`]). A fixture runs on the console, so
+    /// its screens are the same wherever the tests run.
+    pub away: bool,
     /// The privileged step is running.
     pub running: bool,
     /// A save that waits for the terminal's answers still due, which the
@@ -627,6 +633,7 @@ impl Default for Installs {
         Installs {
             target: crate::places::default_configdir().join("vtium.conf"),
             euid: rustix::process::geteuid().as_raw(),
+            away: !crate::apply::runs_at_console(),
             running: false,
             waiting: None,
         }
