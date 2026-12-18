@@ -44,16 +44,6 @@ const POINTER_CLASSES: [&str; 5] = [
     "class:pointingstick",
 ];
 
-/// The terminal settings a path carries, as a head's keys.
-const SETTINGS: [&str; 6] = [
-    "consoles",
-    "login",
-    "when-display-lost",
-    "switch-on-enter",
-    "isolated",
-    "vt",
-];
-
 /// The rules one part writes.
 pub fn expand(part: &str) -> Vec<&str> {
     match part {
@@ -441,7 +431,7 @@ pub fn read(flow: &Flow) -> Doc {
         let mut settings: Vec<(String, String)> = head
             .keys
             .iter()
-            .filter(|(k, _)| SETTINGS.contains(&k.as_str()))
+            .filter(|(k, _)| super::plan::SETTINGS.contains(&k.as_str()))
             .cloned()
             .collect();
         if head.consoles != 1 {

@@ -29,14 +29,15 @@ use super::words;
 /// The terminal settings a path writes as its head's keys: how many
 /// consoles, the login, what happens when its screen is unplugged,
 /// whether Enter on its own keyboard switches to its VT, whether roaming
-/// inputs stay out, and the VTs it runs on.
-pub const SETTINGS: [&str; 6] = [
+/// inputs stay out, which VTs it runs on, and its pixel density.
+pub(super) const SETTINGS: [&str; 7] = [
     "consoles",
     "login",
     "when-display-lost",
     "switch-on-enter",
     "isolated",
     "vt",
+    "display-dpi",
 ];
 
 /// The classes in the order the shipped default lists their rules, which

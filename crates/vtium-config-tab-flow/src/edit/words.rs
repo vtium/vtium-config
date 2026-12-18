@@ -109,6 +109,19 @@ pub const WHEN_UNPLUGGED: &str = "If its display is unplugged";
 /// The card's line of whether Enter on the terminal's own keyboard
 /// switches to its VT.
 pub const SWITCH: &str = "Switch on Enter";
+/// The density all displays in the group use for text sizes in points.
+pub const DPI: &str = "Pixel density (DPI)";
+/// The display group's own density is unset.
+pub const INHERITED: &str = "Inherited";
+/// The group's effective pixel density while the field is empty.
+pub fn inherited_dpi(dpi: u32) -> String {
+    format!("{dpi} (inherited)")
+}
+/// Under the density field while the person chooses a value.
+pub const DPI_ABOUT: &str =
+    "Set 20 to 1000 DPI for this group. Clear the field to inherit the density.";
+/// A number outside the range or a value other than a number.
+pub const DPI_INVALID: &str = "Enter a whole number from 20 to 1000 or clear the field.";
 /// The card's line of a display of the route.
 pub const DISPLAY: &str = "Display";
 /// The card's line of an input of the route.
@@ -391,6 +404,8 @@ mod tests {
             route::words::NONE_BACK,
             VTS_READ_ONLY,
             LOGIN_ABOUT,
+            DPI_ABOUT,
+            DPI_INVALID,
             SWITCH_ABOUT,
             SWITCH_EVERY_VT,
             route::words::LOGIN_EMPTY,
