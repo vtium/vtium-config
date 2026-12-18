@@ -759,9 +759,20 @@ pub fn group(buf: &Buffer) -> String {
     let indent = |text: &str| text.chars().take_while(|c| *c == ' ').count();
     let own = indent(&span(buf, y, left, to));
     // the nearest row in `rows` that starts further left, until a rule or
-    // a box's edge
+    // a box's edge; a list box's edge starts at the column of its rule,
+    // and its bottom edge can begin with words, such as `↓ 3 more`, so
+    // the row under it, such as the message row, is never its heading
+    let edge = |r: u16| {
+        left.checked_sub(1)
+            .filter(|&x| x >= buf.area.x)
+            .and_then(|x| buf.cell((x, r)))
+            .is_some_and(|c| c.symbol().starts_with(CORNERS))
+    };
     let heading = |rows: &mut dyn Iterator<Item = u16>| -> Option<String> {
         for r in rows {
+            if edge(r) {
+                return None;
+            }
             let text = span(buf, r, left, to);
             let trimmed = text.trim();
             if trimmed.is_empty() {
@@ -798,6 +809,10 @@ fn capitals(word: &str) -> bool {
 /// The characters that start a row of a box or a rule, where the search
 /// for a heading stops.
 const BOX: [char; 8] = ['─', '┌', '└', '│', '┏', '┗', '╔', '╚'];
+
+/// The corners of a box, which start its top and bottom edges in the
+/// column of its rule.
+const CORNERS: [char; 6] = ['┌', '└', '┏', '┗', '╔', '╚'];
 
 /// The heading over the box drawn in heavy lines: the nearest row above
 /// the box, in its first columns, whose first word is in capitals, such

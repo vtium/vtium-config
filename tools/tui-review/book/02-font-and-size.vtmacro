@@ -7,12 +7,14 @@ Alt+L
 Expect At looks
 Enter
 Screenshot 02-card
+Down 5
+Enter
 Down
 Enter
 Expect At looks.look.list
 Screenshot 02-font-sets
 Escape
-Down
+Up 4
 Enter
 Expect At looks.look.list
 Down

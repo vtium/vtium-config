@@ -64,7 +64,6 @@ pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
                 let cursor = crate::picker::draw(p, shared, &c.name, buf, area, color);
                 let panes = crate::picker::panes(area);
                 look_preview(tab, shared, buf, &panes, words::FONT_PICTURE_TITLE);
-                caption(shared, None, buf, &panes, color);
                 if let Some(at) = cursor {
                     frame.set_cursor_position(at);
                 }

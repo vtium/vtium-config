@@ -1,20 +1,20 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  small                                                                                              
-   Used by        console                                                                           
+   Used by        console  [u] Use on this console                                                  
    Name           small                                                                             
-   Font set       vtium-builtin                                                                     
+   Font           vtium-builtin, built in                                                           
    Size           automatic, from vtium.conf                                                        
    Color scheme   legacy, from vtium.conf                                                           
    Effects        No filter                                                                         
+   ▾ More details                                                                                   
+   Font set       vtium-builtin                                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                                       ◂ ▸   
    Smallest cell  any                                                                               
- Save applies a new size to the consoles at once.                                                   
+ Save gives the consoles a new size at once.                                                        
    Fonts          ● all active                                                                      
  Fonts by role                                                                                      
    Text  vtium's built-in font vtium-builtin  ● always active                                       
-                                                                                                    
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     

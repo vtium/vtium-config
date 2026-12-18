@@ -1,7 +1,7 @@
-== map machine, 100×30: looks.scheme-name (keys: 3 Down Down Down Down Down Down c)
+== map machine, 100×30: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down c)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   big             1 font missing │ Copy of legacy                                                  
+ ▾ Font sets and pointer themes   │ Copy of legacy                                                  
  Font sets                        │                                                                 
    broken                         │ Name         legacy-copy                                        
    latin1                         │ Colors from  legacy                                             
@@ -32,7 +32,7 @@
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
-....................................bbbbbbbbbbbbbbbbbbb.............................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbb.............................................
 .bbbbbbbbb..........................................................................................
 ....................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
@@ -60,39 +60,39 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.......................bbbbbbbbrrrrrr
-== map machine, 80×25: looks.scheme-name (keys: 3 Down Down Down Down Down Down c)
+== map machine, 80×25: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down c)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   proof   1 font missing │ Copy of legacy                                      
-   tiny5                  │                                                     
- Color schemes            │ Name         legacy-copy                            
-   legacy                 │ Colors from  legacy                                 
-   vga                    │                                                     
-   nord                   │                                                     
-   solarized              │ [Enter] keeps the name as one change. [Esc]         
-   solarized-black        │ cancels.                                            
-   solarized-white        │                                                     
-   soft-black             │                                                     
-   base16-dark            │ ┌ legacy's colors ────────────────────────────────┐ 
-   base16-light           │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00     │ 
-   paper                  │ │  3 ██ #cdcd00   4 ██ #0000ee   5 ██ #cd00cd     │ 
-   dusk                   │ │  6 ██ #00cdcd   7 ██ #e5e5e5   8 ██ #7f7f7f     │ 
-   loose                  │ │  9 ██ #ff0000  10 ██ #00ff00  11 ██ #ffff00     │ 
-   broken                 │ │ 12 ██ #5c5cff  13 ██ #ff00ff  14 ██ #00ffff     │ 
- Pointer themes           │ │ 15 ██ #ffffff                                   │ 
-   vtium's own pictures   │ │                                                 │ 
-   Adwaita                │ └─────────────────────────────────────────────────┘ 
-   stray                  │                                                     
+   proof         1 font missing │ Copy of legacy                                
+   tiny5                        │                                               
+ Color schemes                  │ Name         legacy-copy                      
+   legacy                       │ Colors from  legacy                           
+   vga                          │                                               
+   nord                         │                                               
+   solarized                    │ [Enter] keeps the name as one change. [Esc]   
+   solarized-black              │ cancels.                                      
+   solarized-white              │                                               
+   soft-black                   │                                               
+   base16-dark                  │ ┌ legacy's colors ──────────────────────────┐ 
+   base16-light                 │ │  0 ██ #000000   1 ██ #cd0000              │ 
+   paper                        │ │  2 ██ #00cd00   3 ██ #cdcd00              │ 
+   dusk                         │ │  4 ██ #0000ee   5 ██ #cd00cd              │ 
+   loose                        │ │  6 ██ #00cdcd   7 ██ #e5e5e5              │ 
+   broken                       │ │  8 ██ #7f7f7f   9 ██ #ff0000              │ 
+ Pointer themes                 │ │ 10 ██ #00ff00  11 ██ #ffff00              │ 
+   vtium's own pictures         │ │ 12 ██ #5c5cff  13 ██ #ff00ff              │ 
+   Adwaita                      │ └───────────────────────────────────────────┘ 
+   stray                        │                                               
  Type a name for the copy of legacy, then press [Enter].                        
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete  [Ctrl+S] Save    [Ctrl+C] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
-............................bbbbbbbbbbbbbbbbbbb.................................
+..................................bbbbbbbbbbbbbbbbbbb...........................
 ................................................................................
-.bbbbbbbbbbbbb..............rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
-rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+.bbbbbbbbbbbbb....................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -112,7 +112,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ................................................................................
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr...bbbbbbbbrrrrrr
-== large machine, 100×30: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c)
+== large machine, 100×30: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
    nord                           │ Copy of nord                                                    
@@ -174,38 +174,38 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbbbb...........................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.......................bbbbbbbbrrrrrr
-== large machine, 80×25: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c)
+== large machine, 80×25: looks.scheme-name (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   nord                   │ Copy of nord                                        
-   solarized              │                                                     
-   solarized-black        │ Name         nord-copy                              
-   solarized-white        │ Colors from  nord                                   
-   soft-black             │                                                     
-   base16-dark            │                                                     
-   base16-light           │ [Enter] keeps the name as one change. [Esc]         
-   scheme-01              │ cancels.                                            
-   scheme-02              │                                                     
-   scheme-03              │                                                     
-   scheme-04              │ ┌ nord's colors ──────────────────────────────────┐ 
-   scheme-05              │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c     │ 
-   scheme-07              │ │  3 ██ #ebcb8b   4 ██ #81a1c1   5 ██ #b48ead     │ 
-   scheme-08              │ │  6 ██ #88c0d0   7 ██ #e5e9f0   8 ██ #4c566a     │ 
-   scheme-09              │ │  9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b     │ 
-   scheme-10              │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb     │ 
-   scheme-11              │ │ 15 ██ #eceff4                                   │ 
-   scheme-13              │ │                                                 │ 
-   scheme-14              │ └─────────────────────────────────────────────────┘ 
-   scheme-15              │                                                     
+   nord                         │ Copy of nord                                  
+   solarized                    │                                               
+   solarized-black              │ Name         nord-copy                        
+   solarized-white              │ Colors from  nord                             
+   soft-black                   │                                               
+   base16-dark                  │                                               
+   base16-light                 │ [Enter] keeps the name as one change. [Esc]   
+   scheme-01                    │ cancels.                                      
+   scheme-02                    │                                               
+   scheme-03                    │                                               
+   scheme-04                    │ ┌ nord's colors ────────────────────────────┐ 
+   scheme-05                    │ │  0 ██ #3b4252   1 ██ #bf616a              │ 
+   scheme-07                    │ │  2 ██ #a3be8c   3 ██ #ebcb8b              │ 
+   scheme-08                    │ │  4 ██ #81a1c1   5 ██ #b48ead              │ 
+   scheme-09                    │ │  6 ██ #88c0d0   7 ██ #e5e9f0              │ 
+   scheme-10                    │ │  8 ██ #4c566a   9 ██ #bf616a              │ 
+   scheme-11                    │ │ 10 ██ #a3be8c  11 ██ #ebcb8b              │ 
+   scheme-13                    │ │ 12 ██ #81a1c1  13 ██ #b48ead              │ 
+   scheme-14                    │ └───────────────────────────────────────────┘ 
+   scheme-15                    │                                               
  Type a name for the copy of nord, then press [Enter].                          
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete  [Ctrl+S] Save    [Ctrl+C] Quit 
 -- attributes without color --
 .B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbbbb...................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbbbbbbbbbbbbbb.............................
 ................................................................................
-............................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+..................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
 ................................................................................
 ................................................................................

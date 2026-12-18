@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin               built in │ Color scheme paper
-   big             1 font missing │
+     12 pt vtium-builtin, built … │ Color scheme paper
+ ▾ Font sets and pointer themes   │
  Font sets                        │ File      /usr/share/vtium/palettes/paper.palette
    broken                         │ State     ● active · trusted
    latin1                         │ Used by   no look

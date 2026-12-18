@@ -46,7 +46,12 @@ fn the_font_sets_wait_in_a_closed_section_that_the_highlight_opens() {
                 _ => None,
             })
             .unwrap();
-        act(&mut tab, &shared, "end.view");
+        // the last look, then Down onto the section's line
+        let items = list::items(&shared);
+        let at = items.iter().position(|i| *i == Item::Section).unwrap();
+        go_to(&mut tab, &shared, |i| Some(i) == items.get(at - 1));
+        assert!(!tab.parts(), "{machine}");
+        act(&mut tab, &shared, "down.view");
         assert_eq!(tab.highlighted(&shared), Some(Item::Section), "{machine}");
         assert!(tab.parts(), "{machine}: the highlight opens the section");
         act(&mut tab, &shared, "down.view");

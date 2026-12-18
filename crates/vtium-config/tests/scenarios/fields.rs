@@ -116,7 +116,7 @@ fn choose_for_reaches_a_key_in_the_pane_beside_the_sections() {
 fn the_looks_list_reads_the_card_beside_it() {
     for size in SIZES {
         let screen = played("Alt+L\n", size);
-        reads(&screen, looks::LINE_FONT_SET, "proof");
+        reads(&screen, looks::LINE_FONT, "JetBrains Mono");
         reads(&screen, "Size", "11 pt");
     }
 }
@@ -179,12 +179,13 @@ fn no_field(screen: &Screen, label: &str) {
 fn a_list_s_lines_are_no_fields() {
     for size in SIZES {
         // the Looks list names each look, with its state in a column of
-        // its own, and the card beside it holds the fields
+        // its own and its size and font on the line under it, and the
+        // card beside it holds the fields
         let screen = played("Alt+L\n", size);
-        for name in ["default", "vt-console", "big", "proof", "legacy"] {
+        for name in ["default", "vt-console", "big"] {
             no_field(&screen, name);
         }
-        reads(&screen, looks::LINE_FONT_SET, "proof");
+        reads(&screen, looks::LINE_FONT, "JetBrains Mono");
         // the Fonts list and its line of filters
         let screen = played("Alt+N\n", size);
         assert_eq!(label::fields(&screen), Vec::new(), "{:?}", screen.rows());

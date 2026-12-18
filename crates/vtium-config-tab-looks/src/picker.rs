@@ -355,7 +355,8 @@ pub fn rows(area: Rect) -> usize {
 
 /// Draws the picker for the look `look` over `area`: at the left its
 /// title, the search line and the fonts, each with its state in one word;
-/// at the right the highlighted font's name and state. Returns where the
+/// at the right the highlighted font's name and state, the picker's keys
+/// and the line beside the sample. Returns where the
 /// cursor goes after the typed name.
 pub fn draw(
     picker: &Picker,
@@ -475,11 +476,17 @@ pub fn draw(
             Role::Row.style(color).cell(),
             card,
         );
+        // the keys, then the line the shell gives beside the sample, such
+        // as the cell and the grid of the font at the look's size, each
+        // wrapped in the rows over the sample's box
+        let width = usize::from(card.width);
         let room = usize::from(card.height.saturating_sub(4));
-        for (n, row) in crate::draw::wrap(words::PICKER_KEYS, usize::from(card.width), room)
-            .iter()
-            .enumerate()
-        {
+        let mut rows = crate::draw::wrap(words::PICKER_KEYS, width, room);
+        if let Some(line) = shared.pictures.line.as_ref() {
+            rows.push(String::new());
+            rows.extend(crate::draw::wrap(&line.line, width, room));
+        }
+        for (n, row) in rows.iter().take(room).enumerate() {
             put(
                 buf,
                 card.x,

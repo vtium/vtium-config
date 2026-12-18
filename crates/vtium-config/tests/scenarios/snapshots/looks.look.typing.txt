@@ -2,30 +2,30 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  new-look                                                                                           
-   Used by        no display group                                                                  
+   Used by        no display group  [u] Use on this console                                         
    Name           new-look                                                                          
-   Font set       none, from vtium.conf                                                             
+   Font           none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
    Effects        No filter                                                                         
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
-   Smallest cell  any                                                                               
- Save applies a new size to the consoles at once.                                                   
-   Fonts          ● all active                                                                      
- Fonts by role                                                                                      
-   This font set lists no font files that vtium-config can check.                                   
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+   ▸ More details                                                                                   
+ Save gives the consoles a new size at once.                                                        
+ ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                                        │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │ 
+ │user@desk:~/notes$ colors                                                                       │ 
+ │red green yellow magenta cyan white                                                             │ 
+ │grey red green yellow magenta cyan white                                                        │ 
+ │Bold text and italic text beside plain text.                                                    │ 
+ │┌──────────┬──────────┐                                                                         │ 
+ ││ name     │ size     │                                                                         │ 
+ │├──────────┼──────────┤                                                                         │ 
+ ││ plan.txt │ 1.8 KiB  │                                                                         │ 
+ │└──────────┴──────────┘                                                                         │ 
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
@@ -43,7 +43,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -64,25 +64,25 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  new-look                                                                       
-   Used by        no display group                                              
+   Used by        no display group  [u] Use on this console                     
    Name           new-look                                                      
-   Font set       none, from vtium.conf                                         
+   Font           none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
    Effects        No filter                                                     
-   Pointer theme  vtium's own pictures, from vtium.conf                         
-   Smallest cell  any                                                           
- Save applies a new size to the consoles at once.                               
-   Fonts          ● all active                                                  
- Fonts by role                                                                  
-   This font set lists no font files that vtium-config can check.               
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+ ┌ drawn in the console's current font ───────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                    │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │ 
+ │user@desk:~/notes$ colors                                                   │ 
+ │red green yellow magenta cyan white                                         │ 
+ │grey red green yellow magenta cyan white                                    │ 
+ │Bold text and italic text beside plain text.                                │ 
+ │┌──────────┬──────────┐                                                     │ 
+ └────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
@@ -100,7 +100,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -116,30 +116,30 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  new-look                                                                                           
-   Used by        no display group                                                                  
+   Used by        no display group  [u] Use on this console                                         
    Name           new-look                                                                          
-   Font set       none, from vtium.conf                                                             
+   Font           none, from vtium.conf                                                             
    Size           12 pt, from vtium.conf                                                            
    Color scheme   legacy, from vtium.conf                                                           
    Effects        No filter                                                                         
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
-   Smallest cell  any                                                                               
- Save applies a new size to the consoles at once.                                                   
-   Fonts          ● all active                                                                      
- Fonts by role                                                                                      
-   This font set lists no font files that vtium-config can check.                                   
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+   ▸ More details                                                                                   
+ Save gives the consoles a new size at once.                                                        
+ ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                                        │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │ 
+ │user@desk:~/notes$ colors                                                                       │ 
+ │red green yellow magenta cyan white                                                             │ 
+ │grey red green yellow magenta cyan white                                                        │ 
+ │Bold text and italic text beside plain text.                                                    │ 
+ │┌──────────┬──────────┐                                                                         │ 
+ ││ name     │ size     │                                                                         │ 
+ │├──────────┼──────────┤                                                                         │ 
+ ││ plan.txt │ 1.8 KiB  │                                                                         │ 
+ │└──────────┴──────────┘                                                                         │ 
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │ 
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
@@ -157,7 +157,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -178,25 +178,25 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  new-look                                                                       
-   Used by        no display group                                              
+   Used by        no display group  [u] Use on this console                     
    Name           new-look                                                      
-   Font set       none, from vtium.conf                                         
+   Font           none, from vtium.conf                                         
    Size           12 pt, from vtium.conf                                        
    Color scheme   legacy, from vtium.conf                                       
    Effects        No filter                                                     
-   Pointer theme  vtium's own pictures, from vtium.conf                         
-   Smallest cell  any                                                           
- Save applies a new size to the consoles at once.                               
-   Fonts          ● all active                                                  
- Fonts by role                                                                  
-   This font set lists no font files that vtium-config can check.               
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+ ┌ drawn in the console's current font ───────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                    │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │ 
+ │user@desk:~/notes$ colors                                                   │ 
+ │red green yellow magenta cyan white                                         │ 
+ │grey red green yellow magenta cyan white                                    │ 
+ │Bold text and italic text beside plain text.                                │ 
+ │┌──────────┬──────────┐                                                     │ 
+ └────────────────────────────────────────────────────────────────────────────┘ 
  New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
@@ -214,7 +214,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

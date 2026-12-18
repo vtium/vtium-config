@@ -1,23 +1,23 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 4 not saved
 ────────────────────────────────────────────────────────────────────────────────
  big                                                                            
-   Used by        console                                                       
+   Used by        console  [u] Use on this console                              
    Name           big                                                           
-   Font set       mono                                                    ◂ ▸   
+   Font           mono                                                          
    Size           automatic, from vtium.conf                                    
    Color scheme   legacy, from vtium.conf                                       
    Effects        No filter                                                     
-   Pointer theme  vtium's own pictures, from vtium.conf                         
-   Smallest cell  any                                                           
- Save applies a new size to the consoles at once.                               
-   Fonts          ● all active                                                  
- Fonts by role                                                                  
-   Text           <temporary folder>…    ● active                               
-                                                                                
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+ ┌ drawn in the console's current font ───────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                    │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │ 
 ┌ Not saved ───────────────────────────────────────────────────────────────────┐
 │ make the look new-look                                                       │
 │ look new-look renamed big                                                    │
-│ font-name = mono in big                                                      │
+│ the font of big to mono                                                      │
 │ The look of display group console changed to big.                            │
 └──────────────────────────────────────────────────────────────────────────────┘
  4 changes are not saved. Save them now, or quit and discard them.              

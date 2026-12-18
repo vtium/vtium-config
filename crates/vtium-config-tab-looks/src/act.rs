@@ -166,8 +166,9 @@ fn page(tab: &Looks) -> isize {
 }
 
 /// Moves the highlight `by` items, among those the filter keeps where
-/// there is one, and stops at the ends: the section's line ends the list
-/// while the section is closed, and the highlight on it opens it.
+/// there is one, and stops at the ends. A highlight that reaches the
+/// section's line or goes past it opens the section, so Down onto the
+/// line shows what it holds and End goes to the last pointer theme.
 fn step(tab: &mut Looks, shared: &Shared, by: isize) {
     if let Some(filter) = tab.filter.as_mut() {
         filter.step(by);
@@ -176,15 +177,7 @@ fn step(tab: &mut Looks, shared: &Shared, by: isize) {
         }
         return;
     }
-    let items = list::items(shared);
-    let last = if tab.parts {
-        items.len().saturating_sub(1)
-    } else {
-        items
-            .iter()
-            .position(|i| *i == Item::Section)
-            .unwrap_or(items.len().saturating_sub(1))
-    };
+    let last = list::items(shared).len().saturating_sub(1);
     tab.highlight
         .set(tab.highlight.get().saturating_add_signed(by).min(last));
     tab.open_parts(shared);

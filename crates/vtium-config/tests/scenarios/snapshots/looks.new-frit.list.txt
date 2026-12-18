@@ -112,7 +112,7 @@
 ................................................................................
 ................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbrrrrrr
-== large machine, 100×30: looks.new-frit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down n Enter)
+== large machine, 100×30: looks.new-frit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down n Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set                                                                                       
@@ -174,7 +174,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbrrrrrr
-== large machine, 80×25: looks.new-frit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down n Enter)
+== large machine, 80×25: looks.new-frit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down n Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  New font set                                                                   

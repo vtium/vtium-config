@@ -120,12 +120,12 @@ const CHECKS: &[(&str, usize, &str, &[Holds])] = &[
     // each on its line after its label
     (
         "look-size.vtmacro",
-        21,
+        24,
         "Expect At looks.look",
         &[Shows("Font set tiny5"), Shows("Size 12 pt")],
     ),
     // Save saved every change
-    ("look-size.vtmacro", 25, "Expect At looks", &[Saved]),
+    ("look-size.vtmacro", 28, "Expect At looks", &[Saved]),
 ];
 
 /// Whether the TUI, at rest, holds what `holds` says, or why not.
