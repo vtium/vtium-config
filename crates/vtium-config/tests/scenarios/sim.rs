@@ -1089,12 +1089,29 @@ impl Console {
     /// refuses the requests as the file now says. The session on the pty
     /// outlives the restart.
     pub fn restart(&mut self) {
+        self.log.push("restart".to_owned());
+        self.read_installed();
+    }
+
+    /// The session on the console ends, as the person logs out, and a new
+    /// login starts. Where `waits`, the installed vtium.conf waits for the
+    /// next session, as a Save away from the console leaves it, so vtium
+    /// reads it as at a restart before the login starts. Otherwise the
+    /// console draws on as it did.
+    pub fn login(&mut self, waits: bool) {
+        self.log.push("login".to_owned());
+        if waits {
+            self.read_installed();
+        }
+    }
+
+    /// vtium reads the installed vtium.conf as at its start.
+    fn read_installed(&mut self) {
         // the palette goes back to the configured one, as for OSC 104
         let _ = self.term.input(b"\x1b]104\x1b\\");
         let _ = self.term.take_replies();
-        // a restart is a new start, which drops the look a trial kept
+        // a new start drops the look a trial kept
         self.trial = None;
-        self.log.push("restart".to_owned());
         self.configure();
         self.grid = self.fits();
     }

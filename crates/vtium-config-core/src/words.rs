@@ -720,7 +720,9 @@ pub fn cannot_run(program: &str, e: impl Display) -> String {
 
 /// What the reload on VT `vt` did, `reload`, a line each: that it
 /// applied the new files, then each change that waits for the next session
-/// or for a head's sessions to end; or why it applied nothing. A change
+/// or for a head's sessions to end; or why it applied nothing. Away from
+/// the console, one line says that the next login there takes the new
+/// files, or why it may not. A change
 /// that waits for a restart goes in the question that offers the restart
 /// ([`restart_because`]).
 pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
@@ -733,6 +735,7 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
             )];
         }
         Reload::Answered(answer) => answer,
+        Reload::Waits(answer) => return vec![waits_said(vt, answer.as_ref())],
     };
     let line = match answer {
         Answer::Ok(waits) => {
@@ -838,6 +841,24 @@ pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
     }
 }
 
+/// What a Save away from the console says of the vtium on VT `vt`, told
+/// that the new files wait for its next session, from its answer,
+/// `answer`, `None` where it gave none.
+fn waits_said(vt: u16, answer: Option<&vtium_settings::control::Answer>) -> String {
+    use vtium_settings::control::Answer;
+    match answer {
+        Some(Answer::Ok(_)) => format!(
+            "vtium on VT {vt} keeps its sessions as they are, and the next login there takes the new files."
+        ),
+        Some(Answer::UnknownRequest) => format!(
+            "vtium on VT {vt} is older than vtium-config, so it takes the new files only when it starts again. Its sessions keep running as they are."
+        ),
+        _ => format!(
+            "vtium on VT {vt} did not say that the next login there takes the new files, so it may take them only when it starts again. vtium's log says what happened."
+        ),
+    }
+}
+
 /// Why a restart is what applies the new file on VT `vt`, whose vtium
 /// can reload, from what became of its reload, `reload`: the start of the
 /// question that offers the restart.
@@ -852,7 +873,7 @@ pub fn restart_because(vt: u16, reload: &crate::vts::Reload) -> String {
         Reload::Answered(Answer::NotApplied(Reason::ClosedPolicy)) => format!(
             "Restart vtium on VT {vt} to switch from the current closed policy to the open policy in the new file."
         ),
-        Reload::Answered(_) | Reload::Unanswered => {
+        Reload::Answered(_) | Reload::Unanswered | Reload::Waits(_) => {
             format!("Restart vtium on VT {vt} to make sure it uses the new file.")
         }
     }

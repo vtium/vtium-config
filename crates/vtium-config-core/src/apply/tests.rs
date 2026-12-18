@@ -9,6 +9,7 @@ use super::install::fonts_only;
 use super::manifest::*;
 use super::system_font::*;
 use super::*;
+use std::collections::BTreeMap;
 use std::os::fd::OwnedFd;
 use std::os::unix::fs::DirBuilderExt;
 
@@ -1216,13 +1217,18 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
     assert!(!folder.exists(), "{said}");
     assert!(said.lines().any(|l| l == "trial kept 63"), "{said}");
     // away from the console no key of the person's reaches the banner:
-    // apply tries nothing on the vtium that runs, and installs. The
-    // console's first connection is the test's own line after apply
+    // apply tries nothing on the vtium that runs, installs, and tells it
+    // that the new files wait for its next session
     let _ = std::fs::remove_file(vtium_settings::control::socket_path(&run, vt));
     std::fs::write(etc.join("vtium.conf"), before).unwrap();
     std::fs::remove_file(&frit).unwrap();
     let socket = console_socket(&run, vt);
-    let first = std::thread::spawn(move || request(&connection(&socket)));
+    let first = std::thread::spawn(move || {
+        let conn = connection(&socket);
+        let asked = request(&conn);
+        answer(&conn, "ok");
+        asked
+    });
     let away = Plan {
         away: true,
         ..plan.clone()
@@ -1230,14 +1236,13 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
     let mut out = Vec::new();
     let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
     let untried = install_under(scratch, &away, &targets, &no_helper(), &runtime, &mut out);
-    console_done(&run, vt);
     let heard = first.join().unwrap();
     let said = String::from_utf8_lossy(&out);
     assert_eq!(untried, Ok(true), "{said}");
     assert_eq!(
         heard.as_deref(),
-        Some("done"),
-        "apply sends nothing: {said}"
+        Some("next-session"),
+        "apply tries nothing and reloads nothing: {said}"
     );
     assert_eq!(
         std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
@@ -1302,6 +1307,34 @@ fn a_save_away_from_the_console_says_so_in_the_manifest() {
     assert_eq!(away_line(false).as_deref(), Some("away\n"));
     assert_eq!(away_line(true), None);
     assert_eq!(entries("away\n"), Ok(vec![Entry::Away]));
+}
+
+/// Away from the console, root tells each running vtium that the new file
+/// waits for its next session with `next-session`, and records each
+/// answer as one that waits, so no step after it restarts that vtium.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console, the next login on a VT takes the change.
+#[test]
+fn away_each_running_vtium_hears_that_the_new_file_waits() {
+    let b = base("wait-all");
+    let run = b.join("run");
+    let socket = console_socket(&run, 65);
+    let heard = std::thread::spawn(move || {
+        let conn = connection(&socket);
+        let asked = request(&conn);
+        answer(&conn, "ok");
+        asked
+    });
+    let waited = crate::vts::wait_all(&run);
+    assert_eq!(heard.join().unwrap().as_deref(), Some("next-session"));
+    assert_eq!(
+        waited,
+        BTreeMap::from([(
+            65,
+            crate::vts::Reload::Waits(Some(vtium_settings::control::Answer::Ok(Vec::new())))
+        )])
+    );
 }
 
 /// A draft of system fonts alone installs the fonts alone, made on the

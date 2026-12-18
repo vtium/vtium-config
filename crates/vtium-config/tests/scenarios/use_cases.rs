@@ -35,6 +35,10 @@
 //!   plan, which the runner plays as it plays any macro line.
 //! - A restart of vtium is the stand-in console's restart, which reads
 //!   the installed vtium.conf again.
+//! - A logout and a login on the console is the stand-in console's new
+//!   session, which reads the installed vtium.conf again only where
+//!   vtium-config said with `next-session` that it waits for the next
+//!   session, as a Save away from the console does.
 //! - A program's request for a grid is XTWINOPS 8 written on the
 //!   console's pty, which the stand-in console grants or refuses.
 //! - An edit of vtium.conf in another editor writes the machine's
@@ -1012,6 +1016,10 @@ struct Trying {
     key: Option<String>,
     /// What the console did, a line each, as its log would say.
     log: Vec<String>,
+    /// vtium-config said with `next-session` that the installed files wait
+    /// for the console's next session, as a Save away from the console
+    /// does, and no login has taken them yet.
+    next_session: bool,
 }
 
 type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
@@ -1154,6 +1162,12 @@ impl Control {
         Ok(())
     }
 
+    /// Whether the installed files wait for the console's next session,
+    /// which this takes: a login takes them once.
+    fn take_next_session(&self) -> bool {
+        std::mem::take(&mut self.trying.0.lock().expect("the trial").next_session)
+    }
+
     /// What the console did with its trials.
     fn log(&self) -> Vec<String> {
         self.trying.0.lock().expect("the trial").log.clone()
@@ -1233,6 +1247,15 @@ fn serve(
     match request.as_str() {
         "reload" => {
             (files.reload)(files.installed);
+            say("ok");
+        }
+        "next-session" => {
+            {
+                let mut t = lock.lock().expect("the trial");
+                t.next_session = true;
+                t.log
+                    .push("next-session: the installed files wait for the next login".to_owned());
+            }
             say("ok");
         }
         kind @ ("trial" | "preview") => {
@@ -1475,6 +1498,10 @@ impl Run<'_> {
                 self.command = Some((command.clone(), out.status.code().unwrap_or(-1)));
             }
             Action::Restart => self.pty.with(Console::restart),
+            Action::Login => {
+                let waits = self.control.take_next_session();
+                self.pty.with(move |c| c.login(waits));
+            }
             Action::Grid { cols, rows } => self.grid(*cols, *rows)?,
             Action::Edit { path, text } => self.edit(path, text),
             Action::Editor { text } => {

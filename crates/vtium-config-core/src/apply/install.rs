@@ -665,19 +665,29 @@ pub(super) fn apply(
         };
         (kept.vt, reload)
     });
+    // away from the console nothing tried the files, so no running vtium
+    // reloads them: each that would have run the trial hears that they
+    // wait for its next session, which nothing restarts, and the next
+    // login on each VT takes the change
+    let waited = (away && reloads && !failed)
+        .then(|| super::trial::run_dir(targets))
+        .flatten()
+        .map(|run| crate::vts::wait_all(&run))
+        .unwrap_or_default();
     // step 6: only the system's files are read by vtium on the VTs. Each
     // other running vtium reloads them, whatever the person answered,
     // since a reload ends no session, as the trial's did as it ended; the
     // answer decides only the start and the restart, and with no answer
-    // recorded the caller takes that step. Away from the console, no
-    // running vtium reloads, and the next login takes the change
+    // recorded the caller takes that step
     if !failed && reloads && targets.is_system() {
         let conf =
             std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
-        let mut reloaded = crate::places::run_dir()
-            .filter(|_| !away)
-            .map(|run| crate::vts::reload_all(&run, tried.as_ref().map(|(vt, _)| *vt)))
-            .unwrap_or_default();
+        let mut reloaded = match away {
+            true => waited,
+            false => crate::places::run_dir()
+                .map(|run| crate::vts::reload_all(&run, tried.as_ref().map(|(vt, _)| *vt)))
+                .unwrap_or_default(),
+        };
         if let Some((vt, Some(reload))) = tried {
             reloaded.insert(vt, reload);
         }

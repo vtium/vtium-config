@@ -51,14 +51,14 @@ pub fn saved(n: usize, target: &Path) -> String {
 }
 
 /// The done line after a save of `n` changes to `target` away from the
-/// console, as over ssh: Save installed with no trial, the
-/// running sessions keep what they run, and the next login on a VT takes
-/// the change.
+/// console, as over ssh: Save installed with no trial, the running
+/// sessions keep their configuration, and the next login on each VT
+/// takes the change.
 pub fn saved_away(n: usize, target: &Path) -> String {
     let target = shown(target);
     let changes = changes(n);
     format!(
-        "Saved {target}: {changes}, with no trial. The next login on a VT takes the change. [F1] More"
+        "Saved {target}: {changes}, with no trial. The next login on each VT takes the change. [F1] More"
     )
 }
 
@@ -364,6 +364,20 @@ pub fn done_reloaded(vt: u16) -> String {
     format!("VT {vt} reloaded the new file. The sessions there stay open.")
 }
 
+/// The screen's line for VT `vt`, told after a Save away from the console
+/// that the new file waits for its next login, which answered `ok`.
+pub fn done_waits(vt: u16) -> String {
+    format!("VT {vt} keeps its sessions as they are. The next login there takes the new file.")
+}
+
+/// The same for a VT whose vtium does not know that request, or gave no
+/// answer to it, which takes the new file only when it starts again.
+pub fn done_waits_start(vt: u16) -> String {
+    format!(
+        "VT {vt} keeps its sessions as they are, and takes the new file only when vtium starts again there."
+    )
+}
+
 /// The screen's line for VT `vt`, where the change to the keys `keys`
 /// waits for each console's next session.
 pub fn done_next_session(vt: u16, keys: &[&str]) -> String {
@@ -546,9 +560,10 @@ pub const SCHEMES_CHANGED: &str = "Color schemes that Save changes";
 pub const NO_PROBLEMS: &str = "No problems with saved configuration.";
 
 /// The review's line on when the change takes effect where vtium-config
-/// runs away from the console, as over ssh: Save installs with
-/// no trial, and the running sessions keep what they run.
-pub const AWAY: &str = "Save installs with no trial. The next login on a VT takes the change.";
+/// runs away from the console, as over ssh: Save installs with no trial,
+/// the running sessions keep their configuration, and each VT takes the
+/// change when someone logs out there and logs in again.
+pub const AWAY: &str = "Save installs with no trial. The running sessions keep their configuration, and the next login on each VT takes the change.";
 
 /// The review's last line: the command Save runs under sudo, which asks
 /// for the password once.

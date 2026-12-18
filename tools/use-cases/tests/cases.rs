@@ -104,6 +104,7 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             Action::Macro(m) => m.clone(),
             Action::Command(c) => format!("$ {c}"),
             Action::Restart => "restart".to_owned(),
+            Action::Login => "login".to_owned(),
             Action::Grid { cols, rows } => format!("grid {cols}x{rows}"),
             Action::Edit { path, .. } => format!("edit {path}"),
             Action::Editor { .. } => "editor".to_owned(),

@@ -12,6 +12,12 @@
 //! restart. vtium-config never sends a signal, so it never ends an older
 //! vtium.
 //!
+//! A Save away from the console runs no trial, so root asks no running
+//! vtium to reload: it tells each one that the new file waits for its next
+//! session ([`wait_all`]), and offers no restart, since a restart would
+//! end the sessions of the people on that VT on a file nobody tried. Each
+//! VT takes the change at its next login.
+//!
 //! In the TUI, Save asks before sudo instead ([`ahead`] reads what to
 //! ask from the status, the new file and the installed one, and from
 //! which VTs have a control socket), and `apply` takes the step the answer
@@ -38,6 +44,7 @@
 //! - ADR-1201 D5: the VTs a head names, and the start that applies the file there.
 //! - ADR-1406 D1: vtium-config asks for a reload only on the control socket, never with a signal.
 //! - ADR-1406 D9: Save and restore reload, and the restart question narrows to what waits for a restart.
+//! - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away from the console, Save leaves the running sessions, and the next login on a VT takes the change.
 //! - ADR-1401 D12, its note of 2026-12-03: `apply` tries the install first, and vtium-config says what became of the trial.
 
 use std::collections::BTreeMap;
@@ -46,7 +53,7 @@ use std::io::Write;
 use std::path::Path;
 use std::time::Duration;
 
-use vtium_settings::control::{Answer, Reason, Wait};
+use vtium_settings::control::{self, Answer, Reason, Wait};
 use vtium_settings::keys::reload::Reload as Class;
 
 use crate::apply::{Ask, Runner};
@@ -430,7 +437,8 @@ impl Outcome {
     /// Writes what became of the step to `out`, one line each, as
     /// `apply` prints it after its `wrote PATH` lines: `vts reloaded 2 ok
     /// restart=vt` with the answer of the vtium on each VT that answered,
-    /// and `vts unanswered 3` for each that did not; then `vts applied 2
+    /// and `vts unanswered 3` for each that did not, or away from the
+    /// console `vts waits 2 ok`, and `vts waits 3` with no answer; then `vts applied 2
     /// 12`, `vts declined`, `vts failed` or `vts nothing`, then `vts
     /// unread` where the status could not be read, and `vts refused 7`
     /// for each VT `vtium console` refused.
@@ -439,6 +447,8 @@ impl Outcome {
             let line = match reload {
                 Reload::Answered(answer) => format!("{OUTCOME} reloaded {vt} {answer}"), // not on screen: a line of apply's output that the TUI reads back
                 Reload::Unanswered => format!("{OUTCOME} unanswered {vt}"), // not on screen: a line of apply's output that the TUI reads back
+                Reload::Waits(Some(answer)) => format!("{OUTCOME} waits {vt} {answer}"), // not on screen: a line of apply's output that the TUI reads back
+                Reload::Waits(None) => format!("{OUTCOME} waits {vt}"), // not on screen: a line of apply's output that the TUI reads back
             };
             say(out, &line);
         }
@@ -495,6 +505,12 @@ impl Outcome {
                     let vt = numbers(words)?.first().copied()?;
                     o.reloaded.insert(vt, Reload::Unanswered);
                 }
+                Some("waits") => {
+                    let vt = words.next()?.parse::<u16>().ok()?;
+                    let answer = words.collect::<Vec<_>>().join(" ");
+                    let answer = (!answer.is_empty()).then(|| Answer::parse(&answer));
+                    o.reloaded.insert(vt, Reload::Waits(answer));
+                }
                 Some("applied") => o.applied = Applied::Done(numbers(words)?),
                 Some("declined") => o.applied = Applied::Declined,
                 Some("failed") => o.applied = Applied::Failed,
@@ -543,6 +559,20 @@ impl Question {
     /// Whether there is nothing to start or restart, so nothing to ask.
     pub fn is_empty(&self) -> bool {
         self.start.is_empty() && self.restart.is_empty()
+    }
+
+    /// The question for a Save away from the console, which leaves every
+    /// running vtium as it runs until its next session ([`wait_all`]): it
+    /// restarts none and names nothing that reloads, and keeps the VTs it
+    /// enables and starts.
+    pub fn away(self) -> Question {
+        Question {
+            restart: Vec::new(),
+            keys: Vec::new(),
+            cannot_reload: Vec::new(),
+            reload: Vec::new(),
+            ..self
+        }
     }
 }
 
@@ -625,7 +655,8 @@ pub fn can_reload(run: &Path, vt: u16) -> bool {
 /// answering.
 const RELOAD_WAIT: Duration = Duration::from_secs(60);
 
-/// What became of the request to reload on one VT.
+/// What became of the request to reload on one VT, or of the request
+/// that tells it the new file waits for its next session.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Reload {
     /// The vtium there answered.
@@ -633,6 +664,10 @@ pub enum Reload {
     /// The vtium there took the request, then closed the connection or
     /// kept it a minute with no answer.
     Unanswered,
+    /// Away from the console, the vtium there was told that the new file
+    /// waits for its next session ([`wait_all`]), with its answer, `None`
+    /// where it gave none. Nothing restarts it.
+    Waits(Option<Answer>),
 }
 
 /// Whether a restart is what applies the new file on a VT where vtium
@@ -643,6 +678,7 @@ pub enum Reload {
 fn needs_restart(reload: Option<&Reload>) -> bool {
     match reload {
         None | Some(Reload::Unanswered) => true,
+        Some(Reload::Waits(_)) => false,
         Some(Reload::Answered(answer)) => match answer {
             Answer::Ok(_) => !answer.restart_keys().is_empty(),
             Answer::NotApplied(Reason::ClosedPolicy) | Answer::UnknownRequest => true,
@@ -684,6 +720,33 @@ fn older(reload: Option<&Reload>) -> bool {
 /// - ADR-1406 D7: who may ask for a reload, and the answer.
 /// - ADR-1401 D12, "The trial runs on one VT": the other VTs reload after `k`.
 pub fn reload_all(run: &Path, tried: Option<u16>) -> BTreeMap<u16, Reload> {
+    ask_all(run, tried, control::RELOAD)
+}
+
+/// Tells the vtium on each VT that has a control socket under `run` that
+/// the new files wait for its next session, with `next-session`, one
+/// after another, and waits for each answer, as [`reload_all`] asks. Root
+/// runs this once the new files are written, after a Save away from the
+/// console, so each VT takes the change at its next login.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): the next login on a VT takes the change.
+pub fn wait_all(run: &Path) -> BTreeMap<u16, Reload> {
+    ask_all(run, None, control::NEXT_SESSION)
+        .into_iter()
+        .map(|(vt, reload)| {
+            let answer = match reload {
+                Reload::Answered(answer) => Some(answer),
+                Reload::Unanswered | Reload::Waits(_) => None,
+            };
+            (vt, Reload::Waits(answer))
+        })
+        .collect()
+}
+
+/// Sends the request `line` to the vtium on each VT that has a control
+/// socket under `run`, but `tried`, as [`reload_all`] says.
+fn ask_all(run: &Path, tried: Option<u16>, line: &str) -> BTreeMap<u16, Reload> {
     let mut vts: Vec<u16> = std::fs::read_dir(run)
         .into_iter()
         .flatten()
@@ -694,8 +757,8 @@ pub fn reload_all(run: &Path, tried: Option<u16>) -> BTreeMap<u16, Reload> {
     vts.sort_unstable();
     vts.into_iter()
         .filter_map(|vt| {
-            let path = vtium_settings::control::socket_path(run, vt);
-            ask_reload(&path, RELOAD_WAIT).map(|reload| (vt, reload))
+            let path = control::socket_path(run, vt);
+            ask(&path, line, RELOAD_WAIT).map(|reload| (vt, reload))
         })
         .collect()
 }
@@ -704,12 +767,12 @@ pub fn reload_all(run: &Path, tried: Option<u16>) -> BTreeMap<u16, Reload> {
 /// [`reload_all`] asks each, and waits for its answer. `None` where
 /// nothing listens there.
 pub(crate) fn reload(path: &Path) -> Option<Reload> {
-    ask_reload(path, RELOAD_WAIT)
+    ask(path, control::RELOAD, RELOAD_WAIT)
 }
 
-/// Sends `reload` on the control socket at `path` and waits at most `wait`
-/// for the answer. `None` where nothing listens there.
-fn ask_reload(path: &Path, wait: Duration) -> Option<Reload> {
+/// Sends the request `line` on the control socket at `path` and waits at
+/// most `wait` for the answer. `None` where nothing listens there.
+fn ask(path: &Path, line: &str, wait: Duration) -> Option<Reload> {
     use rustix::io::Errno;
     use rustix::net::{
         AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType, connect,
@@ -728,14 +791,8 @@ fn ask_reload(path: &Path, wait: Duration) -> Option<Reload> {
         Ok(()) => {}
         Err(_) => return None,
     }
-    let asked =
-        sockopt::set_socket_timeout(&conn, sockopt::Timeout::Recv, Some(wait)).and_then(|()| {
-            send(
-                &conn,
-                vtium_settings::control::RELOAD.as_bytes(),
-                SendFlags::NOSIGNAL,
-            )
-        });
+    let asked = sockopt::set_socket_timeout(&conn, sockopt::Timeout::Recv, Some(wait))
+        .and_then(|()| send(&conn, line.as_bytes(), SendFlags::NOSIGNAL));
     if asked.is_err() {
         return Some(Reload::Unanswered);
     }
@@ -1354,7 +1411,7 @@ mod tests {
             recv(&conn, &mut [0_u8; 16], RecvFlags::PEEK).unwrap();
             send(&conn, b"ok", SendFlags::empty()).unwrap();
         });
-        let reload = ask_reload(&path, Duration::from_secs(10));
+        let reload = ask(&path, control::RELOAD, Duration::from_secs(10));
         answering.join().unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(reload, Some(Reload::Answered(Answer::Ok(Vec::new()))));

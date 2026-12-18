@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I save over ssh?
-intro Where vtium-config runs away from the console, over ssh or in a tmux attached over ssh, no key of yours reaches vtium's banner on the console. So Save installs with no trial, and leaves the running sessions as they are. The next login on a VT takes the change.
+intro Where vtium-config runs away from the console, over ssh or in a tmux attached over ssh, no key of yours reaches vtium's banner on the console. So Save installs with no trial, and leaves the running sessions as they are. The next login on each VT takes the change.
 see install-and-restore/see-what-save-installs
 
 Given
@@ -27,19 +27,20 @@ When
 3. Set Look to big.
 4. Press Ctrl-S to save.
 5. Press Ctrl-S to save.
-note Save installs with no trial, since no key of the person's reaches vtium's banner. The console goes on drawing what it drew.
+note Save installs with no trial, since no key of the person's reaches vtium's banner. The running sessions keep their configuration, and vtium hears that the next login takes the change.
 Then
 at the save
 check installed head console font-name mono
 check no change waits to be saved
 check console draws vtium-builtin
-check screen shows "The next login on a VT takes the change."
+check screen shows "The next login on each VT takes the change."
 check the screen matches its baseline
-look-for The screen after the save, with the message row's line that the next login on a VT takes the change.
+look-for The screen after the save, with the message row's line that the next login on each VT takes the change.
 
 When
-6. Restart vtium.
-note A restart of vtium is a new start, as the next login is, so it reads the installed configuration.
+6. Press q to quit.
+7. Log out of the console and log in again.
+note The session ends, and vtium reads the installed configuration before the next login starts.
 Then
-at the next start
+at the next login
 check console draws mono

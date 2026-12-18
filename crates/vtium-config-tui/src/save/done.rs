@@ -287,11 +287,14 @@ impl Done {
 }
 
 /// The lines for VT `vt`, whose reload came to `reload`: that the new file
-/// applies now and what waits, or why it did not reload. Where vtium then
+/// applies now and what waits, or why it did not reload; after a Save away
+/// from the console, that the next login there takes the new file. Where vtium then
 /// restarted there, `restarted`, nothing waits for a restart.
 fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
     let answer = match reload {
         Reload::Unanswered => return vec![(words::done_unanswered(vt), Role::Warning)],
+        Reload::Waits(Some(Answer::Ok(_))) => return vec![(words::done_waits(vt), Role::Row)],
+        Reload::Waits(_) => return vec![(words::done_waits_start(vt), Role::Dim)],
         Reload::Answered(answer) => answer,
     };
     let line = match answer {

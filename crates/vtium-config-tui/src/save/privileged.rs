@@ -373,7 +373,11 @@ pub fn step_logged(
     // answers it; with nothing to ask, the privileged step still enables
     // vtium on the VTs the heads name
     let after = match plan.after {
-        After::Caller => match question(session, name, &text, run, before)? {
+        After::Caller => match question(session, name, &text, run, before)?
+            // away from the console nothing restarts a running vtium
+            .map(|q| if plan.away { q.away() } else { q })
+            .filter(|q| !q.is_empty())
+        {
             Some(question) => {
                 return Ok(Saved {
                     installed: read(session)?,

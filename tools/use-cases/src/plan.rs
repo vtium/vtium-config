@@ -61,7 +61,8 @@ pub struct Plan {
 ///   before the first step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
-    /// At the shell: the first step runs a command or restarts vtium.
+    /// At the shell: the first step runs a command, restarts vtium or
+    /// logs out of the console.
     Shell,
     /// In vtium-config, open on its first screen: the first step presses
     /// a key or plays a macro line.
@@ -123,6 +124,11 @@ pub enum Action {
     Command(String),
     /// A restart of vtium, which then reads the installed files again.
     Restart,
+    /// The session on the console ends, as the person logs out, and a new
+    /// login starts there. vtium reads the installed files again first
+    /// where a Save away from the console told it they wait for the next
+    /// session.
+    Login,
     /// A program on the console asks for a grid of `cols` columns and
     /// `rows` rows: it writes XTWINOPS 8, `CSI 8 ; ROWS ; COLS t`, on the
     /// console's terminal, which vtium grants only while
@@ -391,6 +397,7 @@ impl Plan {
                     Action::Macro(line) => row(&["macro", &n, line]),
                     Action::Command(command) => row(&["command", &n, command]),
                     Action::Restart => row(&["restart", &n]),
+                    Action::Login => row(&["login", &n]),
                     Action::Grid { cols, rows } => row(&["grid", &n, &format!("{cols}x{rows}")]),
                     // the text, which spans lines, goes in a file of its own
                     Action::Edit { path, .. } => row(&["edit", &n, path]),
@@ -557,6 +564,7 @@ fn actions(step: &Step, root: &Root, macros: &[(String, String)]) -> Result<Vec<
         Step::Console { key, .. } => vec![Action::Trial, Action::Console(key.clone())],
         Step::Run(command) => vec![Action::Command(root.substitute(command))],
         Step::Restart => vec![Action::Restart],
+        Step::Login => vec![Action::Login],
         Step::Grid { cols, rows } => vec![Action::Grid {
             cols: *cols,
             rows: *rows,

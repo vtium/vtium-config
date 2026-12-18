@@ -643,12 +643,13 @@ fn a_key_on_the_console_follows_the_step_it_ends_which_has_no_checks() {
 
 /// A case that runs vtium-config away from the console, as over
 /// ssh, says `session away`, and its plan says so to each runner. A
-/// case on the console writes no such record.
+/// case on the console writes no such record. A logout and a login on the
+/// console is a step of its own, `login`.
 #[test]
 fn a_case_away_from_the_console_says_so_in_its_plan() {
     let text = |session: &str| {
         format!(
-            "kind how-do-i\ntitle How do I work?\n\nGiven\n{session}file etc/vtium.conf\n    version = 1\n\nWhen\n1. Press q.\n"
+            "kind how-do-i\ntitle How do I work?\n\nGiven\n{session}file etc/vtium.conf\n    version = 1\n\nWhen\n1. Press q.\n2. Log out of the console and log in again.\n"
         )
     };
     let record = |session: &str| {
@@ -661,6 +662,7 @@ fn a_case_away_from_the_console_says_so_in_its_plan() {
         });
         p.write(&dir).expect("the plan's files");
         let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+        assert!(tsv.lines().any(|l| l == "login\t2"), "{tsv}");
         tsv.lines()
             .filter(|l| l.starts_with("session\t"))
             .map(str::to_owned)
