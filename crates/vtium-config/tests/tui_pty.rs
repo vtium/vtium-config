@@ -1672,12 +1672,34 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
 fn the_tui_steps_aside_only_for_sudo_s_password() {
     let (master, slave) = pair(100, 30);
     let root = system_fixture("save-password");
-    // the stand-in for sudo needs a password: with -n it says so, and
-    // without it reads one from the terminal, then "installs"
+    // The first status check waits for a key to take the TUI to Looks.
+    // A synchronous check would block that key until the stand-in gives up.
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\ncase \"$*\" in\n'-n -N -v') test -e \"$0.pw\" && ! test -e \"$0.forgot\"; exit $? ;;\n'-k') touch \"$0.forgot\"; exit 0 ;;\nesac\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho \"$pw\" > \"$0.pw\"\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+        r#"#!/bin/sh
+case "$*" in
+  '-n -N -v')
+    i=0
+    while [ ! -e "$0.opened" ]; do
+      if [ "$i" -ge 100 ]; then touch "$0.blocked"; exit 1; fi
+      sleep 0.05
+      i=$((i + 1))
+    done
+    test -e "$0.pw" && ! test -e "$0.forgot"
+    exit $? ;;
+  '-k') touch "$0.forgot"; exit 0 ;;
+esac
+if [ "$1" = -n ]; then
+  echo "$LC_ALL" > "$0.locale"
+  echo 'sudo: a password is required' >&2
+  exit 1
+fi
+printf '[sudo] password for test: ' > /dev/tty
+read -r pw < /dev/tty
+echo "$pw" > "$0.pw"
+echo 'wrote /etc/vtium/vtium.conf'
+"#,
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1698,6 +1720,7 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
         ],
     );
     to_looks(&mut c);
+    std::fs::write(root.join("sudo.opened"), []).expect("release the status check");
     new_look(&mut c);
     save(&mut c);
     c.until("sudo's prompt", |s| {
@@ -1718,6 +1741,14 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
     c.key(b"\x03");
     assert_eq!(status(child), 130);
     c.drained(&slave);
+    assert!(
+        !root.join("sudo.blocked").exists(),
+        "the status check blocked the TUI"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("sudo.locale")).expect("quiet sudo ran"),
+        "C\n"
+    );
     assert_eq!(
         std::fs::read_to_string(root.join("sudo.pw")).expect("sudo read it"),
         "secret\n"

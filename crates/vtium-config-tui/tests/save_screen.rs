@@ -437,8 +437,8 @@ struct Password {
 }
 
 impl Loop for Password {
-    fn sudo_available(&self) -> bool {
-        self.authorized
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        reply(self.authorized);
     }
     fn forget_sudo(&mut self) -> bool {
         self.authorized = false;

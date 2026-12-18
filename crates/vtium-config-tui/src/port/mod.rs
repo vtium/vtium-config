@@ -74,6 +74,7 @@ pub mod wake;
 pub mod words;
 
 use std::io;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use ratatui_core::terminal::Terminal;
@@ -248,13 +249,36 @@ pub fn drive_with(
     const CHECK_SUDO: Duration = Duration::from_secs(15);
     let interactive = source.is_none();
     let mut checked = wake::now();
-    if interactive && machine.sudo_available() {
-        queue.extend(app.event(Event::Sudo(true)));
-    }
+    let mut refresh = interactive;
+    let mut status: Option<Arc<OnceLock<bool>>> = None;
     loop {
         // an effect the loop performs, or an answer of the font helper,
         // can hand the App an event whose effects follow at once
         loop {
+            // One check at a time. A Save or preview overtakes an older
+            // answer and asks for a fresh one.
+            if refresh && status.is_none() {
+                refresh = false;
+                checked = wake::now();
+                let answer = Arc::new(OnceLock::new());
+                status = Some(Arc::clone(&answer));
+                let wake = port.waker();
+                machine.check_sudo(Box::new(move |active| {
+                    let _ = answer.set(active);
+                    if let Some(wake) = wake {
+                        wake();
+                    }
+                }));
+            }
+            if let Some(&active) = status.as_ref().and_then(|s| s.get()) {
+                status = None;
+                if refresh {
+                    continue;
+                }
+                if active != app.shared().sudo_available {
+                    queue.extend(app.event(Event::Sudo(active)));
+                }
+            }
             for answer in back.take() {
                 queue.extend(app.event(Event::Helped(answer)));
             }
@@ -324,6 +348,8 @@ pub fn drive_with(
                     Effect::Desk(Op::ForgetSudo) => {
                         if interactive && app.shared().sudo_available {
                             if machine.forget_sudo() {
+                                status = None;
+                                refresh = false;
                                 queue.extend(app.event(Event::Sudo(false)));
                             } else {
                                 queue.extend(app.event(Event::Said(Message {
@@ -401,10 +427,7 @@ pub fn drive_with(
                             }
                             port.write(&painter.forget()?)?;
                         }
-                        if interactive {
-                            checked = wake::now();
-                            queue.extend(app.event(Event::Sudo(machine.sudo_available())));
-                        }
+                        refresh = interactive;
                         queue.extend(app.event(done.unwrap_or_else(|| {
                             Event::Previewed(
                                 Err(crate::live::words::PREVIEW_NO_PASSWORD.to_owned()),
@@ -519,16 +542,13 @@ pub fn drive_with(
                 }
             }
         }
-        if interactive && app.shared().sudo_available {
+        if interactive && app.shared().sudo_available && status.is_none() {
             let left = CHECK_SUDO.saturating_sub(checked.elapsed());
             if left.is_zero() {
-                checked = wake::now();
-                if !machine.sudo_available() {
-                    queue.extend(app.event(Event::Sudo(false)));
-                    continue;
-                }
+                refresh = true;
+                continue;
             }
-            port.arm_step(if left.is_zero() { CHECK_SUDO } else { left });
+            port.arm_step(left);
         }
         for wake in port.wait()? {
             match wake {

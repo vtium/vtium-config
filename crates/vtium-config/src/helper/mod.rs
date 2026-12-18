@@ -98,8 +98,8 @@ impl Helper {
 }
 
 impl Machine for Helper {
-    fn sudo_available(&self) -> bool {
-        self.system.sudo_available()
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        self.system.check_sudo(reply);
     }
 
     fn forget_sudo(&mut self) -> bool {
