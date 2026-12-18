@@ -14,10 +14,9 @@
 //! font helper's reader of a font set and its layers, its lookup of a kbd
 //! console font, and its comparison of family names; the batch as
 //! vtium-settings reads it, with the packages' lists ([`crate::batch::View`]).
-//! A font that a set names by its family is every font file the scan
-//! found with a face of that family, as the font helper's description
-//! names it, because the font helper may pick any face of the family:
-//! regular, bold or italic. Before the font helper has described a file,
+//! A family needs the same files here as in the picker. A set's own
+//! sources take one file per style the picker uses, and its layers take
+//! every file of the family. Before the font helper has described a file,
 //! a file whose name is the family's, or the family's and `Regular`,
 //! stands for it. The walk reads no font folder: the document holds its
 //! font sets, the scan holds the fonts, and only a set's layers and a kbd
@@ -335,7 +334,7 @@ impl Walk<'_> {
         let files = match named {
             Named::File(path) => vec![path.to_path_buf()],
             Named::Kbd(name) => self.kbd(name).into_iter().collect(),
-            Named::Family(family) => self.family(family),
+            Named::Family(family) => self.family(family, user.layer.is_some()),
         };
         if files.is_empty() {
             self.put(None, spelling, user);
@@ -386,33 +385,41 @@ impl Walk<'_> {
     }
 
     /// The font files of `family`: a kbd console font of that name, as the
-    /// font helper looks one up first, else every file the scan found
-    /// with a face of the family, family names compared as the font
+    /// font helper looks one up first, else the styles a pick takes, or
+    /// all styles for a layer. Family names are compared as the font
     /// helper compares them, with case, blanks, `-` and `_` ignored. A
     /// file the font helper has not described yet stands for the family
     /// when its name, less its extension, is the family's, or the
     /// family's and `Regular`.
-    fn family(&self, family: &str) -> Vec<PathBuf> {
+    fn family(&self, family: &str, layer: bool) -> Vec<PathBuf> {
         use crate::outline::family_key;
         if let Some(console) = self.kbd(family) {
             return vec![console];
         }
         let key = family_key(family);
         let regular = format!("{key}regular");
-        self.machine
-            .fonts
-            .files()
-            .iter()
-            .filter(|f| match &f.described {
-                Some(_) => f.faces().iter().any(|face| family_key(&face.family) == key),
-                None => f
-                    .path()
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .map(family_key)
-                    .is_some_and(|stem| stem == key || stem == regular),
-            })
-            .map(|f| f.path().to_path_buf())
-            .collect()
+        let files = self.machine.fonts.files().iter().filter_map(|f| {
+            let style = match &f.described {
+                Some(_) => f
+                    .faces()
+                    .iter()
+                    .find(|face| family_key(&face.family) == key)?
+                    .style
+                    .as_str(),
+                None => {
+                    let stem = family_key(f.path().file_stem()?.to_str()?);
+                    if stem != key && stem != regular {
+                        return None;
+                    }
+                    ""
+                }
+            };
+            Some((f.path(), style))
+        });
+        if layer {
+            files.map(|(path, _)| path.to_path_buf()).collect()
+        } else {
+            crate::fontpick::names::pick_styles(files)
+        }
     }
 }

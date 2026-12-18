@@ -439,27 +439,33 @@ fn slot(style: &str) -> Option<usize> {
 /// References:
 /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 4: a pick activates Regular, Bold, Italic and Bold Italic, as the family has them.
 pub fn pick_files(family: &Family, files: &[NamedFile]) -> Vec<PathBuf> {
-    let of_family: Vec<&NamedFile> = family
-        .files
-        .iter()
-        .filter_map(|p| files.iter().find(|f| &f.path == p))
-        .collect();
-    let mut out: Vec<PathBuf> = Vec::new();
-    for want in 0..4 {
-        if let Some(f) = of_family.iter().find(|f| slot(&f.style) == Some(want)) {
-            out.push(f.path.clone());
+    pick_styles(family.files.iter().filter_map(|path| {
+        let file = files.iter().find(|file| &file.path == path)?;
+        Some((path.as_path(), file.style.as_str()))
+    }))
+}
+
+/// The picker and the check of a look both take the first file for each
+/// style, in scan order. Without Regular the first file stands for it.
+pub(crate) fn pick_styles<'a>(files: impl Iterator<Item = (&'a Path, &'a str)>) -> Vec<PathBuf> {
+    let mut first = None;
+    let mut chosen = [None; 4];
+    for (path, style) in files {
+        first.get_or_insert(path);
+        if let Some(place) = slot(style).and_then(|i| chosen.get_mut(i)) {
+            place.get_or_insert(path);
         }
     }
-    if !out.iter().any(|p| {
-        of_family
-            .iter()
-            .any(|f| &f.path == p && slot(&f.style) == Some(0))
-    }) && let Some(first) = family.files.first()
-        && !out.contains(first)
+    if let Some(first) = first
+        && !chosen.contains(&Some(first))
     {
-        out.insert(0, first.clone());
+        chosen[0].get_or_insert(first);
     }
-    out
+    chosen
+        .into_iter()
+        .flatten()
+        .map(Path::to_path_buf)
+        .collect()
 }
 
 #[cfg(test)]

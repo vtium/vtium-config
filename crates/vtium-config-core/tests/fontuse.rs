@@ -122,9 +122,13 @@ impl Machine0 {
         };
         let view = View::new(Some(conf.as_bytes()), &start);
         let file = |path: PathBuf, place: Place, trust: Result<(), String>, family: &str| {
+            let mut face = face(family);
+            if path.ends_with("JetBrainsMono-Bold.ttf") {
+                face.style = "Bold".to_owned();
+            }
             let described = Described::Font(Description {
                 format: Format::OpenType,
-                faces: vec![face(family)],
+                faces: vec![face],
             });
             FontFile {
                 resource: Resource {
@@ -253,6 +257,43 @@ fn states(used: &Used) -> Vec<(String, State)> {
         .iter()
         .map(|f| (f.name(), f.state.clone()))
         .collect()
+}
+
+// Atascii has Basic and Mono but no Regular. The picker uses its first
+// file. The other style neither needs activation nor replaces that file.
+#[test]
+fn a_look_needs_only_the_styles_the_picker_uses() {
+    let mut m = Machine0::new("styles");
+    let describe = |path: &str, style: &str| {
+        (
+            m.path(path),
+            Described::Font(Description {
+                format: Format::OpenType,
+                faces: vec![Face {
+                    style: style.to_owned(),
+                    ..face("Atascii")
+                }],
+            }),
+        )
+    };
+    m.fonts.describe(vec![
+        describe("fonts/active.ttf", "Basic"),
+        describe("fonts/plain.ttf", "Mono"),
+    ]);
+    let doc = m.document();
+    let mut content = doc.content().clone();
+    content
+        .font_sets
+        .kept
+        .insert("desk".to_owned(), "source=font:Atascii\n".to_owned());
+    let doc = Document::new("padnoir", content, doc.installed().clone());
+    let used = |m: &Machine0| states(&m.walk(&doc).of_look(None));
+    assert_eq!(used(&m), [("active.ttf".to_owned(), State::Active)]);
+
+    let mut files = m.fonts.files().to_vec();
+    files.reverse();
+    m.fonts = Fonts::new(files);
+    assert_eq!(used(&m), [("plain.ttf".to_owned(), State::NotActive)]);
 }
 
 // The walk finds every font file each font set would draw, the layers'
