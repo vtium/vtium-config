@@ -1094,8 +1094,8 @@ impl Command<'_, '_> {
     /// key it names through [`crate::look::unset`], the change of the
     /// first choice of the key's line on the look's card. `look set`
     /// refuses a key that it is asked both to set and to unset, exit 2.
-    /// `look set --font` gives the look a font by its name through the
-    /// font picker's pick ([`font`]), and takes only `--size` with it. A
+    /// `look add --font` and `look set --font` give the look a font by its name through the
+    /// font picker ([`font`]) and take only `--size` with it. A
     /// change to a built-in look goes into a copy of the person's own
     /// ([`Command::built_in_copy`]). `look use` is the Looks tab's `u`
     /// ([`crate::using::command`]).
@@ -1108,13 +1108,13 @@ impl Command<'_, '_> {
                 let valued: Vec<&str> = ops::LOOK_KEYS
                     .iter()
                     .map(|(_, o)| *o)
-                    .chain([VTLOOK_OPTION])
+                    .chain([VTLOOK_OPTION, FONT_OPTION])
                     .collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_ADD_TAKES.to_owned()));
                 };
-                if self.frit_font(&args, font::Named::NewLook(name))? {
+                if self.pick_look_font(&args, font::Named::NewLook(name))? {
                     return Ok(());
                 }
                 self.font_found(name, &args)?;
@@ -1131,16 +1131,6 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_SET_TAKES.to_owned()));
                 };
-                if let Some(font) = args.value(FONT_OPTION) {
-                    if let Some(other) = args
-                        .options
-                        .keys()
-                        .find(|o| !font::WITH_FONT.contains(&o.as_str()))
-                    {
-                        return Err(Fail::Usage(words::not_with_font(other)));
-                    }
-                    return self.look_font(&args, name, font);
-                }
                 let keys = look_keys(&args);
                 let unset = args
                     .values(UNSET_OPTION)
@@ -1152,7 +1142,7 @@ impl Command<'_, '_> {
                     let option = ops::look_option(key).unwrap_or(VTLOOK_OPTION);
                     return Err(Fail::Usage(words::given_and_unset(key, option)));
                 }
-                if self.frit_font(&args, font::Named::Look(name))? {
+                if self.pick_look_font(&args, font::Named::Look(name))? {
                     return Ok(());
                 }
                 self.font_found(name, &args)?;
@@ -1179,7 +1169,7 @@ impl Command<'_, '_> {
                 {
                     self.say(&crate::fontpick::words::built_in_copied(
                         name,
-                        &copy.name,
+                        rename.as_deref().unwrap_or(&copy.name),
                         copy.console.as_deref(),
                     ));
                 }
@@ -1606,14 +1596,21 @@ impl Command<'_, '_> {
         Ok(crate::switch::font_found(value, frits, &draft, &kbd))
     }
 
-    /// `look add` and `look set` with `--frit FONT`, where FONT names no
-    /// font set the console loads and names an installed font: the pick
-    /// of that font for the look `whose` names, as `look set --font` makes
-    /// it, and `Ok(true)`. FONT then takes only the options that `--font`
-    /// takes, and any other is refused, exit 2. `Ok(false)` where `--frit`
-    /// is not given, names a font set, or names no installed font, for the
-    /// command to go on as it does.
-    fn frit_font(&mut self, args: &Args, whose: font::Named<'_>) -> Result<bool, Fail> {
+    /// Both commands pick an installed family for `--font`. With `--frit`,
+    /// a font set takes precedence. Return false to let the caller handle
+    /// a set or report an unknown name.
+    fn pick_look_font(&mut self, args: &Args, whose: font::Named<'_>) -> Result<bool, Fail> {
+        if let Some(font) = args.value(FONT_OPTION) {
+            if let Some(other) = args
+                .options
+                .keys()
+                .find(|o| !font::WITH_FONT.contains(&o.as_str()))
+            {
+                return Err(Fail::Usage(words::not_with_font(other)));
+            }
+            self.look_font(args, whose, font)?;
+            return Ok(true);
+        }
         let Some(value) = args.value("--frit") else {
             return Ok(false);
         };

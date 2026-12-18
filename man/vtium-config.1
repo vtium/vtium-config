@@ -683,14 +683,17 @@ vtium\-config look set big \-\-size 16
 .PP
 See also: display-group, fonts
 .SS "look add"
-\fBvtium\-config\fR \fBlook\fR \fBadd\fR \fINAME\fR [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+\fBvtium\-config\fR \fBlook\fR \fBadd\fR \fINAME\fR [\fB\-\-font\fR \fIFONT\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Add a look.
 .PP
-Adds a [look NAME] section to the draft, with one line for each setting that its options give. A \-\-frit that names an installed font and no font set gives the look that font, as \-\-font does. Such a \-\-frit takes only the options that \-\-font takes. vtium-config refuses a \-\-frit that names neither a font set the console can load nor an installed font. A display group draws with the look once display-group set \-\-look names it.
+Adds a [look NAME] section to the draft, with one line for each setting that its options give. Use \-\-font to pick an installed font by name and \-\-size to set its size in points. With \-\-font, the only other look setting you can give is \-\-size. A \-\-frit that names an installed font and no font set gives the look that font, as \-\-font does. Such a \-\-frit takes only the options that \-\-font takes. vtium-config refuses a \-\-frit that names neither a font set the console can load nor an installed font. A display group draws with the look once display-group set \-\-look names it.
 .TP
 \fINAME\fR
 the new look's name
+.TP
+\fB\-\-font\fR \fIFONT\fR
+give the look the installed font FONT, by its name, such as "Cascadia Code NF". vtium-config finds or makes a font set for FONT, and activates its files
 .TP
 \fB\-\-frit\fR \fIF\fR
 set font-name: the font set, kbd console font or font file the look draws with

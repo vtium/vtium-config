@@ -145,10 +145,9 @@ pub fn not_a_look_key(key: &str) -> String {
     format!("look set --unset takes a key that a look sets, such as vtlook or font-size, not {key}")
 }
 
-/// Why `look set --font` refuses the option `option`: with --font, look
-/// set takes only --size, --dry-run and --install.
+/// Why a look cannot take `option` alongside `--font`.
 pub fn not_with_font(option: &str) -> String {
-    format!("look set --font takes only --size, --dry-run and --install, not {option}.")
+    format!("With --font, you can use only --size, --dry-run, and --install. Remove {option}.")
 }
 
 /// Why `look add` and `look set` refuse the option `option` beside
