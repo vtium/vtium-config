@@ -458,9 +458,12 @@ pub fn missing_hint(named: &str) -> String {
     format!("No font file is installed for {named}. {advice}")
 }
 
+/// Enter on Activate needed fonts makes the change.
+pub const ACTIVATE: &str = "Activate";
+
 /// The first item of the list: Activate needed fonts, with its count.
 pub fn activate_row(n: usize) -> String {
-    vtium_config_core::fontuse::activate::words::item(n)
+    vtium_config_core::fontuse::activate::words::button(n)
 }
 
 /// The configuration's row where no font waits to be activated but some

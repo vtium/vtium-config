@@ -34,3 +34,4 @@ changes-save-anyway	unapproved since 2026-12-17: card 21 moves it: Save's questi
 sheets-problems	moved: each problem is one sentence with the key that fixes it, such as [f] Activate the font, and its place waits behind F1 (fonts-and-looks rule 20, card 26); unapproved until the maintainer approves it
 save-review	unapproved since 2026-12-17: card 25: Save's review in words, its count, and a Save away from the console
 save-stopped	unapproved since 2026-12-17: card 25: Save's review in words, its count, and a Save away from the console
+live-read-devices	unapproved since 2026-12-18: Fonts keeps Activate needed fonts in More and shows Search and Open at 100 columns

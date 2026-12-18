@@ -522,14 +522,12 @@ fn click_button_any_does_what_the_button_s_key_does() {
     let (x, y) = locate(&app, "[Space] Activate");
     click(&mut app, x + 9, y);
     assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
-    // the label, not only the key, takes the click
-    let (x, y) = locate(&app, "[A] Activate");
-    click(&mut app, x + 8, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("shift-a.view.fonts"));
     let (x, y) = locate(&app, "[.] More");
     click(&mut app, x, y);
     assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
-    keys(&mut app, &["Esc"]);
+    let (x, y) = locate(&app, "Activate needed fonts");
+    click(&mut app, x, y);
+    assert_eq!(last(&fonts).map(|a| a.row), Some("shift-a.view.fonts"));
     let (x, y) = locate(&app, "[q] Quit");
     assert!(click(&mut app, x + 4, y).is_empty());
     assert_eq!(app.node(), "any.question.quit", "the button asks as q does");
@@ -1058,16 +1056,43 @@ fn question_mark_opens_the_search_where_the_node_names_fields_and_find_elsewhere
 }
 
 #[test]
-fn period_view_opens_more_with_what_the_bar_leaves_out_and_an_item_does_what_its_key_does() {
-    let (mut app, fonts, _) = common::app(Machine::Map, (80, 25));
-    press(&mut app, Key::char('.'));
-    assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
-    let screen = text(&app);
-    assert!(screen.contains("Preview"), "{screen}");
-    let (x, y) = locate(&app, "Preview");
-    click(&mut app, x, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("p.view.fonts"));
-    assert_eq!(app.nav().menu(), None, "the item closed More");
+fn fonts_keeps_secondary_actions_in_more_even_on_a_wide_terminal() {
+    for size in [(80, 25), (160, 40)] {
+        let (mut app, fonts, _) = common::app(Machine::Map, size);
+        let screen = text(&app);
+        let bar = screen.lines().last().unwrap();
+        for button in [
+            "[Space] Activate",
+            "[Ctrl+S] Save",
+            "[.] More",
+            "[F10] Menu",
+            "[q] Quit",
+        ] {
+            assert!(bar.contains(button), "{bar}");
+        }
+        if size.0 == 160 {
+            assert!(
+                bar.contains("[Ctrl+F] Search") && bar.contains("[Enter] Open"),
+                "{bar}"
+            );
+        }
+        press(&mut app, Key::char('.'));
+        assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
+        let screen = text(&app);
+        for item in [
+            "Activate needed fonts",
+            "Preview",
+            "Add to set",
+            "Read fonts",
+            "Help",
+        ] {
+            assert!(!bar.contains(item) && screen.contains(item), "{screen}");
+        }
+        let (x, y) = locate(&app, "Preview");
+        click(&mut app, x, y);
+        assert_eq!(last(&fonts).map(|a| a.row), Some("p.view.fonts"));
+        assert_eq!(app.nav().menu(), None, "the item closed More");
+    }
 }
 
 #[test]

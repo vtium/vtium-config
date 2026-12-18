@@ -1,7 +1,6 @@
 //! The words of Activate needed fonts wherever it shows: the change's name,
-//! the message after it, the action bar's button and its full name in
-//! the More menu, the Fonts list's first item and the
-//! Problems list's warning line.
+//! the message after it, the More menu and Fonts list, and the warning
+//! on the Problems list.
 //!
 //! References:
 //! - ADR-1514 D2: each text is a constant, or a function whose arguments
@@ -76,20 +75,7 @@ pub fn both(n: usize, off: usize, cannot: usize) -> String {
     format!("{lead} {off} {cannot}")
 }
 
-/// The action bar's button, `[A] Activate needed (3)`, by its label,
-/// shorter than the action's full name so the bar has room for the Fonts
-/// tab's other buttons at 100 columns.
-pub fn bar(n: usize) -> String {
-    format!("Activate needed ({n})")
-}
-
-/// The button's full name, which the More menu shows when the bar has no
-/// room for the button.
+/// The Fonts list's first item and the same action in More.
 pub fn button(n: usize) -> String {
-    format!("Activate needed fonts ({n})")
-}
-
-/// The Fonts list's first item.
-pub fn item(n: usize) -> String {
     format!("Activate needed fonts ({n})")
 }
