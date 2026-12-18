@@ -4,7 +4,7 @@ vtium draws only the font files that batch.conf lists as active, beside its buil
 
 The tasks below are the steering session's calls on the questions of [Gaps in today's flow](gaps.md#fonts), marked "steering's call (override)" there. They follow [Fonts and looks](fonts-and-looks.md), which the maintainer approved. Each names its hero shot, the screen and size where the task ends (ADR-1521 D10).
 
-The Fonts tab opens on the fonts that can fill a look's text role, one line for each family, with the monospaced families first (decision 7 of [Fonts and looks](fonts-and-looks.md#decisions)). Each line gives the family's state in one word, the word the font picker gives it, and the sample under the list draws the highlighted family. The tree by file type is a choice of the tab's Show filter, File types. It lists the symbol and emoji fonts, the fonts built into vtium and each file of a family. Enter on a family opens the font's card.
+The Fonts tab opens on the fonts that can fill a look's text role, one line for each family, with the monospaced families first (decision 7 of [Fonts and looks](fonts-and-looks.md#decisions)). Each line gives the family's state. The sample under the list shows the highlighted family. The tree by file type is a choice of the tab's Show filter, File types. It lists the symbol and emoji fonts, the fonts built into vtium and each file of a family. Enter on a family opens the font's card.
 
 ## The task that goes
 
@@ -72,7 +72,7 @@ The card of the Fonts tab rewrites `fonts/find-a-font-by-its-name.case` to the f
 
 ## How do I install a font file that the machine does not have yet?
 
-The person has a font file in their home folder, and wants it in a look. They pick it for the look in the font picker, or with `[u] Use in a look` on the font's card in the Fonts tab. The font's state reads "in your home folder", so vtium-config asks one question: "Install CaskaydiaCove Nerd Font for everyone when you save?" The person presses y. The pick, the install for everyone and the activation of the font's files are one change that is not saved. Save then installs the files in the system's font folder, with sudo. The table "When the font is not ready" in [Fonts and looks](fonts-and-looks.md#how-do-i-switch-my-console-to-a-font-i-name) gives each state's cost.
+The person has a font file in their home folder, and wants it in a look. On the Fonts tab, they open the font's card and choose `[u] Use in a look`. The font's state reads "in your home folder", so vtium-config asks one question: "Install CaskaydiaCove Nerd Font for everyone when you save?" The person presses y. The pick, the install for everyone and the activation of the font's files are one change that is not saved. Save then installs the files in the system's font folder, with sudo. The table "When the font is not ready" in [Fonts and looks](fonts-and-looks.md#how-do-i-switch-my-console-to-a-font-i-name) gives each state's cost.
 
 To install the font without giving it to a look, the person opens the font's card and presses f, Files, then Enter on the font's file. It offers to install the font for everyone and activate it, as the question of a system font does today.
 

@@ -74,7 +74,7 @@ The card for this task rewrites `looks/try-a-size-of-a-look-on-the-console.case`
 
 ## How do I change the font of a look?
 
-The person opens plain's card on the Looks tab, chooses Font, and picks mono in the font picker, as [the spine task](fonts-and-looks.md#how-do-i-switch-my-console-to-a-font-i-name) picks a font. vtium-config gives the look a font set that holds mono, and activates mono's files, in the same change. The change is kept as soon as the person makes it, and the top row counts it (every screen rule 11). The person stays on the card, or goes to any other screen, with no Escape first.
+The person opens plain's card on the Looks tab, chooses Font, and picks mono in the font picker, as [the spine task](fonts-and-looks.md#how-do-i-switch-my-console-to-a-font-i-name) picks a font. The font mono is already active. vtium-config gives the look a font set that holds mono. The change is kept as soon as the person makes it, and the top row counts it (every screen rule 11). The person stays on the card, or goes to any other screen, with no Escape first.
 
 The font set waits behind More details, the card's last line. The person who wants to read it chooses More details, and the card shows the font set, the pointer theme and the smallest cell, with the look's fonts by role.
 
