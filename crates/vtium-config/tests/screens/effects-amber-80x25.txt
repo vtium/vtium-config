@@ -18,8 +18,8 @@
   mask.vtshad… ● active         │ │                                           │
   scanlines.v… ● active         │ │                                           │
   sharpen.vts… ● active         │ │                                           │
- Filters                        │ └───────────────────────────────────────────┘
-  gamma       color: CPU+GPU    │
+ Filters                        │ │                                           │
+  gamma       color: CPU+GPU    │ └───────────────────────────────────────────┘
   contrast    color: CPU+GPU    │
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit

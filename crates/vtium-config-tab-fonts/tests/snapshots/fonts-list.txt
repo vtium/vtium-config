@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                        5 files · 2 active │ DejaVu Sans Mono Regular            
+ ▾ File types                              5 files · 2 active │ DejaVu Sans Mono Regular            
  ○ not all active · workstation's fonts: 1 missing            │                                     
  ▾ Bitmap                         1 file · 0 active           │ file     DejaVuSansMono.ttf         
    ▸ OpenType bitmaps             1 file · 0 active           │ folder   /usr/share/fonts/TTF       
@@ -17,7 +17,7 @@
    JetBrains Mono                 ✗ missing · big             │                                     
   ─────────────────────────────────────────────────────────── │                                     
  ▸ Active fonts                   2 files                     │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
+┌ Terminal  [s] Specialty ──────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾            5 files · 2 active │ DejaVu Sans Mono Regular    
+ ▾ File types                  5 files · 2 active │ DejaVu Sans Mono Regular    
  ○ not all active · workstation's fonts: 1 missing│                             
  ▾ Bitmap                 1 file · 0 active       │ file     DejaVuSansMono.ttf 
    ▸ OpenType bitmaps     1 file · 0 active       │ folder   /usr/share/fonts/… 
@@ -76,7 +76,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Sans serif           1 file · 0 active       │ state    ● active           
    ▸ Symbols and glyphs   1 file · 0 active       │ trust    trusted            
  ▾ Not installed          named by a font set     │ set by   batch.conf lists   
-┌ sample characters ────────────────────────────┐ │          this resource.     
+┌ Terminal  [s] Specialty ──────────────────────┐ │          this resource.     
 │                                               │ │ used by  no look            
 │                                               │ │                             
 │                                               │ │                             
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                   3000 files · 900 active │ Family 0004 Regular                 
+ ▾ File types                         3000 files · 900 active │ Family 0004 Regular                 
  ○ not all active · lab's fonts: 1 missing                    │                                     
  ▾ Bitmap                         1200 files · 400 active     │ file     Family0004-Regular.ttf     
    ▸ Console fonts (PSF)          350 files · 300 active      │ folder   /usr/share/fonts/family-0… 
@@ -131,7 +131,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
      ▸ Family 0028                ● active · Regular · 1 file │                                     
      ▸ Family 0032                not usable yet · Regular · …│                                     
      ▸ Family 0044                ● active · Regular · 1 file │                                     
-┌ sample characters ────────────────┐┌ Hebrew ──────────────┐ │                                     
+┌ Terminal  [s] Specialty ──────────┐┌ Hebrew ──────────────┐ │                                     
 │                                   ││                      │ │                                     
 │                                   ││                      │ │                                     
 │                                   ││                      │ │                                     
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾       3000 files · 900 active │ Family 0004 Regular         
+ ▾ File types             3000 files · 900 active │ Family 0004 Regular         
  ○ not all active · lab's fonts: 1 missing        │                             
  ▾ Bitmap                 1200 files · 400 active │ file     Family0004-Regula… 
    ▸ Console fonts (PSF)  350 files · 300 active  │ folder   /usr/share/fonts/… 
@@ -190,7 +190,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
        Regular  Family00… ● active                │ trust    trusted            
      ▸ Family 0008        ● active · Regular · 1 …│ set by   batch.conf lists   
      ▸ Family 0016        ● active · Regular · 1 …│          this resource.     
-┌ sample characters ────────────────────────────┐ │ used by  no look            
+┌ Terminal  [s] Specialty ──────────────────────┐ │ used by  no look            
 │                                               │ │                             
 │                                               │ │                             
 │                                               │ │                             

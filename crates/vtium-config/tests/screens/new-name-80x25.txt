@@ -7,9 +7,9 @@
    Italic             Synthetic (from regular)
    Bold italic        Synthetic (from regular)
  Additional fonts     Each font adds characters the ones above lack.
-   Scripts            Other fonts in this set
-   Symbols and icons  Other fonts in this set
-   Emoji              Other fonts in this set
+   Scripts            No extra font
+   Symbols and icons  No extra font
+   Emoji              No extra font
    Fallback           None
  Drawing
    Box drawing        vtium sprites (inherited)

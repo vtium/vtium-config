@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾            0 files · 0 active │ vtium-builtin               
+ ▾ File types                  0 files · 0 active │ vtium-builtin               
  ▾ Bitmap                                         │                             
    ▾ Built into vtium                             │ kind     bitmap,            
      vtium-builtin        ● the console draws it  │          monospaced, built  
@@ -12,7 +12,7 @@
                                                   │ The console draws this      
                                                   │ sample in vtium-builtin,    
                                                   │ its current font. [u] on a  
-┌ sample characters ────────────────────────────┐ │ look uses that look's font  
+┌ Terminal  [s] Specialty ──────────────────────┐ │ look uses that look's font  
 │                                               │ │ set.                        
 │                                               │ │                             
 │                                               │ │                             

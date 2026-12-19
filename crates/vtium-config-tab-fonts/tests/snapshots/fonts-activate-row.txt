@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                        5 files · 1 active │ ○ not all active                    
+ ▾ File types                              5 files · 1 active │ ○ not all active                    
  ○ not all active · Activate needed fonts (1)                 │                                     
  ▾ Bitmap                         1 file · 0 active           │ Activates:                          
    ▸ OpenType bitmaps             1 file · 0 active           │   ter-u16n.otb                      
@@ -17,16 +17,16 @@
                                                               │     user 1000, and only root may    
                                                               │     own it.                         
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │ In your home folder:                
-│                                                           │ │   Mine                              
-│                                                           │ │ vtium draws only fonts installed    
-│                                                           │ │ for everyone. [Space] on a font     
-│                                                           │ │ installs it for everyone when you   
-│                                                           │ │ save.                               
-│                                                           │ │                                     
-│                                                           │ │ [A] or [Enter] Activate all as one  
-│                                                           │ │ change                              
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │ In your home folder:                
+                                                              │   Mine                              
+                                                              │ vtium draws only fonts installed    
+                                                              │ for everyone. [Space] on a font     
+                                                              │ installs it for everyone when you   
+                                                              │ save.                               
+                                                              │                                     
+                                                              │ [A] or [Enter] Activate all as one  
+                                                              │ change                              
+                                                              │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Enter] Activate  [Ctrl+S] Save  [.] More                    [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾            5 files · 1 active │ ○ not all active            
+ ▾ File types                  5 files · 1 active │ ○ not all active            
  ○ not all active · Activate needed fonts (1)     │                             
  ▾ Bitmap                 1 file · 0 active       │ Activates:                  
    ▸ OpenType bitmaps     1 file · 0 active       │   ter-u16n.otb              
@@ -76,14 +76,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    JetBrains Mono         ✗ missing · big         │     installed               
   ─────────────────────────────────────────────── │   NotoColorEmoji.ttf:       
  ▸ Active fonts           1 file                  │     /usr/local/share/fonts/ 
-┌ sample characters ────────────────────────────┐ │     NotoColorEmoji.ttf: the 
-│                                               │ │     file belongs to user    
-│                                               │ │     1000, and only root may 
-│                                               │ │     own it.                 
-│                                               │ │                             
-│                                               │ │ In your home folder:        
-│                                               │ │   Mine                      
-└───────────────────────────────────────────────┘ │ vtium draws only fonts      
+                                                  │     NotoColorEmoji.ttf: the 
+                                                  │     file belongs to user    
+                                                  │     1000, and only root may 
+                                                  │     own it.                 
+                                                  │                             
+                                                  │ In your home folder:        
+                                                  │   Mine                      
+                                                  │ vtium draws only fonts      
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [.] More                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                   3000 files · 899 active │ ○ not all active                    
+ ▾ File types                         3000 files · 899 active │ ○ not all active                    
  ○ not all active · Activate needed fonts (1)                 │                                     
  ▾ Bitmap                         1200 files · 400 active     │ Activates:                          
    ▸ Console fonts (PSF)          350 files · 300 active      │   Family0005-Regular.ttf            
@@ -131,16 +131,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
   ─────────────────────────────────────────────────────────── │     user 1000, and only root may    
  ▸ Active fonts                   899 files                   │     own it.                         
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │ In your home folder:                
-│                                                           │ │   Family 0002                       
-│                                                           │ │ vtium draws only fonts installed    
-│                                                           │ │ for everyone. [Space] on a font     
-│                                                           │ │ installs it for everyone when you   
-│                                                           │ │ save.                               
-│                                                           │ │                                     
-│                                                           │ │ [A] or [Enter] Activate all as one  
-│                                                           │ │ change                              
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │ In your home folder:                
+                                                              │   Family 0002                       
+                                                              │ vtium draws only fonts installed    
+                                                              │ for everyone. [Space] on a font     
+                                                              │ installs it for everyone when you   
+                                                              │ save.                               
+                                                              │                                     
+                                                              │ [A] or [Enter] Activate all as one  
+                                                              │ change                              
+                                                              │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Enter] Activate  [Ctrl+S] Save  [.] More                    [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾       3000 files · 899 active │ ○ not all active            
+ ▾ File types             3000 files · 899 active │ ○ not all active            
  ○ not all active · Activate needed fonts (1)     │                             
  ▾ Bitmap                 1200 files · 400 active │ Activates:                  
    ▸ Console fonts (PSF)  350 files · 300 active  │   Family0005-Regular.ttf    
@@ -190,14 +190,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Symbols and glyphs   400 files · 0 active    │     installed               
  ▾ Not installed          named by a font set     │   Local-0013.ttf:           
    Nowhere Mono           ✗ missing · card0       │     /usr/local/share/fonts/ 
-┌ sample characters ────────────────────────────┐ │     Local-0013.ttf: the     
-│                                               │ │     file belongs to user    
-│                                               │ │     1000, and only root may 
-│                                               │ │     own it.                 
-│                                               │ │                             
-│                                               │ │ In your home folder:        
-│                                               │ │   Family 0002               
-└───────────────────────────────────────────────┘ │ vtium draws only fonts      
+                                                  │     Local-0013.ttf: the     
+                                                  │     file belongs to user    
+                                                  │     1000, and only root may 
+                                                  │     own it.                 
+                                                  │                             
+                                                  │ In your home folder:        
+                                                  │   Family 0002               
+                                                  │ vtium draws only fonts      
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [.] More                  [F10] Menu  [q] Quit 
 -- attributes without color --

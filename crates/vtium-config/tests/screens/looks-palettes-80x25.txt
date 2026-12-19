@@ -11,14 +11,14 @@
    solarized-black              │
    solarized-white              │
    soft-black                   │ ┌ paper's colors ───────────────────────────┐
-   base16-dark                  │ │  0 ██ #101820   1 ██ #b42828              │
-   base16-light                 │ │  2 ██ #2c343c   3 ██ #3a424a              │
-   paper                        │ │  4 ██ #485058   5 ██ #565e66              │
-   dusk                         │ │  6 ██ #646c74   7 ██ #727a82              │
-   loose                        │ │  8 ██ #808890   9 ██ #8e969e              │
-   broken                       │ │ 10 ██ #9ca4ac  11 ██ #aab2ba              │
- Pointer themes                 │ │ 12 ██ #b8c0c8  13 ██ #c6ced6              │
-   vtium's own pictures         │ │ 14 ██ #d4dce4  15 ██ #e2eaf2              │
+   base16-dark                  │ │  0 ██ #101820  1 ██ #b42828  2 ██ #2c343c │
+   base16-light                 │ │  3 ██ #3a424a  4 ██ #485058  5 ██ #565e66 │
+   paper                        │ │  6 ██ #646c74  7 ██ #727a82  8 ██ #808890 │
+   dusk                         │ │  9 ██ #8e969e 10 ██ #9ca4ac 11 ██ #aab2ba │
+   loose                        │ │ 12 ██ #b8c0c8 13 ██ #c6ced6 14 ██ #d4dce4 │
+   broken                       │ │ 15 ██ #e2eaf2                             │
+ Pointer themes                 │ │  ~/notes  todo.txt   Open folder          │
+   vtium's own pictures         │ │  Copying   ████████████░░░░  75%          │
    Adwaita                      │ └───────────────────────────────────────────┘
    stray                        │
 ────────────────────────────────────────────────────────────────────────────────

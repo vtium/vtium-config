@@ -1,10 +1,10 @@
-== map machine, 100×30: fonts.card.looks (keys: 1 End Enter u)
+== map machine, 100×30: fonts.card.looks (keys: 1 End Enter Down Enter u)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Mine                                                                                               
+ Cullet Mono                                                                                        
                                                                                                     
  Styles   Regular                                                                                   
- State    User font. Save copies the font for everyone if you use it in a look.                     
+ State    Active in vtium. Available in Looks.                                                      
  Used by  No look uses it.                                                                          
                                                                                                     
           ┌─────────────────────┐                                                                   
@@ -17,7 +17,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
-┌ sample characters ────────────────────────────────────────┐                                       
+┌ Terminal  [s] Specialty ──────────────────────────────────┐                                       
 │                                                           │                                       
 │                                                           │                                       
 │                                                           │                                       
@@ -32,7 +32,7 @@
 -- attributes without color --
 .B.......B..........rrrXrrrB.......B.......B..B........B............................................
 ....................................................................................................
-bbbbb...............................................................................................
+bbbbbbbbbbbb........................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -60,13 +60,13 @@ bbbbb...........................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........................bbbrrrrrr
-== map machine, 80×25: fonts.card.looks (keys: 1 End Enter u)
+== map machine, 80×25: fonts.card.looks (keys: 1 End Enter Down Enter u)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Mine                                                                           
+ Cullet Mono                                                                    
                                                                                 
  Styles   Regular                                                               
- State    User font. Save copies the font for everyone if you use it in a look. 
+ State    Active in vtium. Available in Looks.                                  
  Used by  No look uses it.                                                      
                                                                                 
           ┌─────────────────────┐                                               
@@ -76,7 +76,7 @@ bbbbb...........................................................................
           │ ○ builtin           │                                               
           └─────────────────────┘                                               
                                                                                 
-┌ sample characters ────────────────────────────┐                               
+┌ Terminal  [s] Specialty ──────────────────────┐                               
 │                                               │                               
 │                                               │                               
 │                                               │                               
@@ -89,7 +89,7 @@ bbbbb...........................................................................
 -- attributes without color --
 .B.....B........rrrXrrrB.......B.......B..B........B............................
 ................................................................................
-bbbbb...........................................................................
+bbbbbbbbbbbb....................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -112,13 +112,13 @@ bbbbb...........................................................................
 ................................................................................
 ................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
-== large machine, 100×30: fonts.card.looks (keys: 1 End Enter u)
+== large machine, 100×30: fonts.card.looks (keys: 1 End Enter Down Enter u)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Family 2999                                                                                        
+ Family 0000                                                                                        
                                                                                                     
  Styles   Regular                                                                                   
- State    System font. Use in a look activates it.                                                  
+ State    Active in vtium. Available in Looks.                                                      
  Used by  No look uses it.                                                                          
                                                                                                     
           ┌───────────────────────┐                                                                 
@@ -136,11 +136,11 @@ bbbbb...........................................................................
           │ ○ card8               │                                                                 
           │ ○ card9               │                                                                 
           └───────────────────────┘                                                                 
-│                                   ││Ես ամեն օր թեյ եմ     │                                       
-│                                   ││խմում։ Ի՞նչ գույնի է  │                                       
-│                                   ││արևը։ Օգնեք ձեր       │                                       
-│                                   ││ընկերներին:           │                                       
-└───────────────────────────────────┘└─────── 1 more script ┘                                       
+│                                                           │                                       
+│                                                           │                                       
+│                                                           │                                       
+│                                                           │                                       
+└───────────────────────────────────────────────────────────┘                                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                         [q] Quit 
 -- attributes without color --
@@ -174,13 +174,13 @@ bbbbbbbbbbbb....................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........................bbbrrrrrr
-== large machine, 80×25: fonts.card.looks (keys: 1 End Enter u)
+== large machine, 80×25: fonts.card.looks (keys: 1 End Enter Down Enter u)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Family 2999                                                                    
+ Family 0000                                                                    
                                                                                 
  Styles   Regular                                                               
- State    System font. Use in a look activates it.                              
+ State    Active in vtium. Available in Looks.                                  
  Used by  No look uses it.                                                      
                                                                                 
           ┌───────────────────────┐                                             

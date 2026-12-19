@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                        5 files · 2 active │ JetBrains Mono                      
+ ▾ File types                              5 files · 2 active │ JetBrains Mono                      
  ○ not all active · workstation's fonts: 1 missing            │                                     
  ▾ Bitmap                         1 file · 0 active           │ named    font:JetBrains Mono        
    ▸ OpenType bitmaps             1 file · 0 active           │ state    ✗ missing                  
@@ -17,16 +17,16 @@
                                                               │                                     
                                                               │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Why  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾            5 files · 2 active │ JetBrains Mono              
+ ▾ File types                  5 files · 2 active │ JetBrains Mono              
  ○ not all active · workstation's fonts: 1 missing│                             
  ▾ Bitmap                 1 file · 0 active       │ named    font:JetBrains     
    ▸ OpenType bitmaps     1 file · 0 active       │          Mono               
@@ -76,14 +76,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    JetBrains Mono         ✗ missing · big         │ resolve the problem, make   
   ─────────────────────────────────────────────── │ the font files available on 
  ▸ Active fonts           2 files                 │ this machine. Install the   
-┌ sample characters ────────────────────────────┐ │ package ttf-jetbrains-mono. 
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+                                                  │ package ttf-jetbrains-mono. 
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Why  [Ctrl+F] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                   3000 files · 900 active │ proof                               
+ ▾ File types                         3000 files · 900 active │ proof                               
  ○ not all active · lab's fonts: 1 missing                    │                                     
  ▾ Bitmap                         1200 files · 400 active     │ named    proof                      
    ▸ Console fonts (PSF)          350 files · 300 active      │ state    ✗ missing                  
@@ -131,16 +131,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
   ─────────────────────────────────────────────────────────── │                                     
  ▸ Active fonts                   900 files                   │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Why  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾       3000 files · 900 active │ proof                       
+ ▾ File types             3000 files · 900 active │ proof                       
  ○ not all active · lab's fonts: 1 missing        │                             
  ▾ Bitmap                 1200 files · 400 active │ named    proof              
    ▸ Console fonts (PSF)  350 files · 300 active  │ state    ✗ missing          
@@ -190,14 +190,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    ▸ Symbols and glyphs   400 files · 0 active    │ problem, make the font      
  ▾ Not installed          named by a font set     │ files available on this     
    proof                  ✗ missing · card0       │ machine.                    
-┌ sample characters ────────────────────────────┐ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Why  [Ctrl+F] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit 
 -- attributes without color --

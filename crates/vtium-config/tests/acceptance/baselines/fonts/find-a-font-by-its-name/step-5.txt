@@ -1,13 +1,13 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾                    3 fonts · 2 active │ wide                                
-   mono                                       active          │                                     
-   tall                                       system          │ state    active                     
-   wide                                       active          │ used by  no look                    
-                                                              │                                     
-                                                              │ Available in Looks                  
-                                                              │ [Enter] Open font card              
-                                                              │ [h] Hide from list                  
+ Organize by: Family                    3 families · 2 active │ wide                                
+ ▸ Bitmap (3)                                                 │                                     
+ ▸ Monospaced (3)                                             │ state    active                     
+ ▸ File types                                                 │ used by  no look                    
+ ▾ All families (3)                                           │                                     
+     mono                                     active          │ Available in Looks                  
+     tall                                     system          │ [Enter] Open font card              
+     wide                                     active          │ [h] Hide from list                  
                                                               │                                     
                                                               │ This terminal shows no pictures.    
                                                               │ The font can show 37 of the 51      
@@ -16,7 +16,7 @@
                                                               │                                     
                                                               │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
+┌ Terminal  [s] Specialty ──────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     

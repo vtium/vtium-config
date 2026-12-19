@@ -10,7 +10,7 @@
    solarized                    │
    solarized-black              │
    solarized-white              │
-   soft-black                   │ ┌ pointers at 16 px ────────────────────────┐
+   soft-black                   │ ┌ pointer sample · 16 px on the console ────┐
    base16-dark                  │ │ arrow   the usual pointer                 │
    base16-light                 │ │ text    over text that you can select     │
    paper                        │ │ hand    over a link or a button           │
