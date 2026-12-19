@@ -420,9 +420,7 @@ fn content(shot: &Shot) -> (u32, u32) {
         for span in line {
             let filled = span.style.bg.is_some() || span.style.reverse;
             for c in shown_text(span).chars() {
-                col = col.saturating_add(
-                    vtium_config_widgets::canvas::width(&c.to_string()).clamp(1, 2),
-                );
+                col = col.saturating_add(usize::from(super::columns(c)));
                 if filled || (c != ' ' && !c.is_control()) {
                     cols = cols.max(col);
                     rows = row.saturating_add(1);

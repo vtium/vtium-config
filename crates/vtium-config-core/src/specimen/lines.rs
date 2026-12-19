@@ -187,8 +187,8 @@ fn feature_lines(group: Filter) -> &'static [&'static str] {
     })
 }
 
-/// Put the chosen script first. For a short pane let the feature have a
-/// turn after two lines, so both claims fit. The order of the groups in
+/// Give each group three rows in a six-row pane. Keep the chosen
+/// script first and the box drawing rows together. The order of the groups in
 /// the list does not affect the sample.
 pub(crate) fn sample_text(article: Article, face: Option<&crate::describe::Face>) -> String {
     let Article::Matched { writing, feature } = article else {
@@ -209,11 +209,11 @@ pub(crate) fn sample_text(article: Article, face: Option<&crate::describe::Face>
     if writing.is_some() {
         lines.extend(fallback.as_deref());
     }
-    lines.extend(script.iter().copied().take(2));
-    if let Some(group) = feature {
-        lines.extend(feature_lines(group));
-    }
-    lines.extend(script.iter().copied().skip(2));
+    let property = feature.map_or(&[][..], feature_lines);
+    lines.extend(script.iter().copied().take(3));
+    lines.extend(property.iter().copied().take(3));
+    lines.extend(script.iter().copied().skip(3));
+    lines.extend(property.iter().copied().skip(3));
     if writing.is_none() {
         lines.extend(fallback.as_deref());
     }

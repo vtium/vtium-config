@@ -126,6 +126,12 @@ pub(crate) fn sample_scale(cell: vtium_font::Cell, max: (u32, u32)) -> u32 {
     (cols / 32).min(down).clamp(1, 4)
 }
 
+/// The column count for a single character in a specimen. The preview
+/// paints isolated marks in a cell of their own.
+fn columns(c: char) -> u8 {
+    vtium_term::cluster_width(&[c]).max(1)
+}
+
 /// The pixel height `points` gives at `dpi` dots per inch, to the nearest
 /// pixel: a point is 1/72 of an inch.
 pub fn pixel_height(points: u32, dpi: u32) -> u32 {

@@ -1142,3 +1142,14 @@ fn a_look_renders_each_style_of_the_same_letter() {
         .collect::<std::collections::BTreeSet<_>>();
     assert_eq!(styles.len(), 4);
 }
+
+#[test]
+fn the_look_leaves_two_cells_for_an_emoji_or_cjk_character() {
+    for text in ["😀█", "漢█"] {
+        let shot = shot((32, 16), (4, 1), vec![plain(text)], (32, 16));
+        let sample = builtin_only(shot.cell);
+        let image = sample.screen(&shot).expect("preview");
+        assert_eq!(image.width, 24);
+        assert_ne!(px(&image, 20, 8), [0, 0, 0]);
+    }
+}

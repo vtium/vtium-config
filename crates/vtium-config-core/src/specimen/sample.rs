@@ -510,8 +510,7 @@ impl Sample {
                 break;
             }
             let mut col = 0usize;
-            let mut cells = Vec::new();
-            for span in line {
+            'spans: for span in line {
                 let style = span.style;
                 let pick = |c: Option<vtium_config_widgets::color::Color>,
                             default: vtium_term::Rgb| match c {
@@ -524,38 +523,36 @@ impl Sample {
                     std::mem::swap(&mut ink, &mut back);
                 }
                 for c in shown_text(span).chars() {
-                    let wide = vtium_config_widgets::canvas::width(&c.to_string()).clamp(1, 2);
-                    cells.push((c, style.bold, style.italic, ink, back, wide));
-                }
-            }
-            for (c, bold, italic, ink, back, wide) in cells {
-                let left = u32::try_from(col)
-                    .unwrap_or(u32::MAX)
-                    .saturating_mul(cell.width);
-                if col >= shot.grid.0 || left >= grid_w {
-                    break;
-                }
-                let span = cell.width.saturating_mul(u32::try_from(wide).unwrap_or(1));
-                let glyph = drawn.entry((c, bold, italic)).or_insert_with(|| {
-                    if c == ' ' || c.is_control() {
-                        return None;
+                    let wide = super::columns(c);
+                    let (bold, italic) = (style.bold, style.italic);
+                    let left = u32::try_from(col)
+                        .unwrap_or(u32::MAX)
+                        .saturating_mul(cell.width);
+                    if col >= shot.grid.0 || left >= grid_w {
+                        break 'spans;
                     }
-                    faces
-                        .iter()
-                        .find(|f| f.has_glyph(c))
-                        .and_then(|f| f.draw(&[c], Style { bold, italic }))
-                });
-                for y in 0..cell.height {
-                    for x in 0..span {
-                        let (px, py) = (left.saturating_add(x), top.saturating_add(y));
-                        if px >= grid_w || py >= grid_h {
-                            continue;
+                    let span = cell.width.saturating_mul(u32::from(wide));
+                    let glyph = drawn.entry((c, bold, italic)).or_insert_with(|| {
+                        if c == ' ' || c.is_control() {
+                            return None;
                         }
-                        let color = glyph.as_ref().map_or(back, |g| over(g, x, y, ink, back));
-                        picture.put(px, py, color);
+                        faces
+                            .iter()
+                            .find(|f| f.has_glyph(c))
+                            .and_then(|f| f.draw(&[c], Style { bold, italic }))
+                    });
+                    for y in 0..cell.height {
+                        for x in 0..span {
+                            let (px, py) = (left.saturating_add(x), top.saturating_add(y));
+                            if px >= grid_w || py >= grid_h {
+                                continue;
+                            }
+                            let color = glyph.as_ref().map_or(back, |g| over(g, x, y, ink, back));
+                            picture.put(px, py, color);
+                        }
                     }
+                    col = col.saturating_add(usize::from(wide));
                 }
-                col = col.saturating_add(wide);
             }
         }
         Ok(picture)
