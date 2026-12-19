@@ -97,7 +97,7 @@ use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::{Acted, FindItem, Group, Reading, Searchable, Tab};
 
 use layout::Panes;
-use list::{ListPane, Opened, Sel};
+use list::{Branch, ListPane, Opened, Organization, Sel};
 use states::{Item, Known};
 use tree::{Layout, Level, NodeId};
 
@@ -144,8 +144,8 @@ pub struct Fonts {
     top: usize,
     filter: Filter,
     /// One expanded family group keeps a family in only one place.
-    group: Option<Filter>,
-    scripts: bool,
+    group: Option<Branch>,
+    mode: Organization,
     open: Open,
     /// The shell's `?` search over the fonts, as [`Tab::filtered`] last
     /// handed it, while its row is open or its filter kept.
@@ -184,7 +184,7 @@ impl Fonts {
             top: 0,
             filter: Filter::Text,
             group: None,
-            scripts: false,
+            mode: Organization::Family,
             open: Open::Nothing,
             search: None,
             picture: false,
@@ -226,21 +226,8 @@ impl Fonts {
     }
 
     /// Find, Show, and recorded steps all prefer the current group.
-    fn group_for(&self, row: &text::TextRow) -> Option<Filter> {
-        if let Some(group) = self.group
-            && (group == Filter::Text || row.groups.contains(&group))
-        {
-            return Some(group);
-        }
-        if self.scripts {
-            row.groups
-                .iter()
-                .copied()
-                .filter(|g| matches!(g, Filter::Cjk | Filter::Script(_) | Filter::Other))
-                .min_by_key(|&g| list::script_order(g))
-        } else {
-            Some(Filter::Text)
-        }
+    fn group_for(&self, row: &text::TextRow) -> Option<Branch> {
+        self.mode.branch(row, self.group)
     }
 
     /// Give the list the full height while browsing closed groups.
@@ -249,7 +236,7 @@ impl Fonts {
     fn panes(&self, area: Rect) -> Panes {
         let mut panes = Panes::of(area);
         if self.filter == Filter::Text
-            && self.group.is_none()
+            && !self.group.is_some_and(|b| b.has_families(self.mode))
             && self.search.is_none()
             && !matches!(self.open, Open::Card(_))
         {
@@ -265,7 +252,7 @@ impl Fonts {
             toggled: &self.toggled,
             hidden: self.hidden_open,
             group: self.group,
-            scripts: self.scripts,
+            mode: self.mode,
             searching: self.search.is_some(),
         }
     }
@@ -699,7 +686,7 @@ impl Tab<Shared, Action, Command> for Fonts {
                     &space,
                     width,
                     self.filter,
-                    self.scripts,
+                    self.mode,
                 ),
             },
             width,
@@ -763,10 +750,10 @@ impl Tab<Shared, Action, Command> for Fonts {
         if self.sel == Sel::Filter {
             labels.push((
                 "enter.view.fonts",
-                words::switch(self.filter, self.scripts).to_owned(),
+                words::switch(self.filter, self.mode).to_owned(),
             ));
         } else if let Sel::Group(group) = self.sel
-            && self.group == Some(group)
+            && group.open(self.group)
         {
             labels.push(("enter.view.fonts", words::COLLAPSE.to_owned()));
         }
@@ -861,15 +848,7 @@ impl Tab<Shared, Action, Command> for Fonts {
         let sel = self.settled_sel(&known, shared);
         let width = usize::from(self.panes(self.seen.get()).facts.width);
         let space = act::space_on(self, shared, &known);
-        let lines = facts::lines(
-            &known,
-            shared,
-            sel,
-            &space,
-            width,
-            self.filter,
-            self.scripts,
-        );
+        let lines = facts::lines(&known, shared, sel, &space, width, self.filter, self.mode);
         let more = shared
             .pictures
             .line
@@ -953,7 +932,7 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// is reached on that row, and its family stays as it is. Fonts in the
     /// same nodes count once, such as a family's styles. A font listed
     /// under Active fonts counts at its place in the tree above the
-    /// divider alone. In the family browser, one group reveals the family.
+    /// divider alone. In the family browser the path can have two groups.
     fn closed_over(&self, shared: &Shared, name: &str) -> Vec<Vec<Group>> {
         let known = self.known(shared);
         if self.filter == Filter::Text {
@@ -971,10 +950,16 @@ impl Tab<Shared, Action, Command> for Fonts {
                 && let Some(group) = self.group_for(row)
                 && self.group != Some(group)
             {
-                return vec![vec![Group {
-                    name: words::filter_name(group).to_owned(),
-                    closed: true,
-                }]];
+                let path = group
+                    .parent()
+                    .into_iter()
+                    .chain([group])
+                    .map(|branch| Group {
+                        name: words::filter_name(branch.heading()).to_owned(),
+                        closed: !branch.open(self.group),
+                    })
+                    .collect();
+                return vec![path];
             }
             return Vec::new();
         }

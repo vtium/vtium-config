@@ -81,7 +81,7 @@ pub fn lines(
     space: &Space,
     width: usize,
     filter: Filter,
-    scripts: bool,
+    mode: crate::list::Organization,
 ) -> Vec<FactLine> {
     if filter == Filter::Text
         && let Sel::Node(id) = sel
@@ -93,7 +93,7 @@ pub fn lines(
         Sel::Filter => {
             let fonts = &shared.found.fonts;
             let mut out: Vec<FactLine> = Vec::new();
-            for l in words::filter_facts(fonts.waiting().count(), filter, scripts) {
+            for l in words::filter_facts(fonts.waiting().count(), filter, mode) {
                 for part in canvas::wrap(&l, width.max(8), usize::MAX) {
                     out.push(vec![(part, Role::Row)]);
                 }
@@ -104,7 +104,8 @@ pub fn lines(
             }
             out
         }
-        Sel::Group(group) => {
+        Sel::Group(branch) => {
+            let group = branch.heading();
             let mut out = vec![vec![(words::filter_name(group).to_owned(), Role::Heading)]];
             if group == Filter::Cjk {
                 out.push(vec![(words::CJK_HINT.to_owned(), Role::Row)]);

@@ -20,6 +20,7 @@
 
 use std::fmt::Display;
 
+use crate::list::Organization;
 use vtium_config_core::discover::Place;
 use vtium_config_core::fontpick::FontState;
 use vtium_config_core::fontuse::{State, User};
@@ -61,19 +62,30 @@ pub fn filter_name(group: Filter) -> &'static str {
     }
 }
 
-/// The header shows the current organization. Enter names the other one.
+/// The header of the file tree or the default family list.
 pub fn show(filter: Filter) -> &'static str {
     if filter == Filter::All {
         " ▾ File types"
     } else {
-        " Organize by: Family"
+        heading(Organization::Family, false)
     }
 }
 
-/// The header while families are grouped by writing system.
-pub const BY_SCRIPT: &str = " Organize by: Writing system";
-/// The short header when the full one would run into the count.
-pub const SHORT_SCRIPT: &str = " By writing system";
+/// The header names the outer group first. Keep both levels on narrow screens.
+pub fn heading(mode: Organization, compact: bool) -> &'static str {
+    use Organization::*;
+    match (mode, compact) {
+        (Family, false) => " Organize by: Family",
+        (Script, false) => " Organize by: Writing system",
+        (FamilyScript, false) => " Organize by: Family → Writing system",
+        (ScriptFamily, false) => " Organize by: Writing system → Family",
+        (Family, true) => " By family",
+        (Script, true) => " By writing system",
+        (FamilyScript, true) => " Family → Writing system",
+        (ScriptFamily, true) => " Writing system → Family",
+    }
+}
+
 /// The Enter action on an open group.
 pub const COLLAPSE: &str = "Collapse";
 /// Beside the entry for individual files.
@@ -85,13 +97,11 @@ pub const CJK_HINT: &str = "Chinese, Japanese, and Korean scripts";
 /// On the card for a family that can fill a role other than Regular.
 pub const ROLE_HINT: &str = "Use this family in a font set for the characters it covers.";
 /// The Enter action shown on the header.
-pub fn switch(filter: Filter, scripts: bool) -> &'static str {
+pub fn switch(filter: Filter, mode: Organization) -> &'static str {
     if filter == Filter::All {
         "Back to families"
-    } else if scripts {
-        "By family"
     } else {
-        "By writing system"
+        heading(mode.next(), true).trim_start()
     }
 }
 
@@ -584,7 +594,7 @@ pub const ACTIVATE_FOOT: &str = "[A] or [Enter] Activate all as one change";
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
-pub fn filter_facts(waiting: usize, filter: Filter, scripts: bool) -> Vec<String> {
+pub fn filter_facts(waiting: usize, filter: Filter, mode: Organization) -> Vec<String> {
     let mut out = Vec::new();
     if waiting > 0 {
         let waiting = files(waiting);
@@ -593,7 +603,7 @@ pub fn filter_facts(waiting: usize, filter: Filter, scripts: bool) -> Vec<String
         ));
         out.push(String::new());
     }
-    let action = switch(filter, scripts);
+    let action = switch(filter, mode);
     out.push(format!("[Enter] {action}"));
     if filter != Filter::All {
         out.push("[Ctrl+F] Search all families".to_owned());

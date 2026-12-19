@@ -638,7 +638,7 @@ fn writing_systems_list_latin_first_then_sort_the_other_groups_by_name() {
         .into_iter()
         .filter_map(|(_, sel)| {
             if let Sel::Group(g) = sel {
-                Some(words::filter_name(g))
+                Some(words::filter_name(g.heading()))
             } else {
                 None
             }
@@ -801,7 +801,9 @@ fn clicks_land_on_the_places_the_tab_returns() {
     act(&mut tab, &shared, "home.view");
     act(&mut tab, &shared, "enter.view.fonts");
     screen(&tab, &shared, 100, 30, true);
-    let sel = Sel::Group(Filter::Monospaced);
+    let sel = Sel::Group(vtium_config_tab_fonts::list::Branch::root(
+        Filter::Monospaced,
+    ));
     let (row, _) = tab
         .places(&shared)
         .rows

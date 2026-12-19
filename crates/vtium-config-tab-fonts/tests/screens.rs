@@ -197,7 +197,11 @@ fn a_group_shows_matching_families() {
             act(tab, shared, "enter.view.fonts");
             act(tab, shared, "home.view");
             for _ in 0..8 {
-                if tab.sel() == vtium_config_tab_fonts::list::Sel::Group(Filter::Monospaced) {
+                if tab.sel()
+                    == vtium_config_tab_fonts::list::Sel::Group(
+                        vtium_config_tab_fonts::list::Branch::root(Filter::Monospaced),
+                    )
+                {
                     break;
                 }
                 act(tab, shared, "down.view");

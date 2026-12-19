@@ -29,10 +29,71 @@ use crate::states::{Item, Known};
 use crate::tree::{Entry, Level, Node, NodeId, Top};
 use crate::words;
 
+/// Enter on the header cycles through the two ways to group families
+/// and the two ways to put one inside the other.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Organization {
+    Family,
+    Script,
+    FamilyScript,
+    ScriptFamily,
+}
+
+impl Organization {
+    pub(super) fn next(self) -> Self {
+        match self {
+            Self::Family => Self::Script,
+            Self::Script => Self::FamilyScript,
+            Self::FamilyScript => Self::ScriptFamily,
+            Self::ScriptFamily => Self::Family,
+        }
+    }
+
+    fn scripts_first(self) -> bool {
+        matches!(self, Self::Script | Self::ScriptFamily)
+    }
+
+    fn nested(self) -> bool {
+        matches!(self, Self::FamilyScript | Self::ScriptFamily)
+    }
+}
+
+/// A repeated heading such as Latin belongs to its own parent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Branch {
+    root: Filter,
+    child: Option<Filter>,
+}
+
+impl Branch {
+    pub fn root(group: Filter) -> Self {
+        Self {
+            root: group,
+            child: None,
+        }
+    }
+
+    pub fn heading(self) -> Filter {
+        self.child.unwrap_or(self.root)
+    }
+
+    pub(super) fn parent(self) -> Option<Self> {
+        self.child.map(|_| Self::root(self.root))
+    }
+
+    pub(super) fn open(self, expanded: Option<Self>) -> bool {
+        expanded.is_some_and(|b| b == self || b.parent() == Some(self))
+    }
+
+    pub(super) fn has_families(self, mode: Organization) -> bool {
+        self.child.is_some() || !mode.nested() || self.root == Filter::Text
+    }
+}
+
 /// What the highlight stands on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sel {
-    Group(Filter),
+    Group(Branch),
     Files,
     /// The hidden families at the end of the list.
     Hidden,
@@ -67,7 +128,7 @@ impl Sel {
 /// One row of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Line {
-    Group(Filter, usize),
+    Group(Branch, usize),
     Files,
     /// The group of hidden families and its count.
     Hidden(usize),
@@ -126,8 +187,8 @@ pub struct Opened<'a> {
     pub searching: bool,
     /// Whether the person opened the hidden families.
     pub hidden: bool,
-    pub group: Option<Filter>,
-    pub scripts: bool,
+    pub group: Option<Branch>,
+    pub mode: Organization,
 }
 
 impl Opened<'_> {
@@ -193,71 +254,130 @@ pub fn body(
     out
 }
 
-/// Latin comes first. All other writing systems follow in name order.
-pub(super) fn script_order(group: Filter) -> (bool, &'static str) {
+/// Both levels use the same memberships. The groups a family matches
+/// come from its files' descriptions.
+fn memberships(row: &crate::text::TextRow, scripts: bool) -> impl Iterator<Item = Filter> + '_ {
+    row.groups
+        .iter()
+        .copied()
+        .filter(move |g| matches!(g, Filter::Cjk | Filter::Other | Filter::Script(_)) == scripts)
+}
+
+/// Latin comes first, followed by the other writing systems by name.
+fn script_order(group: Filter) -> (bool, &'static str) {
     (group != Filter::Script("Latin"), words::filter_name(group))
 }
 
-/// A search crosses groups and lists each family once. Without a search,
-/// a family contributes to every group it matches. Only the open group
-/// needs its individual rows.
+impl Organization {
+    /// Follow a search or recorded step back into the current branch
+    /// where possible. Otherwise choose the first matching group.
+    pub(super) fn branch(
+        self,
+        row: &crate::text::TextRow,
+        current: Option<Branch>,
+    ) -> Option<Branch> {
+        let choose = |scripts, preferred: Option<Filter>| {
+            if let Some(group) = preferred
+                && (group == Filter::Text || row.groups.contains(&group))
+            {
+                return Some(group);
+            }
+            if scripts {
+                memberships(row, true).min_by_key(|&g| script_order(g))
+            } else {
+                memberships(row, false).next()
+            }
+        };
+        let root = if self == Self::Family && current.is_none_or(|b| !row.groups.contains(&b.root))
+        {
+            Filter::Text
+        } else {
+            choose(self.scripts_first(), current.map(|b| b.root))?
+        };
+        let mut branch = Branch::root(root);
+        if !branch.has_families(self) {
+            branch.child = Some(choose(
+                !self.scripts_first(),
+                current.and_then(|b| b.child),
+            )?);
+        }
+        Some(branch)
+    }
+}
+
+/// Only expand the selected path. At the second level count the families
+/// under its parent, so a script can have a different count in each group.
+fn grouped(
+    rows: &mut Vec<Line>,
+    visible: &[(usize, &crate::text::TextRow)],
+    opened: Opened<'_>,
+    parent: Option<Filter>,
+) {
+    let scripts = opened.mode.scripts_first() != parent.is_some();
+    let mut counts = BTreeMap::new();
+    for (_, row) in visible {
+        for group in memberships(row, scripts) {
+            *counts.entry(group).or_default() += 1;
+        }
+    }
+    let mut groups: Vec<_> = counts.into_iter().collect();
+    if scripts {
+        groups.sort_by_key(|&(g, _)| script_order(g));
+    }
+    for (group, count) in groups {
+        let branch = match parent {
+            Some(root) => Branch {
+                root,
+                child: Some(group),
+            },
+            None => Branch::root(group),
+        };
+        rows.push(Line::Group(branch, count));
+        if branch.open(opened.group) {
+            let matches = visible
+                .iter()
+                .copied()
+                .filter(|(_, r)| r.groups.contains(&group));
+            if branch.has_families(opened.mode) {
+                rows.extend(matches.map(|(r, _)| Line::Text(r)));
+            } else {
+                grouped(rows, &matches.collect::<Vec<_>>(), opened, Some(group));
+            }
+        }
+    }
+}
+
+/// Search lists each matching family once, across all branches.
 fn families(
     known: &Known,
     shared: &Shared,
     search: Option<&Search>,
     opened: Opened<'_>,
 ) -> Vec<Line> {
-    let mut counts = BTreeMap::new();
-    let mut children = Vec::new();
-    let mut hidden = Vec::new();
-    for (r, row) in text_shown(known, search) {
-        if row.hidden(shared) {
-            hidden.push(Line::Text(r));
-            continue;
-        }
-        if search.is_some() {
-            children.push(Line::Text(r));
-            continue;
-        }
-        if !opened.scripts {
-            *counts.entry(Filter::Text).or_default() += 1;
-        }
-        for &group in &row.groups {
-            if matches!(group, Filter::Cjk | Filter::Other | Filter::Script(_)) == opened.scripts {
-                *counts.entry(group).or_default() += 1;
-            }
-        }
-        if opened
-            .group
-            .is_some_and(|g| g == Filter::Text || row.groups.contains(&g))
-        {
-            children.push(Line::Text(r));
-        }
-    }
+    let (hidden, visible): (Vec<_>, Vec<_>) =
+        text_shown(known, search).partition(|(_, row)| row.hidden(shared));
     let mut rows = Vec::new();
     if let Some(s) = search {
-        rows = children;
+        rows.extend(visible.into_iter().map(|(r, _)| Line::Text(r)));
         if rows.is_empty() && hidden.is_empty() {
             rows.push(Line::Note(words::none_match(s.entry())));
             rows.push(Line::Note(words::NONE_MATCH_HINT.to_owned()));
         }
     } else {
-        let mut groups: Vec<_> = counts.into_iter().collect();
-        if opened.scripts {
-            groups.sort_by_key(|&(group, _)| script_order(group));
-        }
-        for (group, count) in groups {
-            rows.push(Line::Group(group, count));
-            if opened.group == Some(group) {
-                rows.append(&mut children);
+        grouped(&mut rows, &visible, opened, None);
+        rows.push(Line::Files);
+        if !opened.mode.scripts_first() && !visible.is_empty() {
+            let all = Branch::root(Filter::Text);
+            rows.push(Line::Group(all, visible.len()));
+            if all.open(opened.group) {
+                rows.extend(visible.into_iter().map(|(r, _)| Line::Text(r)));
             }
         }
-        rows.push(Line::Files);
     }
     if !hidden.is_empty() {
         rows.push(Line::Hidden(hidden.len()));
         if opened.hidden {
-            rows.extend(hidden);
+            rows.extend(hidden.into_iter().map(|(r, _)| Line::Text(r)));
         }
     }
     rows
@@ -287,6 +407,20 @@ pub fn settled(body: &[Line], known: &Known, sel: Sel, top: usize, rows: usize) 
             top = at;
         } else if at >= top.saturating_add(rows) {
             top = at.saturating_add(1).saturating_sub(rows);
+        }
+        // Leave room for the first children of an open group near the bottom.
+        if matches!(sel, Sel::Group(_) | Sel::Hidden) {
+            let children = body
+                .iter()
+                .skip(at + 1)
+                .take(rows.saturating_sub(1).min(4))
+                .take_while(|line| match line {
+                    Line::Text(_) => true,
+                    Line::Group(b, _) => b.parent().map(Sel::Group) == Some(sel),
+                    _ => false,
+                })
+                .count();
+            top = top.max((at + 1 + children).saturating_sub(rows));
         }
     }
     top.min(body.len().saturating_sub(rows))
@@ -434,14 +568,15 @@ impl ListPane<'_> {
         match line {
             Line::Filter => self.filter_line(width),
             Line::Group(group, count) => {
-                let marker = if self.opened.group == Some(*group) {
-                    " ▾ "
+                let marker = if group.open(self.opened.group) {
+                    "▾ "
                 } else {
-                    " ▸ "
+                    "▸ "
                 };
+                let indent = Self::indent(usize::from(group.child.is_some()));
                 vec![
-                    (marker.to_owned(), Role::Row),
-                    (words::group_label(*group, *count), Role::Heading),
+                    (format!("{indent}{marker}"), Role::Row),
+                    (words::group_label(group.heading(), *count), Role::Heading),
                 ]
             }
             Line::Files => vec![
@@ -476,7 +611,8 @@ impl ListPane<'_> {
     /// the left, and the count at the right.
     fn filter_line(&self, width: usize) -> Vec<(String, Role)> {
         if self.filter == Filter::Text {
-            let right = match self.search {
+            let mut families = None;
+            let mut right = match self.search {
                 Some(_) => words::count_of(
                     text_shown(self.known, self.search).count(),
                     self.known.text.len(),
@@ -490,19 +626,18 @@ impl ListPane<'_> {
                             active += usize::from(row.state == FontState::Ready);
                         }
                     }
+                    families = Some(shown);
                     words::text_count(shown, active)
                 }
             };
-            let mut left = if self.opened.scripts
-                && width < canvas::cells(words::BY_SCRIPT) + canvas::cells(&right) + 2
+            let full = words::heading(self.opened.mode, false);
+            let compact = canvas::cells(full) + canvas::cells(&right) + 2 > width;
+            let mut left = words::heading(self.opened.mode, compact).to_owned();
+            if let Some(count) = families
+                && canvas::cells(&left) + canvas::cells(&right) + 2 > width
             {
-                words::SHORT_SCRIPT
-            } else if self.opened.scripts {
-                words::BY_SCRIPT
-            } else {
-                words::show(self.filter)
+                right = words::families(count);
             }
-            .to_owned();
             if let Some(s) = self.search {
                 left.push_str(&words::matching(s.entry()));
             }
@@ -532,8 +667,12 @@ impl ListPane<'_> {
         let Some(row) = self.known.text.get(r) else {
             return Vec::new();
         };
-        let lead = Self::indent(if self.search.is_some() && !row.hidden(self.shared) {
+        let lead = Self::indent(if row.hidden(self.shared) {
+            2
+        } else if self.search.is_some() {
             1
+        } else if self.opened.group.is_some_and(|b| b.child.is_some()) {
+            3
         } else {
             2
         });

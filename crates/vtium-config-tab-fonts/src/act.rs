@@ -152,7 +152,7 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
         crate::add::ROW => return Acted::elsewhere(crate::add::start(tab, shared)),
         "right.view.fonts" if tab.filter == Filter::Text => match tab.sel {
             Sel::Hidden if !tab.hidden_open => tab.hidden_open = true,
-            Sel::Group(group) if tab.group != Some(group) => tab.group = Some(group),
+            Sel::Group(group) if !group.open(tab.group) => tab.group = Some(group),
             Sel::Files => return Acted::elsewhere(enter(tab, shared)),
             Sel::Group(_) | Sel::Hidden => step(tab, shared, 1),
             _ => {}
@@ -161,11 +161,17 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
             if tab.sel == Sel::Hidden || hidden {
                 tab.hidden_open = false;
                 tab.sel = Sel::Hidden;
-            } else if let Some(group) = tab.group
-                && (tab.sel == Sel::Group(group) || family.is_some())
-            {
-                tab.sel = Sel::Group(group);
-                tab.group = None;
+            } else {
+                let close = match tab.sel {
+                    Sel::Group(group) if group.open(tab.group) => Some(group),
+                    Sel::Group(group) => group.parent(),
+                    _ if family.is_some() => tab.group,
+                    _ => None,
+                };
+                if let Some(group) = close {
+                    tab.sel = Sel::Group(group);
+                    tab.group = group.parent();
+                }
             }
         }
         "right.view.fonts" => right(tab, shared),
@@ -329,7 +335,7 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
                 tab.filter = Filter::Text;
                 tab.sel = Sel::Files;
             } else {
-                tab.scripts = !tab.scripts;
+                tab.mode = tab.mode.next();
                 tab.group = None;
                 tab.hidden_open = false;
             }
@@ -343,7 +349,11 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
             Vec::new()
         }
         Sel::Group(group) => {
-            tab.group = (tab.group != Some(group)).then_some(group);
+            tab.group = if group.open(tab.group) {
+                group.parent()
+            } else {
+                Some(group)
+            };
             Vec::new()
         }
         Sel::Activate => activate_missing(&tab.known(shared)),

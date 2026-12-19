@@ -32,7 +32,7 @@ fn highlight(tab: &mut Fonts, shared: &Shared, name: &str) {
     };
     let want = Sel::Node(node.id);
     for _ in 0..64 {
-        if tab.sel() == Sel::Group(Filter::Text) {
+        if tab.sel() == Sel::Group(vtium_config_tab_fonts::list::Branch::root(Filter::Text)) {
             act(tab, shared, "right.view.fonts");
         }
         if tab.sel() == want {
@@ -81,11 +81,73 @@ fn the_tab_groups_families_inline_and_switches_to_writing_systems() {
         "{rows}"
     );
     act(&mut tab, &shared, "enter.view.fonts");
-    act(&mut tab, &shared, "down.view");
+    let compact = |tab: &Fonts| rows_of(&screen(tab, &shared, 80, 25, false)).join("\n");
+    assert!(
+        compact(&tab).contains("Family → Writing system"),
+        "{}",
+        compact(&tab)
+    );
+    let down = "down.view";
+    let enter = "enter.view.fonts";
+    act(&mut tab, &shared, down);
     if tab.sel() == Sel::Activate {
-        act(&mut tab, &shared, "down.view");
+        act(&mut tab, &shared, down);
     }
-    act(&mut tab, &shared, "enter.view.fonts");
+    act(&mut tab, &shared, enter);
+    let bitmap = draw(&tab);
+    assert!(
+        bitmap.contains("▾ Bitmap") && bitmap.contains("   ▸ Latin"),
+        "{bitmap}"
+    );
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, enter);
+    let latin = draw(&tab);
+    assert!(
+        latin.contains("       Terminus") && !latin.contains("Liberation Mono"),
+        "{latin}"
+    );
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, "left.view.fonts");
+    assert!(draw(&tab).contains("   ▸ Latin"));
+    act(&mut tab, &shared, "left.view.fonts");
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, enter);
+    let outline = draw(&tab);
+    assert!(
+        outline.contains("▾ Outline") && outline.contains("   ▸ Latin"),
+        "{outline}"
+    );
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, enter);
+    assert!(
+        compact(&tab).contains("Writing system → Family"),
+        "{}",
+        compact(&tab)
+    );
+    act(&mut tab, &shared, down);
+    if tab.sel() == Sel::Activate {
+        act(&mut tab, &shared, down);
+    }
+    act(&mut tab, &shared, enter);
+    let scripts = draw(&tab);
+    assert!(
+        scripts.contains("▾ Latin")
+            && scripts.contains("   ▸ Bitmap")
+            && scripts.contains("   ▸ Outline"),
+        "{scripts}"
+    );
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, enter);
+    let outline = draw(&tab);
+    assert!(
+        outline.contains("       Liberation Mono") && !outline.contains("Terminus"),
+        "{outline}"
+    );
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, enter);
+    act(&mut tab, &shared, "end.view");
+    act(&mut tab, &shared, enter);
     let known = tab.known(&shared);
     let names: Vec<&str> = known.text.iter().map(|r| r.family.name.as_str()).collect();
     let at = |name: &str| names.iter().position(|n| *n == name);
@@ -113,6 +175,42 @@ fn the_tab_groups_families_inline_and_switches_to_writing_systems() {
     assert!(tree.contains("File types"), "{tree}");
     act(&mut tab, &shared, "left.view.fonts");
     assert!(!draw(&tab).contains("Liberation Mono"));
+}
+
+#[test]
+fn hidden_families_stay_in_one_flat_list_in_every_order() {
+    let mut shared = families();
+    shared
+        .documents
+        .set_font_hidden("Liberation Mono", true)
+        .unwrap();
+    let mut tab = Fonts::new(true);
+    for family_first in [true, false, true, false] {
+        act(&mut tab, &shared, "end.view");
+        assert_eq!(tab.sel(), Sel::Hidden);
+        act(&mut tab, &shared, "enter.view.fonts");
+        let rows = rows_of(&screen(&tab, &shared, 100, 36, false)).join("\n");
+        let (visible, hidden) = rows
+            .split_once("▾ Hidden fonts (1)")
+            .unwrap_or_else(|| panic!("{rows}"));
+        assert_eq!(visible.contains("▸ All families"), family_first, "{rows}");
+        assert!(
+            hidden
+                .lines()
+                .nth(1)
+                .is_some_and(|line| line.contains("     Liberation Mono")),
+            "{rows}"
+        );
+        act(&mut tab, &shared, "down.view");
+        assert!(
+            tab.bar_labels(&shared)
+                .iter()
+                .any(|(id, label)| *id == "enter.view.fonts" && label == "Show")
+        );
+        act(&mut tab, &shared, "left.view.fonts");
+        act(&mut tab, &shared, "home.view");
+        act(&mut tab, &shared, "enter.view.fonts");
+    }
 }
 
 // Enter on a family opens its card, and u then Enter gives the font to
