@@ -154,10 +154,10 @@ pub const SEEDS: [&[&str]; 10] = [
     ],
     // File types, then the detail of Mine in the person's own folder
     &[
-        "1", "End", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter",
+        "1", "End", "Up", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter",
     ],
     // Add to a font set on Cullet Mono, the first row in All families
-    &["1", "Down", "Down", "Right", "Down", "a"],
+    &["1", "End", "Right", "Down", "a"],
     // the values of allow-window-ops, whose yes asks first
     &["Ctrl-F", "w", "i", "n", "d", "o", "w", "Enter", "Enter"],
     // NEW PATH's terminal box, whose Enter opens its card

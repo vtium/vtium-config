@@ -730,27 +730,38 @@ pub fn group(buf: &Buffer) -> String {
     let indent = |text: &str| text.chars().take_while(|c| *c == ' ').count();
     let selected = span(buf, y, left, to);
     let own = indent(&selected);
-    // The two headers otherwise share a first word. Explore each family
-    // in either organization, including hidden families. Search places
-    // matches one level higher than the families under a group.
-    if matches!(own, 1 | 3 | 5) {
-        use vtium_config_core::found::fonts::Filter;
+    // The four organization headers share their first word. Match the
+    // longer labels first because the shorter ones can be prefixes.
+    if matches!(own, 1 | 3 | 5 | 7) {
+        use vtium_config_tab_fonts::list::Organization::{
+            Family, FamilyScript, Script, ScriptFamily,
+        };
         use vtium_config_tab_fonts::words;
         let top = buf.area.y.saturating_add(2);
         let header = span(buf, top, left, to);
-        let scripts =
-            header.starts_with(words::BY_SCRIPT) || header.starts_with(words::SHORT_SCRIPT);
-        if scripts && y == top {
-            return "=Writing".to_owned();
-        }
-        if scripts || header.starts_with(words::show(Filter::Text)) {
-            if own > 1 {
-                return format!("={}", first_word(&selected));
+        let mode = [FamilyScript, ScriptFamily, Family, Script]
+            .into_iter()
+            .find(|&mode| {
+                [false, true]
+                    .into_iter()
+                    .any(|compact| header.starts_with(words::heading(mode, compact)))
+            });
+        if let Some(mode) = mode {
+            if y == top {
+                return format!("={mode:?}");
             }
-            // Right reaches a child only after the group opens.
-            if selected.starts_with(" ▾") {
-                return format!("=▾{}", first_word(&selected));
-            }
+            // Keep the order through Activate needed fonts. Otherwise
+            // the walk merges all four paths before their first group.
+            // Right descends only from an open heading. Share each
+            // family across the groups that contain it.
+            let row = selected.trim_start();
+            let label = first_word(row);
+            let open = if row.starts_with('▾') { "▾" } else { "" };
+            return match own {
+                1 => format!("={mode:?}/{open}{label}"),
+                3 if row.starts_with(['▸', '▾']) => format!("=/{open}{label}"),
+                _ => format!("={label}"),
+            };
         }
     }
     // the nearest row in `rows` that starts further left, until a rule or
