@@ -108,23 +108,16 @@ fn a_font_of_ethiopic_alone_shows_the_ethiopic_card() {
 
 #[test]
 fn a_font_that_covers_latin_shows_the_sample_characters_alone_whatever_else_it_covers() {
-    let shared = covering(&["Latin", "Greek", "Hebrew", "Ethiopic"]);
-    for (w, h) in [(80, 25), (100, 30), (160, 40)] {
-        let (tab, rows) = on_dejavu(&shared, w, h);
-        assert_eq!(titles(&rows), [words::SAMPLE], "{w}×{h}: {rows:#?}");
-        assert!(tab.cards(&shared).is_empty(), "{w}×{h}");
-        assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
-    }
-}
-
-#[test]
-fn a_font_of_latin_greek_and_cyrillic_shows_the_sample_characters_alone() {
-    let shared = fixture::padnoir::shared();
-    for (w, h) in common::SIZES {
-        let (tab, rows) = on_dejavu(&shared, w, h);
-        assert_eq!(titles(&rows), [words::SAMPLE], "{rows:#?}");
-        assert!(tab.cards(&shared).is_empty());
-        assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
+    for shared in [
+        fixture::padnoir::shared(),
+        covering(&["Latin", "Greek", "Hebrew", "Ethiopic"]),
+    ] {
+        for (w, h) in [(80, 25), (100, 30), (160, 40)] {
+            let (tab, rows) = on_dejavu(&shared, w, h);
+            assert_eq!(titles(&rows), [words::SAMPLE], "{w}×{h}: {rows:#?}");
+            assert!(tab.cards(&shared).is_empty(), "{w}×{h}");
+            assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
+        }
     }
 }
 
