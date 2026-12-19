@@ -4,11 +4,15 @@ vtium draws only the font files that batch.conf lists as active, beside its buil
 
 The tasks below are the steering session's calls on the questions of [Gaps in today's flow](gaps.md#fonts), marked "steering's call (override)" there. They follow [Fonts and looks](fonts-and-looks.md), which the maintainer approved. Each names its hero shot, the screen and size where the task ends (ADR-1521 D10).
 
-The Fonts tab lists every family the font helper describes, including families without printable ASCII (decision 7 of [Fonts and looks](fonts-and-looks.md#decisions)). The tab opens with the groups closed. The All families group lists each visible family once, monospaced families first. The other groups are Bitmap, Outline, Monospaced, Proportional, Nerd Fonts, Powerline, Color emoji, Box drawing, and Legacy computing. A family appears in each group it matches. Empty groups stay out of the list.
+The Fonts tab lists every family the font helper describes, including families without printable ASCII (decision 7 of [Fonts and looks](fonts-and-looks.md#decisions)). The tab opens with the groups closed. Enter on the header cycles through Family, Writing system, Family → Writing system, and Writing system → Family, then returns to Family.
 
-Enter on `Organize by: Family` switches to writing systems. Latin comes first, followed by the other groups in alphabetical order. A family that covers Arabic and Latin appears in both groups. CJK combines Han, Hangul, Hiragana, and Katakana, which also have individual groups. Other includes fonts for which the helper identifies no script. Enter on `Organize by: Writing system` returns to grouping by family.
+Family groups fonts by feature. The groups are Bitmap, Outline, Monospaced, Proportional, Nerd Fonts, Powerline, Color emoji, Box drawing, and Legacy computing. Writing system groups fonts by script. Latin comes first, followed by the other groups in alphabetical order. CJK combines Han, Hangul, Hiragana, and Katakana, which also have individual groups. Other includes fonts for which the helper identifies no script.
 
-Enter on a group expands it in place and closes the previous group. Left returns to the group heading and closes the group. Each family has its state beside its name and a sample under the list. Enter on a family opens its card. File types opens the tree of individual files, including fonts built into vtium. Home followed by Enter returns to the family list.
+In the two nested views, the second level groups only the families that match the first. For example, Latin can appear under both Bitmap and Outline in Family → Writing system. In Writing system → Family, Bitmap and Outline can both appear under Latin. Both levels keep the order of their respective groups. A family appears in each group it matches. Empty groups stay out of the list.
+
+Enter on a group opens or closes it in place. Opening a group closes any other group at the same level. Right opens a group or moves to its first row if the group is open. Left closes an open group. On a family or a closed subgroup, Left closes the parent group and moves to its heading.
+
+Each family has its state beside its name and a sample under the list. Enter on a family opens its card. File types opens the tree of individual files, including fonts built into vtium. Home followed by Enter returns to the family list. In both views that start with Family, All families follows File types and precedes Hidden fonts. It lists each visible family once, monospaced families first, with no subgroups.
 
 ## The task that goes
 
@@ -48,7 +52,7 @@ The card for this task rewrites `fonts/use-a-font-file-that-is-not-active.case`,
 
 ## How do I hide a family from the list?
 
-In either grouping, the person presses h on a family. The family moves to Hidden fonts, a closed group below the list. End reaches the group. Enter opens it. On a family in the group, h or Enter shows the family in its usual place again. Show is the only action on a hidden family.
+In any view, the person presses h on a family. The family moves to Hidden fonts, a closed group below the list. End reaches the group. Enter opens it. On a family in the group, h or Enter shows the family in its usual place again. Show is the only action on a hidden family.
 
 Each hidden family has a `hidden-font = FAMILY` line in the person's `vtium-config.conf`. The choice applies at once across drafts. A reserved family stays visible and its facts explain where to edit the reservation. By default, `always-show-font = @shipped` reserves the families of the files that a fresh installation activates. Each additional line names one family. An empty value on its own reserves none. Without the key, the shipped families stay visible. The font's activation, the font sets and the file tree stay as they were.
 

@@ -1249,7 +1249,7 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 
 ## `fonts`
 
-By family lists all families together and in groups such as Bitmap, Monospaced, and Nerd Fonts. By writing system groups families by the scripts they cover, such as Latin and Arabic. A family can appear in several groups. File types lists individual files by format, class, family, and style. Active fonts shows what activates each file. Hidden fonts starts closed at the bottom of the list. A preview of the highlighted font appears below the list.
+Group fonts by family features, by writing system, or by both in either order. For example, open Bitmap and then Latin, or Latin and then Bitmap. A family appears in every group it matches. When Family comes first, open All families below File types to see each visible family once. File types lists individual files by format, class, family, and style. Active fonts shows what activates each file. Hidden fonts starts closed at the bottom of the list. A preview of the highlighted font appears below the list.
 
 **Open it:** Tab from help, Shift-Tab from effects; 1 from any tab with nothing open.
 
@@ -1260,7 +1260,7 @@ By family lists all families together and in groups such as Bitmap, Monospaced, 
 | Space | activate | Activates the eligible files of a family together, or one style at a time. If all are active, deactivates them instead. A deactivation asks first when a look uses the font. For a user font, Save copies the files for everyone. Reversing the activation before Save cancels the copy. In Active fonts, deactivating a family or style removes it from that list. Groups and hidden families have no [Space] action. On built-in fonts, missing fonts, or files that fail the trust rule and cannot be copied, [Space] explains why. |
 | A | Activate needed fonts | Activates, as one change, the fonts that the configuration uses and that are installed and trusted but not active. Undo takes the change back, and Save makes it real. Says what it activated. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
-| Enter | open | On the first line, switches between grouping by family and by writing system. On a group, opens or closes it. On a family, opens its card. On a hidden family, shows it again. In File types, a family opens to show its files. Select a file for details or the first line to return to the groups. On Activate needed fonts, activates them as [A] does. |
+| Enter | open | On the first line, cycles through Family, Writing system, Family → Writing system, and Writing system → Family. On a group, opens or closes it. On a family, opens its card. On a hidden family, shows it again. In File types, a family opens to show its files. Select a file for details or the first line to return to the groups. On Activate needed fonts, activates them as [A] does. |
 | Right | open | Opens the highlighted group. On an open group, moves to its first row. |
 | Left | close | Closes the highlighted group. On a row inside a group, closes its parent and moves to it. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
