@@ -95,7 +95,6 @@ pub fn detail_caption(
     font: &str,
     points: u32,
     summary: Option<&Summary>,
-    scale: u32,
     display: (u32, u32),
     assumed: bool,
 ) -> Message {
@@ -114,10 +113,10 @@ pub fn detail_caption(
     let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
     with_more(
         format!(
-            "Sample {scale}× · Console at {points} pt · {w}×{h} px{grid} · {covered}/{of} glyphs"
+            "Sample fitted · Console at {points} pt · {w}×{h} px{grid} · {covered}/{of} glyphs"
         ),
         format!(
-            "The sample shows this font at {scale}×. With {font} at {points} pt on {display}, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters tested.{script} {DETAIL_MARKS}"
+            "The sample fits the frame. With {font} at {points} pt on {display}, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters tested.{script} {DETAIL_MARKS}"
         ),
     )
 }
@@ -642,7 +641,7 @@ mod tests {
             multiple: 1,
         });
         let says = says.as_str();
-        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary.clone())));
         for m in [&detail, &text] {
             let more = m.more.as_deref().unwrap_or_default();
@@ -651,7 +650,7 @@ mod tests {
             assert!(covers < more.find(says).unwrap_or(0), "{more}");
         }
         summary.script = None;
-        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary)));
         for m in [&detail, &text] {
             assert!(!m.line.contains("Superscripts"), "{}", m.line);

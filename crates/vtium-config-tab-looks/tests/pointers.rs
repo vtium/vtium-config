@@ -119,9 +119,16 @@ fn a_pointer_theme_s_card_asks_for_its_pointers_and_shows_them_under_its_facts()
                 came.show,
                 Some(Show {
                     at: place.at(),
+                    fit: Some((place.width, place.height)),
                     picture
                 }),
                 "{machine} at {w}×{h}"
+            );
+            let mut smaller = place;
+            smaller.width -= 1;
+            assert!(
+                !pictures.ask(&preview, smaller).effects.is_empty(),
+                "resize the card"
             );
             pictures.line = preview.line(&pictures);
             shared.pictures = pictures;

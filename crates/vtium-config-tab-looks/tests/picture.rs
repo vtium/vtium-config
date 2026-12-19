@@ -99,7 +99,7 @@ fn shot(tab: &Looks, shared: &mut Shared) -> Shot {
     let [Effect::Picture(shot)] = answer.effects.as_slice() else {
         panic!("the cell asks for the picture of the sample: {answer:?}");
     };
-    assert_eq!(shot.max, place.max(facts.cell_px), "the box's pixels");
+    assert_eq!(shot.max, shot.display, "the whole sample before fitting");
     // the picture comes, so the next change asks for the next
     let (width, height) = shot.max;
     let shown = pictures.pictured(
@@ -126,8 +126,7 @@ fn scheme(name: &str) -> SchemeColors {
 /// does, the preview under the look's card is the place of a picture
 /// titled for the look, with none of the console's own text in it, and
 /// the shell asks for a picture of the sample screen in the look's font
-/// set, filling the box on the look's scheme's background, not the grey
-/// paper of the Fonts tab's specimen.
+/// set, in the colors of the look.
 #[test]
 fn where_pictures_show_the_look_s_preview_is_a_picture_drawn_with_the_look() {
     for live in [Live::On, Live::NotVtium] {
@@ -138,7 +137,6 @@ fn where_pictures_show_the_look_s_preview_is_a_picture_drawn_with_the_look() {
         assert!(!rows.contains("user@desk"), "{live:?}\n{rows}");
         let shot = shot(&tab, &mut shared);
         assert_eq!(shot.font, "proof", "{live:?}: the look's font set");
-        assert!(shot.fill, "{live:?}: the picture fills the box");
         // the screen map's machine names no scheme, so the look is drawn
         // in vtium's default, legacy
         assert_eq!(shot.palette, scheme("legacy"), "{live:?}");
@@ -203,7 +201,6 @@ fn a_font_set_s_preview_is_a_picture_drawn_with_the_font_set() {
     assert!(!rows.contains("user@desk"), "{rows}");
     let shot = shot(&tab, &mut shared);
     assert_eq!(shot.font, "proof");
-    assert!(shot.fill);
     assert_eq!(shot.palette, scheme("legacy"));
 }
 

@@ -466,12 +466,8 @@ impl Sample {
     /// The picture `shot` asks for: its screen laid out cell by cell in its
     /// cell on its display, each cell in its colors from the shot's
     /// palette, the rest of the display in the palette's background.
-    /// One pixel of the console is one pixel of the picture, and the
-    /// picture is as many whole character cells of the screen's content,
-    /// from its top left, as the shot's `max` holds: the sizing of the
-    /// detailed specimen, [`shown`] (ADR-1201 D4). A shot that fills its
-    /// frame is the whole of `max`, its content from the top left and the
-    /// rest in the palette's background.
+    /// Draw whole cells at console resolution. The terminal fits the
+    /// sample to the frame and shows a console picture at actual size.
     pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
         let (width, height) = shown(shot)?;
         let faces = self.faces();

@@ -34,7 +34,7 @@ fn under_frame(rows: &[String], bottom: usize) -> String {
 fn the_line_beside_the_picture_stands_under_its_frame() {
     const LINE: &str = "amber, as the console draws it through the vtlook's filters, on the sample screen in the console's own font.";
     for (machine, build) in machines() {
-        for (w, h) in SIZES {
+        for (w, h) in SIZES.into_iter().chain([(160, 41)]) {
             let mut shared = build();
             let mut tab = Effects::new(true);
             screen(&tab, &shared, w, h, true);
@@ -50,6 +50,11 @@ fn the_line_beside_the_picture_stands_under_its_frame() {
                 .iter()
                 .position(|r| r.contains("│ └─"))
                 .unwrap_or_else(|| panic!("{machine} at {w}×{h}: no frame\n{}", rows.join("\n")));
+            // The last two rows are the divider and the key bar.
+            assert!(
+                rows[rows.len() - 3].trim_end().ends_with("font."),
+                "{machine} at {w}×{h}"
+            );
             assert_eq!(
                 under_frame(&rows, bottom),
                 LINE,
@@ -72,7 +77,7 @@ fn the_line_under_a_picture_drawn_with_no_gpu_says_so() {
         .find(|(m, _)| *m == "map")
         .map(|(_, b)| b)
         .unwrap_or_else(|| panic!("the screen map's machine"));
-    for (w, h) in SIZES {
+    for (w, h) in SIZES.into_iter().chain([(160, 41)]) {
         let mut shared = build();
         let mut tab = Effects::new(true);
         screen(&tab, &shared, w, h, true);

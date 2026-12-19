@@ -106,9 +106,44 @@ pub enum Unpictured {
 pub struct Show {
     pub at: (usize, usize),
     pub picture: Picture,
+    /// The inside of the frame in cells. Omit it for actual pixels.
+    pub fit: Option<(u16, u16)>,
 }
 
 impl Show {
+    /// The console fits the picture to the first edge it reaches and centres
+    /// it in the box. Reserve the same cells when redrawing the text.
+    pub(super) fn fitted(place: Place, picture: Picture) -> (Self, Covered) {
+        let (cols, rows) = place.area();
+        let covered = Covered {
+            row: usize::from(place.y),
+            col: usize::from(place.x),
+            cols,
+            rows,
+        };
+        (
+            Self {
+                at: place.at(),
+                picture,
+                fit: Some((place.width, place.height)),
+            },
+            covered,
+        )
+    }
+
+    /// The console picture keeps one display pixel per source pixel.
+    fn actual(place: Place, picture: Picture, cell_px: Option<(u32, u32)>) -> (Self, Covered) {
+        let covered = place.covered((picture.width, picture.height), cell_px);
+        (
+            Self {
+                at: place.at(),
+                picture,
+                fit: None,
+            },
+            covered,
+        )
+    }
+
     /// The bytes that show the picture as the preview's image: the
     /// cursor's move to its cell, then its kitty graphics, which leave the
     /// cursor there.
@@ -122,7 +157,7 @@ impl Show {
         let (row, col) = self.at;
         let p = &self.picture;
         let mut out = format!("\x1b[{row};{col}H").into_bytes();
-        out.extend(super::kitty::show(id, p.width, p.height, &p.rgba));
+        out.extend(super::kitty::show(id, p.width, p.height, &p.rgba, self.fit));
         out
     }
 }
@@ -183,7 +218,7 @@ pub struct Pictures {
     pub summary: Option<(String, u32, Result<Summary, String>)>,
     /// The pointer theme's card asked for last, in place of a picture of
     /// the console.
-    pub pointers: Option<super::Pointers>,
+    pub pointers: Option<(super::Pointers, Place)>,
     /// What came of each shape of the pointer theme's card last drawn,
     /// with the card it answers.
     pub pointer_shapes: Option<(super::Pointers, Vec<(vtium_term::PointerShape, Got)>)>,
@@ -471,9 +506,9 @@ impl Pictures {
                 SchemeColors::of(&named.unwrap_or_default())
             }),
             color: preview.facts.color,
-            max: place.max(preview.facts.cell_px),
-            // a look's picture fills its place in the look's background
-            fill: wanted.colors.is_some(),
+            // Keep the whole sample until the terminal fits it. Only a
+            // picture at actual size needs cropping to the visible cells.
+            max: if sample { PREVIEW_SCREEN } else { max },
             filter: wanted.filter,
         };
         Answer::effect(if sample {
@@ -483,8 +518,7 @@ impl Pictures {
         })
     }
 
-    /// The picture has come: it replaces the one on the screen, at the top
-    /// left of `place`, where it is still the one wanted.
+    /// A picture still wanted replaces the one on the screen in `place`.
     pub fn pictured(
         &mut self,
         preview: &Preview<'_>,
@@ -503,12 +537,14 @@ impl Pictures {
         }
         match result {
             Ok(picture) => {
-                self.shown =
-                    Some(place.covered((picture.width, picture.height), preview.facts.cell_px));
-                out.show = Some(Show {
-                    at: place.at(),
-                    picture,
-                });
+                let (show, covered) =
+                    if matches!(preview.source, super::Source::Font { detail: false, .. }) {
+                        Show::actual(place, picture, preview.facts.cell_px)
+                    } else {
+                        Show::fitted(place, picture)
+                    };
+                self.shown = Some(covered);
+                out.show = Some(show);
             }
             Err(why) => {
                 self.caption = None;
@@ -542,12 +578,8 @@ impl Pictures {
         self.pictured(preview, place, Ok(picture))
     }
 
-    /// The detailed specimen of `font` at `height` has come, with the
-    /// pictures of the script cards it was asked with: its summary is kept
-    /// for the line beside it, and it is shown as a picture is. Each
-    /// card's picture is shown in its card, from the card's top left, where
-    /// the specimen shows and the cards are still the ones asked for; a
-    /// card whose picture failed stays empty.
+    /// Keep the summary beside the specimen. Fit each script picture to
+    /// its own card if the same specimen and cards are still open.
     pub fn detailed(
         &mut self,
         preview: &Preview<'_>,
@@ -569,14 +601,9 @@ impl Pictures {
         }
         for (card, picture) in preview.cards.iter().zip(cards) {
             let Ok(picture) = picture else { continue };
-            self.cards_shown.push(
-                card.place
-                    .covered((picture.width, picture.height), preview.facts.cell_px),
-            );
-            out.cards.push(Show {
-                at: card.place.at(),
-                picture,
-            });
+            let (show, covered) = Show::fitted(card.place, picture);
+            self.cards_shown.push(covered);
+            out.cards.push(show);
         }
         out
     }

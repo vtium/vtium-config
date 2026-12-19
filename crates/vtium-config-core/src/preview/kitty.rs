@@ -4,7 +4,8 @@
 //!
 //! A picture is sent and shown at the cursor in one transmission: `a=T`
 //! with `f=32` (8-bit RGBA), `t=d` (the pixels in the command itself), its
-//! width and height in `s` and `v`, and its base64 split into chunks of
+//! width and height in `s` and `v`, the frame in `c` and `r` for a fitted
+//! sample, and its base64 split into chunks of
 //! [`CHUNK`] bytes, with `m=1` on every chunk but the last. `C=1` keeps the
 //! cursor where it was, and `q=2` asks the terminal to answer none of the
 //! commands. Text written over the picture's cells leaves the picture in
@@ -60,7 +61,13 @@ pub fn base64(bytes: &[u8]) -> String {
 
 /// The commands that send `rgba`, `width` by `height` pixels, as the image
 /// `id` and show it at the cursor, which stays where it was.
-pub fn show(id: u32, width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
+pub(super) fn show(
+    id: u32,
+    width: u32,
+    height: u32,
+    rgba: &[u8],
+    fit: Option<(u16, u16)>,
+) -> Vec<u8> {
     let encoded = base64(rgba);
     let chunks: Vec<&[u8]> = encoded.as_bytes().chunks(CHUNK).collect();
     let mut out = Vec::with_capacity(
@@ -72,8 +79,9 @@ pub fn show(id: u32, width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
     for (i, chunk) in chunks.iter().enumerate() {
         let more = u8::from(i < last);
         if i == 0 {
+            let area = fit.map_or_else(String::new, |(cols, rows)| format!(",c={cols},r={rows}"));
             out.extend_from_slice(
-                format!("\x1b_Ga=T,f=32,t=d,i={id},s={width},v={height},C=1,q=2,m={more};")
+                format!("\x1b_Ga=T,f=32,t=d,i={id},s={width},v={height}{area},C=1,q=2,m={more};")
                     .as_bytes(),
             );
         } else {
@@ -114,7 +122,7 @@ mod tests {
     #[test]
     fn a_small_picture_is_one_command() {
         assert_eq!(
-            show(7, 1, 1, &[1, 2, 3, 255]),
+            show(7, 1, 1, &[1, 2, 3, 255], None),
             b"\x1b_Ga=T,f=32,t=d,i=7,s=1,v=1,C=1,q=2,m=0;AQID/w==\x1b\\"
         );
     }
@@ -123,9 +131,9 @@ mod tests {
     fn a_large_picture_comes_in_chunks_marked_until_the_last() {
         // 3072 bytes are 4096 base64 bytes, one chunk; one more byte makes
         // two
-        let one = show(7, 768, 1, &[0; 3072]);
+        let one = show(7, 768, 1, &[0; 3072], None);
         assert_eq!(String::from_utf8_lossy(&one).matches("\x1b_G").count(), 1);
-        let two = String::from_utf8(show(7, 769, 1, &[0; 3076])).unwrap_or_default();
+        let two = String::from_utf8(show(7, 769, 1, &[0; 3076], None)).unwrap_or_default();
         let commands: Vec<&str> = two.split("\x1b\\").filter(|c| !c.is_empty()).collect();
         assert_eq!(commands.len(), 2);
         assert!(commands[0].starts_with("\x1b_Ga=T,f=32,t=d,i=7,s=769,v=1,C=1,q=2,m=1;"));

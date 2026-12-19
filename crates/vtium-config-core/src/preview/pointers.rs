@@ -67,7 +67,11 @@ impl Preview<'_> {
         if !self.shared.console.graphics {
             return Some(plain(words::POINTERS_IN_WORDS));
         }
-        if pictures.pointers.as_ref() == Some(&want) {
+        if pictures
+            .pointers
+            .as_ref()
+            .is_some_and(|(theme, _)| *theme == want)
+        {
             match pictures.unpictured {
                 Some(Unpictured::NoRoom) => return Some(plain(words::POINTERS_NO_ROOM)),
                 Some(Unpictured::Failed) => return Some(plain(words::POINTERS_NOT_DRAWN)),
@@ -102,13 +106,18 @@ impl Pictures {
         place: Place,
         want: Pointers,
     ) -> Answer {
-        if self.pointers.as_ref() == Some(&want) || self.drawing {
+        if self.drawing
+            || self
+                .pointers
+                .as_ref()
+                .is_some_and(|(theme, at)| *theme == want && *at == place)
+        {
             return Answer::default();
         }
         self.asked = None;
         self.caption = None;
         self.unpictured = None;
-        self.pointers = Some(want.clone());
+        self.pointers = Some((want.clone(), place));
         if !preview.shared.console.graphics {
             return self.drop_picture();
         }
@@ -126,7 +135,7 @@ impl Pictures {
     }
 
     /// The card of the pointer theme `theme` at `size` has come: it
-    /// replaces the picture on the screen, at the top left of `place`,
+    /// replaces the picture on the screen in `place`,
     /// where it is still the one wanted, and what came of each shape is
     /// kept for the line beside it.
     pub fn pointered(
@@ -142,18 +151,20 @@ impl Pictures {
         let came = Pointers { theme, size };
         // a card of a theme no longer highlighted is not shown: the next
         // is asked for
-        if self.pointers.as_ref() != Some(&came) || preview.pointers().as_ref() != Some(&came) {
+        if self
+            .pointers
+            .as_ref()
+            .is_none_or(|(theme, at)| *theme != came || *at != place)
+            || preview.pointers().as_ref() != Some(&came)
+        {
             return out;
         }
         match result {
             Ok(card) => {
-                let p = &card.picture;
-                self.shown = Some(place.covered((p.width, p.height), preview.facts.cell_px));
+                let (show, covered) = Show::fitted(place, card.picture);
+                self.shown = Some(covered);
                 self.pointer_shapes = Some((came, card.shapes));
-                out.show = Some(Show {
-                    at: place.at(),
-                    picture: card.picture,
-                });
+                out.show = Some(show);
             }
             Err(why) => {
                 self.unpictured = Some(Unpictured::Failed);

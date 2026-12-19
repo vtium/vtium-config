@@ -200,7 +200,6 @@ fn screen_shot(
         ),
         color: true,
         max: (320, 300),
-        fill: false,
         filter: None,
     }
 }

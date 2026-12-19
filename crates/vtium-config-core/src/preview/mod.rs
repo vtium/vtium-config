@@ -67,12 +67,8 @@ pub const POINTS: u32 = 12;
 /// the VGA console's 640 by 480.
 pub const ASSUMED_DISPLAY: (u32, u32) = (640, 480);
 
-/// The screen the Looks and Effects tabs' pictures draw, in pixels,
-/// whatever the real display's size: a nominal screen of sample content
-/// from its top left. The picture shows it as the detailed specimen is
-/// shown: one pixel of the console to one pixel of the picture, as many
-/// whole character cells as the preview's place holds. The glyphs keep
-/// the character cell the change gets on the real display.
+/// Looks and Effects lay out the sample at the console's cell size on
+/// this nominal screen. The terminal fits the occupied cells to the frame.
 pub const PREVIEW_SCREEN: (u32, u32) = (1024, 768);
 
 /// The most columns and rows a picture's screen is laid out at, whatever
@@ -333,8 +329,7 @@ pub enum Source<'a> {
     /// `font` at `points` on the sample screen of [`PREVIEW_SCREEN`]
     /// pixels, in `colors` and drawn through `effect`, as a look draws it.
     /// A size of 0 is automatic. Where this terminal
-    /// shows pictures, the picture fills the preview's place in the
-    /// colors' background, in a vtium console too.
+    /// shows pictures, the sample fits inside the preview's frame.
     Size {
         font: Option<&'a str>,
         points: u32,
@@ -873,17 +868,10 @@ impl<'a> Preview<'a> {
                 .as_ref()
                 .filter(|(f, h, _)| *f == wanted.font && *h == height)
                 .map(|(_, _, s)| s);
-            let scale = summary
-                .zip(pictures.asked.as_ref())
-                .map_or(1, |(s, request)| {
-                    let (w, h) = request.place.max(request.cell_px);
-                    crate::specimen::sample_scale(s.cell, (w.min(display.0), h.min(display.1)))
-                });
             return Some(words::detail_caption(
                 &wanted.font,
                 wanted.points,
                 summary,
-                scale,
                 display,
                 assumed,
             ));

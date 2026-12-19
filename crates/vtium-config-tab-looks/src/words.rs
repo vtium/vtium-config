@@ -450,7 +450,7 @@ pub const PICTURE_TITLE: &str = "picture of the console";
 /// The title of a pointer theme's box of its pointers, drawn at `size`
 /// pixels.
 pub fn pointers_title(size: u32) -> String {
-    format!("pointers at {size} px")
+    format!("pointer sample · {size} px on the console")
 }
 
 /// Each shape a pointer theme's box names where this terminal shows no

@@ -16,9 +16,9 @@ use std::path::PathBuf;
 
 use vtium_font::Cell;
 
+use super::Picture;
 use super::draw::whole_cells;
 use super::gpu::{self, GlAt, Gpu};
-use super::{PICTURE_MAX, Picture};
 
 /// A picture of the console with a change applied (ADR-1201 D4): the TUI's
 /// screen laid out at the grid the change gives on the display, drawn in
@@ -48,11 +48,6 @@ pub struct Shot {
     /// The most pixels the picture takes, across and down: the preview
     /// area.
     pub max: (u32, u32),
-    /// Whether the picture takes the whole of `max`, as the Looks tab's
-    /// picture of a look fills its frame: the screen's content from the
-    /// top left, and the rest in the palette's background. Otherwise the
-    /// picture is whole character cells of the content ([`shown`]).
-    pub fill: bool,
     /// The effect the picture is drawn through, which the Effects tab
     /// previews, or none.
     pub filter: Option<Filtered>,
@@ -393,20 +388,13 @@ fn level(x: f32) -> u8 {
 /// The size of the picture of `shot`, as the detailed specimen is sized:
 /// whole character cells of the screen's content, from its top left, as
 /// many columns and rows as the shot's `max` holds and at most
-/// [`PICTURE_MAX`] (see `whole_cells`). Each glyph keeps its own pixel
-/// size, so a bigger cell gives a bigger picture. A shot that fills its
-/// frame takes the whole of `max`, at most [`PICTURE_MAX`], where one
-/// character cell fits in it.
+/// [`super::PICTURE_MAX`]. The terminal fits the content to the frame.
 pub fn shown(shot: &Shot) -> Result<(u32, u32), String> {
     let (cell, (dw, dh)) = (super::drawn_cell(shot.cell, shot.face_height), shot.display);
     if cell.width == 0 || cell.height == 0 || dw == 0 || dh == 0 {
         return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }
-    let cells = whole_cells(cell, content(shot), shot.max)?;
-    if !shot.fill {
-        return Ok(cells);
-    }
-    Ok((shot.max.0.min(PICTURE_MAX.0), shot.max.1.min(PICTURE_MAX.1)))
+    whole_cells(cell, content(shot), shot.max)
 }
 
 /// The columns and rows of `shot`'s screen that hold something to see:
