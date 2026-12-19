@@ -1,152 +1,152 @@
 # Settings
 
-Where this chapter starts: the save of 2026-11-28 at 11:30 holds two terminals on eDP-1, console on VT 1 with My-Look and work on VT 2 with Evening: `padnoir · 3 problems`. History lists four versions.
+The save at 11:30 on 2026-11-28 puts two display groups on eDP-1. The console group uses My-Look on VT 1, and work uses Evening on VT 2. The top row reads `padnoir · 3 problems`. History lists four snapshots.
 
-Settings holds every key of vtium.conf's top level, the ones that apply to the whole console rather than to one look or one terminal. `/etc/vtium/vtium.conf.example` and `vtium --help` describe every one.
+Settings lists the top-level keys of vtium.conf. These keys apply across the console. A look or a display group can override some of them. Both `/etc/vtium/vtium.conf.example` and `vtium --help` describe the keys.
 
 ## A section's keys
 
-The sections sit at the left and the keys of the highlighted section at the right, so moving between sections shows their keys without Enter. Below a divider after the last section, Changed settings counts the keys whose value differs from the configuration as it was loaded. None does yet. The foot of the right pane says what the highlighted section holds.
+Alt+S opens Settings. As the person moves between sections on the left, the keys on the right change with the selection. The last section, Changed settings, counts keys whose values differ from the file vtium-config loaded. The count starts at zero.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Fonts and text                                       24 settings
-                                 │
-   Fonts and text            24  │ Font
-   Colors                    22  │   font-name              unset                   default
-   Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
-   Key bindings              18  │   font-paths             unset                   default
-   Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         on                      default
-   On-screen display and no… 10  │ Font size and spacing
-   Displays                  12  │   font-size              0                       default
-   Power and blanking         5  │   font-hinting           unset                   default
-   Images                    12  │   font-line-spacing      unset                   default
-   Running vtium              5  │ Box drawing and block characters
-   ───────────────────────────── │   glyph-source           unset                   default
-   Changed settings           0  │   glyph-source-box       unset                   default
-                                 │   glyph-source-block     unset                   default
-                                 │   glyph-source-braille   unset                   default
-                                 │   glyph-source-sextants  unset                   default
-                                 │   glyph-source-octants   unset                   default
-                                 │   glyph-source-legacy    unset                   default
-                                 │ Missing characters
-                                 │   missing                box                     default
-                                 │ Blinking
-                                 │   blink                  on                      default
-                                 │   blink-text             partial                 default
-  The console's font and its size, who draws box-drawing and block characters, how blinking text l…
+ Settings                            │ Fonts and text · 24 settings
+                                     │
+   Fonts and text                24  │ Font
+   Colors                        22  │   font-name              unset                   default
+   Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default
+   Key bindings                  18  │   font-paths             unset                   default
+   Session and terminal          10  │   font-engine            unset                   default
+   Consoles and the VT            4  │   font-ligatures         on                      default
+   On-screen display and notices 10  │ Font size and spacing
+   Displays                      17  │   font-size              0                       default
+   Power and blanking             5  │   font-hinting           unset                   default
+   Images                        12  │   font-line-spacing      unset                   default
+   Running vtium                  5  │ Box drawing and block characters
+   ───────────────────────────────── │   glyph-source           unset                   default
+   Changed settings               0  │   glyph-source-box       unset                   default
+                                     │   glyph-source-block     unset                   default
+                                     │   glyph-source-braille   unset                   default
+                                     │   glyph-source-sextants  unset                   default
+                                     │   glyph-source-octants   unset                   default
+                                     │   glyph-source-legacy    unset                   default
+                                     │ Missing characters
+                                     │   missing                box                     default
+                                     │ Blinking
+                                     │   blink                  on                      default
+  The console's font and its size, who draws box-drawing and block characters, how blinking text
+  looks, and which way text runs.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 5, `Fonts and text  24`.*
 
-Enter moves into the keys, which stand in headed groups, each with its value and whether it is changed or the default. The highlighted key's help is one line at the foot of the pane, and F1 opens all of it. A key with a fixed set of values opens them in a list box under its line, as every line with choices does. The person sets `glyph-source` to auto, so that vtium draws box and block characters itself only where the font lacks them.
+Enter moves into the list of keys. The person moves down to `glyph-source` and presses Enter to open the list of choices. End highlights `auto`, which uses the font wherever it has a glyph and vtium's own shapes elsewhere. The choice above it, `none`, shows the missing character marker throughout the group. A group's own key, such as `glyph-source-box`, takes precedence.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Fonts and text                                       24 settings
-                                 │
-   Fonts and text            24  │ Font
-   Colors                    22  │   font-name              unset                   default
-   Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
-   Key bindings              18  │   font-paths             unset                   default
-   Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         on                      default
-   On-screen display and no… 10  │ Font size and spacing
-   Displays                  12  │   font-size              0                       default
-   Power and blanking         5  │   font-hinting           unset                   default
-   Images                    12  │   font-line-spacing      unset                   default
-   Running vtium              5  │ Box drawing and block characters
-   ───────────────────────────── │   glyph-source           unset                   default
-   Changed settings           0  │   glyph-source-box     ┌───────────────────┐     default
-                                 │   glyph-source-block   │ ● unset (default) │     default
-                                 │   glyph-source-braille │ ○ font            │     default
-                                 │   glyph-source-sextants│ ○ sprites         │     default
-                                 │   glyph-source-octants │ ○ auto            │     default
-                                 │   glyph-source-legacy  └───────────────────┘     default
-                                 │ Missing characters
-                                 │   missing                box                     default
-                                 │ Blinking
-                                 │   blink                  on                      default
-                                 │   blink-text             partial                 default
-  glyph-source: who draws box-drawing, block and similar characters (six ranges): the font, or vti…
+ Settings                            │ Fonts and text · 24 settings
+                                     │
+   Fonts and text                24  │ Font
+   Colors                        22  │   font-name              unset                   default
+   Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default
+   Key bindings                  18  │   font-paths             unset                   default
+   Session and terminal          10  │   font-engine            unset                   default
+   Consoles and the VT            4  │   font-ligatures         on                      default
+   On-screen display and notices 10  │ Font size and spacing
+   Displays                      17  │   font-size              0                       default
+   Power and blanking             5  │   font-hinting           unset                   default
+   Images                        12  │   font-line-spacing      unset                   default
+   Running vtium                  5  │ Box drawing and block characters
+   ───────────────────────────────── │   glyph-source           unset                   default
+                                                              ┌───────────────────┐
+                                                              │ ● unset (default) │
+                                                              │ ○ font            │
+                                                              │ ○ sprites         │
+                                                              │ ○ none            │
+                                                              │ ○ auto            │
+                                                              └───────────────────┘
+                                     │   missing                box                     default
+                                     │ Blinking
+                                     │   blink                  on                      default
+                                     │   blink-text             partial                 default
+  glyph-source: how to draw six character groups, including box drawing and blocks.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 16, `glyph-source  unset  default`, row 21, `○ auto`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 16, `glyph-source  unset  default`, and row 22, `○ auto`.*
 
-Enter keeps the pick as one change. The key's mark now reads changed, and Changed settings counts 1.
+Enter keeps the selection as one change. The key now reads `changed`, and Changed settings counts one.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Fonts and text                                       24 settings
-                                 │
-   Fonts and text            24  │ Font
-   Colors                    22  │   font-name              unset                   default
-   Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
-   Key bindings              18  │   font-paths             unset                   default
-   Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         on                      default
-   On-screen display and no… 10  │ Font size and spacing
-   Displays                  12  │   font-size              0                       default
-   Power and blanking         5  │   font-hinting           unset                   default
-   Images                    12  │   font-line-spacing      unset                   default
-   Running vtium              5  │ Box drawing and block characters
-   ───────────────────────────── │   glyph-source           auto                    changed
-   Changed settings           1  │   glyph-source-box       unset                   default
-                                 │   glyph-source-block     unset                   default
-                                 │   glyph-source-braille   unset                   default
-                                 │   glyph-source-sextants  unset                   default
-                                 │   glyph-source-octants   unset                   default
-                                 │   glyph-source-legacy    unset                   default
-                                 │ Missing characters
-                                 │   missing                box                     default
-                                 │ Blinking
-                                 │   blink                  on                      default
-                                 │   blink-text             partial                 default
-  glyph-source: who draws box-drawing, block and similar characters (six ranges): the font, or vti…
+ Settings                            │ Fonts and text · 24 settings
+                                     │
+   Fonts and text                24  │ Font
+   Colors                        22  │   font-name              unset                   default
+   Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default
+   Key bindings                  18  │   font-paths             unset                   default
+   Session and terminal          10  │   font-engine            unset                   default
+   Consoles and the VT            4  │   font-ligatures         on                      default
+   On-screen display and notices 10  │ Font size and spacing
+   Displays                      17  │   font-size              0                       default
+   Power and blanking             5  │   font-hinting           unset                   default
+   Images                        12  │   font-line-spacing      unset                   default
+   Running vtium                  5  │ Box drawing and block characters
+   ───────────────────────────────── │   glyph-source           auto                    changed
+   Changed settings               1  │   glyph-source-box       unset                   default
+                                     │   glyph-source-block     unset                   default
+                                     │   glyph-source-braille   unset                   default
+                                     │   glyph-source-sextants  unset                   default
+                                     │   glyph-source-octants   unset                   default
+                                     │   glyph-source-legacy    unset                   default
+                                     │ Missing characters
+                                     │   missing                box                     default
+                                     │ Blinking
+                                     │   blink                  on                      default
+                                     │   blink-text             partial                 default
+  glyph-source: how to draw six character groups, including box drawing and blocks.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [?] Search  [F1] About this key  [Esc] Back  [.] More                     [q] Quit
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Ctrl+S] Save  [.] More             [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 16, `glyph-source  auto  changed`.*
 
-A key whose value is typed takes the text on its own line, and an empty value means vtium's default. The person starts on `font-name`, then leaves it as it was with Esc.
+Home moves to `font-name`. Enter opens a text field on the same line. An empty value uses the default. The person types `ter`.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Fonts and text                                       24 settings
-                                 │
-   Fonts and text            24  │ Font
-   Colors                    22  │   font-name              ter_
-   Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
-   Key bindings              18  │   font-paths             unset                   default
-   Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         on                      default
-   On-screen display and no… 10  │ Font size and spacing
-   Displays                  12  │   font-size              0                       default
-   Power and blanking         5  │   font-hinting           unset                   default
-   Images                    12  │   font-line-spacing      unset                   default
-   Running vtium              5  │ Box drawing and block characters
-   ───────────────────────────── │   glyph-source           auto                    changed
-   Changed settings           1  │   glyph-source-box       unset                   default
-                                 │   glyph-source-block     unset                   default
-                                 │   glyph-source-braille   unset                   default
-                                 │   glyph-source-sextants  unset                   default
-                                 │   glyph-source-octants   unset                   default
-                                 │   glyph-source-legacy    unset                   default
-                                 │ Missing characters
-                                 │   missing                box                     default
-                                 │ Blinking
-                                 │   blink                  on                      default
-                                 │   blink-text             partial                 default
+ Settings                            │ Fonts and text · 24 settings
+                                     │
+   Fonts and text                24  │ Font
+   Colors                        22  │   font-name              ter_
+   Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default
+   Key bindings                  18  │   font-paths             unset                   default
+   Session and terminal          10  │   font-engine            unset                   default
+   Consoles and the VT            4  │   font-ligatures         on                      default
+   On-screen display and notices 10  │ Font size and spacing
+   Displays                      17  │   font-size              0                       default
+   Power and blanking             5  │   font-hinting           unset                   default
+   Images                        12  │   font-line-spacing      unset                   default
+   Running vtium                  5  │ Box drawing and block characters
+   ───────────────────────────────── │   glyph-source           auto                    changed
+   Changed settings               1  │   glyph-source-box       unset                   default
+                                     │   glyph-source-block     unset                   default
+                                     │   glyph-source-braille   unset                   default
+                                     │   glyph-source-sextants  unset                   default
+                                     │   glyph-source-octants   unset                   default
+                                     │   glyph-source-legacy    unset                   default
+                                     │ Missing characters
+                                     │   missing                box                     default
+                                     │ Blinking
+                                     │   blink                  on                      default
+                                     │   blink-text             partial                 default
   Type the value, then press [Enter]. An empty value uses the default.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit
@@ -154,205 +154,205 @@ A key whose value is typed takes the text on its own line, and an empty value me
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 6, `font-name  ter_`.*
 
-F1 on a key opens its whole help, as vtium.conf's own reference gives it, with its default and its value now.
+Esc cancels the edit. F1 opens the full help for `font-name`, including its default and current value.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ┌ Settings ─────────────────────────────────────────────────────────────────────────────────── × ┐
  │ Settings › Fonts and text › font-name                                                          │
  │                                                                                                │
  │ The console's font.                                                                            │
  │                                                                                                │
- │ The value is the name of a font set (a frit file, `NAME.vtfrit` in `/etc/vtium/fonts`). It can │
- │ also be the name of a kbd console font, or the absolute path of a font file, such as a PSF,    │
- │ BDF or TrueType font; vtium then uses that one font.                                           │
+ │ The value is the name of a font set, a file `NAME.vtfrit` in `/etc/vtium/fonts`, or of a kbd   │
+ │ console font. The value can also be the absolute path of a PSF, BDF or TrueType font file,     │
+ │ which vtium then uses alone.                                                                   │
  │                                                                                                │
- │ When unset, vtium uses the font from vconsole.conf, or else the font set `terminus`. If vtium  │
- │ cannot find the font, it uses its built-in font and logs why.                                  │
+ │ When unset, the built-in look `default` decides. If vtium cannot use the font, vtium draws     │
+ │ Terminus, else its built-in font, and logs why.                                                │
+ │                                                                                                │
+ │ `default` draws Cullet Mono where the character cell is at least 8x16 pixels, else bitmap      │
+ │ Terminus, else vtium's built-in font. Behind those fonts, `default` adds icons, emoji and GNU  │
+ │ Unifont. If the font that this key names does not exist, vtium also falls back to Terminus.    │
+ │ vtium does the same when the font's cell is smaller than the look's `min-cell`. The font set's │
+ │ own layers, then Unifont, stand behind Terminus. A look's own `font-name` wins over this key.  │
+ │ The built-in looks `vt-console` and `builtin` also win, because they name their own fonts. The │
+ │ built-in looks are in the vtium program itself, and read no font set file.                     │
+ │                                                                                                │
+ │ vtium does not read the console font that vconsole.conf names. To use that font, name that     │
+ │ font here. The minspec build, the smallest build, tries Terminus first, then Cullet Mono.      │
  │                                                                                                │
  │   Default    unset                                                                             │
  │   Now        unset, default                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
-                                 │   glyph-source-block     unset                   default
-                                 │   glyph-source-braille   unset                   default
-                                 │   glyph-source-sextants  unset                   default
-                                 │   glyph-source-octants   unset                   default
-                                 │   glyph-source-legacy    unset                   default
-                                 │ Missing characters
-                                 │   missing                box                     default
-                                 │ Blinking
-                                 │   blink                  on                      default
-                                 │   blink-text             partial                 default
-  font-name: the console's font.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+F] Find  [Ctrl+S] Save                                  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab.*
 
-Where the check finds that vtium cannot take a top-level key's value, that key's mark reads problem, the foot says the check's words, and the action bar offers `[f] Fix`. padnoir's settings have no such problem.
+Esc closes the help. When a top-level key has a problem, the row shows `problem` and the message below explains why. None of padnoir's three problems concerns a top-level key.
 
 ## Changed settings
 
-Changed settings acts as a section does. Its keys stand under their sections' titles, each with the value it had when the configuration was loaded and its value now.
+Esc returns to the sections. End highlights Changed settings. The list groups the keys by section and shows each old value beside its new one.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Changed settings                                       1 setting
-                                 │
-   Fonts and text            24  │ Fonts and text
-   Colors                    22  │   glyph-source  unset                  → auto
-   Keyboard and mouse        18  │
-   Key bindings              18  │
-   Session and terminal      10  │
-   Consoles and the VT        4  │
-   On-screen display and no… 10  │
-   Displays                  12  │
-   Power and blanking         5  │
-   Images                    12  │
-   Running vtium              5  │
-   ───────────────────────────── │
-   Changed settings           1  │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea…
+ Settings                            │ Changed settings · 1 setting
+                                     │
+   Fonts and text                24  │ Fonts and text
+   Colors                        22  │   glyph-source  unset                → auto
+   Keyboard and mouse            18  │
+   Key bindings                  18  │
+   Session and terminal          10  │
+   Consoles and the VT            4  │
+   On-screen display and notices 10  │
+   Displays                      17  │
+   Power and blanking             5  │
+   Images                        12  │
+   Running vtium                  5  │
+   ───────────────────────────────── │
+   Changed settings               1  │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+  This list shows each setting whose value changed since vtium-config loaded the configuration.
+  Each row gives the section, the old value and the new value.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help        [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 17, `Changed settings  1`.*
 
-Enter on a row opens the key's value as its own section does. The person decides that vtium's default suits them after all, and picks unset again.
+Enter moves to `glyph-source`, and Enter again opens the list of choices. The filled circle marks the current value, `auto`.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Changed settings                                       1 setting
-                                 │
-   Fonts and text            24  │ Fonts and text
-   Colors                    22  │   glyph-source  unset                  → auto
-   Keyboard and mouse        18  │               ┌───────────────────┐
-   Key bindings              18  │               │ ○ unset (default) │
-   Session and terminal      10  │               │ ○ font            │
-   Consoles and the VT        4  │               │ ○ sprites         │
-   On-screen display and no… 10  │               │ ● auto            │
-   Displays                  12  │               └───────────────────┘
-   Power and blanking         5  │
-   Images                    12  │
-   Running vtium              5  │
-   ───────────────────────────── │
-   Changed settings           1  │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-  glyph-source: who draws box-drawing, block and similar characters (six ranges): the font, or vti…
+ Settings                            │ Changed settings · 1 setting
+                                     │
+   Fonts and text                24  │ Fonts and text
+   Colors                        22  │   glyph-source  unset                → auto
+                                                     ┌───────────────────┐
+                                                     │ ○ unset (default) │
+                                                     │ ○ font            │
+                                                     │ ○ sprites         │
+                                                     │ ○ none            │
+                                                     │ ● auto            │
+                                                     └───────────────────┘
+   Images                        12  │
+   Running vtium                  5  │
+   ───────────────────────────────── │
+   Changed settings               1  │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+  glyph-source: how to draw six character groups, including box drawing and blocks.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 6, `glyph-source  unset  → auto`, row 11, `● auto`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 6, `glyph-source  unset  → auto`, and row 12, `● auto`.*
 
-A key set back to its loaded value leaves the list, and an empty list says so. vtium-config puts the key's lines back as the loaded file had them, so the file holds no line for glyph-source again, and the top row loses its ●.
+Home highlights `unset (default)`, and Enter restores the original value. That removes the line for `glyph-source` from the draft. Changed settings is empty again, and the top row loses its ●.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Changed settings                                      0 settings
-                                 │
-   Fonts and text            24  │ No setting has changed since the configuration was loaded.
-   Colors                    22  │
-   Keyboard and mouse        18  │
-   Key bindings              18  │
-   Session and terminal      10  │
-   Consoles and the VT        4  │
-   On-screen display and no… 10  │
-   Displays                  12  │
-   Power and blanking         5  │
-   Images                    12  │
-   Running vtium              5  │
-   ───────────────────────────── │
-   Changed settings           0  │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
+ Settings                            │ Changed settings · 0 settings
+                                     │
+   Fonts and text                24  │ No setting has changed since vtium-config loaded the
+   Colors                        22  │ configuration.
+   Keyboard and mouse            18  │
+   Key bindings                  18  │
+   Session and terminal          10  │
+   Consoles and the VT            4  │
+   On-screen display and notices 10  │
+   Displays                      17  │
+   Power and blanking             5  │
+   Images                        12  │
+   Running vtium                  5  │
+   ───────────────────────────────── │
+   Changed settings               0  │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [?] Search  [F1] About this key  [Esc] Back  [.] More                     [q] Quit
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Ctrl+S] Save  [.] More             [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab.*
 
 ## Edit as text
 
-File › Edit as text… opens a copy of the configuration in the person's editor: `$VISUAL`, else `$EDITOR`, else vi. It is the path `vtium config edit` already takes. While the editor runs, vtium-config turns mouse reporting off, leaves its screen, and gives the terminal its own mode back. The person's editor is vim, and they change My-Look's `font-size = 12` to 13 by hand.
+File › Edit as text… opens a copy of the configuration in the person's editor. As with `vtium config edit`, vtium-config tries `$VISUAL`, then `$EDITOR`, then vi. The person changes `font-size = 12` to `font-size = 13` under `[look My-Look]`.
 
-When the editor exits, vtium-config runs `vtium check-config` on the copy and puts the text in the configuration as one change. The message row says what the edit changed: "Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] undoes the edit." Had they typed `13pt`, the check would have found a problem. The message row would then ask "The check found 1 problem: …. Edit again?", and `y` would open the editor again. The configuration keeps the text either way, since it may be unfinished, but Save refuses a configuration that fails the check. So nothing broken reaches `/etc`.
+When the editor exits, vtium-config runs `vtium check-config` on the copy and keeps the edit as one change. If the check finds problems, vtium-config asks whether to save anyway. The person can press `e` to edit again. Ctrl+Z undoes the last edit.
 
-A look's `font-size` is not a top-level key, so Changed settings stays empty, and the Looks tab shows the new size. Where no editor can run, as on the machine this book's screens are drawn on, the message row says "Edit as text cannot run an editor here."
+The Looks tab shows the new size. Changed settings stays empty because this size belongs to My-Look. The book's laptop has no editor, so the next screen starts with the edited text already in the draft.
 
 ## Revert to saved
 
-In the console's preview, 13 pt looks no better than 12 pt, and the person no longer wants the change. File › Revert to saved… drops every change since the last save. It asks first on the message row and counts what it drops: the size, one line added and one removed.
+The person prefers 12 pt after all. File › Revert to saved… asks before dropping every change since the last save. Changing the size added one line and removed one.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Changed settings                                      0 settings
-                                 │
-   Fonts and text            24  │ No setting has changed since the configuration was loaded.
-   Colors                    22  │
-   Keyboard and mouse        18  │
-   Key bindings              18  │
-   Session and terminal      10  │
-   Consoles and the VT        4  │
-   On-screen display and no… 10  │
-   Displays                  12  │
-   Power and blanking         5  │
-   Images                    12  │
-   Running vtium              5  │
-   ───────────────────────────── │
-   Changed settings           0  │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-                                 │
-  This list shows each setting whose value changed since vtium-config loaded the configuration. Ea…
+ Settings                            │ Changed settings · 0 settings
+                                     │
+   Fonts and text                24  │ No setting has changed since vtium-config loaded the
+   Colors                        22  │ configuration.
+   Keyboard and mouse            18  │
+   Key bindings                  18  │
+   Session and terminal          10  │
+   Consoles and the VT            4  │
+   On-screen display and notices 10  │
+   Displays                      17  │
+   Power and blanking             5  │
+   Images                        12  │
+   Running vtium                  5  │
+   ───────────────────────────────── │
+   Changed settings               0  │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+                                     │
+┌ Not saved ───────────────────────────────────────────────────────────────────────────────────────┐
+│ The look My-Look uses Cullet Mono at 13 pt.                                                      │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
  Drop every change since the last save? You lose 1 change: 1 line added, 1 removed.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab. The book's machine has no editor, so this screen was drawn with the edited text as the open configuration.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab and row 17, `Changed settings  0`.*
 
-`y` reverts, and the top row loses its ●. The message row says "Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the change." Revert is one step of the undo history, so Ctrl+Z straight after it brings the change back.
+The person presses `y`, and the top row loses its ●. The message reads “Reverted to the saved file, /etc/vtium/vtium.conf. [Ctrl+Z] brings back the change.”
 
-Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with no change not saved: `padnoir · 3 problems`. My-Look draws at 12 pt, and History lists four versions.
+My-Look uses 12 pt again. The configuration matches the 11:30 save, and History still lists four snapshots.
