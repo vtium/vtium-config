@@ -4,7 +4,6 @@
 //! hands the draft and its changes to the active resources to `apply DIR`
 //! and keeps the file it replaced in the installed history.
 
-use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -1030,7 +1029,7 @@ impl Session<'_> {
     }
 
     /// After an install wrote `text` as vtium.conf and each running vtium
-    /// answered the reload as `reloaded` says: for the system's
+    /// answered the reload as `outcome` says: for the system's
     /// vtium.conf, says what each reload did, enables vtium on the VTs its
     /// heads name, and offers the start and the restart that apply it,
     /// through `run` and `ask` ([`crate::vts::reach`]); `None` for other
@@ -1038,7 +1037,7 @@ impl Session<'_> {
     pub fn after(
         &self,
         text: &str,
-        reloaded: BTreeMap<u16, crate::vts::Reload>,
+        outcome: crate::vts::Outcome,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -1048,7 +1047,7 @@ impl Session<'_> {
             text,
             &self.paths.vtium,
             &crate::vts::Route::same(&via),
-            reloaded,
+            outcome,
             run,
             ask,
             out,
@@ -1178,10 +1177,8 @@ impl Session<'_> {
         // take the step on the VTs
         if ready.reloads() && after == After::Caller {
             let said = String::from_utf8_lossy(&put);
-            let reloaded = crate::vts::Outcome::read(&said, text)
-                .map(|o| o.reloaded)
-                .unwrap_or_default();
-            self.after(text, reloaded, run, ask, out);
+            let outcome = crate::vts::Outcome::read(&said, text).unwrap_or_default();
+            self.after(text, outcome, run, ask, out);
         }
         Ok(unrecorded)
     }

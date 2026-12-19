@@ -275,12 +275,13 @@ impl Picker<'_> {
             return Err(words::in_home_folder(&family.name));
         }
         let sets = Sets::new(self.document, self.frits);
-        let regular = picked
+        let (regular, _) = states
             .first()
             .ok_or_else(|| words::no_font_named(&family.name))?;
         let copy = copy_of(regular, changes, self.machine);
-        let spelling = set::spelling(family, copy.as_ref().unwrap_or(regular))
-            .ok_or_else(|| words::no_font_named(&family.name))?;
+        let regular = copy.as_ref().unwrap_or(regular);
+        let spelling =
+            set::spelling(family, regular).ok_or_else(|| words::no_font_named(&family.name))?;
         // the set made for the font, with the layers whose fonts are all
         // installed, which a set that fits draws as well
         let mut draws = picked;
@@ -294,7 +295,7 @@ impl Picker<'_> {
         let name = sets.free(&set::slug(&family.name));
         let made = set::made_text(&name, family, &spelling, &layers);
         let mut edits: Vec<Edit> = Vec::new();
-        let set_name = match set::fitting(&sets, family, &made) {
+        let set_name = match set::fitting(&sets, family, regular, &made) {
             Some(name) => name,
             None => {
                 if let Some(why) = sets.unreadable(&name, &made) {

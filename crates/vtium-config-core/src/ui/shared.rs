@@ -255,7 +255,9 @@ impl Shared {
             return false;
         }
         let worked = self.fonts.refresh(&self.documents, &self.found);
-        if worked {
+        // A file name alone cannot tell which faces belong together.
+        // Wait for the helper before turning a draft name into a set.
+        if worked && self.found.fonts.waiting().next().is_none() {
             self.pick_named_fonts();
         }
         worked

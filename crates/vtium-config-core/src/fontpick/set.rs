@@ -35,15 +35,15 @@ pub fn sources(text: &str) -> Vec<String> {
 }
 
 /// Whether the source spelled `spelling` names the font `family`: a
-/// `font:` source by the family's full name, a file of the family by its
+/// `font:` source by the family's full name, the picked regular face by its
 /// path, or a kbd console font by its name.
-pub fn names_family(spelling: &str, family: &Family) -> bool {
+fn names_face(spelling: &str, family: &Family, regular: &Path) -> bool {
     let Some((kind, rest)) = spelling.split_once(':') else {
         return false;
     };
     match kind {
         "font" => !family.kbd && family_key(rest) == family_key(&family.font),
-        "file" | "bdf" | "hex" | "outline" => family.files.iter().any(|p| p.as_os_str() == rest),
+        "file" | "bdf" | "hex" | "outline" => regular.as_os_str() == rest,
         "kbd" => family.kbd && rest == family.font,
         _ => false,
     }
@@ -57,10 +57,10 @@ pub fn names_family(spelling: &str, family: &Family) -> bool {
 const NOT_DRAWN: [&str; 5] = ["version", "check", "sha256", "url", "license"];
 
 /// The font set of `sets` that a pick of `family` reuses: one that draws
-/// what `made`, the text of a set made for the font, draws ([`draws_as`]).
+/// what `made`, the text of a set made for the font, draws.
 /// A set of the person's own comes before one that ships with vtium, each
 /// by name. A set the document removes is none.
-pub fn fitting(sets: &Sets<'_>, family: &Family, made: &str) -> Option<String> {
+pub fn fitting(sets: &Sets<'_>, family: &Family, regular: &Path, made: &str) -> Option<String> {
     let mut names = sets.names();
     names.sort_by_key(|n| sets.ships(n));
     names.into_iter().find(|name| {
@@ -68,17 +68,17 @@ pub fn fitting(sets: &Sets<'_>, family: &Family, made: &str) -> Option<String> {
             && sets
                 .text(name)
                 .and_then(|b| std::str::from_utf8(b).ok())
-                .is_some_and(|text| draws_as(text, made, family))
+                .is_some_and(|text| draws_as(text, made, family, regular))
     })
 }
 
 /// Whether the font set `text` draws what the font set `made` draws,
 /// where `made` is a set made for `family`: the same sources in the same
-/// order, a source of the family standing for another however it names
-/// the family; the same layers in the same places; and the same keys that
+/// order, with the family name and its Regular file interchangeable;
+/// the same layers in the same places; and the same keys that
 /// change what a set draws, apart from the keys that change nothing
 /// drawn: where the font came from, its license, and its `check=` icon.
-pub fn draws_as(text: &str, made: &str, family: &Family) -> bool {
+fn draws_as(text: &str, made: &str, family: &Family, regular: &Path) -> bool {
     let drawn = |lines: &[String]| {
         let mut out: Vec<String> = lines
             .iter()
@@ -109,7 +109,7 @@ pub fn draws_as(text: &str, made: &str, family: &Family) -> bool {
                     ..
                 },
             ) => {
-                (x == y || (names_family(x, family) && names_family(y, family)))
+                (x == y || (names_face(x, family, regular) && names_face(y, family, regular)))
                     && drawn(xl) == drawn(yl)
             }
             _ => false,
@@ -203,10 +203,11 @@ mod tests {
     #[test]
     fn a_source_names_the_family_by_its_name_or_its_file() {
         let family = cascadia();
-        assert!(names_family("font:cascadia code nf", &family));
-        assert!(names_family("outline:/f/CascadiaCodeNF.ttf", &family));
-        assert!(!names_family("font:Cascadia Mono NF", &family));
-        assert!(!names_family("kbd:Cascadia Code NF", &family));
+        let names_family = |source| names_face(source, &family, Path::new("/f/CascadiaCodeNF.ttf"));
+        assert!(names_family("font:cascadia code nf"));
+        assert!(names_family("outline:/f/CascadiaCodeNF.ttf"));
+        assert!(!names_family("font:Cascadia Mono NF"));
+        assert!(!names_family("kbd:Cascadia Code NF"));
     }
 
     #[test]

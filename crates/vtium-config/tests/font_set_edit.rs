@@ -135,6 +135,35 @@ fn reads(base: &FontReads, fonts: &Fonts) -> FontReads {
     }
 }
 
+#[test]
+fn a_draft_names_the_family_only_after_the_helper_identifies_its_faces() {
+    use vtium_config_core::document::{Change, Edit};
+    let mut shared = fixture::padnoir::shared();
+    let draft = "version = 1\nfont-name = NimbusRoman\n";
+    shared
+        .change(Change::new("hand-written draft", Edit::Text(draft.into())))
+        .expect("opened");
+    let base = shared.fonts.reads().cloned().expect("fixture reads");
+    shared.found.fonts = Fonts::new(STYLES.iter().map(|(_, path)| file(path)).collect());
+    shared.read_fonts(reads(&base, &shared.found.fonts));
+    assert_eq!(shared.document().text(), draft);
+    shared.found.fonts.describe(
+        STYLES
+            .iter()
+            .map(|(style, path)| (PathBuf::from(path), described(style)))
+            .collect(),
+    );
+    shared.refresh_fonts();
+    assert!(
+        shared
+            .document()
+            .content()
+            .font_sets
+            .kept
+            .contains_key("nimbus-roman")
+    );
+}
+
 /// The TUI over `shared` at 100 by 30, drawn once as the loop draws it
 /// before the first key.
 struct Bench {

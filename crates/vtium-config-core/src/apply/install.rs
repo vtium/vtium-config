@@ -702,7 +702,11 @@ pub(super) fn apply(
             &conf,
             &targets.vtium,
             &shown,
-            reloaded,
+            crate::vts::Outcome {
+                reloaded,
+                trial: away.then_some(crate::vts::Trial::Away),
+                ..Default::default()
+            },
             &mut crate::vts::run_as_root,
             out,
         );

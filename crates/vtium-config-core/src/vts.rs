@@ -866,7 +866,7 @@ fn missing(conf: &str, status: &Status) -> Vec<(u16, Vec<String>)> {
 
 /// The step after an install that `apply` takes as root, once it wrote
 /// the system's vtium.conf `conf` and asked each running vtium to reload,
-/// which answered `reloaded`, as `after` recorded the person's answer to
+/// whose answers `outcome` records, as `after` recorded the person's answer to
 /// Save's question: [`reach`] with the console `vtium` and no route,
 /// answering its question with `after`, and then the lines of
 /// [`Outcome::write`]. With [`After::Caller`], whoever ran `apply` takes
@@ -878,16 +878,12 @@ pub fn after_apply(
     conf: &str,
     vtium: &OsString,
     shown: &[OsString],
-    reloaded: BTreeMap<u16, Reload>,
+    outcome: Outcome,
     run: Runner<'_>,
     out: &mut dyn Write,
 ) -> Outcome {
     let yes = match after {
         After::Caller => {
-            let outcome = Outcome {
-                reloaded,
-                ..Outcome::default()
-            };
             outcome.write(out);
             return outcome;
         }
@@ -907,7 +903,7 @@ pub fn after_apply(
         run: Vec::new(),
         shown: shown.to_vec(),
     };
-    let outcome = reach(conf, vtium, &route, reloaded, run, Some(&mut answer), out);
+    let outcome = reach(conf, vtium, &route, outcome, run, Some(&mut answer), out);
     outcome.write(out);
     outcome
 }
@@ -1048,7 +1044,7 @@ fn said(out: &mut dyn Write, printed: &str) {
 }
 
 /// After an install wrote `conf` as the system's vtium.conf and root
-/// asked each running vtium to reload, which answered `reloaded`: says
+/// asked each running vtium to reload, whose answers `outcome` records: says
 /// what each reload did, reads `vtium console status` with the console
 /// `vtium`, enables vtium on each VT a head names where it is not enabled,
 /// and offers to start vtium on those VTs and to restart it where it runs
@@ -1062,20 +1058,16 @@ pub fn reach(
     conf: &str,
     vtium: &OsString,
     route: &Route,
-    reloaded: BTreeMap<u16, Reload>,
+    mut outcome: Outcome,
     run: Runner<'_>,
     ask: Option<Ask<'_>>,
     out: &mut dyn Write,
 ) -> Outcome {
-    for (vt, reload) in &reloaded {
+    for (vt, reload) in &outcome.reloaded {
         for line in crate::words::reload_said(*vt, reload) {
             say(out, &line);
         }
     }
-    let mut outcome = Outcome {
-        reloaded,
-        ..Outcome::default()
-    };
     let argv: Vec<OsString> = vec![vtium.clone(), "console".into(), "status".into()];
     let ran = run(&argv);
     let status = match &ran {
@@ -1099,7 +1091,11 @@ pub fn reach(
         restart: status
             .running
             .iter()
-            .filter(|(vt, _)| needs_restart(outcome.reloaded.get(vt)))
+            // A running VT without a socket cannot answer the wait request.
+            // A Save away from the console must leave it running too.
+            .filter(|(vt, _)| {
+                outcome.trial != Some(Trial::Away) && needs_restart(outcome.reloaded.get(vt))
+            })
             .map(|(vt, m)| (*vt, *m))
             .collect(),
     };
