@@ -75,6 +75,8 @@ fn pair(cols: u16, rows: u16) -> (File, File) {
 struct Seen {
     /// Every byte the TUI wrote.
     written: Vec<u8>,
+    #[cfg(feature = "kitty-check")]
+    picture: Option<vtium_term::images::FramePlacement>,
     screen: String,
     /// The font set the console draws in: the last switch it took.
     font: String,
@@ -258,6 +260,10 @@ impl Console {
                         s.switches_per_read.push(sets);
                     }
                     s.screen = screen_text(&t);
+                    #[cfg(feature = "kitty-check")]
+                    if kind == Kind::Pictures {
+                        s.picture = t.screen().placements().pop();
+                    }
                     s.font.clone_from(&font);
                     // as vtium sizes a console whose grid changed: the
                     // terminal first, then the pty, which sends the TUI
@@ -1024,65 +1030,8 @@ mod look_picture {
     /// so the Looks tab draws its picture.
     const LOOK_PICTURED: &str = "font-name=unifont\nversion = 1\n[look eight]\nfont-name = vtium-builtin\nfont-size = 12\npalette = solarized\n";
 
-    /// The kitty graphics image id of the preview's picture.
-    const PREVIEW_IMAGE: &str = "i=1201,";
-
-    /// The bytes of standard base64 `text`, padding and all.
-    fn base64(text: &[u8]) -> Vec<u8> {
-        let value = |c: u8| match c {
-            b'A'..=b'Z' => Some(c - b'A'),
-            b'a'..=b'z' => Some(c - b'a' + 26),
-            b'0'..=b'9' => Some(c - b'0' + 52),
-            b'+' => Some(62),
-            b'/' => Some(63),
-            _ => None,
-        };
-        let sextets: Vec<u8> = text.iter().filter_map(|&c| value(c)).collect();
-        let mut out = Vec::new();
-        for chunk in sextets.chunks(4) {
-            let n = chunk
-                .iter()
-                .enumerate()
-                .fold(0u32, |n, (i, &v)| n | u32::from(v) << (18 - 6 * i));
-            let bytes = n.to_be_bytes();
-            out.extend_from_slice(&bytes[1..chunk.len()]);
-        }
-        out
-    }
-
-    /// The last picture the TUI showed as the preview's image in `written`:
-    /// its width, its height and its RGBA pixels, from the kitty graphics
-    /// commands that carry it, chunk by chunk.
-    fn last_picture(written: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
-        let text = String::from_utf8_lossy(written);
-        let start = text.rfind(&format!("\x1b_Ga=T,f=32,t=d,{PREVIEW_IMAGE}"))?;
-        let mut size = (0u32, 0u32);
-        let mut rgba = Vec::new();
-        for command in text[start..].split("\x1b_G").skip(1) {
-            let (keys, rest) = command.split_once(';')?;
-            let payload = rest.split("\x1b\\").next()?;
-            for key in keys.split(',') {
-                match key.split_once('=') {
-                    Some(("s", n)) => size.0 = n.parse().ok()?,
-                    Some(("v", n)) => size.1 = n.parse().ok()?,
-                    _ => {}
-                }
-            }
-            rgba.extend(base64(payload.as_bytes()));
-            if keys.contains("m=0") {
-                let whole = usize::try_from(size.0 * size.1 * 4).ok()?;
-                return (rgba.len() == whole).then_some((size.0, size.1, rgba));
-            }
-        }
-        None
-    }
-
-    /// In a vtium console that shows pictures, the Looks tab's preview of a
-    /// look is a picture of the sample drawn with the look, not the
-    /// console's own text: the font helper draws it in the look's font set at
-    /// its size, the line under the box names them, and the picture fills
-    /// the box on the look's color scheme's background, with the text in its
-    /// foreground and none of the grey paper of the Fonts tab's specimen.
+    /// The sample fits the frame and keeps the look's palette. Check
+    /// the placement that the console hands the renderer.
     ///
     /// References:
     /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look, on the look's own background.
@@ -1100,27 +1049,54 @@ mod look_picture {
         to_looks(&mut c);
         to_eight(&mut c);
         let screen = c.until("showed the look's picture", |s| {
-            last_picture(&s.written).is_some() && s.screen.contains("vtium-builtin at 12 pt")
+            s.picture.is_some() && s.screen.contains("vtium-builtin at 12 pt")
         });
         assert!(screen.contains(LOOK_PICTURE_TITLE), "{screen}");
         assert!(!screen.contains(SAMPLE_TITLE), "{screen}");
-        let (width, height, rgba) = last_picture(&c.written()).expect("a picture");
-        // the box's inside is 61 columns of the terminal's assumed 8×16
-        // cells, and the picture fills it in whole rows of them
-        assert_eq!(width, 61 * 8, "{width}×{height}");
-        assert!(height >= 3 * 16 && height % 16 == 0, "{width}×{height}");
+        let picture = || {
+            c.seen
+                .0
+                .lock()
+                .expect("the lock")
+                .picture
+                .clone()
+                .expect("a picture")
+        };
+        let p = picture();
+        // The shallow box limits height. A taller one limits width.
+        assert_eq!(p.cols, 61);
+        assert_eq!(p.height, p.rows * p.cell_height);
+        assert!(p.width < p.cols * p.cell_width);
+        c.resize(&slave, 100, 44);
+        c.until("refitted the picture", |s| {
+            s.picture.as_ref().is_some_and(|next| next.rows > p.rows)
+        });
+        let tall = picture();
+        assert_eq!(tall.width, 61 * tall.cell_width);
+        assert!(tall.height < tall.rows * tall.cell_height);
+        for sample in [&p, &tall] {
+            let (w, h) = (sample.image_width, sample.image_height);
+            assert!((sample.width * h).abs_diff(sample.height * w) <= w.max(h) / 2);
+            assert_eq!(
+                sample.x,
+                (sample.cols * sample.cell_width - sample.width) / 2
+            );
+            assert_eq!(
+                sample.y,
+                (sample.rows * sample.cell_height - sample.height) / 2
+            );
+        }
         let solarized = vtium_term::Palette::named("solarized").expect("solarized");
-        let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
-        let pixels: Vec<[u8; 3]> = rgba.chunks(4).map(|p| [p[0], p[1], p[2]]).collect();
+        let rgb = |c: vtium_term::Rgb| u32::from_be_bytes([255, c.r, c.g, c.b]);
+        let pixels = p.pixels.as_slice();
         let (bg, fg) = (rgb(solarized.bg()), rgb(solarized.fg()));
-        // the picture's last pixel is past the sample, on the background
         assert_eq!(pixels.last(), Some(&bg));
         let on_bg = pixels.iter().filter(|&&p| p == bg).count();
         let in_fg = pixels.iter().filter(|&&p| p == fg).count();
         assert!(on_bg * 2 > pixels.len(), "{on_bg} of {}", pixels.len());
         assert!(in_fg > 100, "the sample's text in the foreground: {in_fg}");
         assert!(
-            !pixels.contains(&[0x10, 0x10, 0x10]),
+            !pixels.contains(&0xff10_1010),
             "none of the specimen's grey paper"
         );
         c.key(b"q");
